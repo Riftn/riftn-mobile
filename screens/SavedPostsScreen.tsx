@@ -444,11 +444,7 @@ const SavedPostsScreen: React.FC = () => {
                 bottomPadding={TAB_BAR_PAGE_END}
                 filter={savedFilter}
                 postOrder={postOrder}
-                filteredEmptyMessage={
-                  savedSearch.trim()
-                    ? t("bookmarks.noMatchSearch", { query: savedSearch.trim() })
-                    : t("bookmarks.noMatchingBookmarks")
-                }
+                filteredEmptyMessage={t("bookmarks.noMatchingBookmarks")}
               />
             </View>
           </GestureDetector>

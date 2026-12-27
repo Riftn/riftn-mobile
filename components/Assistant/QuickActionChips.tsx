@@ -1,6 +1,7 @@
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import React, { memo } from 'react';
-import { ScrollView, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -44,9 +45,8 @@ interface QuickActionChipsProps {
 const QuickActionChips: React.FC<QuickActionChipsProps> = ({ onAction }) => {
   const { t } = useTranslation();
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
+    <FadeEdgeRow
+      fadeWidth={CHIP_FADE}
       contentContainerStyle={s.scroll}
       style={s.wrapper}
     >
@@ -65,7 +65,7 @@ const QuickActionChips: React.FC<QuickActionChipsProps> = ({ onAction }) => {
         </TouchableOpacity>
         );
       })}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 };
 

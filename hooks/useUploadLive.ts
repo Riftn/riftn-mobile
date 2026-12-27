@@ -403,7 +403,7 @@ export function useUploadLive() {
           return;
         }
         goToStage("done");
-        toastSuccess(_copy("copy.836bd8cc6ad9", { defaultValue: "Livestream created!" }), {
+        toastSuccess(_copy("copy.836bd8cc6ad9", { defaultValue: "Livestream created" }), {
           description: p.settings.scheduleEnabled
             ? _copy("copy.d5497abbc82b", { defaultValue: "Your scheduled livestream is set." })
             : _copy("copy.e02daafa0105", { defaultValue: "Navigating to your live producer…" }),

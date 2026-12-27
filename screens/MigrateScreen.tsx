@@ -45,7 +45,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
-import { ScenePane, PaneRow, useFlatPage, usePageTop } from "../components/page/PageKit";
+import { PageEmpty, ScenePane, PaneRow, useFlatPage, usePageTop } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
 import { Tick } from '../components/ui/TickRow';
 import GlassModal from '../components/ui/GlassModal';
@@ -656,10 +656,7 @@ export default function MigrateScreen() {
       )}
 
       {stage === 'listing' && videos.length === 0 && (
-        <View className="rounded-2xl p-6 items-center gap-1" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-          <Text className="text-theme-neutrals-50 text-sm font-semibold">{t('migrate.noUploadsTitle')}</Text>
-          <Text className="text-theme-neutrals-400 text-xs text-center">{t('migrate.noUploadsBody')}</Text>
-        </View>
+        <PageEmpty icon="videos" title={t('migrate.noUploadsTitle')} />
       )}
 
       {showProgress && (

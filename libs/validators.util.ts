@@ -332,22 +332,22 @@ export const getTotalBountyAmount = (
   return amt * (viewers + comments + likes + follows);
 };
 
-/** The whole "<field> for <feature> is invalid!" sentence for each field a mint checks. */
+/** What to say for each field a mint checks. */
 const INVALID_MINT_FIELD: Record<"lock" | "ppv" | "bounty", Record<string, () => string>> = {
   lock: {
-    Amount: () => _translateCopy("copy.c6dcf35092e7", { defaultValue: "Amount for lock content is invalid!" }),
-    Network: () => _translateCopy("copy.dcfcfab9aa05", { defaultValue: "Network for lock content is invalid!" }),
-    Token: () => _translateCopy("copy.963ad3568bb8", { defaultValue: "Token for lock content is invalid!" }),
+    Amount: () => _translateCopy("copy.c6dcf35092e7", { defaultValue: "Enter a valid amount to hold" }),
+    Network: () => _translateCopy("copy.dcfcfab9aa05", { defaultValue: "Pick a network for the token to hold" }),
+    Token: () => _translateCopy("copy.963ad3568bb8", { defaultValue: "Pick a token to hold" }),
   },
   ppv: {
-    Amount: () => _translateCopy("copy.e22cf9374727", { defaultValue: "Amount for pay per view is invalid!" }),
-    Network: () => _translateCopy("copy.e7acf4bc1b06", { defaultValue: "Network for pay per view is invalid!" }),
-    Token: () => _translateCopy("copy.d4eb6fda8fe3", { defaultValue: "Token for pay per view is invalid!" }),
+    Amount: () => _translateCopy("copy.e22cf9374727", { defaultValue: "Enter a valid pay per view price" }),
+    Network: () => _translateCopy("copy.e7acf4bc1b06", { defaultValue: "Pick a network for pay per view" }),
+    Token: () => _translateCopy("copy.d4eb6fda8fe3", { defaultValue: "Pick a token for pay per view" }),
   },
   bounty: {
-    Amount: () => _translateCopy("copy.50b673fa43b4", { defaultValue: "Amount for bounty is invalid!" }),
-    Network: () => _translateCopy("copy.2e1a46a3919a", { defaultValue: "Network for bounty is invalid!" }),
-    Token: () => _translateCopy("copy.e6bae7d28e51", { defaultValue: "Token for bounty is invalid!" }),
+    Amount: () => _translateCopy("copy.50b673fa43b4", { defaultValue: "Enter a valid bounty amount" }),
+    Network: () => _translateCopy("copy.2e1a46a3919a", { defaultValue: "Pick a network for the bounty" }),
+    Token: () => _translateCopy("copy.e6bae7d28e51", { defaultValue: "Pick a token for the bounty" }),
   },
 };
 
@@ -378,7 +378,7 @@ export const isValidDataForMinting = (
     if (amount < lockAmountMin)
       return {
         isError: true,
-        error: _translateCopy("copy.7b1032268e7d", { defaultValue: "Amount for lock content is too small!" }),
+        error: _translateCopy("copy.7b1032268e7d", { defaultValue: "The amount to hold is too small" }),
         errorKey: streamInfoKeys.lockContentAmount,
       };
   }
@@ -427,7 +427,7 @@ export const isValidDataForMinting = (
     if (!addBountyTotalAmount || addBountyTotalAmount < bountyAmountMin) {
       return {
         isError: true,
-        error: _translateCopy("copy.96f1ccf71438", { defaultValue: "You need to input correct bounty amount!" }),
+        error: _translateCopy("copy.96f1ccf71438", { defaultValue: "Enter a valid bounty amount" }),
         errorKey: addBountyToken.symbol,
       };
     }
@@ -440,7 +440,7 @@ export const isValidDataForMinting = (
     if (bountyTokenBalance < addBountyTotalAmount) {
       return {
         isError: true,
-        error: _translateCopy("copy.739990f19e2d", { defaultValue: "You need to have enough token balance to add bounty! Your balance is {{value1}} {{value2}}", value1: bountyTokenBalance, value2: addBountyToken.symbol }),
+        error: _translateCopy("copy.739990f19e2d", { defaultValue: "Not enough tokens for this bounty. You have {{value1}} {{value2}}", value1: bountyTokenBalance, value2: addBountyToken.symbol }),
         errorKey: addBountyToken.symbol,
       };
     }

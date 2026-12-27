@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -19,7 +20,6 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
-  ScrollView,
   TextInput,
 } from "react-native";
 
@@ -86,11 +86,9 @@ const AccountCard: React.FC<{
   // the balance AND the grandfathered lock together, so a holder does not wear
   // a lower badge here than on their own profile.
   const badgeImg = getBadgeUrlFor(seller as any);
-  const since = accountSince(seller.accountCreatedAt);
   const facts = [
     t("accounts.followersCount", { compact: compactCount(seller.followers) }),
     Number(seller.uploads) > 0 && t("accounts.uploadsCount", { compact: compactCount(seller.uploads) }),
-    !!since && t("accounts.since", { year: since }),
   ].filter(Boolean);
 
   return (
@@ -248,9 +246,8 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
           {/* flexGrow: 0 is load-bearing — RN's baseHorizontal style is
               {flexGrow: 1}, so without it this strip expands and squashes the
               grid below it. contentContainerStyle cannot fix that. */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
+          <FadeEdgeRow
+            fadeWidth={CHIP_FADE}
             style={styles.chipScroll}
             contentContainerStyle={[styles.chipRow, { paddingHorizontal: side }]}
           >
@@ -279,7 +276,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
                 </Text>
               </Pressable>
             ))}
-          </ScrollView>
+          </FadeEdgeRow>
 
           {isLoading ? (
             <PageContentSkeleton count={6} />

@@ -37,6 +37,9 @@ jest.mock('../libs/ai-consent', () => {
   };
 });
 
+// Its fade is a native mask. A row in a test is just its scroller.
+jest.mock('../components/ui/FadeEdgeRow', () => ({ FadeEdgeRow: 'ScrollView', CHIP_FADE: 28 }));
+
 jest.mock('expo-secure-store', () => {
   const store: Record<string, string> = {};
   return {

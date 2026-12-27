@@ -19,6 +19,7 @@ import { offerCardTrade, type TradingCardData } from "../../services/cards.servi
 import { WrongChainError } from "../../services/nft-market.service";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
+import SheetEmpty from "../ui/SheetEmpty";
 
 interface Props {
   /** The card you want (one of theirs). */
@@ -119,9 +120,7 @@ const CardTradeSheet: React.FC<Props> = ({ want, owner, ownerName, onClose }) =>
       ) : isError && !mine ? (
         <LoadErrorState compact onRetry={refetch} />
       ) : tradeable.length === 0 ? (
-        <Text style={styles.empty}>
-          {t("cards.noneToTrade", { defaultValue: "You have no cards to trade yet. Buy a fraction on the market to get your first card." })}
-        </Text>
+        <SheetEmpty icon="fractions" text={t("cards.noneToTrade", { defaultValue: "You have no cards to trade yet. Buy a fraction on the market to get your first card." })} />
       ) : (
         <View style={styles.grid}>
           {tradeable.map((c) => (
@@ -176,7 +175,6 @@ const styles = StyleSheet.create({
   },
   placeholderText: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
   yours: { marginTop: 18, marginBottom: 8 },
-  empty: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, paddingVertical: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   cell: { width: "31.5%" },
   cta: { marginTop: 18 },

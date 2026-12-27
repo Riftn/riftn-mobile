@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { tokenLabel } from '../libs/token-label';
 /**
@@ -10,7 +11,7 @@ import { tokenLabel } from '../libs/token-label';
  * bounty you worked can never be a draft — exactly as on web.
  */
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, Pressable, FlatList, ScrollView, TextInput } from "react-native";
+import { View, Text, StyleSheet, Pressable, FlatList, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -259,9 +260,8 @@ export default function WorkHistoryScreen() {
             )}
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
+          <FadeEdgeRow
+            fadeWidth={CHIP_FADE}
             style={styles.strip}
             contentContainerStyle={[styles.chipRow, { paddingHorizontal: 0 }]}
           >
@@ -276,7 +276,7 @@ export default function WorkHistoryScreen() {
                 </Text>
               </Pressable>
             ))}
-          </ScrollView>
+          </FadeEdgeRow>
         </>) : null}
       </ScreenHeader>
 

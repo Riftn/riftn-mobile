@@ -60,6 +60,7 @@ import NameBadge from "../common/NameBadge";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
 import { personName } from "../../libs/person-name";
+import SheetEmpty from "../ui/SheetEmpty";
 const SHEET_FRACTION = 0.6;
 const PAGE_LIMIT = 50;
 
@@ -348,7 +349,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
             </View>
           ) : people.length === 0 && anonymousCount === 0 ? (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <Text style={{ color: "#6F7174", fontSize: 14 }}>{forChat ? t("reactionInfo.empty") : t("comments.noLikesYet")}</Text>
+              <SheetEmpty icon="profile" text={forChat ? t("reactionInfo.empty") : t("comments.noLikesYet")} />
             </View>
           ) : (
             <FlatList

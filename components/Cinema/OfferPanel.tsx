@@ -20,6 +20,7 @@ import {
   type JustWatchProvider,
   type JustWatchTitleDetail,
 } from "../../services/justwatch.service";
+import SheetEmpty from "../ui/SheetEmpty";
 
 /** Render order: cheapest to the viewer first. */
 const SECTIONS = [
@@ -120,9 +121,7 @@ export default function OfferPanel({
       </View>
 
       {grouped.length === 0 && detail.upcoming.length === 0 && (
-        <View style={styles.box}>
-          <Text style={styles.muted}>{t("cinema.nothingHere")}</Text>
-        </View>
+        <SheetEmpty icon="tv" text={t("cinema.nothingHere")} />
       )}
 
       {grouped.map((section) => (

@@ -35,6 +35,7 @@ import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSubscriptionCredits } from "../../hooks/useSubscriptionCredits";
 import Icon from "../ui/Icon";
 import { FIELD_TEXT } from "../../theme/inputs";
+import SheetEmpty from "../ui/SheetEmpty";
 
 const ASSET_NAMES: Record<string, string> = {
   DHB: "Riftn",
@@ -277,7 +278,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
         </View>
       )}
       {filteredAssets.length === 0 && !showArc && !showSubscription && (
-        <Text className="text-sm text-theme-neutrals-400 text-center py-4">{t("common.noResults")}</Text>
+        <SheetEmpty icon="search" text={t("common.noResults")} />
       )}
       {filteredAssets.map((asset) => (
         <View key={asset.name} className="mb-1">

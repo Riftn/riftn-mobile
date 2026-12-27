@@ -13,6 +13,7 @@ import { queueUploads, subscribeUploads, type UploadJob } from "../../libs/drive
 import { toastError } from "../../libs/toast";
 import { driveApi, formatBytes, isProgramFile, type DriveFile } from "../../services/drive.service";
 import type { PostFileDraft } from "../../services/post-files.service";
+import SheetEmpty from "../ui/SheetEmpty";
 
 export default function PostFilePicker({ onClose, onPick }: { onClose: () => void; onPick: (file: PostFileDraft) => void }) {
   const { t } = useTranslation();
@@ -114,7 +115,7 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
         })}
         {isLoading ? <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           : isError ? <KitButton variant="quiet" label={t("postFile.retry")} style={{ marginTop: 16 }} onPress={() => void refetch()} />
-            : !folders.length && !files.length ? <Text style={styles.empty}>{query ? t("postFile.noMatch") : t("postFile.empty")}</Text> : null}
+            : !folders.length && !files.length ? <SheetEmpty icon={query ? "search" : "posts"} text={query ? t("postFile.noMatch") : t("postFile.empty")} /> : null}
       </View>
     </FilesSheet>
   );

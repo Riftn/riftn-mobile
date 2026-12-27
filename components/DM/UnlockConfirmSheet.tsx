@@ -9,7 +9,7 @@ import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, FadeInDown, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -87,10 +87,10 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
             <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))} style={styles.doneCircle}>
               <Icon name="Check" size={28} color="#F9FBFF" />
             </Animated.View>
-            <Animated.Text entering={FadeInDown.delay(120).duration(300)} style={styles.doneTitle}>
+            <Text style={styles.doneTitle}>
               {t("dmPaidLock.unlocked", "Unlocked")}
-            </Animated.Text>
-            <Animated.Text entering={FadeInDown.delay(200).duration(300)} style={styles.sub}>{doneLabel}</Animated.Text>
+            </Text>
+            <Text style={styles.sub}>{doneLabel}</Text>
           </View>
         ) : (
           <View style={styles.content}>

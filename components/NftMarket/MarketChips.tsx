@@ -4,8 +4,9 @@
  * tabs. Twin of riftn-web components/app/market/MarketChips.tsx.
  */
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import { useKitColors, useTileGlass } from "../page/PageKit";
 import { CHAIN_DOT, CHAIN_ORDER } from "../../libs/market/chain-dot";
 import { formatCount } from "../../libs/format-count";
@@ -49,18 +50,16 @@ export function MarketChip({ on, label, dot, count: total, onPress, testID }: {
 /** Chips on one line that scrolls sideways. `inset`: the page gutter it runs across. */
 export function ChipRow({ children, label, inset = 16 }: { children: React.ReactNode; label?: string; inset?: number }) {
   return (
-    <ScrollView
-      horizontal
+    <FadeEdgeRow
       nestedScrollEnabled
-      keyboardShouldPersistTaps="handled"
-      showsHorizontalScrollIndicator={false}
+      fadeWidth={CHIP_FADE}
       accessibilityLabel={label}
       // flexGrow: 0, or a sideways row grows down the screen.
       style={{ flexGrow: 0, marginHorizontal: -inset }}
       contentContainerStyle={{ gap: 8, paddingHorizontal: inset, alignItems: "center" }}
     >
       {children}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

@@ -38,6 +38,7 @@ import { personName, personHandle } from "../../libs/person-name";
 import { ConfirmTick } from '../ui/ConfirmTick';
 import { haptic } from '../../libs/haptics';
 import PageContentSkeleton from './PageContentSkeleton';
+import SheetEmpty from "../ui/SheetEmpty";
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -514,10 +515,7 @@ export default function TeamUpSheet({
             ) : teams.isLoadingError ? (
               <LoadErrorState compact onRetry={teams.refetch} />
             ) : (teams.data ?? []).length === 0 ? (
-              <View style={styles.empty}>
-                <Icon name="Users" size={24} color="#52525B" />
-                <Text style={styles.emptyText}>{t('teamUp.none')}</Text>
-              </View>
+              <SheetEmpty icon="team-up" text={t('teamUp.none')} />
             ) : (teams.data ?? []).map(candidate => {
               const full = candidate.memberCount >= candidate.maxMembers;
               const pending = !team && candidate.myRequestPending === true;
@@ -687,8 +685,6 @@ const styles = StyleSheet.create({
   sectionHead: { gap: 3, marginTop: 4 },
   searchWrap: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderRadius: 10, paddingHorizontal: 11 },
   searchInput: { flex: 1, color: '#FFFFFF', fontSize: 14, paddingVertical: 8 },
-  empty: { alignItems: 'center', gap: 7, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderRadius: 12, paddingVertical: 24 },
-  emptyText: { color: '#A1A1AA', fontSize: 13 },
   teamCard: { gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)", paddingVertical: 12 },
   teamRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   joinButton: { minHeight: 34, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 9, paddingHorizontal: 13 },

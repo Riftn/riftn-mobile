@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { CHIP_FADE, FadeEdgeRow } from "./FadeEdgeRow";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useFlatPage } from "../page/openPage";
 import { glowLine } from "./glow";
@@ -41,11 +42,9 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, style, disab
   // Hsla is left alone by the System Light tone pass.
   const accent = inDarkRoom && themeAccent === "#FFFFFF" ? "hsla(0, 0%, 100%, 1)" : themeAccent;
   return (
-    <ScrollView
-      horizontal
+    <FadeEdgeRow
       nestedScrollEnabled
-      keyboardShouldPersistTaps="handled"
-      showsHorizontalScrollIndicator={false}
+      fadeWidth={CHIP_FADE}
       accessibilityRole="tablist"
       // -12 lines the first label up with the content edge; the bottom pad
       // leaves room for the glow.
@@ -57,7 +56,7 @@ export function GlowTabs<T extends string>({ tabs, value, onChange, style, disab
         <GlowTabButton key={tab.id} label={tab.label} icon={tab.icon} on={tab.id === value} disabled={disabled} accent={accent}
           onPress={() => { if (tab.id !== value) onChange(tab.id); }} />
       ))}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

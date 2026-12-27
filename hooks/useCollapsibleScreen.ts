@@ -26,10 +26,12 @@ const WAITING = { opacity: 0 } as const;
  *
  * Usage — note that the header is rendered last, over the scroller:
  *
- *   const { headerProps, listProps, refreshOffset } = useCollapsibleScreen('stores');
+ *   const { headerProps, underProps, listProps, refreshOffset } = useCollapsibleScreen('stores');
  *   ...
- *   <Animated.FlatList {...listProps({ padding: 16 })}
- *     refreshControl={<RefreshControl progressViewOffset={refreshOffset} … />} />
+ *   <UnderHeader {...underProps}>
+ *     <Animated.FlatList {...listProps({ padding: 16 })}
+ *       refreshControl={<RefreshControl progressViewOffset={refreshOffset} … />} />
+ *   </UnderHeader>
  *   <CollapsibleHeader {...headerProps}><ScreenHeader title={…} /></CollapsibleHeader>
  *
  * The list must be an `Animated.*` component — `scrollHandler` is a Reanimated
@@ -79,6 +81,8 @@ export function useCollapsibleScreen(name: string, options?: { bottomPadding?: n
   return {
     /** Spread onto <CollapsibleHeader>. */
     headerProps: { style: headerAnimatedStyle, onLayout: onHeaderLayout, headerRef },
+    /** Spread onto the <UnderHeader> around the scroller. */
+    underProps: { height: headerHeight, slide: translateY },
     /** Spread onto the Animated scroller; pass any extra content padding. */
     listProps,
     /** For RefreshControl's progressViewOffset. */

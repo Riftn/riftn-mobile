@@ -10,6 +10,7 @@ import Icon from "../ui/Icon";
 import { useRtlRows } from "../../libs/rtl-rows";
 import { SUPPORTED_LANGUAGES, chooseLanguage } from "../../i18n";
 import { toastError } from "../../libs/toast";
+import SheetEmpty from "../ui/SheetEmpty";
 
 export type LanguageSelectModalProps = {
   visible: boolean;
@@ -161,12 +162,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
               );
             })}
             {filtered.length === 0 && (
-              <View className="px-4 py-8 items-center">
-                <Icon name="Search" size={22} color="#4b5563" />
-                <Text className="text-theme-neutrals-500 text-sm mt-2">
-                  {t("settings.noLanguagesFound")}
-                </Text>
-              </View>
+              <SheetEmpty icon="search" text={t("settings.noLanguagesFound")} />
             )}
           </View>
         </SheetScrollView>

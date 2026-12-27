@@ -1,7 +1,7 @@
 const en = {
   dashboard: 'Dashboard', feedback: 'Feedback', performance: 'Performance', all: 'All campaigns',
   week: 'Last 7 days', latest: 'Latest feedback', responses: 'Responses', view: 'View all',
-  empty: 'No feedback yet. Responses from sponsored ads will appear here.',
+  empty: 'No feedback yet',
   privacy: 'Leave out personal details', sent: 'Feedback sent', give: 'Give feedback',
   report: 'Report ad', reported: 'Reported', sendReport: 'Send report', send: 'Send feedback',
   review: 'What should we review?', comment: 'Add a comment', sending: 'Sending…',
@@ -16,7 +16,7 @@ const locales: Record<string, typeof en> = {
   es: {
     dashboard: 'Panel', feedback: 'Opiniones', performance: 'Rendimiento', all: 'Todas las campañas',
     week: 'Últimos 7 días', latest: 'Últimas opiniones', responses: 'Respuestas', view: 'Ver todo',
-    empty: 'Sin opiniones por ahora. Aquí aparecerán las respuestas a tus anuncios.',
+    empty: 'Sin opiniones por ahora',
     privacy: 'Evita incluir datos personales', sent: 'Opinión enviada', give: 'Opinar',
     report: 'Denunciar anuncio', reported: 'Denunciado', sendReport: 'Enviar denuncia', send: 'Enviar opinión',
     review: '¿Qué debemos revisar?', comment: 'Añadir un comentario', sending: 'Enviando…',
@@ -29,7 +29,7 @@ const locales: Record<string, typeof en> = {
   fr: {
     dashboard: 'Tableau de bord', feedback: 'Avis', performance: 'Performances', all: 'Toutes les campagnes',
     week: '7 derniers jours', latest: 'Derniers avis', responses: 'Réponses', view: 'Tout voir',
-    empty: 'Pas encore d’avis. Les réponses aux annonces apparaîtront ici.',
+    empty: 'Pas encore d’avis',
     privacy: 'Évitez les données personnelles', sent: 'Avis envoyé', give: 'Donner un avis',
     report: 'Signaler l’annonce', reported: 'Signalée', sendReport: 'Envoyer le signalement', send: 'Envoyer mon avis',
     review: 'Que devons-nous vérifier ?', comment: 'Ajouter un commentaire', sending: 'Envoi…',
@@ -42,7 +42,7 @@ const locales: Record<string, typeof en> = {
   tr: {
     dashboard: 'Panel', feedback: 'Geri bildirim', performance: 'Performans', all: 'Tüm kampanyalar',
     week: 'Son 7 gün', latest: 'Son geri bildirimler', responses: 'Yanıtlar', view: 'Tümünü gör',
-    empty: 'Henüz geri bildirim yok. Reklam yanıtları burada görünecek.',
+    empty: 'Henüz geri bildirim yok',
     privacy: 'Kişisel bilgi eklemeyin', sent: 'Gönderildi', give: 'Geri bildirim ver',
     report: 'Reklamı bildir', reported: 'Bildirildi', sendReport: 'Şikayeti gönder', send: 'Geri bildirim gönder',
     review: 'Neyi inceleyelim?', comment: 'Yorum ekle', sending: 'Gönderiliyor…',
@@ -55,7 +55,7 @@ const locales: Record<string, typeof en> = {
   nl: {
     dashboard: 'Dashboard', feedback: 'Feedback', performance: 'Prestaties', all: 'Alle campagnes',
     week: 'Laatste 7 dagen', latest: 'Laatste feedback', responses: 'Reacties', view: 'Alles bekijken',
-    empty: 'Nog geen feedback. Reacties op advertenties verschijnen hier.',
+    empty: 'Nog geen feedback',
     privacy: 'Laat persoonlijke gegevens weg', sent: 'Feedback verzonden', give: 'Feedback geven',
     report: 'Advertentie melden', reported: 'Gemeld', sendReport: 'Melding versturen', send: 'Feedback versturen',
     review: 'Wat moeten we onderzoeken?', comment: 'Opmerking toevoegen', sending: 'Verzenden…',
@@ -68,7 +68,7 @@ const locales: Record<string, typeof en> = {
   ar: {
     dashboard: 'لوحة التحكم', feedback: 'الآراء', performance: 'الأداء', all: 'كل الحملات',
     week: 'آخر ٧ أيام', latest: 'أحدث الآراء', responses: 'الردود', view: 'عرض الكل',
-    empty: 'لا توجد آراء بعد. ستظهر الردود على إعلاناتك هنا.',
+    empty: 'لا توجد آراء بعد',
     privacy: 'تجنب المعلومات الشخصية', sent: 'تم إرسال الرأي', give: 'شارك رأيك',
     report: 'أبلغ عن الإعلان', reported: 'تم الإبلاغ', sendReport: 'إرسال البلاغ', send: 'إرسال الرأي',
     review: 'ما الذي علينا مراجعته؟', comment: 'أضف تعليقًا', sending: 'جارٍ الإرسال…',

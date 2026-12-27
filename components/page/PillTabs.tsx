@@ -1,6 +1,6 @@
 import { immersiveTabOffset } from "../../libs/immersiveTabs";
 import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type ScrollView } from "react-native";
 import { Image } from "expo-image";
 import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -9,6 +9,7 @@ import { FEED_PILL_RADIUS, FeedPillIndicator } from "../ui/FeedPillSurface";
 import { PILL_ROW_HEIGHT as ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
 import { useOpenPage } from "./openPage";
 import { formatCount } from "../../libs/format-count";
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import type { PageTab } from "./PageKit";
 
 /** Home's indicator: 35pt tall, 95% of its tab. */
@@ -19,6 +20,7 @@ const SLIDE = { duration: 400, easing: Easing.bezier(0.16, 1, 0.3, 1) } as const
 
 /** Space each side of a word tab on the open page; its underline stops there. */
 const OPEN_TAB_PAD = 10;
+
 
 type Box = { x: number; w: number };
 
@@ -90,16 +92,14 @@ export default function PillTabs<T extends string>({
   const indicator = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: w.value }));
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      onLayout={(event) => {
-        viewportWidth.current = event.nativeEvent.layout.width;
+    <FadeEdgeRow
+      scrollRef={scrollRef}
+      onRowWidth={(width) => {
+        viewportWidth.current = width;
         place(false);
       }}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      directionalLockEnabled
-      alwaysBounceVertical={false}
+      // Named tabs that run past the pill dissolve at its side, like the website's.
+      fadeWidth={iconOnly ? undefined : CHIP_FADE}
       style={[styles.scroll, scroller && styles.scrollerHeight]}
       contentContainerStyle={styles.row}
       accessibilityRole="tablist"
@@ -162,7 +162,7 @@ export default function PillTabs<T extends string>({
           );
         })}
       </View>
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

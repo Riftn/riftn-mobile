@@ -21,6 +21,7 @@ import {
 import SheetModal from '../ui/SheetModal';
 import { DrawerSurface } from '../ui/SheetGlass';
 import KeyboardSpace, { useKeyedHeight } from '../ui/KeyboardSpace';
+import SheetEmpty from "../ui/SheetEmpty";
 
 interface Props {
   prompt?: string;
@@ -214,7 +215,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
               className="mb-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-theme-neutrals-100"
             />}
             <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={{ flexShrink: 1 }} contentContainerStyle={{ paddingBottom: 4 }}>
-              {!visibleOptions.length && <Text className="p-4 text-theme-neutrals-400">{t('common.noResults')}</Text>}
+              {!visibleOptions.length && <SheetEmpty icon="search" text={t('common.noResults')} />}
               {visibleOptions.map((option) => (
                 <Pressable key={option.id} onPress={() => choose(option.id)} className="min-h-12 flex-row items-center gap-3 border-b border-white/10 py-3" accessibilityRole="radio" accessibilityState={{ checked: option.id === current }}>
                   <View className="flex-1">

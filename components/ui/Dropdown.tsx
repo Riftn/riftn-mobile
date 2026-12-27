@@ -8,6 +8,7 @@ import { SheetScrollView } from "./DraggableSheet";
 import { useAppTheme } from "../../context/ThemeContext";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useRiseFocus } from "../../hooks/useRiseFocus";
+import SheetEmpty from "./SheetEmpty";
 
 export type DropdownOption = { label: string; value: string; disabled?: boolean };
 
@@ -96,9 +97,7 @@ const Dropdown: React.FC<Props> = ({
           )}
 
           {filtered.length === 0 ? (
-            <View className="py-8 items-center">
-              <Text className="text-theme-neutrals-400">{t("common.noResults")}</Text>
-            </View>
+            <SheetEmpty icon="search" text={t("common.noResults")} />
           ) : (
             <FlatList
               renderScrollComponent={(props) => <SheetScrollView {...props} />}

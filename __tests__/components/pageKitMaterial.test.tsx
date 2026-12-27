@@ -21,6 +21,7 @@ jest.mock('react-native-reanimated', () => ({
   withTiming: (value: number) => value,
 }));
 jest.mock('../../components/ui/FeedPillSurface', () => ({ FEED_PILL_RADIUS: 12, FeedPillIndicator: () => null }));
+jest.mock('../../components/ui/FadeEdgeRow', () => ({ FadeEdgeRow: 'ScrollView' }));
 jest.mock('../../components/ui/ThemeSurface', () => ({ __esModule: true, default: 'ThemeSurface' }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => {
   const palette = jest.requireActual('../../theme/colors');

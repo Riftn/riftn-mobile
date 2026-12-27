@@ -18,7 +18,7 @@ import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
-import { PageTabs } from "../page/PageKit";
+import { PageEmpty, PageTabs } from "../page/PageKit";
 import type { FractionListing } from "../../hooks/useFractionMarket";
 import type { PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useHiddenCards } from "../../hooks/useHiddenCards";
@@ -127,16 +127,11 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
       {filter === "deleted" ? (
         <DeletedFractions positions={deletedPosts} />
       ) : shown.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyText}>
-            {inHidden ? t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" }) : t("fractions.ownNoneMatch", { defaultValue: "None of your fractions here" })}
-          </Text>
-          {inHidden ? (
-            <Text style={styles.emptyHint}>
-              {t("fractions.ownNoneHiddenHint", { defaultValue: "Posts you hide from this list wait here. They leave your profile too, and you still own them." })}
-            </Text>
-          ) : null}
-        </View>
+        <PageEmpty
+          icon="fractions"
+          title={inHidden ? t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" }) : t("fractions.ownNoneMatch", { defaultValue: "None of your fractions here" })}
+          body={inHidden ? t("fractions.ownNoneHiddenHint", { defaultValue: "Posts you hide from this list wait here. They leave your profile too, and you still own them." }) : undefined}
+        />
       ) : (
         <FractionPositionGrid
           positions={shown}
@@ -260,9 +255,6 @@ export function OwnedFractionsBar({ owned, listings, bottom }: { owned: Owned; l
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
   chips: { paddingHorizontal: 0, paddingVertical: 0 },
-  empty: { alignItems: "center", gap: 6, paddingVertical: 28, paddingHorizontal: 20 },
-  emptyText: { color: "#D4D4D8", fontSize: 13, textAlign: "center" },
-  emptyHint: { color: "#A1A1AA", fontSize: 12, textAlign: "center", lineHeight: 17 },
   menu: { gap: 8 },
   barSlot: { position: "absolute", left: 16, right: 16 },
   bar: {

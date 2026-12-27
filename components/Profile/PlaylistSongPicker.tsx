@@ -13,6 +13,7 @@ import { addItemToFolder } from "../../services/bookmark.service";
 import { getImageUrl } from "../../libs/misc";
 import { toastError } from "../../libs/toast";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import SheetEmpty from "../ui/SheetEmpty";
 
 type Scope = "all" | "mine";
 
@@ -114,7 +115,7 @@ export default function PlaylistSongPicker({ visible, playlistId, address, onClo
         ) : results.isLoadingError ? (
           <LoadErrorState compact onRetry={results.refetch} />
         ) : !items.length ? (
-          <Text style={[styles.sub, styles.empty]}>{t("bookmarks.playlist.noSongs", { defaultValue: "No songs or music videos found." })}</Text>
+          <SheetEmpty icon="audio" text={t("bookmarks.playlist.noSongs", { defaultValue: "No songs or music videos found." })} />
         ) : (
           <FlatList
             data={items}
@@ -136,7 +137,6 @@ const styles = StyleSheet.create({
     color: "#F9FBFF", borderColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderRadius: 12,
     paddingHorizontal: 12, height: 42, fontSize: 14,
   },
-  empty: { textAlign: "center", paddingVertical: 40 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   cover: {
     width: 44, height: 44, borderRadius: 9, overflow: "hidden",

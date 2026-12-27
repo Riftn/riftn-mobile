@@ -17,6 +17,7 @@ import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import ChoiceDot from "./ChoiceDot";
+import SheetEmpty from "../ui/SheetEmpty";
 
 /** Who may ring you, and the people on your own list. */
 export default function CallAccessSheet({ visible, onClose, value, onPick }: {
@@ -146,13 +147,12 @@ function CallList({ onLeave, owner, list, loading, failed, retry }: {
       ) : broken ? (
         <LoadErrorState compact onRetry={() => { if (failed) retry(); else void matches.refetch(); }} />
       ) : people.length === 0 ? (
-        <View style={styles.note}>
-          <Text style={[styles.help, styles.centre]} accessibilityLiveRegion="polite">
-            {!searching ? t("callList.empty")
+        <SheetEmpty
+          icon={searching ? "search" : "profile"}
+          text={!searching ? t("callList.empty")
               : term.length < 2 ? t("settings.freeDmSearchMin", "Enter at least two characters.")
                 : t("settings.freeDmNoMatches", "No matching users.")}
-          </Text>
-        </View>
+        />
       ) : people.map((person, i) => {
         const name = personName(person);
         const on = chosen.has(person.address.toLowerCase());
@@ -190,12 +190,10 @@ const styles = StyleSheet.create({
   words: { flex: 1, minWidth: 0 },
   name: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
   help: { color: "#A1A1AA", fontSize: 13, lineHeight: 18 },
-  centre: { textAlign: "center" },
   list: { paddingTop: 16 },
   section: { color: "#A1A1AA", fontSize: 13, fontWeight: "500", marginBottom: 8 },
   search: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.07)", gap: 8 },
   input: { flex: 1, minHeight: 44, color: "#FFFFFF", fontSize: 15 },
-  note: { alignItems: "center", gap: 12, paddingVertical: 24, paddingHorizontal: 12 },
   person: { minHeight: 60 },
   end: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

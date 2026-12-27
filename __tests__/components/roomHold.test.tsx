@@ -15,6 +15,8 @@ const mockRoom = jest.fn(() => ({
   isLoading: false, isHost: false, addReaction: mockAdd, removeReaction: mockRemove,
 }));
 
+jest.mock('../../components/ui/SheetEmpty', () => ({ __esModule: true, default: 'SheetEmpty' }));
+jest.mock('../../components/ui/EmptyArt', () => ({ __esModule: true, default: 'EmptyArt' }));
 jest.mock("../../components/ui/LoadErrorState", () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/Premium/PremiumMark', () => ({ PremiumMark: () => null }));
 jest.mock('../../hooks/useComposeTranslate', () => ({ useComposeTranslate: () => ({ busy: false, lang: 'en', pickerOpen: false }) }));

@@ -144,7 +144,7 @@ function useRise(index: number | undefined) {
   const v = useSharedValue(index === undefined ? 1 : 0);
   useEffect(() => {
     if (index === undefined) return;
-    v.value = withDelay(index * 45, withTiming(1, { duration: 460, easing: Easing.bezier(0.25, 0.8, 0.25, 1) }));
+    v.value = withDelay(Math.min(index, 8) * 25, withTiming(1, { duration: 280, easing: Easing.bezier(0.25, 0.8, 0.25, 1) }));
   }, [index, v]);
   return useAnimatedStyle(() => ({
     opacity: v.value,

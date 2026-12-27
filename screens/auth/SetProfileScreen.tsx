@@ -32,8 +32,8 @@ import SmartImage from "../../components/common/SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import PageContentSkeleton from "../../components/common/PageContentSkeleton";
 import PageSafeArea from "../../components/common/PageSafeArea";
-import { PageShade } from "../../components/common/WindowEdges";
-import { useFocusEffect, CommonActions } from "@react-navigation/native";
+import { useSceneVeil } from "../../components/theme/SceneVeil";
+import { useFocusEffect, useIsFocused, CommonActions } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -92,6 +92,8 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
   const { completeUsername, signOut } = useAuthActions();
   const { t, i18n } = useTranslation();
   const { colors, isLight: themeIsLight, skin } = useAppTheme();
+  // A canvas theme's live backdrop shows through, turned down so text stays readable.
+  useSceneVeil(useIsFocused() && !!skin && !themeIsLight);
   // System Light keeps the dark palette and flips greys on the way out, so
   // this screen picks dark values there and lets that pass turn them.
   const isLight = themeIsLight && !isLightToneOn();
@@ -652,8 +654,6 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
 
   return (
     <PageSafeArea style={{ backgroundColor: skin ? "transparent" : colors.background }}>
-      {/* A canvas theme's live backdrop shows through, with a veil so text stays readable. */}
-      {skin && !themeIsLight ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={keyboardOffset}

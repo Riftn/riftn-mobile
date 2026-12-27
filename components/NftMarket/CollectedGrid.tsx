@@ -416,10 +416,11 @@ export default function CollectedGrid({ address, own, showSwitch, profileHint, q
           action={<KitButton label={t("common.retry")} variant="quiet" onPress={() => { void q.refetch(); }} />}
         />
       ) : onHidden && !shown.length && !hasNextPage ? (
-        <View style={styles.none}>
-          <Text style={styles.noneTitle}>{t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" })}</Text>
-          <Text style={[styles.muted, styles.noneText]}>{t("fractions.noneHiddenNftHint", { defaultValue: "NFTs you hide from this list wait here. You still own them." })}</Text>
-        </View>
+        <PageEmpty
+          icon="nfts"
+          title={t("fractions.ownNoneHidden", { defaultValue: "Nothing hidden" })}
+          body={t("fractions.noneHiddenNftHint", { defaultValue: "NFTs you hide from this list wait here. You still own them." })}
+        />
       ) : shown.length === 0 && selected.length > 0 ? null : shown.length === 0 ? (
         <PageEmpty
           icon="nfts"
@@ -564,9 +565,6 @@ const styles = StyleSheet.create({
   notice: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   noticeText: { flex: 1 },
   more: { alignItems: "center", paddingTop: 2 },
-  none: { alignItems: "center", gap: 6, paddingVertical: 28, paddingHorizontal: 20 },
-  noneTitle: { color: "#D4D4D8", fontSize: 13 },
-  noneText: { textAlign: "center" },
   removeHit: { position: "absolute", top: 0, right: 0, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   removeBadge: {
     width: 24,

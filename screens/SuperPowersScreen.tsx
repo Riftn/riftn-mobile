@@ -58,6 +58,7 @@ import { systemColors } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import SheetEmpty from "../components/ui/SheetEmpty";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -360,10 +361,7 @@ export default function SuperPowersScreen() {
 
           <ScrollView style={styles.historyList} contentContainerStyle={styles.historyListContent}>
             {historyBookings.length === 0 ? (
-              <View style={styles.historyEmpty}>
-                <Icon name="History" size={25} color="#71717A" />
-                <Text style={styles.historyEmptyText}>{t("superpowers.noPastUsage")}</Text>
-              </View>
+              <SheetEmpty icon="superpowers" text={t("superpowers.noPastUsage")} />
             ) : (
               historyBookings.map(booking => {
                 const notificationPower = booking.power === "signal_flare" || booking.power === "harpoon";
@@ -441,7 +439,6 @@ const styles = StyleSheet.create({
   tierName: { color: "#fff", fontSize: 15, fontWeight: "600" },
   muted: { color: systemColors.mutedForeground, fontSize: 12, marginTop: 2 },
   footnote: { color: systemColors.mutedForeground, fontSize: 12, lineHeight: 17 },
-  body: { color: "#fff", fontSize: 13, lineHeight: 19 },
 
   cta: { alignSelf: "flex-start" },
 
@@ -538,8 +535,6 @@ const styles = StyleSheet.create({
   historyTitle: { color: systemColors.foreground, fontSize: 18, fontWeight: "600" },
   historyList: { maxHeight: 440 },
   historyListContent: { gap: 8 },
-  historyEmpty: { alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 32 },
-  historyEmptyText: { color: "#D4D4D8", fontSize: 13, textAlign: "center" },
   historyRow: {
     flexDirection: "row",
     alignItems: "center",

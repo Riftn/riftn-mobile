@@ -83,7 +83,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
     if (!visible || !checked || checking || closedRef.current) return;
     if (!locked) {
       closedRef.current = true;
-      toastSuccess(t("copy.3aefdd5f5915", { defaultValue: "Content unlocked!" }));
+      toastSuccess(t("copy.3aefdd5f5915", { defaultValue: "Content unlocked" }));
       onClose();
     }
   }, [visible, checked, checking, locked, onClose, t]);

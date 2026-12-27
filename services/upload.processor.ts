@@ -854,7 +854,7 @@ async function processJob(job: UploadJob): Promise<void> {
     });
   } else {
     setTimeout(() => feedEvents.requestRefresh({ quiet: true }), 3000);
-    toastSuccess(_translateCopy("copy.8a6efaa17e94", { defaultValue: "Post sent!" }), {
+    toastSuccess(_translateCopy("copy.8a6efaa17e94", { defaultValue: "Post sent" }), {
       description: _translateCopy("copy.199206f8fb40", { defaultValue: "Your post is being processed. It may take a moment to appear in your feed." }),
     });
   }

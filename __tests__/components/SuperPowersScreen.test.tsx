@@ -6,6 +6,7 @@ let mockStatus: any;
 let mockPurchases = false;
 let mockLanguage = 'en';
 const mockCancelBoost = jest.fn();
+jest.mock('../../components/ui/SheetEmpty', () => ({ __esModule: true, default: 'SheetEmpty' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable',

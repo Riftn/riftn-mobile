@@ -1,3 +1,4 @@
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
@@ -21,7 +22,6 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
-  ScrollView,
   TextInput,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -332,9 +332,8 @@ export function UsernamesBody({
           {/* flexGrow: 0 is load-bearing — RN's baseHorizontal style is
               {flexGrow: 1}, so without it this strip expands and squashes the
               grid below it. contentContainerStyle cannot fix that. */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
+          <FadeEdgeRow
+            fadeWidth={CHIP_FADE}
             style={styles.chipScroll}
             contentContainerStyle={[styles.chipRow, { paddingHorizontal: side }]}
           >
@@ -363,7 +362,7 @@ export function UsernamesBody({
                 </Text>
               </Pressable>
             ))}
-          </ScrollView>
+          </FadeEdgeRow>
 
           {isLoading ? (
             <PageContentSkeleton count={7} />

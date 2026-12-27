@@ -58,6 +58,7 @@ import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
 import { ChatLinesSkeleton } from "../LiveChat/ChatLinesSkeleton";
 import { wallRows } from "../common/RowWall";
+import EmptyArt from "../ui/EmptyArt";
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
@@ -430,7 +431,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   const listEmpty = useMemo(
     () => failed ? <LoadErrorState compact onRetry={refetch} /> : (
       <View style={styles.center}>
-        <Icon name="MessageEnvelope" size={26} color="#3F3F46" />
+        <EmptyArt icon="messages" />
         <Text style={[styles.dim, transparent && onScene]}>{emptyLabel}</Text>
       </View>
     ),

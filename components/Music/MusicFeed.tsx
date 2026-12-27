@@ -88,6 +88,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
 import { SceneGlass } from "../page/tileGlass";
 import LoadErrorState from "../ui/LoadErrorState";
+import { PageEmpty } from "../page/PageKit";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -576,25 +577,17 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       if (loadingStations) return <PageContentSkeleton section count={8} style={styles.waiting} />;
       if (retryStations) return <LoadErrorState compact onRetry={retryStations} />;
       return (
-        <View style={styles.empty}>
-          <Icon name="Radio" size={26} color="rgba(255,255,255,0.3)" />
-          <Text style={styles.emptyTitle}>
-            {isSearchingRadio ? t("music.noStationsFound") : t("music.noStationsAvailable")}
-          </Text>
-          <Text style={styles.emptyNote}>
-            {isSearchingRadio ? t("music.tryDifferentSearch") : t("music.tryAnotherGenre")}
-          </Text>
-        </View>
+        <PageEmpty
+          icon={isSearchingRadio ? "search" : "audio"}
+          title={isSearchingRadio ? t("music.noStationsFound") : t("music.noStationsAvailable")}
+        />
       );
     }
     if (tab === "videos") {
       if (musicVideos.isLoading) return <View>{[0, 1, 2, 3, 4, 5].map((row) => <CompactVideoCardSkeleton key={row} />)}</View>;
       if (musicVideos.isLoadingError) return <LoadErrorState compact onRetry={musicVideos.refetch} />;
       return (
-        <View style={styles.empty}>
-          <Icon name="Play" size={26} color="rgba(255,255,255,0.3)" />
-          <Text style={styles.emptyTitle}>{t("music.noMusicVideos")}</Text>
-        </View>
+        <PageEmpty icon="videos" title={t("music.noMusicVideos")} />
       );
     }
     return null;
@@ -874,22 +867,6 @@ const styles = StyleSheet.create({
     maxWidth: undefined,
     paddingTop: 12,
     gap: 24,
-  },
-  empty: {
-    alignItems: "center",
-    paddingVertical: 56,
-    paddingHorizontal: 32,
-    gap: 8,
-  },
-  emptyTitle: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  emptyNote: {
-    color: "rgba(255,255,255,0.4)",
-    fontSize: 12,
-    textAlign: "center",
   },
 });
 

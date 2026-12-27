@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
   I18nManager,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -12,7 +13,12 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
-import { resolveEdgeFadeMask, resolveEdgeFadeSides, resolveEdgeFadeWidths, type EdgeFadeSides } from "../../libs/edgeFadeMask";
+import { FADE_WIDTH, resolveEdgeFadeMask, resolveEdgeFadeSides, resolveEdgeFadeWidths, type EdgeFadeSides } from "../../libs/edgeFadeMask";
+
+const FADES_ITSELF = Platform.OS === "android";
+
+/** How much of a row of chips or words dissolves at a side. */
+export const CHIP_FADE = 28;
 
 /** A fast flick covers this much before the next pills stand there. */
 const NEAR_END = 2000;
@@ -29,6 +35,9 @@ const NEAR_END = 2000;
  *
  * Only a side that actually has pills hidden past it is faded — a row that
  * fits, or one scrolled to its end, is never clipped.
+ *
+ * Android fades the scroller itself: a masked row there turned solid black for
+ * half a second while its page was leaving.
  */
 export const FadeEdgeRow: React.FC<{
   children: React.ReactNode;
@@ -45,7 +54,12 @@ export const FadeEdgeRow: React.FC<{
    */
   fadeWidth?: number;
   onRowWidth?: (width: number) => void;
-}> = memo(({ children, style, contentContainerStyle, onNearEnd, scrollRef, contentOffset, fadeWidth, onRowWidth }) => {
+  accessibilityRole?: "tablist";
+  accessibilityLabel?: string;
+  testID?: string;
+  /** The row sits in a list that scrolls sideways or in a sheet. */
+  nestedScrollEnabled?: boolean;
+}> = memo(({ children, style, contentContainerStyle, onNearEnd, scrollRef, contentOffset, fadeWidth, onRowWidth, accessibilityRole, accessibilityLabel, testID, nestedScrollEnabled }) => {
   const metrics = useRef({ contentWidth: 0, offset: contentOffset?.x ?? 0 });
   const [layoutWidth, setLayoutWidth] = useState(0);
   const [sides, setSides] = useState<EdgeFadeSides>({ start: false, end: false });
@@ -83,15 +97,29 @@ export const FadeEdgeRow: React.FC<{
 
   const mask = useMemo(() => resolveEdgeFadeMask(sides, layoutWidth, widths), [sides, layoutWidth, widths]);
 
-  const masked = !!mask || fadeWidth !== undefined;
+  const masked = !FADES_ITSELF && (!!mask || fadeWidth !== undefined);
+  const lengths = useMemo(() => {
+    if (!FADES_ITSELF) return undefined;
+    const left = widths?.start ?? (sides.start ? FADE_WIDTH : 0);
+    const right = widths?.end ?? (sides.end ? FADE_WIDTH : 0);
+    // Here "start" is where the words start, the mask counts from the left.
+    return I18nManager.isRTL ? { start: right, end: left } : { start: left, end: right };
+  }, [sides, widths]);
 
   const row = (
     <ScrollView
       ref={scrollRef}
       horizontal
+      directionalLockEnabled
+      alwaysBounceVertical={false}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      nestedScrollEnabled={nestedScrollEnabled}
       contentOffset={contentOffset}
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      fadingEdgeLength={lengths}
       style={masked ? undefined : style}
       contentContainerStyle={contentContainerStyle}
       onLayout={handleLayout}

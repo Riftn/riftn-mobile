@@ -109,9 +109,7 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
       ) : (
         <PageEmpty icon={needle ? 'search' : 'profile'}
           title={needle ? t('copy.5ce6ec90ac07', { defaultValue: 'No characters match your search' })
-            : filter === 'mine' ? t('copy.cc52c8c41b88', { defaultValue: 'No characters yet' }) : t('copy.4572ea7d20e3', { defaultValue: 'No public characters yet' })}
-          body={needle ? t('copy.aae7b50a919a', { defaultValue: 'Try a different name or description.' })
-            : filter === 'mine' ? t('copy.d9a8544a6162', { defaultValue: 'Create a character to get started.' }) : undefined} />
+            : filter === 'mine' ? t('copy.cc52c8c41b88', { defaultValue: 'No characters yet' }) : t('copy.4572ea7d20e3', { defaultValue: 'No public characters yet' })} />
       )}
       {wallet && <CharacterFormSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} editing={editing} wallet={wallet} username={user?.username ?? null} />}
     </View>

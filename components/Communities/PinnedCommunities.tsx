@@ -47,6 +47,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 import { useOnOpen } from "../../hooks/useOnOpen";
 import SheetModal from "../ui/SheetModal";
+import SheetEmpty from "../ui/SheetEmpty";
 
 const MAX_PINS = 3;
 
@@ -381,7 +382,7 @@ function PinPickerModal({
           ) : failed ? (
             <LoadErrorState compact onRetry={() => setTries((n) => n + 1)} />
           ) : communities.length === 0 ? (
-            <Text style={styles.modalEmpty}>{t("communities.noCommunities")}</Text>
+            <SheetEmpty icon="communities" text={t("communities.noCommunities")} />
           ) : (
             <FlatList
               data={communities}
@@ -522,7 +523,6 @@ const styles = StyleSheet.create({
     maxHeight: "70%",
   },
   modalTitle: { color: "#fff", fontSize: 16, fontWeight: "600", marginBottom: 12 },
-  modalEmpty: { color: "#808089", textAlign: "center", paddingVertical: 24, fontSize: 14 },
   pickerRow: {
     flexDirection: "row",
     alignItems: "center",

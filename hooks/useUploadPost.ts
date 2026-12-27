@@ -285,7 +285,7 @@ export function useUploadPost() {
       if (appBounty) {
         const needed = getTotalBountyAmount(buildStreamInfo(p.monetization));
         if (!(needed > 0)) {
-          return { valid: false, error: _copy("copy.96f1ccf71438", { defaultValue: "You need to input correct bounty amount!" }) };
+          return { valid: false, error: _copy("copy.96f1ccf71438", { defaultValue: "Enter a valid bounty amount" }) };
         }
         if (appTokenBalance != null && Number(appTokenBalance) < Number(needed.toPrecision(15))) {
           return { valid: false, error: _copy("appTokens.errorInsufficient", { defaultValue: "Not enough tokens" }) };

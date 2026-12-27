@@ -195,5 +195,4 @@ export enum ScreenNames {
   Onboarding = 'Onboarding',
   SignIn = 'SignIn',
   SetProfile = 'SetProfile',
-  ImportWallet = 'ImportWallet',
 }

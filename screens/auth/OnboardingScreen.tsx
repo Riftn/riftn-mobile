@@ -27,7 +27,7 @@ import {
 } from "react-native";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
 import PageSafeArea from "../../components/common/PageSafeArea";
-import { PageShade } from "../../components/common/WindowEdges";
+import { useSceneVeil } from "../../components/theme/SceneVeil";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { useTranslation } from "react-i18next";
@@ -40,6 +40,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import ThemePicker from "../../components/Settings/ThemePicker";
 import KidsModePad from "../../components/Settings/KidsModePad";
 import PrimaryButton from "../../components/ui/PrimaryButton";
+import { SceneGlass, useOnScene } from "../../components/page/tileGlass";
 import LoginShortsStack from "../../components/auth/LoginShortsStack";
 import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import Icon from "../../components/ui/Icon";
@@ -73,7 +74,7 @@ const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
   const { skin, colors, isLight } = useAppTheme();
   // The veil keeps white text readable on a canvas; on a light page it only greys the white.
-  const veiled = !!skin && !isLight;
+  useSceneVeil(useIsFocused() && !!skin && !isLight);
   // Null until the saved step is read, so a resumed setup never flashes the welcome.
   const [welcome, setWelcome] = useState<boolean | null>(null);
   const [step, setStep] = useState(0);
@@ -206,7 +207,6 @@ const OnboardingScreen: React.FC = () => {
   if (welcome !== false) {
     return (
       <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
-        {veiled ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
         <PageSafeArea style={styles.safe}>
           {welcome ? <WelcomeStep onStart={() => setWelcome(false)} onSignIn={() => void finish()} /> : null}
         </PageSafeArea>
@@ -219,8 +219,7 @@ const OnboardingScreen: React.FC = () => {
     // unpainted, Android showed black behind dark System Light text.
     <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
       {/* A canvas theme's live backdrop shows through this screen (the auth
-          stack leaves it see-through), with a veil so text stays readable. */}
-      {veiled ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
+          stack leaves it see-through). */}
       <PageSafeArea style={styles.safe}>
         <View style={styles.header}>
           <TouchableOpacity
@@ -310,6 +309,7 @@ const WelcomeStep: React.FC<{ onStart: () => void; onSignIn: () => void }> = ({ 
 
 const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }> = ({ current, onPick }) => {
   const { t } = useTranslation();
+  const onScene = useOnScene();
   const [query, setQuery] = useState("");
   const phone = useMemo(() => {
     const code = detectLanguage();
@@ -337,7 +337,8 @@ const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }
         title={t("onboarding.setup.language.title")}
         subtitle={t(country && current === country.code ? "onboarding.setup.language.subtitleCountry" : "onboarding.setup.language.subtitle")}
       />
-      <View style={styles.search}>
+      <View style={[styles.search, onScene && styles.searchGlass]}>
+        <SceneGlass radius={14} />
         <Icon name="Search" size={18} color={MUTED} />
         <TextInput
           value={query}
@@ -354,21 +355,28 @@ const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }
           </TouchableOpacity>
         ) : null}
       </View>
-      <FlatList
-        style={{ flex: 1 }}
-        data={rows}
-        keyExtractor={(l) => l.code}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 12, gap: 8 }}
-        ListEmptyComponent={<Text style={[styles.subtitle, { textAlign: "center", marginTop: 24 }]}>{t("settings.noLanguagesFound")}</Text>}
-        renderItem={({ item }) => {
-          const active = item.code === current;
-          const fromCountry = !query && item === country;
-          const fromPhone = !query && item === phone;
-          return (
-            <OptionFrame active={active} onPress={() => onPick(item.code)} label={item.nativeName}>
-              <View style={styles.languageRow}>
+      <View style={[styles.languages, onScene && styles.languagesGlass]}>
+        <SceneGlass radius={16} />
+        <FlatList
+          style={{ flex: 1 }}
+          data={rows}
+          keyExtractor={(l) => l.code}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 12 }}
+          ListEmptyComponent={<Text style={[styles.subtitle, { textAlign: "center", marginTop: 24 }]}>{t("settings.noLanguagesFound")}</Text>}
+          renderItem={({ item, index }) => {
+            const active = item.code === current;
+            const fromCountry = !query && item === country;
+            const fromPhone = !query && item === phone;
+            return (
+              <Pressable
+                onPress={() => onPick(item.code)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active, checked: active }}
+                accessibilityLabel={item.nativeName}
+                style={({ pressed }) => [styles.languageRow, onScene && styles.languageRowGlass, index > 0 && styles.languageLine, { opacity: pressed ? 0.7 : 1 }]}
+              >
                 <View style={{ flex: 1 }}>
                   <Text style={styles.languageName}>{item.nativeName}</Text>
                   {(fromCountry || fromPhone || item.name !== item.nativeName) && <Text style={styles.languageMeta}>
@@ -382,11 +390,11 @@ const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }
                 <View style={{ opacity: active ? 1 : 0 }}>
                   <Icon name="Check" size={20} color={INK} />
                 </View>
-              </View>
-            </OptionFrame>
-          );
-        }}
-      />
+              </Pressable>
+            );
+          }}
+        />
+      </View>
     </View>
   );
 };
@@ -532,7 +540,13 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: INK, fontSize: 15, paddingVertical: 0 },
   option: { borderRadius: 16, borderWidth: 1, minHeight: 56, justifyContent: "center", paddingHorizontal: 16 },
   optionTall: { paddingVertical: 16 },
-  languageRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
+  searchGlass: { backgroundColor: "transparent", borderColor: "transparent" },
+  // One pane for the whole list over a painted scene, plain lines on the open page.
+  languages: { flex: 1 },
+  languagesGlass: { borderRadius: 16, overflow: "hidden", marginBottom: 12 },
+  languageRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingVertical: 8 },
+  languageRowGlass: { paddingHorizontal: 16 },
+  languageLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: LINE },
   // "left" is the start edge, so a right-to-left layout flips it; without it
   // Arabic and Hebrew names sat right-aligned in a left-aligned list.
   languageName: { color: INK, fontSize: 16, fontWeight: "600", textAlign: "left" },

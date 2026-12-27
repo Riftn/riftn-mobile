@@ -35,6 +35,7 @@ import type { Community, CommunityInviteLink, CommunityMember } from "../../../t
 import LoadErrorState from "../../ui/LoadErrorState";
 import { KitButton } from "../../page/PageKit";
 import { ButtonLoader } from "../../DeHubLoader";
+import SheetEmpty from "../../ui/SheetEmpty";
 
 /** How many links render before "Show more" — these sheets have no virtualisation. */
 const PAGE_SIZE = 30;
@@ -385,11 +386,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
         ) : isError && !data ? (
           <LoadErrorState compact onRetry={refetch} />
         ) : invites.length === 0 ? (
-          <Text className="text-zinc-400 text-sm text-center py-10">
-            {t("communities.manage.noInvites", {
-              defaultValue: "No invite links yet. Create one to invite people directly.",
-            })}
-          </Text>
+          <SheetEmpty icon="communities" text={t("communities.manage.noInvites", { defaultValue: "No invite links yet. Create one to invite people directly." })} />
         ) : (
           <>
             {shown.map((invite) => (

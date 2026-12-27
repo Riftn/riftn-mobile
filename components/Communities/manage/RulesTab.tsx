@@ -27,6 +27,7 @@ import { getCommunityAbilities } from "../../../libs/community-permissions";
 import type { Community, CommunityMember } from "../../../types/community";
 import { KitButton } from "../../page/PageKit";
 import { ButtonLoader } from "../../DeHubLoader";
+import SheetEmpty from "../../ui/SheetEmpty";
 
 const MAX_RULES = 20;
 const MAX_RULE_LENGTH = 200;
@@ -141,11 +142,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
         </View>
 
         {rules.length === 0 ? (
-          <Text className="text-zinc-400 text-xs text-center py-8">
-            {t("communities.manage.rulesEmpty", {
-              defaultValue: "No rules yet",
-            })}
-          </Text>
+          <SheetEmpty icon="communities" text={t("communities.manage.rulesEmpty", { defaultValue: "No rules yet" })} />
         ) : (
           rules.map((rule, index) => (
             <View key={`rule-${index}`} style={styles.card}>

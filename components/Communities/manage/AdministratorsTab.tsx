@@ -22,6 +22,7 @@ import type { Community, CommunityMember } from "../../../types/community";
 import { AdminRightsSheet } from "./AdminRightsSheet";
 import { MemberIdentity } from "./MemberIdentity";
 import LoadErrorState from "../../ui/LoadErrorState";
+import SheetEmpty from "../../ui/SheetEmpty";
 
 /** Rows are plain views in a sheet with no virtualisation — keep them bounded. */
 const PAGE_SIZE = 30;
@@ -121,11 +122,7 @@ export function AdministratorsTab({ community, membership }: Props) {
         {t("communities.manage.administratorsSection", { defaultValue: "Administrators" })}
       </Text>
       {roster.admins.length === 0 ? (
-        <Text className="text-zinc-400 text-xs text-center py-6 px-4">
-          {t("communities.manage.noAdmins", {
-            defaultValue: "No administrators yet. Promote a member to help you moderate.",
-          })}
-        </Text>
+        <SheetEmpty icon="profile" text={t("communities.manage.noAdmins", { defaultValue: "No administrators yet. Promote a member to help you moderate." })} />
       ) : (
         <>
           {shownAdmins.map((admin) => (
@@ -198,15 +195,16 @@ export function AdministratorsTab({ community, membership }: Props) {
           </View>
 
           {matches.rows.length === 0 ? (
-            <Text className="text-zinc-400 text-xs text-center py-6">
-              {search.trim()
+            <SheetEmpty
+              icon="profile"
+              text={search.trim()
                 ? t("communities.manage.noMemberMatches", {
                     defaultValue: "No member matches that search.",
                   })
                 : t("communities.manage.noPlainMembers", {
                     defaultValue: "Everyone here is already an admin.",
                   })}
-            </Text>
+            />
           ) : (
             <>
               {matches.rows.map((member) => (

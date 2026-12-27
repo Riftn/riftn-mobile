@@ -15,9 +15,10 @@
  */
 
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewProps, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, Text, View, type ScrollView, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import { useAppTheme } from "../../context/ThemeContext";
 import { pickedInk } from "../../theme/colors";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
@@ -85,7 +86,6 @@ export function PageTabs<T extends string>({
   beforeTabs,
   iconOnly,
   scrollRef,
-  scrollProps,
   wrap,
 }: {
   tabs: PageTab<NoInfer<T>>[];
@@ -100,7 +100,6 @@ export function PageTabs<T extends string>({
   iconOnly?: boolean;
   /** The row's scroller, for a screen that pages it with its own arrows. */
   scrollRef?: React.Ref<ScrollView>;
-  scrollProps?: Pick<ScrollViewProps, "onScroll" | "onLayout" | "onContentSizeChange" | "scrollEventThrottle">;
   /** Every chip in view: further rows instead of scrolling sideways. */
   wrap?: boolean;
 }) {
@@ -179,19 +178,15 @@ export function PageTabs<T extends string>({
     return <View style={[styles.tabsRow, { flexWrap: "wrap" }, style]} accessibilityRole="tablist">{chips}</View>;
   }
   return (
-    <ScrollView
-      ref={scrollRef}
-      {...scrollProps}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      directionalLockEnabled
-      alwaysBounceVertical={false}
+    <FadeEdgeRow
+      scrollRef={scrollRef}
+      fadeWidth={iconOnly ? undefined : CHIP_FADE}
       style={inHeader ? { height, flexGrow: 0 } : undefined}
       contentContainerStyle={[styles.tabsRow, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
       accessibilityRole="tablist"
     >
       {chips}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

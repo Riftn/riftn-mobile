@@ -21,6 +21,7 @@ import { formatCount } from "../../libs/format-count";
 import { useSendFractionGift, type PostSnapshot } from "../../hooks/useFractionCheckout";
 import { useFractionBalance } from "../../hooks/useFractionPortfolio";
 import { TOTAL_FRACTIONS, useFractionListings, useFractionWallet } from "../../hooks/useFractionMarket";
+import SheetEmpty from "../ui/SheetEmpty";
 
 export interface SendTarget {
   tokenId: string;
@@ -211,7 +212,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
             <PersonRow key={u.address} user={u} onPress={() => setTo(u)} />
           ))}
           {!searching && results.length === 0 && query.trim().replace(/^@/, "").length >= 2 && (
-            <Text style={styles.empty}>{t("fractions.giftNoOne", "No one found")}</Text>
+            <SheetEmpty icon="profile" text={t("fractions.giftNoOne", "No one found")} />
           )}
         </>
       )}
@@ -260,7 +261,6 @@ const styles = StyleSheet.create({
   picked: { borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)" },
   change: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.10)" },
   changeText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 0 },
-  empty: { color: "#A1A1AA", fontSize: 13, paddingHorizontal: 4 },
   presets: { flexDirection: "row", gap: 8 },
   preset: {
     flex: 1,

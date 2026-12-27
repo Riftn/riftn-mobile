@@ -11,7 +11,7 @@ import {
   } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { ButtonLoader } from "../DeHubLoader";
-import Animated, { Easing, FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated, { Easing, ZoomIn } from "react-native-reanimated";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { formatCompactNumber, toastError, toastSuccess } from "../../libs";
@@ -449,18 +449,18 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
           <Icon name="Check" size={36} color="#fff" />
         </View>
       </Animated.View>
-      <Animated.Text entering={FadeInDown.delay(200).duration(350)} style={styles.successTitle}>
+      <Text style={styles.successTitle}>
         {t("bounty.success")}
-      </Animated.Text>
-      <Animated.Text entering={FadeInDown.delay(300).duration(350)} style={styles.successSub}>
+      </Text>
+      <Text style={styles.successSub}>
         {t(lastClaimedType === "viewer" ? "bounty.earnedViewer" : "bounty.earnedCommenter")}
-      </Animated.Text>
-      <Animated.View entering={FadeInDown.delay(400).duration(350)} style={styles.successAmountWrap}>
+      </Text>
+      <View style={styles.successAmountWrap}>
         <Image source={DEHUB_COIN} style={styles.successCoin} resizeMode="contain" accessibilityLabel={tokensWord(bountyAmount)} />
         <Text style={styles.successAmount}>
           +{formatCompactNumber(bountyAmount)}{afterCoin(bountyTokenSymbol)}
         </Text>
-      </Animated.View>
+      </View>
       <TouchableOpacity
         onPress={handleSuccessDone}
         style={styles.doneBtn}
