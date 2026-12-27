@@ -19545,6 +19545,16 @@
     "moveFailed": "Could not move it. Try again.",
     "seeAll": "See everything you have planned"
   },
+  "matureAge": {
+    "title": "When were you born?",
+    "confirmTitle": "Is this your date of birth?",
+    "body": "Mature content is only for people {{age}} and over. Your birthday stays private.",
+    "returning": "Mature content is only for people {{age}} and over. Confirm your age to keep seeing it.",
+    "tooYoungTitle": "Mature content stays off",
+    "tooYoung": "You need to be {{age}} or older to see mature content.",
+    "confirm": "Show mature content",
+    "keepOff": "Keep it off"
+  },
   "welcome": {
     "about": {
       "birthdayTitle": "When is your birthday?",

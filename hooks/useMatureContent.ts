@@ -34,27 +34,38 @@ export function useMatureContent() {
 
   const showMatureContent = user?.showMatureContent === true;
 
-  const setShowMatureContent = useCallback(
-    async (enabled: boolean) => {
-      const tap = ++taps.current;
-      try {
-        // Patched locally first so the switch and every mounted card react at
-        // once; the feeds themselves are filtered server-side, so what is
-        // already loaded keeps whatever the request that fetched it asked for
-        // until the next refresh.
-        await patchUser({ showMatureContent: enabled });
-        const save = saves.current.catch(() => {}).then(() => AuthService.updateProfile({ showMatureContent: enabled }));
-        saves.current = save;
-        await save;
-        void queryClient.invalidateQueries({ queryKey: ['story-shelf'] });
-      } catch (error) {
-        logger.error('Failed to update mature content setting', error);
-        if (tap === taps.current) await patchUser({ showMatureContent: !enabled }).catch(() => {});
-        toastError(error, _copy("copy.e0a91d4247fc", { defaultValue: "Could not save that. Try again." }));
-      }
-    },
-    [patchUser, queryClient, _copy],
-  );
+  /** Turning it on needs a date of birth: open MatureAgeSheet instead. */
+  const turnOffMatureContent = useCallback(async () => {
+    const tap = ++taps.current;
+    try {
+      // Patched locally first so the switch and every mounted card react at
+      // once; the feeds themselves are filtered server-side, so what is
+      // already loaded keeps whatever the request that fetched it asked for
+      // until the next refresh.
+      await patchUser({ showMatureContent: false });
+      const save = saves.current.catch(() => {}).then(() => AuthService.updateProfile({ showMatureContent: false }));
+      saves.current = save;
+      await save;
+      void queryClient.invalidateQueries({ queryKey: ['story-shelf'] });
+    } catch (error) {
+      logger.error('Failed to turn mature content off', error);
+      if (tap === taps.current) await patchUser({ showMatureContent: showMatureContent }).catch(() => {});
+      toastError(error, _copy("copy.e0a91d4247fc", { defaultValue: "Could not save that. Try again." }));
+    }
+  }, [patchUser, queryClient, showMatureContent, _copy]);
 
-  return { showMatureContent, setShowMatureContent };
+  /**
+   * Saved first and shown after: the server checks the date, so nothing is
+   * uncovered before it agrees. Rejects when it does not.
+   */
+  const turnOnMatureContent = useCallback(async (birthDate: string) => {
+    ++taps.current;
+    const save = saves.current.catch(() => {}).then(() => AuthService.updateProfile({ showMatureContent: true, birthDate }));
+    saves.current = save;
+    await save;
+    await patchUser({ showMatureContent: true });
+    void queryClient.invalidateQueries({ queryKey: ['story-shelf'] });
+  }, [patchUser, queryClient]);
+
+  return { showMatureContent, turnOffMatureContent, turnOnMatureContent };
 }

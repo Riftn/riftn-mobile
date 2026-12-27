@@ -19556,6 +19556,16 @@
     "moveFailed": "Verplaatsen lukte niet. Probeer opnieuw.",
     "seeAll": "Bekijk alles wat je hebt gepland"
   },
+  "matureAge": {
+    "title": "Wanneer ben je geboren?",
+    "confirmTitle": "Is dit je geboortedatum?",
+    "body": "18+ content is alleen voor mensen van {{age}} jaar en ouder. Je geboortedatum blijft privé.",
+    "returning": "18+ content is alleen voor mensen van {{age}} jaar en ouder. Bevestig je leeftijd om het te blijven zien.",
+    "tooYoungTitle": "18+ content blijft uit",
+    "tooYoung": "Je moet minstens {{age}} jaar zijn om 18+ content te zien.",
+    "confirm": "18+ content tonen",
+    "keepOff": "Uit laten"
+  },
   "welcome": {
     "about": {
       "birthdayTitle": "Wanneer ben je jarig?",

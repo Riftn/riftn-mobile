@@ -5,7 +5,8 @@
  * both settings it drives live on the account: Kids Mode is a server flag with
  * a PIN, mature content is `showMatureContent` on the profile. So the choice is
  * kept here and handed to the account the first time one is signed in
- * (components/Onboarding/OnboardingChoicesApplier).
+ * (components/Onboarding/OnboardingChoicesApplier for Kids Mode, MatureAgeHost
+ * for mature content, which asks for a date of birth first).
  *
  * Kids Mode does not wait for that: picking it arms the device lock straight
  * away (libs/kids-mode-lock), so a guest who taps "Explore without signing in"

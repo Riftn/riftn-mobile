@@ -19310,6 +19310,16 @@
     "moveFailed": "Impossible de le déplacer. Réessaie.",
     "seeAll": "Voir tout ce que tu as planifié"
   },
+  "matureAge": {
+    "title": "Quelle est ta date de naissance ?",
+    "confirmTitle": "Est-ce bien ta date de naissance ?",
+    "body": "Le contenu pour adultes est réservé aux personnes de {{age}} ans et plus. Ta date de naissance reste privée.",
+    "returning": "Le contenu pour adultes est réservé aux personnes de {{age}} ans et plus. Confirme ton âge pour continuer à le voir.",
+    "tooYoungTitle": "Le contenu pour adultes reste désactivé",
+    "tooYoung": "Tu dois avoir au moins {{age}} ans pour voir le contenu pour adultes.",
+    "confirm": "Afficher le contenu pour adultes",
+    "keepOff": "Le laisser désactivé"
+  },
   "welcome": {
     "about": {
       "birthdayTitle": "Quelle est ta date de naissance ?",

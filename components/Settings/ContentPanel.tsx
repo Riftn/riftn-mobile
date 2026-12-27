@@ -22,6 +22,7 @@ import { useMatureContent } from '../../hooks/useMatureContent';
 import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
 import { useKidsMode } from '../../hooks/useKidsMode';
 import KidsModePad from './KidsModePad';
+import MatureAgeSheet from './MatureAgeSheet';
 import PostingChainSetting from './PostingChainSetting';
 
 const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility: string }> = ({
@@ -32,7 +33,8 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
   const { storiesEnabled, canChange, setStoriesEnabled } = useStoriesEnabled();
   const todayHidden = useTodayBarHidden();
   const prefs = useAppPrefs();
-  const { showMatureContent, setShowMatureContent } = useMatureContent();
+  const { showMatureContent, turnOffMatureContent } = useMatureContent();
+  const [ageOpen, setAgeOpen] = React.useState(false);
   const { isKidsMode, enable: enableKids, disable: disableKids, saving: savingKids } = useKidsMode();
   const [kidsPadOpen, setKidsPadOpen] = React.useState(false);
 
@@ -80,8 +82,10 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
             'Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.',
           )}
           value={showMatureContent}
-          onValueChange={setShowMatureContent}
+          // The switch moves once the date of birth is confirmed, not on the tap that asks for it.
+          onValueChange={(on) => { if (on) setAgeOpen(true); else void turnOffMatureContent(); }}
         />
+        <MatureAgeSheet visible={ageOpen} onClose={() => setAgeOpen(false)} />
         <Divider />
         {/* Only means something once mature posts are let in. */}
         {showMatureContent && (

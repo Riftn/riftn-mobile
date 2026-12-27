@@ -105,9 +105,9 @@ export function saveAccountPrefs(wallet: string, patch: Record<string, unknown>)
   });
 }
 
-async function writeAccountPrefs(address: string, patch: Record<string, unknown>): Promise<void> {
-  // Loaded on use: the category service imports this file, and the Supabase
-  // client has no business being pulled in with it.
+/** The account's saved preferences, straight from the server. */
+export async function readAccountPrefs(wallet: string): Promise<Record<string, unknown>> {
+  const address = wallet.toLowerCase();
   const [{ supabase }, { withWalletHeader }] = await Promise.all([
     import("../services/supabase"),
     import("./supabase-wallet-client"),
@@ -118,7 +118,17 @@ async function writeAccountPrefs(address: string, patch: Record<string, unknown>
   );
   if (error) throw error;
   const existing = (data as { preferences?: unknown } | null)?.preferences;
-  const preferences = { ...(existing && typeof existing === "object" ? existing : {}), ...patch };
+  return existing && typeof existing === "object" ? (existing as Record<string, unknown>) : {};
+}
+
+async function writeAccountPrefs(address: string, patch: Record<string, unknown>): Promise<void> {
+  // Loaded on use: the category service imports this file, and the Supabase
+  // client has no business being pulled in with it.
+  const [{ supabase }, { withWalletHeader }] = await Promise.all([
+    import("../services/supabase"),
+    import("./supabase-wallet-client"),
+  ]);
+  const preferences = { ...(await readAccountPrefs(address)), ...patch };
   const { error: writeError } = await withWalletHeader(
     supabase
       .from("user_display_preferences")
