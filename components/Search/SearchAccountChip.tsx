@@ -72,7 +72,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
       onPress={handlePress}
       onLongPress={() => holdPerson(account, handlePress)}
       className="w-[150px] items-center rounded-xl py-3.5 px-3 mr-2.5"
-      style={skin?.material === 'glass' ? skin.card : { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}
+      style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}
     >
       <Avatar uri={displayAvatar} size={72} name={displayName} />
 

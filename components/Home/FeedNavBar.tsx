@@ -17,12 +17,11 @@ import type { PostTypeOption } from "./FeedFilterPanel";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE } from "../../theme/colors";
 import { minimalPage } from "../../theme/minimal";
-import { GRAIN, glassTint } from "../../theme/skins";
+import { glassTint } from "../../theme/skins";
 import FrostedPill, { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import NavPillSurface from "../ui/NavPillSurface";
 import { XmasHomeIcon, XmasPillDecor, useChristmasDecor } from "../Christmas/XmasDecor";
-import HudBrackets from "../theme/HudBrackets";
 import { useSwipeBackAction } from '../../hooks/useSwipeBack';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -430,7 +429,6 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
           onLayout={handleLayout}
         >
           {skin ? (
-            // Keep the theme's existing outline and texture over shared frost.
             <>
                 <FrostedPill
                   tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)}
@@ -446,9 +444,6 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
                 ]}
                 pointerEvents="none"
               />
-              {skin.grain ? (
-                <Image source={GRAIN} resizeMode="repeat" style={StyleSheet.absoluteFill} />
-              ) : null}
             </>
           ) : (
             <NavPillSurface opaque={!isLight} borderRadius={NAV_PILL_RADIUS} />
@@ -466,7 +461,6 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
               </View>
             )}
           </Reanimated.View>}
-          {skin?.brackets ? <HudBrackets color={skin.brackets} /> : null}
 
           <View collapsable={false} style={[styles.navRow, styles.pillRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
             {/* Leading slot, web parity: filter toggle normally, the image

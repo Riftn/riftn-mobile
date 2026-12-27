@@ -6,7 +6,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   StyleSheet,
 } from "react-native";
 import { Image } from "expo-image";
@@ -23,6 +22,8 @@ import {
 import { runWithPermissions } from "../../libs/permissions.util";
 import { toastError, toastSuccess } from "../../libs/toast";
 import type { Community } from "../../types/community";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   /** A group or channel started from the + in Messages; a plain community otherwise. */
@@ -275,23 +276,17 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
             <Text style={styles.slugPreview}>riftn.com/app/communities/{baseSlug}</Text>
           )}
 
-          <TouchableOpacity
-            style={[styles.submit, kind && { marginTop: 16 }, (submitting || !priceValid) && { opacity: 0.6 }]}
-            disabled={submitting || !priceValid}
-            onPress={handleSubmit}
-          >
-            {submitting ? (
-              <ActivityIndicator color="#000" />
-            ) : (
-              <Text style={styles.submitText}>
-                {kind === "group"
+          <KitButton
+            label={kind === "group"
                   ? t("communities.newChat.createGroup", { defaultValue: "Create group" })
                   : isChannel
                     ? t("communities.newChat.createChannel", { defaultValue: "Create channel" })
                     : t("communities.create")}
-              </Text>
-            )}
-          </TouchableOpacity>
+            icon={submitting ? <ButtonLoader /> : undefined}
+            onPress={handleSubmit}
+            disabled={submitting || !priceValid}
+            style={[kind && { marginTop: 16 }]}
+          />
         </View>
     </GlassModal>
   );
@@ -395,13 +390,6 @@ const styles = StyleSheet.create({
   },
   privateLabel: { color: "#e4e4e7", fontSize: 14 },
   slugPreview: { color: "#A1A1AA", fontSize: 12, marginBottom: 16 },
-  submit: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  submitText: { color: "#000", fontSize: 15, fontWeight: "700" },
 });
 
 export default CreateCommunitySheet;

@@ -1,4 +1,3 @@
-import type { ViewStyle } from 'react-native';
 import type { AppThemeName } from './colors';
 import type { ThemeSkin } from './skins';
 
@@ -131,14 +130,14 @@ const WHITE: Rgb = [255, 255, 255];
 const hex = (c: Rgb) => `#${c.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
 
 /**
- * Theme tint (web #2088): the tab pill, the bottom nav and the post cards take
- * the theme's colour instead of near-black. The pills stay solid, as Android
- * draws them (iOS lays its own thin wash of this colour over a real blur);
- * cards keep their see-through veil but lighter and tinted.
+ * Theme tint (web #2088, web src/styles/scene-glass.css): every surface of a
+ * theme with scenery is one thin glass in the theme's colour, with a rim and a
+ * lit top edge of the same shade. Bars that cross moving words get an opaque
+ * backing of it.
  */
 export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
   if (skin.material === 'solid') {
-    const color = '#' + accent.map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const color = hex(accent).toUpperCase();
     return {
       ...skin, tabIconActive: color, centre: { ...skin.centre, backgroundColor: color },
       ...(skin.stripActive.borderColor === skin.tabIconActive ? {
@@ -146,36 +145,25 @@ export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
       } : {}),
     };
   }
-  if (skin.material === 'glass') {
-    const base = mix([3, 11, 17], accent, .08);
-    const fill = mix([4, 24, 28], accent, .18);
-    // Cards are thin dark glass so the pool light behind them reads through.
-    const pane = mix([1, 25, 30], accent, .06);
-    const page = `#${base.map(c => c.toString(16).padStart(2, '0')).join('')}`;
-    return {
-      ...skin, page,
-      card: { ...skin.card, backgroundColor: rgba(pane, .42) },
-      strip: { ...skin.strip, backgroundColor: rgba(fill, .46) },
-      barFill: { ...skin.barFill, backgroundColor: rgba(fill, .46) },
-      centre: { ...skin.centre, backgroundColor: rgba(mix(fill, WHITE, .1), .5) },
-    };
-  }
   const base = parseRgb(skin.card.backgroundColor);
-  const tint = skin.tint ?? { pill: 0.22, card: 0.28, cardAlpha: 0.7 };
+  const tint = skin.tint!;
   const pill = mix(mix(base, accent, tint.pill), WHITE, 0.06);
-  const card = mix(mix(base, accent, tint.card), WHITE, 0.04);
-  const withFill = (style: ViewStyle, color: string): ViewStyle => ({ ...style, backgroundColor: color });
+  const glass = rgba(mix(mix(base, accent, tint.card), WHITE, 0.04), tint.cardAlpha);
+  const rim = mix(accent, WHITE, .55);
+  const lit = { borderTopColor: rgba(rim, .36) };
+  const card = { ...skin.card, backgroundColor: glass, borderColor: rgba(rim, .19), ...lit };
   return {
     ...skin,
-    card: withFill(skin.card, rgba(card, tint.cardAlpha)),
-    centre: {
-      ...skin.card,
-      backgroundColor: rgba(card, tint.cardAlpha),
-      borderRadius: skin.centre.borderRadius,
-    },
-    strip: withFill(skin.strip, rgba(pill, 1)),
-    barFill: withFill(skin.barFill, rgba(pill, 1)),
-    ...(tint.pillAlpha != null ? { pillTint: rgba(card, tint.pillAlpha) } : {}),
+    ...(skin.pageInk ? { page: hex(mix([...skin.pageInk], accent, .08)) } : {}),
+    card,
+    centre: { ...card, borderRadius: skin.centre.borderRadius },
+    strip: { ...skin.strip, backgroundColor: rgba(pill, 1), borderColor: rgba(rim, .22), ...lit },
+    stripActive: { ...skin.stripActive, backgroundColor: rgba(rim, .18), borderColor: rgba(rim, .22) },
+    barFill: { ...skin.barFill, backgroundColor: rgba(pill, 1) },
+    barBorder: { ...skin.barBorder, borderColor: rgba(rim, .25), ...lit },
+    navigationBase: skin.navigationBase ?? hex(mix(base, accent, .14)),
+    pillTint: glass,
+    quiet: rgba(mix(accent, WHITE, .75), 1),
   };
 }
 

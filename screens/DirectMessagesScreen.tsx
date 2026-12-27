@@ -1029,7 +1029,7 @@ const DirectMessagesInner: React.FC = () => {
         {/* The clean list (2026-11-24): a big title with the menu and new chat
             next to it, the search field always there under it, then the tabs
             on their own row with the underline. */}
-        <FrostCard testID="dm-top-row" style={theme === "winter" && skin
+        <FrostCard testID="dm-top-row" style={skin?.material === "scene"
           ? [skin.card, { paddingVertical: 6, marginHorizontal: chatSpacing.inset, marginTop: 4 }]
           : { paddingTop: 4 }}>
           <View testID="dm-title-row" style={{ flexDirection: "row", alignItems: "center", height: 48, paddingLeft: theme === "scroller" ? 96 : 16, paddingRight: theme === "scroller" ? 6 : 12, gap: 6 }}>

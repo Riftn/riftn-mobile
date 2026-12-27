@@ -141,7 +141,6 @@ const RowCard: React.FC<RowCardProps> = ({
       style={[
         styles.card,
         isMinimal && minimalFlat,
-        skin?.material === 'glass' && skin.card,
         // Inside a bubble the card is the bubble's top: inset 4 from its edge
         // with a radius 4 under the bubble's 12, so the two corners share a
         // centre instead of a second outlined box floating inside the first.

@@ -22,6 +22,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { formatCount } from "../../libs/format-count";
 import { tokenLabel } from "../../libs/token-label";
 import SheetModal from "../ui/SheetModal";
+import { DrawerSurface } from "../ui/SheetGlass";
 
 type Chain = "bsc" | "base";
 
@@ -178,9 +179,10 @@ export default function FinanceLedgerSheet({
             onPullClose={onClose}
             dragArea="header"
             headerHeight={52}
-            style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: Math.max(20, insets.bottom + 8) }]}
+            style={[styles.sheet, { paddingBottom: Math.max(20, insets.bottom + 8) }]}
             testID="finance-ledger-sheet"
           >
+            <DrawerSurface />
             <View style={[styles.handle, { backgroundColor: colors.border }]} />
             <View style={styles.head}>
               <Icon name="Receipt" size={18} color={colors.mutedForeground} />
@@ -326,7 +328,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "flex-end" },
-  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10 },
+  sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10, overflow: "hidden" },
   handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: 12 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 12 },
   title: { fontSize: 16, fontWeight: "600" },

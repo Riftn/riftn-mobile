@@ -212,10 +212,10 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const delivery = useReplyDelivery(tokenId, comment.id);
   const isPending = comment.id < 0 || delivery?.status === 'sending' || delivery?.status === 'failed';
   const { showUserProfile } = useUserProfileSheet();
-  const { isMinimal, theme } = useAppTheme();
+  const { isMinimal, theme, skin } = useAppTheme();
   const metaGrey = useMetaGrey();
-  // The usual grey sinks into the Winter picture behind the row.
-  const iconMuted = theme === "winter" ? metaGrey : ICON_MUTED;
+  // The usual grey sinks into the scenery behind the row.
+  const iconMuted = skin?.quiet ?? ICON_MUTED;
   const currentUser = useUser();
   // Bumps each time this viewer tips this comment, replaying the gem swirl.
   const [tipBurst, setTipBurst] = useState(0);

@@ -103,9 +103,9 @@ describe('posts under an open post', () => {
     // 3 screens over the reader is 2,600: the first four end before it.
     expect(screen.queryByText('post 10003')).toBeNull();
     expect(screen.getByText('post 10004')).toBeTruthy();
-    expect(cards[0].props.style).toEqual({ height: 600 });
+    expect(cards[0].props.style).toContainEqual({ height: 600 });
     act(() => place.set(0, 800));
     expect(screen.getByText('post 10000')).toBeTruthy();
-    expect(cards[0].props.style).toEqual({ minHeight: 600 });
+    expect(cards[0].props.style).toContainEqual({ minHeight: 600 });
   });
 });

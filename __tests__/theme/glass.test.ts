@@ -12,7 +12,8 @@ it('restores Glass and its custom colour as a complete native skin', () => {
   expect(teal.page).not.toBe(rose.page);
   expect(teal.card.backgroundColor).not.toBe(rose.card.backgroundColor);
   expect(rose.card.borderRadius).toBe(16);
-  expect(rose.card.borderTopColor).toBe(teal.card.borderTopColor);
+  // The rim takes the colour too, as on web.
+  expect(rose.card.borderTopColor).not.toBe(teal.card.borderTopColor);
   expect(base.page).toBe('#082a30');
 });
 

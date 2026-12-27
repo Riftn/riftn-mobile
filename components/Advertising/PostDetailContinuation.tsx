@@ -2,8 +2,8 @@ import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, 
 import { ActivityIndicator, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useSceneText } from "../../theme/sceneText";
 import FeedCard from "../Home/FeedCard";
+import { FEED_SIDE } from "../Home/feedLayout";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -65,9 +65,10 @@ interface PostDetailContinuationProps {
  * nothing takes its cards away: a long read kept every post and picture it had
  * passed. Far from the reader a card gives way to a space of its own height.
  */
-const ContinuationPost = memo(function ContinuationPost({ post, flush, place }: {
+const ContinuationPost = memo(function ContinuationPost({ post, flush, side, place }: {
   post: UnifiedFeedItem;
   flush: boolean;
+  side: number;
   place: SectionPlace;
 }) {
   const box = useRef<{ y: number; height: number } | null>(null);
@@ -86,7 +87,7 @@ const ContinuationPost = memo(function ContinuationPost({ post, flush, place }: 
   const held = drawn ? { minHeight: putAwayAt.current } : { height: putAwayAt.current };
   return (
     // Minimal: FeedCards draw their own hairline, so no vertical gap between them.
-    <View onLayout={onLayout} className={flush ? "px-4" : "px-4 py-2"} style={held}>
+    <View onLayout={onLayout} style={[{ paddingHorizontal: side, paddingVertical: flush ? 0 : 8 }, held]}>
       {drawn ? <FeedCard item={post} isAutoplayActive={false} /> : null}
     </View>
   );
@@ -95,8 +96,9 @@ const ContinuationPost = memo(function ContinuationPost({ post, flush, place }: 
 /** An explicitly paginated continuation of recent posts (no ad on post pages). */
 function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, drawGate = ALWAYS_OPEN, place = UNPLACED, reading = NOT_READING }: PostDetailContinuationProps) {
   const { t } = useTranslation();
-  const onScene = useSceneText();
   const { isMinimal } = useAppTheme();
+  // These cards line up with the post above them.
+  const side = isMinimal ? 16 : FEED_SIDE;
   // A post that turns out not to be in the profile list (a pinned post from
   // another creator, say) falls back to the latest posts.
   const [profileMiss, setProfileMiss] = useState(false);
@@ -203,26 +205,22 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
   }, [onTheWay, isFetchNextPageError, errorUpdateCount, fetchNextPage]);
 
   const waiting = postsLoading || searching;
-  // Nothing more to read: no heading over an empty space.
+  // Nothing more to read: no space held under the post.
   if (!posts.length && !waiting && !hasNextPage) return null;
   const nextCard = (
-    <View className={isMinimal ? "px-4" : "px-4 py-2"}>
+    <View style={{ paddingHorizontal: side, paddingVertical: isMinimal ? 0 : 8 }}>
       <FeedCardSkeleton count={1} words below />
     </View>
   );
 
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
-    <View className="pt-5">
-      <Text className="px-4 pb-1 pt-2 text-sm font-semibold text-theme-neutrals-100" style={onScene}>
-        {t("ads.morePosts")}
-      </Text>
-
+    <View className="pt-3">
       {/* These render in the detail list's footer with no viewability tracking,
           so none of them may autoplay: a video here would start below the fold
           and take playback focus from the post being viewed. Tap to play. */}
       {posts.slice(0, drawn).map((post) => (
-        <ContinuationPost key={String(post.tokenId ?? post.id)} post={post} flush={isMinimal} place={place} />
+        <ContinuationPost key={String(post.tokenId ?? post.id)} post={post} flush={isMinimal} side={side} place={place} />
       ))}
 
       {(waiting && !posts.length) || (autoLoad && (isFetchingNextPage || (drawing && gateOpen))) ? nextCard : null}

@@ -77,16 +77,8 @@ it.each(APP_THEMES.filter(theme => !!getThemeSkin(theme)))('%s has no System gra
   mockTheme = theme;
   const view = render(<><GlassIndicator /><ChromeSurface radius={15} tinted /></>);
   const skin = skinFor(theme)!;
-  if (skin.material === 'glass') {
-    expect(view.UNSAFE_getByType('LinearGradient' as any).props.colors).toEqual([
-      'rgba(255,255,255,.13)', 'rgba(255,255,255,.025)', 'rgba(255,255,255,.07)',
-    ]);
-    expect(skin.centre.backgroundColor).not.toBe(skin.card.backgroundColor);
-    expect(skin.centre.borderColor).toBe(getThemeSkin(theme)!.centre.borderColor);
-  } else {
-    expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
-    expect(skin.centre.backgroundColor).toBe(theme === 'scroller' || theme === 'scroller-light' ? '#FFFFFF' : skin.card.backgroundColor);
-    expect(skin.centre.borderColor).toBe(skin.card.borderColor);
-  }
+  expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
+  expect(skin.centre.backgroundColor).toBe(theme === 'scroller' || theme === 'scroller-light' ? '#FFFFFF' : skin.card.backgroundColor);
+  expect(skin.centre.borderColor).toBe(skin.card.borderColor);
   expect(view.UNSAFE_queryByType('BlurView' as any)).toBeNull();
 });

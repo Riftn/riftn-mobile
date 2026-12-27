@@ -149,7 +149,7 @@ const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) =
   }
 
   return (
-    <View className="mb-2" style={skin?.material === 'glass' ? { ...skin.card, paddingVertical: 8 } : undefined}>
+    <View className="mb-2">
       <View className="px-4 pt-3 pb-2">
         <Text className="text-white text-base font-bold">{t("stats.newMembers")}</Text>
         <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t("feed.newMembersHint")}</Text>
@@ -169,7 +169,6 @@ const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) =
               key={member.address}
               // Minimal: no card fill — avatar, name and Follow stand on the black.
               className={isMinimal ? "w-28 items-center px-2 py-3" : "w-28 items-center rounded-2xl bg-theme-neutrals-800 px-2 py-3"}
-              style={skin?.material === 'glass' ? skin.card : undefined}
             >
               <TouchableOpacity activeOpacity={0.8} onPress={() => openProfile(member)}
                 onLongPress={() => holdPerson({ ...member, avatarImageUrl: member.avatarUrl }, () => openProfile(member))}>

@@ -3,8 +3,6 @@ import { View, StyleSheet, ViewStyle } from "react-native";
 import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { MINIMAL_HAIRLINE } from '../../theme/minimal';
-import { GRAIN } from '../../theme/skins';
-import { Image } from 'expo-image';
 import { useTileGlass } from '../page/tileGlass';
 import { OnPaneContext } from '../page/openPage';
 
@@ -41,7 +39,6 @@ const LiquidGlass: React.FC<LiquidGlassProps> = ({
     {!material ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SURFACE }]} /> : null}
     {!material ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SHEEN }]} /> : null}
     {glass.frost}
-    {skin?.grain ? <Image source={GRAIN} contentFit="cover" style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
     <View style={{ position: "relative" }}>{skin ? <OnPaneContext.Provider value>{children}</OnPaneContext.Provider> : children}</View>
   </View>
   );

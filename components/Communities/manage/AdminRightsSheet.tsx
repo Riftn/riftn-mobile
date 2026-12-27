@@ -13,7 +13,6 @@ import { useSurfaceDraft, draftIdentity } from '../../../hooks/useSurfaceDraft';
  */
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   StyleSheet,
   Text,
@@ -33,6 +32,8 @@ import {
 import { memberLabel, useCommunityModeration, useMemberIdentities } from "../../../hooks/useCommunityAdmin";
 import { MemberIdentity } from "./MemberIdentity";
 import type { AdminRight, Community, CommunityMember } from "../../../types/community";
+import { KitButton } from "../../page/PageKit";
+import { ButtonLoader } from "../../DeHubLoader";
 
 const MAX_TITLE_LENGTH = 16;
 
@@ -89,7 +90,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
 
   const targetWallet = target?.wallet_address ?? null;
   const identityLookup = useMemo(() => (targetWallet ? [targetWallet] : []), [targetWallet]);
-  const { byAddress: targetIdentities } = useMemberIdentities(identityLookup);
+  const { byAddress: targetIdentities, isLoading: namesLoading } = useMemberIdentities(identityLookup);
   const targetIdentity = targetWallet ? targetIdentities.get(targetWallet.toLowerCase()) : undefined;
   const isExistingAdmin = target?.role === "admin";
 
@@ -175,6 +176,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
           <View style={styles.header}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <MemberIdentity
+                waiting={namesLoading}
                 address={target.wallet_address}
                 identity={targetIdentity}
                 trailing={
@@ -266,29 +268,25 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
               autoCapitalize="none"
             />
 
-            <TouchableOpacity
-              style={[styles.primaryBtn, busy && { opacity: 0.6 }]}
-              onPress={() => void handleSubmit()}
-              disabled={busy}
-            >
-              {busy ? (
-                <ActivityIndicator size="small" color="#000000" />
-              ) : (
-                <Text style={styles.primaryBtnText}>
-                  {isExistingAdmin
+            <KitButton
+              label={isExistingAdmin
                     ? t("communities.manage.saveChanges", { defaultValue: "Save changes" })
                     : t("communities.manage.promote", { defaultValue: "Promote" })}
-                </Text>
-              )}
-            </TouchableOpacity>
+              icon={busy ? <ButtonLoader /> : undefined}
+              onPress={() => void handleSubmit()}
+              disabled={busy}
+              style={{ marginTop: 20 }}
+            />
 
             {canDismiss && (
-              <TouchableOpacity style={styles.dismissBtn} onPress={handleDismiss} disabled={busy}>
-                <Icon name="ShieldOff" size={16} color="#F4F4F5" />
-                <Text style={styles.dismissBtnText}>
-                  {t("communities.manage.dismissAdmin", { defaultValue: "Dismiss admin" })}
-                </Text>
-              </TouchableOpacity>
+              <KitButton
+                variant="quiet"
+                label={t("communities.manage.dismissAdmin", { defaultValue: "Dismiss admin" })}
+                icon={<Icon name="ShieldOff" size={16} color="#F4F4F5" />}
+                onPress={handleDismiss}
+                disabled={busy}
+                style={{ marginTop: 10 }}
+              />
             )}
           </View>
         </View>
@@ -313,25 +311,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  primaryBtn: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  primaryBtnText: { color: "#000", fontWeight: "700", fontSize: 14 },
-  dismissBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 10,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.25)",
-  },
-  dismissBtnText: { color: "#F4F4F5", fontSize: 13, fontWeight: "600" },
 });

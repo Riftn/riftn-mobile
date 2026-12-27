@@ -151,7 +151,7 @@ import { useChatReadPosition } from "../../hooks/useChatReadPosition";
 import { roomChatId } from "../../services/dm/dm.api";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import { stripBold } from "../../libs/bold-markup";
-import { personName } from "../../libs/person-name";
+import { personName, shortWallet } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
 import { wallRows } from "../common/RowWall";
 
@@ -241,7 +241,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   const displayName =
     message.display_name ||
     message.username ||
-    message.wallet_address?.slice(0, 8) ||
+    shortWallet(message.wallet_address) ||
     t("communities.chatPanel.anon", { defaultValue: "Anon" });
   const avatarUrl = getAvatarUrl(message.avatar_url || "");
   const badgeImg = getBadgeUrl(resolveBadgeBalance({ badgeBalance: message.badge_balance }), { username: message.username });
@@ -1532,7 +1532,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     message_type: m.message_type,
     image_url: m.image_url,
     reactionCount: Object.values(m.reactions ?? {}).reduce((n, who) => n + (who as string[]).length, 0),
-    sender: m.display_name || m.username || m.wallet_address?.slice(0, 8) || t("communities.chatPanel.anon", { defaultValue: "Anon" }),
+    sender: m.display_name || m.username || shortWallet(m.wallet_address) || t("communities.chatPanel.anon", { defaultValue: "Anon" }),
     preview: chatBodyText(m).trim() || t("communities.chatPanel.mediaMessage", { defaultValue: "Media" }),
   }));
 
@@ -1627,6 +1627,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
             <Text style={styles.contextName} numberOfLines={1}>
               {replyTo.display_name ||
                 replyTo.username ||
+                shortWallet(replyTo.wallet_address) ||
                 t("communities.chatPanel.anon", { defaultValue: "Anon" })}
             </Text>
             <Text style={styles.contextBody} numberOfLines={1}>

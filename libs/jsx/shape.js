@@ -76,6 +76,15 @@ let WELLS = null;
 // (`bg-theme-neutrals-900/60`) are already see-through and left alone.
 const PAGE_CLASS = /(?:^|\s)(?:bg-theme-neutrals-900|bg-theme-background|bg-zinc-950)(?=\s|$)/;
 
+// The grey class for wells and typing boxes. On a canvas theme it takes the
+// scene's own shade, like the same grey written inline (GREYS).
+const WELL_CLASS = /(?:^|\s)bg-theme-neutrals-800(?=\s|$)/;
+// A typing box or small tile: a border of its own and a small corner. On a
+// sheet it is a pane of the sheet's glass, never a black hole in it.
+const BORDER_CLASS = /(?:^|\s)border(?=\s|$)/;
+const CORNER_CLASS = /(?:^|\s)rounded-(?:md|lg|xl)(?=\s|$)/;
+const GLASS = Object.freeze({ backgroundColor: "rgba(255,255,255,0.06)" });
+
 // Pinned bars and overlays position themselves absolutely; a page does not.
 const ABSOLUTE_CLASS = /(?:^|\s)absolute(?=\s|$)/;
 
@@ -109,6 +118,7 @@ function setThemePass(nextSquare, nextPage, nextClasses, nextSurface, nextWells)
   classCache = new WeakMap();
   solidCache = new WeakMap();
   solidClassCache = new WeakMap();
+  wellCache = new WeakMap();
 }
 
 /** Whether pages and surfaces take different fills, so where an element sits matters. */
@@ -194,13 +204,13 @@ function squareStyle(style, solid) {
 // Same idea for class-painted pages: one output per input style object.
 let classCache = new WeakMap();
 let solidClassCache = new WeakMap();
+let wellCache = new WeakMap();
+let glassCache = new WeakMap();
 
-/** `style` with the page colour laid over a page class, unless it sets its own background. */
-function classPageStyle(style, solid) {
-  const fill = solid ? SURFACE : PAGE;
+/** `style` with a fill laid over a colour class, unless it sets its own background. */
+function classStyle(style, fill, memo) {
   if (style === undefined || style === null) return fill;
   if (typeof style !== "object") return style;
-  const memo = solid ? solidClassCache : classCache;
   const hit = memo.get(style);
   if (hit !== undefined) return hit;
   const out = scan(style, { radius: false, bg: undefined, absolute: false }).bg === undefined ? [style, fill] : style;
@@ -208,8 +218,21 @@ function classPageStyle(style, solid) {
   return out;
 }
 
+/** `style` with the colour its page or well class takes on this theme. */
+function classFillStyle(className, style, solid, pinned) {
+  // A box that floats over the sheet itself (a menu) stays solid.
+  if (solid && !pinned && isBox(className)) return classStyle(style, GLASS, glassCache);
+  if (WELL_CLASS.test(className)) return WELLS === null ? style : classStyle(style, WELLS[0], wellCache);
+  return solid || pinned ? classStyle(style, SURFACE, solidClassCache) : classStyle(style, PAGE, classCache);
+}
+
+function isBox(className) {
+  return BORDER_CLASS.test(className) && CORNER_CLASS.test(className);
+}
+
 function hasPageClass(props) {
-  return classes && typeof props.className === "string" && typeof props.style !== "function" && PAGE_CLASS.test(props.className);
+  return classes && typeof props.className === "string" && typeof props.style !== "function"
+    && (PAGE_CLASS.test(props.className) || WELL_CLASS.test(props.className));
 }
 
 /**
@@ -220,7 +243,8 @@ function hasPageClass(props) {
  */
 function isPageFill(props) {
   if (!props || typeof props !== "object" || typeof props.style === "function") return false;
-  const classed = hasPageClass(props);
+  // A plain grey well is the same shade in both places.
+  const classed = hasPageClass(props) && (PAGE_CLASS.test(props.className) || isBox(props.className));
   const found = props.style ? scan(props.style, { radius: false, bg: undefined, absolute: false }) : null;
   if (found && found.absolute) return false;
   if (classed && ABSOLUTE_CLASS.test(props.className)) return false;
@@ -236,7 +260,7 @@ function squareProps(props, solid) {
   if (hasPageClass(props)) {
     const pinned = ABSOLUTE_CLASS.test(props.className)
       || (!!props.style && scan(props.style, { radius: false, bg: undefined, absolute: false }).absolute);
-    props = { ...props, style: classPageStyle(props.style, solid || pinned) };
+    props = { ...props, style: classFillStyle(props.className, props.style, solid, pinned) };
   }
   const style = props.style !== undefined ? squareStyle(props.style, solid) : undefined;
   const imageStyle = props.imageStyle !== undefined ? squareStyle(props.imageStyle, solid) : undefined;

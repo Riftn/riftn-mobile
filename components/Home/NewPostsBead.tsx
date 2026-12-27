@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
 import NavPillSurface from "../ui/NavPillSurface";
 import FrostedPill, { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
-import { GRAIN, glassTint } from "../../theme/skins";
+import { glassTint } from "../../theme/skins";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_TAB_LINE, minimalPage } from "../../theme/minimal";
 import { getAvatarUrl } from "../../libs/misc";
@@ -37,7 +37,6 @@ function ChipMaterial({ radius, islandChrome }: { radius: number; islandChrome: 
     <>
       <FrostedPill tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)} base={skin.pillTint ? null : undefined} borderRadius={radius} bordered={false} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, skin.strip, { backgroundColor: "transparent", borderRadius: radius }]} />
-      {skin.grain ? <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, { borderRadius: radius }]} /> : null}
     </>
   );
 }

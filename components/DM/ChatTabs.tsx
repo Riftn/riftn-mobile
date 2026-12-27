@@ -36,9 +36,9 @@ const CF_TAB_OFF_EDGE = { backgroundColor: CF_TAB_OFF, borderColor: CF_TAB_LINE 
 const CF_TAB_ON_EDGE = { borderColor: "rgba(214,190,255,0.6)", boxShadow: "0px 0px 16px rgba(139,92,255,0.55)" };
 const CF_COUNT = { minWidth: 18, height: 18, borderRadius: 6, paddingHorizontal: 5, alignItems: "center" as const, justifyContent: "center" as const, overflow: "hidden" as const };
 
-/** Closed tabs: grey, but a pale ice blue over Winter's northern lights, where grey was lost. */
+/** Closed tabs: grey, but the scenery's own pale shade on its glass, where grey was lost. */
 function useIdleInk(): string {
-  return useAppTheme().theme === "winter" ? "hsla(206, 80%, 90%, 1)" : "#A1A1AA";
+  return useAppTheme().skin?.quiet ?? "#A1A1AA";
 }
 
 /**

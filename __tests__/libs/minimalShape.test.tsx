@@ -157,6 +157,32 @@ describe('canvas theme pages and floating surfaces', () => {
     expect(squareStyle(pinned)).toEqual([pinned, { backgroundColor: solid }]);
   });
 
+  it('gives a typing box on a sheet the sheet\'s glass, and a plain well the scene\'s own shade', () => {
+    setThemePass(false, veil, true, solid, ['#112233', '#334455']);
+    const { Modal } = require('react-native');
+    const box = 'px-3 h-11 rounded-xl border border-theme-neutrals-700';
+    const { getByTestId } = render(
+      <View>
+        <View testID="page-field" className={`${box} bg-theme-neutrals-900`} />
+        <View testID="page-well" className={`${box} bg-theme-neutrals-800`} />
+        <Modal>
+          <View testID="field-900" className={`${box} bg-theme-neutrals-900`} />
+          <View testID="field-800" className={`${box} bg-theme-neutrals-800`} />
+          <View testID="well" className="w-10 h-10 bg-theme-neutrals-800" />
+          <View testID="menu" className={`absolute top-2 ${box} bg-theme-neutrals-900`} />
+          <View testID="own" className={`${box} bg-theme-neutrals-800`} style={{ backgroundColor: '#ff0000' }} />
+        </Modal>
+      </View>,
+    );
+    expect(bg(getByTestId('page-field'))).toBe(veil);
+    expect(bg(getByTestId('page-well'))).toBe('#112233');
+    expect(bg(getByTestId('field-900'))).toBe('rgba(255,255,255,0.06)');
+    expect(bg(getByTestId('field-800'))).toBe('rgba(255,255,255,0.06)');
+    expect(bg(getByTestId('well'))).toBe('#112233');
+    expect(bg(getByTestId('menu'))).toBe(solid);
+    expect(bg(getByTestId('own'))).toBe('#ff0000');
+  });
+
   it('only splits pages from surfaces while a canvas theme veils its pages', () => {
     expect(isVeiled()).toBe(true);
     setThemePass(true, '#000');

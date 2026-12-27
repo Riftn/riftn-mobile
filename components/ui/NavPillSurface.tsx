@@ -1,10 +1,9 @@
 import React from "react";
-import { Image, Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL, MINIMAL_HAIRLINE } from "../../theme/colors";
 import { minimalPage } from "../../theme/minimal";
-import { GRAIN, glassTint } from "../../theme/skins";
-import HudBrackets from "../theme/HudBrackets";
+import { glassTint } from "../../theme/skins";
 import ChromeSurface from "./ChromeSurface";
 import FrostedPill from "./FrostedPill";
 
@@ -53,14 +52,12 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
           { borderRadius: radius },
         ]} />
       )}
-      {skin?.grain && !iosThemed ? <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, { borderRadius: radius }]} /> : null}
       {lightFrost ? null : <View pointerEvents="none" style={[
         styles.border,
         isMinimal && { borderColor: MINIMAL_HAIRLINE },
         skin && skin.barBorder,
         { borderRadius: radius },
       ]} />}
-      {skin?.brackets ? <HudBrackets color={skin.brackets} /> : null}
     </>
   );
 }

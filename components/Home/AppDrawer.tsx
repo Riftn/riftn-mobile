@@ -15,10 +15,8 @@ import {
   BackHandler,
   Keyboard,
   Platform,
-  Image as RNImage,
 } from "react-native";
-import { GRAIN, type ThemeSkin } from "../../theme/skins";
-import HudBrackets from "../theme/HudBrackets";
+import type { ThemeSkin } from "../../theme/skins";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind } from "./MenuFrost";
 import { holdThemeBackdrop } from "../../libs/themeBackdrop";
@@ -426,7 +424,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
   // Frosted sheet: no outlines, a soft fill, the accent when on.
   const frostFill = React.useContext(MenuFrostAccent);
   const glyphColor = iconColor ?? (hud
-    ? skin?.glow ?? "#22D3EE"
+    ? skin?.tabIconActive ?? "#22D3EE"
     : active ? skin?.tabIconActive ?? "#FFFFFF" : skin?.tabIcon ?? "rgba(255,255,255,0.9)");
   const cfTile = tint ? COLOURFUL_TILES[tint] : undefined;
   return (
@@ -477,14 +475,6 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
           />
         </>
       ) : null}
-      {Platform.OS !== "android" && skin?.grain && !frostFill ? (
-        <RNImage
-          source={GRAIN}
-          resizeMode="repeat"
-          style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]}
-        />
-      ) : null}
-      {skin?.brackets ? <HudBrackets color={skin.brackets} length={8} width={1} /> : null}
       <View style={[styles.tileIcon, big && styles.tileIconBig]}>
         <TileIcon key={iconUrl} iconUrl={iconUrl} icon={icon} big={big} colour={cfTile ? "#ffffff" : glyphColor} filtered={!!cfTile} />
         {badgeCount > 0 && (
@@ -811,7 +801,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const frost = !mediaMenu && appTheme.themeChoice !== COLOURFUL && !appTheme.isLight ? frostKind(appTheme.theme, !!skin) : null;
   const frostFills = useMemo(() => {
     if (mediaMenu) return { idle: "rgba(128,128,128,0.13)", active: "rgba(128,128,128,0.28)" };
-    return frost ? frostControlFills(frost, appTheme.accent) : null;
+    return frost ? frostControlFills(appTheme.accent) : null;
   }, [mediaMenu, frost, appTheme.accent]);
   const [menuQuery, setMenuQuery] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -1725,16 +1715,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         {showGlass ? (
           <MenuFrost
             kind={frost}
+            tint={skin?.pillTint}
             light={appTheme.isLight}
             base={appTheme.isLight ? "#FFFFFF" : skin?.navigationBase ?? skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E")}
             blurred={backdrop.blurred}
           />
         ) : null}
-        {/* Jungle's plank grain and War's HUD corners, as on the feed chrome. */}
-        {!androidGlass && skin?.grain && !frost ? (
-          <RNImage source={GRAIN} resizeMode="repeat" style={StyleSheet.absoluteFill} />
-        ) : null}
-        {skin?.brackets && !frost ? <HudBrackets color={skin.brackets} length={18} /> : null}
         {/* The sheet clips the glass to its top corners without an outer shadow. */}
           <View>
             <View style={styles.handleZone}>

@@ -349,11 +349,6 @@ export function barEntryLook(id: string): { icon: IconName; labelKey: string } |
 }
 
 
-// A canvas theme's coloured halo (War cyan, Osaka pink) on the active tab and
-// the centre button — web's drop-shadow glow, drawn the same way on Android.
-function glowStyle(color: string): ViewStyle {
-  return glowIcon(color, 8, 0.7);
-}
 const NativeAnimatedPressable = NativeAnimated.createAnimatedComponent(Pressable);
 
 // `routeName` + a stable `onPress`, rather than an `onPress` closure built at
@@ -550,7 +545,7 @@ const NavButton = memo<{
           tint
             ? isActive ? tint.active : undefined
             : isActive && !isMinimal && theme !== "immersive" && theme !== "scroller" && !(isLight && !skin)
-              ? skin?.glow ? glowStyle(skin.glow) : styles.activeGlow
+              ? styles.activeGlow
               : undefined,
         ]}
       >

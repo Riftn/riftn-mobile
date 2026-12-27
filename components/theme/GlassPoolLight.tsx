@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
-import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
+import { Canvas, Fill, Shader, Skia, TileMode } from '@shopify/react-native-skia';
 import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
 
 /**
@@ -55,6 +55,35 @@ export function poolWater(accent: Rgb) {
   return { top: mix([4, 45, 55], accent, .05), bottom: mix([2, 24, 30], accent, .02) };
 }
 
+/** What the shader takes besides the time, for a canvas `w` by `h` on a screen this wide. */
+function poolLook(accent: Rgb, w: number, h: number, screenWidth: number) {
+  const water = poolWater(accent);
+  const wide = screenWidth > 900;
+  return { size: [w, h], zoom: wide ? 1.75 : 1.15, gain: wide ? .62 : 1, accent: unit(accent), top: unit(water.top), bottom: unit(water.bottom) };
+}
+
+const FROST_WIDTH = 48;
+/**
+ * The same light as one small blurred picture, turned down by `dim`: what the
+ * glass of the posts, page boxes and bars shows behind it (libs/backdropFrost).
+ * Blurred this far the ripples hardly change, so one still picture does.
+ */
+export function poolFrost(accent: Rgb, size: { width: number; height: number }, dim: number): string | null {
+  const h = Math.round(FROST_WIDTH * size.height / size.width);
+  const surface = Skia.Surface.Make(FROST_WIDTH, h);
+  if (!surface) return null;
+  const look = poolLook(accent, FROST_WIDTH, h, size.width);
+  const paint = Skia.Paint();
+  paint.setShader(effect!.makeShader([...look.size, 12 * .55, look.zoom, look.gain, ...look.accent, ...look.top, ...look.bottom]));
+  const blur = Skia.ImageFilter.MakeBlur(FROST_WIDTH * 18 / size.width, FROST_WIDTH * 18 / size.width, TileMode.Clamp, null);
+  paint.setImageFilter(Skia.ImageFilter.MakeColorFilter(Skia.ColorFilter.MakeMatrix([
+    dim, 0, 0, 0, 0, 0, dim, 0, 0, 0, 0, 0, dim, 0, 0, 0, 0, 0, 1, 0,
+  ]), blur));
+  surface.getCanvas().drawPaint(paint);
+  surface.flush();
+  return `data:image/png;base64,${surface.makeImageSnapshot().encodeToBase64()}`;
+}
+
 const FRAME = 1 / 31;
 export default function GlassPoolLight({ accent, running }: { accent: Rgb; running: boolean }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -74,9 +103,7 @@ export default function GlassPoolLight({ accent, running }: { accent: Rgb; runni
   // Canvas in points, drawn at half a pixel per point, then scaled up.
   const scale = PixelRatio.get() * 2;
   const w = Math.max(1, Math.ceil(size.width / scale)), h = Math.max(1, Math.ceil(size.height / scale));
-  const wide = size.width > 900;
-  const water = poolWater(accent);
-  const fixed = { size: [w, h], zoom: wide ? 1.75 : 1.15, gain: wide ? .62 : 1, accent: unit(accent), top: unit(water.top), bottom: unit(water.bottom) };
+  const fixed = poolLook(accent, w, h, size.width);
   const uniforms = useDerivedValue(() => ({ ...fixed, time: time.value * .55 }));
 
   return <View style={StyleSheet.absoluteFill} onLayout={({ nativeEvent: { layout } }) => {

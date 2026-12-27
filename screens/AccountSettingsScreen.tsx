@@ -56,6 +56,7 @@ import FreeDmAccessSheet from "../components/Settings/FreeDmAccessSheet";
 import Avatar from "../components/common/Avatar";
 import { getAvatarUrl } from "../libs/misc";
 import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
+import { personName, shortWallet } from "../libs/person-name";
 import NotificationSettingsScreen from "./NotificationSettingsScreen";
 import PrivacySettingsScreen from "./PrivacySettingsScreen";
 import AppearancePanel from "../components/Settings/AppearancePanel";
@@ -291,7 +292,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           />
           <View className={rtl ? "flex-1 mr-3" : "flex-1 ml-3"}>
             <Text className="text-white text-base leading-5 font-medium" style={rtl ? RTL_ALIGN : undefined}>
-              {user?.displayName || user?.username || _copy("copy.e7a8aa2df7e5", { defaultValue: "Anonymous" })}
+              {personName(user, shortWallet(user?.address))}
             </Text>
             <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
               @{user?.username || "—"}

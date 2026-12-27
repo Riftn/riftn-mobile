@@ -17,7 +17,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   StyleSheet,
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -32,6 +31,8 @@ import {
 } from "../../../libs/community-permissions";
 import { memberLabel, useCommunityModeration, useMemberIdentities } from "../../../hooks/useCommunityAdmin";
 import type { Community, CommunityMember } from "../../../types/community";
+import { KitButton } from "../../page/PageKit";
+import { ButtonLoader } from "../../DeHubLoader";
 
 const MAX_REASON = 200;
 
@@ -212,21 +213,14 @@ export function RestrictionSheet({
 
             <Text style={styles.effect}>{effect}</Text>
 
-            <TouchableOpacity
-              style={[styles.submit, submitting && { opacity: 0.6 }]}
-              onPress={handleConfirm}
-              disabled={submitting}
-            >
-              {submitting ? (
-                <ActivityIndicator size="small" color="#000" />
-              ) : (
-                <Text style={styles.submitText}>
-                  {isMute
+            <KitButton
+              label={isMute
                     ? t("communities.manage.confirmMute", { defaultValue: "Mute member" })
                     : t("communities.manage.confirmBan", { defaultValue: "Ban member" })}
-                </Text>
-              )}
-            </TouchableOpacity>
+              icon={submitting ? <ButtonLoader /> : undefined}
+              onPress={handleConfirm}
+              disabled={submitting}
+            />
           </View>
     </GlassModal>
   );
@@ -262,11 +256,4 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   effect: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, marginTop: 12, marginBottom: 16 },
-  submit: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  submitText: { color: "#000", fontSize: 15, fontWeight: "700" },
 });

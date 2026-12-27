@@ -6,7 +6,7 @@
  */
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
@@ -32,6 +32,8 @@ import { appLocale } from "../../libs/date.util";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { createEvent, updateEvent, type CommunityEvent } from "../../services/events.service";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -373,9 +375,7 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
             />
           )}
           {Platform.OS === "ios" && !!picker && (
-            <Pressable style={styles.doneBtn} onPress={() => setPicker(null)}>
-              <Text style={styles.primaryText}>{t("common.done")}</Text>
-            </Pressable>
+            <KitButton label={t("common.done")} onPress={() => setPicker(null)} style={{ alignSelf: "flex-end" }} />
           )}
 
           <View>
@@ -439,15 +439,14 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
           {!!error && <Text style={styles.error}>{error}</Text>}
 
           <View style={styles.row}>
-            <Pressable style={[styles.quietBtn, { flex: 1 }]} onPress={onClose} disabled={busy}>
-              <Text style={styles.quietText}>{t("events.cancel")}</Text>
-            </Pressable>
-            <Pressable style={[styles.primaryBtn, { flex: 1 }, (!valid || busy) && { opacity: 0.45 }]} onPress={submit} disabled={!valid || busy}>
-              {busy && <ActivityIndicator size="small" color="#000" />}
-              <Text style={styles.primaryText}>
-                {uploading ? t("stages.uploadingCover") : editing ? t("events.saveChanges") : t("events.createEvent")}
-              </Text>
-            </Pressable>
+            <KitButton variant="quiet" label={t("events.cancel")} onPress={onClose} disabled={busy} style={[{ flex: 1 }]} />
+            <KitButton
+              label={uploading ? t("stages.uploadingCover") : editing ? t("events.saveChanges") : t("events.createEvent")}
+              icon={busy ? <ButtonLoader /> : undefined}
+              onPress={submit}
+              disabled={!valid || busy}
+              style={[{ flex: 1 }]}
+            />
           </View>
         </SheetScrollView>
       </KeyboardAvoidingView>
@@ -471,9 +470,4 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 4 },
   toggleTitle: { color: "#fff", fontSize: 14, fontWeight: "600" },
   error: { color: "#F87171", fontSize: 13 },
-  primaryBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 13, borderRadius: 14, backgroundColor: "#fff" },
-  primaryText: { color: "#000", fontSize: 14, fontWeight: "700" },
-  quietBtn: { alignItems: "center", justifyContent: "center", paddingVertical: 13, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
-  quietText: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },
-  doneBtn: { alignSelf: "flex-end", paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: "#fff" },
 });

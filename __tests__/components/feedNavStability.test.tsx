@@ -35,7 +35,6 @@ jest.mock('../../theme/skins', () => ({ GRAIN: 1, glassTint: jest.fn() }));
 jest.mock('../../components/ui/GlassIndicator', () => ({ __esModule: true, default: () => null, GLASS_SHADOW: {} }));
 jest.mock('../../components/ui/FrostedPill', () => ({ __esModule: true, default: () => null, LIGHT_PILL_SHADOW: {} }));
 jest.mock('../../components/ui/NavPillSurface', () => () => null);
-jest.mock('../../components/theme/HudBrackets', () => () => null);
 jest.mock('../../components/Home/FeedSearchBar', () => () => null);
 const mockIconRender = jest.fn();
 jest.mock('../../components/ui/Icon', () => ({

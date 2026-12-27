@@ -5,13 +5,14 @@
  * is left today; the limits live on the server.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native";
+import { Image, Pressable, Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
-import { useKitColors } from "../page/PageKit";
+import { KitButton, useKitColors } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useWebSocketApi } from "../../context/WebSocketContext";
 import { getMyPosts } from "../../services/user.service";
@@ -130,14 +131,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
 
   const field = { backgroundColor: kit.chipBg, borderRadius: 12, paddingHorizontal: 12, color: "#fff" } as const;
   const primary = (label: string, onPress: () => void, disabled: boolean, busy?: boolean) => (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={{ flex: 1, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: kit.activeBg, opacity: disabled ? 0.45 : 1 }}
-    >
-      {busy ? <ActivityIndicator color={kit.activeInk} /> : <Text style={{ color: kit.activeInk, fontSize: 14, fontWeight: "600" }}>{label}</Text>}
-    </Pressable>
+    <KitButton label={label} onPress={onPress} disabled={disabled} icon={busy ? <ButtonLoader /> : undefined} style={{ flex: 1 }} />
   );
   const row = (label: string, value: React.ReactNode, strong?: boolean) => (
     <View key={label} style={{ flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 12, paddingVertical: 8, gap: 12 }}>
@@ -259,13 +253,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
             {refusal ? <Text style={{ color: WARN, fontSize: 13 }}>{refusal}</Text> : null}
             <View style={{ flexDirection: "row", gap: 8 }}>
               {stage === "preview" ? (
-                <Pressable
-                  onPress={() => { setStage("compose"); setRefusal(null); }}
-                  accessibilityRole="button"
-                  style={{ flex: 1, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: kit.chipBg }}
-                >
-                  <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>{t("network.broadcast.edit")}</Text>
-                </Pressable>
+                <KitButton variant="quiet" label={t("network.broadcast.edit")} onPress={() => { setStage("compose"); setRefusal(null); }} style={{ flex: 1 }} />
               ) : null}
               {stage === "done"
                 ? primary(t("common.done"), onClose, false)

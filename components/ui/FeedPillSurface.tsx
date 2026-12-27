@@ -1,8 +1,7 @@
 import React from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
-import { GRAIN, glassTint } from "../../theme/skins";
-import HudBrackets from "../theme/HudBrackets";
+import { glassTint } from "../../theme/skins";
 import FrostedPill from "./FrostedPill";
 import GlassIndicator, { GLASS_SHADOW } from "./GlassIndicator";
 import NavPillSurface from "./NavPillSurface";
@@ -23,11 +22,11 @@ export function FeedPillSurface() {
     // The bottom bar's material, so the two bars read as one glass.
     return <NavPillSurface borderRadius={FEED_PILL_RADIUS} />;
   }
-  // Keep the theme's existing outline and texture over shared frost.
   return (
     <>
       <FrostedPill
-        tint={glassTint(String(skin.strip.backgroundColor), 0.22)}
+        tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)}
+        base={skin.navigationBase}
         borderRadius={Number(skin.strip.borderRadius ?? 0)}
         bordered={false}
       />
@@ -35,7 +34,6 @@ export function FeedPillSurface() {
         style={[StyleSheet.absoluteFill, skin.strip, { backgroundColor: "transparent" }]}
         pointerEvents="none"
       />
-      {skin.grain ? <Image source={GRAIN} resizeMode="repeat" style={StyleSheet.absoluteFill} /> : null}
     </>
   );
 }
@@ -52,10 +50,4 @@ export function FeedPillIndicator() {
       <GlassIndicator borderRadius={FEED_PILL_RADIUS} />
     </View>
   );
-}
-
-/** HUD corner brackets some canvas themes put on the pill. */
-export function FeedPillBrackets() {
-  const { skin } = useAppTheme();
-  return skin?.brackets ? <HudBrackets color={skin.brackets} /> : null;
 }

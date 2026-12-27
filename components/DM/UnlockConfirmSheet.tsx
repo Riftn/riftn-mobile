@@ -8,7 +8,7 @@
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, FadeInDown, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,8 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { DarkRoom, KeepDark } from "../../libs/jsx/tone";
 
 export type UnlockPhase = "idle" | "paying" | "confirming" | "done";
@@ -92,10 +94,7 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
           </View>
         ) : (
           <View style={styles.content}>
-            <View style={styles.headerRow}>
-              <Icon name="Ticket" size={18} color="#F9FBFF" />
-              <Text style={styles.headerTitle}>{title}</Text>
-            </View>
+            <Text style={styles.headerTitle}>{title}</Text>
             <View style={styles.whoRow}>
               <View style={styles.thumb}>
                 {previewUri ? <SmartImage source={{ uri: previewUri }} style={{ width: "100%", height: "100%" }} contentFit="cover" blurRadius={10} /> : null}
@@ -113,25 +112,19 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
               </Text>
             </View>
             <View style={styles.buttonRow}>
-              <TouchableOpacity onPress={close} disabled={busy} style={[styles.closeBtn, busy && { opacity: 0.5 }]} activeOpacity={0.7}>
-                <Text style={styles.closeBtnText}>{t("common.close")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={onPay} disabled={busy} style={[styles.payBtn, busy && { opacity: 0.85 }]} activeOpacity={0.7} testID="unlock-pay">
-                {busy ? <ActivityIndicator size="small" color="#010305" /> : null}
-                <Text style={styles.payBtnText}>
-                  {phase === "paying"
-                    ? t("paywall.paying", "Paying…")
-                    : phase === "confirming"
-                      ? t("upload.stageConfirming", "Confirming…")
-                      : t("dmPaidLock.unlockFor", { defaultValue: "Unlock for {{price}}", price: priceLabel })}
-                </Text>
-              </TouchableOpacity>
+              <KitButton variant="quiet" label={t("common.close")} onPress={close} disabled={busy} style={styles.half} />
+              <KitButton
+                label={phase === "paying"
+                  ? t("paywall.paying", "Paying…")
+                  : phase === "confirming"
+                    ? t("upload.stageConfirming", "Confirming…")
+                    : t("books.unlock", { defaultValue: "Unlock" })}
+                icon={busy ? <ButtonLoader /> : undefined}
+                onPress={onPay}
+                disabled={busy}
+                style={styles.half}
+              />
             </View>
-            <Text style={styles.statusLine}>
-              {phase === "confirming"
-                  ? t("dmPaidLock.confirming", "Confirming payment…")
-                  : " "}
-            </Text>
           </View>
         )}
       </DraggableSheet>
@@ -147,8 +140,8 @@ const styles = StyleSheet.create({
   handleWrap: { alignItems: "center", paddingVertical: 10 },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" },
   content: { paddingHorizontal: 20 },
-  headerRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 14 },
-  headerTitle: { color: "#F9FBFF", fontSize: 17, fontWeight: "700" },
+  headerTitle: { color: "#F9FBFF", fontSize: 17, fontWeight: "700", marginBottom: 14 },
+  half: { flex: 1 },
   whoRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
   thumb: { width: 44, height: 44, borderRadius: 10, overflow: "hidden", backgroundColor: "#27272a" },
   who: { color: "#F9FBFF", fontSize: 14, fontWeight: "600" },
@@ -157,15 +150,7 @@ const styles = StyleSheet.create({
   priceLabel: { color: "#A6A9AC", fontSize: 14, fontWeight: "500" },
   priceValue: { color: "#F9FBFF", fontSize: 17, fontWeight: "700" },
   priceDhb: { color: "#A6A9AC", fontSize: 12, fontWeight: "500" },
-  buttonRow: { flexDirection: "row", gap: 12, marginTop: 4 },
-  closeBtn: {
-    flex: 1, height: 46, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)", alignItems: "center", justifyContent: "center",
-  },
-  closeBtnText: { color: "#F9FBFF", fontSize: 14, fontWeight: "600" },
-  payBtn: { flex: 1, height: 46, borderRadius: 12, backgroundColor: "#F4F4F5", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
-  payBtnText: { color: "#010305", fontSize: 14, fontWeight: "600" },
-  statusLine: { color: "#A6A9AC", fontSize: 12, textAlign: "center", marginTop: 10, minHeight: 16 },
+  buttonRow: { flexDirection: "row", gap: 12, marginTop: 4, marginBottom: 8 },
   doneWrap: { alignItems: "center", gap: 6, paddingTop: 12, paddingBottom: 28 },
   doneCircle: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: "#F9FBFF", alignItems: "center", justifyContent: "center", marginBottom: 4 },
   doneTitle: { color: "#F9FBFF", fontSize: 18, fontWeight: "800" },

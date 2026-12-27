@@ -16,7 +16,7 @@
 import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -31,6 +31,8 @@ import { useTokenTopUp } from "../Wallet/useTokenTopUp";
 import { ChainId } from "../../config/constants";
 import type { UsernameListing, UsernameQuote } from "../../services/username-market.service";
 import { errorLine } from "../../libs/friendly-error";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   listing: UsernameListing | null;
@@ -222,17 +224,13 @@ const BuyUsernameSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed
           {isOwn && <Text style={styles.ownNote}>{t("usernames.ownListing")}</Text>}
 
           <View style={styles.actions}>
-            <Pressable
+            <KitButton
+              label={buttonLabel()}
+              icon={busy ? <ButtonLoader /> : undefined}
               onPress={handleBuy}
               disabled={isOwn || busy || (isAuthed && (!quote || !canPayHere))}
-              style={[
-                styles.buyBtn,
-                (isOwn || busy || (isAuthed && (!quote || !canPayHere))) && styles.buyBtnDisabled,
-              ]}
-            >
-              {busy && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.buyText}>{buttonLabel()}</Text>
-            </Pressable>
+              style={{ flex: 1 }}
+            />
             <Pressable
               onPress={handleShare}
               disabled={busy}
@@ -289,7 +287,6 @@ const styles = StyleSheet.create({
   panelLabel: { color: "#808089", fontSize: 11, fontWeight: "600" },
   panelHint: { color: "#808089", fontSize: 11, lineHeight: 16 },
   price: { color: "#FFFFFF", fontSize: 26, fontWeight: "700", flexShrink: 0 },
-  priceUnit: { color: "#808089", fontSize: 14, fontWeight: "500" },
 
   swapRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 2 },
   // Not struck through: the buyer keeps this name, so crossing it out would
@@ -305,30 +302,16 @@ const styles = StyleSheet.create({
   ownNote: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18 },
 
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
-  buyBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
   shareBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
   },
-  buyBtnDisabled: { opacity: 0.45 },
-  // The accent is near-white, so its foreground has to be the near-black —
-  // white-on-white is the classic miss on this palette.
-  buyText: { color: "#09090B", fontSize: 15, fontWeight: "700", flexShrink: 0 },
 
   payRows: { gap: 10 },
   otherPay: { minHeight: 44, alignItems: "center", justifyContent: "center" },

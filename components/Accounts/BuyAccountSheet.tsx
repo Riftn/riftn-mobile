@@ -38,6 +38,8 @@ import AddressInputTools from "../common/AddressInputTools";
 import { accountSince, compactCount } from "../../screens/AccountsScreen";
 import type { AccountListing, AccountQuote, ReceiveCheck } from "../../services/account-market.service";
 import { errorLine } from "../../libs/friendly-error";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   listing: AccountListing | null;
@@ -309,14 +311,13 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
           {isOwn && <Text style={styles.ownNote}>{t("accounts.ownListing")}</Text>}
 
           <View style={styles.actions}>
-            <Pressable
+            <KitButton
+              label={buttonLabel()}
+              icon={busy ? <ButtonLoader /> : undefined}
               onPress={handleBuy}
               disabled={buyDisabled}
-              style={[styles.buyBtn, buyDisabled && styles.buyBtnDisabled]}
-            >
-              {busy && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.buyText}>{buttonLabel()}</Text>
-            </Pressable>
+              style={{ flex: 1 }}
+            />
             <Pressable
               onPress={handleShare}
               disabled={busy}
@@ -402,30 +403,16 @@ const styles = StyleSheet.create({
   ownNote: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18 },
 
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
-  buyBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
   shareBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",
   },
-  buyBtnDisabled: { opacity: 0.45 },
-  // The accent is near-white, so its foreground has to be the near-black —
-  // white-on-white is the classic miss on this palette.
-  buyText: { color: "#09090B", fontSize: 15, fontWeight: "700", flexShrink: 0 },
 
   payRows: { gap: 10 },
   otherPay: { minHeight: 44, alignItems: "center", justifyContent: "center" },

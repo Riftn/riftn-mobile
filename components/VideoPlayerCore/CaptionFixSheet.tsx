@@ -17,7 +17,6 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -33,6 +32,8 @@ import useKeyboard from "../../hooks/useKeyboard";
 import SheetModal from "../ui/SheetModal";
 import { DrawerSurface } from "../ui/SheetGlass";
 import KeyboardSpace from "../ui/KeyboardSpace";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 const MAX_TEXT = 500;
 
@@ -122,19 +123,13 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
                 style={styles.input}
               />
 
-              <Pressable
+              <KitButton
+                label={t("transcript.fixSubmit")}
+                icon={submit.isPending ? <ButtonLoader /> : undefined}
                 onPress={send}
                 disabled={!canSubmit}
-                style={[styles.button, !canSubmit && styles.buttonOff]}
-              >
-                {submit.isPending ? (
-                  <ActivityIndicator color="#09090B" />
-                ) : (
-                  <Text style={[styles.buttonText, !canSubmit && styles.buttonTextOff]}>
-                    {t("transcript.fixSubmit")}
-                  </Text>
-                )}
-              </Pressable>
+                style={{ marginTop: 4 }}
+              />
             </>
           )}
         </SheetScrollView>
@@ -175,16 +170,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 4,
   },
-  button: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: "center",
-    marginTop: 4,
-  },
-  buttonOff: { backgroundColor: "#3f3f46" },
-  buttonText: { color: "#09090B", fontWeight: "600" },
-  buttonTextOff: { color: "#a1a1aa" },
 });
 
 export default React.memo(CaptionFixSheet);

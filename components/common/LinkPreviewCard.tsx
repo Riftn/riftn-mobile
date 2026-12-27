@@ -154,7 +154,6 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
   // same height when a preview does have to be read.
   if (loading) {
     if (style) return withClose(<SkeletonBlock style={[styles.skeleton, isMinimal && styles.minimalSkeleton, style]} />);
-    if (skin?.material === 'glass') return withClose(<SkeletonBlock style={[styles.skeleton, styles.glassSkeleton, isMinimal && styles.minimalSkeleton]} />);
     return (
       <View style={styles.skeletonCard}>
         <SkeletonBlock style={[styles.skeletonImage, isMinimal && styles.minimalSkeleton]} />
@@ -178,7 +177,7 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
     <TouchableOpacity
       activeOpacity={0.85}
       accessibilityRole={app ? 'button' : 'link'}
-      style={[styles.card, isMinimal && minimalFlat, skin?.material === 'glass' && skin.card, skin?.material === 'glass' && showImage && { flexDirection: 'row', alignItems: 'center' }, style]}
+      style={[styles.card, isMinimal && minimalFlat, style]}
       onPress={() => {
         reportPostEvent(statsTokenId, 'link');
         if (app) navigation.navigate(ScreenNames.MiniApp, { slug: app.slug, from: 'feed', url: preview.url });
@@ -186,9 +185,9 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
       }}
     >
       {showImage && (
-        <Image source={{ uri: outsideImage(preview.image!) }} recyclingKey={preview.image} style={[styles.image, isMinimal && styles.minimalImage, skin?.material === 'glass' && { width: 112, height: 112, aspectRatio: 1 }]} contentFit="cover" onError={() => setFailedImage(preview.image)} />
+        <Image source={{ uri: outsideImage(preview.image!) }} recyclingKey={preview.image} style={[styles.image, isMinimal && styles.minimalImage]} contentFit="cover" onError={() => setFailedImage(preview.image)} />
       )}
-      <View style={[styles.body, isMinimal && styles.minimalBody, skin?.material === 'glass' && showImage && { flex: 1, minWidth: 0 }]}>
+      <View style={[styles.body, isMinimal && styles.minimalBody]}>
         <View style={styles.sourceRow}>
           {/* The tile stands there before its icon does: it used to grow in
               later and move everything under the card. */}
@@ -271,7 +270,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
-  glassSkeleton: { height: 112 },
   skeletonCard: { marginTop: 8, gap: 8 },
   skeletonImage: { width: '100%', aspectRatio: 1.91, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' },
   skeletonBody: { height: 56, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)' },

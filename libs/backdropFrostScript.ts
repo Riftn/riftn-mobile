@@ -20,6 +20,8 @@
  *   showed the tiny copy unblurred.
  * - Colours get the same lift web's card glass gives them (saturate), so the
  *   glass carries the wallpaper's colour instead of a grey smudge.
+ * - A bright scene (Jungle's sky, the lava) is turned down by the theme's
+ *   `dim`, so white words stay readable without a heavier tint on the glass.
  * - It is saved as PNG: JPEG's 8x8 blocks became big squares once stretched.
  *
  * Nothing is posted until the scene can be seen. Jungle draws its trees one by
@@ -49,7 +51,7 @@ export const FROST_REST_MS = 1200;
 
 export const FROST_SNAPSHOT_SCRIPT = `(function(){
   if (window.__dehubFrost) return;
-  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
+  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, DIM = window.__BACKDROP_DIM || 1, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
   var post = function(data){ try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ frost: data, drawn: drawn })); } catch (e) {} };
   var again = function(){ setTimeout(function(){ want = true; }, 300); };
   // Not shown yet: the scene keeps its page see-through until its first full
@@ -104,7 +106,7 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
     // CSS saturate(): push each colour away from its own grey.
     for (var q = 0; q < a.length; q += 4) {
       var R = a[q], G = a[q + 1], B = a[q + 2], L = 0.2126 * R + 0.7152 * G + 0.0722 * B;
-      a[q] = L + (R - L) * SAT; a[q + 1] = L + (G - L) * SAT; a[q + 2] = L + (B - L) * SAT; a[q + 3] = 255;
+      a[q] = (L + (R - L) * SAT) * DIM; a[q + 1] = (L + (G - L) * SAT) * DIM; a[q + 2] = (L + (B - L) * SAT) * DIM; a[q + 3] = 255;
     }
   }
   function grab(){

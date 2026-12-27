@@ -81,11 +81,14 @@ const STILL_AT_LATEST_MS = 60_000;
 
 const ThemeBackdrop: React.FC = () => {
   const { skin, theme, themeHues, brandColors, isLight } = useAppTheme();
+  const dim = skin?.dim ?? 1;
+  // Winter and Glass draw natively and set their own frost.
+  const ownFrost = theme === 'winter' || theme === 'glass';
   // Scroller Light runs as `scroller` with a skin, but its pages are white:
   // Scroller's dark scene (and the frost it posts to feed cards) showed
   // through the light pages as a black, empty screen. It draws no scene, as
   // System Light draws none.
-  const usesWebScene = !!skin && !isLight && theme !== 'glass' && theme !== 'winter' && !NO_SCENE;
+  const usesWebScene = !!skin && !isLight && !ownFrost && !NO_SCENE;
   // Theme Color is read when the page loads, and pushed live after that
   // (see the effect below), so changing it never reloads the scene.
   const colorsRef = useRef({ themeHues, brandColors });
@@ -101,8 +104,8 @@ const ThemeBackdrop: React.FC = () => {
     setFailed(false);
     retries.current = 0;
     // A new theme draws a new wallpaper: cards drop the old frost until the
-    // new scene posts its own. Winter's backdrop sets its own still frost.
-    if (theme !== 'winter') setBackdropFrost(null);
+    // new scene posts its own.
+    if (!ownFrost) setBackdropFrost(null);
     if (!usesWebScene) {
       setHtml(null);
       return;
@@ -115,7 +118,7 @@ const ThemeBackdrop: React.FC = () => {
         .then((page) => {
           if (cancelled) return;
           const { themeHues: hues, brandColors: brand } = colorsRef.current;
-          const named = `<script>window.__BACKDROP_THEME=${JSON.stringify(theme)};window.__BACKDROP_ANDROID=${Platform.OS === "android"};window.__BACKDROP_HUES=${JSON.stringify(hues)};window.__BACKDROP_BRAND=${JSON.stringify(brand)};</script>`;
+          const named = `<script>window.__BACKDROP_THEME=${JSON.stringify(theme)};window.__BACKDROP_ANDROID=${Platform.OS === "android"};window.__BACKDROP_DIM=${dim};window.__BACKDROP_HUES=${JSON.stringify(hues)};window.__BACKDROP_BRAND=${JSON.stringify(brand)};</script>`;
           // Lava's white blobs otherwise wash out white page text. Reduce
           // only the artwork luminance; native bento surfaces stay untouched.
           const nativeContrast = Platform.OS === "android" && theme === "lavalamp"
@@ -131,7 +134,7 @@ const ThemeBackdrop: React.FC = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [usesWebScene, theme]);
+  }, [usesWebScene, theme, dim, ownFrost]);
 
   useEffect(() => {
     webRef.current?.injectJavaScript(
@@ -227,7 +230,7 @@ const ThemeBackdrop: React.FC = () => {
     frostClock.value = frostClock.value + 1;
   }, false);
   useEffect(() => {
-    if (!FROST_ENABLED || !(usesWebScene || theme === 'winter') || failed) return;
+    if (!FROST_ENABLED || !(usesWebScene || ownFrost) || failed) return;
     let stop: ReturnType<typeof setTimeout> | undefined;
     const syncClock = () => {
       clearTimeout(stop);
@@ -252,9 +255,9 @@ const ThemeBackdrop: React.FC = () => {
       unsubscribes.forEach(unsubscribe => unsubscribe());
       ticker.setActive(false);
     };
-  }, [ticker, usesWebScene, theme, failed]);
+  }, [ticker, usesWebScene, ownFrost, theme, failed]);
   if (!skin || isLight) return null;
-  if (theme === 'glass') return <GlassBackdrop />;
+  if (theme === 'glass') return <GlassBackdrop frost />;
   if (theme === 'winter') return <WinterBackdrop />;
 
   return (

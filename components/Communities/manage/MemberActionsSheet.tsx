@@ -139,7 +139,7 @@ export function MemberActionsSheet({
   const [restrictVisible, setRestrictVisible] = useState(false);
   const targetWallet = target?.wallet_address ?? null;
   const identityLookup = useMemo(() => (targetWallet ? [targetWallet] : []), [targetWallet]);
-  const { byAddress: targetIdentities } = useMemberIdentities(identityLookup);
+  const { byAddress: targetIdentities, isLoading: namesLoading } = useMemberIdentities(identityLookup);
 
   if (!target) return null;
 
@@ -250,7 +250,7 @@ export function MemberActionsSheet({
           <View style={styles.sheet}>
             <View style={styles.header}>
               <View className="flex-1">
-                <MemberIdentity address={member.wallet_address} identity={identity}>
+                <MemberIdentity waiting={namesLoading} address={member.wallet_address} identity={identity}>
                   <Text className="text-zinc-400 text-xs" style={{ marginLeft: 40, marginTop: -4 }}>
                     {t(`communities.roles.${member.role}`, {
                       defaultValue: ROLE_LABELS[member.role] ?? member.role,

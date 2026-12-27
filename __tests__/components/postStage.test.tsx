@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render } from '@testing-library/react-native';
 import RepostShareSheet, { shareTargetUrl } from '../../components/Home/RepostShareSheet';
-import CommentsStageHeader from '../../components/Comments/CommentsStageHeader';
+import CommentsSheetHead from '../../components/Comments/CommentsSheetHead';
 
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -92,26 +92,29 @@ describe('post page on phones', () => {
   const navigator = readSource('navigation/AppNavigator.tsx');
   const card = readSource('components/Home/FeedCard.tsx');
 
-  it('docks the composer and shows no bottom nav', () => {
+  it('leaves comments and the typing box to the drawer, and shows no bottom nav', () => {
     // The post page is a root stack screen, outside the tab navigator, and
-    // mounts no stand-in tab bar of its own: the docked composer takes the
-    // bottom of the screen.
+    // mounts no stand-in tab bar of its own. Comments laid on the page ran on
+    // behind the docked box and the bar.
     const tabsStart = navigator.indexOf('BottomTabNavigator');
     expect(navigator).toContain('name={ScreenNames.FeedDetail}');
     expect(detail).not.toMatch(/StandaloneTabBar|FloatingBottomTabBar/);
     expect(tabsStart).toBeGreaterThan(-1);
-    expect(detail).toContain('testID={stage ? "post-stage-composer" : undefined}');
-    expect(detail).toMatch(/\{!postUnavailable && !leanPost && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
+    expect(detail).toMatch(/\{!postUnavailable && !stageLayout && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
+    expect(detail).toContain('const listComments = !stageLayout && (transitionSettled || embedded) ? visibleComments : EMPTY_COMMENTS;');
+    expect(detail).toContain('<PostCommentsPeek count={displayCommentCount} first={peekComment} onOpen={readComments} />');
+    expect(detail).toContain('split={stageLayout}');
   });
 
-  it('drops the floating margin when the iOS keyboard lifts the post composer', () => {
-    const dock = detail.split('testID={stage ? "post-stage-composer" : undefined}')[1];
-    expect(dock).toContain('marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + (restingGap > 0 ? 0 : 8)');
+  it('opens the drawer on the comment a notification points at, once', () => {
+    expect(detail).toContain('if (!arrivalReady || !focusCommentId || arrivedRef.current === focusCommentId) return;');
+    expect(detail).toContain('if (!onAuthorPart) setCommentSheet({ highlight: focusCommentId });');
+    expect(detail).toContain('highlightCommentId={commentSheet.highlight}');
   });
 
-  it('swaps the boxed tab strip for a comments header and pins a mini player instead', () => {
-    expect(detail).toContain('const stageLayout = windowWidth < POST_STAGE_MAX_WIDTH;');
-    expect(detail).toContain('{stage ? (\n            <CommentsStageHeader');
+  it('pins a mini player, not the tab strip', () => {
+    // Tablets too: one post page, its comments always in the drawer.
+    expect(detail).toContain('const stageLayout = true;');
     expect(detail).toContain('{pinTabs && !stage && !postUnavailable && (');
     expect(detail).toContain('<PostStageMiniPlayer');
   });
@@ -122,22 +125,51 @@ describe('post page on phones', () => {
     expect(card).toContain('<FeedActionBar');
   });
 
-  it('keeps image controls below the photo and blurs the list beneath the composer', () => {
+  it('keeps image controls below the photo', () => {
     expect(card).toContain('!postVideo && !postImage && <PostStageChrome overMedia');
     expect(card).toContain('openOptions: handleOpenOptions');
     expect(card).toContain('onMore={handleOpenOptions}');
     expect(detail).not.toContain('onMore={stageMedia.openOptions}');
     expect(detail).toContain('<FrostedContent>');
-    expect(detail).toContain('<FrostedPill tint={stageGlassTint} borderRadius={skin?.square ? 0 : 12} bordered={false}');
     expect(detail).not.toContain('backgroundColor: stagePage');
     expect(detail).not.toContain('backgroundColor: Platform.OS === "android" ? stageSurface');
   });
 
-  it('leaves search and sort in the comments header, with options beside Follow', () => {
-    const view = render(<CommentsStageHeader count={3} sort="recent" onSortChange={jest.fn()} searchOpen={false} query="" onQueryChange={jest.fn()} onToggleSearch={jest.fn()} />);
-    const icons = view.UNSAFE_getAllByType('Icon' as any).map((node) => node.props.name);
-    expect(icons).toEqual(['Search', 'ListFilter']);
+  it('keeps options beside Follow', () => {
     const creator = readSource('components/Home/PostStage.tsx').split('export const PostStageCreator')[1];
     expect(creator.indexOf('icon="Ellipsis"')).toBeGreaterThan(creator.indexOf('onPress={onFollow}'));
+  });
+});
+
+describe('top of the comments drawer', () => {
+  const head = (over: object = {}) => {
+    const p = { tab: 'comments' as const, onTab: jest.fn(), count: 1234, sort: 'recent' as const, onSortChange: jest.fn(), searchOpen: false, query: '', onQueryChange: jest.fn(), onToggleSearch: jest.fn(), ...over };
+    return { p, view: render(<CommentsSheetHead {...p} />) };
+  };
+  const icons = (view: ReturnType<typeof render>) => view.UNSAFE_getAllByType('Icon' as any).map((node) => node.props.name);
+
+  it('says how many and carries quotes, reposts, search and the order', () => {
+    const { p, view } = head();
+    expect(view.getByText(/1\.2K/)).toBeTruthy();
+    expect(icons(view)).toEqual(['Quote', 'Repeat2', 'Search', 'ListFilter']);
+    fireEvent.press(view.getByLabelText('comments.sortedByRecent'));
+    expect(p.onSortChange).toHaveBeenCalledWith('oldest');
+    fireEvent.press(view.getByLabelText('comments.tabQuotes'));
+    expect(p.onTab).toHaveBeenCalledWith('quotes');
+  });
+
+  it('says no zero, and has a way back from quotes', () => {
+    expect(head({ count: 0 }).view.queryByText(/0/)).toBeNull();
+    const { p, view } = head({ tab: 'quotes' });
+    expect(icons(view)).toEqual(['ChevronLeft']);
+    fireEvent.press(view.getByLabelText('common.goBack'));
+    expect(p.onTab).toHaveBeenCalledWith('comments');
+  });
+
+  it('closes from the head only beside a playing Short', () => {
+    expect(head().view.queryByLabelText('comments.closeComments')).toBeNull();
+    const { p, view } = head({ onClose: jest.fn() });
+    fireEvent.press(view.getByLabelText('comments.closeComments'));
+    expect((p as unknown as { onClose: jest.Mock }).onClose).toHaveBeenCalled();
   });
 });

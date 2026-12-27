@@ -13,5 +13,5 @@ export default function HoldMenuGlass({ backdropBlurred }: { backdropBlurred: bo
   const { theme, skin, isLight } = useAppTheme();
   const kind = isLight || theme === "scroller" || theme === "immersive" ? null : frostKind(theme, !!skin);
   if (!kind) return <SheetGlass everyTheme backdropBlurred={backdropBlurred} />;
-  return <MenuFrost kind={kind} light={false} base={skin?.navigationBase ?? skin?.page ?? "#0B0B0E"} blurred={false} />;
+  return <MenuFrost kind={kind} tint={skin?.pillTint} light={false} base={skin?.navigationBase ?? skin?.page ?? "#0B0B0E"} blurred={false} />;
 }

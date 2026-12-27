@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -7,6 +7,7 @@ import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/theme
 import { isAmbientHeld, subscribeAmbientHold, isAnyListScrolling, subscribeListsMoving, subscribeListsIdle } from '../../libs/scrollActivity';
 import { optionalSkia } from '../../libs/skia';
 import { isLowEndDevice } from '../../libs/deviceTier';
+import { setBackdropFrost, setBackdropFrostSize } from '../../libs/backdropFrost';
 
 const PoolLight = optionalSkia(() => require('./GlassPoolLight') as typeof import('./GlassPoolLight'));
 
@@ -21,8 +22,9 @@ const hex = (c: readonly number[]) => `rgb(${c.map(Math.round).join(',')})`;
  * covered, the app is in the background or motion is reduced. Without Skia
  * the deep water gradient shows on its own.
  */
-function GlassBackdrop() {
-  const { accent } = useAppTheme();
+function GlassBackdrop({ frost = false }: { frost?: boolean }) {
+  const { accent, skin } = useAppTheme();
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [reduced, setReduced] = useState(true);
   const [running, setRunning] = useState(false);
   useEffect(() => {
@@ -42,8 +44,18 @@ function GlassBackdrop() {
     const subscriptions = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), ...motion];
     return () => subscriptions.forEach(unsubscribe => unsubscribe());
   }, [reduced]);
+  const dim = skin?.dim ?? 1;
+  const colour = accent.join(',');
+  // `frost`: the app's own backdrop. Posts, page boxes and bars frost over a
+  // blurred copy of the same light.
+  useLayoutEffect(() => {
+    if (!frost || !PoolLight || !size.width || !size.height) return;
+    setBackdropFrostSize(size.width, size.height);
+    setBackdropFrost(PoolLight.poolFrost(colour.split(',').map(Number), size, dim));
+  }, [colour, dim, frost, size]);
+  useEffect(() => frost ? () => setBackdropFrost(null) : undefined, [frost]);
   const water = PoolLight ? PoolLight.poolWater(accent) : { top: [4, 45, 55], bottom: [2, 24, 30] };
-  return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { backgroundColor: hex(water.bottom), overflow: 'hidden' }]}>
+  return <View pointerEvents="none" onLayout={({ nativeEvent: { layout: { width, height } } }) => setSize((was) => (was.width === width && was.height === height ? was : { width, height }))} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { backgroundColor: hex(water.bottom), overflow: 'hidden' }]}>
     {PoolLight
       ? <PoolLight.default accent={accent} running={running} />
       : <LinearGradient colors={[hex(water.top), hex(water.bottom)]} locations={[0, .7]} style={StyleSheet.absoluteFill} />}

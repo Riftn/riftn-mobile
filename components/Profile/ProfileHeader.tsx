@@ -67,6 +67,7 @@ import { CategoryBadge } from "./ProfileNameBadges";
 import { readBadgeLayout, type NameBadgeId } from "../../libs/badgeOrder";
 import Icon from "../ui/Icon";
 import { WRAP_YEAR, wrapUpInSeason } from "../../libs/year-wrap";
+import { personName, shortWallet } from "../../libs/person-name";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
@@ -139,7 +140,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const [uploadingCover, setUploadingCover] = useState(false);
   const [localCoverUri, setLocalCoverUri] = useState<string | null>(null);
 
-  const displayName = user?.displayName || t("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+  const displayName = personName(user, shortWallet(user?.walletAddress || user?.address));
   const username = user?.username || user?.address || "";
   const address = user?.walletAddress || user?.address || "";
   // The chips by the name (new member, early supporter and the milestone
@@ -580,7 +581,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           {/* Username + wallet address */}
           <View className="flex-row items-center mt-0.5 gap-2 flex-wrap" style={scroller ? { justifyContent: "center" } : undefined}>
               {badgeLayout.under.map(nameBadge)}
-            {!!username && (
+            {!!user?.username && (
               <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21 }}>@{username}</Text>
               </TouchableOpacity>

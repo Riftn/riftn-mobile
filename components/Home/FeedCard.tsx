@@ -34,7 +34,6 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { GRAIN } from "../../theme/skins";
 import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
@@ -3067,7 +3066,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           }}
         >
           {frosted && !isMinimal && !cinematicFeed && !lineSep ? <CardFrost radius={Number(skin!.card.borderRadius ?? 0)} tint={skin!.card.backgroundColor} /> : null}
-          {skin?.grain && !lineSep ? <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]} /> : null}
           {xmasSnow && !isMinimal && !cinematicFeed && !lineSep ? <XmasSnowCap radius={skin ? Number(skin.card.borderRadius ?? 0) : FEED_BENTO_RADIUS} /> : null}
           {repostLabel ? <View className="flex-row items-center gap-1.5 mb-2"><Icon name="Repeat2" size={14} color="#9CA3AF" /><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{repostLabel}</Text></View> : null}
           <View style={{ flexDirection: 'row', gap: SCREEN_WIDTH < 768 ? 16 : 24, alignItems: 'stretch' }}>
@@ -3694,13 +3692,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     >
       {frosted && !desk && !immersive && !flat && !isMinimal && !lineSep ? (
         <CardFrost radius={Number(skin!.card.borderRadius ?? 0)} tint={skin!.card.backgroundColor} />
-      ) : null}
-      {skin?.grain && !flat && !desk && !lineSep ? (
-        <Image
-          source={GRAIN}
-          resizeMode="repeat"
-          style={[StyleSheet.absoluteFill, { borderRadius: skin.card.borderRadius }]}
-        />
       ) : null}
       {xmasSnow && !desk && !immersive && !flat && !isMinimal && !lineSep ? (
         <XmasSnowCap radius={skin ? Number(skin.card.borderRadius ?? 0) : FEED_BENTO_RADIUS} />

@@ -18,9 +18,8 @@ describe("post detail advertising continuation", () => {
     expect(detail.indexOf("{showAllCommentsRow}")).toBeLessThan(detail.indexOf("<PostDetailContinuation"));
   });
 
-  it("puts more posts straight under phone text and image posts and keeps loading posts", () => {
-    expect(detail).toContain('const leanPost = !!item && stage && !videoPost && !focusCommentId && resolveContentType(item) === "image";');
-    expect(detail).toContain("data={leanPost ? EMPTY_COMMENTS : listComments}");
+  it("puts more posts straight under a phone post and keeps loading posts", () => {
+    expect(detail).toContain("data={listComments}");
     expect(detail).toContain("onEndReached={handleEndReached}");
     expect(continuation).toContain("{hasNextPage && !autoLoad && !drawing && (");
   });

@@ -24,6 +24,7 @@ import { navigationRef } from "../../App";
 import { runWithPermissions } from "../../libs/permissions.util";
 import { createLogger } from "../../libs/logger";
 import { appLocale } from "../../libs/date.util";
+import { KitButton } from "../page/PageKit";
 
 const log = createLogger("CreateStageModal");
 
@@ -202,8 +203,9 @@ const CreateStageModal: React.FC = () => {
             {t("stages.scheduledHint")}
           </Text>
 
-          <TouchableOpacity
-            style={styles.goLiveBtn}
+          <KitButton
+            label={t("stages.postAboutIt")}
+            icon={<Icon name="Send" size={18} color="#09090B" />}
             onPress={() => {
               // Pre-filled, not published: the composer still runs the mint.
               // Routed through navigationRef because this modal host is a
@@ -222,10 +224,7 @@ const CreateStageModal: React.FC = () => {
                 } as never);
               }
             }}
-          >
-            <Icon name="Send" size={18} color="#09090B" />
-            <Text style={styles.goLiveText}>{t("stages.postAboutIt")}</Text>
-          </TouchableOpacity>
+          />
 
           <TouchableOpacity
             style={styles.secondaryBtn}
@@ -365,20 +364,16 @@ const CreateStageModal: React.FC = () => {
 
         {!!error && <Text style={styles.errorText}>{error}</Text>}
 
-        <TouchableOpacity
-          onPress={mode === "now" ? handleCreate : handleSchedule}
-          disabled={!title.trim() || busy}
-          style={[styles.goLiveBtn, (!title.trim() || busy) && styles.disabled]}
-        >
-          <Icon name={mode === "now" ? "Radio" : "Calendar"} size={18} color="#09090B" />
-          <Text style={styles.goLiveText}>
-            {uploading
+        <KitButton
+          label={uploading
               ? t("stages.uploadingCover")
               : busy
                 ? mode === "now" ? t("stages.starting") : t("stages.scheduling")
                 : mode === "now" ? t("stages.goLive") : t("stages.scheduleStage")}
-          </Text>
-        </TouchableOpacity>
+          icon={<Icon name={mode === "now" ? "Radio" : "Calendar"} size={18} color="#09090B" />}
+          onPress={mode === "now" ? handleCreate : handleSchedule}
+          disabled={!title.trim() || busy}
+        />
       </SheetScrollView>
     </GlassModal>
     <ScheduleSheet
@@ -497,20 +492,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   coverAddText: { color: "#8B8D90", fontSize: 12 },
-  goLiveBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#F4F4F5",
-    paddingVertical: 14,
-    borderRadius: 12,
-  },
-  goLiveText: {
-    color: "#09090B",
-    fontSize: 16,
-    fontWeight: "600",
-  },
   secondaryBtn: {
     alignItems: "center",
     justifyContent: "center",
@@ -518,9 +499,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   secondaryText: { color: "#8B8D90", fontSize: 15, fontWeight: "500" },
-  disabled: {
-    opacity: 0.5,
-  },
   errorText: {
     color: "#F4F4F5",
     fontSize: 13,

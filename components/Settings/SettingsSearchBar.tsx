@@ -88,7 +88,7 @@ const SettingsSearchBar: React.FC<{
       </View>
 
       {open ? (
-        <View className="mt-2 bg-theme-neutrals-900 border border-white/10 rounded-xl overflow-hidden" style={skin?.material === 'glass' ? skin.card : undefined}>
+        <View className="mt-2 bg-theme-neutrals-900 border border-white/10 rounded-xl overflow-hidden">
           {results.length ? (
             results.map((hit) => (
               <TouchableOpacity

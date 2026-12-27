@@ -383,7 +383,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const controlMaterial = useMemo(() => skin ? {
     surface: theme === 'scroller' ? skin.strip : skin.centre,
-    foreground: theme === 'scroller' ? skin.tabIcon : skin.centreIcon,
+    // Words on glass are white on every scene; the accent marks only what is picked.
+    foreground: theme === 'scroller' ? skin.tabIcon : '#FFFFFF',
     picked: pickedKey(theme === 'scroller' ? skin.stripActive.backgroundColor : raised(skin.centre.backgroundColor), theme === 'scroller' ? skin.tabIcon : skin.centreIcon),
     ownedSurfaces: [skin.card, skin.strip, skin.stripActive, skin.barFill, skin.barBorder],
   } : isLight ? {
@@ -432,7 +433,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // modal surfaces retain their solid fill (libs/jsx/surface.js).
   // Scroller Light pages fill like System Light's: the light variables and
   // the colour pass paint them, not Scroller's black page.
-  else if (skin && !isLight) setThemePass(skin.square, theme === 'winter' || skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page, greys ? [greys.well, greys.raised] : undefined);
+  else if (skin && !isLight) setThemePass(skin.square, skin.material === 'scene' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page, greys ? [greys.well, greys.raised] : undefined);
   // Colourful: near-black page fills and page classes become midnight indigo.
   else if (themeChoice === COLOURFUL) setThemePass(false, COLOURFUL_PAGE, true);
   else setThemePass(false, null);

@@ -409,7 +409,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
           activeOpacity={0.85}
           hitSlop={{ top: 12, right: 6, bottom: 12, left: 12 }}
         >
-          <Text style={[styles.followAllText, { color: skin?.material === 'glass' ? '#B8D5D8' : '#A1A1AA' }]}>
+          <Text style={[styles.followAllText, { color: '#A1A1AA' }]}>
             {t("follow.followAll.button", "Follow all")}
           </Text>
         </TouchableOpacity>
@@ -418,7 +418,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
           activeOpacity={0.7}
           hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
         >
-          <Icon name="X" size={18} color={skin?.material === 'glass' ? '#B8D5D8' : '#6F7174'} />
+          <Icon name="X" size={18} color="#6F7174" />
         </TouchableOpacity>
         </View>
       </View>

@@ -26,7 +26,7 @@ it('uses the post surface for chat without a second layer over the inbox', () =>
     expect(source(path)).toContain('<ChatFrost />');
     expect(source(path)).not.toContain('WINTER_PANEL');
   }
-  expect(source('components/DM/ChatCard.tsx')).toContain('theme === "winter" && skin?.card');
+  expect(source('components/DM/ChatCard.tsx')).not.toContain('theme === "winter"');
   expect(source('screens/DirectMessagesScreen.tsx')).not.toContain('dm-winter-panel');
 });
 
@@ -54,7 +54,6 @@ it('keeps a repeatable field at rest and sizes the live layers by area', () => {
 it('runs Winter outside the bundled web scene and honours native motion gates', () => {
   const source = (name: string) => readFileSync(resolve(__dirname, '../../components/theme', name), 'utf8');
   const backdrop = source('ThemeBackdrop.tsx');
-  expect(backdrop).toContain("theme !== 'winter'");
   expect(backdrop).toContain("if (theme === 'winter') return <WinterBackdrop />");
   const winter = source('WinterBackdrop.tsx');
   expect(winter).toContain('subscribeFeedContact(onContact)');

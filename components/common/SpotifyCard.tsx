@@ -291,7 +291,7 @@ const SpotifyCardComponent: React.FC<SpotifyCardProps> = ({ preview, link, style
       accessibilityRole="button"
       accessibilityLabel={`${item.title}, ${item.subtitle}`}
       onPress={play}
-      style={[styles.card, isMinimal && minimalFlat, skin?.material === 'glass' && skin.card, style]}
+      style={[styles.card, isMinimal && minimalFlat, style]}
     >
       {!!image && (
         <View style={styles.washWrap} pointerEvents="none">
