@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, ScenePane, useFlatPage } from "../components/page/PageKit";
 import { PageRow } from "../components/page/PageRow";
 import { useUser } from "../context/AuthContext";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -107,6 +107,7 @@ function SecretBlock({
 }
 
 export default function AgentsScreen() {
+  const flat = useFlatPage();
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const { showUserProfile } = useUserProfileSheet();
@@ -377,7 +378,7 @@ export default function AgentsScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader title={t("agents.title")} icon="assistant" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, !flat && { gap: 0 }]} keyboardShouldPersistTaps="handled">
         <ScenePane edge style={styles.top}>
         <Text style={styles.intro}>{t("agents.description")}</Text>
         <View style={styles.links}>
@@ -449,7 +450,7 @@ export default function AgentsScreen() {
             variant="quiet"
             onPress={() => setIsCreating(true)}
             disabled={!!atCapacity}
-            style={styles.createBtn}
+            style={flat ? styles.createBtn : styles.createOnScene}
             icon={<Icon name="Plus" size={16} color="#fff" />}
             label={t("agents.createNew")}
           />
@@ -562,4 +563,5 @@ const styles = StyleSheet.create({
   ghostBtnText: { color: "#fff", fontSize: 14 },
   disabled: { opacity: 0.5 },
   createBtn: { marginHorizontal: 16 },
+  createOnScene: { marginHorizontal: 8, marginBottom: 6 },
 });

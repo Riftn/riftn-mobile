@@ -615,8 +615,8 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 <Icon name={category.icon} size={13} color="#9ca3af" />
                 <Text className="text-theme-neutrals-500 text-xs ml-1.5 font-semibold">{category.label}</Text>
                 <View className="flex-1" />
-                <View style={switchColumn}><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View>
-                <View style={switchColumn}><Text numberOfLines={1} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View>
+                <View style={switchColumn}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View>
+                <View style={switchColumn}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View>
               </View>
               <View className="-mx-4">
                 {typesByCategory[category.key]?.map((type, i) => (

@@ -49,7 +49,7 @@ import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import { KitButton, SceneGlass, ScenePane, useSideGap } from "../components/page/PageKit";
+import { KitButton, SceneGlass, ScenePane, useSideGap, useFlatPage } from "../components/page/PageKit";
 
 type Stage = "input" | "tune";
 
@@ -72,6 +72,7 @@ export default function PromptScreen() {
   // and buttons keep their fill.
   const { isMinimal } = useAppTheme();
   const side = useSideGap();
+  const flat = useFlatPage();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
 
@@ -171,13 +172,13 @@ export default function PromptScreen() {
         keyboardVerticalOffset={keyboardOffset}
       >
         <ScrollView
-          contentContainerStyle={[styles.body, { paddingHorizontal: side }]}
+          contentContainerStyle={[styles.body, { paddingHorizontal: side }, !flat && { paddingTop: 4 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {stage === "input" && (
             <>
-              <ScenePane style={styles.intro} gutter={side}>
+              <ScenePane openStyle={styles.introOpen} style={styles.intro} gutter={side}>
                 <Text style={styles.title}>{t("promptFeed.headline")}</Text>
                 <Text style={styles.subtitle}>
                   {t("promptFeed.subheadline")}
@@ -207,7 +208,7 @@ export default function PromptScreen() {
                 </Pressable>
               </View>
 
-              <View style={[styles.suggestions, isMinimal && styles.minimalSuggestions]}>
+              <View style={[styles.suggestions, isMinimal && styles.minimalSuggestions, !flat && { marginTop: 10 }]}>
                 {SUGGESTION_KEYS.map((k) => {
                   const label = t(k);
                   return (
@@ -234,7 +235,7 @@ export default function PromptScreen() {
 
           {stage === "tune" && (
             <View style={styles.tune}>
-              <ScenePane style={styles.intro} gutter={side}>
+              <ScenePane openStyle={styles.introOpen} style={styles.intro} gutter={side}>
                 <Text style={styles.title}>{t("promptFeed.timelineReady")}</Text>
               </ScenePane>
               {weights.length === 0 ? (
@@ -299,7 +300,8 @@ const styles = StyleSheet.create({
   headerTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
 
   body: { paddingTop: 28, paddingBottom: TAB_BAR_PAGE_END, alignItems: "center" },
-  intro: { width: "100%", alignItems: "center", marginBottom: 16 },
+  intro: { width: "100%", alignItems: "center" },
+  introOpen: { marginBottom: 16 },
   title: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", textAlign: "center" },
   subtitle: {
     color: "#A1A1AA",

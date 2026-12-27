@@ -767,7 +767,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       </View>
     </Pressable>
   );
-  const subTabs = <GlowTabs value={tab} onChange={(v) => { setTab(v); if (v !== "earn") setEarnMaking(false); }} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
+  const subTabs = <GlowTabs ownPane={embedded} value={tab} onChange={(v) => { setTab(v); if (v !== "earn") setEarnMaking(false); }} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
 
   return (
     <View style={styles.root}>

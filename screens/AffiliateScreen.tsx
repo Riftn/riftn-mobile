@@ -580,7 +580,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           ) : null}
           <Text style={styles.intro}>{t("affiliate.step2Body")}</Text>
         </PageSection>
-        <PageSection>
+        <PageSection rows>
           <InviteCodeClaimCard style={{ marginTop: 16 }} />
           <AffiliateGuideCard autoOpen={guideRequested} />
           {stats?.code && <DeepLinkBuilder inviteLink={inviteLink} />}
@@ -914,7 +914,7 @@ const styles = StyleSheet.create({
   previewButton: { backgroundColor: "#FFFFFF", borderRadius: 8, paddingHorizontal: 18, paddingVertical: 10, marginTop: 16 },
   previewButtonText: { color: "#000000", fontSize: 13, fontWeight: "700" },
 
-  statGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
+  statGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   statCard: {
     flexGrow: 1,
     flexBasis: "47%",

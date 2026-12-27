@@ -142,6 +142,8 @@ export interface LoginStackHeadline {
 const HEADLINE_OVERLAP = -32;
 /** How far above the lanes' lower edge the top of the logo stands. */
 const LOGO_TOP = 112;
+/** How far down the tiles are fully there. */
+const TOP_FADE = 56;
 /** The headline's last real height, so the next opening starts in its place. */
 let lastSignH = 0;
 /** Before the first measure: its two lines. */
@@ -190,9 +192,11 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
   // The dark looks fade the pictures out behind a white logo. Black ink needs
   // them almost gone where it starts, or its top half is lost in a dark clip.
   const at = (up: number) => Math.min(1, Math.max(0, (lanesH - up) / Math.max(1, lanesH)));
+  // The top fades too: the tiles drift by, and were cut in a hard line under the clock.
+  const top = Math.min(0.3, TOP_FADE / Math.max(1, lanesH));
   const fade = isLight
-    ? { colors: ["#000", "#000", "rgba(0,0,0,0.12)", "transparent"] as const, locations: [0, at(LOGO_TOP + 96), at(LOGO_TOP + 6), at(LOGO_TOP - 50)] as const }
-    : { colors: ["#000", "#000", "transparent"] as const, locations: [0, 0.58, 0.92] as const };
+    ? { colors: ["transparent", "#000", "#000", "rgba(0,0,0,0.12)", "transparent"] as const, locations: [0, Math.min(top, at(LOGO_TOP + 96)), at(LOGO_TOP + 96), at(LOGO_TOP + 6), at(LOGO_TOP - 50)] as const }
+    : { colors: ["transparent", "#000", "#000", "transparent"] as const, locations: [0, top, 0.58, 0.92] as const };
 
   return (
     <View style={[styles.root, { height: boxH }]}>

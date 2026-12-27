@@ -20,7 +20,7 @@ import Avatar from '../components/common/Avatar';
 import { getAccountSummaries } from '../services/user.service';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, usePageTop } from "../components/page/PageKit";
 import SmartImage from '../components/common/SmartImage';
 import ImageViewerModal from '../components/common/ImageViewerModal';
 import FeedActionBar from '../components/Home/FeedActionBar';
@@ -80,6 +80,7 @@ function MosaicSkeleton() {
 export default function CreatorGalleryScreen() {
   const { t } = useTranslation();
   const nav = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const pageTop = usePageTop(12);
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.CreatorGallery>>();
   const id = route.params?.id;
   const user = useUser();
@@ -179,7 +180,7 @@ export default function CreatorGalleryScreen() {
           }, !draft.trim() || mutation.isPending, true)}
         </View></GalleryCard></View>
       </>}
-    </ScrollView> : <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: TAB_BAR_PAGE_END }} scrollEventThrottle={200}
+    </ScrollView> : <ScrollView contentContainerStyle={{ padding: 12, paddingTop: pageTop, paddingBottom: TAB_BAR_PAGE_END }} scrollEventThrottle={200}
       onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; if (list.hasNextPage && !list.isFetchingNextPage && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) void list.fetchNextPage(); }}>
       {list.isLoading && <MosaicSkeleton />}
       {list.isError && <LoadErrorState gutter={12} onRetry={list.refetch} />}

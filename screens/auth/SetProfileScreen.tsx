@@ -32,6 +32,7 @@ import SmartImage from "../../components/common/SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import PageContentSkeleton from "../../components/common/PageContentSkeleton";
 import PageSafeArea from "../../components/common/PageSafeArea";
+import { PageShade } from "../../components/common/WindowEdges";
 import { useFocusEffect, CommonActions } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
@@ -652,7 +653,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
   return (
     <PageSafeArea style={{ backgroundColor: skin ? "transparent" : colors.background }}>
       {/* A canvas theme's live backdrop shows through, with a veil so text stays readable. */}
-      {skin && !themeIsLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} /> : null}
+      {skin && !themeIsLight ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={keyboardOffset}

@@ -232,7 +232,6 @@
     "dd0ae7a5cbcf": "Simpan Perubahan",
     "a367a9cea7fc": "Buat karakter",
     "6a99a6232864": "My name is KRT. Aji Suryo.",
-    "7b72c9f162cc": "I can't help with that.",
     "05ac5243905f": "Karakter udah dihapus",
     "9b28eeeae8c9": "Karakter wis dianyari",
     "2b81be13f577": "Karakéran dhuwur",
@@ -632,7 +631,7 @@
     "3c6fe9ad4d75": "Kakak ngeluarin koneksi",
     "3c784a16cf27": "Video Cekak",
     "3cb89ca24818": "Gunungin kodé nganti {{value1}} nganti iku nganti Riftn — jaringan kreator dédésentralisé saking video, musik, sosial, lowongan kerja, dan Web3.",
-    "3d15eadafc08": "Kondisi *live edit* untuk pemulihan hasil tidak tersedia. Draft lokalmu udah disimpan.",
+    "3d15eadafc08": "Kondisi live edit untuk pemulihan hasil tidak tersedia. Draft lokalmu udah disimpan.",
     "3d2301d732a7": "Gagal ngajogos",
     "3d3ac705e6cb": "Basis atau BNB",
     "3d8282d5d00a": "Bumi Zoom",
@@ -714,7 +713,7 @@
     "4aeadee78066": "Gak ada rute swap sekarang.",
     "4af83339a6f1": "Mencari Riftn",
     "4b54a74e0a54": "Mengulang pembuatan video…",
-    "4b6b806e9540": "Tiga petarung jalanan mendekati karakter pemain di luar toko depan berwarna neon di *Street Slayer*",
+    "4b6b806e9540": "Tiga petarung jalanan mendekati karakter pemain di luar toko depan berwarna neon di Street Slayer",
     "4c236daafb44": "Deploy",
     "4c502df8f80e": "Payload mint gak ada ID token",
     "4caa0b158c25": "Botol air mineral jernih",
@@ -1302,7 +1301,7 @@
     "bba244c3bd5d": "Antrian penuh (max {{value1}}). Tunggu upload sekarang selesai.",
     "bba6b5124dbd": "Akses komentar ngawil",
     "bbae4a31192b": "Garis kontur gunung yang bersinar",
-    "bbcbb2cf0852": "Kembalikan perubahaan *live edit* yang masih pending sebelum mentransfer versi yang sudah disimpan. Draft lokalmu udah disimpan.",
+    "bbcbb2cf0852": "Kembalikan perubahaan live edit yang masih pending sebelum mentransfer versi yang sudah disimpan. Draft lokalmu udah disimpan.",
     "bbcf8a431fb3": "Ketikake username TikTok utawa URL profil sing valid.",
     "bc30560b2f21": "Ngisoraké mboten mungkasi pesen",
     "bc3baadc3fc7": "Gagal ngisoraké polling",
@@ -1427,7 +1426,6 @@
     "d15e3bcbd07a": "Riwayat proyek yang dibagikan tidak tersedia",
     "d1921054d40b": "Gerak mekanik jam mekanis",
     "d19a16ec7da6": "Meja yang disusun dengan keramik dan pensil gambar",
-    "d19d9442bb64": "Perlu kunci perangkat",
     "d20cd42ac367": "Idol Ending",
     "d21cb52d8dd9": "Model dewasa dengan earring perak berupa patung",
     "d22059721c27": "Dompet ini dibuka dengan kata sandi, bukan biometrik.",
@@ -1551,7 +1549,7 @@
     "e8a6062c5c37": "Basa Filipina",
     "e8df30b3017f": "Kelapa gede kudu nganti-anti, chat bakal buka kalau live.",
     "e9087037ce05": "Gak bisa ngelakuin sesi sign-in Apple",
-    "e909b235b40e": "Kaca Kita: *The Quiet Coast* (ngenali kanggo ngisor di tepi pantai)",
+    "e909b235b40e": "Kaca Kita: The Quiet Coast (ngenali kanggo ngisor di tepi pantai)",
     "e9301bb3bd6c": "{{value1}} approval gak nyuwun",
     "e933b5ecd316": "Kebeneran pengajuan posisi udah dikirimin, tapi belom dikonfirmasi gitu. Cek dompetmu dulu sebelum ulangin.",
     "e93cec23dff0": "Loncatan Pungkasan nalika Surup",
@@ -3588,7 +3586,7 @@
     "smsNotificationsNeedsNumber": "Tambah lan verifikasi nomer telpon kanggo miwiti",
     "smsNotificationsEmpty": "Kehabisan kredit — isi ulang kanggo terus nampa teks",
     "smsUnavailable": "Wara-wara teks saiki ora kasedhiya",
-    "smsUnlockExplainer": "Ora ana sing kadaluwarsa. Kredit dibelanjakake siji pesen saben wektu, lan mung kanggo wara-wara sing wis diuripake.",
+    "smsUnlockExplainer": "Ora ana sing kadaluwarsa.",
     "smsPricesHeading": "Pira regane pesen",
     "smsBand": {
       "domestic": "Inggris Raya",
@@ -5187,7 +5185,7 @@
         "categoryHint": "Tambahin nama kategori ngendi-endi, nganggo koma, maksimal 20. Post ingkang bisa nganggo kategori ingkang dipilih. Kosongin kalau mau semua.",
         "categoryPlaceholder": "Nama kategori ngendi-endi",
         "dislike": "Kanggo nganggo",
-        "filterHelp": "Kosongin filter-filter ingkang ingkang kalau mau semua post. Kalau keduanya diisi, keduanya harus cocok. Reaksi ingkang ada ngendi-endi; pilih reaksi lawan ngantiin.",
+        "filterHelp": "Kosongin filter-filter ingkang ingkang kalau mau semua post.",
         "last1h": "Jam ingkang luyu",
         "last30d": "30 haru ingkang luyu"
       }
@@ -5205,7 +5203,7 @@
     "creating": "Nggawe...",
     "cancel": "Batal",
     "createNew": "Gawe Agen Anyar",
-    "noAgents": "Durung ana agen. Gawe sing pertama!",
+    "noAgents": "Durung ana agen",
     "active": "Aktif",
     "inactive": "Ora Aktif",
     "apiKey": "Kunci API",
@@ -5239,7 +5237,7 @@
       "participantHint": "Dompet peserta (0x…)",
       "timeout": "Suwene timeout (detik)",
       "submitTimeout": "Kirim timeout",
-      "handled": "Panjaluk wis diproses. Delengen log audit.",
+      "handled": "Panjaluk wis diproses.",
       "webhook": "Webhook peringatan Discord (ora wajib)",
       "reversalHelp": "Pambatalan ndhelikake kiriman, mbusak komentar salawase, mbalekake reaksi lan teks profil, utawa mbatalake anggone ngetutake akun anyar. Cacah tontonan, notifikasi sing wis dikirim, transaksi sing wis di-mint, gambar profil lan timeout sing wis kadaluwarsa ora bisa dibusak. Kiriman sing didhelikake isih bisa dibalekake saka kontrol visibilitase.",
       "alert": "Peringatan",
@@ -5347,14 +5345,14 @@
   "creators": {
     "title": "Lamaran Kreator",
     "subtitle": "Gabung ing jaringan kreator Riftn",
-    "xUsername": "Jeneng pangguna X (Twitter)",
+    "xUsername": "X",
     "youtubeUsername": "Jeneng pangguna YouTube",
     "twitchUsername": "Jeneng pangguna Twitch",
     "instagramUsername": "Jeneng pangguna Instagram",
     "tiktokUsername": "Jeneng pangguna TikTok",
     "otherSocials": "Jeneng pangguna/Sosial Liyane",
     "totalFollowerReach": "Total Jangkauan Pengikut",
-    "followerReachPlaceholder": "cth., 500K ing kabeh platform",
+    "followerReachPlaceholder": "500K",
     "emailOrTelegram": "Email Kontak utawa ID Telegram",
     "emailPlaceholder": "kowe@example.com utawa @jeneng_pangguna",
     "expectedCompensation": "Kompensasi sing Dikarepake",
@@ -5440,7 +5438,7 @@
     "newRun": "Wiwiti proses liyane",
     "loadMoreMedia": "Muat media maneh",
     "invalidGraph": "Priksa sambungane: saben input butuh sumber sing cocog lan graf ora oleh ana siklus.",
-    "unsupportedNode": "Node iki durung bisa mlaku ing formulir native. Gunakake kanvas web kanggo alur iki.",
+    "unsupportedNode": "Gunakake kanvas web kanggo alur iki.",
     "missingPrompt": "Sambungake node teks sing ana prompt-e.",
     "invalidSettings": "Setelan iki ora didhukung model sing dipilih.",
     "missingCapturedFrame": "Jupuk frame ing kanvas web sadurunge nganggo video iki minangka input gambar.",
@@ -5476,7 +5474,7 @@
     "signIn": "Mlebu",
     "password": "Tembung sandi",
     "continuePasskey": "Terusake nganggo sidik driji",
-    "passkeyIntro": "Sidik driji utawa rai sampeyan minangka akun sampeyan. Ora perlu ngeling-eling, ora perlu ngetik.",
+    "passkeyIntro": "Sidik driji utawa rai sampeyan minangka akun sampeyan.",
     "passkeySignIn": "mlebu nganggo sidik driji",
     "passkeyCreate": "Gawe akun anyar",
     "passkeyNotLinked": "Ora ana akun sing disambungake karo sidik driji kasebut. Gawe akun anyar wae.",
@@ -7097,7 +7095,7 @@
     "quotesTab": "Kutipan",
     "noRepostsYet": "Durung ana repost",
     "noQuotesYet": "Durung ana kutipan",
-    "glossaryTipDesc": "Kirim token Riftn langsung menyang pembuat konten minangka hadiah kanggo konten. Tip dicathet ing rantai.",
+    "glossaryTipDesc": "Kirim token Riftn langsung menyang pembuat konten minangka hadiah kanggo konten.",
     "glossaryPpvDesc": "Konten premium sing mbutuhake pembayaran ing token Riftn kanggo mbukak kunci. Kreator netepake rega lan entuk bathi saka saben tampilan.",
     "glossaryDhbTokenDesc": "token minangka simbol ticker kanggo token Riftn, token utilitas asli Riftn. Digunakake kanggo menehi tip, konten bayar-per-tampilan, voting tata kelola, lan staking.",
     "glossaryWalletDesc": "Dompet on-chainmu sing nyimpen token Riftn lan aset kripto liyane.",
@@ -7141,7 +7139,7 @@
       "standard": "Standar",
       "openTheChallenge": "Mbukak tantangan",
       "openChallenges": "Tantangan sing durung ditampa",
-      "noChallenges": "Ora ana sing ngenteni. Bukak tantangan lan tahan papan.",
+      "noChallenges": "Ora ana sing ngenteni",
       "you": "(kowe)",
       "firstBattle": "Pertempuran kapisan",
       "record": "{{wins}}W · {{losses}}L · {{draws}}D",
@@ -9151,7 +9149,7 @@
     "updateFailed": "Gagal nganyari kiriman",
     "onShopBoard": "{{count}} ing papan Toko",
     "addToShopBoard": "Tambahake menyang papan Toko",
-    "shopBoardHint": "Dhaptar toko lan tautan afiliasi sampeyan, dibukak saka tombol Toko. Sampeyan bisa nambah {{allowance}}.",
+    "shopBoardHint": "Sampeyan bisa nambah {{allowance}}.",
     "commentsOff": "Komentar dipateni",
     "allowComments": "Ngidini komentar",
     "markMature": "Tandhani minangka diwasa",
@@ -10872,7 +10870,7 @@
       "tokenCopyError": "Gak bisa ngopi placeholder ini.",
       "tokenCurrency": "Mata uang",
       "tokenDecimals": "Angka desimal",
-      "tokenHint": "Pastekan placeholder ini ke teks template atau konten QR, lananti pilihlah *Use placeholders in text* untuk lapisan itu. Formatasi ngawur nganggo nilai spreadsheet ga ngawur. Format angka butuh angka mungil; 25 di mode persen ditulis 25%.",
+      "tokenHint": "Pastekan placeholder ini ke teks template atau konten QR, lananti pilihlah Use placeholders in text untuk lapisan itu. Formatasi ngawur nganggo nilai spreadsheet ga ngawur. Format angka butuh angka mungil; 25 di mode persen ditulis 25%.",
       "tokenLocale": "Nomor lokale",
       "trimToken": "Pangkas spasi sadurunge format",
       "layerPhotos": "Foto saka kolom",
@@ -10975,7 +10973,7 @@
       "percentStackHint": "Kangga kaya gawé kategori, ngarso pikeun angka persen. Angka positif lan angka negatif kanggo tiap sisi siji-siji nol, ngarso 100%. Nilai sumber lanjep ngajaga di grid data lan CSV downloads.",
       "pictogramLegend": "Nilai-nilai legenda",
       "pictogramRounding": "Kanggo ngarani tipe share tiwis iku ngantiake ikon-ikon siji-siji. Share tiwis bisa ngulung ke siji; legend iku ngawasih nilai asli. Ngembungin jumlah ikon iku ngantiake detail lan detail. Jumlah ikon iku gak bisa ngantiake data kalian.",
-      "pieValueMode": "Kasih nilai pada *legend*",
+      "pieValueMode": "Kasih nilai pada legend",
       "plotSection": "Kang ukuran tulisan lan gaya cerita",
       "pointLabelMode": "Nilai poin label",
       "progressColours": "Kang palet warna kang pertama ngisor ngisor progress; kang kedua ngisor sisa track. Kontrol \"Show values\" ngatur label persentase. Kang grafik ingkang kudu ngene kang nilai sumber kang pertama aja.",
@@ -11003,7 +11001,7 @@
         "lower": "Batasi bawah",
         "reset": "Skala otomatis"
       },
-      "scatterHint": "Gambar *scatter plot* ngunake koordinat numerik X di kolom pertama lan nilai Y di kolom-kolom sisa. Banyak seri ngerti koordinat X tu. Pilih *Dates* lan *UTC times* di *Axes* lan skala buat sumbu horizontal waktu yang lalulintas.",
+      "scatterHint": "Gambar scatter plot ngunake koordinat numerik X di kolom pertama lan nilai Y di kolom-kolom sisa. Banyak seri ngerti koordinat X tu. Pilih Dates lan UTC times di Axes lan skala buat sumbu horizontal waktu yang lalulintas.",
       "scatterLines": "Koneksin titik-titik ngelangit",
       "scatterLinesHint": "Garis ngetutake urutan baris. Urutna miturut X numerik ing Data kanggo nyambungake titik saka kiwa menyang tengen. Siji seri nggunakake warna palet pisanan kanggo garis kasebut.",
       "seriesPatterns": "Kanggo nganti-anti wiwitan dina wiwitan dina seri.",
@@ -11047,7 +11045,7 @@
       "referenceLabel": "Tandha label (opsional)",
       "removeReference": "Anggepake ora",
       "searchTypes": "Cari tipe chart",
-      "seriesStructureHint": "Nilai lan warna ngikuti sèri. Sèri anyar mulai saka 0. Ganti jeneng sèri ing baris pisanan grid data."
+      "seriesStructureHint": "Ganti jeneng sèri ing baris pisanan grid data."
     },
     "clipboard": {
       "cut": "Kutih lapisan",
@@ -11532,7 +11530,7 @@
       "useColour": "Gunakaké {{colour}}"
     },
     "photoBackground": {
-      "mobileHint": "Pilih foto kanggo nggunakaké ing mburi page. Dwi-tap background kanggo ngrengkuh, utawa lepasaké minangka layer sing bisa diubah.",
+      "mobileHint": "Pilih foto kanggo nggunakaké ing mburi page.",
       "unavailable": "Foto ora bisa diubah. Cek background sing dikunci lan batasan layer désain."
     },
     "photoLooks": {
@@ -11839,7 +11837,7 @@
       "curve": "Kurva {{value}}",
       "effects": "Efek teks",
       "listStart": "Miwiti panomeran ing",
-      "strikethrough": "*strikethrough*"
+      "strikethrough": "strikethrough"
     },
     "textSearch": {
       "emptyAfterReplacement": "Kulon ingkang layer ingkane ini",
@@ -12170,7 +12168,7 @@
     "presetExtraOverheadQuarterTurnHint": "Putaran lambat dari atas ke bawah seputar tata letak",
     "presetExtraOverheadQuarterTurnName": "Quarter-turn atas",
     "presetExtraPaperQuillingHint": "Kulon-kulon kertas iku ngawakti wujud nganggo wujud nganggo",
-    "presetExtraPaperQuillingName": "Kulit kertas *quilling*",
+    "presetExtraPaperQuillingName": "Kulit kertas quilling",
     "presetExtraPaperUnfoldHint": "Kertas lipat terbuka menjadi subjek yang tercipta",
     "presetExtraPaperUnfoldName": "Kertas terbuka",
     "presetExtraPedestalRiseHint": "Kamera naik vertikal tanpa condong",
@@ -12369,7 +12367,7 @@
     "presetInkMarkerName": "Spidol Tinta",
     "presetLifestyleSceneHint": "Produkmu ing setelan nyata, sing wis dilakoni",
     "presetLifestyleSceneName": "Adegan Gaya Hidup",
-    "presetMacroDetailHint": "Langsung-langsung *macro drift* yang pelan di permukaan",
+    "presetMacroDetailHint": "Langsung-langsung macro drift yang pelan di permukaan",
     "presetMacroDetailName": "Detail Makro",
     "presetMacroTextureHint": "Gambar latar belakang dan tekstur",
     "presetMacroTextureName": "Macro Tekstur",
@@ -12706,7 +12704,7 @@
     "batchOwnerChanged": "Akun utawa draf wis owah. Bukak maneh batch iki nganggo akun asline.",
     "batchConflict": "Batch sing kesimpen ora cocog karo snapshot asline.",
     "campaignPlanTitle": "Varian kampanye lan episode",
-    "campaignPlanIntro": "Simpen nganti 12 variasi utawa episode. Saben siji mbukak studio kanggo priksan lan regane dhewe. Cathetan bareng nuntun kesinambungan; tampilan produk, paraga lan swara bisa beda ing antarane asil gawean.",
+    "campaignPlanIntro": "Simpen nganti 12 variasi utawa episode.",
     "campaignTitle": "Jeneng kampanye utawa seri",
     "campaignContinuity": "Cathetan paraga, swara lan gaya bareng",
     "campaignVariantTitle": "Jeneng varian utawa episode",
@@ -13193,7 +13191,7 @@
       "dark": "Warna kulit peteng"
     },
     "addCustom": "Tambah emoji kustom",
-    "customEmpty": "Ora ana emoji kustom saiki. Tambahake saka file, link, Discord, Slack, 7TV utawa server Mastodon.",
+    "customEmpty": "Ora ana emoji kustom saiki.",
     "back": "Bali",
     "modeSingle": "Siji emoji",
     "modePack": "Impor paket",
@@ -13573,53 +13571,53 @@
         "steps": {
           "1": "Buka 'Bounties' kanggo nelusuri karya sing mbukak, disaring miturut kategori utawa mata uang.",
           "2": "Klaim siji, lakoni, lan kirimake kanggo ngumpulake hadiah — sapa wae bisa dadi pemburu, ora perlu aplikasi.",
-          "3": "Pasang *bounty* dhewe kanthi ringkesan lan hadiah ing token Riftn utawa USDC. Iki mlebu ing *escrow* nalika sampeyan masang.",
-          "4": "Buka 'Toko' kanggo nyiyapake *storefront* kanthi kaca, *branding*, lan *listing* dhewe.",
-          "5": "Produk diharga lan diselesake ing token Riftn liwat *wallet* sing dibangun, tanpa *checkout* eksternal."
+          "3": "Pasang bounty dhewe kanthi ringkesan lan hadiah ing token Riftn utawa USDC. Iki mlebu ing escrow nalika sampeyan masang.",
+          "4": "Buka 'Toko' kanggo nyiyapake storefront kanthi kaca, branding, lan listing dhewe.",
+          "5": "Produk diharga lan diselesake ing token Riftn liwat wallet sing dibangun, tanpa checkout eksternal."
         },
         "tips": {
-          "1": "*Bounties* diatur dadi Media Sosial, Klip, lan Kontrak.",
-          "2": "Alur perselisihan ngrampungake perselisihan babagan pangiriman, mula *escrow* mesthi ngrampungake kanthi adil.",
-          "3": "Kreator nggunakake *bounties* kanggo ngembangake komunitas — *share*, klip, lan reaksi kabeh tugas sing sah."
+          "1": "Bounties diatur dadi Media Sosial, Klip, lan Kontrak.",
+          "2": "Alur perselisihan ngrampungake perselisihan babagan pangiriman, mula escrow mesthi ngrampungake kanthi adil.",
+          "3": "Kreator nggunakake bounties kanggo ngembangake komunitas — share, klip, lan reaksi kabeh tugas sing sah."
         }
       },
       "creator-studio": {
         "title": "Studio Kreator & Editor",
-        "intro": "Studio Kreator ngasilake gambar, video, musik, swara, lan model 3D saka *prompt*, lan nyerahake menyang editor — kalebu editor video multi-trek lengkap sing mlaku ing *browser*.",
+        "intro": "Studio Kreator ngasilake gambar, video, musik, swara, lan model 3D saka prompt, lan nyerahake menyang editor — kalebu editor video multi-trek lengkap sing mlaku ing browser.",
         "steps": {
           "1": "Buka Studio Kreator lan njlèntrèhaké apa sing pengin digawe.",
           "2": "Server ngutip biaya sadurunge proyek mlaku, mula sampeyan ndeleng biaya sadurunge sampeyan mbuwang.",
           "3": "Render terus ing antrean sing dibagikan nalika sampeyan terus browsing aplikasi.",
           "4": "Atur asil ing editor gaya Canva, utawa bukak editor video kanggo garis wektu nyata kanthi motong, nglapisi, lan ngekspor.",
-          "5": "Lebokake potongan sing wis rampung langsung menyang postingan, cendhak, utawa *listing* toko."
+          "5": "Lebokake potongan sing wis rampung langsung menyang postingan, cendhak, utawa listing toko."
         },
         "tips": {
           "1": "Pustaka aset stok gratis ana ing jejere Studio kanggo apa wae sing luwih milih ora ngasilake.",
-          "2": "Generasi dibayar ing token Riftn saka *wallet* sampeyan — sampeyan mlebu siji transfer saben proyek, lan rega dikutip sadurunge sampeyan mbayar.",
-          "3": "Pangguna sing luwih abot bisa njupuk rencana Ultra, Tim, utawa Skala, sing ngirim tunjangan token saben wulan langsung menyang *wallet* sampeyan."
+          "2": "Generasi dibayar ing token Riftn saka wallet sampeyan — sampeyan mlebu siji transfer saben proyek, lan rega dikutip sadurunge sampeyan mbayar.",
+          "3": "Pangguna sing luwih abot bisa njupuk rencana Ultra, Tim, utawa Skala, sing ngirim tunjangan token saben wulan langsung menyang wallet sampeyan."
         }
       },
       "buying-dhb": {
         "title": "Nuku Token",
-        "intro": "Tuku token Riftn langsung ing njero aplikasi nggunakake antarmuka *swap* sing dibangun.",
+        "intro": "Tuku token Riftn langsung ing njero aplikasi nggunakake antarmuka swap sing dibangun.",
         "steps": {
           "1": "Navigasi menyang kaca 'Tuku' saka bilah sisih.",
           "2": "Pilih token sing pengin ditukar (contone, ETH, USDC).",
           "3": "Lebokake jumlah sing pengin dibelanjakake utawa jumlah token sing pengin ditampa.",
           "4": "Tinjau kurs ijol-ijolan lan output sing dikira.",
-          "5": "Klik ikon setelan gear kanggo nyetel toleransi *slippage* (standar yaiku 1%).",
-          "6": "Konfirmasi transaksi *swap*.",
-          "7": "Token Riftn bakal katon ing *wallet* sampeyan sawise transaksi rampung."
+          "5": "Klik ikon setelan gear kanggo nyetel toleransi slippage (standar yaiku 1%).",
+          "6": "Konfirmasi transaksi swap.",
+          "7": "Token Riftn bakal katon ing wallet sampeyan sawise transaksi rampung."
         },
         "tips": {
-          "1": "Toleransi *slippage* sing luwih dhuwur = luwih kamungkinan dieksekusi, nanging potensi rega sing luwih ala.",
+          "1": "Toleransi slippage sing luwih dhuwur = luwih kamungkinan dieksekusi, nanging potensi rega sing luwih ala.",
           "2": "Tansah mriksa kurs ijol-ijolan sadurunge konfirmasi.",
-          "3": "Sampeyan bisa nyetel *slippage* khusus ing panel setelan."
+          "3": "Sampeyan bisa nyetel slippage khusus ing panel setelan."
         }
       },
       "bridge": {
         "title": "Jembatan",
-        "intro": "Pindhah token Riftn sampeyan ing antarane *blockchain* sing didhukung nggunakake jembatan lintas-rantai.",
+        "intro": "Pindhah token Riftn sampeyan ing antarane blockchain sing didhukung nggunakake jembatan lintas-rantai.",
         "steps": {
           "1": "Menyang kaca 'Bridge' saka sidebar.",
           "2": "Pilih rantai sumber (sing token sampeyan saiki ana).",
@@ -13751,7 +13749,7 @@
       "gifs": "GIF"
     },
     "signInToCreate": "Tandha tangan kanggo nggawe paket",
-    "signInToAdd": "Tandha tangan kanggo nambah",
+    "signInToAdd": "Tambahake",
     "yourPacks": "Paketmu",
     "addedPacks": "Paket sing koktambahake",
     "popular": "Paling akeh ditambahake",
@@ -13763,7 +13761,7 @@
     "saveCount_other": "{{count}} tambahan",
     "by": "dening {{owner}}",
     "notFound": "Paket iki ora ana utawa wis dibusak.",
-    "addToPicker": "Tambahake menyang pemilihku",
+    "addToPicker": "Tambahake",
     "removeFromPicker": "Copot saka pemilihku",
     "addedToPicker": "Paket ditambahake menyang pemilihmu",
     "removedFromPicker": "Paket dicopot saka pemilihmu",
@@ -14442,7 +14440,7 @@
     "layoutHintPhone": "Seret widget kanggo mindhah, lan ubah ukurane ing settings. Streams landscape lan portrait saben-saben nyimpen layout dhewe.",
     "widgets": "Widget",
     "addWidget": "Tambah widget",
-    "empty": "Durung ana widgets. Tambah tip alert utawa goal kanggo mulai.",
+    "empty": "Durung ana widgets",
     "visible": "Tampilake ing stream",
     "remove": "Busak widget",
     "settings": "Setelan",
@@ -14521,7 +14519,7 @@
       "speed": "Sangga",
       "normal": "Normal",
       "fast": "Cepet",
-      "showStreak": "Tampilkan *streak* mingguan"
+      "showStreak": "Tampilkan streak mingguan"
     },
     "obs": {
       "link": "Link source browser",
@@ -14599,7 +14597,7 @@
         "readChat": "Manggojek pesen pengikutmu ngajog, siji per pengliwat tiworo 30 detik",
         "bigTip": "Ngepang air horn lan ngelukis peringatan buat tip 100.000 token lan ati",
         "thankFollowers": "Ngepost pesan ngrejek di chatmu kalau pengikut",
-        "command": "Ngebalikan perintah `!command` di chatmu",
+        "command": "Ngebalikan perintah !command di chatmu",
         "blank": "Mulai saka kosong"
       },
       "presetText": {
@@ -14622,7 +14620,7 @@
         "magic-spell": "Sajen",
         "shhh": "Sssst"
       },
-      "empty": "Ora ana aturan liyane. Tambah siji kanggo tumugon tips, follows utawa chat commands.",
+      "empty": "Ora ana aturan liyane",
       "saveToTest": "Simpen aturan mu kanggo test",
       "test": "Tes",
       "enabled": "Aturan aktif",
@@ -14684,7 +14682,7 @@
       "followersOnly": "Hanya pengikut",
       "subscribersOnly": "Hanya subscriber",
       "bannedWords": "Kata-kata yang dilarang",
-      "bannedWordsHint": "Pisahin dengan koma. Menulis kata satu per satu huruf gak bisa ngeluarin.",
+      "bannedWordsHint": "Pisahin dengan koma",
       "wordAction": "Kalo seseorang pakai kata yang dilarang itu",
       "wordBlock": "Hentikan pesan",
       "wordTimeout": "Kudu dhuwur, ngantiwake pike pisan ngantiwake.",
@@ -14731,7 +14729,7 @@
     "points": {
       "title": "Penonton setya",
       "intro": "Penonton entuk poin saben menit nonton kowe lan siji saben 100 token sing hadiah. Chat lan reaksi ora entuk apa-apa, dadi poin ora bisa ditani.",
-      "empty": "Durung ana poin. Padha kumpul nalika wong nonton lan hadiah."
+      "empty": "Durung ana poin"
     },
     "destinations": {
       "platform": "Pramuka",
@@ -14748,7 +14746,7 @@
       },
       "title": "Tujuan multistream",
       "add": "Tambah tujuan",
-      "empty": "Durung ana tujuan. Tambahna Twitch, YouTube, Kick utawa server RTMP apa wae.",
+      "empty": "Tambahna Twitch, YouTube, Kick utawa server RTMP apa wae.",
       "server": "URL server",
       "findKey": "Golek server lan kunci {{name}}-mu",
       "customHint": "Tempel server RTMP lan kunci sing diwenehake platformmu.",
@@ -14834,7 +14832,7 @@
     "editor": {
       "count": "{{count}} dari {{limit}} halaman",
       "coverHint": "Halaman 1 itu sampul",
-      "empty": "Tambahkan halamanmu dengan tombol foto. Setiap halaman punya caption dan teks alternatif.",
+      "empty": "Tambahkan halamanmu dengan tombol foto.",
       "cover": "Sampul",
       "caption": "Caption untuk halaman ini",
       "alt": "Teks alternatif: apa yang ditampilkan halaman ini"

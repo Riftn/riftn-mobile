@@ -31,7 +31,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
-import { KitButton, PageEmpty, PageSection, PaneRow } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PaneRow, usePageTop } from "../components/page/PageKit";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ConfirmModal from "../components/common/ConfirmModal";
 import FlowAuthor from '../components/CreatorFlow/FlowAuthor';
@@ -69,6 +69,7 @@ function savedDate(row: RemoteFlow) {
 export default function CreatorFlowScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   const navigation = useNavigation<Nav>();
   const qc = useQueryClient();
   const user = useUser();
@@ -192,7 +193,7 @@ export default function CreatorFlowScreen() {
           data={flows.data ?? []}
           keyExtractor={(row) => row.id}
           refreshControl={<DeHubRefreshControl refreshing={flows.isRefetching} onRefresh={() => void flows.refetch()} />}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+          contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + 32 }}
           ListHeaderComponent={
             <PageSection>
               <Pressable accessibilityRole="button" style={styles.secondaryBtn} onPress={() => { if (wallet) setAuthor({ wallet }); }}>

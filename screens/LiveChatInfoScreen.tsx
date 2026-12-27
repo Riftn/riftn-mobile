@@ -19,7 +19,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane } from "../components/page/PageKit";
+import { ScenePane, usePageTop } from "../components/page/PageKit";
 import ConfirmModal from "../components/common/ConfirmModal";
 import Avatar from "../components/common/Avatar";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -107,6 +107,7 @@ const InfoRow: React.FC<{ label: string; value: React.ReactNode }> = ({ label, v
 /* ─── Main Screen ───────────────────────────────────────────── */
 
 const LiveChatInfoScreen: React.FC = () => {
+  const pageTop = usePageTop();
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const route = useRoute<any>();
@@ -278,12 +279,12 @@ const LiveChatInfoScreen: React.FC = () => {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}
+        contentContainerStyle={{ paddingTop: pageTop, paddingBottom: TAB_BAR_PAGE_END }}
         refreshControl={
           <DeHubRefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
         }
       >
-        <ScenePane edge openStyle={{ paddingTop: 16 }}>
+        <ScenePane edge rows openStyle={{ paddingTop: 16 }}>
         <View className="px-4 pb-2">
           <Text className="text-white text-lg font-semibold">{room?.name || t("publicChat.title")}</Text>
           {room?.description ? (
@@ -307,7 +308,7 @@ const LiveChatInfoScreen: React.FC = () => {
         </ScenePane>
 
         {room?.pinnedMessages && room.pinnedMessages.length > 0 && (
-          <ScenePane edge openStyle={styles.group}>
+          <ScenePane edge rows openStyle={styles.group}>
             <SectionHeader title={t("screens.pinnedMessages")} />
             <View>
               {room.pinnedMessages.map((msg, idx) => (

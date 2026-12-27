@@ -45,7 +45,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
-import { ScenePane, PaneRow } from "../components/page/PageKit";
+import { ScenePane, PaneRow, useFlatPage, usePageTop } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
 import GlassModal from '../components/ui/GlassModal';
 import { useAuthState, useUser } from '../context/AuthContext';
@@ -113,6 +113,8 @@ export default function MigrateScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop(12);
+  const flat = useFlatPage();
   // Guests see the page too, as on web: the list button reads "Sign in to
   // show my videos" and sends them to SignIn (handleList).
   const { isSignedIn } = useAuthState();
@@ -698,7 +700,7 @@ export default function MigrateScreen() {
   );
 
   const footer = (
-    <View className="gap-3 pt-3">
+    <View className="gap-3" style={{ paddingTop: flat || showPicker || stage === 'done' ? 12 : 0 }}>
       {showPicker && (
         <Pressable
           onPress={handleGetQuote}
@@ -796,7 +798,7 @@ export default function MigrateScreen() {
           ListFooterComponent={footer}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
-            paddingTop: 12,
+            paddingTop: pageTop,
             paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           }}
         />

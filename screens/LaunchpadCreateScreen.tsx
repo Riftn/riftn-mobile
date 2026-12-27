@@ -21,7 +21,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, ScenePane } from "../components/page/PageKit";
+import { KitButton, ScenePane, useFlatPage } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { CURVE_KEYS } from "../components/Launchpad/parts";
 import { useUser } from "../context/AuthContext";
@@ -82,6 +82,7 @@ export default function LaunchpadCreateScreen() {
   useGateToHome(DIGITAL_PURCHASES_ENABLED, { signIn: false });
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const flat = useFlatPage();
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
   const keyboardOffset = useKeyboardOffset();
@@ -168,7 +169,7 @@ export default function LaunchpadCreateScreen() {
     >
       <ScreenHeader title={t("launchpad.createTitle")} subtitle={t("launchpad.stepOf", { step })} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + 32, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + 32, gap: flat ? 16 : 0 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -317,7 +318,7 @@ export default function LaunchpadCreateScreen() {
           </ScenePane>
         )}
 
-        <View style={styles.navRow}>
+        <View style={[styles.navRow, !flat && { marginTop: 0, marginHorizontal: -8 }]}>
           {step > 1 ? (
             <KitButton variant="quiet" label={t("launchpad.back")} style={styles.navBtn} onPress={() => setStep((s) => Math.max(1, s - 1))} />
           ) : null}

@@ -4342,9 +4342,9 @@
       "requested": "طلب {{name}} الانضمام إلى مجتمعك",
       "requestedNamed": "طلب {{name}} الانضمام إلى \"{{community}}\"",
       "mentioned": "أشار {{name}} إليك في مجتمع",
-      "mentionedNamed": "أشار إليك {{name}} في \\\"{{community}}\\\"",
+      "mentionedNamed": "أشار إليك {{name}} في \"{{community}}\"",
       "here": "{{name}} راسل الجميع في المجتمع",
-      "hereNamed": "أرسل {{name}} رسالة إلى الجميع في \\\"{{community}}\\\""
+      "hereNamed": "أرسل {{name}} رسالة إلى الجميع في \"{{community}}\""
     },
     "tokenAmount": "{{amount}} Tokens",
     "custom": {
@@ -4359,7 +4359,7 @@
       "featureReply": "{{name}} أجاب على تعليقك",
       "featureMentionNamed": "{{name}} ذكرك في “{{title}}”",
       "featureMention": "{{name}} ذكرك في طلب خاص",
-      "featureNewNamed": "نشر {{name}} طلبًا جديدًا \\\"{{title}}\\\"",
+      "featureNewNamed": "نشر {{name}} طلبًا جديدًا \"{{title}}\"",
       "featureNew": "نشر {{name}} طلبًا جديدًا",
       "featureActivityNamed": "علق {{name}} على \"{{title}}\"",
       "featureActivity": "علق {{name}} على طلب",
@@ -4387,7 +4387,7 @@
       "bountyAppliedNamed": "{{name}} تقدم لملفك “{{title}}”",
       "affiliateJoined": "انضم {{name}} إلى Riftn عبر رابط دعوتك",
       "bountyApplied": "تم تطبيق {{name}} على مكافأتك",
-      "bountySubmittedNamed": "قدم {{name}} عملًا على مكافأتك \\\"{{title}}\\\"",
+      "bountySubmittedNamed": "قدم {{name}} عملًا على مكافأتك \"{{title}}\"",
       "bountySubmitted": "قدم {{name}} عملًا على مكافأتك",
       "sentNotification": "أرسل لك {{name}} إشعارًا",
       "featureCommentLikeNamed": "أعجب {{name}} بتعليقك على \"{{title}}\"",
@@ -5470,7 +5470,7 @@
     "noTokens": "لا توجد Tokens متاحة",
     "redirecting": "جارٍ التحويل...",
     "shareToFeed": "المشاركة على خلاصتي",
-    "sharePostTemplate": "لقد أضفت للتو {{amount}} $ إلى مكدسي على. البناء مع المجتمع. #Riftn",
+    "sharePostTemplate": "لقد أضفت للتو {{amount}} إلى مكدسي على. البناء مع المجتمع. #Riftn",
     "minDhbPurchase": "الحد الأدنى لشراء الرموز هو 1 دولار"
   },
   "agents": {
@@ -17642,7 +17642,6 @@
     "d15e3bcbd07a": "تاريخ المشروع المشترك غير متوفر",
     "d1921054d40b": "حركة ساعة ميكانيكية",
     "d19a16ec7da6": "طاولة مرتبة بأوانٍ فخارية وفُرَش رسم",
-    "d19d9442bb64": "يلزم قفل الجهاز",
     "d20cd42ac367": "نهاية النجم",
     "d21cb52d8dd9": "عارضة بالغة بقرط فضي منحوت",
     "d22059721c27": "نسخة المحفظة هذه تُفتح بكلمة مرور، وليس بالقياسات الحيوية.",
@@ -21692,7 +21691,7 @@
     "startAuction": "ابدأ مزادًا",
     "startPrice": "أقل مزايدة تقبلها (رموز)",
     "nDays": "{{n}} أيام",
-    "auctionHow": "كل مزايدة جديدة يجب أن تتجاوز السابقة بـ5%. عند انتهاء الوقت تختار الفائز ويتم تبادل NFT وDHB في خطوة واحدة.",
+    "auctionHow": "كل مزايدة جديدة يجب أن تتجاوز السابقة بـ5%. عند انتهاء الوقت تختار الفائز ويتم تبادل NFT ورموز في خطوة واحدة.",
     "start": "ابدأ",
     "topBid": "أعلى مزايدة",
     "startsAt": "المزايدة تبدأ من",

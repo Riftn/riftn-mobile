@@ -32,7 +32,7 @@ import * as Clipboard from "expo-clipboard";
 import Icon from "../components/ui/Icon";
 import GlassModal from "../components/ui/GlassModal";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { KitButton, PageSection, usePageTop } from "../components/page/PageKit";
 import PersonAvatar from "../components/common/PersonAvatar";
 import { theme } from "../theme";
 import { getAvatarUrl } from "../libs/misc";
@@ -125,6 +125,7 @@ const RecentRow: React.FC<{ item: DaoContribution }> = ({ item }) => {
 
 export default function DaoScreen() {
   const insets = useSafeAreaInsets();
+  const pageTop = usePageTop();
   // A DAO notification names its proposal: that card leads the list and the
   // page scrolls down to it, instead of opening at the treasury header.
   const route = useRoute<any>();
@@ -274,7 +275,7 @@ export default function DaoScreen() {
   const contributors = data?.contributors ?? [];
 
   const footer = data && data.recent.length > 0 ? (
-    <PageSection title={t("dao.recent")}>
+    <PageSection rows title={t("dao.recent")}>
       <View style={{ gap: 6 }}>
         {data.recent.map((item) => <RecentRow key={`${item.chainId}-${item.txHash}`} item={item} />)}
       </View>
@@ -290,7 +291,7 @@ export default function DaoScreen() {
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
       >
@@ -299,6 +300,7 @@ export default function DaoScreen() {
           <DaoProposals focusedId={focusedProposalId} />
         </View>
         <PageSection
+          rows={contributors.length > 0}
           title={t("dao.contributors")}
           action={data && !data.partial ? <Text style={styles.hint}>{t("dao.pooledTotal", { amount: formatDhb(data.totalContributed) })}</Text> : undefined}
         >

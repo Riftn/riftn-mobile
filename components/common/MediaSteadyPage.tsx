@@ -25,10 +25,14 @@ type Navigation = {
  * it all the time. Margins, not padding: a page's opening shell is laid over
  * it edge to edge.
  */
-export default function MediaSteadyPage({ name, routeKey, presentation, navigation, children }: {
+export default function MediaSteadyPage({ name, routeKey, presentation, overWindow = false, onSheet = false, navigation, children }: {
   name: string;
   routeKey: string;
   presentation?: string;
+  /** iPhone: an ordinary page opened while a video, a live or sign-in is up (navigation/ownWindow). */
+  overWindow?: boolean;
+  /** The post page over the notifications or a Moment, which keeps itself under the clock. */
+  onSheet?: boolean;
   navigation: Navigation;
   children: ReactNode;
 }) {
@@ -38,7 +42,7 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
   const android = Platform.OS === "android";
   const viewer = isEdgeToEdgeRoute(name);
   // iPhone presents modals in a window of their own, which never moves.
-  const ownWindow = Platform.OS === "ios" && !!presentation && presentation !== "card";
+  const ownWindow = Platform.OS === "ios" && !overWindow && !!presentation && presentation !== "card";
   const inStack = !viewer && !ownWindow && name !== ScreenNames.Root;
 
   // Opened from a profile, which stays up until this page is in place.
@@ -86,10 +90,14 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
   const behind = !ownWindow && runsBehindButtons(name);
   const page = (
     <BehindButtonsContext.Provider value={behind}>
-      <View style={inStack ? { flex: 1, marginTop: android || edgeToEdge ? top : 0, marginBottom: behind ? 0 : bottom } : FILL}>{children}</View>
+      <View style={inStack ? { flex: 1, marginTop: android || edgeToEdge || overWindow ? top : 0, marginBottom: behind ? 0 : bottom } : FILL}>{children}</View>
     </BehindButtonsContext.Provider>
   );
-  if (!BLACK_PAGES.includes(name)) return page;
+  // These lie over another window, not over the live scenery, so they bring a
+  // picture of it.
+  const Scene = overWindow || onSheet ? require("../theme/ScenePageBack").default as React.ComponentType : null;
+  // Always two places, so a page whose window has gone keeps what it holds.
+  if (!BLACK_PAGES.includes(name)) return <>{Scene ? <Scene /> : null}{page}</>;
   // Black to the edges of the window: on a light theme the strips behind the
   // clock and the system buttons stood white above and below it.
   return (

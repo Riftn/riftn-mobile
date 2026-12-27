@@ -118,7 +118,7 @@ export default function BooksScreen() {
   const heroBook = current?.book || starter;
   const heroChapter = current?.progress?.chapterNo || 1;
   const hero = heroBook ? (
-    <ScenePane gutter={12} style={[styles.section, { marginTop: 16 }]}>
+    <ScenePane gutter={12} openStyle={[styles.section, { marginTop: 16 }]}>
       <Text style={styles.sectionLabel}>{current ? tx("continueReading") : tx("startReading")}</Text>
       <View style={{ flexDirection: "row", gap: 16 }}>
         <Pressable onPress={() => openBook(heroBook)} onLongPress={() => holdBook(heroBook)} accessibilityRole="button" accessibilityLabel={heroBook.title}>
@@ -156,7 +156,7 @@ export default function BooksScreen() {
   ) : null;
 
   const coverRow = (title: string, books: Book[], more?: () => void) => (books.length ? (
-    <ScenePane gutter={12} style={styles.section}>
+    <ScenePane gutter={12} openStyle={styles.section}>
       <View style={styles.rowHead}>
         <Text numberOfLines={1} style={[styles.sectionLabel, { flexShrink: 1 }]}>{title}</Text>
         {more ? (
@@ -192,7 +192,7 @@ export default function BooksScreen() {
   );
 
   const friendsBlock = home ? (
-    <ScenePane gutter={12} style={styles.section}>
+    <ScenePane gutter={12} openStyle={styles.section}>
       <Text style={[styles.sectionLabel, { marginBottom: 0 }]}>{home.friends.length ? tx("friendsReading") : tx("tabClassics")}</Text>
       {home.friends.length
         ? home.friends.map((f, i) => bookRow(
@@ -339,7 +339,7 @@ function ShelfSkeleton() {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <RouteBusyMark />
-      <ScenePane gutter={12} style={[styles.section, { marginTop: 16 }]}>
+      <ScenePane gutter={12} openStyle={[styles.section, { marginTop: 16 }]}>
         {bone(92, 13, { marginTop: 2, marginBottom: 10 })}
         <View style={{ flexDirection: "row", gap: 16 }}>
           {bone(100, 150, { borderRadius: 8 })}
@@ -350,7 +350,7 @@ function ShelfSkeleton() {
           </View>
         </View>
       </ScenePane>
-      <ScenePane gutter={12} style={styles.section}>
+      <ScenePane gutter={12} openStyle={styles.section}>
         {bone(92, 13, { marginTop: 2, marginBottom: 10 })}
         <View style={{ flexDirection: "row", gap: 12, overflow: "hidden" }}>
           {[0, 1, 2, 3].map((i) => (

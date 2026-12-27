@@ -12,9 +12,10 @@ import { isAnyListScrolling } from './scrollActivity';
  * a fling under Winter. A row only ever needs `scroll offset - its own place
  * in the list`, and its place changes only when the list lays out again.
  *
- * Android only until it has been tried on an iPhone.
+ * On iPhone too: there a page's panes kept the piece of wallpaper they were
+ * built with, so every row of a long list wore the same stripe.
  */
-let on = Platform.OS === 'android';
+let on = Platform.OS !== 'web';
 const switches = new Set<() => void>();
 
 /** dehub://scroll-tune/frost/follow and /frost/clock, to compare on one phone. */

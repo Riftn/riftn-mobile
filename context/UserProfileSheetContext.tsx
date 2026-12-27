@@ -3,7 +3,8 @@ import { mediaHandoffThumb } from '../libs/mediaHandoffThumb';
 import { beginProfileCover, endProfileCover, onProfileCoverEnd, onViewerLeaving, viewerCovered } from '../libs/profileCover';
 import { Image, Platform, StyleSheet, View } from 'react-native';
 import { ScreenNames } from '../navigation/ScreenNames';
-import { NavigationContainerRefContext } from '@react-navigation/core';
+import { CommonActions, NavigationContainerRefContext } from '@react-navigation/core';
+import { stackWithoutWindows } from '../navigation/ownWindow';
 import { FeedPlaybackActiveContext } from '../libs/visualActivity';
 import UserProfileBottomSheet from '../components/UserProfile/UserProfileBottomSheet';
 import { PROFILE_CLOSE_MS, PROFILE_WIPE_AWAY_MS } from '../components/UserProfile/ProfileSurface';
@@ -243,10 +244,26 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     );
     setVisible(true);
   }, [theme, canvas, nav, dropKept]);
+  const windowsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showUserProfile = useCallback((id: string, opts?: ProfileOpenOptions) => {
+    if (windowsTimerRef.current) clearTimeout(windowsTimerRef.current);
+    windowsTimerRef.current = null;
+    // iPhone: from a page over a video or sign-in the profile's window would be
+    // turned down, so those close first (navigation/ownWindow).
+    let without: ReturnType<typeof stackWithoutWindows> = null;
+    try { without = Platform.OS === 'ios' && nav?.isReady() ? stackWithoutWindows(nav.getRootState()) : null; } catch {}
+    if (without && nav) {
+      nav.dispatch({ ...CommonActions.reset(without.state as any), target: without.key });
+      windowsTimerRef.current = setTimeout(() => {
+        windowsTimerRef.current = null;
+        dropReturn(currentKey());
+        openProfile(id, opts, false);
+      }, IOS_PROFILE_AFTER_VIEWER_MS);
+      return;
+    }
     dropReturn(currentKey());
     openProfile(id, opts, false);
-  }, [openProfile, dropReturn, currentKey]);
+  }, [openProfile, dropReturn, currentKey, nav]);
 
   const setFeedProfileHostActive = useCallback((active: boolean) => {
     feedProfileHostActiveRef.current = active;
@@ -377,6 +394,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   useEffect(() => () => {
     if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
+    if (windowsTimerRef.current) clearTimeout(windowsTimerRef.current);
   }, []);
   // iPhone: the profile window was turned down twice over a video or photo
   // viewer (a commenter tapped in an old post's comments). Leave the viewer,
