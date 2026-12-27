@@ -35,6 +35,7 @@ import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import TradeSheet from './TradeSheet';
 import { COIN_ICONS, SendCoinPicker, SendCoinSheet } from './SendCoinSheets';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
+import StorageBillRow from './StorageBillRow';
 import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
 import BuyTokensSheet from './BuyTokensSheet';
 import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
@@ -230,6 +231,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <KitButton label={t('common.retry')} variant="quiet" onPress={() => { void wallet.refresh(); }} />
         </View>}
         {wallet.loading && wallet.tokens.length === 0 ? <PageContentSkeleton section count={4} style={s.loading} /> : null}
+        {showAppTokens && !query && <StorageBillRow address={wallet.address} />}
         {(showAppTokens || settling) && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <Pressable accessibilityRole="button" accessibilityLabel={appTokens ? `${appTokenLabel}, ${format(appDhb)}` : appTokenLabel} onPress={() => setAppHistory(true)} style={s.tokenRow}>
           <TokenIcon symbol="DHB" />
           <View style={s.tokenName}><Text style={[s.label, { textTransform: 'capitalize' }]}>{appTokenLabel}</Text><Text numberOfLines={1} style={s.muted}>{t('appTokens.rowHint')}</Text></View>

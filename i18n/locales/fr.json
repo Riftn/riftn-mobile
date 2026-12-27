@@ -19479,6 +19479,13 @@
     "failed": "Impossible d'enregistrer ta photo. Réessaie."
   },
   "mintStorage": {
+    "ends": "Le stockage se termine le {{date}}",
+    "paused": "La publication est en pause jusqu'au renouvellement de votre stockage",
+    "renew": "Renouveler pour {{amount}} tokens",
+    "renewed": "Stockage renouvelé pour 1 an",
+    "getPremium": "Passer à Premium pour renouveler",
+    "short": "Il vous faut {{amount}} tokens pour renouveler.",
+    "failed": "Renouvellement impossible. Réessayez.",
     "terms": "Après 1 an, il faut Premium et des frais de stockage annuels pour continuer à publier.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens pour 1 an",
