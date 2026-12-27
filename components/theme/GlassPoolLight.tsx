@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
 import { Canvas, Fill, Shader, Skia, TileMode } from '@shopify/react-native-skia';
 import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import { FROST_BLUR_PT } from '../../libs/backdropFrostScript';
 
 /**
  * Glass theme pool light: the ripple pattern on the floor of a pool, over the
@@ -62,11 +63,11 @@ function poolLook(accent: Rgb, w: number, h: number, screenWidth: number) {
   return { size: [w, h], zoom: wide ? 1.75 : 1.15, gain: wide ? .62 : 1, accent: unit(accent), top: unit(water.top), bottom: unit(water.bottom) };
 }
 
-const FROST_WIDTH = 48;
+/** Pixels across the picture, and the glass's blur in points (libs/backdropFrostScript). */
+const FROST_WIDTH = 192;
 /**
- * The same light as one small blurred picture, turned down by `dim`: what the
+ * The same light as one small softened picture, turned down by `dim`: what the
  * glass of the posts, page boxes and bars shows behind it (libs/backdropFrost).
- * Blurred this far the ripples hardly change, so one still picture does.
  */
 export function poolFrost(accent: Rgb, size: { width: number; height: number }, dim: number): string | null {
   const h = Math.round(FROST_WIDTH * size.height / size.width);
@@ -75,7 +76,8 @@ export function poolFrost(accent: Rgb, size: { width: number; height: number }, 
   const look = poolLook(accent, FROST_WIDTH, h, size.width);
   const paint = Skia.Paint();
   paint.setShader(effect!.makeShader([...look.size, 12 * .55, look.zoom, look.gain, ...look.accent, ...look.top, ...look.bottom]));
-  const blur = Skia.ImageFilter.MakeBlur(FROST_WIDTH * 18 / size.width, FROST_WIDTH * 18 / size.width, TileMode.Clamp, null);
+  const sigma = FROST_BLUR_PT * FROST_WIDTH / size.width;
+  const blur = Skia.ImageFilter.MakeBlur(sigma, sigma, TileMode.Clamp, null);
   paint.setImageFilter(Skia.ImageFilter.MakeColorFilter(Skia.ColorFilter.MakeMatrix([
     dim, 0, 0, 0, 0, 0, dim, 0, 0, 0, 0, 0, dim, 0, 0, 0, 0, 0, 1, 0,
   ]), blur));

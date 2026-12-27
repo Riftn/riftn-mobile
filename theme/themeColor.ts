@@ -131,9 +131,9 @@ const hex = (c: Rgb) => `#${c.map(channel => channel.toString(16).padStart(2, '0
 
 /**
  * Theme tint (web #2088, web src/styles/scene-glass.css): every surface of a
- * theme with scenery is one thin glass in the theme's colour, with a rim and a
- * lit top edge of the same shade. Bars that cross moving words get an opaque
- * backing of it.
+ * theme with scenery is one clear glass, with a rim and a lit top edge in the
+ * theme's shade. The fills are for the moment before the scene's picture is
+ * there. Bars that cross moving words get an opaque backing.
  */
 export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
   if (skin.material === 'solid') {
@@ -163,6 +163,7 @@ export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
     barBorder: { ...skin.barBorder, borderColor: rgba(rim, .25), ...lit },
     navigationBase: skin.navigationBase ?? hex(mix(base, accent, .14)),
     pillTint: glass,
+    veil: rgba(skin.veilInk ? [...skin.veilInk] : mix([0, 0, 0], accent, .14), .62),
     quiet: rgba(mix(accent, WHITE, .75), 1),
   };
 }

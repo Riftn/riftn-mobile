@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import ChromeSurface from './ChromeSurface';
-import { SheetFrost } from '../theme/CardFrost';
+import { CardFrost, SheetFrost, useCardFrost } from '../theme/CardFrost';
 
 /**
  * Legible theme material shared by drawers, pickers, and floating panels.
@@ -16,19 +16,25 @@ import { SheetFrost } from '../theme/CardFrost';
  */
 export default function ThemeSurface({ radius = 0, material = true, page = false, edge = true }: { radius?: number; material?: boolean; page?: boolean; edge?: boolean }) {
   const { colors, skin, theme, isLight, pageColors } = useAppTheme();
+  const pictured = useCardFrost();
   if (page && !skin) {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }]} />;
   }
   if ((theme === 'scroller' || theme === 'immersive') && material) {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, borderRadius: radius }]} />;
   }
-  // A frosted theme (Winter) keeps its flush bars in the cards' frost instead
-  // of a solid page-colour slab over its sky.
+  // On a theme with scenery a flush bar is the cards' own glass, not a solid
+  // slab over the sky. The list that scrolls under it stays out of sight.
   if (!material && skin?.pillTint) {
-    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin.pillTint, borderRadius: radius, borderTopWidth: edge ? StyleSheet.hairlineWidth : 0, borderTopColor: String(skin.card.borderTopColor ?? 'rgba(255,255,255,0.18)') }]} />;
+    const line = { borderRadius: radius, borderTopWidth: edge ? StyleSheet.hairlineWidth : 0, borderTopColor: String(skin.card.borderTopColor ?? 'rgba(255,255,255,0.18)') };
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, line, !pictured && { backgroundColor: skin.pillTint }]}>
+      {pictured ? <CardFrost page radius={radius} tint={skin.pillTint} /> : null}
+    </View>;
   }
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin?.page ?? colors?.background ?? '#010305', borderRadius: radius, overflow: 'hidden' }]}>
-    {material ? <SheetFrost tintsItself /> : null}
-    {material ? <ChromeSurface radius={radius} /> : null}
+    {material ? <SheetFrost /> : null}
+    {!material ? null : skin?.material === 'scene'
+      ? <View style={[StyleSheet.absoluteFill, skin.card, { backgroundColor: 'transparent', borderRadius: skin.square ? 0 : radius }]} />
+      : <ChromeSurface radius={radius} />}
   </View>;
 }

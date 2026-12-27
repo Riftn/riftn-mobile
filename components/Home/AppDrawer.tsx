@@ -1718,7 +1718,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         {showGlass ? (
           <MenuFrost
             kind={frost}
-            tint={skin?.pillTint}
+            tint={skin?.veil}
             light={appTheme.isLight}
             base={appTheme.isLight ? "#FFFFFF" : skin?.navigationBase ?? skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E")}
             blurred={backdrop.blurred}

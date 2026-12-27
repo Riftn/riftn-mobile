@@ -27,6 +27,7 @@ export function FeedPillSurface() {
       <FrostedPill
         tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)}
         base={skin.navigationBase}
+        scene={skin.material === "scene"}
         borderRadius={Number(skin.strip.borderRadius ?? 0)}
         bordered={false}
       />

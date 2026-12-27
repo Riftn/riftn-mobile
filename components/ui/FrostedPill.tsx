@@ -59,20 +59,23 @@ export const LIGHT_BOTTOM_PILL_SHADOW = {
  *  change inside the feed (a playing video, a live ring) repaint and re-blur
  *  the whole window, which held Android scrolling at ~60 fps on a 120 Hz
  *  screen and kept idle pages drawing ~70 frames a second. */
-export default function FrostedPill({ tint, borderRadius, bordered = true, live = false, base = "#18181B" }: { tint: string; borderRadius: number; bordered?: boolean; live?: boolean; /** Solid fill under the tint; null lets a see-through tint show the backdrop, like the theme's cards. */ base?: string | null }) {
+export default function FrostedPill({ tint, borderRadius, bordered = true, live = false, base = "#18181B", scene = false }: {
+  tint: string; borderRadius: number; bordered?: boolean; live?: boolean;
+  /** Solid fill under the tint. */
+  base?: string | null;
+  /** The theme's cards' own clear glass: a bar shows the scene, and the page that passes under it stays out of sight. */
+  scene?: boolean;
+}) {
   const target = useFrostedSource();
   const surfaceActive = useFeedSurfaceActive();
   const { isLight } = useAppTheme();
-  // A see-through tint (base null: Winter) sits on the shared frosted copy of
-  // the wallpaper, like the theme's cards, so the bar reads as glass, not a
-  // clear pane over the painting.
-  const frostUnder = useCardFrost() && base === null;
+  const sceneUp = useCardFrost() && scene;
   const samplesFeed = live && androidFrostSupported && !!target && surfaceActive;
   const scrolling = useSyncExternalStore(samplesFeed ? subscribeAndroidScroll : ignoreScroll, samplesFeed ? androidScrollSnapshot : still, still);
   // iPhone's dark glass is for the dark themes only. Under System Light it put
   // a smoked slab behind ink icons (bottom bar, page headers, tab strips) and
   // they disappeared; System Light takes the pale frost below on both phones.
-  if (Platform.OS === "ios" && !isLight) return <IosGlassPill tint={tint} borderRadius={borderRadius} bordered={bordered} />;
+  if (Platform.OS === "ios" && !isLight && !scene) return <IosGlassPill tint={tint} borderRadius={borderRadius} bordered={bordered} />;
   // Opacity on a covered page does not stop native blur target sampling.
   // Each Android blur consumer redraws the full feed-sized target. Keep the
   // existing material while it moves; resume sampling only after it settles.
@@ -105,13 +108,19 @@ export default function FrostedPill({ tint, borderRadius, bordered = true, live 
       </KeepDarkScope>
     );
   }
+  if (sceneUp) {
+    return (
+      <View collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, overflow: "hidden" }]}>
+        <CardFrost radius={borderRadius} tint={base ?? tint} />
+      </View>
+    );
+  }
   return (
     // Keep the stationary material as its own native view when tab controls move.
     <View collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius, overflow: "hidden" }]}>
       {/* BlurTargetView can deliver a frame after its source changes on a tab
           switch. Keep the same fallback painted beneath it during that gap. */}
       {base ? <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]} /> : null}
-      {frostUnder ? <CardFrost radius={borderRadius} /> : null}
       {blur ? (
         <FadingBlur>
           <BlurView

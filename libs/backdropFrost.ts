@@ -4,7 +4,7 @@ import { makeMutable } from 'react-native-reanimated';
 import { afterListsQuiet } from './scrollActivity';
 
 /**
- * The frosted copy of the theme wallpaper that feed cards paint behind
+ * The softened copy of the theme wallpaper that feed cards paint behind
  * themselves. The backdrop WebView posts it (libs/backdropFrostScript.ts);
  * every card reads the same picture, so there is one blur for the whole feed
  * instead of a live blur per card (Android has no cheap live blur, and a 3D
@@ -17,7 +17,9 @@ export const FROST_ENABLED = true;
 /** `cover`: the picture keeps its own shape and fills the backdrop like the
  *  wallpaper it was made from (Winter's still painting); default stretches. */
 export type FrostFit = 'stretch' | 'cover';
-export type Frost = { uri: string; width: number; height: number; fit?: FrostFit } | null;
+/** `was`: the copy before this one, kept under it while it fades in. The glass is clear, so a scene that moved on would jump. */
+export type Frost = { uri: string; width: number; height: number; fit?: FrostFit; was?: string } | null;
+export const FROST_FADE_MS = 900;
 
 let frost: Frost = null;
 let size = { width: 0, height: 0 };
@@ -64,20 +66,31 @@ export function showBackdropFrost(uri: string): void {
       cameAt = Date.now();
       return setBackdropFrost(uri);
     }
-    cancelShow = afterListsQuiet(() => setBackdropFrost(uri));
+    cancelShow = afterListsQuiet(() => setBackdropFrost(uri, frost?.fit, frost?.uri));
   };
   if (Platform.OS === 'android') Image.getSize(uri, show, show);
   else show();
 }
 
-export function setBackdropFrost(uri: string | null, fit?: FrostFit): void {
+let dropWas: ReturnType<typeof setTimeout> | undefined;
+
+export function setBackdropFrost(uri: string | null, fit?: FrostFit, was?: string): void {
   // A theme that leaves or sets its own picture also drops a copy still on its way.
   shown++;
   cancelShow?.();
   cancelShow = undefined;
   const next: Frost = FROST_ENABLED && uri && size.width > 0 ? { uri, ...size, ...(fit ? { fit } : {}) } : null;
   if (next?.uri === frost?.uri && next?.width === frost?.width && next?.height === frost?.height && next?.fit === frost?.fit) return;
-  frost = next;
+  clearTimeout(dropWas);
+  frost = next && was ? { ...next, was } : next;
+  if (frost?.was) {
+    dropWas = setTimeout(() => {
+      if (!frost) return;
+      const { was: _under, ...alone } = frost;
+      frost = alone;
+      notify();
+    }, FROST_FADE_MS + 100);
+  }
   notify();
 }
 
@@ -99,13 +112,4 @@ export function getBackdropFrost(): Frost {
 
 export function useBackdropFrost(): Frost {
   return useSyncExternalStore(subscribeBackdropFrost, getBackdropFrost, getBackdropFrost);
-}
-
-/** `rgba(r,g,b,a)` with its alpha scaled, for the veil over the frost. */
-export function scaleAlpha(color: unknown, factor: number): string | undefined {
-  if (typeof color !== 'string') return undefined;
-  const m = color.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/);
-  if (!m) return color;
-  const a = m[4] === undefined ? 1 : parseFloat(m[4]);
-  return `rgba(${m[1]},${m[2]},${m[3]},${Math.round(a * factor * 1000) / 1000})`;
 }

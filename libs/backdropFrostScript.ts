@@ -1,9 +1,9 @@
 /**
  * Runs inside the theme backdrop WebView. Every few seconds while the scene is
- * drawing, it copies the visible canvases into one small, heavily blurred
- * picture and posts it to the app as a data URL. Feed cards paint that picture
- * behind themselves (components/theme/CardFrost), so they read as frosted
- * glass over the wallpaper without a live blur per card.
+ * drawing, it copies the visible canvases into one small, softened picture and
+ * posts it to the app as a data URL. Feed cards paint that picture behind
+ * themselves (components/theme/CardFrost), so they read as clear glass over the
+ * wallpaper without a live blur per card.
  *
  * The copy is taken inside the scene's own animation frame, straight after it
  * draws, because a WebGL canvas without preserveDrawingBuffer is blank once
@@ -11,15 +11,14 @@
  *
  * How the picture is made, so it stays smooth once stretched over the screen:
  * - The scene is drawn at roughly screen size, then halved step by step down
- *   to FROST_WIDTH. Each halving averages 2x2 pixels, so fine detail (star
+ *   to the picture's width. Each halving averages 2x2 pixels, so fine detail (star
  *   dust, rain) melts into its average colour. One big jump straight to a
  *   tiny canvas samples a few pixels instead, which turned single stars into
  *   blocky blobs on the cards.
  * - The blur is done in plain JS (three box passes, close to a Gaussian), not
  *   with the canvas `filter`, which older iOS WebViews ignore: there the cards
  *   showed the tiny copy unblurred.
- * - Colours get the same lift web's card glass gives them (saturate), so the
- *   glass carries the wallpaper's colour instead of a grey smudge.
+ * - Colours get the same small lift web's card glass gives them (saturate).
  * - A bright scene (Jungle's sky, the lava) is turned down by the theme's
  *   `dim`, so white words stay readable without a heavier tint on the glass.
  * - It is saved as PNG: JPEG's 8x8 blocks became big squares once stretched.
@@ -36,12 +35,15 @@
  * moment first.
  */
 
-/** Width of the posted picture in pixels; the height follows the screen. */
-export const FROST_WIDTH = 96;
-/** The blur in screen points, a little stronger than web's 24px card blur. */
-export const FROST_BLUR_PT = 30;
-/** Colour boost after the blur, like web's `saturate(200%)` on card glass. */
-export const FROST_SATURATE = 1.8;
+/** Screen points per pixel of the posted picture. The blur below hides them. */
+export const FROST_POINTS = 2;
+/** Its width in pixels stays inside these; the height follows the screen. */
+export const FROST_WIDTH = [160, 480] as const;
+/** The blur in screen points: web's clear glass (--tint-glass-blur in
+ *  scene-glass.css). More of it turns the glass milky. */
+export const FROST_BLUR_PT = 5;
+/** Colour boost after the blur, web's `saturate(120%)`. */
+export const FROST_SATURATE = 1.2;
 /** A scene that still shows one flat colour after this long is taken as it is. */
 export const FROST_WAIT_MS = 12000;
 /** The scene moves this long before its next copy. */
@@ -51,7 +53,7 @@ export const FROST_REST_MS = 1200;
 
 export const FROST_SNAPSHOT_SCRIPT = `(function(){
   if (window.__dehubFrost) return;
-  var W = ${FROST_WIDTH}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, DIM = window.__BACKDROP_DIM || 1, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
+  var W = ${FROST_WIDTH[0]}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, DIM = window.__BACKDROP_DIM || 1, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
   var post = function(data){ try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ frost: data, drawn: drawn })); } catch (e) {} };
   var again = function(){ setTimeout(function(){ want = true; }, 300); };
   // Not shown yet: the scene keeps its page see-through until its first full
@@ -116,6 +118,7 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
       var waiting = !drawn && Date.now() - began < WAIT;
       if (hidden) { want = true; return; }
       var list = document.querySelectorAll('canvas, video');
+      W = Math.max(${FROST_WIDTH[0]}, Math.min(${FROST_WIDTH[1]}, Math.round(vw / ${FROST_POINTS})));
       // Start at the first power-of-two multiple of W that covers the screen.
       var big = W; while (big < vw) big *= 2;
       var bigH = Math.max(1, Math.round(big * vh / vw));
@@ -150,7 +153,7 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
       if (!empty) drawn = true;
       blur(img, sw, sh, BLUR * sw / vw);
       sctx.putImageData(img, 0, 0);
-      var data = src.toDataURL('image/png');
+      var data = src.toDataURL('image/jpeg', 0.92);
       if (data.length > 200 && data !== lastSent) { lastSent = data; post(data); }
     } catch (e) { /* a tainted canvas (cross-origin video) leaves cards on their plain tint */ }
   }

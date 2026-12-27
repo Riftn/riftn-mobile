@@ -433,6 +433,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
                 <FrostedPill
                   tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)}
                   base={skin.navigationBase ?? (skin.pillTint ? null : undefined)}
+                  scene={skin.material === "scene"}
                   borderRadius={Number(skin.strip.borderRadius ?? 0)}
                   bordered={false}
                 />
