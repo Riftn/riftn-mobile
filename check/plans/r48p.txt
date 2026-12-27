@@ -1,0 +1,6 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+p01-page | link https://riftn.com/app/glossary ; wait 10 ; back ; wait 6 ; link https://riftn.com/app/glossary ; wait 8 ; back ; wait 6
+p02-post | stop ; wait 2 ; link https://riftn.com/app/post/10361 ; wait 25 ; back ; wait 8
+p03-post2 | stop ; wait 2 ; link https://riftn.com/app/post/10361 ; wait 25 ; xy 146 177 ; wait 8
+p04-running | link https://riftn.com/app/post/10361 ; wait 10 ; back ; wait 8
+p05-images | stop ; wait 2 ; link https://riftn.com/app/post/10361 ; wait 25 ; xy 349 177 ; wait 8

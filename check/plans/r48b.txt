@@ -1,0 +1,14 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-photo | link https://riftn.com/app/post/10361 ; wait 12 ; shot page ; tap Comments, ; wait 5 ; shot list ; swipe 360 1000 360 400 400 ; wait 2 ; swipe 360 400 360 1100 300 ; wait 3 ; shot after
+c02-type | tap Add a comment ; wait 4 ; shot keys ; type hello there ; wait 3 ; shot typed ; back ; wait 3 ; shot nokeys ; back ; wait 4 ; shot closed
+-h2 | link https://riftn.com/app ; wait 6
+c03-video | link https://riftn.com/app/post/7833 ; wait 12 ; shot page ; swipe 360 1100 360 600 400 ; wait 2 ; tap Comments, ; wait 5 ; shot list ; tap Search ; wait 4 ; shot find ; back ; wait 2 ; back ; wait 3 ; shot after
+-h3 | link https://riftn.com/app ; wait 6
+c04-quotes | link https://riftn.com/app/post/7833 ; wait 12 ; swipe 360 1100 360 600 400 ; wait 2 ; tap Comments, ; wait 5 ; tap Quotes ; wait 4 ; shot quotes ; tap Go back ; wait 3 ; tap Reposts ; wait 4 ; shot reposts ; back ; wait 4 ; shot after
+-h4 | link https://riftn.com/app ; wait 6
+c05-reply | link https://riftn.com/app/post/10361 ; wait 12 ; tap Comments, ; wait 5 ; tap Reply ; wait 5 ; shot reply ; back ; wait 3 ; back ; wait 4 ; shot after
+-h5 | link https://riftn.com/app ; wait 6
+c06-attach | link https://riftn.com/app/post/10361 ; wait 12 ; tap Comments, ; wait 5 ; tap Attach a photo ; wait 5 ; shot tray ; back ; wait 3 ; tap Add emoji ; wait 5 ; shot emoji ; back ; wait 3 ; back ; wait 3
+-h6 | link https://riftn.com/app ; wait 6
+c07-drag | link https://riftn.com/app/post/10361 ; wait 12 ; tap Comments, ; wait 5 ; swipe 360 620 360 1300 300 ; wait 4 ; shot dragged ; tap Comments, ; wait 4 ; xy 360 100 ; wait 4 ; shot outside
+-h7 | link https://riftn.com/app ; wait 6
