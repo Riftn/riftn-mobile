@@ -141,6 +141,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import CreatorReferenceAssets from '../components/Assistant/CreatorReferenceAssets';
 import { remapAssetMentions } from '../libs/creatorAssetMentions';
 import CreatorStudioControls from '../components/Assistant/CreatorStudioControls';
+import ListFade, { fadeEdge } from '../components/ui/ListFade';
 import MotionLibraryShowcase from '../components/Assistant/MotionLibraryShowcase';
 import { findMotionClip, motionAspect, motionModel, type MotionClip } from '../libs/motionLibrary';
 import * as CreatorFileSystem from 'expo-file-system/legacy';
@@ -169,6 +170,8 @@ const AI_AVATAR = require('../assets/web-icons/ai-assistant-avatar.png');
 const BRAND_CARD = 'https://riftn.com/og-image.png';
 
 const TAB_BAR_HEIGHT = 80;
+const LIST_FADE = 20;
+const LIST_EDGE = fadeEdge(LIST_FADE);
 const POLL_INTERVAL_MS = 5000;
 /**
  * Clip length every render asks for. Web's composer exposes a duration slider;
@@ -2276,11 +2279,11 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         studio && (studioSettings.mode === 'video' || studioSettings.mode === 'image') ? (
           // Empty studio: a wall of real looks to start from (Scroller theme
           // gets one look full width instead), never a blank page.
-          <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
+          <ListFade size={LIST_FADE} style={{ flex: 1 }}><ScrollView style={{ flex: 1 }} fadingEdgeLength={LIST_EDGE} contentContainerStyle={{ paddingBottom: LIST_FADE }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
             <MotionLibraryShowcase variant={scrollerTheme ? 'showroom' : 'grid'} onPick={pickMotionClip}
               onMaboroshi={clip => navigation.navigate(ScreenNames.Maboroshi, { clip: clip.id })}
               extraChip={scrollerTheme ? undefined : <ViralTemplateShowcase chip onPick={pickEffect} />} />
-          </ScrollView>
+          </ScrollView></ListFade>
         ) : (
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12, gap: 12 }} keyboardShouldPersistTaps="handled">
             <Text className="text-[13px] leading-[18px] text-theme-neutrals-400">{t('creator.studioWelcome')}</Text>
@@ -2288,8 +2291,9 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           </ScrollView>
         )
       ) : (
-        <FlatList
+        <ListFade size={LIST_FADE} style={s.messageList}><FlatList
           ref={flatListRef}
+          fadingEdgeLength={LIST_EDGE}
           data={renderedMessages}
           renderItem={renderMessage}
           keyExtractor={keyExtractor}
@@ -2320,7 +2324,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
               </Animated.View>
             ) : null
           }
-        />
+        /></ListFade>
       )}
       {showJump && !isEmpty && (
         <Animated.View entering={lowEnd ? undefined : FadeIn.duration(150)} exiting={lowEnd ? undefined : FadeOut.duration(120)} style={s.jumpWrap} pointerEvents="box-none">
@@ -2626,7 +2630,7 @@ const s = StyleSheet.create({
   messageListContent: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 8,
+    paddingBottom: LIST_FADE,
     flexGrow: 1,
   },
   typingRow: {

@@ -175,7 +175,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                   accessibilityState={{ selected: tab === k }}
                   className={`flex-1 h-9 rounded-md items-center justify-center ${tab === k ? 'bg-white/15' : ''}`}
                 >
-                  <Text className={`text-[13px] ${tab === k ? 'text-white font-semibold' : 'text-theme-neutrals-400'}`}>
+                  <Text className={`text-[13px] ${tab === k ? 'text-white font-medium' : 'text-theme-neutrals-400 font-medium'}`}>
                     {t(k === 'gif' ? 'creatorPacks.tab.gif' : 'creatorPacks.tabStickers')}
                   </Text>
                 </TouchableOpacity>

@@ -12559,7 +12559,6 @@
         "label": "Ydeevne"
       },
       "title": "Filmisk retning",
-      "hint": "Styr den visuelle stil på dit næste billede eller din næste video. Resultaterne varierer efter model.",
       "none": "Ingen retning",
       "reset": "Ryd retning",
       "camera": {

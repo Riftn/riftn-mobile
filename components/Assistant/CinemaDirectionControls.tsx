@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { CINEMA_DIRECTION_FIELDS, normalizeCinemaDirection, type CinemaDirection, type CinemaField } from '../../libs/cinemaDirection';
 import SheetModal from '../ui/SheetModal';
 import { DrawerSurface } from '../ui/SheetGlass';
-import Icon from "../ui/Icon";
+import Icon from '../ui/Icon';
+import { usePickedChip } from '../page/PageKit';
 
 interface Props {
   value: CinemaDirection;
@@ -17,26 +18,29 @@ export function CinemaDirectionControls({ value, onChange, mode, disabled }: Pro
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [picker, setPicker] = useState<CinemaField | null>(null);
+  const picked = usePickedChip();
   if (mode !== 'image' && mode !== 'video') return null;
   const direction = normalizeCinemaDirection(value);
   const text = (key: string, fallback: string) => t(`creator.cinema.${key}`, { defaultValue: fallback });
   const field = CINEMA_DIRECTION_FIELDS.find((entry) => entry.id === picker && (!entry.videoOnly || mode === 'video'));
   const close = () => setPicker(null);
   return (
-    <View className="my-2 rounded-2xl border border-theme-neutrals-700 p-3">
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} disabled={disabled} onPress={() => setExpanded(!expanded)}>
+    <View className="px-1">
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} disabled={disabled} onPress={() => setExpanded(!expanded)} className="min-h-11 flex-row items-center justify-between">
         <Text className="font-semibold text-theme-neutrals-100">{text('title', 'Cinema direction')}</Text>
+        <Icon name={expanded ? "ChevronUp" : "ChevronDown"} size={16} color="#A1A1AA" />
       </Pressable>
       {expanded && <>
-        <Text className="my-2 text-xs text-theme-neutrals-400">{text('hint', 'Guide the visual style of your next image or video. Results vary by model.')}</Text>
-        <View className="flex-row flex-wrap gap-2">
+        <View className="flex-row flex-wrap gap-1.5 pb-2">
           {CINEMA_DIRECTION_FIELDS.filter((entry) => !entry.videoOnly || mode === 'video').map((entry) => {
             const index = entry.options.indexOf(direction[entry.id] ?? '');
             const label = text(`${entry.id}.label`, entry.label);
             const selected = index >= 0 ? text(`${entry.id}.${index}`, entry.options[index]) : text('none', 'No direction');
-            return <Pressable key={entry.id} accessibilityRole="button" accessibilityLabel={`${label}: ${selected}`} disabled={disabled} onPress={() => setPicker(entry.id)} className="rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 px-3 py-2">
-              <Text className="text-xs text-theme-neutrals-400">{label}</Text>
-              <Text className="text-sm text-theme-neutrals-100">{selected}</Text>
+            return <Pressable key={entry.id} accessibilityRole="button" accessibilityLabel={`${label}: ${selected}`} disabled={disabled} onPress={() => setPicker(entry.id)} accessibilityState={{ selected: index >= 0 }}>
+              {/* The field's name until something is picked, then the pick itself. */}
+              <View className={`h-8 justify-center rounded-lg border px-3 ${index >= 0 ? 'border-theme-neutrals-100 bg-theme-neutrals-700' : 'border-theme-neutrals-700 bg-theme-neutrals-800'}`} style={index >= 0 && picked?.box}>
+                <Text className="text-[13px] font-semibold text-theme-neutrals-100" style={index >= 0 && picked?.word}>{index >= 0 ? selected : label}</Text>
+              </View>
             </Pressable>;
           })}
         </View>

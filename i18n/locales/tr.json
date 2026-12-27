@@ -14706,7 +14706,6 @@
     "audioLibraryPlaybackHint": "Bu kayıt, kitaplığına kaydedilene kadar yalnızca bu cihazda.",
     "cinema": {
       "title": "Sinematik yönlendirme",
-      "hint": "Sonraki görselinizin veya videonuzun görsel tarzını belirleyin. Sonuçlar modele göre değişir.",
       "none": "Yönlendirme yok",
       "reset": "Yönlendirmeleri temizle",
       "close": "Kapat",

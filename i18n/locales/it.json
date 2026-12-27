@@ -12712,7 +12712,6 @@
         "label": "Prestazioni"
       },
       "title": "Regia cinematografica",
-      "hint": "Guida lo stile visivo della tua prossima immagine o video. I risultati variano in base al modello.",
       "none": "Nessuna regia",
       "reset": "Cancella regia",
       "camera": {

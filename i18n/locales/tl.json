@@ -12746,7 +12746,6 @@
         "label": "Pagtatanghal"
       },
       "title": "Direksyong pang-sinema",
-      "hint": "Gabayan ang visual na estilo ng susunod mong larawan o video. Nag-iiba ang resulta depende sa model.",
       "none": "Walang direksyon",
       "reset": "I-clear ang direksyon",
       "camera": {

@@ -12584,7 +12584,6 @@
         "label": "Teljesítmény"
       },
       "title": "Filmes rendezés",
-      "hint": "Irányítsd a következő képed vagy videód vizuális stílusát. Az eredmények modellenként eltérnek.",
       "none": "Nincs rendezés",
       "reset": "Rendezés törlése",
       "camera": {

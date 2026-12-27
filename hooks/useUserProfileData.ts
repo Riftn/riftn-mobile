@@ -132,6 +132,7 @@ export interface ProfileIdentitySeed {
   displayName?: string;
   avatarUrl?: string;
   badgeImage?: any;
+  handle?: string;
 }
 
 const IDENTITY_SEED_LIMIT = 30;
@@ -141,13 +142,17 @@ const identityKey = (who?: string | null) => (who || '').replace(/^@/, '').toLow
 
 export const getProfileIdentitySeed = (who?: string | null): ProfileIdentitySeed | null => {
   const seed = identitySeeds.get(identityKey(who));
-  if (seed) return seed;
   // Tapped in a list: what that list was drawn from.
   const person = knownPerson(who);
+  // A wallet address or an .eth name is not the handle.
+  const asked = (who || '').replace(/^@/, '');
+  const handle = person?.username || (asked && !asked.startsWith('0x') && !asked.includes('.') ? asked : undefined);
+  if (seed) return { handle, ...seed };
   return person && {
     displayName: personName(person, '') || undefined,
     avatarUrl: persistableAvatar(getAvatarUrl(person.avatarImageUrl ?? person.avatarUrl)) ?? undefined,
     badgeImage: getBadgeUrlFor(person),
+    handle,
   };
 };
 

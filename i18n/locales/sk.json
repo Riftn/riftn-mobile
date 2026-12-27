@@ -12735,7 +12735,6 @@
         "label": "Výkon"
       },
       "title": "Filmová réžia",
-      "hint": "Usmernite vizuálny štýl vášho ďalšieho obrázka alebo videa. Výsledky sa líšia podľa modelu.",
       "none": "Bez réžie",
       "reset": "Vymazať réžiu",
       "camera": {

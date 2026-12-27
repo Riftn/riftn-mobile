@@ -15,6 +15,7 @@ import { MINIMAL_HAIRLINE } from '../../theme/minimal';
 import { useSceneText } from '../../theme/sceneText';
 import ProfilePane, { PROFILE_PANE_END } from '../Profile/ProfilePane';
 import NavPillSurface from '../ui/NavPillSurface';
+import { SceneGlass } from '../page/tileGlass';
 
 // Skeleton placeholder matching the current UserProfileHeader layout. With a
 // seed from the tapped card it draws the real avatar, name and badge in their
@@ -55,7 +56,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
         className={isMinimal || cinematicPhone ? 'overflow-hidden' : 'rounded-t-xl overflow-hidden'}
         style={{ height: 140 }}
       >
-        <SkeletonBlock className="w-full h-full animate-pulse" />
+        <SkeletonBlock area className="w-full h-full animate-pulse" />
       </View>
 
       <View className={cinematicPhone ? 'px-4' : 'px-5'}>
@@ -92,7 +93,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
         <View className="mt-2 flex-row items-center justify-between">
           {seed?.displayName ? (
             <View className="flex-row items-center gap-1.5" style={{ flexShrink: 1 }}>
-              <Text className="text-white text-xl font-bold" numberOfLines={1} style={{ flexShrink: 1 }}>{seed.displayName}</Text>
+              <Text className="text-white font-bold" numberOfLines={1} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>{seed.displayName}</Text>
               {seed.badgeImage ? (
                 <Pressable
                   ref={badgeRef}
@@ -111,7 +112,9 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
         </View>
 
         {/* @username */}
-        <SkeletonBlock className="mt-1.5 h-4 w-24 rounded animate-pulse" />
+        {seed?.handle
+          ? <Text className="mt-0.5 text-zinc-400" numberOfLines={1} style={{ fontSize: 16, lineHeight: 22 }}>@{seed.handle}</Text>
+          : <SkeletonBlock className="mt-1.5 h-4 w-24 rounded animate-pulse" />}
 
         {/* Following / Followers, then the joined date */}
         <View className="flex-row items-center gap-4 mt-3">
@@ -128,7 +131,8 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
         {Array.from({ length: 6 }).map((_, i) => <SkeletonBlock key={i} style={{ width: 20, height: 20, borderRadius: isMinimal ? 0 : 6 }} />)}
       </View>
       {/* View, order, search and filter, then posts down to the foot of the screen. */}
-      <View className="flex-row items-center animate-pulse" style={{ height: 64, paddingHorizontal: 16, gap: 12 }}>
+      <View className="flex-row items-center animate-pulse" style={onScene ? { height: 40, marginVertical: 12, marginHorizontal: 9, paddingHorizontal: 12, gap: 12 } : { height: 64, paddingHorizontal: 16, gap: 12 }}>
+        <SceneGlass />
         <SkeletonBlock style={{ width: 16, height: 16, borderRadius: 4 }} />
         <SkeletonBlock style={{ width: 16, height: 16, borderRadius: 4 }} />
         <SkeletonBlock style={{ width: 84, height: 12, borderRadius: 4 }} />
@@ -138,7 +142,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
       </View>
       {[0, 1, 2].map((row) => (
         <View key={row} className="flex-row animate-pulse" style={{ marginHorizontal: 1, marginBottom: 1, gap: 1 }}>
-          {[0, 1, 2].map((i) => <SkeletonBlock key={i} style={{ flex: 1, aspectRatio: 3 / 4 }} />)}
+          {[0, 1, 2].map((i) => <SkeletonBlock key={i} area style={{ flex: 1, aspectRatio: 3 / 4 }} />)}
         </View>
       ))}
     </View>

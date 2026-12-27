@@ -12555,7 +12555,6 @@
         "label": "Suorituskyky"
       },
       "title": "Elokuvallinen ohjaus",
-      "hint": "Ohjaa seuraavan kuvasi tai videosi visuaalista tyyliä. Tulokset vaihtelevat malleittain.",
       "none": "Ei ohjausta",
       "reset": "Tyhjennä ohjaus",
       "camera": {

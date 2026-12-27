@@ -10,6 +10,7 @@
 type ProfileHandler = (username: string) => void;
 
 let _handler: ProfileHandler | null = null;
+let _onAPage: (() => boolean) | null = null;
 /**
  * A profile link that arrives before the sheet provider mounts. That is every
  * cold start from a link: NavigationContainer resolves the initial URL before
@@ -19,14 +20,27 @@ let _handler: ProfileHandler | null = null;
  */
 let _pendingProfile: string | null = null;
 
-/** Called from a React context (UserProfileSheetProvider) to register a handler. */
-export function setProfileDeepLinkHandler(handler: ProfileHandler | null) {
+/**
+ * Called from a React context (UserProfileSheetProvider) to register a handler.
+ * `onAPage`: whether the app is past its first screen, so a profile can open
+ * over whatever is showing.
+ */
+export function setProfileDeepLinkHandler(handler: ProfileHandler | null, onAPage?: () => boolean) {
   _handler = handler;
+  _onAPage = handler && onAPage ? onAPage : null;
   if (handler && _pendingProfile) {
     const pending = _pendingProfile;
     _pendingProfile = null;
     setTimeout(() => handler(pending), 350);
   }
+}
+
+/**
+ * True when a profile can open right where the reader is. The trip to Home
+ * first closed their page and showed Home for half a second before the profile.
+ */
+export function profileOpensInPlace(): boolean {
+  try { return !!_handler && !!_onAPage?.(); } catch { return false; }
 }
 
 /** Called from getStateFromPath (or subscribe) when a /:username link is detected. */

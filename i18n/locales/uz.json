@@ -12620,7 +12620,6 @@
         "label": "Samaradorlik"
       },
       "title": "Kino rejissurasi",
-      "hint": "Keyingi rasm yoki videongizning vizual uslubini yo'naltiring. Natijalar modelga qarab farq qiladi.",
       "none": "Yo'naltirishsiz",
       "reset": "Yo'naltirishni tozalash",
       "camera": {

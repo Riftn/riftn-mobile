@@ -12594,7 +12594,6 @@
         "label": "Prestanda"
       },
       "title": "Filmisk regi",
-      "hint": "Styr den visuella stilen för din nästa bild eller video. Resultaten varierar mellan modeller.",
       "none": "Ingen regi",
       "reset": "Rensa regi",
       "camera": {

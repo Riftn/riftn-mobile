@@ -13,13 +13,14 @@ import PageContentSkeleton from '../common/PageContentSkeleton';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import LoadErrorState from '../ui/LoadErrorState';
 import StepOver from '../ui/StepOver';
-import { useSceneText } from '../../theme/sceneText';
-import { KitButton } from '../page/PageKit';
+import { KitButton, usePickedChip } from '../page/PageKit';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { featuredMotionClips, loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '../../libs/motionLibrary';
-import { SceneGlass } from '../page/tileGlass';
+import { SceneGlass, SceneLine, useOnScene } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
 import SheetEmpty from '../ui/SheetEmpty';
+
+const HEAD = { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' } as const;
 
 /** One look on the wall: a placeholder until its picture is there, then the picture with its words. */
 function LookTile({ clip, width, height }: { clip: MotionClip; width: number; height: number }) {
@@ -48,7 +49,8 @@ function LookTile({ clip, width, height }: { clip: MotionClip; width: number; he
 export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = false, variant = 'rail', extraChip, limit = 24 }: { onPick: (clip: MotionClip, workflow: 'swap' | 'motion') => void; onMaboroshi?: (clip: MotionClip) => void; compact?: boolean; variant?: 'rail' | 'grid' | 'showroom'; extraChip?: ReactNode; /** Looks on the page before the full library takes over. */ limit?: number }) {
   const { t } = useTranslation();
   const searchField = useSearchFieldMaterial();
-  const onScene = useSceneText();
+  const onScene = useOnScene();
+  const picked = usePickedChip();
   const { width } = useWindowDimensions();
   const [clips, setClips] = useState<MotionClip[]>(() => featuredMotionClips()?.clips ?? []);
   // The full library is a list of its own. Put in place of the page's looks, it
@@ -117,13 +119,13 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
   const [hero, setHero] = useState(0);
   const looks = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, limit);
   // The Creator page insets everything by 16, the studio by 12.
-  const inset = limit < 24 ? 16 : 12;
-  const head = (title: string) => <View className="flex-row items-center justify-between pb-2.5" style={{ paddingHorizontal: inset }}>
-    <Text accessibilityRole="header" className="text-[17px] font-extrabold text-theme-neutrals-100" style={onScene}>{title}</Text>
+  const inset = onScene ? 8 : limit < 24 ? 16 : 12;
+  const head = (title: string) => <SceneLine fill style={[HEAD, onScene ? { marginHorizontal: 8, marginBottom: 8 } : { paddingHorizontal: inset, paddingBottom: 10 }]}>
+    <Text accessibilityRole="header" className="text-[17px] font-extrabold text-theme-neutrals-100">{title}</Text>
     <Pressable accessibilityRole="button" onPress={() => setLibrary(true)} hitSlop={8} className="min-h-11 justify-center">
-      <Text className="text-[13px] font-bold text-theme-neutrals-400" style={onScene}>{clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : ''}</Text>
+      <Text className="text-[13px] font-bold text-theme-neutrals-400">{clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : ''}</Text>
     </Pressable>
-  </View>;
+  </SceneLine>;
   if (variant === 'grid') {
     const column = Math.floor((width - inset * 2 - 8) / 2);
     const tile = (clip: MotionClip, index: number) => {
@@ -139,9 +141,9 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
           {extraChip}
           {categories.slice(0, 8).map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: category === item }} onPress={() => setCategory(item)}>
             {/* Fill on an inner View: the app's control repaint skips it. */}
-            <View className={`h-8 justify-center rounded-lg px-3 ${item === category ? 'bg-theme-neutrals-100' : 'border border-theme-neutrals-700 bg-theme-neutrals-800'}`}>
+            <View className={`h-8 justify-center rounded-lg px-3 ${item === category ? 'bg-theme-neutrals-100' : 'border border-theme-neutrals-700 bg-theme-neutrals-800'}`} style={item === category && picked?.box}>
               {item === category ? null : <SceneGlass radius={8} />}
-              <Text className={`text-[13px] font-semibold ${item === category ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}`}>{t(`motionLibrary.category${item}`)}</Text>
+              <Text className={`text-[13px] font-semibold ${item === category ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}`} style={item === category && picked?.word}>{t(`motionLibrary.category${item}`)}</Text>
             </View>
           </Pressable>)}
           {!clips.length && [46, 62, 62, 68, 54].map((chip, index) => <SkeletonBlock key={index} style={{ width: chip, height: 32, borderRadius: 8 }} />)}

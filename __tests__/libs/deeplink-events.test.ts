@@ -38,6 +38,22 @@ describe('profile deep links', () => {
   });
 });
 
+describe('a profile link in the open app', () => {
+  beforeEach(() => jest.resetModules());
+
+  it('opens over the page it finds, once the app is past its first screen', () => {
+    const events = require('../../libs/deeplink.events');
+    expect(events.profileOpensInPlace()).toBe(false);
+    let past = false;
+    events.setProfileDeepLinkHandler(jest.fn(), () => past);
+    expect(events.profileOpensInPlace()).toBe(false);
+    past = true;
+    expect(events.profileOpensInPlace()).toBe(true);
+    events.setProfileDeepLinkHandler(null);
+    expect(events.profileOpensInPlace()).toBe(false);
+  });
+});
+
 describe('links that arrive while a profile is open', () => {
   beforeEach(() => jest.resetModules());
 

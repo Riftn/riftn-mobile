@@ -12707,7 +12707,6 @@
         "label": "Wydajność"
       },
       "title": "Reżyseria kinowa",
-      "hint": "Nadaj styl wizualny kolejnemu obrazowi lub filmowi. Wyniki zależą od modelu.",
       "none": "Bez reżyserii",
       "reset": "Wyczyść reżyserię",
       "camera": {

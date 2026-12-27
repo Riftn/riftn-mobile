@@ -12655,7 +12655,6 @@
         "label": "Leistung"
       },
       "title": "Kinoregie",
-      "hint": "Steuern Sie den visuellen Stil Ihres nächsten Bildes oder Videos. Ergebnisse variieren je nach Modell.",
       "none": "Keine Regie",
       "reset": "Regie zurücksetzen",
       "camera": {

@@ -12528,7 +12528,6 @@
     "cinema": {
       "close": "Klos",
       "title": "Cinema direction",
-      "hint": "Guide di visual style fo ya next image or video. Result dem di change by model.",
       "none": "No direction",
       "reset": "Clear direction",
       "camera": {

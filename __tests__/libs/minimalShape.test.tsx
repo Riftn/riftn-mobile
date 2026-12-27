@@ -198,6 +198,32 @@ describe('canvas theme pages and floating surfaces', () => {
     expect(bg(getByTestId('own'))).toBe('#ff0000');
   });
 
+  it('keeps chips and fields on a glass pane clear, and a menu over it solid', () => {
+    setThemePass(false, veil, true, solid, ['#112233', '#334455']);
+    const { OnPane } = require('../../libs/jsx/pane');
+    const box = 'px-3 h-11 rounded-xl border border-theme-neutrals-700';
+    const { getByTestId } = render(
+      <View>
+        <View testID="on-page" className={`${box} bg-theme-neutrals-800`} style={false as never} />
+        <OnPane.Provider value>
+          <View testID="chip" className={`${box} bg-theme-neutrals-800`} style={false as never} />
+          <View testID="field" className="rounded-xl bg-theme-neutrals-800" />
+          <View testID="track" className="h-1 bg-theme-neutrals-800" />
+          <View testID="menu" className={`absolute top-2 ${box} bg-theme-neutrals-900`} />
+          <View testID="inline" style={{ backgroundColor: '#18181b', borderRadius: 8 }} />
+          <View testID="raised" style={{ backgroundColor: '#27272a', borderRadius: 8 }} />
+        </OnPane.Provider>
+      </View>,
+    );
+    expect(bg(getByTestId('on-page'))).toBe('#112233');
+    expect(bg(getByTestId('chip'))).toBe('rgba(255,255,255,0.06)');
+    expect(bg(getByTestId('field'))).toBe('rgba(255,255,255,0.06)');
+    expect(bg(getByTestId('track'))).toBe('#112233');
+    expect(bg(getByTestId('menu'))).toBe(solid);
+    expect(bg(getByTestId('inline'))).toBe('rgba(255,255,255,0.06)');
+    expect(bg(getByTestId('raised'))).toBe('rgba(255,255,255,0.12)');
+  });
+
   it('only splits pages from surfaces while a canvas theme veils its pages', () => {
     expect(isVeiled()).toBe(true);
     setThemePass(true, '#000');

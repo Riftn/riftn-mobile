@@ -6,7 +6,7 @@ import { ScreenNames } from './ScreenNames';
 import { keepLinkParams, readableLink } from './linkParams';
 import type { RootStackParamList } from './types';
 import { createLogger } from '../libs/logger';
-import { emitProfileDeepLink, emitStageDeepLink } from '../libs/deeplink.events';
+import { emitProfileDeepLink, emitStageDeepLink, profileOpensInPlace } from '../libs/deeplink.events';
 import { closeOverlaysThen } from '../libs/clear-for-navigation';
 import { couldBeProfileSegment, isEnsHandle } from '../libs/ens-handle';
 import { RESERVED_LINK_SEGMENTS } from '../libs/reserved-usernames';
@@ -21,6 +21,13 @@ import { isWrapUpPath } from '../libs/year-wrap';
 import type { PostTypeOption } from '../components/Home/FeedFilterPanel';
 
 const logger = createLogger('DeepLink');
+
+/** Set while a link that arrived in the open app is being read. */
+let linkWhileOpen = false;
+const whileOpen = (run: () => void) => {
+  linkWhileOpen = true;
+  try { run(); } finally { linkWhileOpen = false; }
+};
 
 const getStateFromPath: typeof stateFromPath = (path, options) => {
   const state = stateFromPath(path, options);
@@ -1199,8 +1206,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       logger.info('Profile deep link', { username, ens: isEnsHandle(username) });
       // Emit event so UserProfileSheetProvider can open the profile bottom sheet
       emitProfileDeepLink(username);
-      // Navigate to Home tab
-      return homeState();
+      // A link that comes in while the app is open leaves the page where it is.
+      return linkWhileOpen && profileOpensInPlace() ? undefined : homeState();
     }
     
     // Use default path matching for everything else
@@ -1245,10 +1252,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       if (subdomain) {
         const rewritten = `https://riftn.com/${subdomain}`;
         logger.info('Subdomain deep link rewritten', { from: url, to: rewritten });
-        closeOverlaysThen(() => listener(rewritten));
+        closeOverlaysThen(() => whileOpen(() => listener(rewritten)));
         return;
       }
-      closeOverlaysThen(() => listener(url));
+      closeOverlaysThen(() => whileOpen(() => listener(url)));
     });
     return () => { subscription.remove(); };
   },

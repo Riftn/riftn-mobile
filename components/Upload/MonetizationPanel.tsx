@@ -108,7 +108,7 @@ const SplTokenSelector: React.FC<{
               : "bg-theme-neutrals-900 border-theme-neutrals-700"
           }`}
         >
-          <Text className={active ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
+          <Text className={active ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
             {ppvTokenLabel(t.symbol)}
           </Text>
         </TouchableOpacity>
@@ -516,7 +516,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                       active ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                     }`}
                   >
-                    <Text className={active ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
+                    <Text className={active ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                       {ppvTokenLabel(sym)}
                     </Text>
                   </TouchableOpacity>
@@ -765,7 +765,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                         active ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                       }`}
                     >
-                      <Text className={active ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
+                      <Text className={active ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                         {ppvTokenLabel(tok.symbol)}
                       </Text>
                     </TouchableOpacity>
@@ -782,7 +782,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     gateUseCustom ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                   }`}
                 >
-                  <Text className={gateUseCustom ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
+                  <Text className={gateUseCustom ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                     {t("monetization.custom")}
                   </Text>
                 </TouchableOpacity>
@@ -798,7 +798,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     gateUseNft ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                   }`}
                 >
-                  <Text className={gateUseNft ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
+                  <Text className={gateUseNft ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                     {t("copy.adf7c90284e3", { defaultValue: "Holders of an NFT" })}
                   </Text>
                 </TouchableOpacity>

@@ -12591,7 +12591,6 @@
         "label": "Performanca"
       },
       "title": "Drejtimi kinematografik",
-      "hint": "Drejto stilin vizual të imazhit ose videos tënde të radhës. Rezultatet ndryshojnë sipas modelit.",
       "none": "Pa drejtim",
       "reset": "Pastro drejtimin",
       "camera": {

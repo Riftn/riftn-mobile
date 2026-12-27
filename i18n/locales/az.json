@@ -12555,7 +12555,6 @@
         "label": "Performans"
       },
       "title": "Kino istiqaməti",
-      "hint": "Növbəti şəkil və ya videonuzun vizual üslubunu istiqamətləndirin. Nəticələr modeldən asılı olaraq fərqlənir.",
       "none": "İstiqamət yoxdur",
       "reset": "İstiqaməti təmizlə",
       "camera": {

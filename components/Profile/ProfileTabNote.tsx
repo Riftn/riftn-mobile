@@ -33,7 +33,7 @@ export function ProfileTilesLoading({ columns, count, ratio, gap, radius, inset 
       {rows.map((row) => (
         <View key={row} style={{ flexDirection: "row", gap }}>
           {Array.from({ length: columns }, (_, column) => (
-            <SkeletonBlock key={column} style={{ flex: 1, aspectRatio: ratio, borderRadius: radius }} />
+            <SkeletonBlock key={column} area style={{ flex: 1, aspectRatio: ratio, borderRadius: radius }} />
           ))}
         </View>
       ))}
