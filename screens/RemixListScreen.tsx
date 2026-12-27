@@ -17,6 +17,7 @@ import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { getNFT } from "../services/nft.service";
 import { listRemixLinks, type RemixKind } from "../services/remix-links.service";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import type { AppStackParamList } from "../navigation/types";
 import { PAGE_LEAD } from "../libs/pageLead";
 
@@ -133,7 +134,7 @@ export default function RemixListScreen() {
           ListEmptyComponent={empty}
           ListFooterComponent={loadingMore ? <PageContentSkeleton section count={1} style={{ paddingVertical: 12 }} /> : <View className="h-6" />}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ flexGrow: 1, paddingTop: 8 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END, paddingTop: 8 }}
         />
         </MenuViewport>
       )}

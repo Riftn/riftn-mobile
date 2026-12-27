@@ -26,7 +26,7 @@ import { getShortsFeed } from "../../services/feed.unified.service";
 import type { UnifiedFeedItem, ShortsFeedParams } from "../../services/feed.unified.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useWarmVideoViewer } from "../../navigation/useWarmVideoViewer";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { theme } from "../../theme";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { applyShortOrder, shuffledShortIds, shortsContinuation } from "../../libs/shorts-refresh";
@@ -503,7 +503,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
         // made the glass there look like it had lost its blur.
         contentContainerStyle={{
           paddingTop: 4,
-          paddingBottom: TAB_BAR_CONTENT_INSET,
+          paddingBottom: TAB_BAR_PAGE_END,
           gap: GRID_GAP,
         }}
         showsVerticalScrollIndicator={false}

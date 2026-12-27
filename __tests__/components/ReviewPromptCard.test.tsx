@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState, Linking, type AppStateStatus } from "react-native";
 import ReviewPromptCard from "../../components/Home/ReviewPromptCard";
 
+jest.mock('../../navigation/tabBarPageEnd', () => ({ TAB_BAR_PAGE_END: 96 }));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ NavigationContext: require("react").createContext(null) }));
 jest.mock("react-native", () => ({

@@ -19,7 +19,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useAuthState } from "../../context/AuthContext";
 import { useOnboarding } from "../../context/OnboardingChecklistContext";
 import { useActiveScreenEffect } from "../../hooks/useScreenActivity";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { dismissReviewCard, noteHomeVisitDay, openStoreReviewPage, shouldShowReviewCard } from "../../libs/review-prompt";
 import { useStoreUpdate } from "../../libs/storeUpdate";
 
@@ -60,7 +60,7 @@ const ReviewPromptCard: React.FC = () => {
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: "absolute", left: 12, right: 12, bottom: TAB_BAR_CONTENT_INSET + 8 }}
+      style={{ position: "absolute", left: 12, right: 12, bottom: TAB_BAR_PAGE_END + 8 }}
     >
       <View
         className="flex-row items-center rounded-2xl border border-white/10 px-4 py-3 overflow-hidden"

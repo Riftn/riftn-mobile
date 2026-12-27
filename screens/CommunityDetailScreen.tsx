@@ -97,6 +97,7 @@ import { writeContractAA } from "../libs/aa.write";
 import { supportedTokens } from "../config/constants";
 import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
+import { AboveButtons } from "../components/common/WindowEdges";
 import CoverHold, { useCoverHold } from "../components/Communities/CoverHold";
 import CommunityPageSkeleton from "../components/Communities/CommunityPageSkeleton";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -1068,6 +1069,7 @@ const CommunityDetailScreen: React.FC = () => {
           <ScenePane pinned>{TabBar}</ScenePane>
           <View className="flex-1">
             <ChatBackgroundLayer background={chatBackground} />
+            <AboveButtons>
             {/* The server keeps a private room's messages from anyone outside
                 it: asking for them only drew "Failed to load". */}
             {community.is_private && !isMember ? (membership === undefined && walletAddress ? <ChatLinesSkeleton /> : (
@@ -1094,6 +1096,7 @@ const CommunityDetailScreen: React.FC = () => {
               sharedIn={route.params?.sharedIn}
             /></OnPaneContext.Provider>
             </View>}
+            </AboveButtons>
           </View>
         </View>
       ) : tab === "events" ? (

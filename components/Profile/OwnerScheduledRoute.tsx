@@ -4,6 +4,7 @@
  * reads the caller from the token. Same query as the Planned screen, so a
  * change on either shows on both. Each one can be edited, moved or cancelled.
  */
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React, { useCallback, useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -96,7 +97,7 @@ export default function OwnerScheduledRoute({ address, listHeader, onScroll }: {
           subtitle={t("profile.ownerQueue.scheduledEmpty", { defaultValue: 'Schedule a post while making it and it waits here until it goes out. Only you can see it.' })}
         />
       ) : (
-        <View style={{ paddingBottom: 96 }}>
+        <View style={{ paddingBottom: TAB_BAR_PAGE_END }}>
           <ScenePane edge>
           <OnlyYouNote />
           {list.map((post) => {

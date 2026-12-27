@@ -15,6 +15,7 @@
  * reads every balance on-chain. Wallet moves (Sell, Trade, Accept) follow the
  * same store gate as the rest of the market.
  */
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
   removedToggle: { alignSelf: "flex-start", marginBottom: 12 },
   removedToggleText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
   underTabs: { paddingTop: 12 },
-  grid: { padding: 16, paddingBottom: 80, gap: 12 },
+  grid: { padding: 16, paddingBottom: TAB_BAR_PAGE_END, gap: 12 },
   headerBleed: { marginHorizontal: -16, marginTop: -16 },
   row: { gap: 12 },
   cell: { flex: 1, gap: 8 },

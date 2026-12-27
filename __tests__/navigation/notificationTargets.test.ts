@@ -155,7 +155,7 @@ describe("leaving the notifications drawer on iOS", () => {
     const post = readSource("screens/FeedDetailScreen.tsx");
 
     expect(post).toContain('const overBar = !embedded && Platform.OS === "ios" && !!route?.params?.overDrawer;');
-    expect(post).toContain("embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_CONTENT_INSET");
+    expect(post).toContain("embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_PAGE_END");
   });
 });
 

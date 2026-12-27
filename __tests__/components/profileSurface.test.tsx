@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Platform } from 'react-native';
+import { BehindButtonsContext } from '../../context/BehindButtonsContext';
 import ProfileSurface from '../../components/UserProfile/ProfileSurface';
 import { FrostRest } from '../../components/theme/frostRest';
 
@@ -36,6 +37,13 @@ jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, bottom: 16, left: 0, right: 0 }),
 }));
+
+it('ends at the bottom of the window, whether or not the page under it already reaches it', () => {
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<BehindButtonsContext.Provider value><ProfileSurface visible onClose={jest.fn()}>profile</ProfileSurface></BehindButtonsContext.Provider>); });
+  expect(tree.root.findByType('AnimatedView' as any).props.style[1]).toMatchObject({ top: -24, bottom: 0 });
+  act(() => tree.unmount());
+});
 
 it('slides Android profiles inside the activity window and handles the back button', () => {
   const close = jest.fn();

@@ -24,7 +24,7 @@ import { useUser } from "../../context/AuthContext";
 import { theme } from "../../theme";
 import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { ProfilePostsLoading, ProfileTabError } from "./ProfileTabNote";
@@ -388,7 +388,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         onEndReached={loadMorePosts}
         onEndReachedThreshold={PAGE_LEAD}
         ListFooterComponent={
-          <ProfilePagingFooter loading={loadingMore} color={theme.colors.accent} inset={TAB_BAR_CONTENT_INSET} />
+          <ProfilePagingFooter loading={loadingMore} color={theme.colors.accent} inset={TAB_BAR_PAGE_END} />
         }
         showsVerticalScrollIndicator={false}
       />

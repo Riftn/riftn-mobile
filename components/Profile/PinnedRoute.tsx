@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { MenuViewport } from "../Chat/MenuViewport";
 import React, { useCallback } from "react";
 import { View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
@@ -66,7 +67,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
       ListHeaderComponent={listHeader}
       ListEmptyComponent={emptyComponent}
       ListHeaderComponentStyle={profileHeaderBleed(cinematic ? 0 : 16, cinematic ? 0 : 8)}
-      contentContainerStyle={{ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }}
+      contentContainerStyle={{ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: TAB_BAR_PAGE_END }}
       windowSize={7}
       maxToRenderPerBatch={4}
       initialNumToRender={4}

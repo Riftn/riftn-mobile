@@ -20,7 +20,7 @@ jest.mock("../../context/AuthContext", () => ({ useUser: () => null }));
 jest.mock("../../theme", () => ({ theme: { colors: {} } }));
 jest.mock("../../components/Feed/VisibleFeedCard", () => ({ useVisibleFeedCards: () => ({}) }));
 jest.mock("../../hooks/useCinematicPhone", () => ({ useCinematicPhone: () => false }));
-jest.mock("../../navigation/tabBarLayout", () => ({}));
+jest.mock("../../navigation/tabBarPageEnd", () => ({}));
 jest.mock("../../navigation/ScreenNames", () => ({}));
 jest.mock("../../components/Profile/ProfileEmptyState", () => "Empty");
 jest.mock("../../components/Profile/ProfileTabNote", () => ({ ProfilePostsLoading: "Busy", ProfileTabError: "Error" }));

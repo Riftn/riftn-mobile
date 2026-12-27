@@ -14,6 +14,7 @@ import { TabBarHideProvider } from "../context/TabBarHideContext";
 import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
 import { AboveButtons } from "../components/common/WindowEdges";
+import { BehindButtonsContext } from "../context/BehindButtonsContext";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabPeekAwake, tabPeekReveal } from "./tabPeek";
@@ -29,8 +30,14 @@ function HomePeekReveal({ children }: { children: React.ReactNode }) {
 function withTabScreenBoundary(args: ScreenLayoutArgs<any, any, any, any>) {
   const scene = withScreenBoundary(args);
   if (Platform.OS === 'android') {
-    // Home runs under the system buttons, the other tabs end above them.
-    return <AndroidTabScene>{args.route.name === ScreenNames.Home ? scene : <AboveButtons>{scene}</AboveButtons>}</AndroidTabScene>;
+    // The tabs run on behind the system buttons. The assistant's typing box keeps off them.
+    return (
+      <AndroidTabScene>
+        <BehindButtonsContext.Provider value>
+          {args.route.name === ScreenNames.AIChat ? <AboveButtons>{scene}</AboveButtons> : scene}
+        </BehindButtonsContext.Provider>
+      </AndroidTabScene>
+    );
   }
   return args.route.name === ScreenNames.Home ? <HomePeekReveal>{scene}</HomePeekReveal> : scene;
 }

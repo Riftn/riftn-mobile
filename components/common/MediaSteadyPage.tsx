@@ -2,6 +2,8 @@ import React, { useEffect, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { runsBehindButtons } from "../../navigation/tabBarPages";
+import { BehindButtonsContext } from "../../context/BehindButtonsContext";
 import { isEdgeToEdgeRoute, useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
 import { endProfileCover, isProfileCovering, notifyViewerLeaving, onProfileCoverEnd } from "../../libs/profileCover";
 
@@ -18,9 +20,9 @@ type Navigation = {
  * same for the pages of the stack.
  *
  * On Android the stack always runs the whole window (WholeWindow), so there
- * every page but a viewer keeps itself between the clock and the system
- * buttons all the time. Margins, not padding: a page's opening shell is laid
- * over it edge to edge.
+ * every page but a viewer keeps itself under the clock all the time, and one
+ * without the bottom bar above the system buttons too. Margins, not padding: a
+ * page's opening shell is laid over it edge to edge.
  */
 export default function MediaSteadyPage({ name, routeKey, presentation, navigation, children }: {
   name: string;
@@ -80,7 +82,12 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
       </View>
     );
   }
-  const page = <View style={pads ? { flex: 1, marginTop: top, marginBottom: android ? bottom : 0 } : FILL}>{children}</View>;
+  const behind = android && runsBehindButtons(name);
+  const page = (
+    <BehindButtonsContext.Provider value={behind}>
+      <View style={pads ? { flex: 1, marginTop: top, marginBottom: android && !behind ? bottom : 0 } : FILL}>{children}</View>
+    </BehindButtonsContext.Provider>
+  );
   if (!BLACK_PAGES.includes(name)) return page;
   // Black to the edges of the window: on a light theme the strips behind the
   // clock and the system buttons stood white above and below it.

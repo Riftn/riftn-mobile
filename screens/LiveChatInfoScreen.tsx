@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { personName } from "../libs/person-name";
 import { linkWords } from "../libs/link-words";
@@ -277,6 +278,7 @@ const LiveChatInfoScreen: React.FC = () => {
 
       <ScrollView
         className="flex-1"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}
         refreshControl={
           <DeHubRefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
         }

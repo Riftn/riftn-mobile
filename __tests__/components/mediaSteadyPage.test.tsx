@@ -2,6 +2,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Platform } from 'react-native';
 import MediaSteadyPage from '../../components/common/MediaSteadyPage';
+import { useBehindButtons } from '../../context/BehindButtonsContext';
 import { setEdgeToEdgeMedia } from '../../libs/edgeToEdgeMedia';
 import { beginProfileCover, isProfileCovering, onViewerLeaving, viewerCovered } from '../../libs/profileCover';
 import { ScreenNames } from '../../navigation/ScreenNames';
@@ -23,9 +24,9 @@ const stack = () => {
     },
   };
 };
-const page = (name: string, presentation?: string, navigation = stack()) => {
+const page = (name: string, presentation?: string, navigation = stack(), inside: React.ReactNode = 'page') => {
   let tree!: ReturnType<typeof create>;
-  act(() => { tree = create(<MediaSteadyPage name={name} routeKey={`${name}-1`} presentation={presentation} navigation={navigation}>page</MediaSteadyPage>); });
+  act(() => { tree = create(<MediaSteadyPage name={name} routeKey={`${name}-1`} presentation={presentation} navigation={navigation}>{inside}</MediaSteadyPage>); });
   const box = () => tree.root.findAllByType('View' as any)[0].props.style;
   return { top: () => box().marginTop ?? 0, bottom: () => box().marginBottom ?? box().paddingBottom ?? 0, height: () => box().height, done: () => act(() => tree.unmount()) };
 };
@@ -69,10 +70,28 @@ it("keeps a viewer off Android's buttons from its first frame, and the page unde
   const post = page(ScreenNames.FeedDetail);
   const short = page(ScreenNames.ShortsViewer);
   const story = page(ScreenNames.StoryViewer);
-  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([24, 24, 0]);
+  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([0, 24, 0]);
   act(() => setEdgeToEdgeMedia(true));
-  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([24, 24, 0]);
+  expect([post.bottom(), short.bottom(), story.bottom()]).toEqual([0, 24, 0]);
   [post, short, story].forEach((p) => p.done());
+});
+
+it("runs a page with the bottom bar on behind Android's buttons, and keeps the others above them", () => {
+  const behind: Record<string, boolean> = {};
+  const Probe = ({ name }: { name: string }) => { behind[name] = useBehindButtons(); return null; };
+  const bottoms = (names: string[]) => names.map((name) => {
+    const shown = page(name, undefined, stack(), <Probe name={name} />);
+    const bottom = shown.bottom();
+    shown.done();
+    return bottom;
+  });
+  expect(bottoms([ScreenNames.FeedDetail, ScreenNames.Stages, ScreenNames.CommunityDetail])).toEqual([0, 0, 0]);
+  expect(bottoms([ScreenNames.Chat, ScreenNames.EditProfile])).toEqual([24, 24]);
+  bottoms([ScreenNames.WrapUp]);
+  expect(behind).toEqual({ FeedDetail: true, Stages: true, CommunityDetail: true, Chat: false, EditProfile: false, WrapUp: false });
+  Platform.OS = 'ios';
+  expect(bottoms([ScreenNames.Stages])).toEqual([0]);
+  expect(behind.Stages).toBe(false);
 });
 
 it('leaves an iPhone window of its own alone', () => {

@@ -7,6 +7,7 @@ import { navigationRef } from "../App";
 import { armReturnTrip } from "../libs/returnTrip";
 import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
+import { useBehindButtons } from "../context/BehindButtonsContext";
 import { clearForNavigationThen } from "../libs/clear-for-navigation";
 
 const TAB_ROUTES = [
@@ -50,6 +51,7 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
   // the bar of the page underneath away for as long as it was kept.
   useRegisterOwnTabBar(!appWide && onScreen);
   const isAuthed = isSignedIn && !needsUsername;
+  const behindButtons = useBehindButtons();
 
   const props = useMemo(() => {
     // On iPhone a page pushed from a presented viewer lands under it, so the
@@ -92,7 +94,7 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
   }, [appWide, isAuthed, onBeforeNavigate, overViewer, requireAuth]);
 
   // The bar is already on screen when this copy takes over: no entrance.
-  return <FloatingBottomTabBar {...(props as any)} noEntrance docked={docked} overKeys={overKeys || appWide} />;
+  return <FloatingBottomTabBar {...(props as any)} noEntrance docked={docked} overKeys={overKeys || appWide || behindButtons} />;
 };
 
 export default StandaloneTabBar;

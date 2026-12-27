@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { getPostQuota } from "../../services/post-quota.service";
@@ -456,7 +457,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
       ListHeaderComponent={gridHeader}
       ListEmptyComponent={emptyComponent}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 80 }}
+      contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: TAB_BAR_PAGE_END }}
       onScroll={onScroll}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
