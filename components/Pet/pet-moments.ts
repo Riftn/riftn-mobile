@@ -4,7 +4,7 @@
  * meal first, so the pet keeps its old look until the growing-up moment starts.
  */
 import { useCallback, useEffect, useReducer } from "react";
-import type { PetFeeder, PetStage, PetUpdate, StreamPet } from "../../services/stream-pet.service";
+import { PET_STAGES, type PetFeeder, type PetStage, type PetUpdate, type StreamPet } from "../../services/stream-pet.service";
 
 export type PetMoment = { id: number; ms: number } & (
   | { kind: "snack" | "treat" | "meal"; by: PetFeeder }
@@ -21,7 +21,12 @@ export function queueMoments(queue: PetMoment[], update: Pick<PetUpdate, "fed" |
   const next = [...queue];
   const { fed, grew } = update;
   if (fed) next.push({ id: ++nextId, ms: PET_MOMENT_MS[fed.kind], kind: fed.kind, by: fed.by });
-  if (grew) next.push({ id: ++nextId, ms: PET_MOMENT_MS.grew, kind: "grew", from: grew.from, to: grew.to });
+  if (grew) {
+    const durations = [0, 3300, 3950, 4550, 5200, 7200];
+    for (let at = PET_STAGES.indexOf(grew.from) + 1; at <= PET_STAGES.indexOf(grew.to); at++) {
+      next.push({ id: ++nextId, ms: durations[at] + 1400, kind: "grew", from: PET_STAGES[at - 1], to: PET_STAGES[at] });
+    }
+  }
   // The first one is already playing, so what gives way is the oldest waiting feed.
   while (next.length > QUEUE_MAX) {
     const i = next.findIndex((m, at) => at > 0 && m.kind !== "grew");
@@ -33,8 +38,9 @@ export function queueMoments(queue: PetMoment[], update: Pick<PetUpdate, "fed" |
 
 /** The pet as it should look now: growing up shows when its moment plays, not before. */
 export function petOnAir(pet: StreamPet, queue: PetMoment[]): StreamPet {
+  if (queue[0]?.kind === "grew") return { ...pet, stage: queue[0].to };
   const waiting = queue.find((m, i) => i > 0 && m.kind === "grew");
-  if (!waiting || waiting.kind !== "grew" || queue[0]?.kind === "grew") return pet;
+  if (!waiting || waiting.kind !== "grew") return pet;
   return { ...pet, stage: waiting.from, mood: waiting.from === "egg" ? "egg" : pet.mood };
 }
 

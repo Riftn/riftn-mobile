@@ -8,6 +8,13 @@ const kinds = (q: PetMoment[]) => q.map((m) => m.kind);
 const pet = { stage: "teen", mood: "happy" } as StreamPet;
 
 describe("pet moments", () => {
+  it("plays each earned stage once with enough time for the full Legend scene", () => {
+    const queue = queueMoments([], { grew: { from: "egg", to: "legend" } });
+    expect(queue.map((_, i) => petOnAir(pet, queue.slice(i)).stage)).toEqual(["baby", "kid", "teen", "grown", "legend"]);
+    expect(queue.map(m => m.ms)).toEqual([4700, 5350, 5950, 6600, 8600]);
+    expect(queueMoments([], { grew: { from: "kid", to: "kid" } })).toEqual([]);
+  });
+
   it("plays the meal, then the growing up it caused", () => {
     const queue = queueMoments([], { ...fed("meal"), grew: { from: "kid", to: "teen" } });
     expect(kinds(queue)).toEqual(["meal", "grew"]);
