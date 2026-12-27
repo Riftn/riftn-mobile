@@ -307,7 +307,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
     if (slug && PRICED.includes(slug) && !known) return null;
     const rule = slug ? known?.[slug] : undefined;
     if (!rule?.price) return t("arcade.price", { price: t("arcade.priceFree") });
-    const tokens = t("arcade.priceTokens", { amount: rule.price.toLocaleString() });
+    const tokens = rule.price === 1 ? t("arcade.priceOneToken") : t("arcade.priceTokens", { amount: rule.price.toLocaleString() });
     return t("arcade.price", { price: rule.mode === "daily" && rule.free ? t("arcade.priceAfterFree", { free: formatCount(rule.free), tokens }) : tokens });
   };
   const changeListing = useMutation({

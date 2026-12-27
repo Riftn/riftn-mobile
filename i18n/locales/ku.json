@@ -8857,6 +8857,7 @@
     "price": "Biha: {{price}}",
     "priceFree": "Belaş",
     "priceTokens": "{{amount}} token",
+    "priceOneToken": "1 token",
     "priceAfterFree": "Rojê {{free}} belaş, paşê {{tokens}}",
     "listingHint": "Lîstikên veşartî hîn jî dikarin bi lînka rasterast bêne lîstin.",
     "listingUpdateError": "Nekarî xuyabûna Arcade nû bike. Dîsa biceribîne.",
