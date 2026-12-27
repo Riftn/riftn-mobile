@@ -1,10 +1,13 @@
-import React, { useState } from "react";
-import { Image, Modal, Pressable, Text, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { Image, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { roomPlace, useGameLobbies, type GameLobby } from "../../hooks/useGameLobbies";
+import { useAppTheme } from "../../context/ThemeContext";
 import { FLUSH_ORBIT, LiveAvatarOrbit } from "../common/LiveAvatarOrbit";
+import { KitButton } from "../page/PageKit";
+import GlassModal from "../ui/GlassModal";
 
 const mint = "#16bd87";
 const palette = {
@@ -16,34 +19,27 @@ export function LobbyOrbit({ size, radius }: { size: number; radius: number }) {
   return <LiveAvatarOrbit size={size} radius={radius} palette={palette} {...FLUSH_ORBIT} />;
 }
 
-function LobbyDialog({ room, close, join }: { room: GameLobby; close: () => void; join: (room: GameLobby) => void }) {
+function LobbyDialog({ room, close, join }: { room?: GameLobby; close: () => void; join: (room: GameLobby) => void }) {
   const { t } = useTranslation();
-  const full = room.players >= room.max;
+  const { colors } = useAppTheme();
+  // The room it showed stays in it while it closes.
+  const last = useRef(room);
+  if (room) last.current = room;
+  const shown = last.current;
+  const full = !!shown && shown.players >= shown.max;
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={close}>
-      <View className="flex-1 justify-center items-center px-5">
-        <Pressable accessibilityLabel={t("common.close", { defaultValue: "Close" })} onPress={close}
-          style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.65)" }} />
-        <View className="w-full max-w-sm rounded-2xl bg-black border border-white/20 p-5 gap-4">
-          <Text className="text-white text-lg font-semibold">{roomPlace(room).name}</Text>
-          <Image source={room.hqFloor ? { uri: roomPlace(room).cover } : require("../../assets/brand/chartopia-brand-v1.webp")}
-            resizeMode={room.hqFloor ? "cover" : "contain"} style={{ width: "100%", height: 112, borderRadius: 12 }} />
-          <Text className="text-white">{room.hqFloor ? "" : room.name + " · "}{room.host} · {room.players}/{room.max}</Text>
-          <Pressable accessibilityRole="button" disabled={full} style={{ backgroundColor: mint, borderRadius: 12, padding: 14 }}
-            onPress={() => {
-              close();
-              join(room);
-            }}>
-            <Text style={{ textAlign: "center", fontWeight: "600", color: "#071b14" }}>
-              {full ? t("teamUp.full") : room.hqFloor ? t("hq.enter", "Enter HQ") : t("games.spend.join")}
-            </Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={close} className="py-2">
-            <Text className="text-center text-white">{t("common.close", { defaultValue: "Close" })}</Text>
-          </Pressable>
+    <GlassModal visible={!!room} onClose={close} presentation="center">
+      {shown ? (
+        <View style={{ padding: 16, gap: 12 }}>
+          <Text className="text-lg font-semibold" style={{ color: colors.foreground }}>{roomPlace(shown).name}</Text>
+          <Image source={shown.hqFloor ? { uri: roomPlace(shown).cover } : require("../../assets/brand/chartopia-brand-v1.webp")}
+            resizeMode={shown.hqFloor ? "cover" : "contain"} style={{ width: "100%", height: 112, borderRadius: 12 }} />
+          <Text className="text-sm" style={{ color: colors.foreground }}>{shown.hqFloor ? "" : shown.name + " · "}{shown.host} · {shown.players}/{shown.max}</Text>
+          <KitButton disabled={full} onPress={() => { close(); join(shown); }}
+            label={full ? t("teamUp.full") : shown.hqFloor ? t("hq.enter", "Enter HQ") : t("games.spend.join")} />
         </View>
-      </View>
-    </Modal>
+      ) : null}
+    </GlassModal>
   );
 }
 
@@ -54,7 +50,7 @@ export function useLobbyDetails(rooms: GameLobby[]) {
     ? navigation.navigate(ScreenNames.FeatureRequests, { hqFloor })
     : navigation.navigate(ScreenNames.ArcadeGame, { slug: "trenchstar", lobby });
   const room = rooms.find(entry => entry.code === code);
-  return { select, join, details: room ? <LobbyDialog room={room} close={() => select(null)} join={join} /> : null };
+  return { select, join, details: <LobbyDialog room={room} close={() => select(null)} join={join} /> };
 }
 
 export function useProfileLobby(address: string | undefined | null, occupied: boolean) {

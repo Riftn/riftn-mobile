@@ -113,7 +113,8 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
   const bar = barUp || barReady ? (
     <View collapsable={false} style={barUp ? StyleSheet.absoluteFill : styles.away} pointerEvents={barUp ? 'box-none' : 'none'}
       accessibilityElementsHidden={!barUp} importantForAccessibility={barUp ? 'auto' : 'no-hide-descendants'}>
-      <StandaloneTabBar onBeforeNavigate={onDismiss} onScreen={barUp} />
+      {/* On iPhone it stands in the profile's own window, which reaches the bottom of the screen. */}
+      <StandaloneTabBar onBeforeNavigate={onDismiss} onScreen={barUp} overKeys={!android} />
     </View>
   ) : null;
   const shell = <RouteLoadingShell profile who={usernameOrAddress} onBack={onDismiss} />;

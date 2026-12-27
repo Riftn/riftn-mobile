@@ -19,15 +19,20 @@ type Navigation = {
  * page under it. The tabs already make up for it themselves; this does the
  * same for the pages of the stack.
  *
- * On Android the stack always runs the whole window (WholeWindow), so there
- * every page but a viewer keeps itself under the clock all the time, and one
- * without the bottom bar above the system buttons too. Margins, not padding: a
- * page's opening shell is laid over it edge to edge.
+ * The stack runs down behind the phone's own bottom bar (WholeWindow), and a
+ * page without our bottom bar keeps itself above it. On Android the stack runs
+ * up behind the clock too, so there every page but a viewer keeps itself under
+ * it all the time. Margins, not padding: a page's opening shell is laid over
+ * it edge to edge.
  */
-export default function MediaSteadyPage({ name, routeKey, presentation, navigation, children }: {
+export default function MediaSteadyPage({ name, routeKey, presentation, overWindow = false, onSheet = false, navigation, children }: {
   name: string;
   routeKey: string;
   presentation?: string;
+  /** iPhone: an ordinary page opened while a video, a live or sign-in is up (navigation/ownWindow). */
+  overWindow?: boolean;
+  /** The post page over the notifications or a Moment, which keeps itself under the clock. */
+  onSheet?: boolean;
   navigation: Navigation;
   children: ReactNode;
 }) {
@@ -37,8 +42,8 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
   const android = Platform.OS === "android";
   const viewer = isEdgeToEdgeRoute(name);
   // iPhone presents modals in a window of their own, which never moves.
-  const ownWindow = Platform.OS === "ios" && !!presentation && presentation !== "card";
-  const pads = (edgeToEdge || android) && !viewer && !ownWindow && name !== ScreenNames.Root;
+  const ownWindow = Platform.OS === "ios" && !overWindow && !!presentation && presentation !== "card";
+  const inStack = !viewer && !ownWindow && name !== ScreenNames.Root;
 
   // Opened from a profile, which stays up until this page is in place.
   useEffect(() => {
@@ -82,19 +87,23 @@ export default function MediaSteadyPage({ name, routeKey, presentation, navigati
       </View>
     );
   }
-  const behind = android && runsBehindButtons(name);
+  const behind = !ownWindow && runsBehindButtons(name);
   const page = (
     <BehindButtonsContext.Provider value={behind}>
-      <View style={pads ? { flex: 1, marginTop: top, marginBottom: android && !behind ? bottom : 0 } : FILL}>{children}</View>
+      <View style={inStack ? { flex: 1, marginTop: android || edgeToEdge || overWindow ? top : 0, marginBottom: behind ? 0 : bottom } : FILL}>{children}</View>
     </BehindButtonsContext.Provider>
   );
-  if (!BLACK_PAGES.includes(name)) return page;
+  // These lie over another window, not over the live scenery, so they bring a
+  // picture of it.
+  const Scene = overWindow || onSheet ? require("../theme/ScenePageBack").default as React.ComponentType : null;
+  // Always two places, so a page whose window has gone keeps what it holds.
+  if (!BLACK_PAGES.includes(name)) return <>{Scene ? <Scene /> : null}{page}</>;
   // Black to the edges of the window: on a light theme the strips behind the
   // clock and the system buttons stood white above and below it.
   return (
     <>
       <View testID="black-page-strips" pointerEvents="none"
-        style={{ position: "absolute", left: 0, right: 0, top: android ? 0 : -top, bottom: android ? 0 : -bottom, backgroundColor: "#000" }} />
+        style={{ position: "absolute", left: 0, right: 0, top: android ? 0 : -top, bottom: 0, backgroundColor: "#000" }} />
       {page}
     </>
   );

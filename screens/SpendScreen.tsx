@@ -73,12 +73,14 @@ function Choices<T extends string | number>({ label, values, selected, pick, for
   return (
     <View style={styles.stack}>
       <Text className="text-theme-neutrals-300" style={styles.meta}>{label}</Text>
-      <View style={styles.row}>
+      {/* One line of equal choices: a wrapped row left "7 days" alone underneath. */}
+      <View style={styles.choices}>
         {values.map(value => (
           <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: value === selected }}
             className={value === selected ? 'bg-theme-neutrals-100' : 'bg-theme-neutrals-800'}
             style={styles.choice} onPress={() => pick(value)}>
-            <Text className={value === selected ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+              className={value === selected ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}
               style={styles.strong}>{format(value)}</Text>
           </Pressable>
         ))}
@@ -358,7 +360,7 @@ export default function SpendScreen() {
       <ScreenHeader title={t('games.spend.title')} icon="arcade" />
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}>
-          <ScenePane edge><Text className="text-theme-neutrals-400" style={styles.disclaimer}>{t('games.spend.disclaimer')}</Text></ScenePane>
+          <ScenePane edge openStyle={styles.underIntro}><Text className="text-theme-neutrals-400" style={styles.disclaimer}>{t('games.spend.disclaimer')}</Text></ScenePane>
           {gameId ? <Game key={gameId + ':' + (wallet ?? '')} id={gameId} wallet={wallet} signIn={signIn} /> : (
             <>
               <Board />
@@ -389,10 +391,12 @@ const styles = StyleSheet.create({
   statusText: { flexGrow: 1, flexShrink: 1 },
   meta: { fontSize: 13 },
   strong: { fontSize: 14, fontWeight: '600' },
-  choice: { justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 12 },
+  choices: { flexDirection: 'row', gap: 8 },
+  choice: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 6 },
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   rules: { fontSize: 14, lineHeight: 20 },
   disclaimer: { marginHorizontal: 16, fontSize: 13 },
+  underIntro: { marginBottom: 10 },
   rulesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   gameRow: { minHeight: 44, justifyContent: 'center', gap: 3, paddingVertical: 8 },
   board: { direction: 'ltr', position: 'relative', aspectRatio: 6 / 5, overflow: 'hidden', borderRadius: 18, marginHorizontal: 16, marginBottom: 12, backgroundColor: '#13663b', borderWidth: 1, borderColor: '#13663b' },
