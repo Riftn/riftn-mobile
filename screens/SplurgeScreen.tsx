@@ -8,6 +8,7 @@ import { getLocales } from 'expo-localization';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs, ScenePane } from '../components/page/PageKit';
+import { useOnScene } from '../components/page/tileGlass';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import { useAuth } from '../context/AuthContext';
 import { DarkRoomProvider, useAppTheme } from '../context/ThemeContext';
@@ -39,6 +40,7 @@ function SplurgeGame({ address }: { address: string | null }) {
   const game = useSplurge(address, currency, randomUUID);
   const { history } = game;
   const crt = game.mode === 'crt';
+  const onScene = useOnScene();
   const tone = crt ? CRT : colors;
   const mono = crt ? styles.mono : undefined;
   const [focused, setFocused] = useState(false);
@@ -55,6 +57,7 @@ function SplurgeGame({ address }: { address: string | null }) {
     <View className={crt ? 'dark-surface' : undefined} style={[
       styles.play,
       { borderColor: tone.border },
+      onScene && !crt && styles.inPane,
       crt && styles.crt,
     ]}>
       <Text style={[styles.caption, mono, { color: tone.mutedForeground }]}>{t('games.splurge.budget')}</Text>
@@ -106,8 +109,8 @@ function SplurgeGame({ address }: { address: string | null }) {
         )}
         {!historyLoading && !historyError && game.entries.length === 0 &&
           <Text style={[styles.caption, mono, { color: tone.mutedForeground }]}>{t('games.splurge.empty')}</Text>}
-        {game.entries.map(entry => (
-          <View key={entry.turnId} style={[styles.entry, { borderColor: tone.border }]}>
+        {game.entries.map((entry, index) => (
+          <View key={entry.turnId} style={[styles.entry, index > 0 && styles.entryLine, { borderColor: tone.border }]}>
             <Text style={[styles.entryItem, mono, { color: tone.foreground }]}>{entry.item}</Text>
             <Text style={[styles.entryAmount, mono, { color: tone.foreground }]}>{money(entry.amount, entry.currency)}</Text>
           </View>
@@ -163,6 +166,8 @@ const styles = StyleSheet.create({
   body: { width: '100%', maxWidth: 660, alignSelf: 'center', paddingHorizontal: 16, gap: 12 },
   tabs: { paddingHorizontal: 0, minHeight: 44 },
   play: { paddingVertical: 18, gap: 8, borderTopWidth: 1, borderBottomWidth: 1 },
+  // The pane has its own edge: lines along it doubled that.
+  inPane: { paddingVertical: 4, borderTopWidth: 0, borderBottomWidth: 0 },
   crt: {
     paddingHorizontal: 16, paddingVertical: 18, backgroundColor: CRT.background,
     borderWidth: 1, borderRadius: 22,
@@ -177,7 +182,8 @@ const styles = StyleSheet.create({
   },
   history: { borderTopWidth: 1, marginTop: 12, paddingTop: 14, gap: 8 },
   heading: { fontSize: 15, fontWeight: '600' },
-  entry: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderBottomWidth: 1, paddingVertical: 8 },
+  entry: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 8 },
+  entryLine: { borderTopWidth: 1 },
   entryItem: { flex: 1, fontSize: 14, lineHeight: 20, writingDirection: 'auto' },
   entryAmount: { flexShrink: 0, fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] },
   guest: { gap: 8, alignItems: 'flex-start' },

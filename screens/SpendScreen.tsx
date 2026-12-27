@@ -73,12 +73,14 @@ function Choices<T extends string | number>({ label, values, selected, pick, for
   return (
     <View style={styles.stack}>
       <Text className="text-theme-neutrals-300" style={styles.meta}>{label}</Text>
-      <View style={styles.row}>
+      {/* One line of equal choices: a wrapped row left "7 days" alone underneath. */}
+      <View style={styles.choices}>
         {values.map(value => (
           <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: value === selected }}
             className={value === selected ? 'bg-theme-neutrals-100' : 'bg-theme-neutrals-800'}
             style={styles.choice} onPress={() => pick(value)}>
-            <Text className={value === selected ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+              className={value === selected ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}
               style={styles.strong}>{format(value)}</Text>
           </Pressable>
         ))}
@@ -389,7 +391,8 @@ const styles = StyleSheet.create({
   statusText: { flexGrow: 1, flexShrink: 1 },
   meta: { fontSize: 13 },
   strong: { fontSize: 14, fontWeight: '600' },
-  choice: { justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 12 },
+  choices: { flexDirection: 'row', gap: 8 },
+  choice: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 6 },
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   rules: { fontSize: 14, lineHeight: 20 },
   disclaimer: { marginHorizontal: 16, fontSize: 13 },
