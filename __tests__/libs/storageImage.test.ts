@@ -31,7 +31,7 @@ describe('storageImage', () => {
 
   it('routes a public storage object through the resizer, keeping its aspect ratio', () => {
     // 360pt x 2 = 720 device px, snapped up the shared width ladder.
-    expect(storageImage(BANNER, 360)).toBe(rendered(828));
+    expect(storageImage(BANNER, 360)).toBe(rendered(800));
     expect(storageImage(BANNER, 48)).toBe(rendered(96));
   });
 
@@ -67,7 +67,7 @@ describe('storageImage', () => {
   });
 
   it('is what cdnImage does with a sized storage URL', () => {
-    expect(cdnImage(BANNER, { width: 360 })).toBe(rendered(828));
+    expect(cdnImage(BANNER, { width: 360 })).toBe(rendered(800));
     expect(cdnImage(BANNER)).toBe(BANNER);
   });
 
@@ -82,7 +82,7 @@ describe('storage image headers', () => {
   // an 865 KB PNG where the same request with the header is a 58 KB WebP.
   it('asks for WebP on resized storage sources only', () => {
     expect(storageImageSource(BANNER, 360)).toEqual({
-      uri: rendered(828),
+      uri: rendered(800),
       headers: STORAGE_IMAGE_HEADERS,
     });
     expect(STORAGE_IMAGE_HEADERS.Accept).toMatch(/image\/webp/);

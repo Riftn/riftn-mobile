@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
+import { cdnImage } from "../../libs/cdnImage";
 
 export type Target = { sender?: string | null; text?: string | null; image?: string };
 
@@ -10,7 +11,7 @@ export default function ReplyTarget({ sender, text, image, close }: Target & { c
   const { t } = useTranslation();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 }}>
-      {image ? <SmartImage source={{ uri: image }} recyclingKey={image} style={{ width: 44, height: 44, borderRadius: 10 }} contentFit="cover" /> : null}
+      {image ? <SmartImage source={{ uri: cdnImage(image, { width: 44 }) }} recyclingKey={image} style={{ width: 44, height: 44, borderRadius: 10 }} contentFit="cover" /> : null}
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={{ color: "#F4F4F5", fontWeight: "600" }}>{sender || t("dm.user")}</Text>
         <Text numberOfLines={1} style={{ color: "rgba(244,244,245,0.7)" }}>{text?.trim() || t("dm.mediaEmoji")}</Text>

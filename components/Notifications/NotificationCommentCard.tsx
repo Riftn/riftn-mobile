@@ -28,6 +28,7 @@ import type { NotificationItem } from "../../services/user.service";
 
 import { formatCount } from '../../libs/format-count';
 import { replyIsEmpty, replyMention } from "../../libs/reply-mention";
+import { cdnImage } from "../../libs/cdnImage";
 /** Rows about somebody else's comment: those get Reply / Like / Tip. */
 const ACTIONABLE = new Set(["comment", "comment_reply", "creator_comment_reply", "mention"]);
 
@@ -176,7 +177,7 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, o
       {!!image && (
         <Pressable onPress={() => onOpen(item)} style={{ marginTop: 8, alignSelf: "flex-start" }}>
           <SmartImage
-            source={{ uri: image }}
+            source={{ uri: cdnImage(image, { width: 220 }) }}
             style={{ width: 220, height: 220, borderRadius: 12, backgroundColor: "#18181B" }}
             contentFit="cover"
             recyclingKey={`${item._id}:img`}

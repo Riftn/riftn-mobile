@@ -93,7 +93,9 @@ const NON_TRANSFORMABLE = /\.(svg|gif)(\?|$)/i;
  * snapped to this ladder — a handful of variants covers every phone instead of
  * one per screen width.
  */
-const WIDTH_LADDER = [64, 96, 128, 192, 256, 360, 480, 640, 828, 1080, 1440, 2048];
+// 160, 400 and 800 are the ready-made copies: without them a face that needs 137 px
+// stepped to 192 and took the 400 copy, five times the file.
+const WIDTH_LADDER = [64, 96, 128, 160, 192, 256, 360, 400, 480, 640, 800, 828, 1080, 1440, 2048];
 
 function snapWidth(devicePx: number): number {
   for (const step of WIDTH_LADDER) if (devicePx <= step) return step;

@@ -6,6 +6,7 @@ import Icon from "../ui/Icon";
 import type { ThemeColors } from "../../theme/colors";
 import { formatCount } from "../../libs/format-count";
 import { filterPins, type PinsFilter, type PinsPanelItem } from "../../libs/community-pins";
+import { storageImageSource } from "../../libs/cdnImage";
 
 /*
  * Every pinned message of a group chat, as a bottom sheet. Search and a type
@@ -67,7 +68,7 @@ export function CommunityPinsSheet({ visible, onClose, items, colors, onJump }: 
           }
           renderItem={({ item: p }) => (
             <Pressable testID={`pin-item-${p.id}`} style={styles.row} onPress={() => { onJump(p.id); onClose(); }}>
-              {p.image_url ? <Image source={{ uri: p.image_url }} style={styles.thumb} /> : <Icon name="Pin" size={15} color={colors.accent} />}
+              {p.image_url ? <Image source={storageImageSource(p.image_url, 48)} style={styles.thumb} /> : <Icon name="Pin" size={15} color={colors.accent} />}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[styles.name, { color: colors.cardForeground }]} numberOfLines={1}>{p.sender}</Text>
                 <Text style={{ color: colors.mutedForeground, fontSize: 13 }} numberOfLines={3}>{p.preview}</Text>
