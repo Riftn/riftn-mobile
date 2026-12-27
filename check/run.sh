@@ -7,6 +7,10 @@ A="adb shell -n"
 mkdir -p shots
 adb root >/dev/null; sleep 3; adb wait-for-device
 $A wm density 320 >/dev/null
+# Lets web pages inside apps draw 3D here, as they do on a real phone (the themes' scenery).
+$A "echo '_ --ignore-gpu-blocklist --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader' > /data/local/tmp/webview-command-line"
+$A chmod 644 /data/local/tmp/webview-command-line
+echo "webview: $($A dumpsys webviewupdate | grep -i 'Current WebView' | tr -d '\r') build $($A getprop ro.build.type)"
 $A settings put system screen_off_timeout 1800000
 $A settings put global hide_error_dialogs 1
 $A svc power stayon true
@@ -72,6 +76,7 @@ if [ "${MODE:-pages}" = film ]; then
   $A "logcat -d -b events" | grep -aE "am_(proc_died|kill|crash|anr|low_memory|proc_start)" | grep -aE "$PKG|webview|am_low_memory" | cut -c1-240 | tail -30
   $A "logcat -d -b crash" | cut -c1-260 | tail -40
   $A "logcat -d -v time -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-600 > shots/app.log
+  echo "== what the scenery said"; $A "logcat -d" | grep -aiE "chromium|webgl|cr_" | cut -c1-260 | sort -u -k6 | tail -40
   echo "== what the app said"; $A "logcat -d -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-420 | tail -260
   exit 0
 fi
