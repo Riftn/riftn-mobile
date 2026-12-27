@@ -17056,7 +17056,7 @@
     "serverUrl": "MCP sunucu URL'si",
     "urlCopied": "MCP URL'si kopyalandı",
     "openSettings": "{{app}} bağlayıcı ayarlarını aç",
-    "chatgptAdd": "Web'deki ChatGPT'de Plugins'i aç, + tuşuna bas ve Add custom MCP server'ı seç.",
+    "chatgptAdd": "Web'deki ChatGPT'de Plugins'i aç, Add düğmesine bas ve Add custom MCP server'ı seç.",
     "nameAndPaste": "Bağlayıcıya \"Riftn\" adını ver ve yukarıdaki MCP URL'sini yapıştır.",
     "askToUse": "{{app}} uygulamasından Riftn'ı kullanmasını iste — örneğin: \"Riftn'daki popüler gönderileri göster.\"",
     "otherClients": "MCP uyumlu diğer tüm istemciler aynı şekilde çalışır — özel bir MCP sunucusu ekle ve yukarıdaki URL'yi yapıştır.",

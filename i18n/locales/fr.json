@@ -16196,7 +16196,7 @@
     "serverUrl": "URL du serveur MCP",
     "urlCopied": "URL MCP copiée",
     "openSettings": "Ouvrir les paramètres de connecteurs de {{app}}",
-    "chatgptAdd": "Dans ChatGPT sur le web, ouvrez Plugins, appuyez sur + et choisissez Add custom MCP server.",
+    "chatgptAdd": "Dans ChatGPT sur le web, ouvrez Plugins, appuyez sur Add et choisissez Add custom MCP server.",
     "nameAndPaste": "Nommez le connecteur « Riftn » et collez l'URL MCP ci-dessus.",
     "askToUse": "Demandez à {{app}} d'utiliser Riftn — par exemple : « Montre-moi les publications tendance sur Riftn. »",
     "otherClients": "Tout autre client compatible MCP fonctionne de la même façon — ajoutez un serveur MCP personnalisé et collez l'URL ci-dessus.",

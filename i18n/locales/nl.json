@@ -16442,7 +16442,7 @@
     "serverUrl": "MCP-server-URL",
     "urlCopied": "MCP-URL gekopieerd",
     "openSettings": "Connectorinstellingen van {{app}} openen",
-    "chatgptAdd": "Open in ChatGPT op het web Plugins, druk op + en kies Add custom MCP server.",
+    "chatgptAdd": "Open in ChatGPT op het web Plugins, druk op Add en kies Add custom MCP server.",
     "nameAndPaste": "Noem de connector \"Riftn\" en plak de MCP-URL van hierboven.",
     "askToUse": "Vraag {{app}} om Riftn te gebruiken — bijvoorbeeld: \"Laat me trending berichten op Riftn zien.\"",
     "otherClients": "Elke andere MCP-compatibele client werkt op dezelfde manier — voeg een eigen MCP-server toe en plak de URL hierboven.",

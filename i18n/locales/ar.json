@@ -16222,7 +16222,7 @@
     "serverUrl": "رابط خادم MCP",
     "urlCopied": "تم نسخ رابط MCP",
     "openSettings": "افتح إعدادات موصلات {{app}}",
-    "chatgptAdd": "في ChatGPT على الويب، افتح Plugins واضغط + ثم اختر Add custom MCP server.",
+    "chatgptAdd": "في ChatGPT على الويب، افتح Plugins واضغط Add ثم اختر Add custom MCP server.",
     "nameAndPaste": "سمِّ الموصل \"Riftn\" والصق رابط MCP أعلاه.",
     "askToUse": "اطلب من {{app}} استخدام Riftn — مثلًا: \"اعرض لي المنشورات الرائجة على Riftn.\"",
     "otherClients": "أي عميل آخر متوافق مع MCP يعمل بالطريقة نفسها — أضف خادم MCP مخصصًا والصق الرابط أعلاه.",
