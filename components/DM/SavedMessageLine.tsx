@@ -12,6 +12,8 @@ import type { SavedMessage } from '../../services/dm/saved-messages';
 import DehubLinkCard from '../common/DehubLinkCard';
 import { findDehubLink, stripDehubLinkMatches } from '../../libs/dehub-links';
 import { personName } from "../../libs/person-name";
+import { cdnImage } from '../../libs/cdnImage';
+import SmartImage from '../common/SmartImage';
 
 const MUTED = '#A1A1AA';
 /** Written dark: System Light's tone pass turns it to ink. */
@@ -95,7 +97,7 @@ function LineBody({ message, onLongPress }: { message: DmMessage; onLongPress: (
           const url = resolveUrl(m.url);
           if (m.type === 'video') return <VideoTile key={i} poster={message.lock?.previewUrl ? resolveUrl(message.lock.previewUrl) : undefined} />;
           if (m.type === 'image' || m.type === 'gif' || message.msgType === 'gif') {
-            return <Image key={i} source={{ uri: url }} style={{ width: many ? 118 : 220, height: many ? 118 : 220, borderRadius: 8 }} contentFit="cover" />;
+            return <SmartImage key={i} source={{ uri: m.type === 'image' ? cdnImage(url, { width: many ? 118 : 220 }) : url }} style={{ width: many ? 118 : 220, height: many ? 118 : 220, borderRadius: 8 }} contentFit="cover" />;
           }
           return <Note key={i} icon="FileText" text={m.name || t('savedFolders.file', { defaultValue: 'File' })} />;
         })}

@@ -10,7 +10,6 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
-import { Image } from "expo-image";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -19,6 +18,8 @@ import { formatPrice } from "../NftMarket/NftTile";
 import { collect, timeLeft, type Auction, type DropItem, type MarketStats } from "../../services/collect.service";
 import { useFocusedInterval } from "../../hooks/useFocusedInterval";
 import { PersonName } from "../../components/common/PersonName";
+import { cdnImage } from "../../libs/cdnImage";
+import SmartImage from "../common/SmartImage";
 
 const money = (amount: number) => amount.toLocaleString(undefined, { maximumFractionDigits: amount >= 100 ? 0 : 2 });
 
@@ -60,7 +61,7 @@ const DropCard = memo(function DropCard({ item, onOpenPost }: { item: DropItem; 
   return (
     <Pressable onPress={onPress} style={styles.card} accessibilityRole="button">
       <View style={styles.art}>
-        {item.image ? <Image source={{ uri: item.image }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+        {item.image ? <SmartImage source={{ uri: cdnImage(item.image, { width: 200 }) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
         {item.auctionId ? <Text style={styles.badge}>{t("collect.auctionChip", { defaultValue: "Auction" })}</Text> : null}
       </View>
       <View style={styles.cardBody}>
@@ -85,7 +86,7 @@ const AuctionCard = memo(function AuctionCard({ auction, timeLabel, onOpen }: { 
   return (
     <Pressable onPress={onPress} style={[styles.card, { width: 150 }]} accessibilityRole="button">
       <View style={styles.art}>
-        {auction.nftImage ? <Image source={{ uri: auction.nftImage }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+        {auction.nftImage ? <SmartImage source={{ uri: cdnImage(auction.nftImage, { width: 150 }) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
       </View>
       <View style={styles.cardBody}>
         <Text style={styles.name} numberOfLines={1}>{auction.nftName || `#${auction.tokenId}`}</Text>

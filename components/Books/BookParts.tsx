@@ -18,6 +18,8 @@ import { KeepDarkScope } from "../../libs/jsx/tone";
 import { BOOKS_COPY, type BooksCopyKey } from "../../libs/books-copy";
 import { storedAvatarSources } from "../../libs/misc";
 import type { Book, BookPerson } from "../../libs/books-api";
+import { cdnImage } from "../../libs/cdnImage";
+import SmartImage from "../common/SmartImage";
 
 export function useBooksCopy() {
   const { t } = useTranslation();
@@ -110,7 +112,7 @@ export function BookCover({ book, width, rounded = 8, style }: { book: CoverBook
         {/* Under a picture too: the page's paper shone through until it had loaded. */}
         <LinearGradient colors={[p.top, p.bottom]} style={StyleSheet.absoluteFill} />
         {book.coverUrl ? (
-          <Image source={{ uri: book.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
+          <SmartImage source={{ uri: cdnImage(book.coverUrl, { width }) }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />
         ) : (
           <>
             <LinearGradient

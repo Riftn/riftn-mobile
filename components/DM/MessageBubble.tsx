@@ -100,6 +100,8 @@ import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/M
 import { stripBold } from "../../libs/bold-markup";
 import { shouldShowCallCard, localizeDmCallPreview } from "../../libs/callNote";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { cdnImage } from "../../libs/cdnImage";
+import { rememberPhoto, rememberPhotoSize } from "../../libs/photos-on-hand";
 
 /**
  * A line of yours that did not go out: it stays where it was sent, with
@@ -190,6 +192,10 @@ const AutoImage: React.FC<AutoImageProps> = memo(({ uri, isGif, tileSize, onPres
     setError(false);
   }, [uri]);
 
+  // A phone photo is up to 5 MB as it was sent. Full screen starts from this
+  // copy and then loads the upload.
+  const shown = isGif ? uri : cdnImage(uri, { width: tileSize ?? maxImageWidth(windowWidth) });
+
   // The aspect comes off the image's own load event. Image.getSize fetched
   // the file a second time through a different pipeline and decoded it at full
   // resolution just to read two numbers.
@@ -209,6 +215,12 @@ const AutoImage: React.FC<AutoImageProps> = memo(({ uri, isGif, tileSize, onPres
   displayW = Math.max(Math.round(displayW), MIN_IMAGE_WIDTH);
   displayH = Math.round(displayH);
   if (tileSize) displayW = displayH = tileSize;
+
+  useEffect(() => {
+    if (loading || error || tileSize || isGif) return;
+    rememberPhoto(shown);
+    rememberPhotoSize(shown, displayW, displayH);
+  }, [loading, error, tileSize, isGif, shown, displayW, displayH]);
 
   if (error) {
     return (
@@ -257,7 +269,7 @@ const AutoImage: React.FC<AutoImageProps> = memo(({ uri, isGif, tileSize, onPres
         {/* expo-image takes no className, so the backdrop lives on a wrapper. */}
         <View className="bg-theme-neutrals-700" style={{ width: displayW, height: displayH }}>
           <SmartImage
-            source={{ uri }}
+            source={{ uri: shown }}
             recyclingKey={uri}
             style={{ width: displayW, height: displayH }}
             contentFit="cover"
@@ -1226,7 +1238,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                   ) : message.replyTo.mediaUrls?.length ? (
                     <View className="flex-row items-center gap-1.5">
                       <SmartImage
-                        source={{ uri: resolveUrl(message.replyTo.mediaUrls[0]?.url) }}
+                        source={{ uri: cdnImage(resolveUrl(message.replyTo.mediaUrls[0]?.url), { width: 32 }) }}
                         recyclingKey={resolveUrl(message.replyTo.mediaUrls[0]?.url)}
                         style={{ width: 32, height: 32, borderRadius: 4 }}
                         contentFit="cover"

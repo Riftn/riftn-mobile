@@ -88,6 +88,8 @@ describe('libs/cdnImage', () => {
     it('picks the smallest ready-made copy that covers the slot', () => {
       // 32pt -> 64px -> 160 copy; 100pt -> 200px -> 256 rung -> 400 copy; 300pt -> 600px -> 640 rung -> 800 copy.
       expect(cdnImage(CDN, { width: 32 })).toBe(copy(160));
+      // 75pt -> 150px: the copy of 160 is enough.
+      expect(cdnImage(CDN, { width: 75 })).toBe(copy(160));
       expect(cdnImage(CDN, { width: 100 })).toBe(copy(400));
       expect(cdnImage(CDN, { width: 300 })).toBe(copy(800));
     });

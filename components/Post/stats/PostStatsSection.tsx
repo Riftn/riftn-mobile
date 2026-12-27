@@ -10,7 +10,6 @@ import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import PersonAvatar from "../../common/PersonAvatar";
 import { getAvatarUrl } from "../../../libs/misc";
 import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../services/post-stats.service";
@@ -26,6 +25,8 @@ import AudienceWeeks from "./AudienceWeeks";
 import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { BadgeBreakdown, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 import { personName } from "../../../libs/person-name";
+import { cdnImage } from "../../../libs/cdnImage";
+import SmartImage from "../../common/SmartImage";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const HOURS = ["00", "03", "06", "09", "12", "15", "18", "21"];
@@ -213,7 +214,7 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
   return (
     <StatsCard title={t("postStats.atAGlance")}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        {post?.imageUrl ? <Image source={{ uri: post.imageUrl }} style={{ width: 56, height: 56, borderRadius: 8 }} contentFit="cover" /> : null}
+        {post?.imageUrl ? <SmartImage source={{ uri: cdnImage(post.imageUrl, { width: 56 }) }} style={{ width: 56, height: 56, borderRadius: 8 }} contentFit="cover" /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
           {post?.title ? <Text style={[s.muted, s.strong, { fontSize: 14, lineHeight: 19 }]} numberOfLines={2}>{post.title}</Text> : null}
           <Text style={s.sub}>{t("postStats.postedOn", { date: posted })}</Text>

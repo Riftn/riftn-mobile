@@ -10,7 +10,6 @@ import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndic
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
-import { Image } from "expo-image";
 import Icon from "../ui/Icon";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { NftArt } from "../NftMarket/NftTile";
@@ -25,6 +24,8 @@ import { useWalletAddress } from "../../hooks/useCommunityAdmin";
 import { earnNfts, MAX_EARN_COPIES, type EarnAction, type EarnNft } from "../../services/earn.service";
 import { EarnNftRow, earnHowLine } from "./EarnNft";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { cdnImage } from "../../libs/cdnImage";
+import SmartImage from "../common/SmartImage";
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const RESALE_CHOICES = [0, 250, 500, 1000];
@@ -251,7 +252,7 @@ export default function CreateEarnNft({ onBack, onDone, onSignIn, bottomInset = 
                       style={[styles.targetRow, on && { backgroundColor: "rgba(255,255,255,0.10)" }]}
                     >
                       <View style={styles.targetArt}>
-                        {g.image ? <Image source={{ uri: g.image }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+                        {g.image ? <SmartImage source={{ uri: cdnImage(g.image, { width: 56 }) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
                       </View>
                       <Text style={styles.targetName} numberOfLines={1}>{g.name}</Text>
                       <View style={{ width: 20, alignItems: "center" }}>{on ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}</View>
