@@ -14044,7 +14044,6 @@
     "audioLibraryPlaybackHint": "Deze opname staat alleen op dit apparaat tot hij in je bibliotheek is opgeslagen.",
     "cinema": {
       "title": "Filmregie",
-      "hint": "Bepaal de visuele stijl van je volgende afbeelding of video. De resultaten verschillen per model.",
       "none": "Geen aanwijzing",
       "reset": "Aanwijzingen wissen",
       "close": "Sluiten",

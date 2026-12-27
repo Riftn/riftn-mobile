@@ -96,7 +96,7 @@ const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: bool
           {isSelf && <Text style={styles.youTag}>{t("dao.you")}</Text>}
         </View>
         <Text style={styles.rowMeta} numberOfLines={1}>
-          {profile.handle} · {t("dao.transferCount", { count: row.txCount })}
+          {[profile.handle, t("dao.transferCount", { count: row.txCount })].filter(Boolean).join(" · ")}
         </Text>
         <View style={styles.barTrack}>
           <View style={[styles.barFill, { width: `${Math.max(1, row.share * 100)}%` }]} />

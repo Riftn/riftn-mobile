@@ -250,7 +250,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               className={filter === key
                 ? "min-h-11 justify-center rounded-lg border border-white/60 bg-white/15 px-3"
                 : "min-h-11 justify-center rounded-lg border border-white/10 px-3"}>
-              <Text className={filter === key ? "text-sm font-semibold text-white" : "text-sm text-zinc-300"}>
+              <Text className={filter === key ? "text-sm font-medium text-white" : "text-sm text-zinc-300 font-medium"}>
                 {labels[key]}
               </Text>
             </TouchableOpacity>

@@ -12565,7 +12565,6 @@
         "label": "Veiktspēja"
       },
       "title": "Kino režija",
-      "hint": "Vadiet nākamā attēla vai video vizuālo stilu. Rezultāti atšķiras atkarībā no modeļa.",
       "none": "Bez režijas",
       "reset": "Notīrīt režiju",
       "camera": {

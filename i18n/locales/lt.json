@@ -12590,7 +12590,6 @@
         "label": "Našumas"
       },
       "title": "Kino režisūra",
-      "hint": "Nukreipkite kito vaizdo ar vaizdo įrašo vizualinį stilių. Rezultatai priklauso nuo modelio.",
       "none": "Be režisūros",
       "reset": "Išvalyti režisūrą",
       "camera": {

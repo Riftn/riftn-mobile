@@ -12694,7 +12694,6 @@
     "batchStopped": "Lote interrompido após {{submitted}} de {{quantity}} envios. {{remaining}} não foram enviados. As imagens concluídas foram salvas.",
     "cinema": {
       "title": "Direção de cinema",
-      "hint": "Guie o estilo visual de sua próxima imagem ou vídeo. Os resultados variam por modelo.",
       "none": "Sem direção",
       "reset": "Limpar direção",
       "close": "Fechar",

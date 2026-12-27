@@ -85,7 +85,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   return (
     <Pressable className="dark-surface" onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}>
       <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 10, justifyContent: "center", borderWidth: 1, borderColor: on ? WHITE : LINE, backgroundColor: on ? WHITE : "transparent" }}>
-        <Text style={{ color: on ? "#000" : DIM, fontSize: 12, fontWeight: on ? "700" : "500" }}>{label}</Text>
+        <Text style={{ color: on ? "#000" : DIM, fontSize: 12, fontWeight: "500" }}>{label}</Text>
       </View>
     </Pressable>
   );

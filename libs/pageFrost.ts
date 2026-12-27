@@ -10,7 +10,12 @@ import { createFrostFollow, type FrostFollow, type HostView } from './frostFollo
  * read its place once: one that started below the fold had no blurred
  * wallpaper behind it when it came into view.
  */
-type Node = HostView & { parentNode?: Node | null; tagName?: string };
+type Node = HostView & {
+  parentNode?: Node | null;
+  tagName?: string;
+  /** What React keeps about the view, its props among it. */
+  __internalInstanceHandle?: { memoizedProps?: { horizontal?: boolean } | null } | null;
+};
 type Page = { follow: FrostFollow; panes: number; moved(): void; release(): void };
 
 const pages = new WeakMap<Node, Page>();
@@ -19,12 +24,16 @@ const nativeEvents = Animated as unknown as {
   attachNativeEvent(view: unknown, event: string, mapping: object[]): { detach(): void };
 };
 
-/** The up and down scroller around a view. Sideways ones carry the same name; only what they hold is named apart. */
+/**
+ * The up and down scroller around a view. Sideways ones carry the same name: on
+ * Android what they hold is named apart, an iPhone gives no name away, so there
+ * the scroller's own props tell.
+ */
 export function pageScroller(from: HostView): HostView | null {
   let inside = '';
   for (let node = (from as Node).parentNode; node; node = node.parentNode) {
     const name = node.tagName ?? '';
-    if (name === 'RN:ScrollView' && !inside.includes('Horizontal')) return node;
+    if (name === 'RN:ScrollView' && !inside.includes('Horizontal') && !node.__internalInstanceHandle?.memoizedProps?.horizontal) return node;
     inside = name;
   }
   return null;

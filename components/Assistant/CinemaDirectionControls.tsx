@@ -23,13 +23,13 @@ export function CinemaDirectionControls({ value, onChange, mode, disabled }: Pro
   const field = CINEMA_DIRECTION_FIELDS.find((entry) => entry.id === picker && (!entry.videoOnly || mode === 'video'));
   const close = () => setPicker(null);
   return (
-    <View className="my-2 rounded-2xl border border-theme-neutrals-700 p-3">
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} disabled={disabled} onPress={() => setExpanded(!expanded)}>
+    <View className="px-1">
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} disabled={disabled} onPress={() => setExpanded(!expanded)} className="min-h-11 flex-row items-center justify-between">
         <Text className="font-semibold text-theme-neutrals-100">{text('title', 'Cinema direction')}</Text>
+        <Icon name={expanded ? "ChevronUp" : "ChevronDown"} size={16} color="#A1A1AA" />
       </Pressable>
       {expanded && <>
-        <Text className="my-2 text-xs text-theme-neutrals-400">{text('hint', 'Guide the visual style of your next image or video. Results vary by model.')}</Text>
-        <View className="flex-row flex-wrap gap-2">
+        <View className="flex-row flex-wrap gap-2 pb-2">
           {CINEMA_DIRECTION_FIELDS.filter((entry) => !entry.videoOnly || mode === 'video').map((entry) => {
             const index = entry.options.indexOf(direction[entry.id] ?? '');
             const label = text(`${entry.id}.label`, entry.label);

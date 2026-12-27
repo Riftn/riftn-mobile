@@ -9,6 +9,7 @@ import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import { Tick } from "../ui/TickRow";
 import { useAuthActions } from "../../context/AuthContext";
 import { AuthButton, AuthErrorNotice, AuthField, AuthTextButton, authColors, authText } from "../auth/AuthControls";
 import { assessPassword, MIN_PASSWORD_LENGTH } from "../../libs/wallet-core/passwordStrength";
@@ -138,9 +139,7 @@ const ResetWalletModal: React.FC<Props> = ({ visible, onClose, currentAddress })
               accessibilityRole="checkbox"
               accessibilityState={{ checked: acknowledged }}
             >
-              <View style={{ width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: authColors.label, alignItems: "center", justifyContent: "center", backgroundColor: acknowledged ? authColors.label : "transparent" }}>
-                {acknowledged && <Icon name="Check" size={14} color="#000" />}
-              </View>
+              <Tick checked={acknowledged} />
               <Text style={[authText.caption, { flex: 1 }]}>
                 {t("resetWallet.ack", { defaultValue: "I understand my old funds stay in the old wallet." })}
               </Text>

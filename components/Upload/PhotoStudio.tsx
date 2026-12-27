@@ -140,7 +140,7 @@ function Chip({ label, on, onPress, dot }: { label: string; on: boolean; onPress
         alignItems: "center",
       }}
     >
-      <Text style={{ color: on ? "#000" : DIM, fontSize: 12, fontWeight: on ? "600" : "500" }}>{label}</Text>
+      <Text style={{ color: on ? "#000" : DIM, fontSize: 12, fontWeight: "500" }}>{label}</Text>
       {dot ? <View style={{ width: 5, height: 5, borderRadius: 3, marginLeft: 5, backgroundColor: on ? "#000" : "#ffd84d" }} /> : null}
     </Pressable>
   );
@@ -999,7 +999,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", lo
                   accessibilityLabel={x.label}
                 >
                   <Icon name={x.icon} size={19} color={on ? WHITE : DIM} />
-                  <Text style={{ color: on ? WHITE : DIM, fontSize: 11, fontWeight: on ? "600" : "500", marginTop: 4 }}>{x.label}</Text>
+                  <Text style={{ color: on ? WHITE : DIM, fontSize: 11, fontWeight: "500", marginTop: 4 }}>{x.label}</Text>
                   <View style={{ width: 16, height: 2, borderRadius: 1, marginTop: 3, backgroundColor: on ? WHITE : "transparent" }} />
                 </Pressable>
               );

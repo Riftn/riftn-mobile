@@ -12555,7 +12555,6 @@
         "label": "Rendiment"
       },
       "title": "Direcció cinematogràfica",
-      "hint": "Guia l'estil visual de la teva propera imatge o vídeo. Els resultats varien segons el model.",
       "none": "Sense direcció",
       "reset": "Esborra la direcció",
       "camera": {

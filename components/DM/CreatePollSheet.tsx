@@ -18,6 +18,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import Icon from "../ui/Icon";
+import TickRow from "../ui/TickRow";
 import PollDurationChips from "../Post/PollDurationChips";
 import { useCreatePoll } from "../../hooks/usePolls";
 import { ButtonLoader } from "../DeHubLoader";
@@ -242,28 +243,9 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
             )}
 
             {/* Multiple choice toggle */}
-            <TouchableOpacity
-              onPress={() => setIsMultipleChoice((p) => !p)}
-              className="flex-row items-center gap-3 mb-4"
-              accessibilityRole="checkbox"
-              accessibilityLabel={t("dm.allowMultiple")}
-              accessibilityState={{ checked: isMultipleChoice }}
-            >
-              <View
-                className={`w-5 h-5 rounded items-center justify-center border ${
-                  isMultipleChoice
-                    ? "bg-white border-white"
-                    : "border-zinc-500"
-                }`}
-              >
-                {isMultipleChoice && (
-                  <Icon name="Check" size={12} color="#09090B" />
-                )}
-              </View>
-              <Text className="text-zinc-300 text-sm">
-                {t("dm.allowMultiple")}
-              </Text>
-            </TouchableOpacity>
+            <View className="mb-2">
+              <TickRow checked={isMultipleChoice} onChange={setIsMultipleChoice} label={t("dm.allowMultiple")} />
+            </View>
 
             {/* Duration */}
             <Text className="text-zinc-400 text-xs font-medium mb-1.5">

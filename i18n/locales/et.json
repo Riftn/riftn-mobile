@@ -12555,7 +12555,6 @@
         "label": "Jõudlus"
       },
       "title": "Kinematograafiline suund",
-      "hint": "Suuna oma järgmise pildi või video visuaalset stiili. Tulemused sõltuvad mudelist.",
       "none": "Ilma suunata",
       "reset": "Tühjenda suund",
       "camera": {

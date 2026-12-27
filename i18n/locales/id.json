@@ -12709,7 +12709,6 @@
         "label": "Performa"
       },
       "title": "Arahan sinematik",
-      "hint": "Pandu gaya visual gambar atau video Anda berikutnya. Hasil bervariasi tergantung model.",
       "none": "Tanpa arahan",
       "reset": "Hapus arahan",
       "camera": {

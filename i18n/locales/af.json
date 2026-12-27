@@ -12679,7 +12679,6 @@
         "label": "Opvoering"
       },
       "title": "Filmregie",
-      "hint": "Lei die visuele styl van jou volgende beeld of video. Resultate verskil per model.",
       "none": "Geen regie",
       "reset": "Maak regie skoon",
       "camera": {

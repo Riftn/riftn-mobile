@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, TextInput, Pressable, ActivityIndicator, ScrollView } from 'react-native';
 import SmartImage from '../common/SmartImage';
 import Icon from '../ui/Icon';
+import { Tick } from '../ui/TickRow';
 import { PageSection } from '../page/PageKit';
 import { toastError, toastInfo } from '../../libs';
 import {
@@ -33,21 +34,6 @@ function formatDuration(sec: number | null): string {
   const s = sec % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
-
-const Checkbox: React.FC<{ checked: boolean }> = ({ checked }) => (
-  <View
-    className="w-5 h-5 rounded items-center justify-center"
-    // hsla so System Light's grey pass leaves it alone: it kept the black
-    // fill but turned the white tick to ink, so a ticked box read as a square.
-    style={{
-      backgroundColor: checked ? 'hsla(0,0%,0%,1)' : 'hsla(0,0%,100%,1)',
-      borderWidth: 2.5,
-      borderColor: 'hsla(0,0%,0%,1)',
-    }}
-  >
-    {checked && <Icon name="Check" size={12} color="hsla(0,0%,100%,1)" />}
-  </View>
-);
 
 // Memoised, and handed the one shared toggle rather than a closure per row: a
 // feed can list hundreds of episodes, and ticking one (or typing in the URL
@@ -74,7 +60,7 @@ const EpisodeRow = memo(function EpisodeRow({ episode, checked, onToggle }: {
       style={{ opacity: episode.alreadyImported ? 0.5 : 1 }}
     >
       <View className="mt-0.5">
-        <Checkbox checked={checked || episode.alreadyImported} />
+        <Tick checked={checked || episode.alreadyImported} />
       </View>
       <View className="flex-1">
         <Text className="text-theme-neutrals-50 text-sm" numberOfLines={1}>
@@ -270,7 +256,7 @@ const PodcastImportSection: React.FC = () => {
                 accessibilityState={{ checked: ownershipConfirmed }}
                 className="flex-row items-start gap-2"
               >
-                <Checkbox checked={ownershipConfirmed} />
+                <Tick checked={ownershipConfirmed} />
                 <Text className="flex-1 text-theme-neutrals-400 text-sm">{t('converter.ownership')}</Text>
               </Pressable>
 

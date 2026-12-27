@@ -47,6 +47,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
 import { ScenePane, PaneRow, useFlatPage, usePageTop } from "../components/page/PageKit";
 import Icon from '../components/ui/Icon';
+import { Tick } from '../components/ui/TickRow';
 import GlassModal from '../components/ui/GlassModal';
 import { useAuthState, useUser } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs';
@@ -415,15 +416,8 @@ export default function MigrateScreen() {
             </Pressable>
           )}
 
-          <View
-            className="w-5 h-5 rounded-md items-center justify-center mr-1"
-            style={{
-              backgroundColor: checked ? '#ffffff' : 'transparent',
-              borderWidth: checked ? 0 : 1.5,
-              borderColor: 'rgba(255,255,255,0.35)',
-            }}
-          >
-            {checked && <Icon name="Check" size={13} color="#000000" />}
+          <View className="mr-1">
+            <Tick checked={checked} />
           </View>
         </Pressable></PaneRow>
       );
@@ -517,16 +511,7 @@ export default function MigrateScreen() {
         accessibilityState={{ checked: ownershipConfirmed }}
         className="flex-row items-start gap-2"
       >
-        <View
-          className="w-5 h-5 rounded-md items-center justify-center mt-0.5"
-          style={{
-            backgroundColor: ownershipConfirmed ? '#ffffff' : 'transparent',
-            borderWidth: ownershipConfirmed ? 0 : 1.5,
-            borderColor: 'rgba(255,255,255,0.35)',
-          }}
-        >
-          {ownershipConfirmed && <Icon name="Check" size={13} color="#000000" />}
-        </View>
+        <Tick checked={ownershipConfirmed} />
         <Text className="flex-1 text-theme-neutrals-400 text-sm">{t('migrate.ownership')}</Text>
       </Pressable>
 
