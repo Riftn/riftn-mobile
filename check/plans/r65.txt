@@ -1,0 +1,8 @@
+j01-stats | link https://riftn.com/stats ; wait 14 ; shot stats ; swipe 600 90 200 90 300 ; wait 3 ; shot statstabs ; swipe 300 90 620 90 300 ; wait 3 ; shot statsback
+j02-fractions | link https://riftn.com/app/fractions ; wait 14 ; shot fractions ; swipe 600 240 200 240 300 ; wait 3 ; shot fractabs
+j03-events | link https://riftn.com/app/events ; wait 13 ; shot events
+j04-accounts | link https://riftn.com/app/accounts ; wait 13 ; shot accounts
+j05-tv | link https://riftn.com/app/tv ; wait 14 ; shot tv
+j06-music | link https://riftn.com/app/music ; wait 13 ; shot music
+j07-stages | link https://riftn.com/app/stages ; wait 13 ; shot stages
+j08-leader | link https://riftn.com/app/leaderboard ; wait 13 ; shot leader
