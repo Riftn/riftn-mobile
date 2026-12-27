@@ -22,6 +22,7 @@ import { AuthButton, AuthErrorNotice, AuthTextButton, authColors, authText } fro
 import { TwoFactorService, type TwoFactorStatus } from '../../services/two-factor.service';
 import { toastSuccess } from '../../libs';
 import { errorLine } from '../../libs/friendly-error';
+import { Tick } from '../ui/TickRow';
 
 type Step = 'intro' | 'link' | 'confirm' | 'codes' | 'manage' | 'off' | 'new-codes';
 
@@ -227,9 +228,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
               />
             </View>
             <Pressable onPress={() => setSaved((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: saved }} style={styles.saved}>
-              <View style={[styles.check, saved && styles.checkOn]}>
-                {saved && <Ionicons name="checkmark" size={14} color={authColors.onPrimary} />}
-              </View>
+              <Tick checked={saved} />
               <Text style={authText.body}>{t('twoFactor.savedThem', 'I’ve saved these codes')}</Text>
             </Pressable>
             <AuthButton variant="primary" label={t('twoFactor.done', 'Done')} onPress={onClose} disabled={!saved} />
@@ -345,14 +344,4 @@ const styles = StyleSheet.create({
   },
   code: { width: '48%', color: authColors.label, fontSize: 15, fontWeight: '600', letterSpacing: 1, textAlign: 'center', fontVariant: ['tabular-nums'] },
   saved: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  check: {
-    width: 20,
-    height: 20,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkOn: { backgroundColor: authColors.primary, borderColor: authColors.primary },
 });

@@ -51,6 +51,12 @@ it('finds the page scroller and passes by a sideways row', () => {
   expect(pageScroller(inside('RN:View', 'RN:RootView'))).toBeNull();
 });
 
+it('passes by a sideways row on iPhone, where only its props tell', () => {
+  const box = inside('RN:View', 'RN:View', 'RN:ScrollView', 'RN:View', 'RN:ScrollView', 'RN:RootView');
+  Object.assign(named(box, 'RN:ScrollView')!, { __internalInstanceHandle: { memoizedProps: { horizontal: true } } });
+  expect(pageScroller(box)).toBe(named(box, 'RN:ScrollView', 1));
+});
+
 it('has nothing to follow outside a scroller', () => {
   expect(pageFrost.add(inside('RN:View'), 'picture', jest.fn())).toBeNull();
   expect(mockMade).not.toHaveBeenCalled();

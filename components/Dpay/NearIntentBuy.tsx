@@ -20,6 +20,7 @@ import { cryptoPurchaseApi } from '../../services/crypto-purchase.service';
 import { canSendPayment, estimateMinutes, formatPaymentAmount, paymentChainName, purchasePhase, validDhbAmount } from '../../libs/crypto-purchase';
 import { useCryptoPurchase } from '../../hooks/useCryptoPurchase';
 import Icon from '../ui/Icon';
+import TickRow from '../ui/TickRow';
 import dhbLogo from '../../assets/web-icons/dehub-coin.png';
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { DHB_SALES_PAUSED } from '../../libs/dhb-sales';
@@ -211,7 +212,7 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
         <Text className="text-theme-neutrals-400 text-xs mb-2">{t('nearBuy.refundHint')}</Text></>}
         <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={payDraft?.text ?? quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} />
         {quote && <View className="my-2"><Text className="text-theme-neutrals-400 text-xs">{t('nearBuy.gasReserve', { amount: (quote.gasReserveUsd || 0).toFixed(4) })}</Text>{estimate}</View>}
-        {quote && <><TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} disabled={busy === 'create'} onPress={() => setAgreed(value => !value)} className="py-2"><Text className="text-xs" style={{ color: '#fff' }}>{agreed ? '☑' : '☐'} {t('nearBuy.acceptTerms')}</Text></TouchableOpacity><Action label={t('nearBuy.terms')} onPress={() => openInApp(TERMS_OF_SERVICE_LINK)} /></>}
+        {quote && <><TickRow checked={agreed} disabled={busy === 'create'} onChange={setAgreed} label={t('nearBuy.acceptTerms')} /><Action label={t('nearBuy.terms')} onPress={() => openInApp(TERMS_OF_SERVICE_LINK)} /></>}
         {needsSolana && <Action label={t(connectingSolana ? 'nearBuy.loading' : 'nearBuy.connectSolana')} disabled={connectingSolana} onPress={connectSolana} />}
         {!needsSolana && <Action label={busy ? t('nearBuy.loading') : quote && DHB_SALES_PAUSED ? t('stores.soldOut') : quote ? t(direct ? 'nearBuy.pay' : 'nearBuy.paymentAction') : t('nearBuy.getQuote')} disabled={flow.loading || flow.historyFailed || !!busy || !validDhbAmount(amount) || (!!quote && (DHB_SALES_PAUSED || !flow.refund.trim() || !agreed))} onPress={begin} />}
       </View>}

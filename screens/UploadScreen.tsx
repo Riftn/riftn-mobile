@@ -110,6 +110,7 @@ import { canConfigurePpvPreview } from "../libs/ppv-preview";
 import MonetizationPanel from "../components/Upload/MonetizationPanel";
 import type { MonetizationState } from "../components/Upload/MonetizationPanel";
 import CustomSwitch from "../components/ui/CustomSwitch";
+import TickRow from "../components/ui/TickRow";
 import { CameraSideSwitch } from "../components/Upload/CameraSideSwitch";
 import LiveSettingsPanel from "../components/Upload/LiveSettingsPanel";
 import type { LiveSettingsState } from "../components/Upload/LiveSettingsPanel";
@@ -4267,19 +4268,7 @@ export default function UploadScreen() {
                   </TouchableOpacity>
                 )}
 
-                <TouchableOpacity
-                  onPress={() => setPollIsMultiple((p) => !p)}
-                  className="flex-row items-center mb-3"
-                >
-                  <View
-                    className={`w-5 h-5 rounded items-center justify-center border ${
-                      pollIsMultiple ? "bg-white border-white" : "border-theme-neutrals-500"
-                    }`}
-                  >
-                    {pollIsMultiple && <Icon name="Check" size={12} color="#09090B" />}
-                  </View>
-                  <Text className="text-theme-neutrals-300 text-sm ml-2">{t("publicChat.multipleChoice")}</Text>
-                </TouchableOpacity>
+                <TickRow checked={pollIsMultiple} onChange={setPollIsMultiple} label={t("publicChat.multipleChoice")} />
 
                 <Text className="text-theme-neutrals-500 text-xs mb-1.5">{t("filters.duration")}</Text>
                 <PollDurationChips

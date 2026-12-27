@@ -7,7 +7,7 @@ import Animated, { Easing, FadeInDown, ReduceMotion, ZoomIn } from "react-native
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Switch } from "react-native";
+import CustomSwitch from "../ui/CustomSwitch";
 import { getMySubscriptions, setSubscriptionRenewal, type Subscription } from "../../services/subscription.service";
 import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
@@ -353,7 +353,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
                 amount: fmt(sub.renewalTokens!), days: sub.renewalMonths === 12 ? 365 : sub.renewalMonths! * 30,
               })}</Text>
             </View>
-            <Switch value={!!sub.autoRenew} disabled={savingRenewal}
+            <CustomSwitch value={!!sub.autoRenew} disabled={savingRenewal}
               accessibilityLabel={t("subscriptions.renewSetting")} onValueChange={() => void changeRenewal(sub)} />
           </View>
         ))}

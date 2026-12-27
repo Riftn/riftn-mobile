@@ -22,7 +22,6 @@ import {
 } from "react-native";
 import PageSafeArea from "../common/PageSafeArea";
 import { useTranslation } from "react-i18next";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import LoginShortsStack from "./LoginShortsStack";
 import TwoFactorCodeBoxes from "./TwoFactorCodeBoxes";
 import { AuthButton, AuthErrorNotice, AuthTextButton, authColors, authText } from "./AuthControls";
@@ -31,6 +30,7 @@ import { getAvatarUrl } from "../../libs/misc";
 import { openInApp } from "../../libs/links.utils";
 import { avatarRadius } from "../../libs/avatar-shape";
 import { errorLine } from "../../libs/friendly-error";
+import { Tick } from "../ui/TickRow";
 
 const screenHosts: symbol[] = [];
 const hostListeners = new Set<() => void>();
@@ -196,9 +196,7 @@ export function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
               accessibilityState={{ checked: trustDevice }}
               style={styles.trust}
             >
-              <View style={[styles.check, trustDevice && styles.checkOn]}>
-                {trustDevice && <Ionicons name="checkmark" size={14} color={authColors.onPrimary} />}
-              </View>
+              <Tick checked={trustDevice} />
               <Text style={[authText.body, { flexShrink: 1 }]}>
                 {t("twoFactor.trustDevice", "Don’t ask again on this device for 30 days")}
               </Text>
@@ -247,16 +245,6 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   trust: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 4 },
-  check: {
-    width: 20,
-    height: 20,
-    borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.5)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkOn: { backgroundColor: authColors.primary, borderColor: authColors.primary },
   links: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
   divider: { width: StyleSheet.hairlineWidth, height: 14, backgroundColor: authColors.hairline },
 });
