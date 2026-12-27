@@ -145,7 +145,7 @@ const ChatBubble = memo<ChatBubbleProps>(({ message, onImagePress }) => {
   const imageUrls = useMemo(() => {
     if (isUser) return [];
     const fromField = message.imageUrl ? [message.imageUrl] : [];
-    const fromText = extractImages(message.content);
+    const fromText = extractImages(message.content || "");
     return [...new Set([...fromField, ...fromText])];
   }, [message.content, message.imageUrl, isUser]);
 
@@ -344,7 +344,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
 
       const greeting: AIChatMessage = {
         role: "assistant",
-        content: res.response,
+        content: res.response || t("aiChat.askPost"),
       };
       setMessages([greeting]);
     } catch (err) {
@@ -426,6 +426,8 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
           dehubToken: (await getAuthToken()) || undefined,
         });
 
+        // An answer without words would take the whole post off the page.
+        if (!res.response) throw new Error("empty answer");
         const aiMsg: AIChatMessage = { role: "assistant", content: res.response };
         setMessages((prev) => [...prev, aiMsg]);
         setInputText.complete(inputText, "");

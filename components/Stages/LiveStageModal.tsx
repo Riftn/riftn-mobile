@@ -7,18 +7,17 @@ import React, { useRef, useEffect, useCallback, useState } from "react";
 import {
   View,
   Text,
-  Modal,
-  Alert,
+    Alert,
   Platform,
   TouchableOpacity,
   ScrollView,
   Animated,
   useWindowDimensions,
-  StatusBar,
   TextInput,
   ActivityIndicator,
   KeyboardAvoidingView,
 } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import WhenOpened from "../ui/WhenOpened";
@@ -591,7 +590,7 @@ const LiveStageModal: React.FC = () => {
         (unmatchedVoice && silentBuilds.length === 1 && silentBuilds[0].wallet_address === p.wallet_address);
 
   return (
-    <Modal
+    <DarkPageModal
       visible
       animationType="slide"
       presentationStyle="fullScreen"
@@ -599,7 +598,6 @@ const LiveStageModal: React.FC = () => {
       // Without this Android swallowed the hardware/gesture back inside the room.
       onRequestClose={menuBack.onRequestClose}
     >
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
       {/* The room is a live surface and always dark. Without dark-surface,
           System Light turned every white label in it to ink on this black
           backdrop, and the whole room went unreadable. */}
@@ -1397,7 +1395,7 @@ const LiveStageModal: React.FC = () => {
           <ShareToDmSheet visible url={ShareLinks.stage(currentSpace)} postTitle={spaceTitle}
             onClose={() => setDmStageId(null)} />
       )}
-    </Modal>
+    </DarkPageModal>
   );
 };
 

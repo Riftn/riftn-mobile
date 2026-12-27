@@ -19,6 +19,12 @@ function ProfileBack({ onPress }: { onPress: () => void }) {
   return <Back onBackPress={onPress} />;
 }
 
+/** The Arcade is a street at night, not a page of rows. */
+function StreetOpening(props: { onBack: () => void }) {
+  const Wait = require('../components/Arcade/StreetWait').default as typeof import('../components/Arcade/StreetWait').default;
+  return <Wait {...props} />;
+}
+
 /** A post keeps the bars it was opened under, so its shell draws the real ones. */
 const POST_ROUTES = new Set(['FeedDetail', 'PostResolver', 'PostResolverNewPost']);
 function PostOpening(props: { onBack: () => void; params?: object }) {
@@ -63,6 +69,13 @@ export default function RouteLoadingShell({ onBack, profile = false, who, route 
     return (
       <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>
         <PostOpening onBack={onBack ?? (() => navigation.goBack())} params={route?.params} />
+      </View>
+    );
+  }
+  if (route?.name === 'Arcade') {
+    return (
+      <View testID="route-loading-shell" style={{ flex: 1, paddingTop: insets.top, backgroundColor: fill }}>
+        <StreetOpening onBack={onBack ?? (() => navigation.goBack())} />
       </View>
     );
   }

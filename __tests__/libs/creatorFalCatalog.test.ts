@@ -24,7 +24,7 @@ describe('new creator video options', () => {
       const next = normalizeCreatorSettings({ ...CREATOR_DEFAULTS.image, model: model.id, aspect: '21:9' });
       expect(creatorFalImageAspects(model.id)).toContain(next.aspect);
     }
-    expect(creatorPromptLimit({ ...CREATOR_DEFAULTS.image, model: 'qwen-image-max' })).toBe(800);
+    expect(creatorPromptLimit({ ...CREATOR_DEFAULTS.image, model: 'bria-expand' })).toBe(1000);
     expect(creatorPromptLimit({ ...CREATOR_DEFAULTS.video, model: 'vidu-q3' })).toBe(2000);
     expect(creatorDurations('vidu-q3-turbo')).toContain(16);
   });

@@ -83,10 +83,10 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         </Text>;
         return <View key={`${event.kind}-${event.created_at}`} style={styles.events}>
           {event.kind === 'post' && event.target ? <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PostResolver, { tokenId: event.target })}>{line}</Pressable> : line}
-          {event.post_id && event.kind !== 'post' && <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PostResolver, { tokenId: event.post_id })}><Text style={styles.text}>{t('agents.life.viewPost', { defaultValue: 'View post' })}</Text></Pressable>}
-          {event.id && event.kind === 'like' && <Pressable accessibilityRole="button" disabled={correction.isPending || event.unliked} onPress={() => correction.mutate({ event_id: event.id!, action: 'unlike' })}>
+          {!!event.post_id && event.kind !== 'post' && <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PostResolver, { tokenId: event.post_id })}><Text style={styles.text}>{t('agents.life.viewPost', { defaultValue: 'View post' })}</Text></Pressable>}
+          {!!event.id && event.kind === 'like' && <Pressable accessibilityRole="button" disabled={correction.isPending || event.unliked} onPress={() => correction.mutate({ event_id: event.id!, action: 'unlike' })}>
             <Text style={styles.text}>{t(event.unliked ? 'agents.life.unliked' : 'agents.life.unlike', { defaultValue: event.unliked ? 'Unliked' : 'Unlike' })}</Text></Pressable>}
-          {event.id && ['comment', 'reply'].includes(event.kind) && event.content && editing !== event.id && <Pressable accessibilityRole="button" disabled={correction.isPending}
+          {!!event.id && ['comment', 'reply'].includes(event.kind) && event.content && editing !== event.id && <Pressable accessibilityRole="button" disabled={correction.isPending}
             onPress={() => { correction.reset(); setEditing(event.id!); setDraft(event.content!); }}><Text style={styles.text}>{t('agents.life.editComment', { defaultValue: 'Edit comment' })}</Text></Pressable>}
           {editing === event.id && <View style={styles.events}>
             <TextInput accessibilityLabel={t('agents.life.editComment', { defaultValue: 'Edit comment' })} multiline value={draft} onChangeText={setDraft} maxLength={500} editable={!correction.isPending} style={styles.input} />

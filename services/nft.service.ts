@@ -8,7 +8,7 @@ import type { PostReaction } from "../libs/reactions";
 import { xhrUploadFormData } from "../libs/xhr-upload";
 import { ResumableUnsupportedError, resumableUploadFile } from "../libs/resumable-upload";
 import { translateCopy as _translateCopy } from '../i18n/copy';
-import { rememberPeople } from "../libs/known-people";
+import { rememberAuthor, rememberPeople } from "../libs/known-people";
 
 export interface SearchParams {
   search?: string;
@@ -223,7 +223,10 @@ export async function getNFT(
   try {
     const res = await apiClient.get<any>(url, { isAuthRequired: !options?.allowAnonymous, timeoutMs: 8000 });
     // Normalize: ensure res.result exists and is object
-    if (res?.result && !Array.isArray(res.result)) return res as SingleNFTResponse;
+    if (res?.result && !Array.isArray(res.result)) {
+      rememberAuthor(res.result);
+      return res as SingleNFTResponse;
+    }
     if (res && !res.result) return { result: res } as SingleNFTResponse;
     throw new Error('Invalid single NFT response');
   } catch (e) {

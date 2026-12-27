@@ -4,9 +4,11 @@ import { join } from "node:path";
 /**
  * A list, a sheet or a page on its way shows the shape of what comes
  * (PageContentSkeleton), not one wheel in the middle of nothing. A wheel stays
- * on a picture that is already there, on a button, and at the foot of a feed.
+ * on a picture that is already there, on a button, at the foot of a feed, and on
+ * the arcade street, a full screen 3D scene with no rows to stand in for.
  */
 const ALLOWED = [
+  "components/Arcade/StreetWait.tsx",
   "components/Assistant/CreditPaywallSheet.tsx",
   "components/DM/DMSettingsModal.tsx", "components/DM/DmOpenTimerMedia.tsx", "components/DM/DmVideoStudio.tsx",
   "components/DM/DmVideoTile.tsx", "components/DM/EncryptedMedia.tsx", "components/DM/MessageBubble.tsx",

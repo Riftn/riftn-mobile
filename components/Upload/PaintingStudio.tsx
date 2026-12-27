@@ -10,7 +10,8 @@
  * Skia-drawn, so only load this through `optionalSkia` (libs/skia).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import Slider from "@react-native-community/slider";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Canvas, Group, Image as SkiaImage, Picture, createPicture, type SkImage, type SkSurface } from "@shopify/react-native-skia";
@@ -346,7 +347,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
   );
 
   return (
-    <Modal visible animationType="slide" statusBarTranslucent onRequestClose={cancel}>
+    <DarkPageModal visible animationType="slide" statusBarTranslucent onRequestClose={cancel}>
       <View className="flex-1 bg-black dark-surface" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         {/* Top bar */}
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 8, gap: 8 }}>
@@ -460,6 +461,6 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
           )}
         </View>
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }

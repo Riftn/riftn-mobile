@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Text, TouchableOpacity, View, TextInput, ActivityIndicator, Keyboard } from 'react-native';
 import CustomSwitch from '../ui/CustomSwitch';
 import GlassModal from '../ui/GlassModal';
-import ThemePanel from '../ui/ThemePanel';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useUser, useAuthActions } from '../../context/AuthContext';
 import { toastError, toastWarning } from '../../libs/toast';
@@ -93,7 +92,7 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
     }) as any).catch(() => {});
   }, [patchUser]);
 
-  const submit = useCallback(async (opts?: { desired?: { action: DmAction; status: DmDisableStatus }; spinner?: 'toggle' | 'fee' }) => {
+  const submit = useCallback(async (opts?: { desired?: { action: DmAction; status: DmDisableStatus }; next?: { dmsEnabled: boolean; allowNew: boolean }; spinner?: 'toggle' | 'fee' }) => {
     if (!user?.walletAddress && !(user as any)?.address) {
       toastWarning(t('settings.mustBeSignedIn'));
       return;
@@ -114,7 +113,7 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
       disables: ((user as any)?.dmSettings?.disables || []) as DmDisableStatus[],
     };
     // Optimistic UI
-    optimisticPatch({ dmsEnabled, allowNew, fee: parsedFee });
+    optimisticPatch({ dmsEnabled, allowNew, ...opts?.next, fee: parsedFee });
     try {
       const resp = await updateDmUserStatus(address, desired.status, desired.action, parsedFee);
       const updated: any = (resp as any)?.data?.data || (resp as any)?.data || (resp as any)?.result || resp;
@@ -136,6 +135,11 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
     } catch (e) {
       // Revert on failure
       patchUser(() => ({ dmSettings: { address, disables: prev.disables, perMessageFee: prev.fee } }) as any).catch(() => {});
+      // The switch was moved before it was saved: put it back where the account is.
+      if (opts?.next) {
+        setDmsEnabled(prev.dmsEnabled);
+        setAllowNew(prev.allowNew);
+      }
       toastError(e, t('dm.updatePrefsFailed'));
     } finally {
       if (opts?.spinner === 'fee') setFeeSubmitting(false);
@@ -148,11 +152,11 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
     if (val) {
       // Enabling DMs: send Enable/ACTIVE_ALL and reflect allowNew true
       setAllowNew(true);
-      setTimeout(() => submit({ desired: { action: DmAction.Enable, status: DmDisableStatus.ACTIVE_ALL }, spinner: 'toggle' }).catch(() => {}), 0);
+      setTimeout(() => submit({ desired: { action: DmAction.Enable, status: DmDisableStatus.ACTIVE_ALL }, next: { dmsEnabled: true, allowNew: true }, spinner: 'toggle' }).catch(() => {}), 0);
     } else {
       // Disabling DMs: send Disable/ALL and reflect allowNew false
       setAllowNew(false);
-      setTimeout(() => submit({ desired: { action: DmAction.Disable, status: DmDisableStatus.ALL }, spinner: 'toggle' }).catch(() => {}), 0);
+      setTimeout(() => submit({ desired: { action: DmAction.Disable, status: DmDisableStatus.ALL }, next: { dmsEnabled: false, allowNew: false }, spinner: 'toggle' }).catch(() => {}), 0);
     }
   }, [submit]);
 
@@ -161,12 +165,12 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
     if (val) {
       // Turning ON new DMs: send Enable/ACTIVE_ALL and ensure DMs are enabled
       setDmsEnabled(true);
-      setTimeout(() => submit({ desired: { action: DmAction.Enable, status: DmDisableStatus.ACTIVE_ALL }, spinner: 'toggle' }).catch(() => {}), 0);
+      setTimeout(() => submit({ desired: { action: DmAction.Enable, status: DmDisableStatus.ACTIVE_ALL }, next: { dmsEnabled: true, allowNew: true }, spinner: 'toggle' }).catch(() => {}), 0);
     } else {
       // Turning OFF new DMs: send Disable/NEW_DM
-      setTimeout(() => submit({ desired: { action: DmAction.Disable, status: DmDisableStatus.NEW_DM }, spinner: 'toggle' }).catch(() => {}), 0);
+      setTimeout(() => submit({ desired: { action: DmAction.Disable, status: DmDisableStatus.NEW_DM }, next: { dmsEnabled, allowNew: false }, spinner: 'toggle' }).catch(() => {}), 0);
     }
-  }, [submit]);
+  }, [dmsEnabled, submit]);
 
   const onChangeFee = useCallback((t: string) => {
     // Only allow digits and optional dot
@@ -204,16 +208,10 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
     <GlassModal surface="theme" visible={open} onClose={close} presentation="center" blurIntensity={40}>
       <View className="rounded-shadow-xl">
         <View className="px-5 pt-5">
-          <View className="flex-row items-center">
-            <View className="w-9 h-9 rounded-xl bg-white/10 items-center justify-center mr-2">
-              <Ionicons name="options-outline" color="#F4F4F5" size={18} />
-            </View>
-            <Text className="text-theme-neutrals-100 text-[17px] font-semibold">{t("dm.preferences")}</Text>
-          </View>
+          <Text className="text-theme-neutrals-100 text-[17px] font-semibold">{t("dm.preferences")}</Text>
         </View>
 
-        <View className="px-5 mt-4">
-          <ThemePanel className="bg-theme-neutrals-800 rounded-xl p-3 border border-theme-neutrals-700">
+        <View className="px-5 mt-2">
             <Row
               title={t("dm.enableDms")}
               right={rightSwitchDms}
@@ -221,7 +219,7 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
             <View className="h-[1px] bg-theme-neutrals-700/60" />
             <Row
               title={t("dm.allowNewDms")}
-              subtitle={dmsEnabled ? t("dm.allowNewDmsOn") : t("dm.allowNewDmsOff")}
+              subtitle={dmsEnabled ? t("dm.allowNewDmsOn") : undefined}
               right={rightSwitchNew}
             />
             <View className="h-[1px] bg-theme-neutrals-700/60" />
@@ -260,12 +258,6 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
                 ) : null}
               </View>
             </View>
-            {!dmsEnabled ? (
-              <View className="bg-white/10 border border-white/20 rounded-xl p-2">
-                <Text className="text-white/80 text-[12px]">{t("dm.allDisabled")}</Text>
-              </View>
-            ) : null}
-          </ThemePanel>
         </View>
 
         <View className="px-5 pb-5 pt-3 flex-row justify-end">

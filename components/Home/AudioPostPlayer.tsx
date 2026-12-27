@@ -11,13 +11,13 @@ import {
   Pressable,
   ScrollView,
   FlatList,
-  Modal,
-  StyleSheet,
+    StyleSheet,
   LayoutChangeEvent,
   Animated as NativeAnimated,
   type ViewStyle,
   Platform,
 } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useVinylScratch } from "./useVinylScratch";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
@@ -1717,11 +1717,11 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     <View style={[styles.card, edgeToEdge && styles.cardEdge, studio && { backgroundColor: 'transparent', borderRadius: STUDIO_CARD_RADIUS, overflow: 'visible' }, !!deck && { backgroundColor: 'transparent', borderRadius: 0, overflow: 'visible' }, flushTop && { marginTop: 0 }]}>
       {renderWindow("inline")}
 
-      {/* An RN <Modal>, mounted here rather than routed to: a
+      {/* A Modal, mounted here rather than routed to: a
           `transparentModal` screen leaves what is behind it visible but not
           interactive, and this component must stay mounted or the sound
           unloads mid-track. */}
-      <Modal
+      <DarkPageModal
         visible={isFullscreen}
         animationType="fade"
         supportedOrientations={["portrait", "landscape"]}
@@ -1742,7 +1742,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
         >
           {fullscreenOpened ? renderWindow("fullscreen") : null}
         </View>
-      </Modal>
+      </DarkPageModal>
     </View>
   );
 };

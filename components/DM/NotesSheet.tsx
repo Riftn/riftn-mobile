@@ -7,7 +7,8 @@
  * Same as web's components/app/chat/NotesRow.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -942,7 +943,7 @@ export default function NotesSheet({ visible, onClose, onMessage, initialView = 
     ?? (address ? { address, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl || user?.avatarUrl || null } as StoryAuthor : null);
   const showMine = !viewing && !writing && !startWriting && !!mineEntry;
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <DarkPageModal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View className="dark-surface" style={{ flex: 1, backgroundColor: "#000" }}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
           <View testID={viewing ? "note-sheet-view" : showMine ? "note-sheet-mine" : "note-sheet-write"} style={{ flex: 1 }}>
@@ -959,6 +960,6 @@ export default function NotesSheet({ visible, onClose, onMessage, initialView = 
           <KeyboardSpace />
         </KeyboardAvoidingView>
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }

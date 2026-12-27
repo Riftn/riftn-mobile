@@ -61,6 +61,9 @@ export default function BuilderScreen() {
   const { requireAuth } = useAuthActions();
   const [prompt, setPrompt] = useSurfaceDraft("screens/BuilderScreen.tsx:prompt", "");
   const inputRef = useRef<TextInput>(null);
+  const page = useRef<ScrollView>(null);
+  /** Where the box you type in ends, Send button included. */
+  const boxEnd = useRef(0);
   const onScene = useSceneText();
   const { isSignedIn } = useAuthState();
   const queryClient = useQueryClient();
@@ -116,6 +119,12 @@ export default function BuilderScreen() {
       <ScreenHeader title={t("creator.toolBuilder")} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
+          ref={page}
+          // The keyboard is up: the Send button stays above it.
+          onLayout={({ nativeEvent }) => {
+            const hidden = boxEnd.current + 12 - nativeEvent.layout.height;
+            if (hidden > 0 && inputRef.current?.isFocused()) page.current?.scrollTo({ y: hidden, animated: true });
+          }}
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: insets.bottom + 32 }}
           keyboardShouldPersistTaps="handled"
         >
@@ -125,7 +134,11 @@ export default function BuilderScreen() {
             <Text style={styles.subtitle}>{t("builder.landerSubtitle")}</Text>
           </View>
 
-          <LiquidGlass className="rounded-2xl" style={{ marginTop: onScene ? 12 : 22 }}>
+          <View
+            style={{ marginTop: onScene ? 12 : 22 }}
+            onLayout={({ nativeEvent }) => { boxEnd.current = nativeEvent.layout.y + nativeEvent.layout.height; }}
+          >
+          <LiquidGlass className="rounded-2xl">
             <View style={styles.composer}>
               <TextInput
                 ref={inputRef}
@@ -171,6 +184,7 @@ export default function BuilderScreen() {
               </Pressable>
             </View>
           </LiquidGlass>
+          </View>
 
           <View style={styles.chips}>
             {EXAMPLE_KEYS.map((key) => (

@@ -2133,6 +2133,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, []);
   const handleProgress = useCallback((positionMs: number, durationMs: number) => {
     replayPositionRef.current = positionMs;
+    if (positionMs > 0) setReplayDrawn(true);
     if (!Number.isFinite(durationMs) || durationMs <= 0) return;
     setReplayDurationMs(durationMs);
     if (!scrubbingRef.current) progress.value = getProgressRatio(positionMs, durationMs);
@@ -3076,8 +3077,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const replayWaits = surface === "video" && isPlayingReplay && !!loadingPoster && !replayDrawn;
   useEffect(() => {
     if (!replayWaits) return;
-    // Never cover a replay whose player has nothing to report.
-    const cap = setTimeout(markReplayDrawn, 1500);
+    // Never cover a replay whose player has nothing to report. Playing counts as
+    // a report: at 1.5 seconds a slow phone was left with a black room.
+    const cap = setTimeout(markReplayDrawn, 6000);
     return () => clearTimeout(cap);
   }, [replayWaits, markReplayDrawn]);
 

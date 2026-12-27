@@ -35,7 +35,7 @@ export const CREATOR_DEFAULTS: Record<CreatorMode, CreatorStudioSettings> = {
   image: { mode: 'image', model: 'gemini-3.1-flash-image', aspect: '1:1', durationSeconds: 5, resolution: '720p', textureQuality: 'none' },
   video: { mode: 'video', model: 'kling-2.5-turbo', aspect: '16:9', durationSeconds: 5, resolution: '720p', textureQuality: 'none' },
   audio: { mode: 'audio', model: 'ace-step', aspect: '1:1', durationSeconds: 5, resolution: '720p', textureQuality: 'none' },
-  '3d': { mode: '3d', model: 'tripo-2.5', aspect: '1:1', durationSeconds: 5, resolution: '720p', textureQuality: 'none' },
+  '3d': { mode: '3d', model: 'tripo-3.1', aspect: '1:1', durationSeconds: 5, resolution: '720p', textureQuality: 'none' },
 };
 export const creatorModels = (mode: CreatorMode) => Object.values(
   mode === 'image' ? IMAGE_MODELS : mode === 'video' ? VIDEO_MODELS : mode === '3d' ? MODEL3D_MODELS : AI_TOOL_MODELS,

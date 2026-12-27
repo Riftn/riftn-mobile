@@ -16,12 +16,14 @@ jest.mock('react-native', () => ({
 jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => undefined) } }));
 jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'Animated.View' }, FadeOut: { duration: () => undefined } }));
 jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useNavigation: () => ({ navigate: mockNavigate, goBack: mockBack, canGoBack: () => true }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'tr' } }) }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }), useMutation: () => ({}), useQueryClient: () => ({}) }));
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/DeHubLoader', () => ({ ButtonLoader: 'ButtonLoader' }));
 jest.mock('../../components/ui/PrimaryButton', () => 'PrimaryButton');
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../components/Stages/SquareDoor', () => ({ SquareWorld: 'SquareWorld' }));
@@ -70,6 +72,16 @@ it('opens the games and people the street names on the app\'s own screens', asyn
   expect(all('SquareWorld')).toHaveLength(1);
   say('arcade:back');
   expect(mockBack).toHaveBeenCalled();
+});
+
+it('waits with a way back, and keeps its buttons off the bottom bar', async () => {
+  await open();
+  expect(all('WebView')[0].props.source.uri).toContain('?top=0&bottom=80&');
+  expect(all('ButtonLoader')).toHaveLength(1);
+  act(() => { all('Pressable').find((node) => node.props.accessibilityLabel === 'common.goBack')!.props.onPress(); });
+  expect(mockBack).toHaveBeenCalledTimes(1);
+  say('arcade:ready');
+  expect(all('ButtonLoader')).toHaveLength(0);
 });
 
 it('only listens to its own page', async () => {

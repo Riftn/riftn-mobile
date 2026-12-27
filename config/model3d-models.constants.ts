@@ -65,9 +65,9 @@ export interface Model3dModel {
 }
 
 export const MODEL3D_MODELS: Record<string, Model3dModel> = {
-  'tripo-2.5': {
-    id: 'tripo-2.5',
-    name: 'Tripo 2.5',
+  'tripo-3.1': {
+    id: 'tripo-3.1',
+    name: 'Tripo 3.1',
     get description() { return _translateCopy("copy.fff1c1ce5e17", { defaultValue: "Best all-round mesh, text or image" }); },
     supports: ['text-to-3d', 'image-to-3d'],
     tier: 'premium',

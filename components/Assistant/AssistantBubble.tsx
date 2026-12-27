@@ -238,7 +238,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
   const imageUrls = useMemo(() => {
     if (isUser || message.modelUrl) return [];
     const fromField = message.imageUrl ? [message.imageUrl] : [];
-    const fromText = extractImages(message.content);
+    const fromText = extractImages(message.content || '');
     return [...new Set([...fromField, ...fromText])];
   }, [message.content, message.imageUrl, message.modelUrl, isUser]);
 

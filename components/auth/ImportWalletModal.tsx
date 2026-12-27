@@ -342,7 +342,6 @@ ImportWalletModal.displayName = "ImportWalletModal";
 
 const styles = StyleSheet.create({
   sheet: {
-    maxHeight: "90%",
     padding: 24,
   },
   link: {

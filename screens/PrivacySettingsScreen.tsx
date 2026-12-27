@@ -323,6 +323,14 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     [patchUser]
   );
 
+  // One save failed while another went through: ask what the account ended up with.
+  const missed = useRef(false);
+  useEffect(() => {
+    if (saving || !missed.current) return;
+    missed.current = false;
+    void syncFromServer();
+  }, [saving, syncFromServer]);
+
   /**
    * `updates` are top-level profile fields; `customsUpdates` are merged into
    * the profile's `customs` blob. `AuthService.updateProfile` posts FormData,
@@ -348,6 +356,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       logger.error('Failed to update setting', error);
       toastError(error, t('settings.failedUpdateSetting'));
       // Back to what the account really has: the switches follow it once nothing is on its way.
+      missed.current = true;
       const { hideFollowers, isPrivate, hideBadgeAndBalance } = initial;
       optimisticPatch({ hideFollowers, isPrivate, hideBadgeAndBalance, customs });
     } finally {

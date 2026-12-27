@@ -144,7 +144,7 @@ const StoreForm: React.FC<{
   const [description, setDescription] = useSurfaceDraft("components/Stores/MyStoreTab.tsx:description:0", existing?.description ?? "", existing?.id ?? "new");
   const [avatarUrl, setAvatarUrl] = useState(existing?.avatar_url ?? "");
   const [bannerUrl, setBannerUrl] = useState(existing?.banner_url ?? "");
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [uploading, setUploading] = useState<"avatar" | "banner" | null>(null);
 
   // Re-seed when the sheet opens for a different store
@@ -203,7 +203,7 @@ const StoreForm: React.FC<{
     <SheetModal visible={visible} onRequestClose={onClose} onDismiss={onDismiss}>
       <View style={styles.backdrop}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <View style={[styles.sheet, GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
+          <View style={[styles.sheet, GLASS_PANEL_CLEAR, { maxHeight: windowHeight * 0.9, paddingBottom: insets.bottom + 16 }]}>
             <DrawerSurface />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
@@ -311,6 +311,7 @@ const ListingForm: React.FC<{
 }> = ({ visible, storeId, onClose, editing }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const createListing = useCreateListing();
   const updateListing = useUpdateListing();
   // Edits keep their own drafts so they never mix with a half-written new listing.
@@ -468,7 +469,7 @@ const ListingForm: React.FC<{
     <SheetModal visible={visible} onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <View style={[styles.sheet, GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 16 }]}>
+          <View style={[styles.sheet, GLASS_PANEL_CLEAR, { maxHeight: windowHeight * 0.9, paddingBottom: insets.bottom + 16 }]}>
             <DrawerSurface />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{editing ? t("stores.editListing") : t("stores.newListing")}</Text>
@@ -705,7 +706,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
   intent,
 }) => {
   const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const rowStyle = styles.row;
   const {
@@ -1123,7 +1124,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
             onPress={closeListingMenu}
             accessibilityLabel={t("common.close")}
           />
-          <View style={[styles.sheet, GLASS_PANEL_CLEAR, { paddingBottom: insets.bottom + 8 }]}>
+          <View style={[styles.sheet, GLASS_PANEL_CLEAR, { maxHeight: windowHeight * 0.9, paddingBottom: insets.bottom + 8 }]}>
             <DrawerSurface />
             <Text style={styles.menuTitle} numberOfLines={2}>
               {menuListing?.title}
@@ -1226,7 +1227,6 @@ const styles = StyleSheet.create({
     borderColor: SHEET_GLASS_BORDER,
     paddingHorizontal: 18,
     paddingTop: 16,
-    maxHeight: "90%",
   },
   sheetHeader: {
     flexDirection: "row",

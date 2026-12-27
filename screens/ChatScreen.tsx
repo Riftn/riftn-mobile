@@ -2090,8 +2090,8 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
 
   const onLongPressMessage = useCallback(
-    (message: DmMessage, layout: MessageLayout, mine: boolean) => menu.open({ message, layout, mine, inset: ride.lift.value }),
-    [menu, ride.lift],
+    (message: DmMessage, layout: MessageLayout, mine: boolean) => menu.open({ message, layout, mine, inset: ride.rise.value }),
+    [menu, ride.rise],
   );
 
   // Translate on one message translates every message above it too, as on web.
@@ -3051,6 +3051,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               {canSchedule ? <ScheduledStrip items={scheduled.items} onOpen={() => setScheduledVisible(true)} /> : null}
               <ChatInputBar
                 noteGesture={noteGesture}
+                trayLift={ride.tray}
                 onSchedulePress={canSchedule ? handleSchedulePress : undefined}
                 scheduledCount={scheduled.items.length}
                 onSendText={onSendText}

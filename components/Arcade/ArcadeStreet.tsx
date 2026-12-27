@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import { StatusBar, StyleSheet, View } from "react-native";
+import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 import { useIsFocused } from "@react-navigation/native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { WITHHELD_GAMES } from "../../config/arcade-games";
+import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import StreetWait, { STREET_NIGHT } from "./StreetWait";
 
 const PAGE = "https://riftn.com/arcade/street";
-const NIGHT = "#070912";
 /** A connection too slow for the street gets the list instead. */
 const PATIENCE_MS = 20_000;
 
@@ -26,12 +27,13 @@ interface Props {
 
 /** The Arcade as a street at night: riftn.com's own page, with games and people opened on this app's screens. */
 export default function ArcadeStreet({ kids, covered, onBack, onList, onFailed, onGame, onPerson }: Props) {
-  const { t, i18n } = useTranslation(), insets = useSafeAreaInsets(), focused = useIsFocused();
+  const { i18n } = useTranslation(), focused = useIsFocused();
   const page = useRef<WebView>(null);
   const [ready, setReady] = useState(false), [attempt, setAttempt] = useState(0);
   const without = [...WITHHELD_GAMES, ...(kids ? ["square"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
-  const [address] = useState(() => `${PAGE}?top=${Math.round(insets.top)}&bottom=${Math.round(insets.bottom)}&without=${without}`);
+  // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_CONTENT_INSET - 16}&without=${without}`);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
@@ -84,20 +86,12 @@ export default function ArcadeStreet({ kids, covered, onBack, onList, onFailed, 
         }}
       />
       {!ready && (
-        <View style={[StyleSheet.absoluteFill, styles.wait]}>
-          <ActivityIndicator color="#ffffff" size="large" />
-          <Pressable accessibilityRole="button" onPress={onBack} style={[styles.back, { top: insets.top }]}>
-            <Text style={styles.backWord}>{t("stages.back")}</Text>
-          </Pressable>
-        </View>
+        <Animated.View exiting={FadeOut.duration(220)} style={StyleSheet.absoluteFill}>
+          <StreetWait onBack={onBack} />
+        </Animated.View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: NIGHT },
-  wait: { backgroundColor: NIGHT, alignItems: "center", justifyContent: "center" },
-  back: { position: "absolute", start: 0, minHeight: 44, justifyContent: "center", paddingHorizontal: 16 },
-  backWord: { color: "#ffffff", fontSize: 14, fontWeight: "600" },
-});
+const styles = StyleSheet.create({ page: { flex: 1, backgroundColor: STREET_NIGHT } });

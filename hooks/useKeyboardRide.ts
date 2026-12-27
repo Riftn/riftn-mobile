@@ -1,8 +1,9 @@
-import { useCallback, useContext, useEffect, useRef } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import { Dimensions, Keyboard, Platform, StatusBar, type KeyboardEvent, type LayoutChangeEvent, type View } from "react-native";
 import { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { initialSafeAreaMetrics } from "../libs/initialSafeAreaMetrics";
+import { MOTION } from "../theme/motion";
 import { keyboardTopFromEvent } from "../libs/keyboard-composer";
 import { useKeyboardLiftValue } from "./useKeyboardLiftValue";
 import { selfLiftingComposers } from "./useComposerKeyboard";
@@ -142,6 +143,9 @@ export function useKeyboardRide(place: string = "page", resting: number = 0): { 
   return { ref, lift };
 }
 
+/** Holds the composer up over a drawer that sits where the keys do. */
+export type TrayLift = { raise: (height: number) => void; lower: () => void };
+
 /** How long a new line takes to push the ones above it up while the keys are out. */
 const LINE_MS = 120;
 
@@ -156,12 +160,19 @@ const LINE_MS = 120;
 export function useChatRide(place?: string) {
   const { ref, lift } = useKeyboardRide(place);
   const space = useSharedValue(0);
+  // A drawer in the keys' place (see useComposerTray): the higher of the two wins.
+  const drawer = useSharedValue(0);
+  const rise = useDerivedValue(() => Math.max(lift.value, drawer.value));
+  const tray = useMemo<TrayLift>(() => ({
+    raise: (height) => { drawer.value = lift.value >= height ? height : withTiming(height, { duration: MOTION.open, easing: CATCH_UP.easing }); },
+    lower: () => { if (drawer.value > 0) drawer.value = withTiming(0, { duration: MOTION.close, easing: CATCH_UP.easing }); },
+  }), [drawer, lift]);
   const setSpace = useCallback((height: number) => {
     const next = Math.max(0, height);
-    space.value = lift.value > 0 ? withTiming(next, { duration: LINE_MS }) : next;
-  }, [lift, space]);
+    space.value = rise.value > 0 ? withTiming(next, { duration: LINE_MS }) : next;
+  }, [rise, space]);
   const onSpace = useCallback((e: LayoutChangeEvent) => setSpace(e.nativeEvent.layout.height), [setSpace]);
-  const composer = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
-  const lines = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, lift.value - space.value) }] }));
-  return { ref, lift, onSpace, setSpace, composer, lines };
+  const composer = useAnimatedStyle(() => ({ transform: [{ translateY: -rise.value }] }));
+  const lines = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, rise.value - space.value) }] }));
+  return { ref, rise, tray, onSpace, setSpace, composer, lines };
 }

@@ -15,7 +15,8 @@
  */
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import DarkPageModal from "../ui/DarkPageModal";
 import { Image } from "expo-image";
 import Slider from "@react-native-community/slider";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -124,7 +125,7 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
   const step = (d: number) => setStyleIndex((i) => (i + d + STYLES.length) % STYLES.length);
 
   return (
-    <Modal visible={visible} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <DarkPageModal visible={visible} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View style={[styles.root, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.header}>
           <View style={styles.logo}>
@@ -213,7 +214,7 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
           />
         </View>
       </View>
-    </Modal>
+    </DarkPageModal>
   );
 }
 
