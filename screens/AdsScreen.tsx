@@ -96,6 +96,8 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
     </>
   );
 
+  const openPrices = () => navigation.navigate(ScreenNames.Advertise);
+
   return (
     <View style={styles.root}>
       <ScreenHeader
@@ -121,14 +123,14 @@ export default function AdsScreen({ navigation, route }: AppStackScreenProps<Scr
         {advanced ? <View style={styles.tabs}><GlowTabs value={tab} onChange={setTab} tabs={tabs} /></View> : null}
         {/* Scroller keeps its title in the middle, so the switch moves down here. */}
         {scroller ? <View style={[adStyles.between, styles.mode]}>{modeSwitch}</View> : null}
-        {!advanced ? <AdsEasyView data={data} onOpen={open} onPromote={promote} />
+        {!advanced ? <AdsEasyView data={data} onOpen={open} onPromote={promote} onPrices={openPrices} />
           : tab === "feedback" ? <AdDashboard campaign={feedbackFor} select={setFeedbackFor} />
             : tab === "billing" ? <AdsBilling />
               : <AdsAdvanced level={tab} data={data} onOpen={open} onNew={() => setCreating(true)} />}
-        {!advanced || tab === "billing" ? (
+        {(advanced ? tab === "billing" : data.campaigns.some((campaign) => campaign.status !== "archived") || !!revenue.data) ? (
           <View style={[styles.inset, { gap: 12 }]}>
             {revenue.data ? <Text style={adStyles.muted}>{t("creatorSupport.revenue", { amount: revenue.data.toFixed(4) })}</Text> : null}
-            <KitButton variant="quiet" label={t("ads.seePrices")} onPress={() => navigation.navigate(ScreenNames.Advertise)} />
+            <KitButton variant="quiet" label={t("ads.seePrices")} onPress={openPrices} />
           </View>
         ) : null}
       </ScrollView>

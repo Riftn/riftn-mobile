@@ -169,6 +169,13 @@ export const IMMERSIVE_LIGHT = 'immersive-light' as const;
 export const SCROLLER_LIGHT = 'scroller-light' as const;
 
 /** Saved picks that paint ink on white. */
+const BRIGHT_ACCENTS = new Set<string>(['hazy', 'swarms', 'lavalamp', 'island']);
+
+/** Words on a chip filled with the accent of a scenery theme: the brighter ones carry white, as on web. */
+export function pickedInk(theme: string): string {
+  return BRIGHT_ACCENTS.has(theme) ? '#FFFFFF' : '#0B0B0C';
+}
+
 export function isLightChoice(choice: string): boolean {
   return choice === IMMERSIVE_LIGHT || choice === SYSTEM_LIGHT || choice === MINIMAL_LIGHT || choice === SCROLLER_LIGHT;
 }

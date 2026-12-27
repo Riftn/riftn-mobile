@@ -3,12 +3,13 @@
  * /builder/preview/:id screen, which is where the links @assistant sends land.
  */
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { useTranslation } from "react-i18next";
 import { openInApp } from "../../libs/links.utils";
 import { builderStorageBase, loadBuilderAppHtml } from "../../services/builder.service";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { PageEmpty } from "../page/PageKit";
 
 /**
  * Renders a generated app. The HTML is untrusted, AI-written code: no bridge
@@ -62,11 +63,7 @@ function MirroredAppView({ projectId, version, nonce }: { projectId: string; ver
   }, [projectId, version, nonce]);
 
   if (failed) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.dim}>{t("builder.notAvailable")}</Text>
-      </View>
-    );
+    return <PageEmpty icon="wand" title={t("builder.notAvailable")} />;
   }
   if (!html) {
     return (
@@ -98,5 +95,4 @@ function MirroredAppView({ projectId, version, nonce }: { projectId: string; ver
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  dim: { color: "#949499", fontSize: 14, textAlign: "center" },
 });

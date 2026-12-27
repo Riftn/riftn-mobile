@@ -45,6 +45,7 @@ import { useFrostFollow } from "../../hooks/useFrostFollow";
 import { FrostFollowContext } from "../theme/CardFrost";
 import { FEED_PAGE_LEAD } from "../../libs/pageLead";
 import FeedLoadError from "./FeedLoadError";
+import { PageEmpty } from "../page/PageKit";
 
 const noop = () => {};
 
@@ -581,10 +582,9 @@ const InfiniteFeedBase: React.FC<
       );
     } else if (isEmpty) {
       sections.push(
-        <View key="feed-empty" className="items-center justify-center px-6 py-10">
-          {emptyComponent ?? (
-            <Text className="text-theme-neutrals-400 text-sm">{t("feed.noPostsYet")}</Text>
-          )}
+        // As wide as the posts it stands in for; it brings its own padding.
+        <View key="feed-empty">
+          {emptyComponent ?? <PageEmpty title={t("feed.noPostsYet")} />}
         </View>,
       );
     }

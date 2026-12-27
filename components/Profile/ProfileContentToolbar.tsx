@@ -4,11 +4,11 @@ import React from "react";
 import { Keyboard, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
-import { useSceneText } from "../../theme/sceneText";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import GlassModal from "../ui/GlassModal";
+import { SceneGlass, useTilePane } from "../page/tileGlass";
 import { useProfileViewMode, useSetProfileViewMode } from "../../libs/profileViewMode";
 
 
@@ -101,7 +101,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   const { t } = useTranslation();
   const [isSearchOpen, setIsSearchOpen] = React.useState(Boolean(search));
   const [isSortOpen, setIsSortOpen] = React.useState(false);
-  const onScene = useSceneText();
+  const glass = useTilePane();
   // Written dark; System Light's tone pass turns these to ink on white.
   const { isMinimal, theme } = useAppTheme();
   const ink = "#FFFFFF";
@@ -171,7 +171,8 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
     <View className="px-2 pb-2">
       {isSearchOpen ? (
         // The open search is a field drawn by a glowing Beam line, not a box.
-        <View ref={searchRow} collapsable={false} style={styles.row}>
+        <View ref={searchRow} collapsable={false} style={[styles.row, glass && styles.onGlass]}>
+          <SceneGlass />
           <Icon name="Search" size={16} color={ink} />
           <TextInput
             ref={searchInputRef}
@@ -212,7 +213,8 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
       ) : (
         // Quiet Row: one sort word that opens a glass menu, then bare search
         // and filter icons. No boxes.
-        <View style={styles.row}>
+        <View style={[styles.row, glass && styles.onGlass]}>
+          <SceneGlass />
           {showViewToggle && (
             // Grid or list, on the side away from search and filters. The
             // chosen view is lit, the other dimmed.
@@ -243,7 +245,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
             accessibilityValue={{ text: t(current.labelKey, current.fallback) }}
             style={styles.sortTrigger}
           >
-            <Text className="text-white text-sm font-semibold" style={onScene} numberOfLines={1}>{t(current.labelKey, current.fallback)}</Text>
+            <Text className="text-white text-sm font-semibold" numberOfLines={1}>{t(current.labelKey, current.fallback)}</Text>
             <Icon name="ChevronDown" size={15} color={ink} />
           </Pressable>
           <View style={{ flex: 1 }} />
@@ -322,6 +324,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", height: 40, gap: 2 },
+  onGlass: { paddingHorizontal: 4 },
   sortTrigger: { flexDirection: "row", alignItems: "center", gap: 4, height: 40, paddingLeft: 4, paddingRight: 8 },
   iconButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   viewToggle: { flexDirection: "row", alignItems: "center", marginRight: 2 },

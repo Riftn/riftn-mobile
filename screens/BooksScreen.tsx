@@ -208,7 +208,7 @@ export default function BooksScreen() {
   ) : null;
 
   const listBlock = list === null ? (
-    shelfFailed === tab ? <LoadErrorState onRetry={() => { setShelfFailed(null); setEpoch((e) => e + 1); }} /> : <RowsSkeleton />
+    shelfFailed === tab ? <LoadErrorState gutter={12} onRetry={() => { setShelfFailed(null); setEpoch((e) => e + 1); }} /> : <RowsSkeleton />
   ) : list.length ? (
     <ScenePane gutter={12} style={{ marginTop: 8 }}>
       {list.map(({ book: b, progress }) => bookRow(
@@ -219,20 +219,20 @@ export default function BooksScreen() {
       ))}
     </ScenePane>
   ) : tab === "library" ? (
-    <PageEmpty icon="books" title={tx("emptyLibraryTitle")} action={<KitButton label={tx("browseBooks")} onPress={() => setTab("foryou")} />} />
+    <PageEmpty gutter={12} icon="books" title={tx("emptyLibraryTitle")} action={<KitButton label={tx("browseBooks")} onPress={() => setTab("foryou")} />} />
   ) : (
-    <PageEmpty icon="books" title={tx("emptyShelfTitle")} action={<KitButton label={tx("publish")} onPress={publish} />} />
+    <PageEmpty gutter={12} icon="books" title={tx("emptyShelfTitle")} action={<KitButton label={tx("publish")} onPress={publish} />} />
   );
 
   let body: React.ReactNode;
   if (failed && !home) {
-    body = <LoadErrorState onRetry={refresh} />;
+    body = <LoadErrorState gutter={12} onRetry={refresh} />;
   } else if (searchFailed) {
-    body = <LoadErrorState onRetry={() => setEpoch((e) => e + 1)} />;
+    body = <LoadErrorState gutter={12} onRetry={() => setEpoch((e) => e + 1)} />;
   } else if (found) {
     body = found.length
       ? <ScenePane gutter={12} style={{ marginTop: 8 }}>{found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`))}</ScenePane>
-      : <PageEmpty icon="books" title={tx("nothingFound")} />;
+      : <PageEmpty gutter={12} icon="books" title={tx("nothingFound")} />;
   } else if (tab === "foryou") {
     body = home ? (
       <>

@@ -178,3 +178,17 @@ it('gives an Android sheet the whole window, and the same page outside a sheet i
   expect([plain.height(), plain.top(), plain.bottom()]).toEqual([undefined, 32, 24]);
   [composer, bell, plain].forEach((p) => p.done());
 });
+
+it('draws a black page black behind the clock and the buttons, on both phones', () => {
+  const strips = (name: string) => {
+    let tree!: ReturnType<typeof create>;
+    act(() => { tree = create(<MediaSteadyPage name={name} routeKey={`${name}-1`} navigation={stack()}>page</MediaSteadyPage>); });
+    const found = tree.root.findAll((node) => (node.type as any) === 'View' && node.props.testID === 'black-page-strips').map((node) => node.props.style);
+    act(() => tree.unmount());
+    return found;
+  };
+  expect(strips(ScreenNames.ArcadeGame)).toEqual([expect.objectContaining({ top: 0, bottom: 0, backgroundColor: '#000' })]);
+  Platform.OS = 'ios';
+  expect(strips(ScreenNames.WrapUp)).toEqual([expect.objectContaining({ top: -32, bottom: -24 })]);
+  expect(strips(ScreenNames.FeedDetail)).toEqual([]);
+});

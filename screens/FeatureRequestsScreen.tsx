@@ -1803,7 +1803,7 @@ function FeatureRequestsBoard() {
               onPress={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
               style={styles.mineFilter}
             >
-              <AccentButtonGradient neutral style={[styles.searchFilter, mineOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+              <AccentButtonGradient neutral={!skin || mineOnly} style={[styles.searchFilter, mineOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
                 <Text numberOfLines={1} style={[styles.searchFilterText, scroller && mineOnly && chipTextOn]}>
                   {t("features.myRequests", "My prompts")}
                 </Text>
@@ -1817,7 +1817,7 @@ function FeatureRequestsBoard() {
             onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
             style={styles.savedFilter}
           >
-            <AccentButtonGradient neutral style={[styles.searchFilter, savedOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+            <AccentButtonGradient neutral={!skin || savedOnly} style={[styles.searchFilter, savedOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
               <Text numberOfLines={1} style={[styles.searchFilterText, scroller && savedOnly && chipTextOn]}>
                 {t("buildSaved.chip")}
               </Text>

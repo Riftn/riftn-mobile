@@ -89,10 +89,10 @@ export const ChatCard = memo(ChatCardComponent);
 
 export type ChatListTab = "all" | "unread" | "groups" | "requests";
 
-/** The gap around what stands above the chats, and the list's side room (a pane keeps 8 of its own). Rows touch, 16px in. */
-export function useChatListSpacing(): { gap: number; inset: number } {
+/** The gap around what stands above the chats, and the side room of the pane over them: the same 8 the chats' own panes keep. */
+export function useChatListSpacing(): { gap: number; side: number } {
   const { skin } = useAppTheme();
-  return skin?.material === "scene" ? { gap: 10, inset: 4 } : { gap: 0, inset: 0 };
+  return skin?.material === "scene" ? { gap: 10, side: 8 } : { gap: 0, side: 0 };
 }
 
 const styles = StyleSheet.create({

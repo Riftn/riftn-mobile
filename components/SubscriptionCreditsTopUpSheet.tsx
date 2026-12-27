@@ -78,27 +78,18 @@ const SubscriptionCreditsTopUpSheet: React.FC<Props> = ({ visible, onClose }) =>
             <>
               <View className="flex-row mb-3" style={{ gap: 8 }}>
                 {PRESETS.map((value) => (
-                  <TouchableOpacity
+                  <KitButton
                     key={value}
+                    label={`$${value}`}
+                    selected={preset === value}
                     disabled={busy}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: preset === value }}
                     onPress={() => {
                       setPreset(value);
                       setCustom.complete(custom, "");
                     }}
-                    activeOpacity={0.7}
-                    className="flex-1"
-                  >
-                    {/* The fill sits on an inner view: themes repaint a pressable's own background. */}
-                    <View
-                      className={`h-10 rounded-xl border items-center justify-center ${
-                        preset === value ? "bg-white border-white" : "bg-white/5 border-white/10"
-                      }`}
-                    >
-                      <Text className={`text-sm font-semibold ${preset === value ? "text-black" : "text-white"}`}>${value}</Text>
-                    </View>
-                  </TouchableOpacity>
+                    style={{ flex: 1 }}
+                    fit
+                  />
                 ))}
               </View>
 

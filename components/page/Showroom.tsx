@@ -135,16 +135,16 @@ export function ShowHeroText({ children, lines }: { children: React.ReactNode; l
 }
 
 /** The picture is dark in every theme, so its button is always the bright one. */
-export function ShowHeroButton({ label, icon, onPress }: { label: string; icon?: React.ReactNode; onPress: () => void }) {
+export function ShowHeroButton({ label, icon, quiet, onPress }: { label: string; icon?: React.ReactNode; quiet?: boolean; onPress: () => void }) {
   const { theme } = useAppTheme();
   const c = useKitColors();
-  const hazy = theme === "hazy";
+  const hazy = theme === "hazy" && !quiet;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ marginTop: 6, opacity: pressed ? 0.85 : 1 })}>
-      <View style={[styles.heroButton, { borderRadius: c.scroller ? 22 : c.isMinimal ? 0 : 10 }]}>
+      <View style={[styles.heroButton, { borderRadius: c.scroller ? 22 : c.isMinimal ? 0 : 10 }, quiet && styles.heroButtonQuiet]}>
         {hazy ? <LinearGradient pointerEvents="none" colors={["#a391fc", "#f39bff"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} /> : null}
         {icon ?? null}
-        <Text style={[styles.heroButtonLabel, hazy && { color: "#160c2b" }]}>{label}</Text>
+        <Text style={[styles.heroButtonLabel, hazy && { color: "#160c2b" }, quiet && { color: "#FFFFFF" }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -273,6 +273,7 @@ const styles = StyleSheet.create({
   heroTitle: { color: "#FFFFFF", fontSize: 34, lineHeight: 38, fontWeight: "800", letterSpacing: -1.1 },
   heroText: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20 },
   heroButton: { minHeight: 44, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, overflow: "hidden", backgroundColor: "#FFFFFF" },
+  heroButtonQuiet: { backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   heroButtonLabel: { color: "#111114", fontSize: 14, fontWeight: "700" },
   dots: { position: "absolute", right: SHOW_GUTTER, bottom: 16, flexDirection: "row", gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" },

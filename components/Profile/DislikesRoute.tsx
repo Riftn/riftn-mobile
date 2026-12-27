@@ -131,9 +131,9 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   const emptyComponent = loading ? (
     <ProfilePostsLoading cinematic={cinematic} inset={cinematic ? 8 : 0} />
   ) : error ? (
-    <ProfileTabError message={error} onRetry={load} />
+    <ProfileTabError gutter={cinematic ? 0 : 16} message={error} onRetry={load} />
   ) : (
-    <ProfileEmptyState
+    <ProfileEmptyState gutter={cinematic ? 0 : 16}
       kind="posts"
       title={kind === "likes"
         ? (isPrivate ? t("profile.likesPrivateTitle") : t("profile.likesEmptyTitle"))

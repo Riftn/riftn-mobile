@@ -181,8 +181,8 @@ export default function CreatorGalleryScreen() {
     </ScrollView> : <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 100 }} scrollEventThrottle={200}
       onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; if (list.hasNextPage && !list.isFetchingNextPage && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) void list.fetchNextPage(); }}>
       {list.isLoading && <MosaicSkeleton />}
-      {list.isError && <LoadErrorState onRetry={list.refetch} />}
-      {!list.isLoading && !list.isError && !items.length && <PageEmpty icon="creator" title={t('creator.gallery.empty')} />}
+      {list.isError && <LoadErrorState gutter={12} onRetry={list.refetch} />}
+      {!list.isLoading && !list.isError && !items.length && <PageEmpty gutter={12} icon="creator" title={t('creator.gallery.empty')} />}
       <View style={{ flexDirection: 'row', gap: 10 }}>{[0, 1].map(column => <View key={column} style={{ flex: 1 }}>{items.filter((_, i) => i % 2 === column).map(row => <MosaicImage key={row.id} item={row} onPress={() => nav.setParams({ id: row.id, commentId: undefined, comment: undefined })} />)}</View>)}</View>
       {list.isFetchingNextPage && <ActivityIndicator color="#A1A1AA" style={{ marginTop: 8 }} />}
     </ScrollView>}

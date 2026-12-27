@@ -18,6 +18,7 @@ jest.mock('../../services/auth.service', () => ({ AuthService: {
 } }));
 jest.mock('../../libs', () => ({ toastError: jest.fn() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('../../components/page/PageKit', () => ({ PageEmpty: 'PageEmpty', KitButton: 'KitButton' }));
 const mockStorage = new Map<string, string>();
 jest.mock('../../libs/storage', () => ({ storage: {
   getString: (k: string) => mockStorage.get(k),

@@ -209,9 +209,9 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
         isLoading ? (
           <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
         ) : isError ? (
-          <LoadErrorState onRetry={refetch} />
+          <LoadErrorState gutter={16} onRetry={refetch} />
         ) : (
-          <PageEmpty
+          <PageEmpty gutter={16}
             icon="fractions"
             title={t(debounced ? "fractions.noSearchMatch" : "fractions.noneForSale")}
             body={debounced ? undefined : t("fractions.startTheMarketHint")}

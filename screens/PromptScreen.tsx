@@ -47,7 +47,8 @@ import { useNoPageSwipeWhileTyping } from "../hooks/useNoPageSwipeWhileTyping";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import { SceneGlass, ScenePane } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { KitButton, SceneGlass, ScenePane, useSideGap } from "../components/page/PageKit";
 
 type Stage = "input" | "tune";
 
@@ -69,6 +70,7 @@ export default function PromptScreen() {
   // Minimal: the suggestion cards become a hairline-ruled list; the composer
   // and buttons keep their fill.
   const { isMinimal } = useAppTheme();
+  const side = useSideGap();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
 
@@ -168,16 +170,18 @@ export default function PromptScreen() {
         keyboardVerticalOffset={keyboardOffset}
       >
         <ScrollView
-          contentContainerStyle={styles.body}
+          contentContainerStyle={[styles.body, { paddingHorizontal: side }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {stage === "input" && (
             <>
-              <Text style={styles.title}>{t("promptFeed.headline")}</Text>
-              <Text style={styles.subtitle}>
-                {t("promptFeed.subheadline")}
-              </Text>
+              <ScenePane style={styles.intro} gutter={side}>
+                <Text style={styles.title}>{t("promptFeed.headline")}</Text>
+                <Text style={styles.subtitle}>
+                  {t("promptFeed.subheadline")}
+                </Text>
+              </ScenePane>
 
               <View style={styles.composer}>
                 <SceneGlass radius={12} />
@@ -218,37 +222,28 @@ export default function PromptScreen() {
                 })}
               </View>
 
-              <Pressable
-                style={styles.skip}
+              <KitButton
+                variant="quiet"
+                label={t("promptFeed.skip")}
                 onPress={() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })}
-              >
-                <Text style={styles.skipText}>
-                  {t("promptFeed.skip")}
-                </Text>
-              </Pressable>
+                style={{ marginTop: 16 }}
+              />
             </>
           )}
 
           {stage === "tune" && (
             <View style={styles.tune}>
-              <Text style={styles.title}>{t("promptFeed.timelineReady")}</Text>
+              <ScenePane style={styles.intro} gutter={side}>
+                <Text style={styles.title}>{t("promptFeed.timelineReady")}</Text>
+              </ScenePane>
               {weights.length === 0 ? (
                 categoriesLoaded && categories.length === 0 ? (
-                  <View style={styles.loadFailed}>
-                    <Text style={styles.loadFailedText}>{t("common.failedToLoad")}</Text>
-                    <Pressable
-                      onPress={() => loadCategories(true)}
-                      accessibilityRole="button"
-                      style={styles.retryBtn}
-                    >
-                      <Text style={styles.retryText}>{t("common.retry")}</Text>
-                    </Pressable>
-                  </View>
+                  <LoadErrorState onRetry={() => loadCategories(true)} gutter={side} />
                 ) : (
                   <PageContentSkeleton style={{ marginTop: 24 }} />
                 )
               ) : (
-                <ScenePane style={styles.sliders}>
+                <ScenePane style={styles.sliders} gutter={side}>
                   {weights.map((w) => (
                     <View key={w.id} style={styles.sliderRow}>
                       <Text style={styles.sliderLabel} numberOfLines={1}>
@@ -272,15 +267,13 @@ export default function PromptScreen() {
               )}
 
               {/* With no weights Save would store "" and clear the home category. */}
-              <Pressable
-                style={[styles.saveBtn, weights.length === 0 && styles.saveBtnDisabled]}
+              <KitButton
+                label={t("promptFeed.save")}
+                icon={<Icon name="Check" size={17} />}
                 onPress={handleSave}
                 disabled={weights.length === 0}
-                accessibilityState={{ disabled: weights.length === 0 }}
-              >
-                <Icon name="Check" size={17} color="#000000" />
-                <Text style={styles.saveText}>{t("promptFeed.save")}</Text>
-              </Pressable>
+                style={{ marginTop: 16, alignSelf: "stretch" }}
+              />
             </View>
           )}
         </ScrollView>
@@ -304,7 +297,8 @@ const styles = StyleSheet.create({
   backBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   headerTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
 
-  body: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 40, alignItems: "center" },
+  body: { paddingTop: 28, paddingBottom: 40, alignItems: "center" },
+  intro: { width: "100%", alignItems: "center", marginBottom: 16 },
   title: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", textAlign: "center" },
   subtitle: {
     color: "#A1A1AA",
@@ -312,7 +306,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
     marginTop: 8,
-    marginBottom: 22,
   },
 
   composer: {
@@ -353,23 +346,8 @@ const styles = StyleSheet.create({
   // Rows butt up; a top rule closes the list above the first one.
   minimalSuggestions: { gap: 0, borderTopWidth: 1, borderTopColor: MINIMAL_HAIRLINE },
   suggestionText: { color: "#D4D4D8", fontSize: 13, flex: 1, lineHeight: 18 },
-  skip: { marginTop: 24, paddingVertical: 8 },
-  skipText: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
 
   tune: { width: "100%", alignItems: "center" },
-  loadFailed: { alignItems: "center", gap: 14, marginTop: 8 },
-  loadFailedText: { color: "#A1A1AA", fontSize: 13.5, lineHeight: 20, textAlign: "center" },
-  retryBtn: {
-    height: 40,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   sliders: { width: "100%", gap: 14, marginTop: 4 },
   sliderRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   sliderLabel: { color: "#FFFFFF", fontSize: 13, width: 104 },
@@ -381,18 +359,4 @@ const styles = StyleSheet.create({
     textAlign: "right",
     fontVariant: ["tabular-nums"],
   },
-
-  saveBtn: {
-    marginTop: 26,
-    width: "100%",
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
-  saveBtnDisabled: { opacity: 0.35 },
-  saveText: { color: "#000000", fontSize: 15, fontWeight: "700" },
 });

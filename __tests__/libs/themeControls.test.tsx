@@ -172,6 +172,20 @@ it('shows which key is picked when every key shares one material', () => {
   expect(key()).toMatchObject(surface);
 });
 
+it('fills a picked white chip with the accent of a painted theme, and keeps its small corner', () => {
+  const surface = { backgroundColor: 'rgba(8,24,48,0.3)', borderColor: 'rgba(255,255,255,0.3)', borderRadius: 12 };
+  const accent = { backgroundColor: 'rgb(159,196,240)', borderColor: 'rgb(159,196,240)' };
+  setControlMaterial({ surface, picked: { borderColor: 'rgba(255,255,255,0.45)' }, pickedSolid: accent, pickedInk: '#0B0B0C', foreground: '#FFFFFF' });
+  const chip = (selected: boolean) => controlProps({ onPress: jest.fn(), accessibilityState: { selected },
+    style: { borderRadius: 8, backgroundColor: selected ? '#FFFFFF' : 'rgba(255,255,255,0.06)' },
+    children: createElement('Text', { style: { color: selected ? '#09090B' : '#A1A1AA' } }, 'Newest') });
+  const word = (props: { children: { props: { style: unknown } } }) => flatten(props.children.props.style).color;
+  expect(flatten(chip(true).style)).toMatchObject({ ...accent, borderRadius: 8 });
+  expect(word(chip(true))).toBe('#0B0B0C');
+  expect(flatten(chip(false).style)).toMatchObject({ backgroundColor: surface.backgroundColor, borderRadius: 8 });
+  expect(word(chip(false))).toBe('#FFFFFF');
+});
+
 it('leaves the one white main button alone where the colour pass turns it to ink, and nothing else', () => {
   const material = { surface: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 }, foreground: '#FFFFFF' };
   const main = { onPress: jest.fn(), style: { backgroundColor: '#FFFFFF' },

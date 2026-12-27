@@ -41,9 +41,9 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
   const emptyComponent = loading ? (
     <ProfilePostsLoading cinematic={cinematic} inset={cinematic ? 8 : 0} />
   ) : error ? (
-    <ProfileTabError message={error} onRetry={load} />
+    <ProfileTabError gutter={cinematic ? 0 : 16} message={error} onRetry={load} />
   ) : (
-    <ProfileEmptyState kind="pinned" title={t("profile.noPinnedPosts")} />
+    <ProfileEmptyState gutter={cinematic ? 0 : 16} kind="pinned" title={t("profile.noPinnedPosts")} />
   );
 
   return (

@@ -37,7 +37,11 @@ function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, rad
   const { t } = useTranslation();
   const root = useRef<View>(null);
   const [viewport, setViewport] = useState<(MessageBox & { covered: number }) | null>(null);
-  const enter = useMemo(() => replyDrawer ? FadeInDown.duration(170) : undefined, [replyDrawer]);
+  // The menu moves in whole, its words with it. Fading only the words in left
+  // an empty pane standing there first.
+  const enter = useMemo(() => replyDrawer
+    ? FadeInDown.duration(170)
+    : FadeInDown.duration(120).withInitialValues({ opacity: 1, transform: [{ translateY: 8 }] }), [replyDrawer]);
   const appear = useMemo(() => FadeIn.duration(100), []);
   useBackPress(onClose);
   useEffect(() => {
@@ -86,14 +90,14 @@ function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, rad
             drawerStyle,
             "bottom" in placement ? { ...placement, bottom: placement.bottom + reserved } : placement,
           ]}>
-            {/* The base stays opaque even while the controls fade in. The
-                full material, not the flush-bar tint: on frosted themes
+            {/* The base is opaque from the first frame. The full
+                material, not the flush-bar tint: on frosted themes
                 (Winter) that tint is see-through, and the page read
                 straight through the actions. */}
             <MessageSurface radius={radius} />
             <ScrollView keyboardShouldPersistTaps="always" showsVerticalScrollIndicator={false}
               style={{ flexGrow: 0 }} nestedScrollEnabled>
-              <Animated.View entering={appear}>{children}</Animated.View>
+              {children}
             </ScrollView>
           </Animated.View>
         )}

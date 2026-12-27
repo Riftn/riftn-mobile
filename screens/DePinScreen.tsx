@@ -23,7 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane } from "../components/page/PageKit";
+import { ScenePane, useSideGap } from "../components/page/PageKit";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState, useUser } from "../context/AuthContext";
@@ -234,6 +234,7 @@ function FaqItem({ stem }: { stem: string }) {
 }
 
 export default function DePinScreen() {
+  const side = useSideGap();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isSignedIn } = useAuthState();
@@ -275,7 +276,7 @@ export default function DePinScreen() {
         <Text style={styles.heroTitle}>{t("depin.heroTitle")}</Text>
         <Text style={styles.heroBlurb}>{t("depin.heroBlurb")}</Text>
         </ScenePane>
-        <View style={styles.heroFigure}>
+        <View style={[styles.heroFigure, { marginHorizontal: side - 16 }]}>
           <Image
             source={EDGE_NETWORK_IMAGE}
             style={StyleSheet.absoluteFill}

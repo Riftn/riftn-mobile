@@ -18,7 +18,7 @@ import type { PromoteDraft } from "./PromoteSheet";
 
 const ORDER: AdCampaign["status"][] = ["active", "pending_review", "draft", "paused", "rejected", "completed"];
 
-export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen: (id: string) => void; onPromote: (draft?: PromoteDraft) => void }) {
+export function AdsEasyView({ data, onOpen, onPromote, onPrices }: { data: AdsData; onOpen: (id: string) => void; onPromote: (draft?: PromoteDraft) => void; onPrices: () => void }) {
   const { t } = useTranslation();
   const { data: account } = useAdAccount();
   const [adding, setAdding] = useState(false);
@@ -32,7 +32,12 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
   if (data.isLoading) return <PageContentSkeleton style={{ marginTop: 30 }} />;
   if (data.failed) return <AdsFailed retry={data.retry} />;
   if (!ads.length) {
-    return <ShowEmpty object="megaphone" title={t("ads.startTitle")} body={t("ads.startBody", { amount: `$${AD_CPM_USD}` })} action={promote} />;
+    return <ShowEmpty object="megaphone" title={t("ads.startTitle")} body={t("ads.startBody", { amount: `$${AD_CPM_USD}` })} action={
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {promote}
+        <ShowHeroButton quiet label={t("ads.seePrices")} onPress={onPrices} />
+      </View>
+    } />;
   }
   const rows = data.stats.filter((row) => ads.some((campaign) => campaign.id === row.campaign_id));
   const from = sinceDay(7);

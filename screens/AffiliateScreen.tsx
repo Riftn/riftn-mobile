@@ -481,7 +481,9 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             </View>
           ) : null}
         >
-          {showPreview && stats?.code ? landingPreview : (
+          {showPreview && stats?.code ? landingPreview : !loading && !stats?.code ? (
+            <LoadErrorState compact onRetry={onRefresh} />
+          ) : (
             <View style={[styles.shareImageWrap, format === "square" && styles.square, format === "story" && styles.story, showQr && styles.expandedQr]}>
               {stats?.code && !imgFailed ? (
                 <Image key={imageUrl} source={{ uri: imageUrl }} style={StyleSheet.absoluteFill}
@@ -491,11 +493,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
               {(loading || (!!stats?.code && !imgLoaded)) && (
                 <View style={styles.shareImagePlaceholder}>
                   <ActivityIndicator color="#FFFFFF" />
-                </View>
-              )}
-              {!loading && !stats?.code && (
-                <View style={styles.shareImagePlaceholder}>
-                  <LoadErrorState compact onRetry={onRefresh} />
                 </View>
               )}
               {imgFailed && (

@@ -8,7 +8,7 @@ jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, defau
 jest.mock('../../components/ui/FeedPillSurface', () => ({ FeedPillSurface: 'FeedPillSurface'}));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ canGoBack: () => false }) }));
-jest.mock("react-native", () => ({
+jest.mock("react-native", () => ({ StatusBar: "StatusBar",
   View: "View", Pressable: "Pressable", Platform: { OS: "ios" },
   StyleSheet: { absoluteFill: {} },
   useWindowDimensions: () => ({ width: 360 }),

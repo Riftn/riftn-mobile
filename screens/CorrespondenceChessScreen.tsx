@@ -17,7 +17,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, useKitColors } from '../components/page/PageKit';
 import ChessBoardNative, { type BoardMove } from '../components/games/ChessBoardNative';
 import CustomSwitch from '../components/ui/CustomSwitch';
 import { useAppTheme } from '../context/ThemeContext';
@@ -396,10 +396,11 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
 }
 
 function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const c = useKitColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: active }}>
-      <View style={[styles.choice, { backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.1)' }]}>
-        <Text style={[styles.choiceText, { color: active ? '#0B0B0C' : '#D4D4D8' }]}>{label}</Text>
+      <View style={[styles.choice, { backgroundColor: active ? c.activeBg : 'rgba(255,255,255,0.1)' }]}>
+        <Text style={[styles.choiceText, { color: active ? c.activeInk : '#D4D4D8' }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -546,7 +547,7 @@ const CorrespondenceChessScreen = () => {
           <Lobby wallet={wallet} onOpen={open} startComputer={route.params?.play === 'computer'} />
         ) : (
           <PageEmpty
-            icon={<Icon name="Crown" size={40} color={SOFT} />}
+            icon="arcade"
             title={t('games.signInToPlay')}
             body={t('games.chess.intro')}
             action={<KitButton label={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} />}

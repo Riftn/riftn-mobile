@@ -28,6 +28,7 @@ import { isMissing } from "../libs/missing";
 import { copyOfFlow, fetchPublicFlow, listFlows, saveFlows } from "../services/creator-flows.service";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import { PageEmpty } from "../components/page/PageKit";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -104,11 +105,11 @@ export default function CreatorFlowViewScreen() {
         }
       />
       {!flow ? (
-        <View style={styles.center}>
+        <View style={{ flex: 1 }}>
           {(routeOwn ? owned.isLoadingError : shared.isLoadingError && !isMissing(shared.error)) ? (
             <LoadErrorState onRetry={routeOwn ? owned.refetch : shared.refetch} />
           ) : shared.isError || routeOwn && !owned.isLoading ? (
-            <Text style={styles.muted}>{t("creatorFlow.notFound")}</Text>
+            <PageEmpty icon="creator" title={t("creatorFlow.notFound")} />
           ) : (
             <PageContentSkeleton />
           )}
@@ -140,8 +141,6 @@ export default function CreatorFlowViewScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  muted: { color: "#71717A", fontSize: 14, textAlign: "center" },
   copyBtn: {
     flexDirection: "row",
     alignItems: "center",

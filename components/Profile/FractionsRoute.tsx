@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
+import { KitButton } from "../page/PageKit";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { ProfileTabError, ProfileTilesLoading } from "./ProfileTabNote";
 import SellFractionsSheet, { type SellTarget } from "../Fractions/SellFractionsSheet";
@@ -176,20 +177,15 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
   const emptyComponent = isLoading ? (
     <View style={styles.underTabs}><ProfileTilesLoading columns={2} count={4} ratio={5 / 7} gap={12} radius={12} /></View>
   ) : isError ? (
-    <ProfileTabError onRetry={() => refetch()} />
+    <ProfileTabError gutter={16} onRetry={() => refetch()} />
   ) : noCards ? (
-    <>
-      <ProfileEmptyState
-        kind="fractions"
-        title={t("cards.emptyTitle", { defaultValue: "No cards yet" })}
-        subtitle={isOwnProfile ? t("cards.emptyOwn", { defaultValue: "Every fraction you hold becomes a trading card. Buy one on the market to start your collection." }) : undefined}
-      />
-      {isOwnProfile && (
-        <TouchableOpacity onPress={openMarket} style={styles.marketBtn}>
-          <Text style={styles.retryText}>{t("fractions.browseTheMarket")}</Text>
-        </TouchableOpacity>
-      )}
-    </>
+    <ProfileEmptyState
+      gutter={16}
+      kind="fractions"
+      title={t("cards.emptyTitle", { defaultValue: "No cards yet" })}
+      subtitle={isOwnProfile ? t("cards.emptyOwn", { defaultValue: "Every fraction you hold becomes a trading card. Buy one on the market to start your collection." }) : undefined}
+      action={isOwnProfile ? <KitButton label={t("fractions.browseTheMarket")} onPress={openMarket} /> : undefined}
+    />
   ) : null;
 
   const header = (
@@ -404,16 +400,6 @@ const styles = StyleSheet.create({
   actionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
   actions: { flexDirection: "row", gap: 6 },
   actionHalf: { flex: 1, minWidth: 0, paddingHorizontal: 6 },
-  marketBtn: {
-    alignSelf: "center",
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-    borderRadius: 10,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });
 
 // Memoised: the tabs component re-renders while you scroll (its tab bar pins

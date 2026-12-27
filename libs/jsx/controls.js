@@ -116,11 +116,18 @@ function paintStyle(style) {
   if (style && typeof style === 'object') {
     const hit = styleCache.get(style);
     if (hit) return hit;
-    const result = [style, material.surface];
+    const corner = ownCorner(flat);
+    const result = corner ? [style, material.surface, corner] : [style, material.surface];
     styleCache.set(style, result);
     return result;
   }
   return [style, material.surface];
+}
+
+/** A small chip keeps its tighter corner: at the key's 12 it turned into a pill. */
+function ownCorner(flat) {
+  const own = flat.borderRadius;
+  return typeof own === 'number' && own > 0 && own < material.surface.borderRadius ? { borderRadius: own } : null;
 }
 
 // A solid utility fill on an inner element: `bg-white`, not `bg-white/10`.
@@ -148,24 +155,24 @@ function ownsFill(props, style) {
   return typeof props.className === 'string' && props.className.includes('bg-') && SOLID_FILL.test(props.className);
 }
 
-function paintLabel(child) {
+function paintLabel(child, ink) {
   if (!React.isValidElement(child)) return child;
   const props = child.props;
   const next = {};
   const style = flatten(props.style);
   if (ownsFill(props, style)) return child;
-  if (neutral(style.color)) next.style = [props.style, { color: material.foreground }];
+  if (neutral(style.color)) next.style = [props.style, { color: ink }];
   if (typeof props.className === 'string') {
     const name = props.className.replace(DARK_TEXT, ' text-white')
       .replace(HEX_TEXT, (match, lead, hex) => (darkNeutral(hex) ? `${lead}text-white` : match));
     if (name !== props.className) {
       next.className = name;
-      next.style = [props.style, { color: material.foreground }];
+      next.style = [props.style, { color: ink }];
     }
   }
-  if (neutral(props.color)) next.color = material.foreground;
+  if (neutral(props.color)) next.color = ink;
   if (props.children !== undefined) {
-    const children = paintChildren(props.children);
+    const children = paintChildren(props.children, ink);
     if (children !== props.children) next.children = children;
   }
   return Object.keys(next).length ? relabel(child, next) : child;
@@ -202,8 +209,8 @@ function relabel(child, next) {
  * And each keeps its own key: `React.Children.map` writes new ones, so a
  * button built its picture and label again every time it was picked or not.
  */
-function paintChildren(children) {
-  return Array.isArray(children) ? children.map(paintChildren) : paintLabel(children);
+function paintChildren(children, ink) {
+  return Array.isArray(children) ? children.map((child) => paintChildren(child, ink)) : paintLabel(children, ink);
 }
 
 /**
@@ -239,8 +246,8 @@ function isPicked(props) {
   return !!state && (state.selected === true || state.checked === true);
 }
 
-function withPicked(style) {
-  return typeof style === 'function' ? (state) => [style(state), material.picked] : [style, material.picked];
+function withPicked(style, look) {
+  return typeof style === 'function' ? (state) => [style(state), look] : [style, look];
 }
 
 const WHITE_CLASS = /(?:^|\s)bg-white(?=\s|$)/;
@@ -264,9 +271,13 @@ function hasDarkLabel(children) {
  */
 function isMainKey(props, fill) {
   if (!material.keepsMain || props.accessibilityState?.selected !== undefined || props.accessibilityState?.checked !== undefined) return false;
-  const white = typeof fill === 'string' ? paleNeutral(fill.toLowerCase())
+  return isWhite(props, fill) && hasDarkLabel(props.children);
+}
+
+/** Written solid white, in its style or its class. */
+function isWhite(props, fill) {
+  return typeof fill === 'string' ? paleNeutral(fill.toLowerCase())
     : fill === undefined && typeof props.className === 'string' && WHITE_CLASS.test(props.className);
-  return white && hasDarkLabel(props.children);
 }
 
 function controlProps(props) {
@@ -293,8 +304,14 @@ function controlProps(props) {
     && props.className.includes('bg-') && NEUTRAL_FILL.test(props.className);
   if (!classFill && !ownMaterial && !neutral(fill)) return props;
   const base = classFill ? [props.style, material.surface] : paintStyle(props.style);
-  const style = isPicked(props) && material.picked ? withPicked(base) : base;
-  return { ...props, style, children: paintChildren(props.children) };
+  const picked = isPicked(props);
+  // Picked and written solid white: over a scene that is the theme's accent,
+  // the same picked chip the page kit draws.
+  if (picked && material.pickedSolid && isWhite(props, fill)) {
+    return { ...props, style: withPicked(base, material.pickedSolid), children: paintChildren(props.children, material.pickedInk) };
+  }
+  const style = picked && material.picked ? withPicked(base, material.picked) : base;
+  return { ...props, style, children: paintChildren(props.children, material.foreground) };
 }
 
 module.exports = { setControlMaterial, controlProps, darkControlStyle };
