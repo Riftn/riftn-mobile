@@ -17038,7 +17038,7 @@
     "try3": "Gönderilerim bu ay nasıldı ve sırada ne paylaşmalıyım?",
     "try4": "Son videosu için @friend kişisine 500 Token bahşiş ver.",
     "try5": "Bu hafta sonu bir etkinlik bul ve bana yer ayır.",
-    "try6": "En iyi gönderimi en fazla 5K Token’lık bir reklama dönüştür.",
+    "try6": "En iyi gönderimi en fazla 15K Token’lık bir reklama dönüştür.",
     "claudeStep1": "Riftn’ı Claude’a ekle",
     "claudeStep2": "Hesabını bağla",
     "claudeStep2Body": "Bağlan’a bas. Riftn açılır: giriş yap, Claude’un neler yapabileceğini seç ve Bağlantıya izin ver’e bas.",
@@ -23666,5 +23666,27 @@
     "pick": "İkinci yayını seç",
     "chat": "{{name}} sohbeti",
     "listen": "{{name}} yayınını dinle"
+  },
+  "plugIn": {
+    "title": "Riftn’i yapay zekâna bağla",
+    "may": "{{app}} neler yapabilir",
+    "connect": "Bağla",
+    "connectApp": "{{app}} uygulamasını bağla",
+    "disconnectApp": "{{app}} bağlantısını kes",
+    "disconnectAsk": "{{app}} bağlantısı kesilsin mi?",
+    "account": "Hesabını ve sayılarını görme",
+    "post": "Paylaşım yapma ve profilini yönetme",
+    "spentOf": "Bugün {{limit}} içinden {{spent}}",
+    "notInChatgpt": "ChatGPT’de yok",
+    "onComputer": "Bilgisayarda",
+    "copyLink": "Bilgisayarın için bağlantıyı kopyala",
+    "already": "Zaten bağladın mı?",
+    "ask": "Neler sorabilirsin",
+    "keys": "Botlar için kişisel anahtarlar",
+    "other": "Başka bir uygulama kullan",
+    "help": "Bir şey çalışmıyor mu?",
+    "address": "Uygulamaya yapıştırılacak adres",
+    "nothingYet": "Henüz bir şey yok.",
+    "copied": "Kopyalandı"
   }
 }

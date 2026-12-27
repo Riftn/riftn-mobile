@@ -16174,7 +16174,7 @@
     "try3": "¿Cómo fueron mis publicaciones este mes y qué debería publicar ahora?",
     "try4": "Da 500 Tokens de propina a @friend por su último vídeo.",
     "try5": "Busca un evento para este fin de semana y resérvame un sitio.",
-    "try6": "Convierte mi mejor publicación en un anuncio de hasta 5K Tokens.",
+    "try6": "Convierte mi mejor publicación en un anuncio de hasta 15K Tokens.",
     "claudeStep1": "Añade Riftn a Claude",
     "claudeStep2": "Conecta tu cuenta",
     "claudeStep2Body": "Pulsa Conectar. Se abre Riftn: inicia sesión, elige lo que Claude puede hacer y pulsa Permitir conexión.",
@@ -22801,5 +22801,27 @@
     "pick": "Elige un segundo directo",
     "chat": "Chat de {{name}}",
     "listen": "Escuchar a {{name}}"
+  },
+  "plugIn": {
+    "title": "Conecta Riftn a tu IA",
+    "may": "Qué puede hacer {{app}}",
+    "connect": "Conectar",
+    "connectApp": "Conectar {{app}}",
+    "disconnectApp": "Desconectar {{app}}",
+    "disconnectAsk": "¿Desconectar {{app}}?",
+    "account": "Ver tu cuenta y tus cifras",
+    "post": "Publicar y gestionar tu perfil",
+    "spentOf": "{{spent}} de {{limit}} hoy",
+    "notInChatgpt": "No en ChatGPT",
+    "onComputer": "En ordenador",
+    "copyLink": "Copiar el enlace para tu ordenador",
+    "already": "¿Ya está conectada?",
+    "ask": "Qué puedes pedir",
+    "keys": "Claves personales para bots",
+    "other": "Usar otra app",
+    "help": "¿Algo no funciona?",
+    "address": "Dirección para pegar en la app",
+    "nothingYet": "Nada todavía.",
+    "copied": "Copiado"
   }
 }
