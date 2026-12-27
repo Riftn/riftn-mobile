@@ -56,22 +56,36 @@ export function resolveEdgeFadeSides({
 }
 
 /**
+ * Fade lengths for picture cards: never longer than what is hidden, so a card
+ * that is only a few points out of view stays whole.
+ */
+export function resolveEdgeFadeWidths(
+  { layoutWidth, contentWidth, offset }: EdgeFadeMetrics,
+  longest: number,
+): { start: number; end: number } {
+  const max = Math.max(0, contentWidth - layoutWidth);
+  const clamped = Math.min(Math.max(offset, 0), max);
+  return { start: Math.round(Math.min(longest, clamped)), end: Math.round(Math.min(longest, max - clamped)) };
+}
+
+/**
  * Gradient for the mask element, or null when nothing overflows and the row
  * should render untouched.
  */
 export function resolveEdgeFadeMask(
   sides: EdgeFadeSides,
   layoutWidth: number,
+  widths: { start: number; end: number } = { start: FADE_WIDTH, end: FADE_WIDTH },
 ): EdgeFadeMask | null {
   if (layoutWidth <= 0 || (!sides.start && !sides.end)) return null;
 
-  const fade = Math.min(FADE_WIDTH / layoutWidth, MAX_FADE_RATIO);
+  const share = (width: number) => Math.min(width / layoutWidth, MAX_FADE_RATIO);
   const colors: string[] = [];
   const locations: number[] = [];
 
   if (sides.start) {
     colors.push("transparent", "#000000");
-    locations.push(0, fade);
+    locations.push(0, share(widths.start));
   } else {
     colors.push("#000000");
     locations.push(0);
@@ -79,7 +93,7 @@ export function resolveEdgeFadeMask(
 
   if (sides.end) {
     colors.push("#000000", "transparent");
-    locations.push(1 - fade, 1);
+    locations.push(1 - share(widths.end), 1);
   } else {
     colors.push("#000000");
     locations.push(1);

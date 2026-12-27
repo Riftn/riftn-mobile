@@ -1,6 +1,7 @@
 import {
   FADE_WIDTH,
   resolveEdgeFadeMask,
+  resolveEdgeFadeWidths,
   resolveEdgeFadeSides,
 } from "../../libs/edgeFadeMask";
 
@@ -83,5 +84,19 @@ describe("resolveEdgeFadeMask", () => {
     const sorted = [...mask.locations].sort((a, b) => a - b);
     expect(mask.locations).toEqual(sorted);
     expect(mask.locations).toHaveLength(mask.colors.length);
+  });
+});
+
+describe("resolveEdgeFadeWidths", () => {
+  it("never fades more than what is hidden", () => {
+    const row = { layoutWidth: 300, contentWidth: 700 };
+    expect(resolveEdgeFadeWidths({ ...row, offset: 0 }, 40)).toEqual({ start: 0, end: 40 });
+    expect(resolveEdgeFadeWidths({ ...row, offset: 390 }, 40)).toEqual({ start: 40, end: 10 });
+    expect(resolveEdgeFadeWidths({ layoutWidth: 300, contentWidth: 302, offset: 0 }, 40)).toEqual({ start: 0, end: 2 });
+  });
+
+  it("gives each side its own length", () => {
+    const mask = resolveEdgeFadeMask({ start: true, end: true }, 400, { start: 40, end: 10 })!;
+    expect(mask.locations).toEqual([0, 0.1, 0.975, 1]);
   });
 });

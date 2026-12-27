@@ -11,6 +11,7 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('nativewind/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('../../components/ui/FadeEdgeRow', () => ({ FadeEdgeRow: 'FadeEdgeRow' }));
 jest.mock('expo-asset', () => ({ Asset: {} }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../libs/defaultChain', () => ({

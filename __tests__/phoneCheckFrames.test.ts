@@ -5,6 +5,7 @@ describe("phone security check frames", () => {
     for (const url of [
       "https://riftn.com/phone-check.html",
       "https://riftn.com/phone-check.html#0x4AAAAAAA",
+      "https://riftn.com/phone-check.html?theme=light#0x4AAAAAAA",
       "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile",
       "about:blank",
       "about:srcdoc",
@@ -16,6 +17,7 @@ describe("phone security check frames", () => {
     for (const url of [
       "https://riftn.com/app",
       "https://riftn.com/phone-check.html.evil.com",
+      "https://evil.com/?https://riftn.com/phone-check.html",
       "https://challenges.cloudflare.com.evil.com/",
       "blob:https://evil.com/1",
       "about:config",
