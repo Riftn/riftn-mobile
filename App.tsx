@@ -126,6 +126,7 @@ import { AppThemeProvider, useAppTheme, useThemeRootStyle } from "./context/Them
 import ThemeBackdrop from "./components/theme/ThemeBackdrop";
 import OnboardingChoicesApplier from "./components/Onboarding/OnboardingChoicesApplier";
 import AvatarPromptHost from "./components/Onboarding/AvatarPromptHost";
+import MatureAgeHost from "./components/Onboarding/MatureAgeHost";
 import NonFollowerOfferHost from "./components/Follow/NonFollowerOfferHost";
 import FollowAllOfferHost from "./components/Follow/FollowAllOfferHost";
 import VotedOffToastHost from "./components/VotedOff/VotedOffToastHost";
@@ -295,6 +296,9 @@ export default function App() {
               {/* Saves the first-run Kids / Mature choice to the account once
                   one is signed in; the setup runs before there is one. */}
               <OnboardingChoicesApplier />
+              {/* Date of birth before mature content, for the setup choice and
+                  for people who had it on before it was asked. */}
+              <MatureAgeHost />
               {/* Asks accounts with no profile picture to add one, a few
                   times at most, on Home or Explore. */}
               <AvatarPromptHost />

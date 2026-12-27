@@ -159,6 +159,8 @@ export function useAuthSession({
           if (core) enriched = {
             ...base, ...core, hideBadgeAndBalance: core.hideBadgeAndBalance === true,
             [homeMatureConfirmed]: core.showMatureContent === true,
+            // Absent once answered, on any device.
+            matureAgeAsk: core.matureAgeAsk === true,
           } as User;
           log.debug("enrich:getAccount:done", {
             key,

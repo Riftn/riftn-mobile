@@ -150,6 +150,8 @@ export interface User {
    * nothing about their own posts, which carry their own rating.
    */
   showMatureContent?: boolean;
+  /** Had mature content on before a date of birth was asked for: ask once. */
+  matureAgeAsk?: boolean;
   /**
    * This account is banned: it can still sign in, but only its wallet, a ban
    * appeal and account deletion are open. The API refuses everything else
