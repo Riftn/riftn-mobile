@@ -3,7 +3,7 @@ import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane } from "../components/page/PageKit";
 import {
   FlatList,
   Text,
@@ -28,7 +28,7 @@ import NewDMModal from "../components/DM/NewDMModal";
 import ChatSearchDiscover from "../components/DM/ChatSearchDiscover";
 import { chatTime, sortChats, type ChatOrder } from "../libs/chat-list-order";
 import GroupChatRow from "../components/DM/GroupChatRow";
-import { CHAT_ROW_MIN_HEIGHT, CHAT_ROW_PHOTO, CHAT_ROW_RADIUS, ChatCard, useChatListSpacing } from "../components/DM/ChatCard";
+import { CHAT_ROW_MIN_HEIGHT, CHAT_ROW_PHOTO, CHAT_ROW_RADIUS, ChatCard, ChatRowPane, useChatListSpacing } from "../components/DM/ChatCard";
 import { ChatListSkeleton } from "../components/DM/ChatListSkeleton";
 import UnreadCountChip from "../components/DM/UnreadCountChip";
 import DeleteMessageSheet, { type DeleteRequest, type DeleteScope } from "../components/DM/DeleteMessageSheet";
@@ -852,7 +852,7 @@ const DirectMessagesInner: React.FC = () => {
     { key: "new", icon: "Plus", label: t("chatTabs.newWith", { defaultValue: "New tab…" }), onPress: () => setTabEditor({ preset: [tabActions.id] }) },
   ];
 
-  // Cards sit 10px apart; the plain list has no gap, a line under each chat (Settings → Appearance).
+  // Room around what stands above the chats on a painted scene. The chats themselves touch.
   const chatSpacing = useChatListSpacing();
   const SEPARATOR = useMemo(() => ({ height: chatSpacing.gap }), [chatSpacing.gap]);
 
@@ -938,7 +938,7 @@ const DirectMessagesInner: React.FC = () => {
     })),
   ])), [firstLoad, publicShown, publicLastLine, inRequests, shownGroups, shown, chatPrefs, roomSummaries, myAddress]);
 
-  const renderRow = useCallback(({ item }: { item: ChatListRow }) => {
+  const renderChat = useCallback((item: ChatListRow) => {
     if (item.kind === "public") return publicRow;
     if (item.kind === "dm") return renderItem({ item: item.conv });
     const c = item.room;
@@ -958,6 +958,10 @@ const DirectMessagesInner: React.FC = () => {
       />
     );
   }, [publicRow, renderItem, picking, toggleBulk, openGroupChat, bulkIds, chatPrefs, roomSummaries, myAddress]);
+  const lastRow = rows.length - 1;
+  const renderRow = useCallback(({ item, index }: { item: ChatListRow; index: number }) => (
+    <ChatRowPane first={index === 0} last={index === lastRow}>{renderChat(item)}</ChatRowPane>
+  ), [renderChat, lastRow]);
 
   const listHeader = useMemo(
     () => (
@@ -965,9 +969,11 @@ const DirectMessagesInner: React.FC = () => {
       <View style={SEPARATOR} />
       {inRequests ? (
         <>
-          <Text className="text-theme-neutrals-400 text-[13px] px-4" style={{ lineHeight: 18 }}>
+          <ScenePane openStyle={{ paddingHorizontal: 16 }}>
+          <Text className="text-theme-neutrals-400 text-[13px]" style={{ lineHeight: 18 }}>
             {t("dmRequests.hint", { defaultValue: "Messages from people you don't follow. Accept one, reply or follow them and the chat moves to your inbox." })}
           </Text>
+          </ScenePane>
           <View style={SEPARATOR} />
         </>
       ) : (
@@ -978,6 +984,7 @@ const DirectMessagesInner: React.FC = () => {
       )}
       {!showingArchive && requestChats.length > 0 && !query.trim() && tabFilter === "all" && !customTab && activeTab !== "direct" && (!tabsOn || !requestsTabShown) && (
         <>
+          <ChatRowPane first last>
           <ChatCard unread={requestUnread > 0}>
           <TouchableOpacity
             onPress={() => setShowRequests(true)}
@@ -1004,7 +1011,7 @@ const DirectMessagesInner: React.FC = () => {
             {requestUnread > 0 && <UnreadCountChip count={requestUnread} />}
           </TouchableOpacity>
           </ChatCard>
-          <View style={SEPARATOR} />
+          </ChatRowPane>
         </>
       )}
       </>
@@ -1013,8 +1020,6 @@ const DirectMessagesInner: React.FC = () => {
     ),
     [myAddress, t, inRequests, requestChats.length, requestUnread, query, tabsOn, activeTab, tabFilter, customTab, showingArchive, requestsTabShown, SEPARATOR, openNotes, statusMe],
   );
-
-  const itemSeparator = useCallback(() => <View style={SEPARATOR} />, [SEPARATOR]);
 
   return (
     <KeyboardAvoidingView
@@ -1137,7 +1142,6 @@ const DirectMessagesInner: React.FC = () => {
               />
             )
           }
-          ItemSeparatorComponent={itemSeparator}
           showsVerticalScrollIndicator={false}
         />
         </PullRefreshArea>

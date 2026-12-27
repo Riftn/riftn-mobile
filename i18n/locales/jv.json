@@ -4710,7 +4710,6 @@
     "joined": "Gabung",
     "reach": {
       "total": "Jangkauan total",
-      "breakdownTitle": "Saka ngendi jangkauan iki",
       "dehubFollowers": "Pengikut Riftn",
       "selfReported": "Jumlah pengikut sosial dilebokake dening kreator."
     },
@@ -9309,7 +9308,6 @@
     "yes": "Iya!",
     "notReally": "Ora patiya",
     "thatsGreat": "Apik banget!",
-    "rateUsOn": "Gelem menehi rating ing {{store}}? Kuwi tenan mbantu kita ngrembaka!",
     "rateOn": "Menehi rating ing {{store}}",
     "yourFeedback": "Panyaruwe sampeyan",
     "feedbackPlaceholder": "Apa sing bisa kita apikake?",

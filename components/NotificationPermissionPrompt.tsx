@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "./ui/GlassModal";
+import { KitButton } from "./page/PageKit";
 import { theme } from "../theme";
 import { useTranslation } from "react-i18next";
 
@@ -38,13 +39,11 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
       <View className="rounded-xl p-6 mx-6">
         {/* Icon */}
         <View className="items-center mb-4">
-          <View className="bg-theme-accent/10 rounded-2xl p-4">
-            <Ionicons
-              name="notifications-outline"
-              size={48}
-              color={theme.colors.accent}
-            />
-          </View>
+          <Ionicons
+            name="notifications-outline"
+            size={48}
+            color={theme.colors.accent}
+          />
         </View>
 
         {/* Title */}
@@ -53,7 +52,7 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
         </Text>
 
         {/* What they get */}
-        <View className="bg-theme-neutrals-800 rounded-xl p-4 mb-6 gap-3">
+        <View className="mb-5 gap-3">
           <PromptRow icon="cash-outline" label={t("notifPrompt.rowTips")} />
           <PromptRow icon="chatbubble-outline" label={t("notifPrompt.rowReplies")} />
           <PromptRow icon="radio-outline" label={t("notifPrompt.rowLive")} />
@@ -65,23 +64,8 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
 
         {/* Buttons */}
         <View className="gap-3">
-          <TouchableOpacity
-            onPress={onAllow}
-            className="bg-theme-accent rounded-xl py-3 px-6 items-center"
-            activeOpacity={0.8}
-          >
-            <Text className="text-theme-accent-foreground text-base font-semibold">
-              {t("notifPrompt.turnOn")}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={onDecline}
-            className="py-3 px-6 items-center"
-            activeOpacity={0.7}
-          >
-            <Text className="text-theme-neutrals-400 text-base">{t("ppv.notNow")}</Text>
-          </TouchableOpacity>
+          <KitButton label={t("notifPrompt.turnOn")} onPress={onAllow} />
+          <KitButton variant="quiet" label={t("ppv.notNow")} onPress={onDecline} />
         </View>
       </View>
     </GlassModal>

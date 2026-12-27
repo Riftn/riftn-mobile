@@ -6,10 +6,12 @@
  * handle).
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { PointsIcon } from "./PointsIcon";
 import { formatCount } from "../../libs/format-count";
@@ -72,7 +74,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
         </View>
 
         {balance != null ? (
-          <View className="flex-row items-center justify-between rounded-xl bg-theme-neutrals-800 px-3.5 py-3">
+          <View className="flex-row items-center justify-between">
             <Text className="text-theme-neutrals-400 text-sm">{t("livePoints.yourPoints")}</Text>
             <View className="flex-row items-center" style={{ gap: 6 }}>
               <PointsIcon size={16} color="#F4F4F5" />
@@ -121,16 +123,12 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
           <Text className="text-theme-neutrals-500 text-[11px]">{t("livePoints.give.limitNote", { cap: formatCount(dailyCap) })}</Text>
         </View>
 
-        <TouchableOpacity
+        <KitButton
+          label={t("livePoints.give.button", { amount: formatCount(amount || 0) })}
           onPress={() => give.mutate()}
           disabled={!valid || give.isPending}
-          className="rounded-xl bg-theme-neutrals-100 py-3.5 flex-row items-center justify-center"
-          style={{ gap: 8, opacity: valid || give.isPending ? 1 : 0.5 }}
-          testID="give-points-send"
-        >
-          {give.isPending ? <ActivityIndicator color="#18181B" /> : <PointsIcon size={16} color="#18181B" />}
-          <Text className="text-theme-neutrals-900 font-semibold text-[15px]">{t("livePoints.give.button", { amount: formatCount(amount || 0) })}</Text>
-        </TouchableOpacity>
+          icon={give.isPending ? <ButtonLoader /> : undefined}
+        />
       </View>
     </GlassModal>
   );

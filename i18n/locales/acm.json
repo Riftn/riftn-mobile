@@ -4708,7 +4708,6 @@
     "joined": "انضم",
     "reach": {
       "total": "إجمالي الوصول",
-      "breakdownTitle": "من أين يأتي هذا الوصول",
       "dehubFollowers": "متابعو Riftn",
       "selfReported": "عدد المتابعين الاجتماعيين يدخله المنشئ."
     },
@@ -9305,7 +9304,6 @@
     "yes": "إي!",
     "notReally": "مو هواي",
     "thatsGreat": "هذا شي حلو!",
-    "rateUsOn": "تكدر تقيّمنا بـ {{store}}؟ هذا يساعدنا هواي!",
     "rateOn": "قيّم بـ {{store}}",
     "yourFeedback": "ملاحظاتك",
     "feedbackPlaceholder": "شنو نكدر نحسّن؟",

@@ -345,7 +345,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         />
         <View className="px-5 mt-2">
           {!isOwnProfile && youBlocked && (
-            <View className="mt-3 bg-white/15 border border-white/20 rounded-xl px-4 py-3 flex-row items-center">
+            <View className="mt-3 flex-row items-center">
               <Ionicons name="ban-outline" size={18} color="#F4F4F5" />
               <View className="flex-1 ml-3">
                 <Text className="text-white/80 text-sm font-medium">{t("profileOptions.youBlocked")}</Text>
@@ -355,20 +355,20 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 onPress={onUnblock}
                 disabled={blockLoading}
                 activeOpacity={0.8}
-                className="bg-white/20 px-3 py-1.5 rounded-xl"
+                className="bg-white/[0.06] border border-white/10 px-3 py-1.5 rounded-lg"
               >
-                <Text className="text-white/80 text-xs font-semibold">
-                  {blockLoading ? "..." : t("profileOptions.unblock")}
+                <Text className="text-white text-xs font-semibold" style={{ opacity: blockLoading ? 0.5 : 1 }}>
+                  {t("profileOptions.unblock")}
                 </Text>
               </TouchableOpacity>
             </View>
           )}
           {!isOwnProfile && blockedYou && !youBlocked && (
-            <View className="mt-3 bg-theme-neutrals-800/50 border border-theme-neutrals-700 rounded-xl px-4 py-3 flex-row items-center">
-              <Ionicons name="information-circle-outline" size={18} color="#9CA3AF" />
+            <View className="mt-3 flex-row items-center">
+              <Ionicons name="information-circle-outline" size={18} color="#F4F4F5" />
               <View className="flex-1 ml-3">
-                <Text className="text-gray-400 text-sm font-medium">{t("profileOptions.blockedByThem")}</Text>
-                <Text className="text-gray-500 text-xs mt-0.5">{t("profileOptions.blockedByThemHint")}</Text>
+                <Text className="text-white text-sm font-medium">{t("profileOptions.blockedByThem")}</Text>
+                <Text className="text-white/80 text-xs mt-0.5">{t("profileOptions.blockedByThemHint")}</Text>
               </View>
             </View>
           )}

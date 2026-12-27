@@ -4744,7 +4744,6 @@
     "joined": "Alăturat",
     "reach": {
       "total": "Acoperire totală",
-      "breakdownTitle": "De unde provine această acoperire",
       "dehubFollowers": "Urmăritori Riftn",
       "selfReported": "Numărul de urmăritori sociali este introdus de creator."
     },
@@ -9340,7 +9339,6 @@
     "yes": "Da!",
     "notReally": "Nu prea",
     "thatsGreat": "Ce bine!",
-    "rateUsOn": "Ne-ai da o notă în {{store}}? Ne ajută mult să creștem!",
     "rateOn": "Evaluează în {{store}}",
     "yourFeedback": "Feedbackul tău",
     "feedbackPlaceholder": "Ce putem face mai bine?",

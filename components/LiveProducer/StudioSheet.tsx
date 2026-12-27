@@ -17,6 +17,7 @@ import {
   SOURCE_SIZES,
 } from "../../libs/phone-studio/scenes";
 import SheetModal from "../ui/SheetModal";
+import { KitButton } from "../page/PageKit";
 import SheetGlass from "../ui/SheetGlass";
 
 type Tab = "scenes" | "background" | "sources" | "widgets" | "sound";
@@ -293,14 +294,7 @@ function SourcesPanel({ studio }: { studio: PhoneStudio }) {
           </View>
         </>
       ) : null}
-      <TouchableOpacity
-        onPress={() => void studio.pickImage()}
-        activeOpacity={0.85}
-        className="mt-1 px-3 py-3 rounded-xl bg-white/5 border border-white/10 items-center"
-        accessibilityRole="button"
-      >
-        <Text className="text-white text-sm font-semibold">{t("studioDeck.sources.addImage")}</Text>
-      </TouchableOpacity>
+      <KitButton variant="quiet" label={t("studioDeck.sources.addImage")} onPress={() => void studio.pickImage()} style={{ marginTop: 4 }} />
     </View>
   );
 }

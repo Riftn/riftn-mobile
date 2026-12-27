@@ -1996,7 +1996,8 @@ function FeatureRequestsBoard() {
             </View>
             {tab === "requests" && !isFiltering && !showNotFeasible && <TopBuildersCard compact />}
             {tab === "requests" && !isFiltering && !showNotFeasible && (
-              <BuildActivity preview />
+              // Its section brings the page margin this list already has.
+              <View style={{ marginHorizontal: flat ? 0 : -8 }}><BuildActivity preview /></View>
             )}
             {privateRequests.length > 0 && (
               <View style={{ gap: 12, marginBottom: 12 }}>
@@ -2224,7 +2225,7 @@ const styles = StyleSheet.create({
   // Category pills + sort tabs.
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },
   bentoFooter: { flexDirection: "row", alignItems: "center", gap: 8 },
-  personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
+  personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "rgba(255,255,255,0.18)" },
   // Not `flex: 1`: the strip's own flexGrow 0 wins over it and left it 0 wide.
   bentoFooterSorts: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 },
   // Both sorts whole beside "By person" on a 360pt phone.
@@ -2232,7 +2233,7 @@ const styles = StyleSheet.create({
   sortChip: { paddingHorizontal: 10 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   // The same key as "By person" at the other end, on the same line as the chips between them.
-  sourceLink: { marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
+  sourceLink: { marginBottom: 4, paddingHorizontal: 8, borderColor: "rgba(255,255,255,0.18)" },
   sourceLinkBare: { paddingHorizontal: 0, borderWidth: 0 },
   chip: {
     flexShrink: 0,

@@ -4703,7 +4703,6 @@
     "joined": "जुड़े",
     "reach": {
       "total": "कुल पहुंच",
-      "breakdownTitle": "ये मनखे कहां ले आय हवंय?",
       "dehubFollowers": "Riftn फॉलोअर्स",
       "selfReported": "सामाजिक अनुयायीमन के संख्या रचनाकार द्वारा दर्ज करे जात हवय ।"
     },
@@ -9303,7 +9302,6 @@
     "yes": "हव!",
     "notReally": "जादा नइ",
     "thatsGreat": "बहुत बढ़िया!",
-    "rateUsOn": "का तुमन {{store}} म हमन ल रेटिंग देहू? एकर ले हमन ल बढ़े म बहुत मदद मिलथे!",
     "rateOn": "{{store}} म रेट करव",
     "yourFeedback": "तुम्हर फीडबैक",
     "feedbackPlaceholder": "हमन का बढ़िया कर सकथन?",

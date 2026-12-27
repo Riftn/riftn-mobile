@@ -4772,7 +4772,6 @@
     "joined": "Bergabung",
     "reach": {
       "total": "Total jangkauan",
-      "breakdownTitle": "Dari mana jangkauan ini berasal",
       "dehubFollowers": "Pengikut Riftn",
       "selfReported": "Jumlah pengikut sosial dimasukkan oleh kreator."
     },
@@ -9459,7 +9458,6 @@
     "yes": "Ya!",
     "notReally": "Tidak juga",
     "thatsGreat": "Bagus sekali!",
-    "rateUsOn": "Bersediakah memberi kami rating di {{store}}? Itu sangat membantu kami tumbuh!",
     "rateOn": "Beri rating di {{store}}",
     "yourFeedback": "Masukan Anda",
     "feedbackPlaceholder": "Apa yang bisa kami perbaiki?",

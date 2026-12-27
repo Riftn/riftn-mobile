@@ -4635,7 +4635,6 @@
     "joined": "参加日",
     "reach": {
       "total": "トータルリーチ",
-      "breakdownTitle": "このリーチがどこから来たのか",
       "dehubFollowers": "Riftnフォロワー",
       "selfReported": "ソーシャルフォロワー数は、クリエイターが入力します。"
     },
@@ -9324,7 +9323,6 @@
     "yes": "はい！",
     "notReally": "あまり",
     "thatsGreat": "うれしいです！",
-    "rateUsOn": "{{store}} で評価していただけますか？成長の大きな支えになります！",
     "rateOn": "{{store}} で評価",
     "yourFeedback": "ご意見",
     "feedbackPlaceholder": "どこを改善できますか？",

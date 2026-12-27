@@ -4710,7 +4710,6 @@
     "joined": "Qoşuldu",
     "reach": {
       "total": "Ümumi əlaqə",
-      "breakdownTitle": "Bu əlaqə haradan gəlir",
       "dehubFollowers": "Riftn izləyiciləri",
       "selfReported": "Sosial izləyici sayları yaradıcı şəxs tərəfindən daxil edilir."
     },
@@ -9310,7 +9309,6 @@
     "yes": "Bəli!",
     "notReally": "Elə də yox",
     "thatsGreat": "Bu əladır!",
-    "rateUsOn": "Bizi {{store}}-da qiymətləndirərsiniz? Bu, böyüməyimizə çox kömək edir!",
     "rateOn": "{{store}}-da qiymətləndir",
     "yourFeedback": "Rəyiniz",
     "feedbackPlaceholder": "Nəyi daha yaxşı edə bilərik?",

@@ -19,6 +19,7 @@ jest.mock("../../context/ThemeContext", () => ({
   useAppTheme: () => ({ isLight: false, pageColors: { background: "#000" }, ...mockLook }),
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 24 }) }));
+jest.mock("../../components/DeHubLoader", () => ({ ButtonLoader: "ButtonLoader" }));
 jest.mock("../../components/Feed/SkeletonBlock", () => ({ __esModule: true, default: "SkeletonBlock" }));
 jest.mock("../../components/Home/PostFeedNav", () => ({ __esModule: true, default: "PostFeedNav" }));
 

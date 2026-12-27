@@ -4744,7 +4744,6 @@
     "joined": "Gick med",
     "reach": {
       "total": "Total räckvidd",
-      "breakdownTitle": "Varifrån denna räckvidd kommer",
       "dehubFollowers": "Riftn-följare",
       "selfReported": "Antal följare i sociala medier anges av kreatören."
     },
@@ -9344,7 +9343,6 @@
     "yes": "Ja!",
     "notReally": "Inte direkt",
     "thatsGreat": "Vad kul!",
-    "rateUsOn": "Skulle du vilja betygsätta oss i {{store}}? Det hjälper oss verkligen att växa!",
     "rateOn": "Betygsätt i {{store}}",
     "yourFeedback": "Din feedback",
     "feedbackPlaceholder": "Vad kan vi göra bättre?",

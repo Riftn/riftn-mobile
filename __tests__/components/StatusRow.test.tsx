@@ -28,6 +28,7 @@ jest.mock('../../libs/toast', () => ({}));
 jest.mock('../../context/AuthContext', () => ({}));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: true, pageColors: { foreground: '#111', background: '#fff' } }) }));
 jest.mock('../../components/common/Avatar', () => () => null);
+jest.mock('../../components/DM/ChatCard', () => ({ ChatRowPane: ({ children }: { children: unknown }) => children, useChatsOnPane: () => false }));
 jest.mock('../../components/common/LateArrival', () => ({ children }: { children: unknown }) => children);
 jest.mock('../../components/common/SmartImage', () => ({ source }: { source: { uri: string } }) =>
   require('react').createElement('View', { testID: 'status-image', source }));

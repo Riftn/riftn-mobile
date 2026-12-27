@@ -4737,7 +4737,6 @@
     "joined": "Dabale",
     "reach": {
       "total": "Waliigala qaqqabummaa",
-      "breakdownTitle": "Eessaa dhaqqabummaan kun dhufa",
       "dehubFollowers": "Hordoftoota Riftn",
       "selfReported": "Lakkoofsi hordoftoota hawaasummaa uumaan galcha."
     },
@@ -9333,7 +9332,6 @@
     "yes": "Eeyyee!",
     "notReally": "Baay'ee miti",
     "thatsGreat": "Kun baay'ee gaarii dha!",
-    "rateUsOn": "{{store}} irratti nu madaaluu ni dandeessuu? Kun guddina keenyaaf baay'ee nu gargaara!",
     "rateOn": "{{store}} irratti madaali",
     "yourFeedback": "Yaada kee",
     "feedbackPlaceholder": "Maal fooyyessuu dandeenya?",

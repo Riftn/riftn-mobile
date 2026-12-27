@@ -4709,7 +4709,6 @@
     "joined": "Sonye",
     "reach": {
       "total": "Total iru",
-      "breakdownTitle": "Ebee ka iru a si abịa",
       "dehubFollowers": "Riftn na-eso ụzọ",
       "selfReported": "Onye na-emepụta ihe na-abanye ọnụ ọgụgụ ndị na-eso ụzọ ọha."
     },
@@ -9309,7 +9308,6 @@
     "yes": "Ee!",
     "notReally": "Ọ dịghị otú ahụ",
     "thatsGreat": "Nke ahụ dị mma!",
-    "rateUsOn": "Ị ga-enye anyị ọkwa na {{store}}? Ọ na-enyere anyị aka ito!",
     "rateOn": "Nye ọkwa na {{store}}",
     "yourFeedback": "Nzaghachi gị",
     "feedbackPlaceholder": "Gịnị ka anyị nwere ike ime nke ọma?",

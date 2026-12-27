@@ -4639,7 +4639,6 @@
     "joined": "加入于",
     "reach": {
       "total": "总覆盖率",
-      "breakdownTitle": "这种影响力来自何处",
       "dehubFollowers": "Riftn关注者",
       "selfReported": "社交关注者数量由创作者输入。"
     },
@@ -9324,7 +9323,6 @@
     "yes": "很好！",
     "notReally": "不太满意",
     "thatsGreat": "太好了！",
-    "rateUsOn": "方便到 {{store}} 给我们评个分吗？这对我们成长帮助很大！",
     "rateOn": "在 {{store}} 评分",
     "yourFeedback": "你的反馈",
     "feedbackPlaceholder": "我们可以做得更好的地方？",

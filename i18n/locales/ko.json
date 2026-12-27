@@ -4769,7 +4769,6 @@
     "joined": "가입일",
     "reach": {
       "total": "총 도달 범위",
-      "breakdownTitle": "도달 범위의 출처",
       "dehubFollowers": "Riftn 팔로워",
       "selfReported": "소셜 팔로워 수는 크리에이터가 입력합니다."
     },
@@ -9456,7 +9455,6 @@
     "yes": "네!",
     "notReally": "별로예요",
     "thatsGreat": "정말 좋네요!",
-    "rateUsOn": "{{store}}에서 평가를 남겨주시겠어요? 저희가 성장하는 데 큰 힘이 됩니다!",
     "rateOn": "{{store}}에서 평가하기",
     "yourFeedback": "의견",
     "feedbackPlaceholder": "무엇을 더 잘할 수 있을까요?",

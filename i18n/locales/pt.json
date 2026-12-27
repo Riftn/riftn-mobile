@@ -4662,7 +4662,6 @@
     "joined": "Entrou em",
     "reach": {
       "total": "Alcance total",
-      "breakdownTitle": "De onde vem esse alcance",
       "dehubFollowers": "Seguidores do Riftn",
       "selfReported": "As contagens de seguidores nas redes sociais são inseridas pelo criador."
     },
@@ -9358,7 +9357,6 @@
     "yes": "Sim!",
     "notReally": "Nem por isso",
     "thatsGreat": "Que ótimo!",
-    "rateUsOn": "Importa-se de nos avaliar na {{store}}? Ajuda-nos mesmo a crescer!",
     "rateOn": "Avaliar na {{store}}",
     "yourFeedback": "O seu feedback",
     "feedbackPlaceholder": "O que podemos melhorar?",

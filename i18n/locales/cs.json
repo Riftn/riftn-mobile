@@ -4730,7 +4730,6 @@
     "joined": "Připojen",
     "reach": {
       "total": "Celkový dosah",
-      "breakdownTitle": "Odkud tento dosah pochází",
       "dehubFollowers": "Následovníci Riftnu",
       "selfReported": "Počet sledujících na sociálních sítích zadává tvůrce."
     },
@@ -9334,7 +9333,6 @@
     "yes": "Ano!",
     "notReally": "Ani ne",
     "thatsGreat": "To je skvělé!",
-    "rateUsOn": "Ohodnotili byste nás v {{store}}? Opravdu nám to pomáhá růst!",
     "rateOn": "Ohodnotit v {{store}}",
     "yourFeedback": "Vaše zpětná vazba",
     "feedbackPlaceholder": "Co můžeme udělat lépe?",

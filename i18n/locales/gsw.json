@@ -4709,7 +4709,6 @@
     "joined": "Beigetreten",
     "reach": {
       "total": "Gesamti Reichwiite",
-      "breakdownTitle": "Woher die Reichwiite chunt",
       "dehubFollowers": "Riftn Follower",
       "selfReported": "Soziali Follower-Zahle werded vom Creator yygäbe."
     },
@@ -9338,7 +9337,6 @@
     "yes": "Ja!",
     "notReally": "Nöd würklich",
     "thatsGreat": "Das freut üs!",
-    "rateUsOn": "Würdsch üs im {{store}} bewerte? Das hilft üs würkli zum Wachse!",
     "rateOn": "Im {{store}} bewerte",
     "yourFeedback": "Dis Feedback",
     "feedbackPlaceholder": "Was chöne mir besser mache?",

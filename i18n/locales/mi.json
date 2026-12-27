@@ -4724,7 +4724,6 @@
     "joined": "I uru mai",
     "reach": {
       "total": "Te whaainga katoa",
-      "breakdownTitle": "Ko te wahi i puta mai ai tenei whaainga",
       "dehubFollowers": "Ngā kaiwhaiwhai o Riftn",
       "selfReported": "Ko nga kaute whaiwhai pāpori e whakauruhia ana e te kaihanga."
     },
@@ -9320,7 +9319,6 @@
     "yes": "Āe!",
     "notReally": "Kāore i tino",
     "thatsGreat": "Ka rawe!",
-    "rateUsOn": "Ka whakatau koe i a mātou i {{store}}? He āwhina nui tērā ki tō mātou tipu!",
     "rateOn": "Whakatauria i {{store}}",
     "yourFeedback": "Ō urupare",
     "feedbackPlaceholder": "He aha te mea ka pai ake?",

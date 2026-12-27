@@ -132,7 +132,7 @@ export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
 /**
  * Stand-in rows drawn behind the lock. Shapes, not text: no whale message is
  * ever fetched for a non-member (the database refuses it), so there is
- * nothing on the device to un-blur.
+ * nothing on the device to un-blur. Faint, so the words over them read.
  */
 const DECOY_ROWS = [
   [76, 72], [44, 54, 30], [92, 64], [60, 80, 42], [52, 48], [80, 70, 56],
@@ -145,17 +145,15 @@ function WhaleDecoyChat() {
       style={[StyleSheet.absoluteFill, { paddingHorizontal: 16, paddingTop: 12, overflow: "hidden" }]}>
       {DECOY_ROWS.map((row, i) => (
         <View key={i} style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.1)" }} />
+          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.05)" }} />
           <View style={{ flex: 1, gap: 6 }}>
-            <View style={{ height: 14, width: row[0], borderRadius: 7, backgroundColor: "rgba(255,255,255,0.18)" }} />
+            <View style={{ height: 14, width: row[0], borderRadius: 7, backgroundColor: "rgba(255,255,255,0.08)" }} />
             {row.slice(1).map((w, j) => (
-              <View key={j} style={{ height: 14, width: `${w}%`, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.1)" }} />
+              <View key={j} style={{ height: 14, width: `${w}%`, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.05)" }} />
             ))}
           </View>
         </View>
       ))}
-      {/* Soft dark veil instead of a live blur (app surfaces stay opaque). */}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.45)" }]} />
     </View>
   );
 }
@@ -166,10 +164,10 @@ export function WhaleLocked({ whale }: { whale: WhaleChat }) {
   return (
     <View testID="whale-locked" style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, overflow: "hidden" }}>
       <WhaleDecoyChat />
-      <View style={{ alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 32, paddingVertical: 28 }}>
+      <View style={{ alignItems: "center", gap: 12 }}>
         <FlukeIcon size={56} color="#FFFFFF" />
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{whale.community?.name}</Text>
-        <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>
+        <Text style={{ color: "#D4D4D8", fontSize: 14, fontVariant: ["tabular-nums"] }}>
           {memberCountLabel(t, count)}
         </Text>
         <View style={{ borderRadius: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>

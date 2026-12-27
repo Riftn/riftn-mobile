@@ -4750,7 +4750,6 @@
     "joined": "Prisijungė",
     "reach": {
       "total": "Bendras pasiekiamumas",
-      "breakdownTitle": "Iš kur šis pasiekiamumas",
       "dehubFollowers": "„Riftn“ sekėjai",
       "selfReported": "Socialinių sekėjų skaičių įveda kūrėjas."
     },
@@ -9346,7 +9345,6 @@
     "yes": "Taip!",
     "notReally": "Ne visai",
     "thatsGreat": "Puiku!",
-    "rateUsOn": "Ar įvertintumėte mus {{store}}? Tai tikrai padeda mums augti!",
     "rateOn": "Įvertinti {{store}}",
     "yourFeedback": "Jūsų atsiliepimai",
     "feedbackPlaceholder": "Ką galėtume padaryti geriau?",

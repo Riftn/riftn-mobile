@@ -5,10 +5,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import {
@@ -439,7 +440,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
               </TouchableOpacity>
             </View>
             {benefits.map((b, idx) => (
-              <View key={idx} className="flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-3 py-2 mb-1.5">
+              <View key={idx} className="flex-row items-center py-2">
                 <Icon name="Check" size={14} color="#D4D4D8" />
                 <Text className="flex-1 text-white text-sm ml-2">{b}</Text>
                 <TouchableOpacity onPress={() => removeBenefit(idx)} activeOpacity={0.7} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
@@ -451,20 +452,12 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
         </SheetScrollView>
 
         <View className="px-5 pb-6 pt-2 border-t border-white/10">
-          <TouchableOpacity
+          <KitButton
+            label={isEditing ? t("common.saveChanges") : t("subscriptions.createAndPublish")}
             onPress={handleSave}
             disabled={saving || switchingChain || (!isEditing && (chainId !== selectedChainId || !subscriptionContract))}
-            activeOpacity={0.85}
-            className={`py-3.5 rounded-xl items-center bg-white ${saving || switchingChain ? "opacity-60" : ""}`}
-          >
-            {saving || switchingChain ? (
-              <ActivityIndicator color="#000000" size="small" />
-            ) : (
-              <Text className="text-black font-semibold text-sm">
-                {isEditing ? t("common.saveChanges") : t("subscriptions.createAndPublish")}
-              </Text>
-            )}
-          </TouchableOpacity>
+            icon={saving || switchingChain ? <ButtonLoader /> : undefined}
+          />
           {/* Publishing opens the wallet, so the button alone leaves people
               wondering what it is waiting for. */}
           <Text className="text-theme-neutrals-400 text-xs text-center mt-2">

@@ -2,7 +2,7 @@ import React, { memo } from "react";
 import { View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { skeletonFill } from "../../libs/skeleton-fill";
-import { CHAT_ROW_MIN_HEIGHT, CHAT_ROW_PHOTO, CHAT_ROW_RADIUS, ChatCard, useChatListSpacing } from "./ChatCard";
+import { CHAT_ROW_MIN_HEIGHT, CHAT_ROW_PHOTO, CHAT_ROW_RADIUS, ChatCard, ChatRowPane } from "./ChatCard";
 
 const NAME_W = ["38%", "27%", "46%", "31%"] as const;
 const LINE_W = ["64%", "78%", "52%", "70%"] as const;
@@ -14,13 +14,12 @@ const LINE_W = ["64%", "78%", "52%", "70%"] as const;
  */
 function ChatListSkeletonComponent({ count = 8 }: { count?: number }) {
   const look = useAppTheme();
-  const { gap } = useChatListSpacing();
   const fill = skeletonFill(look);
   const soft = skeletonFill(look, "panel");
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="chat-list-skeleton">
       {Array.from({ length: count }, (_, index) => (
-        <View key={index} style={{ marginTop: gap }}>
+        <ChatRowPane key={index} first={index === 0} last={index === count - 1}>
           <ChatCard unread={false}>
             <View className="flex-row items-center gap-3 px-4 py-2.5" style={{ minHeight: CHAT_ROW_MIN_HEIGHT }}>
               <View style={{ width: CHAT_ROW_PHOTO, height: CHAT_ROW_PHOTO, borderRadius: CHAT_ROW_RADIUS, backgroundColor: soft }} />
@@ -35,7 +34,7 @@ function ChatListSkeletonComponent({ count = 8 }: { count?: number }) {
               </View>
             </View>
           </ChatCard>
-        </View>
+        </ChatRowPane>
       ))}
     </View>
   );

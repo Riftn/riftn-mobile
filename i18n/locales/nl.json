@@ -5055,7 +5055,6 @@
     "joined": "Lid sinds",
     "reach": {
       "total": "Totaal bereik",
-      "breakdownTitle": "Waar dit bereik vandaan komt",
       "dehubFollowers": "Riftn-volgers",
       "selfReported": "Het aantal sociale volgers wordt ingevoerd door de maker."
     },
@@ -10927,7 +10926,6 @@
     "yes": "Ja!",
     "notReally": "Niet echt",
     "thatsGreat": "Wat fijn!",
-    "rateUsOn": "Zou je ons willen beoordelen in de {{store}}? Dat helpt ons echt groeien!",
     "rateOn": "Beoordelen in de {{store}}",
     "yourFeedback": "Jouw feedback",
     "feedbackPlaceholder": "Wat kunnen we beter doen?",

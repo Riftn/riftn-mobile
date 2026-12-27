@@ -4710,7 +4710,6 @@
     "joined": "ተቀላቅሏል",
     "reach": {
       "total": "ጠቅላላ ተደራሽነት",
-      "breakdownTitle": "ይህ ተደራሽነት ከየት እንደመጣ",
       "dehubFollowers": "Riftn ተከታዮች",
       "selfReported": "የማኅበራዊ መከታተያ ቁጥሮች በፈጣሪ ይካተታሉ ።"
     },
@@ -9340,7 +9339,6 @@
     "yes": "አዎ!",
     "notReally": "እምብዛም",
     "thatsGreat": "በጣም ጥሩ!",
-    "rateUsOn": "በ{{store}} ላይ ደረጃ ሊሰጡን ይችላሉ? በጣም ይረዳናል!",
     "rateOn": "በ{{store}} ደረጃ ስጥ",
     "yourFeedback": "አስተያየትዎ",
     "feedbackPlaceholder": "ምን የተሻለ ማድረግ እንችላለን?",

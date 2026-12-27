@@ -23,7 +23,8 @@ import Animated, {
 // import * as Device from "expo-device";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "./ui/GlassModal";
-import AccentButtonGradient from "./ui/AccentButtonGradient";
+import { KitButton } from "./page/PageKit";
+import { ButtonLoader } from "./DeHubLoader";
 import { theme } from "../theme";
 import { APP_STORE_LINK, GOOGLE_PLAY_LINK } from "../config";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
@@ -256,10 +257,10 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
   }));
 
   const renderInitialStep = () => (
-    <Animated.View style={contentAnimatedStyle} className="p-6">
+    <Animated.View style={contentAnimatedStyle}>
+    <View className="p-6">
       <View className="items-center mb-4">
         <Animated.View
-          className="bg-theme-accent/10 rounded-2xl p-4"
           style={heartAnimatedStyle}
         >
           <Ionicons
@@ -275,74 +276,34 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
       </Text>
 
       <View className="gap-3">
-        <AccentButtonGradient>
-          <TouchableOpacity
-            onPress={() => handleEnjoyingApp(true)}
-            className="py-3 px-6 items-center"
-            activeOpacity={0.8}
-          >
-            <Text className="text-white text-base font-semibold">{t("review.yes")}</Text>
-          </TouchableOpacity>
-        </AccentButtonGradient>
-
-        <TouchableOpacity
-          onPress={() => handleEnjoyingApp(false)}
-          className="py-3 px-6 items-center bg-theme-neutrals-800 rounded-xl"
-          activeOpacity={0.7}
-        >
-          <Text className="text-white text-base">{t("review.notReally")}</Text>
-        </TouchableOpacity>
+        <KitButton label={t("review.yes")} onPress={() => handleEnjoyingApp(true)} />
+        <KitButton variant="quiet" label={t("review.notReally")} onPress={() => handleEnjoyingApp(false)} />
       </View>
+    </View>
     </Animated.View>
   );
 
   const renderRateStoreStep = () => {
     return (
-      <Animated.View style={contentAnimatedStyle} className="p-6">
+      <Animated.View style={contentAnimatedStyle}>
+    <View className="p-6">
         <View className="items-center mb-4">
           <Animated.View
-            className="bg-theme-accent/10 rounded-2xl p-4"
             style={starAnimatedStyle}
           >
             <Ionicons name="star" size={48} color={theme.colors.accent} />
           </Animated.View>
         </View>
 
-        <Text className="text-white text-2xl font-bold text-center mb-2">
+        <Text className="text-white text-2xl font-bold text-center mb-6">
           {t("review.thatsGreat")}
         </Text>
 
-        <Text className="text-theme-neutrals-300 text-sm text-center mb-6">
-          {t("review.rateUsOn", {
-            store: Platform.OS === "ios" ? "App Store" : "Play Store",
-          })}
-        </Text>
-
         <View className="gap-3">
-          <AccentButtonGradient>
-            <TouchableOpacity
-              onPress={handleGoToStore}
-              className="py-3 px-6 items-center"
-              activeOpacity={0.8}
-            >
-              <Text className="text-white text-base font-semibold">
-                {t("review.rateOn", {
-                  store: Platform.OS === "ios" ? "App Store" : "Play Store",
-                })}
-              </Text>
-            </TouchableOpacity>
-          </AccentButtonGradient>
-
-          <TouchableOpacity
-            onPress={handleClose}
-            className="py-3 px-6 items-center"
-            activeOpacity={0.7}
-          >
-            <Text className="text-theme-neutrals-400 text-base">
-              {t("review.maybeLater")}
-            </Text>
-          </TouchableOpacity>
+          <KitButton label={t("review.rateOn", { store: Platform.OS === "ios" ? "App Store" : "Play Store" })} onPress={handleGoToStore} />
+          <KitButton variant="quiet" label={t("review.maybeLater")} onPress={handleClose} />
         </View>
+      </View>
       </Animated.View>
     );
   };
@@ -350,9 +311,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
   const renderStarRatingStep = () => (
     <View className="p-6">
       <View className="items-center mb-4">
-        <View className="bg-theme-accent/10 rounded-2xl p-4">
-          <Ionicons name="star-half" size={48} color={theme.colors.accent} />
-        </View>
+        <Ionicons name="star-half" size={48} color={theme.colors.accent} />
       </View>
 
       <Text className="text-white text-2xl font-bold text-center mb-2">
@@ -435,39 +394,14 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
           </Text>
 
           <View className="gap-3">
-            <AccentButtonGradient>
-              <TouchableOpacity
-                onPress={handleSubmitFeedback}
-                className={`py-3 px-6 items-center ${isSubmitting ? "opacity-50" : ""}`}
-                activeOpacity={0.8}
-                disabled={isSubmitting}
-              >
-                <Text className="text-white text-base font-semibold">
-                  {isSubmitting ? t("buyCoins.processing") : t("review.submitFeedback")}
-                </Text>
-              </TouchableOpacity>
-            </AccentButtonGradient>
-
-            <TouchableOpacity
-              onPress={handleClose}
-              className={`py-3 px-6 items-center ${isSubmitting ? "opacity-50" : ""}`}
-              activeOpacity={0.7}
-              disabled={isSubmitting}
-            >
-              <Text className="text-theme-neutrals-400 text-base">{t("common.cancel")}</Text>
-            </TouchableOpacity>
+            <KitButton label={t("review.submitFeedback")} onPress={handleSubmitFeedback} disabled={isSubmitting} icon={isSubmitting ? <ButtonLoader /> : undefined} />
+            <KitButton variant="quiet" label={t("common.cancel")} onPress={handleClose} disabled={isSubmitting} />
           </View>
         </View>
       )}
 
       {rating === 0 && (
-        <TouchableOpacity
-          onPress={handleClose}
-          className="py-3 px-6 items-center"
-          activeOpacity={0.7}
-        >
-          <Text className="text-theme-neutrals-400 text-base">{t("common.cancel")}</Text>
-        </TouchableOpacity>
+        <KitButton variant="quiet" label={t("common.cancel")} onPress={handleClose} />
       )}
     </View>
   );

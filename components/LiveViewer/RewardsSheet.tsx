@@ -6,10 +6,12 @@
  */
 import React, { useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { PointsIcon } from "./PointsIcon";
 import { useRewardNames } from "./useRewardNames";
@@ -75,7 +77,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
           <Text className="text-theme-neutrals-100 text-lg font-bold">{t("livePoints.title")}</Text>
         </View>
 
-        <View className="flex-row items-center justify-between rounded-xl bg-theme-neutrals-800 px-3.5 py-3">
+        <View className="flex-row items-center justify-between">
           <Text className="text-theme-neutrals-400 text-sm">{t("livePoints.yourPoints")}</Text>
           <View className="flex-row items-center" style={{ gap: 6 }}>
             <PointsIcon size={16} color="#F4F4F5" />
@@ -102,7 +104,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
                   style={[styles.tile, { opacity: canAfford(r) ? 1 : 0.6 }]}
                 >
                   {/* Fills on an inner View: a Touchable's own fill is repainted as the theme's control material. */}
-                  <View pointerEvents="none" className="bg-theme-neutrals-800" style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} />
+                  <View pointerEvents="none" className="bg-white/[0.06] border border-white/10" style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} />
                   {selected ? <View pointerEvents="none" style={styles.ring} /> : null}
                   <Text className="text-theme-neutrals-100 text-sm font-medium" numberOfLines={2}>{nameOf(r.title)}</Text>
                   <View className="flex-row items-center" style={{ gap: 4 }}>
@@ -131,32 +133,18 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
         ) : null}
 
         {reward ? (
-          <TouchableOpacity
+          <KitButton
+            label={canAfford(reward)
+              ? t("livePoints.redeemFor", { cost: fmt(reward.cost) })
+              : t("livePoints.needMore", { count: reward.cost - balance.balance, formatted: fmt(reward.cost - balance.balance) })}
             onPress={() => redeem.mutate()}
             disabled={!ready}
-            className="rounded-xl bg-theme-neutrals-100 py-3.5 flex-row items-center justify-center"
-            style={{ gap: 8, opacity: ready || redeem.isPending ? 1 : 0.5 }}
-            testID="live-rewards-redeem"
-          >
-            {redeem.isPending ? <ActivityIndicator color="#18181B" /> : <PointsIcon size={16} color="#18181B" />}
-            <Text className="text-theme-neutrals-900 font-semibold text-[15px]">
-              {canAfford(reward)
-                ? t("livePoints.redeemFor", { cost: fmt(reward.cost) })
-                : t("livePoints.needMore", { count: reward.cost - balance.balance, formatted: fmt(reward.cost - balance.balance) })}
-            </Text>
-          </TouchableOpacity>
+            icon={redeem.isPending ? <ButtonLoader /> : undefined}
+          />
         ) : null}
 
         {onGive ? (
-          <TouchableOpacity
-            onPress={onGive}
-            className="rounded-xl border border-theme-neutrals-600 py-3 flex-row items-center justify-center"
-            style={{ gap: 8 }}
-            testID="live-rewards-give"
-          >
-            <PointsIcon size={15} color="#E4E4E7" />
-            <Text className="text-theme-neutrals-100 font-semibold text-[14px]">{t("livePoints.give.open")}</Text>
-          </TouchableOpacity>
+          <KitButton variant="quiet" label={t("livePoints.give.open")} onPress={onGive} />
         ) : null}
 
         <Text className="text-theme-neutrals-500 text-[11px]">{t("livePoints.howToEarn")}</Text>

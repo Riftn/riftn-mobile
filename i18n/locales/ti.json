@@ -4724,7 +4724,6 @@
     "joined": "ዝተጸንበረ",
     "reach": {
       "total": "ምሉእ ምብጻሕ",
-      "breakdownTitle": "እዚ ምብጻሕ እዚ ካበይ እዩ መጺኡ ፧",
       "dehubFollowers": "ተኸታተልቲ Riftn",
       "selfReported": "ማሕበራዊ ተኸታተልቲ ቆጸራታት ብፈጣሪ ይኣትዉ እዮም ።"
     },
@@ -9320,7 +9319,6 @@
     "yes": "እወ!",
     "notReally": "ብዙሕ ኣይኮነን",
     "thatsGreat": "እዚ ኣዝዩ ጽቡቕ እዩ!",
-    "rateUsOn": "ኣብ {{store}} ደረጃ ክትህበና ትኽእል ዲኻ? ንዕብየትና ኣዝዩ ይሕግዘና!",
     "rateOn": "ኣብ {{store}} ደረጃ ሃብ",
     "yourFeedback": "ርእይቶኻ",
     "feedbackPlaceholder": "እንታይ ከነመሓይሽ ንኽእል?",

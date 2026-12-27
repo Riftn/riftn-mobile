@@ -5,7 +5,6 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { getThemeSkin } from '../../theme/skins';
 import { APP_THEMES, type AppThemeName } from '../../theme/colors';
-import { interpolate } from 'react-native-reanimated';
 import AppDrawer from '../../components/Home/AppDrawer';
 
 // The menu is a bottom sheet in every locale: parked below the screen when
@@ -192,8 +191,9 @@ it('preserves the iOS menu surface', () => {
 });
 
 it('parks the closed sheet below the screen, not beside it', () => {
-  render(<AppDrawer visible={false} onClose={jest.fn()} />);
-  expect(interpolate).toHaveBeenCalledWith(expect.anything(), [0, 1], [SHEET_HEIGHT, 0]);
+  // Far below any screen: at its own height it showed for a frame when the phone turned.
+  const { toJSON } = render(<AppDrawer visible={false} onClose={jest.fn()} />);
+  expect(JSON.stringify(toJSON())).toContain('"translateY":4000');
 });
 
 it('closes on a drag or fling down and ignores one up', () => {

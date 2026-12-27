@@ -19,6 +19,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import Svg, { Rect } from "react-native-svg";
 import Avatar from "../common/Avatar";
 import SmartImage from "../common/SmartImage";
+import { ChatRowPane, useChatsOnPane } from "./ChatCard";
 import GifPicker from "./GifPicker";
 import SoundPickerSheet from "../Post/SoundPickerSheet";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -802,6 +803,16 @@ export function useStatusRowPlacing(enabled: boolean, chatsReady: boolean): bool
   return isLoading && failureCount === 0 && !waited;
 }
 
+/** The faces stand on the same glass as the chats under them, and on the open page elsewhere. */
+function StatusPane({ bottomSpacing, children }: { bottomSpacing: number; children: React.ReactNode }) {
+  const onPane = useChatsOnPane();
+  return (
+    <ChatRowPane first last>
+      <View style={onPane ? { paddingVertical: 8 } : { marginBottom: bottomSpacing }}>{children}</View>
+    </ChatRowPane>
+  );
+}
+
 /** The Status row at the top of Chat, for signed-in people. */
 export function StatusRow({ me, onOpen, bottomSpacing = 0 }: { bottomSpacing?: number; me: StoryAuthor | null; onOpen: (entry: NoteEntry | null) => void }) {
   const { t } = useTranslation();
@@ -822,13 +833,15 @@ export function StatusRow({ me, onOpen, bottomSpacing = 0 }: { bottomSpacing?: n
           onLongPress={() => setMenu({})}
           onPointerDown={event => { if (event.nativeEvent.button === 2) setMenu({}); }} />
       ) : (
-        <ScrollView horizontal style={{ marginBottom: bottomSpacing }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 14, paddingBottom: 4 }} keyboardShouldPersistTaps="handled">
+        <StatusPane bottomSpacing={bottomSpacing}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 14, paddingBottom: 4 }} keyboardShouldPersistTaps="handled">
           {mine && <StatusTile own author={self} note={mine.note} label={t("notes.yourStatus", { defaultValue: "Your status" })} onPress={() => onOpen(null)} onMenu={() => setMenu({})} />}
           {notes.map((entry) => (
             <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onPress={() => onOpen(entry)}
               onMenu={() => setMenu({ target: { kind: "status", ids: [statusKey(entry)], creator: entry.author.address, open: () => onOpen(entry) } })} />
           ))}
         </ScrollView>
+        </StatusPane>
       )}
       {menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={() => setMenu(null)} bar="status"
         onModerated={() => { void queryClient.invalidateQueries({ queryKey: NOTES_QUERY_KEY }); }} />}

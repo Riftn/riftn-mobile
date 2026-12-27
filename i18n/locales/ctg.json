@@ -4787,7 +4787,6 @@
     "joined": "যোগ দিছে",
     "reach": {
       "total": "মোট রিচ",
-      "breakdownTitle": "এই রিচ কোয়ান থাইয়েন আয়ে",
       "dehubFollowers": "Riftn ফলোয়ার",
       "selfReported": "সোশ্যাল ফলোয়ার সংখ্যা ক্রিয়েটররা এন্ট্রি করে।"
     },
@@ -9416,7 +9415,6 @@
     "yes": "অয়!",
     "notReally": "তেমন না",
     "thatsGreat": "এইটা তো ভালাই!",
-    "rateUsOn": "{{store}} ত আঁরারে রেটিং দিবেন নি? এইটা আঁরার বাড়িবার লাই সাহায্য করে!",
     "rateOn": "{{store}} ত রেটিং দন",
     "yourFeedback": "আঁর মতামত",
     "feedbackPlaceholder": "আঁরা কিতা ভালা করিত পারি?",

@@ -5119,7 +5119,6 @@
     "joined": "Joined",
     "reach": {
       "total": "Total reach",
-      "breakdownTitle": "Where this reach comes from",
       "dehubFollowers": "Riftn followers",
       "selfReported": "Social follower counts are entered by the creator."
     },
@@ -11023,7 +11022,6 @@
     "yes": "Yes!",
     "notReally": "Not really",
     "thatsGreat": "That's great!",
-    "rateUsOn": "Would you mind rating us on the {{store}}? It really helps us grow!",
     "rateOn": "Rate on {{store}}",
     "yourFeedback": "Your feedback",
     "feedbackPlaceholder": "What can we do better?",

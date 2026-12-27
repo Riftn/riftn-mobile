@@ -4725,7 +4725,6 @@
     "joined": "Huñusqa",
     "reach": {
       "total": "Llapan chayay",
-      "breakdownTitle": "Maymantataq kay chayay hamun",
       "dehubFollowers": "Riftn qatiqninkuna",
       "selfReported": "Social qatiq yupaykunataqa kamaqmi yaykuchin."
     },
@@ -9351,7 +9350,6 @@
     "yes": "Arí!",
     "notReally": "Manam ancha",
     "thatsGreat": "¡Ancha allinmi!",
-    "rateUsOn": "¿{{store}} ukhupi chaninchawaykumanchu? Wiñanaykupaq ancham yanapawanku!",
     "rateOn": "{{store}} ukhupi chaninchay",
     "yourFeedback": "Nisqayki",
     "feedbackPlaceholder": "¿Imatataq allinyachiyta atiykuman?",

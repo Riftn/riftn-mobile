@@ -8,6 +8,7 @@ import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
 import { FIELD_TEXT } from "../../theme/inputs";
@@ -209,7 +210,7 @@ export default function NetworkPersonSheet({
               })}
               {groups.length < MAX_GROUPS ? (
                 <View className="flex-row items-center px-4 pt-2" style={{ gap: 8 }}>
-                  <View className="flex-1 bg-theme-neutrals-800/60 rounded-xl px-3 h-10 justify-center">
+                  <View className="flex-1 bg-white/[0.06] border border-white/10 rounded-xl px-3 h-[42px] justify-center">
                     <TextInput
                       value={newList}
                       onChangeText={setNewList}
@@ -222,17 +223,7 @@ export default function NetworkPersonSheet({
                       style={FIELD_TEXT}
                     />
                   </View>
-                  <TouchableOpacity
-                    onPress={createList}
-                    disabled={!newList.trim()}
-                    activeOpacity={0.85}
-                    accessibilityRole="button"
-                    style={{ opacity: newList.trim() ? 1 : 0.45 }}
-                  >
-                    <View className="h-10 px-4 rounded-[10px] bg-white items-center justify-center">
-                      <Text className="text-zinc-950 text-[14px] font-semibold">{t("network.createList")}</Text>
-                    </View>
-                  </TouchableOpacity>
+                  <KitButton label={t("network.createList")} onPress={createList} disabled={!newList.trim()} />
                 </View>
               ) : null}
             </View>
@@ -243,11 +234,7 @@ export default function NetworkPersonSheet({
               <Text className="text-white text-[17px] font-semibold mb-1">{t("network.blockTitle", { name })}</Text>
               <Text className="text-theme-neutrals-400 text-[14px] leading-5 mb-4">{t("network.blockBody")}</Text>
               <View className="flex-row" style={{ gap: 8 }}>
-                <TouchableOpacity className="flex-1" activeOpacity={0.85} onPress={() => setView("menu")} accessibilityRole="button">
-                  <View className="h-[42px] rounded-[10px] bg-theme-neutrals-800 items-center justify-center">
-                    <Text className="text-white text-[14px] font-semibold">{t("common.cancel")}</Text>
-                  </View>
-                </TouchableOpacity>
+                <KitButton variant="quiet" label={t("common.cancel")} onPress={() => setView("menu")} style={{ flex: 1 }} />
                 <TouchableOpacity className="flex-1" activeOpacity={0.85} onPress={() => act("block")} accessibilityRole="button">
                   <View className="h-[42px] rounded-[10px] items-center justify-center" style={{ backgroundColor: "rgba(239,68,68,0.16)" }}>
                     <Text className="text-[14px] font-semibold" style={{ color: DANGER }}>{t("network.block")}</Text>

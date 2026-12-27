@@ -4742,7 +4742,6 @@
     "joined": "Qo'shildi",
     "reach": {
       "total": "Umumiy qamrov",
-      "breakdownTitle": "Bu imkoniyat qayerdan keladi",
       "dehubFollowers": "Riftn izdoshlari",
       "selfReported": "Ijtimoiy tarmoqlardagi obunachilar soni yaratuvchi tomonidan kiritiladi."
     },
@@ -9338,7 +9337,6 @@
     "yes": "Ha!",
     "notReally": "Unchalik emas",
     "thatsGreat": "Bu ajoyib!",
-    "rateUsOn": "Bizni {{store}} da baholay olasizmi? Bu o'sishimizga juda yordam beradi!",
     "rateOn": "{{store}} da baholash",
     "yourFeedback": "Fikringiz",
     "feedbackPlaceholder": "Nimani yaxshilashimiz mumkin?",

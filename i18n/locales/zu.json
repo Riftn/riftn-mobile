@@ -4711,7 +4711,6 @@
     "joined": "Kuvunyiwe",
     "reach": {
       "total": "Ingqikithi yokufinyelela",
-      "breakdownTitle": "Loku kufinyelela kuvela kuphi",
       "dehubFollowers": "Abalandeli be-Riftn",
       "selfReported": "Izibalo zabalandeli zomphakathi zifakwa umsunguli."
     },
@@ -9333,7 +9332,6 @@
     "yes": "Yebo!",
     "notReally": "Hhayi kangako",
     "thatsGreat": "Lokho kuhle kakhulu!",
-    "rateUsOn": "Ungasinika isilinganiso ku-{{store}}? Kusisiza ngempela ukukhula!",
     "rateOn": "Linganisa ku-{{store}}",
     "yourFeedback": "Impendulo yakho",
     "feedbackPlaceholder": "Yini esingayenza kangcono?",

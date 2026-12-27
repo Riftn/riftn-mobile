@@ -4756,7 +4756,6 @@
     "joined": "הצטרף",
     "reach": {
       "total": "טווח הגעה כולל",
-      "breakdownTitle": "מאיפה ההגעה הזו מגיעה?",
       "dehubFollowers": "חסידי Riftn",
       "selfReported": "מספר העוקבים החברתיים מוזן על ידי היוצר."
     },
@@ -9360,7 +9359,6 @@
     "yes": "כן!",
     "notReally": "לא ממש",
     "thatsGreat": "מעולה!",
-    "rateUsOn": "תוכלו לדרג אותנו ב-{{store}}? זה ממש עוזר לנו לגדול!",
     "rateOn": "דרג ב-{{store}}",
     "yourFeedback": "המשוב שלך",
     "feedbackPlaceholder": "מה נוכל לשפר?",

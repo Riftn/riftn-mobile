@@ -99,6 +99,7 @@ const VELOCITY_THRESHOLD = 500;
 const POSITION_THRESHOLD = 0.2;
 // Web caps its sheet at 85dvh; same here.
 const SHEET_HEIGHT_RATIO = 0.85;
+const PARKED = 4000;
 
 const GRID_GAP = 8;
 const GRID_PADDING = 16;
@@ -939,7 +940,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateY: interpolate(progress.value, [0, 1], [SHEET_HEIGHT, 0]) },
+      // Shut, it waits far below any screen: parked at its own height, it stood
+      // half in view for a frame each time the phone turned upright again.
+      { translateY: progress.value === 0 ? PARKED : interpolate(progress.value, [0, 1], [SHEET_HEIGHT, 0]) },
     ],
   }));
 

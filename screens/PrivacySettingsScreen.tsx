@@ -1220,7 +1220,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   ? getAvatarUrl(item.requesterAvatarImageUrl)
                   : undefined;
                 return (
-                  <View className="flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-3 py-3 gap-3">
+                  <View className="flex-row items-center px-1 py-2 gap-3">
                     <Avatar
                       uri={avatarUri === 'default-avatar' ? undefined : avatarUri}
                       size={40}

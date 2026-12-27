@@ -4710,7 +4710,6 @@
     "joined": "加入",
     "reach": {
       "total": "总触达人数",
-      "breakdownTitle": "触达人数来源",
       "dehubFollowers": "Riftn 关注者",
       "selfReported": "社交关注者数量由创作者输入。"
     },
@@ -9309,7 +9308,6 @@
     "yes": "很好！",
     "notReally": "不太满意",
     "thatsGreat": "太好了！",
-    "rateUsOn": "方便到 {{store}} 给我们评个分吗？这对我们成长帮助很大！",
     "rateOn": "在 {{store}} 评分",
     "yourFeedback": "你的反馈",
     "feedbackPlaceholder": "我们可以做得更好的地方？",

@@ -74,7 +74,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
           activeOpacity={0.8}
           hitSlop={{ top: 8, bottom: 8 }}
           accessibilityRole="button"
-          className="bg-theme-neutrals-800 border border-theme-neutrals-700 px-3 py-1.5 rounded-xl"
+          className="bg-white/[0.06] border border-white/10 px-3 py-1.5 rounded-lg"
         >
           {busy === item.address
             ? <ActivityIndicator size="small" color="#F4F4F5" />

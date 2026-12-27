@@ -4733,7 +4733,6 @@
     "joined": "Niditra",
     "reach": {
       "total": "TONTOLO IREO",
-      "breakdownTitle": "Avy aiza no nihavian'izany",
       "dehubFollowers": "Mpanara-dia an'i Riftn",
       "selfReported": "Ny fandrindrana ara-tsosialy dia nampidirina tamin'ny mpamorona."
     },
@@ -9325,7 +9324,6 @@
     "yes": "Eny!",
     "notReally": "Tsy dia",
     "thatsGreat": "Tsara be izany!",
-    "rateUsOn": "Afaka manome naoty anay ao amin'ny {{store}} ve ianao? Manampy anay hitombo tokoa izany!",
     "rateOn": "Omeo naoty ao amin'ny {{store}}",
     "yourFeedback": "Ny hevitrao",
     "feedbackPlaceholder": "Inona no azonay atsaraina?",
