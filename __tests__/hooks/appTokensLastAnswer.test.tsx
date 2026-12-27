@@ -2,6 +2,7 @@ import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAppTokensEnabled } from '../../hooks/useAppTokens';
+import { useTokenCheckout } from '../../hooks/useTokenCheckout';
 
 const mockSaved = new Map<string, string>();
 let mockAnswer: (config: unknown) => void = () => {};
@@ -13,23 +14,31 @@ jest.mock('../../services/app-tokens.service', () => ({ getAppTokensConfig: () =
 
 const open = () => {
   const seen: boolean[] = [];
-  const Probe = () => { seen.push(useAppTokensEnabled()); return null; };
+  const blocked: boolean[] = [];
+  const Probe = () => {
+    seen.push(useAppTokensEnabled());
+    blocked.push(useTokenCheckout(5000, false).unavailable);
+    return null;
+  };
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   let tree!: ReturnType<typeof create>;
   act(() => { tree = create(<QueryClientProvider client={client}><Probe /></QueryClientProvider>); });
-  return { seen, close: () => { act(() => tree.unmount()); client.clear(); } };
+  return { seen, blocked, close: () => { act(() => tree.unmount()); client.clear(); } };
 };
 const settle = () => act(async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); });
 
 it("starts from the server's last answer, and still follows the new one", async () => {
   const first = open();
   expect(first.seen).toEqual([false]);
-  mockAnswer({ enabled: true });
+  expect(first.blocked[0]).toBe(true);
+  mockAnswer({ enabled: true, subscriptions: true });
   await settle();
+  expect(first.blocked.at(-1)).toBe(false);
   expect(first.seen.at(-1)).toBe(true);
   first.close();
 
   const second = open();
+  expect(second.blocked[0]).toBe(true);
   expect(second.seen[0]).toBe(true);
   mockAnswer({ enabled: false });
   await settle();

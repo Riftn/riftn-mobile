@@ -10041,6 +10041,10 @@
     "minimumRequired": "Minimaal {{currency}} vereist"
   },
   "subscriptions": {
+    "renewEvery": "Automatisch verlengen voor {{amount}} RIFT per {{days}} dagen",
+    "renewHelp": "Zet dit vóór de volgende betaling uit bij Tokens in je wallet. Verlenging stopt bij een andere prijs of looptijd of bij onvoldoende saldo.",
+    "renewSetting": "Automatisch verlengen",
+    "renewError": "Verlengingen laden of wijzigen is mislukt. Open Tokens opnieuw.",
     "creatorPaidTokensNote": "De maker krijgt zijn deel meteen. Riftn houdt een kleine platformvergoeding.",
     "priceChanged": "De prijs van dit abonnement is net gewijzigd. Open het opnieuw om de nieuwe prijs te zien.",
     "tokenCheckoutNotReady": "De token-abonnement checkout is niet klaar — probeer het binnenkort opnieuw",

@@ -12,7 +12,7 @@ import {
   subscriberPlanKey,
   type SubscriberGroup,
 } from "../../services/subscriber-groups.service";
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Switch } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
@@ -127,6 +127,10 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
     ? `${formatAmount(price, 2)} USD`
     : t("subscriptions.tokenPrice", { amount: formatAmount(price) });
   const tokenPay = useTokenCheckout(dhbEstimate, confirmVisible);
+  const [confirmedMethod, setConfirmedMethod] = useState<boolean | null>(null);
+  const [autoRenew, setAutoRenew] = useState(true);
+  const term = normaliseDuration(plan.duration) ?? 0;
+  const checkoutBlocked = tokenPay.unavailable || confirmedMethod !== tokenPay.on;
   const [buyOpen, setBuyOpen] = useState(false);
   // Android opens the wallet's Buy tab, which takes any currency; the App
   // Store build sells tokens through Apple only.
@@ -158,9 +162,11 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
   };
 
   const handleSubscribe = () => {
+    if (tokenPay.unavailable) return;
     requireAuth(async () => {
       try {
         if (!tokenPay.on && chainId !== targetChainId) await switchChain(targetChainId);
+        setConfirmedMethod(tokenPay.on);
         setConfirmVisible(true);
       } catch (error) {
         toastError(error, t("subscriptions.switchFailed"));
@@ -169,6 +175,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
   };
 
   const handleConfirm = async () => {
+    if (checkoutBlocked || subscribing) return;
     const planId = plan.id || plan._id;
     if (!planId) return;
     if (!tokenPay.on && (!provider || !account)) {
@@ -185,12 +192,17 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
     try {
       // 1. Reserve the row the purchase settles against.
       setStage(t("subscriptions.preparing"));
-      const intent = await buyPlan(String(planId), targetChainId);
+      const intent = await buyPlan(String(planId), targetChainId, tokenPay.on);
       if (!intent?.id) throw new Error(t("subscriptions.startFailed"));
 
       if (tokenPay.on) {
+        if (intent.settlementMode !== "app_tokens" || intent.chainId !== targetChainId ||
+            intent.price !== Number(price) || intent.currency?.toUpperCase() !== currency ||
+            intent.duration !== months || String(intent.planId) !== String(planId)) {
+          throw new Error(t("subscriptions.priceChanged"));
+        }
         setStage(t("subscriptions.finishing"));
-        await payPlanWithTokens(String(intent.id));
+        await payPlanWithTokens(String(intent.id), months > 0 && autoRenew);
         for (const key of ["cc-creator-plans", "cc-my-subscriptions"]) void queryClient.invalidateQueries({ queryKey: [key] });
         toastSuccess(t("filters.subscribed"));
         setConfirmVisible(false);
@@ -387,7 +399,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
             </View>
           ) : (
             <AccentButtonGradient>
-              <TouchableOpacity onPress={handleSubscribe} activeOpacity={0.7} style={s.subBtn}>
+              <TouchableOpacity disabled={tokenPay.unavailable} onPress={handleSubscribe} activeOpacity={0.7} style={s.subBtn}>
                 <Icon name="Star" size={16} color="#FFFFFF" />
                 <Text style={s.subBtnText}>{t("subscriptions.subscribe")}</Text>
               </TouchableOpacity>
@@ -420,6 +432,16 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
           {tokenPay.on ? (
             <>
               <TokenPayRows cost={dhbEstimate} balance={tokenPay.balance} />
+              {term > 0 && (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: "#fff" }}>{t("subscriptions.renewEvery", { amount: dhbEstimate.toLocaleString(undefined, { maximumFractionDigits: 3 }), days: term === 12 ? 365 : term * 30 })}</Text>
+                    <Text style={s.confirmCheckoutDhb}>{t("subscriptions.renewHelp")}</Text>
+                  </View>
+                  <Switch value={autoRenew} disabled={subscribing} onValueChange={setAutoRenew}
+                    accessibilityLabel={t("subscriptions.renewSetting")} />
+                </View>
+              )}
               <Text style={s.confirmCheckoutDhb}>
                 {t(tokenPay.short ? "appTokens.errorInsufficient" : "subscriptions.creatorPaidTokensNote")}
               </Text>
@@ -476,7 +498,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
             <AccentButtonGradient style={{ flex: 1 }}>
               <TouchableOpacity
                 onPress={tokenPay.short ? buyTokens : handleConfirm}
-                disabled={subscribing}
+                disabled={subscribing || checkoutBlocked}
                 style={s.confirmBtn}
                 activeOpacity={0.7}
               >
