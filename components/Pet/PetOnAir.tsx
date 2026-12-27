@@ -16,6 +16,7 @@ import { petArt } from "./pet-art";
 import { petOnAir, type PetMoment } from "./pet-moments";
 import { petFloats } from "./pet-rigs";
 import PetSprite from "./PetSprite";
+import PetEvolution from "./PetEvolution";
 import { petLiveSize, type PetPose } from "./use-pet-walk";
 
 const COOKIES = [-20, 14, -6, 22, -14, 4];
@@ -216,6 +217,8 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
   const moment = queue[0] ?? null;
   const shown = petOnAir(pet, queue);
   const grew = moment?.kind === "grew" ? moment : null;
+  const [sceneId, setSceneId] = React.useState<number | null>(null);
+  const inScene = !still && grew && sceneId === grew.id;
   const palette = petPalette(pet);
   const stage = PET_STAGES.indexOf(shown.stage);
   const size = petLiveSize(stage, scale);
@@ -279,7 +282,7 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
             width: LINE_WIDTH,
             alignItems: "flex-end",
             zIndex: 2,
-            marginBottom: grew ? 20 : 4,
+            marginBottom: grew && !still ? size * 0.56 : 4,
             opacity: still ? 1 : clock.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [0, 1, 1, 0] }),
             transform: still ? [] : [{ translateY: clock.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [6, 0, -6, -14] }) }],
           }}
@@ -294,7 +297,7 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
           <Soft id="pet-shadow" width={size * 0.72} height={size * 0.12} color="#000000" fade={0.5} />
         </Motion.View>
       )}
-      <Motion.View style={[{ width: size, height: size }, body]}>
+      <Motion.View style={[{ width: size, height: size, opacity: inScene ? 0 : 1 }, body]}>
         {grew && !still ? (
           <Growing clock={clock} ms={ms} pet={pet} from={grew.from} to={grew.to} box={size} scale={scale} />
         ) : (
@@ -307,7 +310,12 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
         <View key={moment.id} style={{ position: "absolute", width: size, height: size }}>
           {moment.kind === "meal" ? <Meal clock={clock} ms={ms} /> : null}
           {moment.kind === "treat" ? <Treat clock={clock} ms={ms} /> : null}
-          {grew ? <Confetti clock={clock} ms={ms} colors={[palette.body, palette.belly, "#ffe08a", "#ffffff"]} reach={size * 0.7} /> : null}
+          {grew && !inScene ? <Confetti clock={clock} ms={ms} colors={[palette.body, palette.belly, "#ffe08a", "#ffffff"]} reach={size * 0.7} /> : null}
+        </View>
+      ) : null}
+      {grew && !still ? (
+        <View pointerEvents="none" style={{ position: "absolute", bottom: 0, right: 0, width: size * 1.8, height: size * 1.45 }}>
+          <PetEvolution key={grew.id} pet={pet} stage={grew.to} live onVisible={visible => setSceneId(visible ? grew.id : null)} />
         </View>
       ) : null}
     </View>
