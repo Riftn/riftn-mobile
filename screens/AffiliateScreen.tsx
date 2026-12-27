@@ -195,6 +195,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
   const username = profile?.username || null;
   const name = personName({ displayName: profile?.displayName, username });
   const joined = formatReferralDate(entry.createdAt);
+  const joinedLine = joined ? t("affiliate.joinedOn", { date: joined }) : "";
 
   return (
     <Pressable
@@ -213,7 +214,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
         </Text>
         <Text style={styles.rowSub} numberOfLines={1}>
           {username ? `@${username}` : ''}
-          {joined ? t("affiliate.joinedOn", { date: joined }) : ""}
+          {username ? joinedLine : joinedLine.replace(/^[\s·]+/, "")}
           {entry.subId ? ` · sub=${entry.subId}` : ''}
         </Text>
       </View>
@@ -603,7 +604,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             label={t("affiliate.pageViews")}
             value={statValue((s) => formatAffiliateViews(s.totalViews ?? 0, i18n.language))}
             wrapCount
-            hint={statsMissing ? undefined : t("affiliate.inLast30Days", { count: stats?.views30d ?? 0 })}
+            hint={!statsMissing && stats?.views30d ? t("affiliate.inLast30Days", { count: stats.views30d }) : undefined}
           />
           <StatCard
             icon="Users"
@@ -611,13 +612,11 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             value={statValue((s) => formatAffiliateViews(s.uniqueVisitors ?? 0, i18n.language))}
             wrapCount
             hint={
-              statsMissing
-                ? undefined
-                : stats?.uniqueVisitors
-                  ? t("affiliate.percentJoined", {
-                      pct: joinedPercent(stats.referrals, stats.uniqueVisitors),
-                    })
-                  : t("affiliate.noVisits")
+              !statsMissing && stats?.uniqueVisitors
+                ? t("affiliate.percentJoined", {
+                    pct: joinedPercent(stats.referrals, stats.uniqueVisitors),
+                  })
+                : undefined
             }
           />
           <StatCard

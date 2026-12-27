@@ -1,6 +1,6 @@
 /**
  * SectionHeader — the title line above every shelf on the Music feed.
- * Mirrors web's `SectionHeader` in MusicFeed: icon, title, optional count, and
+ * Mirrors web's `SectionHeader` in MusicFeed: icon, title and
  * a "See all" that switches sub-tab.
  *
  * @module components/Music/SectionHeader
@@ -16,18 +16,16 @@ import Icon, { type IconName } from "../ui/Icon";
 const SectionHeader: React.FC<{
   icon: IconName;
   title: string;
-  count?: number;
   onSeeAll?: () => void;
   /** Opens or closes the shelf's own search box. */
   onSearch?: () => void;
-}> = ({ icon, title, count, onSeeAll, onSearch }) => {
+}> = ({ icon, title, onSeeAll, onSearch }) => {
   const { t } = useTranslation();
   return (
   <View style={styles.row}>
     <View style={styles.left}>
       <Icon name={icon} size={20} color="#FFFFFF" />
       <Text style={styles.title}>{title}</Text>
-      {count !== undefined && count > 0 && <Text style={styles.count}>({count})</Text>}
     </View>
     {!!onSearch && (
       <TouchableOpacity
@@ -69,11 +67,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 28,
     fontWeight: "700",
-  },
-  count: {
-    // web: text-zinc-500 font-normal text-sm
-    color: "#71717a",
-    fontSize: 14,
   },
   seeAll: {
     flexDirection: "row",

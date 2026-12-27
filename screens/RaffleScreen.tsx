@@ -18,12 +18,10 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane, usePageTop } from "../components/page/PageKit";
+import { KitButton, ScenePane, usePageTop } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
-import { WEBSITE_LINK } from "../config/links";
-import { openInApp } from "../libs/links.utils";
 import { useAuthActions } from "../context/AuthContext";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
@@ -63,21 +61,6 @@ const ENTRY_ROUTES: Card[] = [
   { icon: "Ticket", titleKey: "raffle.ticketTitle", bodyKey: "raffle.ticketBody", paid: true },
   { icon: "Gem", titleKey: "raffle.collectibleTitle", bodyKey: "raffle.collectibleBody" },
 ];
-
-const FAIRNESS: Card[] = [
-  { icon: "Timer", titleKey: "raffle.fair1Title", bodyKey: "raffle.fair1Body" },
-  { icon: "Target", titleKey: "raffle.fair2Title", bodyKey: "raffle.fair2Body" },
-  { icon: "ShieldCheck", titleKey: "raffle.fair3Title", bodyKey: "raffle.fair3Body" },
-];
-
-const ANATOMY = [
-  ["raffle.anatomyPrize", "raffle.anatomyPrizeBody"],
-  ["raffle.anatomyRoutes", "raffle.anatomyRoutesBody"],
-  ["raffle.anatomyClosing", "raffle.anatomyClosingBody"],
-  ["raffle.anatomySnapshot", "raffle.anatomySnapshotBody"],
-  ["raffle.anatomyRandomness", "raffle.anatomyRandomnessBody"],
-  ["raffle.anatomyClaim", "raffle.anatomyClaimBody"],
-] as const;
 
 const FAQ = [
   ["raffle.faq1Q", "raffle.faqPurchaseAnswer"],
@@ -145,23 +128,8 @@ export default function RaffleScreen() {
           {t("raffle.heroTitle")}
         </Text>
         <Text style={styles.heroBody}>{t("raffle.heroBody")}</Text>
-        <View style={styles.ctaRow}>
-          <Pressable accessibilityRole="button" style={styles.primaryBtn} onPress={goHome}>
-            <Text style={styles.primaryText}>{t("raffle.findLiveDraw")}</Text>
-          </Pressable>
-        </View>
+        <KitButton label={t("raffle.findLiveDraw")} onPress={goHome} style={{ marginTop: 22 }} />
         <Text style={styles.finePrint}>{t("raffle.noPurchase")}</Text>
-        </ScenePane>
-
-        {/* Anatomy */}
-        <ScenePane gutter={16} openStyle={[styles.card, styles.anatomy]}>
-          <Text style={styles.anatomyEyebrow}>{t("raffle.anatomyTitle")}</Text>
-          {ANATOMY.map(([term, detail], i) => (
-            <View key={term} style={[styles.anatomyRow, i === ANATOMY.length - 1 && styles.anatomyRowLast]}>
-              <Text style={styles.anatomyTerm}>{t(term)}</Text>
-              <Text style={styles.cardBody}>{t(detail)}</Text>
-            </View>
-          ))}
         </ScenePane>
 
         {/* How it works */}
@@ -189,16 +157,9 @@ export default function RaffleScreen() {
         ))}
         </ScenePane>
 
-        {/* Fairness */}
-        <ScenePane rows gutter={16} openStyle={styles.group}>
-        <SectionHeading title={t("raffle.fairnessTitle")} body={t("raffle.fairnessBody")} />
-        {FAIRNESS.map((card) => (
-          <InfoCard key={card.titleKey} card={card} openLabel={t("raffle.open")} />
-        ))}
-        <View style={styles.card}>
+        <ScenePane gutter={16} openStyle={styles.group}>
           <Text style={[styles.cardTitle, styles.flushTitle]}>{t("raffle.neverPayTitle")}</Text>
           <Text style={styles.cardBody}>{t("raffle.neverPayBody")}</Text>
-        </View>
         </ScenePane>
 
         {/* FAQ */}
@@ -212,23 +173,8 @@ export default function RaffleScreen() {
         ))}
         </ScenePane>
 
-        {/* Close */}
         <ScenePane gutter={16} openStyle={styles.group}>
-        <SectionHeading title={t("raffle.ctaTitle")} body={t("raffle.ctaBody")} />
-        <View style={styles.ctaRow}>
-          <Pressable accessibilityRole="button" style={styles.primaryBtn} onPress={goHome}>
-            <Text style={styles.primaryText}>{t("raffle.goToFeed")}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="link"
-            style={styles.secondaryBtn}
-            onPress={() => void openInApp(`${WEBSITE_LINK}/docs/token/overview`)}
-          >
-            <Text style={styles.secondaryText}>{t("raffle.readAboutTokens")}</Text>
-          </Pressable>
-        </View>
-
-        <Text style={[styles.finePrint, styles.legal]}>{t("raffle.legal")}</Text>
+          <Text style={[styles.finePrint, styles.flushTitle]}>{t("raffle.legal")}</Text>
         </ScenePane>
       </ScrollView>
     </View>
@@ -239,46 +185,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   heroTitle: { color: "#FFFFFF", fontSize: 36, lineHeight: 38, fontWeight: "700", letterSpacing: -1.5, marginTop: 8 },
   heroBody: { color: "#D4D4D8", fontSize: 15, lineHeight: 23, marginTop: 16 },
-  ctaRow: { gap: 10, marginTop: 22 },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
-  primaryText: { color: "#09090B", fontSize: 14, fontWeight: "700" },
-  secondaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.20)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  secondaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   finePrint: { color: "#71717A", fontSize: 13, lineHeight: 20, marginTop: 16 },
-  anatomy: { marginTop: 24 },
-  anatomyEyebrow: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 6,
-  },
-  anatomyRow: {
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.10)",
-  },
-  anatomyRowLast: { borderBottomWidth: 0, paddingBottom: 0 },
-  anatomyTerm: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", marginBottom: 2 },
   group: { marginTop: 40 },
   sectionHead: { marginBottom: 16 },
   sectionTitle: { color: "#FFFFFF", fontSize: 26, lineHeight: 30, fontWeight: "700", letterSpacing: -0.8 },
@@ -294,5 +201,4 @@ const styles = StyleSheet.create({
   openLink: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, alignSelf: "flex-start" },
   openLinkText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   faqQ: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", lineHeight: 21 },
-  legal: { marginTop: 32, fontSize: 12, lineHeight: 18 },
 });

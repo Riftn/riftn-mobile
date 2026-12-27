@@ -142,12 +142,14 @@ interface Props {
 const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, ask, compact, artWidth, selected, dimmed, onMore, onPress }) => {
   const { t } = useTranslation();
   const { pane, frost } = useTileGlass();
+  // A minted post without words goes by its number.
+  const label = name.trim() || (postTokenId ? `#${postTokenId}` : "");
   return (
   <Pressable
     onPress={onPress}
     style={({ pressed }) => [styles.tile, pane, selected && styles.tileSelected, dimmed && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
     accessibilityRole="button"
-    accessibilityLabel={name}
+    accessibilityLabel={label || undefined}
     accessibilityState={selected === undefined ? undefined : { selected }}
   >
     {frost}
@@ -170,7 +172,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
       ) : badge ? <Text style={[styles.badge, styles.badgeRight, compact && styles.badgeSmall]}>{badge}</Text> : null}
       {compact ? (
         <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.82)"]} style={[styles.overlay, onMore && styles.overlayMore]} pointerEvents="none">
-          <Text numberOfLines={1} style={styles.overlayName}>{name.trim() || "—"}</Text>
+          {label ? <Text numberOfLines={1} style={styles.overlayName}>{label}</Text> : null}
           {price ? (
             <Text numberOfLines={1} style={styles.overlayPrice}>{`${formatPrice(price.amount, price.decimals)} ${ppvTokenLabel(price.symbol)}`}</Text>
           ) : priceLabel ? (
@@ -182,7 +184,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
     </KeepDarkScope>
     {compact ? null : <View style={[styles.meta, onMore && styles.metaMore]}>
       <Text numberOfLines={1} style={styles.collection}>{[collection, CHAIN_LABEL[chainId]].filter(Boolean).join(" · ")}</Text>
-      <Text numberOfLines={1} style={styles.name}>{name}</Text>
+      <Text numberOfLines={1} style={styles.name}>{label || "\u00A0"}</Text>
       {price ? (
         <Text numberOfLines={1} style={styles.price}>
           {priceLabel ? <Text style={styles.priceLabel}>{priceLabel} </Text> : null}

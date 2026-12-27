@@ -182,7 +182,7 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
       {/* Dim until this is the loaded recording, so a list of stage cards reads
           as one live bar and a row of pictures rather than several things all
           claiming to be playing. */}
-      <View style={[styles.waveWrap, { opacity: isLoaded ? 1 : 0.4 }]}>
+      <View style={[styles.waveWrap, { opacity: isLoaded ? 1 : 0.7 }]}>
         <StageWaveform
           seed={spaceId}
           height={36}
