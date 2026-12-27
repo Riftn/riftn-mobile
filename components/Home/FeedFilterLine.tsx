@@ -232,7 +232,7 @@ export function NamedFeedsRow({
               onLayout={(e) => { chipX.current[feed.value] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (active) reveal(); }}
             >
               <View style={{ borderRadius: 12, borderWidth: 1, borderColor: active ? c.openBorder : c.border, backgroundColor: active ? c.bg : "transparent", paddingHorizontal: 10, paddingVertical: 6 }}>
-                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: active ? "700" : "600", color: active ? c.text : c.muted }}>{name}</Text>
+                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "600", color: active ? c.text : c.muted }}>{name}</Text>
                 <Text numberOfLines={1} style={{ fontSize: 11, lineHeight: 15, color: c.muted }}>{purpose}</Text>
               </View>
             </TouchableOpacity>
@@ -295,7 +295,7 @@ export function FeedPresetsRow({
               accessibilityLabel={editing ? t("feedFilters.deletePreset", { name: p.name, defaultValue: "Delete {{name}}" }) : p.name}
               style={{ height: 34, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: active ? c.openBorder : c.border, backgroundColor: active ? c.bg : "transparent", flexDirection: "row", alignItems: "center", gap: 6 }}
             >
-              <Text style={{ fontSize: 14, fontWeight: active ? "700" : "500", color: active ? c.text : c.muted }}>{p.name}</Text>
+              <Text style={{ fontSize: 14, fontWeight: "500", color: active ? c.text : c.muted }}>{p.name}</Text>
               {editing ? <Icon name="X" size={12} color={c.muted} /> : null}
             </TouchableOpacity>
           );

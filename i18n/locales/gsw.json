@@ -12583,7 +12583,6 @@
         "label": "Leischtig"
       },
       "title": "Kino-Regie",
-      "hint": "Leit de visuelle Stil vo dim nächschte Bild oder Video. D Resultat sind je nach Modell andersch.",
       "none": "Kei Regie",
       "reset": "Regie lösche",
       "camera": {

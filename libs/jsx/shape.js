@@ -84,6 +84,10 @@ const WELL_CLASS = /(?:^|\s)bg-theme-neutrals-800(?=\s|$)/;
 const BORDER_CLASS = /(?:^|\s)border(?=\s|$)/;
 const CORNER_CLASS = /(?:^|\s)rounded-(?:md|lg|xl)(?=\s|$)/;
 const GLASS = Object.freeze({ backgroundColor: "rgba(255,255,255,0.06)" });
+// The same on a pane of the page: every rounded well there is clear, the
+// lighter grey a touch brighter.
+const PANE_CORNER = /(?:^|\s)rounded-(?:sm|md|lg|xl|2xl|3xl|\[)/;
+const PANE_WELLS = [GLASS, Object.freeze({ backgroundColor: "rgba(255,255,255,0.12)" })];
 
 // Pinned bars and overlays position themselves absolutely; a page does not.
 const ABSOLUTE_CLASS = /(?:^|\s)absolute(?=\s|$)/;
@@ -117,6 +121,7 @@ function setThemePass(nextSquare, nextPage, nextClasses, nextSurface, nextWells)
   cache = new WeakMap();
   classCache = new WeakMap();
   solidCache = new WeakMap();
+  paneCache = new WeakMap();
   solidClassCache = new WeakMap();
   wellCache = new WeakMap();
 }
@@ -163,15 +168,20 @@ function scan(style, acc) {
   return acc;
 }
 
+function isWell(bg) {
+  return typeof bg === "string" && GREYS[bg.toLowerCase()] !== undefined;
+}
+
 function isNearBlack(bg) {
   return typeof bg === "string" && NEAR_BLACK.has(bg.toLowerCase());
 }
 
-function overrideFor(style, solid) {
+function overrideFor(style, solid, onPane) {
   const found = scan(style, { radius: false, bg: undefined, absolute: false });
   const rounded = square && found.radius;
   const nearBlack = page !== null && isNearBlack(found.bg);
-  const well = WELLS !== null && typeof found.bg === "string" ? WELLS[GREYS[found.bg.toLowerCase()]] : undefined;
+  const wellsHere = onPane && !solid && found.radius && !found.absolute ? PANE_WELLS : WELLS;
+  const well = WELLS !== null && typeof found.bg === "string" ? wellsHere[GREYS[found.bg.toLowerCase()]] : undefined;
   if (well) return rounded ? { ...SQUARE, ...well } : well;
   if (!rounded && !nearBlack) return null;
   if (!nearBlack) return SQUARE;
@@ -183,21 +193,22 @@ function overrideFor(style, solid) {
 // identical style prop across renders instead of a fresh array every time.
 let cache = new WeakMap();
 let solidCache = new WeakMap();
+let paneCache = new WeakMap();
 
-function squareStyle(style, solid) {
+function squareStyle(style, solid, onPane) {
   // Pressable's `({ pressed }) => style`: square whatever it returns.
-  if (typeof style === "function") return (state) => squareStyle(style(state), solid);
+  if (typeof style === "function") return (state) => squareStyle(style(state), solid, onPane);
   if (!style || typeof style !== "object") return style;
   if (!Array.isArray(style)) {
-    const memo = solid ? solidCache : cache;
+    const memo = solid ? solidCache : onPane ? paneCache : cache;
     const hit = memo.get(style);
     if (hit !== undefined) return hit;
-    const override = overrideFor(style, solid);
+    const override = overrideFor(style, solid, onPane);
     const out = override ? [style, override] : style;
     memo.set(style, out);
     return out;
   }
-  const override = overrideFor(style, solid);
+  const override = overrideFor(style, solid, onPane);
   return override ? [style, override] : style;
 }
 
@@ -209,7 +220,8 @@ let glassCache = new WeakMap();
 
 /** `style` with a fill laid over a colour class, unless it sets its own background. */
 function classStyle(style, fill, memo) {
-  if (style === undefined || style === null) return fill;
+  // `style={picked && box}` arrives as false.
+  if (!style) return fill;
   if (typeof style !== "object") return style;
   const hit = memo.get(style);
   if (hit !== undefined) return hit;
@@ -219,9 +231,10 @@ function classStyle(style, fill, memo) {
 }
 
 /** `style` with the colour its page or well class takes on this theme. */
-function classFillStyle(className, style, solid, pinned) {
+function classFillStyle(className, style, solid, pinned, onPane) {
   // A box that floats over the sheet itself (a menu) stays solid.
   if (solid && !pinned && isBox(className)) return classStyle(style, GLASS, glassCache);
+  if (onPane && !solid && !pinned && (isBox(className) || (WELL_CLASS.test(className) && PANE_CORNER.test(className)))) return classStyle(style, GLASS, glassCache);
   if (WELL_CLASS.test(className)) return WELLS === null ? style : classStyle(style, WELLS[0], wellCache);
   return solid || pinned ? classStyle(style, SURFACE, solidClassCache) : classStyle(style, PAGE, classCache);
 }
@@ -243,27 +256,28 @@ function hasPageClass(props) {
  */
 function isPageFill(props) {
   if (!props || typeof props !== "object" || typeof props.style === "function") return false;
-  // A plain grey well is the same shade in both places.
-  const classed = hasPageClass(props) && (PAGE_CLASS.test(props.className) || isBox(props.className));
+  // A plain grey well without corners is the same shade everywhere.
+  const classed = hasPageClass(props) && (PAGE_CLASS.test(props.className) || isBox(props.className) || PANE_CORNER.test(props.className));
   const found = props.style ? scan(props.style, { radius: false, bg: undefined, absolute: false }) : null;
   if (found && found.absolute) return false;
   if (classed && ABSOLUTE_CLASS.test(props.className)) return false;
-  return classed || (found !== null && isNearBlack(found.bg));
+  return classed || (found !== null && (isNearBlack(found.bg) || (found.radius && isWell(found.bg))));
 }
 
 /**
  * Props with any radius in `style` / `imageStyle` squared off, or the same
- * props. `solid`: the element sits on a floating surface (see `surface`).
+ * props. `solid`: the element sits on a floating surface (see `surface`);
+ * `onPane`: on a glass pane of the page.
  */
-function squareProps(props, solid) {
+function squareProps(props, solid, onPane) {
   if (!active || !props || typeof props !== "object") return props;
   if (hasPageClass(props)) {
     const pinned = ABSOLUTE_CLASS.test(props.className)
       || (!!props.style && scan(props.style, { radius: false, bg: undefined, absolute: false }).absolute);
-    props = { ...props, style: classFillStyle(props.className, props.style, solid, pinned) };
+    props = { ...props, style: classFillStyle(props.className, props.style, solid, pinned, onPane) };
   }
-  const style = props.style !== undefined ? squareStyle(props.style, solid) : undefined;
-  const imageStyle = props.imageStyle !== undefined ? squareStyle(props.imageStyle, solid) : undefined;
+  const style = props.style !== undefined ? squareStyle(props.style, solid, onPane) : undefined;
+  const imageStyle = props.imageStyle !== undefined ? squareStyle(props.imageStyle, solid, onPane) : undefined;
   if (style === props.style && imageStyle === props.imageStyle) return props;
   const next = { ...props };
   if (style !== undefined) next.style = style;

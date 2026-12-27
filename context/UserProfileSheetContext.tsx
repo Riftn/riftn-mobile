@@ -480,9 +480,12 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   useEffect(() => {
     setProfileDeepLinkHandler((username: string) => {
       showUserProfile(username, { source: 'deeplink' });
+    }, () => {
+      const state = nav?.isReady() ? nav.getRootState() : undefined;
+      return state?.routes[state.index]?.name === ScreenNames.App;
     });
     return () => setProfileDeepLinkHandler(null);
-  }, [showUserProfile]);
+  }, [showUserProfile, nav]);
 
   // A link opened while a profile is showing would otherwise land beneath it.
   useEffect(() => {

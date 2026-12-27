@@ -13,6 +13,7 @@ import CreatorMediaPreview from './CreatorMediaPreview';
 import { MODEL3D_MODELS } from '../../config/model3d-models.constants';
 import { CreatorAudioControls } from './CreatorAudioControls';
 import { SceneGlass } from '../page/tileGlass';
+import { usePickedChip } from '../page/PageKit';
 import {
   CREATOR_MODE_KEYS, creatorAspects, creatorModels,
   normalizeCreatorSettings, type CreatorMode, type CreatorStudioSettings,
@@ -99,12 +100,13 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
   const visibleOptions = picker === 'model' && query
     ? options.filter(option => `${option.name} ${option.description ?? ''} ${option.id}`.toLocaleLowerCase().includes(query))
     : options;
+  const picked = usePickedChip();
   const chip = (label: string, action: () => void, active = false, fullLabel = label) => (
     <Pressable key={label} onPress={action} disabled={disabled} accessibilityRole="button"
       accessibilityState={{ disabled, selected: active }} accessibilityLabel={fullLabel}>
-      <View className={`h-8 justify-center rounded-lg border px-3 ${active ? 'border-theme-neutrals-100 bg-theme-neutrals-700' : 'border-theme-neutrals-700 bg-theme-neutrals-800'}`}>
+      <View className={`h-8 justify-center rounded-lg border px-3 ${active ? 'border-theme-neutrals-100 bg-theme-neutrals-700' : 'border-theme-neutrals-700 bg-theme-neutrals-800'}`} style={active && picked?.box}>
         {active ? null : <SceneGlass radius={8} />}
-        <Text className="max-w-[160px] text-[13px] font-semibold text-theme-neutrals-100" numberOfLines={1}>{label}</Text>
+        <Text className="max-w-[160px] text-[13px] font-semibold text-theme-neutrals-100" style={active && picked?.word} numberOfLines={1}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -118,9 +120,9 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
         {(Object.keys(CREATOR_MODE_KEYS) as CreatorMode[]).map((mode) => (
           <Pressable key={mode} onPress={() => onMode(mode)} disabled={disabled} accessibilityRole="button"
             accessibilityState={{ disabled, selected: mode === settings.mode }} accessibilityLabel={t(CREATOR_MODE_KEYS[mode])}
-            className={`h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${mode === settings.mode ? 'bg-theme-neutrals-700' : ''}`}>
-            <Icon name={MODE_ICONS[mode]} size={15} color={mode === settings.mode ? '#FAFAFA' : '#A1A1AA'} />
-            <Text numberOfLines={1} className={`text-[13px] font-bold ${mode === settings.mode ? 'text-theme-neutrals-100' : 'text-theme-neutrals-400'}`}>{t(CREATOR_MODE_KEYS[mode])}</Text>
+            className={`h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${mode === settings.mode ? 'bg-theme-neutrals-700' : ''}`} style={mode === settings.mode && picked?.box}>
+            <Icon name={MODE_ICONS[mode]} size={15} color={mode === settings.mode ? picked?.word.color ?? '#FAFAFA' : '#A1A1AA'} />
+            <Text numberOfLines={1} className={`text-[13px] font-bold ${mode === settings.mode ? 'text-theme-neutrals-100' : 'text-theme-neutrals-400'}`} style={mode === settings.mode && picked?.word}>{t(CREATOR_MODE_KEYS[mode])}</Text>
           </Pressable>
         ))}
       </View>

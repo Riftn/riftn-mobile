@@ -12516,7 +12516,6 @@
     "cinema": {
       "close": "Close Am",
       "title": "Cinema direction",
-      "hint": "Guide the visual style of your next image or video. Results dey different by model.",
       "none": "No direction",
       "reset": "Clear direction",
       "camera": {

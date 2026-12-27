@@ -59,7 +59,7 @@ describe("useUserProfileData load errors", () => {
     act(() => { prefetchUserProfile("@seeded-profile", { displayName: "Seeded", badgeImage: badge }); });
     const { result } = renderHook(() => useUserProfileData(true, "seeded-profile"));
     expect(result.current.data).toBeNull();
-    expect(result.current.identitySeed).toEqual({ displayName: "Seeded", badgeImage: badge });
+    expect(result.current.identitySeed).toEqual({ displayName: "Seeded", badgeImage: badge, handle: "seeded-profile" });
     await act(async () => { answer(account("seeded-profile")); });
     await waitFor(() => expect(result.current.data?.username).toBe("seeded-profile"));
     expect(result.current.identitySeed).toBeNull();

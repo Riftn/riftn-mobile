@@ -12581,7 +12581,6 @@
         "label": "Performanse"
       },
       "title": "Filmska režija",
-      "hint": "Usmjerite vizualni stil svoje sljedeće slike ili videa. Rezultati se razlikuju ovisno o modelu.",
       "none": "Bez režije",
       "reset": "Očisti režiju",
       "camera": {

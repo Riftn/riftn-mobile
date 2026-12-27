@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { OnPane } from "../../libs/jsx/pane";
 import { DarkRoom } from "../../libs/jsx/tone";
 import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../../theme/colors";
@@ -40,7 +41,7 @@ export function useSolidTop(): string | null {
 export const OnPageContext = createContext(false);
 
 /** Set by whatever already gives its contents a surface of their own: a pane, a section, a sheet. */
-export const OnPaneContext = createContext(false);
+export const OnPaneContext = OnPane;
 
 /** A row on the open page: no box, one hairline under it, flush with the title. */
 const OPEN_ROW = { ...minimalRow, borderRadius: 0, paddingHorizontal: 0 } as const;

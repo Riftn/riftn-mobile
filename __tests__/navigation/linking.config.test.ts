@@ -37,6 +37,7 @@ jest.mock('../../libs/deeplink.events', () => ({
   closeProfileSheetForLink: jest.fn(),
   emitProfileDeepLink: jest.fn(),
   emitStageDeepLink: jest.fn(),
+  profileOpensInPlace: jest.fn(() => true),
 }));
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
@@ -368,6 +369,23 @@ describe('links that arrive while the app is open', () => {
     onUrl({ url: 'dehub://app/messages' });
     expect(closeProfileSheetForLink).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith('dehub://app/messages');
+    unsubscribe();
+  });
+});
+
+describe('a profile link', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('leaves the open page alone when the app is running, and starts from Home otherwise', () => {
+    const states: unknown[] = [];
+    const unsubscribe = (linkingConfig.subscribe as any)((url: string) => {
+      states.push(resolve(url.replace('https://riftn.com', '')));
+    });
+    const calls = (Linking.addEventListener as jest.Mock).mock.calls;
+    calls[calls.length - 1][1]({ url: 'https://riftn.com/arnoud' });
+    expect(emitProfile).toHaveBeenCalledWith('arnoud');
+    expect(states).toEqual([undefined]);
+    expect(resolve('/arnoud')).toBeTruthy();
     unsubscribe();
   });
 });

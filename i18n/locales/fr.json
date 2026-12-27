@@ -13846,7 +13846,6 @@
     "audioLibraryPlaybackHint": "Cet enregistrement n’est que sur cet appareil tant qu’il n’est pas enregistré dans votre bibliothèque.",
     "cinema": {
       "title": "Direction cinématographique",
-      "hint": "Définissez le style visuel de votre prochaine image ou vidéo. Les résultats varient selon le modèle.",
       "none": "Aucune indication",
       "reset": "Effacer les indications",
       "close": "Fermer",

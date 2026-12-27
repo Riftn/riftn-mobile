@@ -32,7 +32,7 @@ export default function CreatorLearningScreen() {
         <View className="mt-1">{CREATOR_LESSONS.map((item, index) => {
           const selected = item.id === lesson.id;
           return <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setSelection(item.id)} className={`min-h-[44px] flex-row items-center gap-3 py-2 ${index > 0 ? 'border-t border-theme-neutrals-700' : ''}`}>
-            <Text className={`flex-1 text-sm ${selected ? 'font-semibold text-theme-neutrals-100' : 'text-theme-neutrals-400'}`}>{index + 1}. {t(lessonKey(item.id, 'title'))}</Text>
+            <Text className={`flex-1 text-sm ${selected ? 'font-medium text-theme-neutrals-100' : 'text-theme-neutrals-400 font-medium'}`}>{index + 1}. {t(lessonKey(item.id, 'title'))}</Text>
             {progress.includes(item.id) ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}
           </Pressable>;
         })}</View>

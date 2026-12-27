@@ -12579,7 +12579,6 @@
         "label": "Výkon"
       },
       "title": "Filmová režie",
-      "hint": "Určete vizuální styl svého dalšího obrázku nebo videa. Výsledky se liší podle modelu.",
       "none": "Bez režie",
       "reset": "Vymazat režii",
       "camera": {

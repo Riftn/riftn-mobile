@@ -12604,7 +12604,6 @@
         "label": "Performanță"
       },
       "title": "Regie cinematografică",
-      "hint": "Ghidează stilul vizual al următoarei imagini sau al următorului videoclip. Rezultatele variază în funcție de model.",
       "none": "Fără regie",
       "reset": "Șterge regia",
       "camera": {

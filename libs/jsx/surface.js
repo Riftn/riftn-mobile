@@ -21,6 +21,7 @@ const React = require("react");
 const { squareProps, routeProps, isVeiled, isPageFill, surfaceColour } = require("./shape");
 const { isLightToneOn } = require("./tone");
 const { modalChildren } = require("./modal");
+const { OnPane } = require("./pane");
 
 const SolidSurface = React.createContext(false);
 
@@ -48,7 +49,8 @@ function SceneSurfaceScope({ children }) {
 const PageFill = React.forwardRef(function PageFill(props, ref) {
   const { __fillType: type, ...rest } = props;
   const solid = React.useContext(SolidSurface);
-  const next = routeProps(squareProps(rest, solid));
+  const onPane = React.useContext(OnPane);
+  const next = routeProps(squareProps(rest, solid, onPane));
   return jsxAny(type, ref ? { ...next, ref } : next);
 });
 

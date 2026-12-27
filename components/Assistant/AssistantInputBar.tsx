@@ -18,7 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { useDeferredTextField } from '../../hooks/useDeferredTextField';
 import { useThemePanelMaterial } from '../ui/ThemePanel';
 import AssistantVoiceNoteButton from './AssistantVoiceNoteButton';
-import { useTileGlass } from '../page/tileGlass';
+import { KitButton, ScenePane } from '../page/PageKit';
+import { useOnScene, useTileGlass } from '../page/tileGlass';
 
 interface AssistantInputBarProps {
   readOnly?: boolean;
@@ -69,7 +70,8 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const fieldFill = useThemePanelMaterial();
-  const glass = useTileGlass(stacked ? 12 : 24);
+  const glass = useTileGlass(24);
+  const onScene = useOnScene();
   const maxInputHeight = useWindowDimensions().height * 0.3;
   // Grow with the text, as web's auto-expanding textarea does. A single-line
   // input made every multi-paragraph prompt — which is most image prompts —
@@ -86,39 +88,34 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   }, [canSend, submit]);
 
   if (stacked) {
+    // The studio's controls: over scenery the chips, their words and the box
+    // stand on one pane. On the open page they have the page itself.
     return (
-      <View style={s.container}>
-        {controls}
-        <View style={[s.inputRow, s.stackedInput, fieldFill, glass.pane]}>
-          {glass.frost}
-          <TextInput
-            style={[s.input, { marginBottom: 0, height: Math.min(Math.max(42, height), maxInputHeight) }]}
-            placeholder={placeholder}
-            placeholderTextColor="#8B8D90"
-            value={field.text}
-            onChangeText={field.onChangeText}
-            onSelectionChange={onSelectionChange}
-            onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
-            multiline
-            editable={!readOnly && !disabled && !loading}
+      <ScenePane style={s.dock} openStyle={s.container}>
+        <View style={onScene && s.dockInner}>
+          {controls}
+          <View style={[s.inputRow, s.stackedInput, !onScene && fieldFill]}>
+            <TextInput
+              style={[s.input, { marginBottom: 0, height: Math.min(Math.max(42, height), maxInputHeight) }]}
+              placeholder={placeholder}
+              placeholderTextColor="#8B8D90"
+              value={field.text}
+              onChangeText={field.onChangeText}
+              onSelectionChange={onSelectionChange}
+              onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
+              multiline
+              editable={!readOnly && !disabled && !loading}
+            />
+          </View>
+          <KitButton
+            style={{ marginTop: 8 }}
+            onPress={handleSubmit}
+            disabled={!canSend}
+            icon={loading ? <ActivityIndicator size="small" color="#F4F4F5" /> : undefined}
+            label={sendLabel ?? t('dm.sendMessage')}
           />
         </View>
-        <TouchableOpacity
-          onPress={handleSubmit}
-          activeOpacity={0.85}
-          disabled={!canSend}
-          accessibilityRole="button"
-          accessibilityLabel={sendLabel ?? t('dm.sendMessage')}
-          accessibilityState={{ disabled: !canSend }}
-          style={{ marginTop: 8 }}
-        >
-          <View style={[s.stackedSend, { backgroundColor: canSend ? '#F9FBFF' : 'rgba(255,255,255,0.1)' }, !canSend && fieldFill, !canSend && glass.pane]}>
-            {canSend ? null : glass.frost}
-            {loading && <ActivityIndicator size="small" color={canSend ? '#0B0C0D' : '#F4F4F5'} />}
-            <Text style={{ color: canSend ? '#0B0C0D' : '#8B8D90', fontSize: 14, fontWeight: '700' }}>{sendLabel ?? t('dm.sendMessage')}</Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+      </ScenePane>
     );
   }
 
@@ -295,6 +292,9 @@ const s = StyleSheet.create({
     gap: 6,
     flexShrink: 1,
   },
+  // A pane brings 4 of its 12 at the sides; the rows inside add the rest.
+  dock: { marginTop: 4 },
+  dockInner: { paddingHorizontal: 8 },
   stackedInput: {
     marginTop: 8,
     minHeight: 0,
@@ -302,14 +302,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 10,
     paddingBottom: 10,
-  },
-  stackedSend: {
-    height: 44,
-    borderRadius: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
   },
   sendBtn: {
     width: 36,

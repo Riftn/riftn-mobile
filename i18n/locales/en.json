@@ -14529,7 +14529,6 @@
     "batchStopped": "Batch stopped after {{submitted}} of {{quantity}} submissions. {{remaining}} were not submitted. Completed images are saved.",
     "cinema": {
       "title": "Cinema direction",
-      "hint": "Guide the visual style of your next image or video. Results vary by model.",
       "none": "No direction",
       "reset": "Clear direction",
       "close": "Close",

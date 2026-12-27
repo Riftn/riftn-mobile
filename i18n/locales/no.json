@@ -12565,7 +12565,6 @@
         "label": "Ytelse"
       },
       "title": "Filmregi",
-      "hint": "Styr den visuelle stilen på ditt neste bilde eller video. Resultatene varierer etter modell.",
       "none": "Ingen regi",
       "reset": "Fjern regi",
       "camera": {
