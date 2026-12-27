@@ -9,6 +9,9 @@ import SafetyHost from "../Safety/SafetyHost";
 import { FrostRest } from "../theme/frostRest";
 import { coverDockTarget } from "../../libs/magneticDock";
 
+// Plain JS shared with the JSX runtime (libs/jsx/surface.js).
+const { SceneSurfaceScope } = require("../../libs/jsx/surface") as { SceneSurfaceScope: React.FC<{ children: React.ReactNode }> };
+
 /** Keep profile motion short enough to follow the tap and the back gesture. */
 export const PROFILE_OPEN_MS = 220;
 export const PROFILE_CLOSE_MS = 120;
@@ -77,6 +80,10 @@ export default function ProfileSurface({ visible, held, wipe, keepMounted, onClo
  * from. It used to be the system's full-screen sheet, which slides for about
  * half a second each way, so going through a few profiles felt slow next to
  * Android's 220ms.
+ *
+ * The page under it steps out of the way once it is up, so on a canvas theme
+ * the live scenery shows through it, as on Android. A Modal's own fills are
+ * solid, which put every profile on a flat colour (SceneSurfaceScope).
  *
  * Still a Modal, with its own motion switched off, because iPhone presents
  * some pages (a video, a live, the composer, a comments sheet) above the app's
@@ -169,7 +176,7 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
     <Modal key={attempt} visible transparent animationType="none" presentationStyle="overFullScreen"
       onRequestClose={onClose} onShow={handleShow} statusBarTranslucent>
       <Animated.View pointerEvents={visible ? "auto" : "none"} style={[StyleSheet.absoluteFill, motion]}>
-        {children}
+        <SceneSurfaceScope>{children}</SceneSurfaceScope>
       </Animated.View>
       <ItemMenuHost nested active={visible} />
       <SafetyHost nested active={visible} />
