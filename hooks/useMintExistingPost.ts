@@ -53,7 +53,7 @@ export function useMintExistingPost() {
           }
         }
 
-        const sig = await mintExistingPost(tokenId, chainId, hasBounty ? undefined : edition);
+        const sig = await mintExistingPost(tokenId, chainId, hasBounty ? { storageTokens: edition?.storageTokens } : edition);
         // The signature binds the chain. A server that ignored the pick signed
         // for the old one, and sending that to another chain would only revert.
         if (Number((sig as any)?.chainId ?? chainId) !== chainId) {

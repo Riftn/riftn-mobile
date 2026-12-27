@@ -174,6 +174,8 @@ export interface UploadJob {
    * resumed after a restart keeps the creator's choice.
    */
   mintOptOut?: boolean;
+  /** The storage price the creator agreed to, for a minted video. */
+  storageTokens?: number;
   /**
    * The bill for a post that ran past the daily free allowance.
    *

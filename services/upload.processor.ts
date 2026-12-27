@@ -311,6 +311,8 @@ function rebuildFormData(
   // exempt it from the sweep that fails tokens which never got minted.
   if (job.mintOptOut) {
     fd.append("mintOptOut", "true");
+  } else if (job.storageTokens) {
+    fd.append("storageTokens", String(job.storageTokens));
   }
 
   // Only sent when it is 'mature': the server treats an absent rating as safe

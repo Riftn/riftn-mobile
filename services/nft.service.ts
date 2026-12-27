@@ -1231,6 +1231,28 @@ export async function getMintFee(chainId: number): Promise<MintFeeQuoteResponse 
   }
 }
 
+export interface MintStorageQuote {
+  chargeable: boolean;
+  /** Whole tokens for the first year. */
+  tokens: number;
+  averageBytes: number;
+  days: number;
+  /** Whether the balance covers it. */
+  enough: boolean;
+}
+
+/** This person's price for a minted live or video, from their own average over the last year. */
+export async function getMintStorage(postType: string): Promise<MintStorageQuote | null> {
+  try {
+    const res = await apiClient.get<any>(`/mint_storage?postType=${postType}`, { isAuthRequired: true });
+    const raw = (res as any)?.data ?? res;
+    return raw && typeof raw.tokens === "number" ? (raw as MintStorageQuote) : null;
+  } catch (e) {
+    console.warn("[NFTService] getMintStorage failed", e);
+    return null;
+  }
+}
+
 export interface NewPostResolution {
   tokenId: number;
   newPostId: number;
@@ -1286,7 +1308,7 @@ export async function resolveNewPost(n: number | string): Promise<NewPostResolut
  * signature fields as minNft and feeds straight into the on-chain step.
  */
 /** What the creator chose for a mint: copies and who earns on resales. */
-export type EditionChoice = { supply?: number; royalties?: { address: string; bps: number }[] };
+export type EditionChoice = { supply?: number; royalties?: { address: string; bps: number }[]; /** The storage price shown in the mint sheet. */ storageTokens?: number };
 
 export async function mintExistingPost(tokenId: number, chainId?: number, edition?: EditionChoice): Promise<MintNftResponse> {
   const res = await apiClient.post<MintNftResponse>(
@@ -1294,6 +1316,7 @@ export async function mintExistingPost(tokenId: number, chainId?: number, editio
     {
       tokenId,
       ...(chainId ? { chainId } : {}),
+      ...(edition?.storageTokens ? { storageTokens: String(edition.storageTokens) } : {}),
       ...(edition?.supply ? { supply: edition.supply } : {}),
       ...(edition?.royalties?.length ? { royalties: edition.royalties } : {}),
     },

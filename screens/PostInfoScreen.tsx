@@ -879,6 +879,7 @@ export default function PostInfoScreen() {
           defaultChainId={chainId}
           isMinting={isMinting}
           hideEdition={!collectible}
+          postType={post.postType}
           onConfirm={handleMint}
         />
       )}

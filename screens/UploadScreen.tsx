@@ -68,6 +68,7 @@ import {
 import { openCroppedImagePicker, getFileName, guessMime, postImageFile, prepareImageForUpload } from "../libs/assets.util";
 import { getCategoriesCached, getMintFee } from "../services/nft.service";
 import type { MintFeeQuoteResponse } from "../services/nft.service";
+import { useMintStorage } from "../hooks/useMintStorage";
 import { getAuthMethod } from "../libs/auth.utils";
 import { isShortOfMintFee, formatMintFee } from "../services/mint.service";
 import { getPostQuota, quotePostCharge } from "../services/post-quota.service";
@@ -901,10 +902,23 @@ export default function UploadScreen() {
     return () => { cancelled = true; };
   }, [effectiveShouldMint, mintChainId]);
 
-  const mintFeeLabel =
-    mintFee?.chargeable && mintFee.amount > 0
-      ? `${formatMintFee(mintFee.amount)} ${mintFee.symbol}`
-      : null;
+  // Lives and videos also pay their first year of storage, in tokens.
+  const { quote: mintStorage } = useMintStorage(
+    isLiveMode ? "live" : pickedVideo ? "video" : null,
+    effectiveShouldMint && !isSolanaChain(effectivePostChainId),
+  );
+
+  const mintFeeLabel = [
+    mintFee?.chargeable && mintFee.amount > 0 ? `${formatMintFee(mintFee.amount)} ${mintFee.symbol}` : null,
+    mintStorage ? t("mintStorage.forYear", { defaultValue: "{{amount}} tokens for 1 year", amount: mintStorage.tokens.toLocaleString() }) : null,
+  ].filter(Boolean).join(" + ") || null;
+
+  /** Says the price when the balance is too low for it. */
+  const shortOfMintStorage = () => {
+    if (!mintStorage || mintStorage.enough) return false;
+    toastError(t("mintStorage.costs", { defaultValue: "Minting this costs {{amount}} tokens for 1 year of storage.", amount: mintStorage.tokens.toLocaleString() }));
+    return true;
+  };
 
   /**
    * Today's free posting allowance, and what is left of it.
@@ -1787,6 +1801,7 @@ export default function UploadScreen() {
     // list of options and live is no longer the exception in it.
     monetization: isQuoteMode ? emptyMonetization() : monetization,
     shouldMint: effectiveShouldMint,
+    storageTokens: effectiveShouldMint ? mintStorage?.tokens : undefined,
     isMature,
     // On the mint, so the Shop button has something behind it for the people
     // who arrive in the first seconds of the stream. The listings attach once
@@ -1796,7 +1811,7 @@ export default function UploadScreen() {
     postChainId: effectivePostChainId,
   }), [
     isQuoteMode, quotedTokenId, titleText, bodyText, categories, liveThumbnailUri, liveSettings, liveGame,
-    monetization, effectiveShouldMint, isMature, shopLinks, shopListingIds, effectivePostChainId,
+    monetization, effectiveShouldMint, mintStorage, isMature, shopLinks, shopListingIds, effectivePostChainId,
   ]);
 
   // Runs on every tap: the checks below say what is missing (a title, a
@@ -1812,10 +1827,12 @@ export default function UploadScreen() {
       return;
     }
 
+    if (shortOfMintStorage()) return;
+
     const text = buildLiveConfirmText(payload);
     setConfirmText(text);
     setShowConfirm(true);
-  }, [isLiveMode, activeIsUploading, getLivePayload, validateLive, buildLiveConfirmText]);
+  }, [isLiveMode, activeIsUploading, getLivePayload, validateLive, buildLiveConfirmText, mintStorage]);
 
   const handleConfirmGoLive = useCallback(async () => {
     const payload = getLivePayload();
@@ -1888,6 +1905,11 @@ export default function UploadScreen() {
      * be swept to 'failed' three minutes later — so a missing fee would cost
      * the creator the post rather than just the mint.
      */
+    if (effectiveShouldMint && !isSolanaChain(payload.postChainId) && mintStorage) {
+      if (shortOfMintStorage()) return false;
+      payload = { ...payload, storageTokens: mintStorage.tokens };
+    }
+
     if (payload.shouldMint && !isSolanaChain(payload.postChainId) && mintFee?.chargeable
         && mintFee.amount > 0) {
       const short = await isShortOfMintFee(mintFee, mintChainId).catch(() => false);
@@ -2013,7 +2035,7 @@ export default function UploadScreen() {
       releaseSubmit();
     }, 120);
     return true;
-  }, [playlistUpload, captureActiveDraft, getPayload, enqueueJob, enqueueJobs, navigateHome, releaseSubmit, solanaAddress, mintFee, mintChainId, consumeRestoredDraft, postQuota, nav, _copy, dripActive, dripGap, spacing.data?.gapMinutes]);
+  }, [playlistUpload, captureActiveDraft, getPayload, enqueueJob, enqueueJobs, navigateHome, releaseSubmit, solanaAddress, effectiveShouldMint, mintStorage, mintFee, mintChainId, consumeRestoredDraft, postQuota, nav, _copy, dripActive, dripGap, spacing.data?.gapMinutes]);
 
   const handleRemoveQuoteEmbed = useCallback(() => {
     setIsQuoteMode(false);
@@ -3131,6 +3153,11 @@ export default function UploadScreen() {
       {!isQuoteMode && DIGITAL_PURCHASES_ENABLED && effectiveShouldMint && (
         <MintHomeAllowance style={{ marginLeft: 30, marginTop: 0, marginBottom: 4 }} />
       )}
+      {mintStorage ? (
+        <Text className="text-white/70 text-xs" style={{ marginLeft: 30, marginBottom: 4 }}>
+          {t("mintStorage.terms", { defaultValue: "After 1 year, you need Premium and a yearly storage fee to keep posting." })}
+        </Text>
+      ) : null}
 
       <View>
         <View className="flex-row items-center justify-between min-h-[44px] py-1">

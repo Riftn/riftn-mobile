@@ -6499,6 +6499,13 @@
     "tabReposts": "Reposts",
     "tabSearch": "Search"
   },
+  "mintStorage": {
+    "terms": "After 1 year, you need Premium and a yearly storage fee to keep posting.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens for 1 year",
+    "year": "Storage for 1 year",
+    "costs": "Minting this costs {{amount}} tokens for 1 year of storage."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} of {{total}} mints today reach Home. Extra mints go to your profile and the market.",
     "homePostsLeft": "{{left}} of {{total}} home feed posts left today",

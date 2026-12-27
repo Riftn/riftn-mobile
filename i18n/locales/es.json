@@ -19500,6 +19500,13 @@
     "saved": "¡Te queda genial!",
     "failed": "No se pudo guardar tu foto. Inténtalo de nuevo."
   },
+  "mintStorage": {
+    "terms": "Después de 1 año, necesitas Premium y una cuota anual de almacenamiento para seguir publicando.",
+    "tokens": "{{amount}} tokens",
+    "forYear": "{{amount}} tokens por 1 año",
+    "year": "Almacenamiento por 1 año",
+    "costs": "Acuñar esto cuesta {{amount}} tokens por 1 año de almacenamiento."
+  },
   "mintChain": {
     "homeAllowance": "{{left}} de {{total}} minteos de hoy llegan a Inicio. Los minteos extra van a tu perfil y al mercado.",
     "homePostsLeft": "Te quedan {{left}} de {{total}} publicaciones en Inicio hoy",
