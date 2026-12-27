@@ -16,6 +16,7 @@ import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useOpenedOnce } from "../ui/WhenOpened";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import { SUPPORTED_LANGUAGES } from "../../i18n";
 import { getUserLanguage } from "../../services/translation.service";
 import { searchTargets, suggestedTargets, targetLanguages, type TargetLanguage } from "../../libs/translate-targets";
@@ -57,13 +58,10 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
   const [composeLang, setComposeLang] = useState<string | null>(null);
   // Keep the last request drawn while the sheet slides away.
   const [shown, setShown] = useState<TranslateToRequest | null>(request);
+  useOnOpen(visible, () => { setShown(request); setQuery(""); });
   useEffect(() => {
-    if (request) {
-      setShown(request);
-      setQuery("");
-      // The composer's Translate language (same key as web): one more likely pick.
-      AsyncStorage.getItem("riftn.chat.translateTo").then((v) => setComposeLang(v), () => undefined);
-    }
+    // The composer's Translate language (same key as web): one more likely pick.
+    if (request) AsyncStorage.getItem("riftn.chat.translateTo").then((v) => setComposeLang(v), () => undefined);
   }, [request]);
 
   const readerLang = getUserLanguage();
@@ -93,10 +91,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
       <View style={styles.head}>
         <Text style={styles.title}>{t("dmTranslateTo.title", { defaultValue: "Translate to" })}</Text>
         {preview ? (
-          <View style={styles.quote}>
-            <View style={styles.quoteBar} />
-            <Text style={styles.quoteText} numberOfLines={2}>{preview}</Text>
-          </View>
+          <Text style={styles.quoteText} numberOfLines={2}>{preview}</Text>
         ) : null}
         <View style={styles.search}>
           <Icon name="Search" size={16} color={MUTED} />
@@ -194,9 +189,7 @@ export default function TranslateToHost() {
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10, gap: 12 },
   title: { color: INK, fontSize: 17, fontWeight: "700" },
-  quote: { flexDirection: "row", gap: 10, alignItems: "stretch" },
-  quoteBar: { width: 3, borderRadius: 2, backgroundColor: "rgba(244,244,245,0.35)" },
-  quoteText: { flex: 1, color: MUTED, fontSize: 13, lineHeight: 18 },
+  quoteText: { color: MUTED, fontSize: 13, lineHeight: 18 },
   search: {
     flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 12, borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",

@@ -11,10 +11,12 @@
  * as one request (services/stream-pet.service.ts).
  */
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthState } from "../../context/AuthContext";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -134,18 +136,7 @@ function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: Chat
           {pet.mine ? (
             <Text className="text-white/70 text-[13px]" style={{ lineHeight: 19 }}>{t("streamPet.chat.ownHint")}</Text>
           ) : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={treatLabel}
-              disabled={busy || pet.treatedToday}
-              onPress={() => void giveTreat()}
-              style={({ pressed }) => ({ opacity: pet.treatedToday ? 0.5 : pressed ? 0.85 : 1 })}
-            >
-              <View className="border border-white/15" style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 14, paddingVertical: 13, backgroundColor: "rgba(255,255,255,0.12)" }}>
-                {busy ? <ActivityIndicator size="small" color="#fff" /> : null}
-                <Text className="text-white text-sm font-semibold">{treatLabel}</Text>
-              </View>
-            </Pressable>
+            <KitButton label={treatLabel} disabled={busy || pet.treatedToday} onPress={() => void giveTreat()} icon={busy ? <ButtonLoader /> : undefined} />
           )}
         </View>
       </GlassModal>

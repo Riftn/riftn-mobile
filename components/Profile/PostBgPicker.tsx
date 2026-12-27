@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ActivityIndicator,
   FlatList,
-    Pressable,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -38,6 +38,7 @@ import {
 } from "../../libs/postBackgrounds";
 import { createRNImageFile, createRNVideoFile, openMediaPicker } from "../../libs/assets.util";
 import Avatar from "../common/Avatar";
+import Icon from "../ui/Icon";
 import { POST_BG_INK, PostBgLayer, ProfilePostBgArtContext, clearAllPostBgs, setPostBgForPost, setPostBgOverride, usePostOwnBg, useResolvedPostBg } from "./PostBackground";
 
 const logger = createLogger("PostBgPicker");
@@ -133,11 +134,6 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
   const listRef = useRef<FlatList<PostBg | null>>(null);
   const [startIndex] = useState(() => Math.max(0, ORDER.findIndex((b) => (b?.id ?? null) === (startBg?.id ?? null))));
   const photoSrc = photo ?? savedPhoto;
-
-  useEffect(() => {
-    const id = setTimeout(() => listRef.current?.scrollToOffset({ offset: startIndex * STEP, animated: false }), 0);
-    return () => clearTimeout(id);
-  }, [startIndex]);
 
   const changeScope = (nextScope: Scope) => {
     if (nextScope === scope || saving) return;
@@ -257,7 +253,6 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
   const ink = shown ? POST_BG_INK[shown.tone] : POST_BG_INK.dark;
   const pad = width / 2 - TILE / 2;
   const avatar = user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 72) : undefined;
-  const kindLabel = (b: PostBg) => (b.kind === "moving" ? t("postBg.moving", "Moving") : b.kind === "photo" ? t("postBg.yours", "Yours") : t("postBg.still", "Still"));
   const wellLabels = [t("postBg.base", "Base"), t("postBg.accent", "Accent"), t("postBg.accent2", "Accent 2")];
   const canSave = !saving && !(sel === POST_BG_PHOTO_ID && !photoSrc);
 
@@ -303,7 +298,6 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
 
         <View style={styles.label} accessibilityLiveRegion="polite">
           <Text style={styles.labelName}>{bg ? t(`postBg.names.${bg.id}`, bg.name) : followsProfile ? t("postBg.sameAsProfile") : t("postBg.none", "None")}</Text>
-          <Text style={styles.labelSub}>{bg ? kindLabel(bg) : followsProfile ? t("postBg.sameAsProfileSub") : t("postBg.plain", "Plain posts")}</Text>
         </View>
 
         <View style={styles.colors}>
@@ -321,7 +315,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
                 ))}
                 <Pressable onPress={() => setCustomOpen((v) => !v)} hitSlop={4} accessibilityRole="radio" accessibilityLabel={t("postBg.ownColours", "Your own colours")}
                   accessibilityState={{ checked: customOpen || paletteIndex === -1 }} style={[styles.colorRing, (customOpen || paletteIndex === -1) && styles.colorRingOn]}>
-                  <View style={[styles.color, styles.colorOwn]}><Text style={styles.colorPlus}>+</Text></View>
+                  <View style={[styles.color, styles.colorOwn]}><Icon name="Plus" size={16} color="#FFFFFF" strokeWidth={2.6} /></View>
                 </Pressable>
               </View>
               {customOpen && bg.colors && (
@@ -359,8 +353,8 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
         <View style={styles.chips}>
           {([
             [POST_BG_PHOTO_ID, t("postBg.yours", "Yours"), bg?.kind === "photo"],
-            [MOVING_BGS[0].id, `${t("postBg.moving", "Moving")} · ${MOVING_BGS.length}`, bg?.kind === "moving"],
-            [STILL_BGS[0].id, `${t("postBg.still", "Still")} · ${STILL_BGS.length}`, bg?.kind === "still"],
+            [MOVING_BGS[0].id, t("postBg.moving", "Moving"), bg?.kind === "moving"],
+            [STILL_BGS[0].id, t("postBg.still", "Still"), bg?.kind === "still"],
           ] as const).map(([id, label, on]) => (
             <Pressable key={id} onPress={() => jump(id)} style={[styles.chip, on && styles.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !!on }}>
               <Text style={styles.chipText}>{label}</Text>
@@ -381,7 +375,8 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
           getItemLayout={(_, i) => ({ length: STEP, offset: STEP * i, index: i })}
           onMomentumScrollEnd={settle}
           onScrollEndDrag={settle}
-          initialNumToRender={12}
+          contentOffset={{ x: startIndex * STEP, y: 0 }}
+          initialNumToRender={startIndex + 8}
           windowSize={5}
           renderItem={({ item, index }) => {
             const on = (item?.id ?? null) === sel;
@@ -390,7 +385,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
             return (
               <Pressable onPress={() => pick(index)} style={styles.tile} accessibilityRole="radio" accessibilityState={{ checked: on }}>
                 <View style={[styles.swatch, empty && styles.swatchNone, on && styles.swatchOn]}>
-                  {item?.kind === "photo" && !photoSrc ? <Text style={styles.addPlus}>+</Text> : <PostBgLayer bg={look} active={on} />}
+                  {item?.kind === "photo" && !photoSrc ? <Icon name="Plus" size={22} color="#FFFFFF" /> : <PostBgLayer bg={look} active={on} />}
                 </View>
                 <Text numberOfLines={1} style={styles.tileText}>{item ? t(`postBg.names.${item.id}`, item.name) : scope === "post" ? t("postBg.sameAsProfile") : t("postBg.none", "None")}</Text>
               </Pressable>
@@ -418,15 +413,13 @@ const styles = StyleSheet.create({
   name: { fontSize: 14, fontWeight: "800" },
   handle: { fontSize: 12.5 },
   words: { fontSize: 20, lineHeight: 26, fontWeight: "700" },
-  label: { alignItems: "center", gap: 2 },
+  label: { alignItems: "center" },
   labelName: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },
-  labelSub: { color: "rgba(255,255,255,0.62)", fontSize: 12 },
   strip: { flexGrow: 0 },
   tile: { width: TILE, alignItems: "center", gap: 4 },
   swatch: { width: TILE, height: TILE, borderRadius: 14, overflow: "hidden", borderWidth: 2, borderColor: "transparent" },
-  swatchNone: { borderStyle: "dashed", borderColor: "rgba(255,255,255,0.5)" },
+  swatchNone: { alignItems: "center", justifyContent: "center", borderStyle: "dashed", borderColor: "rgba(255,255,255,0.5)" },
   swatchOn: { borderColor: "#FFFFFF" },
-  addPlus: { color: "#FFFFFF", fontSize: 24, fontWeight: "600", textAlign: "center", lineHeight: 50 },
   colors: { alignItems: "center", gap: 10, minHeight: 40 },
   colorRow: { flexDirection: "row", gap: 8, justifyContent: "center", flexWrap: "wrap" },
   colorRing: { padding: 2, borderRadius: 22, borderWidth: 2, borderColor: "transparent" },
@@ -435,7 +428,6 @@ const styles = StyleSheet.create({
   colorHalf: { position: "absolute", left: 0, top: 0, bottom: 0, width: 16 },
   colorDot: { position: "absolute", width: 10, height: 10, borderRadius: 5, left: 11, top: 11 },
   colorOwn: { backgroundColor: "#7b61ff", alignItems: "center", justifyContent: "center" },
-  colorPlus: { color: "#FFFFFF", fontSize: 18, fontWeight: "800", lineHeight: 20 },
   own: { alignSelf: "stretch", gap: 10 },
   wells: { flexDirection: "row", justifyContent: "center", gap: 22 },
   well: { alignItems: "center", gap: 4 },
@@ -450,6 +442,5 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
   chipOn: { backgroundColor: "rgba(255,255,255,0.18)" },
   chipText: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
-  tileText: { color: "#FFFFFF", fontSize: 10.5, fontWeight: "700", maxWidth: 64 },
-  hint: { color: "rgba(255,255,255,0.55)", fontSize: 12, textAlign: "center" },
+  tileText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700", maxWidth: 64 },
 });

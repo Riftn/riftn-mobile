@@ -76,7 +76,7 @@ describe('media editor AI sheet', () => {
       onClear: jest.fn(), onOpenGenerator: jest.fn(),
     };
     const screen = render(<AgentSheet {...props} />);
-    const control = () => screen.getByLabelText('editor.highlights.visual');
+    const control = () => screen.getByLabelText('editor.highlights.lookToo');
     const send = () => {
       fireEvent.changeText(screen.getByLabelText('editor.agent.placeholder'), 'Find 15 second highlights');
       fireEvent.press(screen.getByLabelText('editor.agent.send'));

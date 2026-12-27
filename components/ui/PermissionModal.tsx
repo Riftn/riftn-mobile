@@ -1,16 +1,12 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Text, View } from "react-native";
 import GlassModal from "./GlassModal";
 import { useLingering } from "../../hooks/useLingering";
-import AccentButtonGradient from "./AccentButtonGradient";
+import { KitButton } from "../page/PageKit";
 
-
-type PermissionIconName = "images-outline" | "camera-outline" | "mic-outline";
 
 export type PermissionModalConfig = {
-  icon: PermissionIconName;
   title: string;
   message: string;
 };
@@ -112,44 +108,19 @@ const PermissionModalProvider: React.FC = memo(() => {
       visible={state.mode !== "hidden"}
       onClose={dismiss}
       presentation="center"
-      blurIntensity={80}
-      blurTint="dark"
-      dismissible
+      surface="theme"
     >
-      <View className="items-center px-6 pt-8 pb-6">
-        <View className="w-16 h-16 rounded-2xl bg-white/10 items-center justify-center mb-5">
-          <Ionicons name={config.icon} size={30} color="#F4F4F5" />
+      <View style={{ padding: 20, gap: 16 }}>
+        <View style={{ gap: 6 }}>
+          <Text className="text-white text-lg font-bold">{config.title}</Text>
+          <Text className="text-theme-neutrals-400 text-sm leading-5">{config.message}</Text>
         </View>
-
-        <Text className="text-white text-lg font-bold text-center mb-2">
-          {config.title}
-        </Text>
-
-        <Text className="text-theme-neutrals-400 text-sm text-center leading-5 mb-7">
-          {config.message}
-        </Text>
-
-        <AccentButtonGradient style={{ width: "100%", marginBottom: 10 }}>
-          <TouchableOpacity
-            className="py-3.5 items-center"
-            activeOpacity={0.8}
-            onPress={isSettings ? handleOpenSettings : handleContinue}
-          >
-            <Text className="text-white font-semibold text-[15px]">
-              {isSettings ? _copy("copy.3f940108cb1e", { defaultValue: "Open settings" }) : _copy("copy.31fbef162594", { defaultValue: "Continue" })}
-            </Text>
-          </TouchableOpacity>
-        </AccentButtonGradient>
-
-        <TouchableOpacity
-          className="py-3 items-center w-full"
-          activeOpacity={0.7}
-          onPress={dismiss}
-        >
-          <Text className="text-theme-neutrals-400 text-sm font-medium">
-            {isSettings ? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" }) : _copy("copy.ccb4c324f516", { defaultValue: "Not now" })}
-          </Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <KitButton fit style={{ flex: 1 }} variant="quiet" onPress={dismiss}
+            label={isSettings ? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" }) : _copy("copy.ccb4c324f516", { defaultValue: "Not now" })} />
+          <KitButton fit style={{ flex: 1 }} onPress={isSettings ? handleOpenSettings : handleContinue}
+            label={isSettings ? _copy("copy.3f940108cb1e", { defaultValue: "Open settings" }) : _copy("copy.31fbef162594", { defaultValue: "Continue" })} />
+        </View>
       </View>
     </GlassModal>
   );

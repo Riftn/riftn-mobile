@@ -42,6 +42,8 @@ async function playTicket(slug: string) {
 export interface ArcadeListingState {
   hidden: string[];
   editable: string[];
+  /** The games that ask tokens for a start. A game that is not in here is free. */
+  prices?: Record<string, PlayRule>;
 }
 
 export const getArcadeListings = (signedIn: boolean) =>

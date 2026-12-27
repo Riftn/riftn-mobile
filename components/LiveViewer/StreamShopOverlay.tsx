@@ -26,7 +26,6 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
   TextInput,
   KeyboardAvoidingView,
   Platform,
@@ -57,7 +56,10 @@ import { TokenAmount } from "../common/TokenAmount";
 import { useAppTokens } from "../../hooks/useAppTokens";
 import { errorLine } from "../../libs/friendly-error";
 import SheetModal from "../ui/SheetModal";
-import SheetGlass from "../ui/SheetGlass";
+import { DrawerSurface } from "../ui/SheetGlass";
+import SkeletonBlock from "../Feed/SkeletonBlock";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import KeyboardSpace from "../ui/KeyboardSpace";
 
 /** Below this, say how many are left — urgency is only fair when it's true. */
@@ -158,6 +160,7 @@ function CheckoutSheetInner({
 
   const [quote, setQuote] = useState<LiveQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [quoteTry, setQuoteTry] = useState(0);
   const [address, setAddress] = useSurfaceDraft("components/LiveViewer/StreamShopOverlay.tsx:address", EMPTY_ADDRESS, tokenId);
   const [notes, setNotes] = useSurfaceDraft("components/LiveViewer/StreamShopOverlay.tsx:notes", "", tokenId);
   // A transfer that already left the wallet for the quote on screen. While
@@ -212,7 +215,7 @@ function CheckoutSheetInner({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, listing?.id, variantId, setNotes]);
+  }, [visible, listing?.id, variantId, setNotes, quoteTry]);
 
   if (!listing) return null;
 
@@ -258,13 +261,13 @@ function CheckoutSheetInner({
           ignores adjustResize, iOS never resizes a modal window). */}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        className="flex-1 justify-end dark-surface"
+        className="flex-1 justify-end"
       >
         <View
           className="overflow-hidden rounded-t-[20px] px-4 pt-4"
           style={{ paddingBottom: kbUp && Platform.OS === "ios" ? 32 : Math.max(32, insets.bottom + 16) }}
         >
-          <SheetGlass />
+          <DrawerSurface />
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white font-semibold text-base flex-1 mr-3" numberOfLines={1}>
               {quote?.variantLabel ? `${listing.title} · ${quote.variantLabel}` : listing.title}
@@ -276,7 +279,7 @@ function CheckoutSheetInner({
 
           <ScrollView className="max-h-[420px]" keyboardShouldPersistTaps="handled">
             <View className="flex-row mb-4">
-              <Thumb uri={listing.images?.[0]} size={80} radius={14} />
+              <Thumb uri={listing.images?.[0]} size={80} />
               <View className="flex-1 ml-3 justify-center">
                 {quote ? (
                   <>
@@ -290,11 +293,14 @@ function CheckoutSheetInner({
                     </Text>
                   </>
                 ) : quoteError ? (
-                  <Text className="text-white/80 text-sm">{quoteError}</Text>
+                  <View className="items-start" style={{ gap: 8 }}>
+                    <Text className="text-white/80 text-sm">{quoteError}</Text>
+                    <KitButton variant="quiet" label={t("common.retry")} onPress={() => setQuoteTry((n) => n + 1)} />
+                  </View>
                 ) : (
-                  <View className="flex-row items-center">
-                    <ActivityIndicator size="small" color="#a1a1aa" />
-                    <Text className="text-zinc-400 text-sm ml-2">{t("liveShop.gettingPrice")}</Text>
+                  <View accessible accessibilityLabel={t("liveShop.gettingPrice")} style={{ gap: 8 }}>
+                    <SkeletonBlock style={{ width: 120, height: 22, borderRadius: 6 }} />
+                    <SkeletonBlock style={{ width: 64, height: 11, borderRadius: 4 }} />
                   </View>
                 )}
               </View>
@@ -321,11 +327,11 @@ function CheckoutSheetInner({
             ) : null}
 
             {quote?.paymentsFrozen && !quote.tokensSoon ? (
-              <View className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 mb-4">
-                <Text className="text-amber-300 font-semibold text-xs">
+              <View className="mb-4">
+                <Text className="text-white font-semibold text-xs">
                   {t("liveShop.transfersPaused")}
                 </Text>
-                <Text className="text-amber-200/80 text-xs mt-1">
+                <Text className="text-zinc-400 text-xs mt-1">
                   {t("liveShop.buyingUnavailable")}
                 </Text>
               </View>
@@ -369,28 +375,19 @@ function CheckoutSheetInner({
             ) : null}
           </ScrollView>
 
-          <TouchableOpacity
-            onPress={handleBuy}
+          <KitButton
+            fit
+            onPress={() => void handleBuy()}
             disabled={!canBuy}
-            className={`rounded-2xl py-3.5 items-center justify-center flex-row ${
-              canBuy ? "bg-white" : "bg-white/20"
-            }`}
-          >
-            {buy.isPending ? (
-              <>
-                <ActivityIndicator size="small" color="#09090B" />
-                <Text className="text-[#09090B] font-semibold ml-2">{t("liveShop.confirmingPayment")}</Text>
-              </>
-            ) : (
-              <Text className={canBuy ? "text-[#09090B] font-semibold" : "text-white/50 font-semibold"}>
-                {paidHash
-                  ? t("liveShop.retryConfirmation")
-                  : quote?.payWithTokens
-                    ? t("stores.payWithTokens", "Pay with tokens")
-                    : t("liveShop.buyNow")}
-              </Text>
-            )}
-          </TouchableOpacity>
+            icon={buy.isPending ? <ButtonLoader /> : undefined}
+            label={buy.isPending
+              ? t("liveShop.confirmingPayment")
+              : paidHash
+                ? t("liveShop.retryConfirmation")
+                : quote?.payWithTokens
+                  ? t("stores.payWithTokens", "Pay with tokens")
+                  : t("liveShop.buyNow")}
+          />
 
           {buy.isPending && !quote?.payWithTokens ? (
             <Text className="text-zinc-500 text-[11px] text-center mt-2">
@@ -420,12 +417,12 @@ function ProductSheet({
   const insets = useSafeAreaInsets();
   return (
     <SheetModal visible={visible} onRequestClose={onClose}>
-      <View className="flex-1 justify-end dark-surface">
+      <View className="flex-1 justify-end">
         <View
           className="overflow-hidden rounded-t-[20px] px-4 pt-4 max-h-[70%]"
           style={{ paddingBottom: Math.max(32, insets.bottom + 16) }}
         >
-          <SheetGlass />
+          <DrawerSurface />
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white font-semibold text-base">{t("liveShop.title")}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={10}>
@@ -442,7 +439,7 @@ function ProductSheet({
                   onPress={() => onSelect(product)}
                   className="flex-row items-center p-2 mb-1"
                 >
-                  <Thumb uri={product.store_listings?.images?.[0]} size={56} radius={12} />
+                  <Thumb uri={product.store_listings?.images?.[0]} size={56} />
                   <View className="flex-1 ml-3">
                     <Text className="text-white text-sm" numberOfLines={1}>
                       {product.store_listings?.title}

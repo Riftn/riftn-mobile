@@ -77,7 +77,7 @@ const HistoryItem = memo<{
         <Icon
           name={isPostChat ? 'FileText' : 'MessageCircle'}
           size={16}
-          color={isActive ? '#F9FBFF' : '#6F7174'}
+          color={isActive ? '#F9FBFF' : '#A1A1AA'}
         />
         <View style={s.itemTextWrap}>
           <Text
@@ -96,7 +96,7 @@ const HistoryItem = memo<{
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         style={s.deleteBtn}
       >
-        <Icon name="Trash2" size={14} color="#6F7174" />
+        <Icon name="Trash2" size={16} color="#A1A1AA" />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -295,7 +295,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
           onPullClose={closeSheet}
           enabled={visible}
           headerHeight={92}
-          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom }]}
+          style={[s.sheet, { height: sheetHeight, paddingBottom: insets.bottom }]}
         >
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
@@ -324,8 +324,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
                 onPress={() => setActiveTab('media')}
                 activeOpacity={0.7}
               >
-                <Text style={[s.tabText, activeTab === 'media' && s.tabTextActive]}>{_copy("copy.d357175cfe89", { defaultValue: "Media" })}{media.length > 0 ? ` (${media.length})` : ''}
-                </Text>
+                <Text style={[s.tabText, activeTab === 'media' && s.tabTextActive]}>{_copy("copy.d357175cfe89", { defaultValue: "Media" })}</Text>
               </TouchableOpacity>
             </View>
           </Animated.View>
@@ -436,7 +435,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   tabActive: { backgroundColor: 'rgba(255,255,255,0.14)' },
-  tabText: { color: '#6F7174', fontSize: 13, fontWeight: '500' },
+  tabText: { color: '#A1A1AA', fontSize: 13, fontWeight: '500' },
   tabTextActive: { color: '#F9FBFF' },
   mediaList: { paddingHorizontal: 16, paddingBottom: 16 },
   mediaRow: { gap: 6, marginBottom: 6 },

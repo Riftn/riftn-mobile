@@ -77,26 +77,20 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
 
   const renderItem = useCallback(
     ({ item }: { item: string }) => {
-      const isSelected = categories.some(
-        (c) => c.toLowerCase() === item.toLowerCase()
-      );
       return (
         <TouchableOpacity
-          onPress={() => (isSelected ? onRemove(item) : handleAdd(item))}
-          disabled={atMax && !isSelected}
+          onPress={() => handleAdd(item)}
+          disabled={atMax}
           activeOpacity={0.7}
           className={`flex-row items-center justify-between px-4 py-3.5 border-b border-white/5 ${
-            atMax && !isSelected ? "opacity-30" : ""
+            atMax ? "opacity-30" : ""
           }`}
         >
           <Text className="text-white text-[15px]">{cap(item)}</Text>
-          {isSelected && (
-            <Ionicons name="checkmark-circle" size={20} color="#F4F4F5" />
-          )}
         </TouchableOpacity>
       );
     },
-    [categories, atMax, handleAdd, onRemove]
+    [atMax, handleAdd]
   );
 
   const keyExtractor = useCallback((item: string) => item, []);

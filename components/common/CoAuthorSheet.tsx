@@ -10,7 +10,8 @@ import { Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "./PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
-import PrimaryButton from "../ui/PrimaryButton";
+import LoadErrorState from "../ui/LoadErrorState";
+import { KitButton } from "../page/PageKit";
 import Icon from "../ui/Icon";
 import { useUser } from "../../context/AuthContext";
 import { toastError, toastSuccess } from "../../libs";
@@ -22,14 +23,15 @@ import { CoAuthorFace } from "./CoAuthorBits";
 const MAX = 3;
 
 function PersonRow({ user, note, action }: { user: CoAuthorUser; note?: string; action?: React.ReactNode }) {
+  const name = coAuthorName(user);
+  const handle = user.username && user.username !== name ? `@${user.username}` : "";
+  const under = [handle, note].filter(Boolean).join(" · ");
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 }}>
       <CoAuthorFace user={user} size={36} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text className="font-semibold" numberOfLines={1} style={{ color: "#F9FBFF", fontSize: 15 }}>{coAuthorName(user)}</Text>
-        <Text numberOfLines={1} style={{ color: "#A6A9AC", fontSize: 13 }}>
-          {user.username ? `@${user.username}` : user.address}{note ? ` · ${note}` : ""}
-        </Text>
+        <Text className="font-semibold" numberOfLines={1} style={{ color: "#F9FBFF", fontSize: 15 }}>{name}</Text>
+        {under ? <Text numberOfLines={1} style={{ color: "#A6A9AC", fontSize: 13 }}>{under}</Text> : null}
       </View>
       {action}
     </View>
@@ -37,7 +39,7 @@ function PersonRow({ user, note, action }: { user: CoAuthorUser; note?: string; 
 }
 
 function SmallButton({ label, onPress, disabled, neutral }: { label: string; onPress: () => void; disabled?: boolean; neutral?: boolean }) {
-  return <PrimaryButton title={label} onPress={onPress} disabled={disabled} neutral={neutral} style={{ minWidth: 84 }} />;
+  return <KitButton label={label} onPress={onPress} disabled={disabled} variant={neutral ? "quiet" : "primary"} style={{ minWidth: 84 }} />;
 }
 
 export default function CoAuthorSheetHost() {
@@ -54,20 +56,24 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
   const [loaded, setLoaded] = useState(false);
   const [isCreator, setIsCreator] = useState(false);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<CoAuthorUser[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  /** Null while nothing has been looked for; the last answer stays while the next one is on its way. */
+  const [results, setResults] = useState<CoAuthorUser[] | "failed" | null>(null);
+  const [searchAttempt, setSearchAttempt] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
     getCoAuthors(tokenId)
       .then((data) => { if (live) { setIsCreator(!!data?.pendingCoAuthorUsers); setLoaded(true); } })
-      .catch(() => { if (live) setLoaded(true); });
+      .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [tokenId]);
+  }, [tokenId, attempt]);
 
   useEffect(() => {
     const q = query.trim().replace(/^@/, "");
-    if (!isCreator || q.length < 2) { setResults([]); return; }
+    if (!isCreator || q.length < 2) { setResults(null); return; }
     let live = true;
     const timer = setTimeout(() => {
       usersSearch(q)
@@ -86,10 +92,10 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
               .slice(0, 8),
           );
         })
-        .catch(() => { if (live) setResults([]); });
+        .catch(() => { if (live) setResults("failed"); });
     }, 250);
     return () => { live = false; clearTimeout(timer); };
-  }, [query, isCreator, me]);
+  }, [query, isCreator, me, searchAttempt]);
 
   const onPost = useMemo(() => new Set([...state.users, ...(state.pending || [])].map((u) => u.address)), [state]);
   const seatsLeft = MAX - onPost.size;
@@ -112,12 +118,10 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
 
   const title = !isCreator && state.invited ? t("coAuthors.answerInvite", "Co-author invite") : t("coAuthors.manage", "Co-authors");
   const hint = isCreator
-    ? t("coAuthors.creatorHint", "Make this post together. Once they say yes, it shows on their profile too, with both names.")
+    ? t("coAuthors.creatorNote")
     : state.invited
       ? t("coAuthors.inviteHint", "You've been asked to co-author this post. Say yes and it shows on your profile too, with both names.")
-      : isCoAuthor
-        ? t("coAuthors.coAuthorHint", "You're a co-author on this post. It shows on your profile with both names.")
-        : "";
+      : "";
 
   return (
     <GlassModal visible onClose={closeCoAuthorSheet} presentation="bottom" scrollable maxHeight="80%">
@@ -128,19 +132,20 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
         <Text className="font-semibold" style={{ color: "#F9FBFF", fontSize: 18 }}>{title}</Text>
         {hint ? <Text style={{ color: "#A6A9AC", fontSize: 14, lineHeight: 20 }}>{hint}</Text> : null}
 
-        {!loaded && <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
+        {failed && <LoadErrorState compact onRetry={() => { setFailed(false); setAttempt((n) => n + 1); }} />}
+        {!loaded && !failed && <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
 
         {loaded && !isCreator && state.invited && (
           <View style={{ flexDirection: "row", gap: 8, paddingTop: 8 }}>
-            <PrimaryButton
-              title={t("coAuthors.accept", "Accept")}
+            <KitButton
+              label={t("coAuthors.accept", "Accept")}
               disabled={!!busy}
               style={{ flex: 1 }}
               onPress={async () => { if (await run("accept", () => answerCoAuthorInvite(tokenId, true), t("coAuthors.accepted", "You're now a co-author"))) closeCoAuthorSheet(); }}
             />
-            <PrimaryButton
-              title={t("coAuthors.decline", "Decline")}
-              neutral
+            <KitButton
+              label={t("coAuthors.decline", "Decline")}
+              variant="quiet"
               disabled={!!busy}
               style={{ flex: 1 }}
               onPress={async () => { if (await run("decline", () => answerCoAuthorInvite(tokenId, false))) closeCoAuthorSheet(); }}
@@ -150,7 +155,7 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
 
         {loaded && isCreator && (
           seatsLeft > 0 ? (
-            <View className="bg-theme-neutrals-800 rounded-xl px-3 py-2 flex-row items-center gap-2" style={{ marginTop: 4 }}>
+            <View className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-3 h-11 flex-row items-center gap-2" style={{ marginTop: 4 }}>
               <Icon name="Search" size={16} color="#A1A1AA" />
               <TextInput
                 value={query}
@@ -168,7 +173,11 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
           )
         )}
 
-        {loaded && isCreator && results.map((u) => (
+        {loaded && isCreator && results === "failed" && <LoadErrorState compact onRetry={() => setSearchAttempt((n) => n + 1)} />}
+        {loaded && isCreator && Array.isArray(results) && !results.length && (
+          <Text style={{ color: "#A6A9AC", fontSize: 14, textAlign: "center", paddingVertical: 12 }}>{t("fractions.giftNoOne")}</Text>
+        )}
+        {loaded && isCreator && Array.isArray(results) && results.map((u) => (
           <PersonRow
             key={u.address}
             user={u}
@@ -189,7 +198,7 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
 
         {loaded && (state.users.length > 0 || (isCreator && (state.pending?.length ?? 0) > 0)) && (
           <View style={{ paddingTop: 8 }}>
-            <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600", paddingHorizontal: 12, paddingBottom: 4 }}>
+            <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600", paddingBottom: 4 }}>
               {t("coAuthors.alreadyOn", "On this post")}
             </Text>
             {state.users.map((u) => (
@@ -259,8 +268,8 @@ export function CoAuthorInviteCard({ tokenId, invited, creatorName }: { tokenId:
         </Text>
       </View>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <PrimaryButton title={t("coAuthors.accept", "Accept")} disabled={busy} style={{ flex: 1 }} onPress={() => answer(true)} />
-        <PrimaryButton title={t("coAuthors.decline", "Decline")} neutral disabled={busy} style={{ flex: 1 }} onPress={() => answer(false)} />
+        <KitButton label={t("coAuthors.accept", "Accept")} disabled={busy} style={{ flex: 1 }} onPress={() => answer(true)} />
+        <KitButton variant="quiet" label={t("coAuthors.decline", "Decline")} disabled={busy} style={{ flex: 1 }} onPress={() => answer(false)} />
       </View>
     </View>
   );

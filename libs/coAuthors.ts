@@ -5,7 +5,7 @@
  * the next fetch brings the same answer back.
  */
 import { useSyncExternalStore } from "react";
-import { personName } from "../libs/person-name";
+import { personName, shortWallet } from "../libs/person-name";
 
 export interface CoAuthorUser {
   address: string;
@@ -52,7 +52,7 @@ export function useCoAuthorState(tokenId: string | number | null | undefined, po
 }
 
 export function coAuthorName(user: CoAuthorUser): string {
-  return personName(user);
+  return personName(user, shortWallet(user.address));
 }
 
 /** The sheet, opened from a post's menu or its invite card; hosted once in App. */

@@ -36,6 +36,7 @@ import {
   minimalPage,
 } from "../../theme/minimal";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useKeyboardSpace } from "../ui/KeyboardSpace";
 import { topGestureGap } from "../../libs/system-edges";
@@ -186,11 +187,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const grown = useAnimatedStyle(() => ({ height: Math.min(sheetMost, SHEET_HEIGHT + keys.value) }), [sheetMost, SHEET_HEIGHT]);
   const keysRoom = useAnimatedStyle(() => ({ height: keys.value }));
 
-  useEffect(() => {
-    if (visible) {
-      setActiveTab("comments");
-    }
-  }, [visible]);
+  useOnOpen(visible, () => setActiveTab("comments"));
 
   useEffect(() => {
     if (visible) {

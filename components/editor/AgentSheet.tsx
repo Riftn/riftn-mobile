@@ -116,7 +116,6 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
         <DraggableSheet onPullClose={onClose} className="overflow-hidden rounded-t-[20px] px-4 pt-4" style={[{ flexShrink: 1, paddingBottom: kbUp && Platform.OS === "ios" ? 0 : insets.bottom }, keyed]}>
           <DrawerSurface />
           <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
-            <Icon name="Sparkles" size={18} color="#fff" />
             <Text className="flex-1 text-white text-base font-semibold">{t("editor.agent.introTitle")}</Text>
             {entries.length > 0 && (
               <Pressable onPress={() => { setVisualConsent(null); onClear(); }} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("editor.agent.clear")}>
@@ -143,9 +142,8 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
                   {AGENT_RECIPES.map((id) => (
                     <Pressable key={id} onPress={() => send(t(`editor.agent.recipe.${id}.prompt`))} accessibilityRole="button"
                       accessibilityHint={t(`editor.agent.recipe.${id}.prompt`)}
-                      className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2" style={{ width: "48%" }}>
+                      className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2">
                       <Text className="text-white text-xs font-semibold">{t(`editor.agent.recipe.${id}.label`)}</Text>
-                      <Text className="mt-0.5 text-[10px] text-white/50" numberOfLines={2}>{t(`editor.agent.recipe.${id}.prompt`)}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -221,8 +219,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
           </SheetScrollView>
 
           {!highlights?.ranges?.length && !assembly?.state.sourceId && <View style={{ gap: 4 }} className="mt-2 mb-1">
-            <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.title")}</Text>
-            <View className="flex-row items-center" style={{ gap: 8 }}><Text className="flex-1 text-theme-neutrals-300 text-xs">{t("editor.highlights.visual")}</Text><CustomSwitch value={useVisual} onValueChange={enabled => setVisualConsent(enabled ? visualScope : null)} disabled={busy} accessibilityLabel={t("editor.highlights.visual")} /></View>
+            <View className="flex-row items-center" style={{ gap: 8 }}><Text className="flex-1 text-theme-neutrals-300 text-xs">{t("editor.highlights.lookToo")}</Text><CustomSwitch value={useVisual} onValueChange={enabled => setVisualConsent(enabled ? visualScope : null)} disabled={busy} accessibilityLabel={t("editor.highlights.lookToo")} /></View>
             {useVisual && <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.visualPrivacy")}</Text>}
           </View>}
           {queue.length > 0 && <View className="mt-1" style={{ gap: 4 }}>
