@@ -10041,7 +10041,7 @@
     "minimumRequired": "Minimaal {{currency}} vereist"
   },
   "subscriptions": {
-    "renewEvery": "Automatisch verlengen voor {{amount}} RIFT per {{days}} dagen",
+    "renewEvery": "Automatisch verlengen voor {{amount}} Tokens per {{days}} dagen",
     "renewHelp": "Zet dit vóór de volgende betaling uit bij Tokens in je wallet. Verlenging stopt bij een andere prijs of looptijd of bij onvoldoende saldo.",
     "renewSetting": "Automatisch verlengen",
     "renewError": "Verlengingen laden of wijzigen is mislukt. Open Tokens opnieuw.",

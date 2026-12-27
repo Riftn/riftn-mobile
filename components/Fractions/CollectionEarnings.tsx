@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { DhbCoin } from "../common/DhbCoin";
 import { DeHubLoader } from "../DeHubLoader";
-import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useKitColors } from "../page/PageKit";
 import { NftArt, formatPrice } from "../NftMarket/NftTile";
 import { appLocale } from "../../libs/date.util";
 import { mergeLedger, paidRows, receivedRows, soldRows, type LedgerRow } from "../../libs/fraction-ledger";
@@ -183,54 +183,56 @@ export function FractionEarnings({ me, onOpenPost }: { me: string; onOpenPost: (
   const loadingMore = lists.some((q) => q.isFetchingNextPage);
 
   return (
-    <View style={styles.wrap} testID="fraction-earnings">
-      {since ? (
-        <Text style={styles.hint}>
-          {t("fractions.earnSince", { date: new Date(since).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "long", year: "numeric" }), defaultValue: "Since {{date}}" })}
-        </Text>
-      ) : null}
-      <View style={styles.kept}>
-        <Tokens big value={kept < 0 ? `−${money(-kept)}` : money(kept)} />
-      </View>
-      <Line
-        title={t("fractions.earnReceived", { defaultValue: "Received" })}
-        hint={withOwed(t("fractions.earnReceivedHint", { count: got.posts, defaultValue: "From {{count}} posts you own fractions of" }), got.owed)}
-      >
-        <Tokens value={`+${money(Number(got.paid))}`} />
-      </Line>
-      <Line
-        title={t("fractions.earnSales", { defaultValue: "Sales" })}
-        hint={[
-          t("fractions.earnSalesHint", { count: sales?.count ?? 0, defaultValue: "{{count}} sales of your fractions" }),
-          sales?.fees ? t("fractions.earnFee", { amount: money(sales.fees), defaultValue: "Fee {{amount}}" }) : null,
-        ].filter(Boolean).join(" · ")}
-      >
-        <Tokens value={`+${money(sales?.net ?? 0)}`} />
-      </Line>
-      <Line
-        title={t("fractions.earnPaidOut", { defaultValue: "Paid out" })}
-        hint={withOwed(t("fractions.earnPaidOutHint", { defaultValue: "To people holding fractions of your posts" }), out.owed)}
-      >
-        <Tokens value={`−${money(Number(out.paid))}`} />
-      </Line>
-      <View style={styles.link}>
-        <KitButton variant="quiet" label={t("fractions.earnOpenPage", { defaultValue: "Open Earnings page" })} onPress={() => navigation.navigate(ScreenNames.Earnings)} />
-      </View>
-      <Text style={styles.heading}>{t("fractions.earnEvery", { defaultValue: "Every transaction" })}</Text>
-      {ledger.rows.map((row) => <LedgerLine key={row.id} row={row} onOpenPost={onOpenPost} />)}
-      {!ledger.rows.length && !ledger.next.length ? (
-        <Text style={[styles.hint, styles.none]}>{t("fractions.earnNone", { defaultValue: "Nothing yet." })}</Text>
-      ) : null}
-      {ledger.next.length ? (
-        <View style={styles.more}>
-          <KitButton
-            variant="quiet"
-            disabled={loadingMore}
-            label={t("fractionEarnings.loadMore", { defaultValue: "Load more" })}
-            onPress={() => ledger.next.forEach((i) => void lists[i].fetchNextPage())}
-          />
+    <View testID="fraction-earnings">
+      <ScenePane style={styles.wrap}>
+        {since ? (
+          <Text style={styles.hint}>
+            {t("fractions.earnSince", { date: new Date(since).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "long", year: "numeric" }), defaultValue: "Since {{date}}" })}
+          </Text>
+        ) : null}
+        <View style={styles.kept}>
+          <Tokens big value={kept < 0 ? `−${money(-kept)}` : money(kept)} />
         </View>
-      ) : null}
+        <Line
+          title={t("fractions.earnReceived", { defaultValue: "Received" })}
+          hint={withOwed(t("fractions.earnReceivedHint", { count: got.posts, defaultValue: "From {{count}} posts you own fractions of" }), got.owed)}
+        >
+          <Tokens value={`+${money(Number(got.paid))}`} />
+        </Line>
+        <Line
+          title={t("fractions.earnSales", { defaultValue: "Sales" })}
+          hint={[
+            t("fractions.earnSalesHint", { count: sales?.count ?? 0, defaultValue: "{{count}} sales of your fractions" }),
+            sales?.fees ? t("fractions.earnFee", { amount: money(sales.fees), defaultValue: "Fee {{amount}}" }) : null,
+          ].filter(Boolean).join(" · ")}
+        >
+          <Tokens value={`+${money(sales?.net ?? 0)}`} />
+        </Line>
+        <Line
+          title={t("fractions.earnPaidOut", { defaultValue: "Paid out" })}
+          hint={withOwed(t("fractions.earnPaidOutHint", { defaultValue: "To people holding fractions of your posts" }), out.owed)}
+        >
+          <Tokens value={`−${money(Number(out.paid))}`} />
+        </Line>
+        <View style={styles.link}>
+          <KitButton variant="quiet" label={t("fractions.earnOpenPage", { defaultValue: "Open Earnings page" })} onPress={() => navigation.navigate(ScreenNames.Earnings)} />
+        </View>
+        <Text style={styles.heading}>{t("fractions.earnEvery", { defaultValue: "Every transaction" })}</Text>
+        {ledger.rows.map((row) => <LedgerLine key={row.id} row={row} onOpenPost={onOpenPost} />)}
+        {!ledger.rows.length && !ledger.next.length ? (
+          <Text style={[styles.hint, styles.none]}>{t("fractions.earnNone", { defaultValue: "Nothing yet." })}</Text>
+        ) : null}
+        {ledger.next.length ? (
+          <View style={styles.more}>
+            <KitButton
+              variant="quiet"
+              disabled={loadingMore}
+              label={t("fractionEarnings.loadMore", { defaultValue: "Load more" })}
+              onPress={() => ledger.next.forEach((i) => void lists[i].fetchNextPage())}
+            />
+          </View>
+        ) : null}
+      </ScenePane>
     </View>
   );
 }
@@ -285,34 +287,36 @@ export function NftEarnings({ me, onOpenNft }: { me: string; onOpenNft: (n: NftT
     <Text style={styles.amount} numberOfLines={1}>{formatPrice(wei.toString(), o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</Text>
   );
   return (
-    <View style={styles.wrap} testID="nft-earnings">
-      <Text style={[styles.hint, styles.kept]}>{t("fractions.nftEarnSold", { count: rows.length, defaultValue: "Kept from {{count}} NFT sales" })}</Text>
-      {totals.map((c) => (
-        <Line
-          key={c.key}
-          title={CHAIN_LABEL[c.chainId] ?? c.currencySymbol}
-          hint={t("fractions.nftEarnChainHint", { count: c.sales, defaultValue: "{{count}} sales, after fees" })}
-        >
-          {price(c.net, c)}
-        </Line>
-      ))}
-      <Text style={styles.heading}>{t("fractions.earnEvery", { defaultValue: "Every transaction" })}</Text>
-      {rows.map((o) => {
-        const cut = BigInt(o.price) - orderNet(o);
-        return (
-          <Row
-            key={o.orderHash}
-            art={<NftArt uri={o.nftImage} postTokenId={listingPostTokenId(o)} style={styles.art} width={40} />}
-            title={o.nftName?.trim() || `#${o.tokenId}`}
-            what={[t("nftMarket.actSale", { defaultValue: "Sale" }), CHAIN_LABEL[o.chainId], dayOf(t, o.filledAt ?? o.createdAt)].filter(Boolean).join(" · ")}
-            amount={price(orderNet(o), o)}
-            note={cut > 0n
-              ? t("fractions.earnFee", { amount: formatPrice(cut.toString(), o.currencyDecimals), defaultValue: "Fee {{amount}}" })
-              : t("fractions.earnNoFee", { defaultValue: "No fee" })}
-            onPress={() => onOpenNft({ chainId: o.chainId, contract: o.contract, tokenId: o.tokenId, name: o.nftName, image: o.nftImage })}
-          />
-        );
-      })}
+    <View testID="nft-earnings">
+      <ScenePane style={styles.wrap}>
+        <Text style={[styles.hint, styles.kept]}>{t("fractions.nftEarnSold", { count: rows.length, defaultValue: "Kept from {{count}} NFT sales" })}</Text>
+        {totals.map((c) => (
+          <Line
+            key={c.key}
+            title={CHAIN_LABEL[c.chainId] ?? c.currencySymbol}
+            hint={t("fractions.nftEarnChainHint", { count: c.sales, defaultValue: "{{count}} sales, after fees" })}
+          >
+            {price(c.net, c)}
+          </Line>
+        ))}
+        <Text style={styles.heading}>{t("fractions.earnEvery", { defaultValue: "Every transaction" })}</Text>
+        {rows.map((o) => {
+          const cut = BigInt(o.price) - orderNet(o);
+          return (
+            <Row
+              key={o.orderHash}
+              art={<NftArt uri={o.nftImage} postTokenId={listingPostTokenId(o)} style={styles.art} width={40} />}
+              title={o.nftName?.trim() || `#${o.tokenId}`}
+              what={[t("nftMarket.actSale", { defaultValue: "Sale" }), CHAIN_LABEL[o.chainId], dayOf(t, o.filledAt ?? o.createdAt)].filter(Boolean).join(" · ")}
+              amount={price(orderNet(o), o)}
+              note={cut > 0n
+                ? t("fractions.earnFee", { amount: formatPrice(cut.toString(), o.currencyDecimals), defaultValue: "Fee {{amount}}" })
+                : t("fractions.earnNoFee", { defaultValue: "No fee" })}
+              onPress={() => onOpenNft({ chainId: o.chainId, contract: o.contract, tokenId: o.tokenId, name: o.nftName, image: o.nftImage })}
+            />
+          );
+        })}
+      </ScenePane>
     </View>
   );
 }

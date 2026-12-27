@@ -4,6 +4,7 @@
  * Same as web's EventTimeline.
  */
 import { useSceneText } from "../../theme/sceneText";
+import { SceneLine } from "../page/tileGlass";
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -88,9 +89,11 @@ export default function EventTimeline({ groups, now, onOpenEvent }: {
             {i < groups.length - 1 ? <View style={[styles.line, { backgroundColor: c.hairline }]} /> : null}
             <View style={styles.head}>
               <View className={on ? "bg-theme-neutrals-100" : undefined} style={[styles.dot, { borderColor: "#A1A1AA" }, on && { borderWidth: 0 }]} />
-              <Text className="text-theme-neutrals-100" style={[styles.day, onScene]}>
-                {on ? t("events.now") : dayName(group.day as number, now, words, appLocale())}
-              </Text>
+              <SceneLine>
+                <Text className="text-theme-neutrals-100" style={[styles.day, onScene]}>
+                  {on ? t("events.now") : dayName(group.day as number, now, words, appLocale())}
+                </Text>
+              </SceneLine>
             </View>
             <View style={{ paddingLeft: 14 }}>
               <PageSection>{group.items.map((item, at) => row(item, at === 0))}</PageSection>

@@ -8,7 +8,7 @@ import { ThemeIcon } from '../page/PageKit';
 import type { QuickAction } from './QuickActionChips';
 import type { VoiceStatus } from '../../hooks/useVoiceChat';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
-import { SceneGlass } from '../page/tileGlass';
+import { SceneGlass, SceneLine } from '../page/tileGlass';
 
 interface AssistantStageProps {
   voiceMode: boolean;
@@ -94,10 +94,10 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
         </View>
       ) : (
         <>
-          <View style={s.text}>
+          <SceneLine fill style={s.text}>
             <Text style={[s.title, onScene]}>{greetings[greetingIndex]}</Text>
             <Text style={[s.hint, onScene]}>{t('copy.1607715e45ed', { defaultValue: 'Tap the ball to talk, or type below' })}</Text>
-          </View>
+          </SceneLine>
           <View style={s.tiles}>
             {tiles.map(tile => (
               <TouchableOpacity key={tile.icon} onPress={() => onAction(tile.action)} style={s.tile}

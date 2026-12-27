@@ -21,7 +21,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import SettlementRail from "./SettlementRail";
-import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
+import { KitButton, PageEmpty, PageSection, useSideGap } from "../page/PageKit";
 import { OwnedFractions, OwnedFractionsBar, useOwnedFractions } from "./OwnedFractions";
 import { useMyNftAsks } from "../../hooks/useMyNftAsks";
 import { postAsks } from "../../libs/my-asks";
@@ -137,6 +137,7 @@ function useCloseDeadOffers(
 const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const side = useSideGap();
   const wallet = useFractionWallet();
   const held = part === "owned" || part === "sell";
   const portfolio = useFractionPortfolio(wallet, { refreshOnMount: held, includeWallet: held });
@@ -190,7 +191,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#fff" />}
       >
-        <View style={styles.rail}>
+        <View style={{ paddingHorizontal: side }}>
           <SettlementRail />
         </View>
 
@@ -319,7 +320,6 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: {},
-  rail: { paddingHorizontal: 16 },
   section: { gap: 8 },
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
   heading: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },

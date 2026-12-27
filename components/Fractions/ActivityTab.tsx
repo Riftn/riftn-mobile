@@ -109,22 +109,7 @@ const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpe
 
 const styles = StyleSheet.create({
   content: {},
-  stats: { flexDirection: "row", gap: 8, marginBottom: 10, paddingHorizontal: 16 },
-  stat: {
-    flex: 1,
-    padding: 12,
-    gap: 3,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  statLabel: { color: "#808089", fontSize: 12, fontWeight: "600" },
-  statValue: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", flexShrink: 0 },
-  statSub: { color: "#808089", fontSize: 11 },
   rowWrap: { paddingHorizontal: 16 },
-  inline: { flexDirection: "row", alignItems: "center", gap: 4 },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 10 },
 });
 
 export default ActivityTab;

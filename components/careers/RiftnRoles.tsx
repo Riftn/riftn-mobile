@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import Icon, { type IconName } from "../ui/Icon";
 import { PageSection, SceneGlass, useKitColors } from "../page/PageKit";
+import { SceneLine } from "../page/tileGlass";
 import { supabase } from "../../services/supabase";
 import { toastError, toastSuccess } from "../../libs";
 import { SUPPORT_MAIL } from "../../config/links";
@@ -335,12 +336,14 @@ export function RiftnRoles() {
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text style={[styles.footerText, onScene]}>
-            {t("careers.footerText")}{" "}
-            <Text style={[styles.footerLink, onScene]} onPress={() => Linking.openURL(`mailto:${SUPPORT_MAIL}`)}>
-              {SUPPORT_MAIL}
+          <SceneLine fill>
+            <Text style={[styles.footerText, onScene]}>
+              {t("careers.footerText")}{" "}
+              <Text style={[styles.footerLink, onScene]} onPress={() => Linking.openURL(`mailto:${SUPPORT_MAIL}`)}>
+                {SUPPORT_MAIL}
+              </Text>
             </Text>
-          </Text>
+          </SceneLine>
         </View>
     </>
   );

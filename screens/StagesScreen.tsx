@@ -65,7 +65,7 @@ import { theme } from "../theme";
 import { matchesStageSearch, STAGE_TOPICS, type StageTopic } from "../libs/stage-topics";
 import { COLOURFUL } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
-import { SceneGlass, useTilePane } from "../components/page/tileGlass";
+import { SceneGlass, useOnScene } from "../components/page/tileGlass";
 import { MINIMAL_INSET } from "../theme/minimal";
 import { wallRows } from "../components/common/RowWall";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
@@ -110,7 +110,7 @@ export default function StagesScreen() {
   const scheduledId = (useRoute().params as { scheduledId?: string } | undefined)?.scheduledId;
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
-  const glass = useTilePane();
+  const glass = useOnScene();
   const appTheme = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: unknown };
   const { isMinimal } = appTheme;
   const colourful = appTheme.themeChoice === COLOURFUL;

@@ -9907,7 +9907,7 @@
     "minimumRequired": "Minimum de {{currency}} requis"
   },
   "subscriptions": {
-    "renewEvery": "Renouveler automatiquement pour {{amount}} RIFT tous les {{days}} jours",
+    "renewEvery": "Renouveler automatiquement pour {{amount}} Tokens tous les {{days}} jours",
     "renewHelp": "Désactivez cette option dans Jetons du portefeuille avant le prochain débit. Le renouvellement cesse si le prix ou la durée change ou si le solde est insuffisant.",
     "renewSetting": "Renouvellement automatique",
     "renewError": "Impossible de charger ou de modifier les renouvellements. Rouvrez Jetons.",

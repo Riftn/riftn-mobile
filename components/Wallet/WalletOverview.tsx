@@ -14,7 +14,8 @@ import GlassModal from '../ui/GlassModal';
 import ChromeSurface from '../ui/ChromeSurface';
 import Icon, { type IconName } from '../ui/Icon';
 import SkeletonBlock from '../Feed/SkeletonBlock';
-import { KitButton, PageSection, PageTabs, ScenePane, useTileGlass } from '../page/PageKit';
+import { KitButton, PageSection, PageTabs, ScenePane, useSideGap, useTileGlass } from '../page/PageKit';
+import { SceneLine } from '../page/tileGlass';
 import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import { useAuthActions, useProvider, useUser } from '../../context/AuthContext';
 import { useBannedAccount } from '../../hooks/useBannedAccount';
@@ -89,6 +90,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const [riftCreditsOpen, setRiftCreditsOpen] = useState(false);
   const onScene = useSceneText();
   const { pane: tile, frost: tileFrost } = useTileGlass();
+  const side = useSideGap();
   const riftCredits = useRiftTipCreditSummary(DIGITAL_PURCHASES_ENABLED).data;
   const webCheckoutAllowed = useWebPurchaseLinkAllowed();
   const { t } = useTranslation();
@@ -187,7 +189,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}
         </View>}
       </PageSection>
-      <View style={s.inset}>
+      <View style={[s.inset, { paddingHorizontal: side }]}>
         <View style={s.actions}>
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
           <Action label={t('wallet.send')} icon="Send" onPress={() => openSend(sendable, appTokensOn)} />
@@ -225,7 +227,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Icon name="Search" size={18} color="#999" />
           <TextInput accessibilityLabel={t('wallet.searchTokens')} placeholder={t('wallet.searchTokens')} placeholderTextColor="#999" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} style={[s.searchInput, FIELD_TEXT]} />
         </View>
-        <ScenePane gutter={16}>
+        <ScenePane gutter={side}>
         {wallet.failedChains.length > 0 && <View style={s.notice}>
           <Text style={s.muted}>{t('common.failedToLoad')}: {wallet.failedChains.map(chain => chain.name).join(', ')}</Text>
           <KitButton label={t('common.retry')} variant="quiet" onPress={() => { void wallet.refresh(); }} />
@@ -252,7 +254,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         <KitButton label={t('wallet.importCustomToken')} variant="quiet" icon={<Icon name="Plus" size={18} color="#fff" />} onPress={() => setImporting(true)} />
         {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
         {!!walletAddress && <View style={s.sectionGap}>
-          <Text style={[s.nftTitle, onScene]}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
+          <SceneLine><Text style={[s.nftTitle, onScene]}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text></SceneLine>
           <CollectedGrid
             address={walletAddress}
             own
@@ -400,7 +402,7 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { paddingHorizontal: 16, gap: 16 },
+  screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { gap: 16 },
   copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%' },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
   total: { flex: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flex: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },

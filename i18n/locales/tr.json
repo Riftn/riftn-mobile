@@ -10761,7 +10761,7 @@
     "minimumRequired": "Minimum {{currency}} gerekli"
   },
   "subscriptions": {
-    "renewEvery": "Her {{days}} günde {{amount}} RIFT karşılığında otomatik yenile",
+    "renewEvery": "Her {{days}} günde {{amount}} Token karşılığında otomatik yenile",
     "renewHelp": "Sonraki ödemeden önce cüzdanın Tokenlar bölümünden kapatabilirsin. Fiyat veya süre değişirse ya da bakiye yetersizse yenileme durur.",
     "renewSetting": "Otomatik yenileme",
     "renewError": "Yenilemeler yüklenemedi veya güncellenemedi. Tokenlar bölümünü yeniden aç.",
