@@ -24,10 +24,8 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, nav: gestural, mode: film, plan: r48a, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system, nav: gestural, mode: film, plan: r48b, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system-light, nav: gestural, mode: film, plan: r48b, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: jungle, nav: gestural, mode: film, plan: r48b, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: system, nav: gestural, mode: film, plan: r48p, part: 0, parts: 1, ours: 1, apk: fix, code: probe }
+          - { theme: winter, nav: gestural, mode: film, plan: r48p, part: 0, parts: 1, ours: 1, apk: fix, code: probe }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
@@ -36,6 +34,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --settle --name-match=kvm
           sudo chmod 0666 /dev/kvm
+      - name: Use the build with coloured layers
+        if: matrix.code == 'probe'
+        run: mv check/probe.xz check/try.xz
       - name: Use the build with a made-up signed-in person
         if: matrix.code == 'signed'
         run: mv check/signed.xz check/try.xz
