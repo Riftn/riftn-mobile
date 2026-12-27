@@ -150,7 +150,7 @@ const StagesCarousel: React.FC = () => {
 
   return (
     <View style={styles.section}>
-      <SectionHeader icon="Mic" title={t("nav.stages")} count={liveSpaces.length} onSeeAll={openStages} />
+      <SectionHeader icon="Mic" title={t("nav.stages")} onSeeAll={openStages} />
       {liveSpaces.length === 0 && loading ? (
         <PageContentSkeleton section count={1} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
       ) : liveSpaces.length === 0 && failed ? (

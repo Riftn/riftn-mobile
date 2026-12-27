@@ -1070,7 +1070,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <SettingsLinkRow
             icon="EyeOff"
             label={t('hiddenAccounts.title')}
-            description={t('hiddenAccounts.desc')}
             onPress={() => setHiddenModalVisible(true)}
           />
           <Divider />

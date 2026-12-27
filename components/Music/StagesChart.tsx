@@ -182,7 +182,6 @@ const StagesChart: React.FC = () => {
     [spaces, otherMatches, openStage],
   );
 
-  const liveCount = liveSpaces.length || undefined;
   const searchingMore = found.isSearching;
   const stagesLoading = useStagesLoading();
   const stagesFailed = useStagesFailed();
@@ -199,7 +198,6 @@ const StagesChart: React.FC = () => {
       <ChartShelf
         icon="Mic"
         title={t("nav.stages")}
-        count={liveCount}
         sorts={sorts}
         sort={sort}
         onSort={setPicked}
@@ -215,7 +213,7 @@ const StagesChart: React.FC = () => {
         renderSelected={renderSelected}
       />
     ),
-    [t, liveCount, sorts, sort, rows, search, moreRows, searchingMore, loading, retry, renderSelected],
+    [t, sorts, sort, rows, search, moreRows, searchingMore, loading, retry, renderSelected],
   );
 };
 

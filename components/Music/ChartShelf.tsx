@@ -54,7 +54,6 @@ const LIST_EDGE = fadeEdge(LIST_FADE);
 function ChartShelf<S extends string>({
   icon,
   title,
-  count,
   sorts,
   sort,
   onSort,
@@ -73,7 +72,6 @@ function ChartShelf<S extends string>({
 }: {
   icon: IconName;
   title: string;
-  count?: number;
   sorts: { value: NoInfer<S>; label: string }[];
   sort: S;
   onSort: (sort: NoInfer<S>) => void;
@@ -189,11 +187,10 @@ function ChartShelf<S extends string>({
   );
 
   return (
-    <ScenePane style={styles.section}>
+    <ScenePane style={styles.section} openStyle={styles.open}>
       <SectionHeader
         icon={icon}
         title={title}
-        count={count}
         onSearch={onSearchChange ? () => { setSearching(!searching); onSearchChange(""); } : undefined}
       />
       {onSearchChange && searching && (
@@ -308,6 +305,8 @@ const styles = StyleSheet.create({
   minimiseText: { color: "#fff", fontSize: 13, fontWeight: "600" },
   // `space-y-7` between charts.
   section: { marginBottom: 28 },
+  // Without glass the words start 16 in, like every other page.
+  open: { paddingHorizontal: 16 - FEED_SIDE },
   // shadcn Input: h-10, rounded-md, pl-3, text-base, mb-3.
   search: { flexDirection: "row", alignItems: "center", gap: 8, marginHorizontal: FEED_SIDE, marginBottom: 12, paddingHorizontal: 12, height: 40, borderRadius: 6 },
   searchInput: { flex: 1, color: "#fff", fontSize: 16, padding: 0 },
@@ -332,12 +331,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    padding: 10,
+    paddingVertical: 10,
     borderRadius: 10,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255,255,255,.06)",
   },
-  rowActive: { ...StyleSheet.absoluteFillObject, borderRadius: 10, backgroundColor: "rgba(255,255,255,.06)" },
+  rowActive: { ...StyleSheet.absoluteFillObject, left: -8, right: -8, borderRadius: 10, backgroundColor: "rgba(255,255,255,.06)" },
   rank: { color: "#fff", opacity: 0.72, fontSize: 13, lineHeight: 19.5, fontWeight: "700", width: 22, fontVariant: ["tabular-nums"] },
   thumb: {
     width: 64,

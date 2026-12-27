@@ -88,7 +88,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
 import { SceneGlass } from "../page/tileGlass";
 import LoadErrorState from "../ui/LoadErrorState";
-import { PageEmpty } from "../page/PageKit";
+import { PageEmpty, useSideGap } from "../page/PageKit";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -158,7 +158,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   onRefresh,
   feedRef,
 }) => {
-  const scroller = useAppTheme().theme === "scroller";
+  const scroller = useAppTheme().theme === "scroller", side = useSideGap();
   const reading = useRef(false);
   const beginScroll = useCallback(() => {
     reading.current = true;
@@ -224,17 +224,6 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   // On its own page the opening shape stays until the first chart is here.
   useRouteBusy(loadingAudio);
-
-  // The chart shows one page; the heading counts every audio upload.
-  const { data: audioTotal = 0 } = useQuery({
-    queryKey: ["music-audio-uploads-total", address],
-    queryFn: async () => {
-      const res = await getNFTs({ postType: "feed-audio", unit: 1, address });
-      const total = Number(res?.pagination?.totalCount ?? res?.total ?? 0);
-      return Number.isFinite(total) ? total : 0;
-    },
-    staleTime: 5 * 60_000,
-  });
 
   // Music video charts, ranked on the server (same orders as web).
   const { data: videoChart = [], isLoading: loadingVideoChart, isLoadingError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
@@ -376,7 +365,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         case "radio":
           return (
             <View>
-              <RadioFavoritesRow style={styles.favorites} inset={FEED_SIDE} />
+              <RadioFavoritesRow style={styles.favorites} inset={side} />
               <RadioChart curated={curatedStations} onRetryPicks={curatedFailed ? refetchCurated : undefined} />
             </View>
           );
@@ -387,7 +376,6 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               minimise
               icon="Disc3"
               title={t("music.audioUploads")}
-              count={Math.max(audioTotal, audioUploads.length)}
               sorts={[
                 { value: "trending", label: t("music.mostPlayed", { defaultValue: "Most played" }) },
                 { value: "popular", label: t("music.mostLiked", { defaultValue: "Most liked" }) },
@@ -414,7 +402,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return <StagesChart />;
       }
     },
-    [curatedStations, curatedFailed, refetchCurated, audioUploads, audioTotal, loadingAudio, audioFailed, refetchAudio, videoChartFailed, refetchVideoChart, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
+    [curatedStations, curatedFailed, refetchCurated, audioUploads, loadingAudio, audioFailed, refetchAudio, videoChartFailed, refetchVideoChart, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
       audioSearch, audioFound, videoSearch, videoFound, audioRow, videoRow],
   );
 
@@ -447,7 +435,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           data: stations as any[],
           keyExtractor: (item: any) => item.stationuuid,
           renderItem: ({ item }: ListRenderItemInfo<any>) => (
-            <View style={styles.rowWrap}>
+            <View style={[styles.rowWrap, { paddingHorizontal: side }]}>
               <RadioStationCard station={item} variant="row" />
             </View>
           ),
@@ -469,7 +457,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       default:
         return { data: [] as any[], keyExtractor: (_: any, i: number) => String(i), renderItem: () => null };
     }
-  }, [tab, videoItems, stations, renderShelf, videoDrawn]);
+  }, [tab, videoItems, stations, renderShelf, videoDrawn, side]);
 
   const listHeader = useMemo(
     () => (
@@ -486,7 +474,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           keyExtractor={(t) => t.value}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.subTabRow, scroller && styles.scrollerTabRow]}
+          contentContainerStyle={[styles.subTabRow, side > FEED_SIDE && { paddingHorizontal: side }, scroller && styles.scrollerTabRow]}
           renderItem={({ item }) => {
             const active = tab === item.value;
             return (
@@ -515,7 +503,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
         {tab === "radio" && (
           <View style={styles.radioChrome}>
-            <View style={[styles.searchWrap, searchMaterial.surface]}>
+            <View style={[styles.searchWrap, { marginHorizontal: side }, searchMaterial.surface]}>
               <SceneGlass />
               <Icon name="Search" size={15} color="rgba(255,255,255,0.4)" />
               <TextInput
@@ -543,7 +531,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
                 keyExtractor={(g) => g.id}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.genreRow}
+                contentContainerStyle={[styles.genreRow, { paddingHorizontal: side }]}
                 renderItem={({ item }) => {
                   const active = genre === item.id;
                   return (
@@ -564,7 +552,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
             )}
 
             {/* Hearted stations first; hidden while searching and until the first heart. */}
-            {!isSearchingRadio && <RadioFavoritesRow style={styles.favorites} inset={FEED_SIDE} />}
+            {!isSearchingRadio && <RadioFavoritesRow style={styles.favorites} inset={side} />}
           </View>
         )}
       </View>

@@ -45,8 +45,6 @@ import { promptFeedEvents } from "../libs/eventBus";
 import { storage } from "../libs/storage";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useNoPageSwipeWhileTyping } from "../hooks/useNoPageSwipeWhileTyping";
-import { useAppTheme } from "../context/ThemeContext";
-import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { KitButton, SceneGlass, ScenePane, useSideGap, useFlatPage } from "../components/page/PageKit";
@@ -68,9 +66,6 @@ export default function PromptScreen() {
   // counted. Adding its height here left a 48pt gap above the keyboard.
   const keyboardOffset = useKeyboardOffset();
   useNoPageSwipeWhileTyping();
-  // Minimal: the suggestion cards become a hairline-ruled list; the composer
-  // and buttons keep their fill.
-  const { isMinimal } = useAppTheme();
   const side = useSideGap();
   const flat = useFlatPage();
   const navigation = useNavigation<any>();
@@ -180,9 +175,6 @@ export default function PromptScreen() {
             <>
               <ScenePane openStyle={styles.introOpen} style={styles.intro} gutter={side}>
                 <Text style={styles.title}>{t("promptFeed.headline")}</Text>
-                <Text style={styles.subtitle}>
-                  {t("promptFeed.subheadline")}
-                </Text>
               </ScenePane>
 
               <View style={styles.composer}>
@@ -208,21 +200,21 @@ export default function PromptScreen() {
                 </Pressable>
               </View>
 
-              <View style={[styles.suggestions, isMinimal && styles.minimalSuggestions, !flat && { marginTop: 10 }]}>
-                {SUGGESTION_KEYS.map((k) => {
+              <ScenePane rows gutter={side} style={styles.suggestions} openStyle={styles.suggestionsOpen}>
+                {SUGGESTION_KEYS.map((k, i) => {
                   const label = t(k);
                   return (
                     <Pressable
                       key={k}
-                      style={[styles.suggestion, isMinimal && minimalRow]}
+                      accessibilityRole="button"
+                      style={({ pressed }) => [styles.suggestion, i > 0 && styles.suggestionLine, pressed && { opacity: 0.85 }]}
                       onPress={() => submit(label)}
                     >
-                      <SceneGlass radius={12} />
                       <Text style={styles.suggestionText}>{label}</Text>
                     </Pressable>
                   );
                 })}
-              </View>
+              </ScenePane>
 
               <KitButton
                 variant="quiet"
@@ -286,30 +278,10 @@ export default function PromptScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    // Symmetric padding now that the root no longer double-counts the notch —
-    // without a top pad the back button sat flush against the status bar.
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  backBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  headerTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
-
   body: { paddingTop: 28, paddingBottom: TAB_BAR_PAGE_END, alignItems: "center" },
   intro: { width: "100%", alignItems: "center" },
   introOpen: { marginBottom: 16 },
   title: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", textAlign: "center" },
-  subtitle: {
-    color: "#A1A1AA",
-    fontSize: 13.5,
-    lineHeight: 20,
-    textAlign: "center",
-    marginTop: 8,
-  },
 
   composer: {
     width: "100%",
@@ -334,21 +306,11 @@ const styles = StyleSheet.create({
   },
   sendBtnDisabled: { opacity: 0.35 },
 
-  suggestions: { width: "100%", gap: 8, marginTop: 22 },
-  suggestion: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  // Rows butt up; a top rule closes the list above the first one.
-  minimalSuggestions: { gap: 0, borderTopWidth: 1, borderTopColor: MINIMAL_HAIRLINE },
-  suggestionText: { color: "#D4D4D8", fontSize: 13, flex: 1, lineHeight: 18 },
+  suggestions: { width: "100%", marginTop: 10 },
+  suggestionsOpen: { marginTop: 16 },
+  suggestion: { minHeight: 44, justifyContent: "center", paddingVertical: 10 },
+  suggestionLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.15)" },
+  suggestionText: { color: "#D4D4D8", fontSize: 14, lineHeight: 19 },
 
   tune: { width: "100%", alignItems: "center" },
   sliders: { width: "100%", gap: 14, marginTop: 4 },

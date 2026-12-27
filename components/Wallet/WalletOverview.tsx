@@ -261,12 +261,8 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             address={walletAddress}
             own
             showSwitch={!isBanned}
-            profileHint={t('collected.walletProfileHint', {
-              profile: t('nav.profile'),
-              tab: t('collected.tab'),
-            })}
             quickRemove={!isBanned}
-            horizontalInset={16}
+            horizontalInset={side}
           />
         </View>}
         {isBanned && authMethod === 'local' && <WalletBackup />}
@@ -408,7 +404,7 @@ const s = StyleSheet.create({
   copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%' },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
   total: { flex: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flex: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { flexGrow: 1, flexBasis: '30%', minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
+  actions: { flexDirection: 'row', gap: 6 }, action: { flex: 1, minWidth: 0, minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, nftTitle: { color: '#fff', fontSize: 15, fontWeight: '600' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   searchInput: { flex: 1, color: '#fff', minHeight: 44, fontSize: 14, paddingVertical: 8 },

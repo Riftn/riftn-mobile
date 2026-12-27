@@ -172,7 +172,7 @@ const StageWaveform: React.FC<StageWaveformProps> = ({
             <Rect x={0} y={0} width={Math.max(0.0001, p * VIEW_WIDTH)} height={VIEW_HEIGHT} />
           </ClipPath>
         </Defs>
-        <G fill={color} opacity={0.18}>
+        <G fill={color} opacity={0.3}>
           {rects}
         </G>
         {hasProgress && (

@@ -14,7 +14,7 @@ import { formatCount } from "../../libs/format-count";
 import { isKidsModeLocked } from "../../libs/kids-mode-lock";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import StreetWait from "../Arcade/StreetWait";
-import { KitButton, ScenePane } from "../page/PageKit";
+import { KitButton, ScenePane, useFlatPage } from "../page/PageKit";
 import DarkPageModal from "../ui/DarkPageModal";
 import LoadErrorState from "../ui/LoadErrorState";
 
@@ -91,11 +91,11 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
 export function SquareDoor() {
   const { t } = useTranslation(), kids = isKidsModeLocked();
   const [open, setOpen] = useState(false);
-  const data = useSquareNow(!kids && !open);
+  const data = useSquareNow(!kids && !open), flat = useFlatPage();
   if (kids) return null;
   return (
     <ScenePane pinned edge>
-    <View style={styles.row}>
+    <View style={[styles.row, flat && styles.rowFlat]}>
       <Image source={{ uri: DOOR }} style={styles.picture} contentFit="cover" accessible={false} />
       <View style={styles.words}>
         <Text style={styles.title}>{t("square.title")}</Text>
@@ -111,6 +111,7 @@ export function SquareDoor() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10 },
+  rowFlat: { paddingHorizontal: 16 },
   picture: { width: 96, height: 72, borderRadius: 8, backgroundColor: NIGHT },
   words: { flex: 1, minWidth: 0, gap: 2 },
   title: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },

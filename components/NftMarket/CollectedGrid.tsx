@@ -46,7 +46,7 @@ const GAP = 10;
 const COLUMNS = 2;
 const PREVIEW_ROWS = 3;
 
-function HideSwitch({ hint }: { hint?: string }) {
+function HideSwitch() {
   const { t } = useTranslation();
   const user = useUser() as any;
   const { patchUser } = useAuthActions();
@@ -76,7 +76,6 @@ function HideSwitch({ hint }: { hint?: string }) {
           {on
             ? t("collected.showOnProfileOn", { defaultValue: "Anyone can see your NFTs in the Collected tab." })
             : t("collected.showOnProfileOff", { defaultValue: "Only you can see your Collected tab." })}
-          {hint ? ` ${hint}` : null}
         </Text>
       </View>
       <CustomSwitch value={on} onValueChange={save} disabled={saving} accessibilityLabel={t("collected.showOnProfile", { defaultValue: "Show on my profile" })} />
@@ -147,13 +146,12 @@ function oldestMintedFirst(items: CollectedNft[]): CollectedNft[] {
   return [...timed, ...untimed];
 }
 
-export default function CollectedGrid({ address, own, showSwitch, profileHint, quickRemove, manage, skip, asks, waiting, horizontalInset = 0 }: {
+export default function CollectedGrid({ address, own, showSwitch, quickRemove, manage, skip, asks, waiting, horizontalInset = 0 }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
   /** Show "Show on my profile" above the grid. */
   showSwitch?: boolean;
-  profileHint?: string;
   /** An X on every shown NFT, outside the editor too, to take it off the list in one tap. */
   quickRemove?: boolean;
   /** My collection: All / Hidden chips on top and a menu on each NFT to hide it or bring it back. */
@@ -346,7 +344,7 @@ export default function CollectedGrid({ address, own, showSwitch, profileHint, q
   const wordy = (own && showSwitch) || !!chainTabs;
   const controls = (
     <View style={styles.controls}>
-      {own && showSwitch ? <HideSwitch hint={profileHint} /> : null}
+      {own && showSwitch ? <HideSwitch /> : null}
       {manage && canEdit ? (
         <ChipRow inset={horizontalInset}>
           <MarketChip label={t("collected.all", { defaultValue: "All" })} on={!onHidden && !saleList} onPress={() => setList("all")} />
@@ -434,7 +432,7 @@ export default function CollectedGrid({ address, own, showSwitch, profileHint, q
               const id = assetId(n);
               const editable = editing && canEdit;
               const off = editable && hidden.has(id);
-              const label = n.name || `#${n.tokenId}`;
+              const label = n.name?.trim() || `#${n.tokenId}`;
               const removable = editable ? !off : !!quickRemove && canEdit;
               return (
               <View key={id} style={styles.spacer}>

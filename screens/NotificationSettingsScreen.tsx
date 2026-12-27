@@ -726,7 +726,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-base leading-5 font-medium">{t('settings.buyBotAlerts')}</Text>
-                    <Text className="text-theme-neutrals-500 text-xs">{t('settings.buyBotAlertsDesc')}</Text>
                   </View>
                 </View>
                 <CustomSwitch value={buyBotAlerts} onValueChange={onToggleBuyBot} />
@@ -776,7 +775,6 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
 
         <SettingsAnchor id="quiet-hours">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.quietHours')}</Text>
             <View className="-mx-4">
               <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
                 <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
@@ -784,7 +782,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     <Icon name="Moon" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
-                    <SettingTitle label={t('settings.enableQuietHours')} />
+                    <SettingTitle label={t('settings.quietHours')} />
                   </View>
                 </View>
                 <CustomSwitch
