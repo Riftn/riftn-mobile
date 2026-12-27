@@ -148,9 +148,11 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
           </View>
         )}
 
-        <Text className="text-white/60 text-sm" style={{ textAlign: "center" }}>
-          {t("drawers.gatedDescription", { defaultValue: "Hold the required tokens to view this." })}
-        </Text>
+        {!(needed > 0) && (
+          <Text className="text-white/60 text-sm" style={{ textAlign: "center" }}>
+            {t("drawers.gatedDescription", { defaultValue: "Hold the required tokens to view this." })}
+          </Text>
+        )}
 
         <Pressable
           onPress={checking ? undefined : verify}

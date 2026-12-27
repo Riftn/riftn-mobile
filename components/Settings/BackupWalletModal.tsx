@@ -85,7 +85,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
   const [privateKey, setPrivateKey] = useState<string | null>(null);
   const [masked, setMasked] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
-  useSecureScreen(visible, "export-private-key");
+  const safe = useSecureScreen(visible, "export-private-key");
   const copyTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [words, setWords] = useState<Words>({ kind: "loading" });
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -322,7 +322,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
 
   return (
     <GlassModal
-      visible={visible}
+      visible={visible && safe}
       onClose={handleClose}
       presentation="center"
       maxHeight="85%"

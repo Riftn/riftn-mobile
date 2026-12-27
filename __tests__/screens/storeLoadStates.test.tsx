@@ -95,6 +95,7 @@ jest.mock('../../components/Feed/DeHubRefreshControl', () => ({
   DeHubRefreshMark: 'DeHubRefreshMark',
 }));
 jest.mock('../../components/ui/Icon', () => ({ __esModule: true, default: 'Icon' }));
+jest.mock('../../components/ui/SheetGlass', () => ({ __esModule: true, default: 'SheetGlass', SheetGlassFill: 'SheetGlassFill', DrawerSurface: 'DrawerSurface' }));
 jest.mock('../../components/common/Avatar', () => ({ __esModule: true, default: 'Avatar' }));
 jest.mock('../../components/ScreenHeader', () => ({ __esModule: true, default: 'ScreenHeader' }));
 jest.mock('../../components/common/ShareLinkButton', () => ({ __esModule: true, default: 'ShareLinkButton' }));

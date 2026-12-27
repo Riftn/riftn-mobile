@@ -361,7 +361,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
   }) => {
     const { t } = useTranslation();
     // Shows and takes the recovery phrase and wallet passwords.
-    useSecureScreen(visible, "wallet-setup");
+    const safe = useSecureScreen(visible, "wallet-setup");
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
     const [showPw, setShowPw] = useState(false);
@@ -813,7 +813,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
 
     return (
       <GlassModal
-        visible={visible}
+        visible={visible && safe}
         onClose={handleClose}
         yieldToWalletUnlock={false}
         presentation="bottom"

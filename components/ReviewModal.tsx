@@ -270,12 +270,8 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
         </Animated.View>
       </View>
 
-      <Text className="text-white text-2xl font-bold text-center mb-2">
+      <Text className="text-white text-2xl font-bold text-center mb-6">
         {t("review.enjoyingApp")}
-      </Text>
-
-      <Text className="text-theme-neutrals-300 text-sm text-center mb-6">
-        {t("review.feedbackHelps")}
       </Text>
 
       <View className="gap-3">

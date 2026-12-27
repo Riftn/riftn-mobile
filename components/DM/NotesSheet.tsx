@@ -248,7 +248,7 @@ function Backdrop({ author, background }: { author: StoryAuthor; background?: st
         <LinearGradient colors={preset} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
       ) : photo ? (
         <>
-          <SmartImage source={{ uri: photo }} blurRadius={45} contentFit="cover" style={{ position: "absolute", top: -60, left: -60, right: -60, bottom: -60 }} />
+          <SmartImage source={{ uri: photo }} blurRadius={45} transition={240} contentFit="cover" style={{ position: "absolute", top: -60, left: -60, right: -60, bottom: -60 }} />
           <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.28)" }} />
         </>
       ) : (

@@ -102,21 +102,14 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
     : many
     ? t("msgDelete.titleMany", { defaultValue: "Delete {{count}} messages?", count: req.count })
     : t("msgDelete.title", { defaultValue: "Delete message?" });
-  const body = wholeChat
-    ? (req.canDeleteForEveryone
-      ? t("msgDelete.chatBodyBothUndo", { defaultValue: "Delete it from your chats only, or every message for both of you. You have 5 seconds to undo." })
-      : t("msgDelete.chatBodyMe", { defaultValue: "It will be removed from your chats only. Others will still see it." }))
-    : req.canDeleteForEveryone
-    ? (req.oneToOne
-      ? (many
-        ? t("msgDelete.bodyOwnBothMany", { defaultValue: "Remove them from your chat only, or for both of you." })
-        : t("msgDelete.bodyOwnBoth", { defaultValue: "Remove it from your chat only, or for both of you." }))
-      : (many
-        ? t("msgDelete.bodyOwnMany", { defaultValue: "Remove them from your chat only, or for everyone." })
-        : t("msgDelete.bodyOwn", { defaultValue: "Remove it from your chat only, or for everyone." })))
-    : (many
-      ? t("msgDelete.bodyOthersMany", { defaultValue: "They will be removed from your chat only. Others in the chat will still see them." })
-      : t("msgDelete.bodyOthers", { defaultValue: "It will be removed from your chat only. The other person will still see it." }));
+  // The two buttons say what each one does. Only a one-sided delete needs a word.
+  const body = req.canDeleteForEveryone
+    ? ""
+    : wholeChat
+      ? t("msgDelete.chatBodyMe", { defaultValue: "It will be removed from your chats only. Others will still see it." })
+      : many
+        ? t("msgDelete.bodyOthersMany", { defaultValue: "They will be removed from your chat only. Others in the chat will still see them." })
+        : t("msgDelete.bodyOthers", { defaultValue: "It will be removed from your chat only. The other person will still see it." });
   const everyoneLabel = req.oneToOne
     ? (req.peerName
       ? t("msgDelete.forMeAndName", { defaultValue: "Delete for me and {{name}}", name: req.peerName })
@@ -149,7 +142,7 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         <View style={styles.head}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.body}>{body}</Text>
+          {!!body && <Text style={styles.body}>{body}</Text>}
         </View>
         <View style={styles.group}>
           {req.canDeleteForEveryone ? (
@@ -195,14 +188,11 @@ const styles = StyleSheet.create({
   head: { paddingHorizontal: 20, paddingBottom: 14, gap: 4 },
   title: { color: "#F9FBFF", fontSize: 17, fontWeight: "700" },
   body: { color: "#A6A9AC", fontSize: 13.5, lineHeight: 18 },
-  group: {
-    marginHorizontal: 12, borderRadius: 14, overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)",
-  },
+  group: { marginHorizontal: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, height: 50 },
   rowText: { color: "#F4F4F5", fontSize: 15.5, fontWeight: "500", flex: 1 },
-  rule: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.12)", marginLeft: 48 },
-  remember: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 28, paddingVertical: 14 },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.12)", marginLeft: 48, marginRight: 16 },
+  remember: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingVertical: 14 },
   tick: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.45)", alignItems: "center", justifyContent: "center" },
   tickOn: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
   rememberText: { color: "#F4F4F5", fontSize: 14.5, fontWeight: "500" },

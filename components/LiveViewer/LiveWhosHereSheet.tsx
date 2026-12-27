@@ -89,13 +89,11 @@ function WhosHereBody({ audience, onOpen, onClose }: {
   const { left, right } = useSafeAreaInsets();
   const start = I18nManager.isRTL ? right : left;
   const end = I18nManager.isRTL ? left : right;
-  const { skin, theme, accent } = useAppTheme();
-  const boxed = !!skin;
-  const radius = skin?.square ? 0 : 14;
+  const { theme, accent } = useAppTheme();
   const tint = liveAccent(theme, accent);
 
   const section = (label: string, children: React.ReactNode) => (
-    <View style={[boxed ? [styles.bento, { borderRadius: radius }] : styles.flat]}>
+    <View style={styles.flat}>
       <Text style={styles.label}>{label}</Text>
       {children}
     </View>
@@ -162,14 +160,14 @@ function WhosHereBody({ audience, onOpen, onClose }: {
                   key={p.address}
                   account={p}
                   onOpen={onOpen}
-                  divider={!boxed && i > 0}
+                  divider={i > 0}
                   meta={
                     <>
                       <DhbCoin size={11} />
                       <Text style={styles.meta}>{formatCompactNumber(p.total)}</Text>
                     </>
                   }
-                  right={i === 0 ? <Icon name="Crown" size={16} color={tint} /> : <Text style={styles.rank}>{i + 1}</Text>}
+                  right={i === 0 ? <Icon name="Crown" size={16} color={tint} /> : null}
                 />
               )),
             )
@@ -183,14 +181,13 @@ function WhosHereBody({ audience, onOpen, onClose }: {
                   key={p.address}
                   account={p}
                   onOpen={onOpen}
-                  divider={!boxed && i > 0}
+                  divider={i > 0}
                   meta={
                     <>
                       <Icon name="MessageCircle" size={11} color={MUTED} />
                       <Text style={styles.meta}>{formatCompactNumber(p.messages)}</Text>
                     </>
                   }
-                  right={<Text style={styles.rank}>{i + 1}</Text>}
                 />
               )),
             )
@@ -204,7 +201,7 @@ function WhosHereBody({ audience, onOpen, onClose }: {
                 key={p.address}
                 account={p}
                 onOpen={onOpen}
-                divider={!boxed && i > 0}
+                divider={i > 0}
                 meta={
                   <Text style={styles.meta}>
                     {t("liveViewer.joined")} {formatDistance(new Date(p.joinedAt), new Date(), { addSuffix: true })}
@@ -263,7 +260,6 @@ const styles = StyleSheet.create({
   title: { flex: 1, color: TEXT, fontSize: 16, fontWeight: "800" },
   watching: { maxWidth: "50%", flexDirection: "row", alignItems: "center", gap: 5 },
   watchingText: { flexShrink: 1, color: MUTED, fontSize: 13, fontWeight: "600" },
-  bento: { marginHorizontal: 12, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: LINE },
   flat: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.16)" },
   label: { color: MUTED, fontSize: 12, fontWeight: "800", marginBottom: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
@@ -274,7 +270,6 @@ const styles = StyleSheet.create({
   name: { color: TEXT, fontSize: 14, fontWeight: "700" },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 1 },
   meta: { color: MUTED, fontSize: 12 },
-  rank: { color: MUTED, fontSize: 13, fontWeight: "800", minWidth: 16, textAlign: "right" },
   empty: { color: MUTED, fontSize: 13, paddingVertical: 8 },
 });
 

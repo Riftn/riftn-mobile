@@ -31,7 +31,7 @@ import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
-import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
+import { onwardChevron, useRtlRows } from "../libs/rtl-rows";
 import { theme } from "../theme";
 import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from "../components/Earnings/EarningsHighlights";
 import { monthRange } from "../libs/earnings-insights";
@@ -145,14 +145,15 @@ function shortDay(day: string): string {
   }
 }
 
-function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
-  const end = useRtlRows();
+/** One figure on a line of its own. With `onPress`, the whole line opens something. */
+function Fact({ label, note, value, first, onPress }: { label: string; note?: string; value: string; first?: boolean; onPress?: () => void }) {
+  const rtl = useRtlRows();
   return (
-    <View style={styles.tile}>
-      <Text style={[styles.tileLabel, end && RTL_ALIGN]} numberOfLines={1}>{label}</Text>
-      {typeof value === "string" ? <Text style={[styles.tileValue, end && RTL_ALIGN]} numberOfLines={1}>{value}</Text> : value}
-      {sub ? <Text style={[styles.tileSub, end && RTL_ALIGN]} numberOfLines={1}>{sub}</Text> : null}
-    </View>
+    <Pressable disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? "button" : undefined} style={({ pressed }) => [styles.row, !first && styles.rowLine, pressed && styles.pressed]}>
+      <Text style={styles.factLabel} numberOfLines={1}>{label}{note ? <Text style={styles.rowMeta}>{`  ${note}`}</Text> : null}</Text>
+      <Text style={styles.factValue} numberOfLines={1}>{value}</Text>
+      {onPress ? <Icon name={onwardChevron(rtl)} size={16} color={MUTED} /> : null}
+    </Pressable>
   );
 }
 
@@ -186,14 +187,19 @@ function Chart({ data, previous }: { data: EarningsSummary; previous: EarningsSu
     const main = CHART_SOURCES.map((src) => b.sources?.[src] ?? 0);
     return [...main, Math.max(0, b.gross - main.reduce((sum, v) => sum + v, 0))];
   };
+  const names = [...CHART_SOURCES.map((src) => sourceLabel(t, src)), t("earnings.otherSources", { defaultValue: "Other" })];
+  const rows = data.buckets.map(split);
+  // Only what paid in this range: a legend full of names without a bar says nothing.
+  const paid = names.map((_, i) => i).filter((i) => rows.some((row) => row[i] > 0));
+  if (!paid.length) paid.push(0);
   return (
     <TrendChart
       kind="bars"
       height={CHART_HEIGHT}
       label={month ? t("earnings.byMonthSources", { defaultValue: "Earned per month, by source" }) : t("earnings.byDaySources", { defaultValue: "Earned per day, by source" })}
       format={money}
-      parts={[...CHART_SOURCES.map((src) => sourceLabel(t, src)), t("earnings.otherSources", { defaultValue: "Other" })]}
-      points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month), title: bucketLabel(b.key, month, true), values: split(b) }))}
+      parts={paid.map((i) => names[i])}
+      points={data.buckets.map((b, k) => ({ tick: bucketLabel(b.key, month), title: bucketLabel(b.key, month, true), values: paid.map((i) => rows[k][i]) }))}
       previous={prev ? prev.map((b) => b.gross) : null}
       previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, true)) : undefined}
     />
@@ -350,6 +356,9 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet, onPo
         <Text style={styles.tileLabel}>{t("earnings.netEarned", { defaultValue: "Net earned" })}</Text>
         <TokenAmount amount={money(data.totals.net)} size={22} style={styles.hero} numberOfLines={1} />
         <ChartChange now={data.totals.net} before={data.previous?.net} format={money} />
+        {data.previousRange ? (
+          <Text style={styles.rowMeta}>{t("earnings.comparedWith", { from: shortDay(data.previousRange.from), to: shortDay(data.previousRange.to), defaultValue: "Compared with {{from}} – {{to}}" })}</Text>
+        ) : null}
         <HeroChart data={data} previous={compare ? previous : null} />
       </PageSection>
       <TippersOverview onAll={() => onSource("tips")} />
@@ -370,19 +379,15 @@ function Overview({ data, previous, compare, onCompare, onSource, onWallet, onPo
         }))}
         format={money}
       />
-      <PageSection title={t("earningsView.breakdown", { defaultValue: "Breakdown" })}>
-        <View style={styles.grid}>
-          <Tile label={t("earnings.gross", { defaultValue: "Gross" })} value={money(data.totals.gross)} sub={t("earnings.payments", { n: formatCount(data.totals.count), defaultValue: "{{n}} payments" })} />
-          <Tile label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`${data.totals.fees ? "−" : ""}${money(data.totals.fees)}`} sub={t("earnings.feesSub", { defaultValue: "by your badge tier" })} />
-          <Tile label={t("earnings.holders", { defaultValue: "To fraction holders" })} value={`${data.totals.holders ? "−" : ""}${money(data.totals.holders)}`} sub={t("earnings.holdersSub", { defaultValue: "their share of your posts" })} />
-          <Tile label={t("earnings.pending", { defaultValue: "Pending" })} value={money(data.totals.pending)} sub={t("earnings.pendingSub", { defaultValue: "not sent to you yet" })} />
-          <Tile label={t("earnings.perDay", { defaultValue: "Average per day" })} value={money(perDay)} sub={t("earnings.perMonth", { amount: money(perDay * 30), defaultValue: "{{amount}} per 30 days" })} />
-          <Tile label={t("earnings.supporters", { defaultValue: "People who paid" })} value={formatCount(data.totals.payers)} />
-          <Tile label={t("earnings.lifetime", { defaultValue: "Lifetime net" })} value={money(data.lifetime.net)} sub={t("earnings.lifetimeGross", { amount: money(data.lifetime.gross), defaultValue: "{{amount}} gross" })} />
-          <Pressable onPress={onWallet} style={({ pressed }) => [styles.tilePress, pressed && styles.pressed]} accessibilityRole="button">
-            <Tile label={t("earnings.available", { defaultValue: "Available balance" })} value={money(data.balance.available)} sub={t("earnings.availableSub", { defaultValue: "separate from earnings" })} />
-          </Pressable>
-        </View>
+      <PageSection flush title={t("earningsView.breakdown", { defaultValue: "Breakdown" })}>
+        <Fact first label={t("earnings.gross", { defaultValue: "Gross" })} note={t("earnings.payments", { n: formatCount(data.totals.count), defaultValue: "{{n}} payments" })} value={money(data.totals.gross)} />
+        {data.totals.fees ? <Fact label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`−${money(data.totals.fees)}`} /> : null}
+        {data.totals.holders ? <Fact label={t("earnings.holders", { defaultValue: "To fraction holders" })} value={`−${money(data.totals.holders)}`} /> : null}
+        {data.totals.pending ? <Fact label={t("earnings.pending", { defaultValue: "Pending" })} value={money(data.totals.pending)} /> : null}
+        <Fact label={t("earnings.perDay", { defaultValue: "Average per day" })} value={money(perDay)} />
+        <Fact label={t("earnings.supporters", { defaultValue: "People who paid" })} value={formatCount(data.totals.payers)} />
+        <Fact label={t("earnings.lifetime", { defaultValue: "Lifetime net" })} value={money(data.lifetime.net)} />
+        <Fact label={t("earnings.available", { defaultValue: "Available balance" })} value={money(data.balance.available)} onPress={onWallet} />
       </PageSection>
       <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
         <SourceMix data={data} onPick={onSource} />
@@ -838,15 +843,6 @@ export default function EarningsScreen() {
             <DayStepper label={t("earnings.to", { defaultValue: "To" })} value={custom.to} min={custom.from} max={today} onChange={(to) => setCustom((c) => ({ ...c, to }))} />
           </View>
         ) : null}
-        {data?.previousRange || data?.range.all ? (
-          <ScenePane edge><View style={styles.toolbar}>
-            <Text style={[styles.rowMeta, { flex: 1 }]} numberOfLines={2}>
-              {data?.previousRange
-                ? t("earnings.comparedWith", { from: shortDay(data.previousRange.from), to: shortDay(data.previousRange.to), defaultValue: "Compared with {{from}} – {{to}}" })
-                : t("earnings.sinceStart", { defaultValue: "Everything since your first payment" })}
-            </Text>
-          </View></ScenePane>
-        ) : null}
         {isLoading ? (
           <PageContentSkeleton shape="figures" count={6} />
         ) : !data ? (
@@ -876,8 +872,8 @@ export default function EarningsScreen() {
         {data ? (
           <ScenePane style={{ marginTop: 10 }} openStyle={{ paddingHorizontal: 4 }}>
             <Text style={styles.counted}>
-              {t("earnings.howCounted", { defaultValue: "Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals." })}{" "}
-              <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.MyWeek)}>{t("earnings.viewsLink", { defaultValue: "Views and likes: Your week" })}</Text>
+              {t("earnings.howCounted", { defaultValue: "Transfers, refunds, deposits and staking are not counted." })}{" "}
+              <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.MyWeek)}>{t("earnings.viewsLink", { defaultValue: "See your week" })}</Text>
             </Text>
           </ScenePane>
         ) : null}
@@ -910,15 +906,9 @@ export default function EarningsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
-  toolbar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   hero: { color: "#FFFFFF", fontSize: 30, fontWeight: "700", lineHeight: 38, marginTop: 2 },
   change: { color: MUTED, fontSize: 12, fontWeight: "600", marginTop: 2 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, gap: 2, paddingVertical: 6 },
-  tilePress: { flexGrow: 1, flexBasis: "45%", minWidth: 0, flexDirection: "row" },
   tileLabel: { color: MUTED, fontSize: 12, fontWeight: "600" },
-  tileValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", lineHeight: 24 },
-  tileSub: { color: MUTED, fontSize: 12 },
   chart: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: CHART_HEIGHT },
   barCol: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "flex-end", height: CHART_HEIGHT },
   bar: { width: "100%", maxWidth: 28, borderRadius: 4 },
@@ -936,6 +926,8 @@ const styles = StyleSheet.create({
   titleLine: { flexDirection: "row", alignItems: "center", gap: 8 },
   rowTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
   rowMeta: { color: MUTED, fontSize: 12 },
+  factLabel: { color: "#FFFFFF", fontSize: 14, flex: 1 },
+  factValue: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
   amountStrong: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   thumb: { width: 48, height: 48, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
   pendingChip: { borderRadius: 6, backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 6, paddingVertical: 2 },

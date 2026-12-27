@@ -7,6 +7,7 @@ import {useTranslation} from 'react-i18next';
 import { Tick } from '../ui/TickRow';
 import { PersonName } from '../common/PersonName';
 import GlassModal from '../ui/GlassModal';
+import { KitButton } from '../page/PageKit';
 import Icon from '../ui/Icon';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import {getFollowList} from '../../services/user.service';
@@ -35,17 +36,17 @@ export default function InviteFollowers({open,onClose,communityId,slug,wallet}:{
   try{const outcome=await inviteCommunityFollowers(communityId,wallet,url,selected,()=>active.current&&generation.current===batch,ws,note);if(generation.current===batch){setResults(outcome);setSelected(selected.filter(address=>outcome[address.toLowerCase()]==='failed'));}}
   catch{if(generation.current===batch)setFailed(true);}finally{running.current=false;setBusy(false);}
  };
- const button=(label:string,press:()=>void,disabled=false)=><TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={press} style={{opacity:disabled?0.4:1,padding:10,borderRadius:10,backgroundColor:'rgba(255,255,255,0.08)'}}><Text style={{color:'white'}}>{label}</Text></TouchableOpacity>;
+ const button=(label:string,press:()=>void,disabled=false,main=false)=><KitButton label={label} variant={main?'primary':'quiet'} disabled={disabled} onPress={press} fit={!main} />;
  return <GlassModal visible={open} onClose={onClose} presentation="bottom" dragFromContent><View style={{padding:16,gap:12}}>
   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{color:'white',fontSize:18,fontWeight:'600'}}>{t('communities.followerInvites.title')}</Text><TouchableOpacity onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.close')}><Icon name="X" size={20} color="#a1a1aa" /></TouchableOpacity></View>
-  <Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.detail')}</Text><Text style={{color:'#a1a1aa',fontSize:12}}>{url}</Text>
+  <Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.detail')}</Text>
   <View style={{borderRadius:12,borderWidth:1,borderColor:'rgba(255,255,255,0.12)',backgroundColor:'rgba(255,255,255,0.05)',paddingHorizontal:12,paddingTop:10,paddingBottom:18}}>
    <TextInput value={note} editable={!busy} multiline maxLength={INVITE_NOTE_MAX} onChangeText={value=>setNote(value.slice(0,INVITE_NOTE_MAX))} placeholder={t('communities.followerInvites.note')} placeholderTextColor="#71717a" accessibilityLabel={t('communities.followerInvites.note')} style={{color:'white',fontSize:14,minHeight:44,maxHeight:110,textAlignVertical:'top',padding:0}}/>
    <CharCount style={{position:'absolute',right:10,bottom:4,color:'#71717a',fontSize:11}} length={note.length} max={INVITE_NOTE_MAX}/>
   </View>
   {rows.length>0&&<View style={{flexDirection:'row',gap:8}}>{button(t('communities.followerInvites.selectAll'),()=>setSelected(rows.map(row=>row.address.toLowerCase())),busy||followers.isFetching)}{selected.length>0&&button(t('communities.followerInvites.clear'),()=>setSelected([]),busy)}</View>}
   <SheetScrollView style={{maxHeight:280}} showsVerticalScrollIndicator={false}>
-   {followers.isLoading?<PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />:followers.isError?button(t('common.retry'),()=>{followers.refetch();}):rows.length===0?<Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.empty')}</Text>:rows.map(row=>{
+   {followers.isLoading?<PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />:followers.isError?button(t('common.retry'),()=>{followers.refetch();}):rows.length===0?<Text style={{color:'#a1a1aa'}}>{t(page===1?'follow.noFollowersYet':'communities.followerInvites.empty')}</Text>:rows.map(row=>{
     const address=row.address.toLowerCase(),checked=selected.includes(address);
     return <TouchableOpacity key={address} disabled={busy} accessibilityRole="checkbox" accessibilityState={{checked,disabled:busy}} onPress={()=>setSelected(value=>checked?value.filter(item=>item!==address):[...value,address])} style={{paddingVertical:10,flexDirection:'row',alignItems:'center',gap:12}}><Tick checked={checked} /><Text style={{color:'white',flex:1}} numberOfLines={1}>{row.displayName||row.username||<PersonName address={address} />}</Text></TouchableOpacity>;
    })}
@@ -53,6 +54,6 @@ export default function InviteFollowers({open,onClose,communityId,slug,wallet}:{
   {!!Object.keys(results).length&&<Text accessibilityLiveRegion="polite" style={{color:'#a1a1aa'}}>{t('communities.followerInvites.summary',Object.fromEntries(['sent','skipped','review','failed'].map(status=>[status,Object.values(results).filter(value=>value===status).length])))}</Text>}
   {failed&&<Text style={{color:'#fca5a5'}}>{t('communities.followerInvites.error')}</Text>}
   {(page>1||hasMore)&&<View style={{flexDirection:'row',gap:8}}>{button(t('communities.followerInvites.previous'),()=>setPage(value=>value-1),busy||page===1)}{button(t('communities.followerInvites.next'),()=>setPage(value=>value+1),busy||followers.isFetching||!hasMore)}</View>}
-  {button(busy?t('communities.followerInvites.sending'):t('communities.followerInvites.send',{count:selected.length}),send,busy||!selected.length||followers.isFetching)}
+  {button(busy?t('communities.followerInvites.sending'):selected.length?t('communities.followerInvites.send',{count:selected.length}):t('communities.followerInvites.title'),send,busy||!selected.length||followers.isFetching,true)}
  </View></GlassModal>;
 }

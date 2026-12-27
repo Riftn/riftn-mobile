@@ -11,7 +11,8 @@ type PrimaryButtonProps = {
   disabled?: boolean;
   className?: string;
   style?: ViewStyle;
-  neutral?: boolean;
+  /** The quiet one. `"fixed"` keeps System's grey on every theme (the maintenance page). */
+  neutral?: boolean | "fixed";
   /** The full-width call to action at the foot of a first-run step. */
   large?: boolean;
   /** icon keeps the compact 36pt toolbar size. iconRegular is the 40pt form action. */
@@ -25,9 +26,12 @@ type PrimaryButtonProps = {
 
 /** Shared primary action using the active theme's existing chrome. */
 const PrimaryButton: React.FC<PrimaryButtonProps> = ({
-  title, accessibilityLabel, onPress, disabled, className, style, neutral = false, large = false, size, icon, loading = false, hitSlop, compact = false,
+  title, accessibilityLabel, onPress, disabled, className, style, neutral: asQuiet = false, large = false, size, icon, loading = false, hitSlop, compact = false,
 }) => {
-  const { skin, theme } = useAppTheme();
+  const { skin, theme, isMinimal } = useAppTheme();
+  // A theme with a look of its own gives every button one material, as KitButton does.
+  const ownLook = theme !== "scroller" && theme !== "immersive" && (!!skin || isMinimal);
+  const neutral = asQuiet === "fixed" || (asQuiet && !ownLook);
   const iconOnly = size === "icon" || size === "iconRegular";
   const scroller = theme === "scroller" && !neutral && !iconOnly;
   const blocked = disabled || loading;

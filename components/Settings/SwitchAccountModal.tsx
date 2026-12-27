@@ -4,11 +4,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import PrimaryButton from "../ui/PrimaryButton";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import PasswordStrengthMeter from "../auth/PasswordStrengthMeter";
 import {
@@ -70,7 +70,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
   const { t } = useTranslation();
   const { signInWithWallet } = useAuthActions();
   const [privateKey, setPrivateKey] = useState("");
-  useSecureScreen(visible, "switch-account-key");
+  const safe = useSecureScreen(visible, "switch-account-key");
   const [showPk, setShowPk] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -182,7 +182,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
 
   return (
     <GlassModal
-      visible={visible}
+      visible={visible && safe}
       onClose={handleClose}
       presentation="bottom" dragFromContent
       blurIntensity={50}
@@ -268,14 +268,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
 
         {error && <Text className="text-white/80 text-xs mt-3">{error}</Text>}
 
-        <TouchableOpacity
-          onPress={handleSubmit}
-          disabled={!canSubmit || busy}
-          className="mt-5 rounded-xl px-4 py-3 items-center active:opacity-80 bg-theme-accent"
-          style={{ opacity: !canSubmit || busy ? 0.5 : 1 }}
-        >
-          {busy ? <ActivityIndicator color="#09090B" /> : <Text className="text-theme-accent-foreground text-sm font-medium">{t("settings.switchAccount")}</Text>}
-        </TouchableOpacity>
+        <PrimaryButton className="mt-5" title={t("settings.switchAccount")} onPress={handleSubmit} disabled={!canSubmit} loading={busy} />
 
         <TouchableOpacity onPress={handleClose} disabled={busy} className="mt-4 items-center py-2">
           <Text className="text-theme-neutrals-500 text-xs">{t("common.cancel")}</Text>

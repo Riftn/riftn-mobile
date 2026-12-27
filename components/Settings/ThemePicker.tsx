@@ -9,7 +9,7 @@
  * not the current one. Keep the palette in step with web's THEME_SWATCHES.
  */
 import { isBuildingTheme, isSetupTheme } from '../../theme/buildingTheme';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
   ScrollView,
@@ -327,9 +327,20 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
   useEffect(() => {
     if (family === 'system' && choices.includes(base)) remember(base);
   }, [base, choices, family]);
+  const looks = legacyStyles.filter(value => choices.includes(value));
+  const pickedAt = Math.max(0, looks.indexOf(base));
+  // Drawn on the picked look from the first frame: scrolling there afterwards showed the start of the row first.
+  const start = useMemo(() => {
+    const room = screen - (appearance ? BENTO_PAD * 2 + 16 : 40), step = LOOK_W + 8;
+    const end = Math.max(0, looks.length * step - 8 - room);
+    return { x: Math.min(end, Math.max(0, pickedAt * step - (room - LOOK_W) / 2)), y: 0 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [family]);
+  const placed = useRef(false);
   useEffect(() => {
     if (width && position?.value === base) {
-      styles.current?.scrollTo({ x: Math.max(0, position.x - (width - position.size) / 2), animated: false });
+      styles.current?.scrollTo({ x: Math.max(0, position.x - (width - position.size) / 2), animated: placed.current });
+      placed.current = true;
     }
   }, [base, width, position]);
 
@@ -349,10 +360,10 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
         })}
       </ScrollView>
       {family === 'system' && (
-        <ScrollView horizontal ref={styles} showsHorizontalScrollIndicator={false}
+        <ScrollView horizontal ref={styles} contentOffset={start} showsHorizontalScrollIndicator={false}
           onLayout={e => setWidth(e.nativeEvent.layout.width)}
           contentContainerStyle={{ gap: 8, paddingVertical: 6 }}>
-          {legacyStyles.filter(value => choices.includes(value)).map(value => (
+          {looks.map(value => (
             <View key={value} onLayout={e => {
               if (value !== base) return;
               const { x, width: size } = e.nativeEvent.layout;

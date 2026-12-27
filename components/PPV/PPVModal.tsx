@@ -13,11 +13,11 @@ import {
   View,
   Text,
   TouchableOpacity,
-  ActivityIndicator,
   Animated,
 } from "react-native";
 import GlassModal from "../ui/GlassModal";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AnimatedCheck from "../common/AnimatedCheck";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -104,6 +104,7 @@ const PPVModal: React.FC<PPVModalProps> = ({
   const numericAmount = Number(amount) || 0;
   const { data: appTokens } = useAppTokens(actualOpen && payFromApp);
   const userTokenBal = payFromApp ? Number(appTokens?.balance ?? 0) : (user?.tokenBalances?.[tokenSymbol] ?? 0) as number;
+  const balanceKnown = payFromApp ? !!appTokens : !!user?.tokenBalances;
   // Solana balance is enforced on-chain by the transfer itself; the app
   // balance by the server.
   const insufficient = !isSolanaPpv && !payFromApp && numericAmount > userTokenBal;
@@ -450,7 +451,7 @@ const PPVModal: React.FC<PPVModalProps> = ({
                       {t("ppv.tokenBalance")}
                     </Text>
                     <Text className="text-xs text-white/60">
-                      {formatNumber(Number(userTokenBal), 4)} {ppvTokenLabel(tokenSymbol)}
+                      {balanceKnown ? `${formatNumber(Number(userTokenBal), 4)} ${ppvTokenLabel(tokenSymbol)}` : ""}
                     </Text>
                   </View>
 
@@ -475,46 +476,25 @@ const PPVModal: React.FC<PPVModalProps> = ({
                     </Text>
                   )}
                 </View>
-                <View className="flex-row items-center justify-center gap-3">
-                  <AccentButtonGradient style={{ borderRadius: 14, opacity: isBusy || isSelf ? 0.6 : 1 }}>
-                    <TouchableOpacity
-                      disabled={isBusy || isSelf}
-                      onPress={handleUnlock}
-                      className="flex-row items-center gap-2 px-5 h-11"
-                      activeOpacity={0.85}
-                    >
-                      {isBusy ? (
-                        <ActivityIndicator color="#fff" />
-                      ) : phase === "error" ? (
-                        <Ionicons
-                          name="alert-circle-outline"
-                          size={20}
-                          color="#fff"
-                        />
-                      ) : (
-                        <Ionicons
-                          name="pricetag-outline"
-                          size={18}
-                          color="#fff"
-                        />
-                      )}
-                      <Text className="text-white font-semibold">
-                        {phase === "approving" && t("tip.approving")}
-                        {phase === "sending" && t("toasts.processing")}
-                        {phase === "idle" && t("common.confirm")}
-                        {phase === "error" && t("common.retry")}
-                      </Text>
-                    </TouchableOpacity>
-                  </AccentButtonGradient>
-                  <TouchableOpacity
+                <View className="flex-row gap-3">
+                  <KitButton
+                    label={t("common.cancel")}
+                    variant="quiet"
                     disabled={isBusy}
                     onPress={close}
-                    className={`px-5 h-11 rounded-xl bg-theme-neutrals-700 items-center justify-center ${
-                      isBusy ? "opacity-60" : ""
-                    }`}
-                  >
-                    <Text className="text-white font-semibold">{t("common.cancel")}</Text>
-                  </TouchableOpacity>
+                    style={{ flex: 1 }}
+                  />
+                  <KitButton
+                    label={t(
+                      phase === "approving" ? "tip.approving"
+                        : phase === "sending" ? "toasts.processing"
+                        : phase === "error" ? "common.retry" : "common.confirm",
+                    )}
+                    icon={isBusy ? <ButtonLoader size={18} /> : undefined}
+                    disabled={isBusy || isSelf}
+                    onPress={handleUnlock}
+                    style={{ flex: 1 }}
+                  />
                 </View>
               </>
             ) : (
@@ -528,22 +508,16 @@ const PPVModal: React.FC<PPVModalProps> = ({
                 <Text className="text-white text-base font-semibold">
                   {t("ppv.unlockedSuccess")}
                 </Text>
-                <View className="flex-row gap-3">
-                  <AccentButtonGradient style={{ borderRadius: 14 }}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        try {
-                          onSuccess?.();
-                        } catch {}
-                        setOpen(false);
-                      }}
-                      className="px-5 h-11 items-center justify-center"
-                      activeOpacity={0.85}
-                    >
-                      <Text className="text-white font-semibold">{t("common.continue")}</Text>
-                    </TouchableOpacity>
-                  </AccentButtonGradient>
-                </View>
+                <KitButton
+                  label={t("common.continue")}
+                  onPress={() => {
+                    try {
+                      onSuccess?.();
+                    } catch {}
+                    setOpen(false);
+                  }}
+                  style={{ alignSelf: "stretch" }}
+                />
               </View>
             )}
           </TouchableOpacity>

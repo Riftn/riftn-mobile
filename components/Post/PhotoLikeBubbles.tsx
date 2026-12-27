@@ -55,7 +55,7 @@ export function PhotoLikeBubbles({ photoUrl, people }: { photoUrl: string; peopl
 const styles = StyleSheet.create({
   button: {
     alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 16,
-    backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 24,
+    backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 10,
   },
   preview: { height: 192, marginTop: 8, overflow: "hidden", borderRadius: 12 },
   bubble: {

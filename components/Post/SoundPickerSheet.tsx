@@ -5,7 +5,6 @@ import type { TFunction } from "i18next";
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
@@ -20,6 +19,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import SheetModal from "../ui/SheetModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
@@ -541,8 +541,6 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
     [playingKey, currentUrl, playPreview, pickRow, t],
   );
 
-  // No early return: the Modal stays mounted so closing fades it out.
-
   // The keys take their room from under the list, so the sheet grows by as much.
   const keys = useKeyboardSpace();
   const sheetHeight = useAnimatedStyle(() => ({ height: Math.min(Math.max(heightAnim.value, 0.94) * SCREEN_H, heightAnim.value * SCREEN_H + keys.value) }));
@@ -553,7 +551,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   const partPlaying = !!picked && playingKey === partKey;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => {
+    <SheetModal visible={visible} backdrop={<SheetBackdrop backdrop={backdrop} />} onRequestClose={() => {
       if (uploading) return;
       if (picked) { stopPreview(); setPicked(null); }
       else closePicker();
@@ -563,7 +561,6 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
-      <SheetBackdrop backdrop={backdrop} />
       <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={closePicker} />
       <DraggableSheet
         onPullClose={closePicker}
@@ -794,7 +791,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
       </DraggableSheet>
       </KeyboardAvoidingView>
       </GestureHandlerRootView>
-    </Modal>
+    </SheetModal>
   );
 };
 

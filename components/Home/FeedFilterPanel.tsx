@@ -26,6 +26,7 @@ import { menuEnter, menuExit } from './feedDrawerMotion';
 import { useUser } from "../../context/AuthContext";
 import { setFeedViewMode, useFeedViewMode, type FeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
 import { FadeEdgeRow } from "../ui/FadeEdgeRow";
+import { useReachedRows } from "../../hooks/useReachedRows";
 
 /**
  * "following" is not an API sort: it is Latest narrowed to the people the
@@ -299,6 +300,9 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
     const query = categorySearch.trim().toLowerCase();
     return categories.filter((c) => c.toLowerCase().includes(query) || categoryLabel(c).toLowerCase().includes(query));
   }, [categories, categorySearch, categoryLabel]);
+  const { shown: shownCategories, onNearEnd: showMoreCategories } = useReachedRows(filteredCategories, {
+    atLeast: selectedCategory ? filteredCategories.indexOf(selectedCategory) + 1 : 0,
+  });
 
   const isVisible = useSharedValue(visible ? 1 : 0);
 
@@ -414,7 +418,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
               autoCapitalize="none"
               autoCorrect={false}
             />
-            <FadeEdgeRow style={sectionStyles.bleed} contentContainerStyle={sectionStyles.rowContent}>
+            <FadeEdgeRow style={sectionStyles.bleed} contentContainerStyle={sectionStyles.rowContent} onNearEnd={showMoreCategories}>
               <GlassPill
                 radius={chipRadius}
                 inactiveTextColor={inactiveTextColor}
@@ -422,7 +426,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
                 selected={!selectedCategory}
                 onPress={() => handleSelectCategory("All")}
               />
-              {filteredCategories.map((cat) => (
+              {shownCategories.map((cat) => (
                 <GlassPill
                   radius={chipRadius}
                   inactiveTextColor={inactiveTextColor}

@@ -110,10 +110,7 @@ export default function FractionHistorySheet({ tokenId, visible, onClose }: { to
         <View style={{ alignItems: "center", paddingTop: 12 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
         </View>
-        <View style={{ gap: 4 }}>
-          <Text style={styles.title}>{t("fractionHistory.title")}</Text>
-          <Text style={styles.sub}>{t("fractionHistory.hint")}</Text>
-        </View>
+        <Text style={styles.title}>{t("fractionHistory.title")}</Text>
         {isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : isError || !data || !root ? (

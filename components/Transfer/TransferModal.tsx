@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, FlatList } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, FlatList } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import GlassModal from "../ui/GlassModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -24,7 +24,8 @@ import { ethers } from "ethers";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { parseTxError } from "../../libs/web3.util";
 import { erc20TransferAA } from "../../libs/aa.write";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import { ButtonLoader } from "../DeHubLoader";
+import { KitButton } from "../page/PageKit";
 import AddressInputTools from "../common/AddressInputTools";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { formatNumber } from "../../libs/numbers.util";
@@ -447,33 +448,14 @@ const TransferModal: React.FC<TransferModalProps> = ({
           </View>
         </View>
         <View className="flex-row items-center justify-center gap-3">
-          <AccentButtonGradient>
-            <TouchableOpacity
-              disabled={!canSend || sending}
-              onPress={handleSend}
-              className={`flex-row items-center gap-2 px-5 h-11 rounded-xl bg-transparent ${
-                !canSend || sending ? "opacity-60" : ""
-              }`}
-            >
-              {sending ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Ionicons name="swap-horizontal" size={18} color="#fff" />
-              )}
-              <Text className="text-white font-semibold">
-                {sending ? t("transfer.transferring") : t("commandCentre.transfer")}
-              </Text>
-            </TouchableOpacity>
-          </AccentButtonGradient>
-          <TouchableOpacity
-            disabled={sending}
-            onPress={close}
-            className={`px-5 h-11 rounded-xl bg-theme-neutrals-700 items-center justify-center ${
-              sending ? "opacity-60" : ""
-            }`}
-          >
-            <Text className="text-white font-semibold">{t("common.cancel")}</Text>
-          </TouchableOpacity>
+          <KitButton variant="quiet" label={t("common.cancel")} disabled={sending} onPress={close} style={{ flex: 1 }} />
+          <KitButton
+            label={sending ? t("transfer.transferring") : t("commandCentre.transfer")}
+            icon={sending ? <ButtonLoader /> : undefined}
+            disabled={!canSend || sending}
+            onPress={handleSend}
+            style={{ flex: 1 }}
+          />
         </View>
       </View>
     </GlassModal>

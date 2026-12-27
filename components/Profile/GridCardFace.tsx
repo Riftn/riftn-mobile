@@ -414,7 +414,7 @@ const ListingFace = ({ listingId, chip, fallback, palette }: FaceProps & { listi
       chip={chip}
       palette={palette}
       title={d.title}
-      sub={price > 0 ? `$${price.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : d.stores?.name}
+      sub={price > 0 ? `$${price.toLocaleString(undefined, { minimumFractionDigits: price % 1 ? 2 : 0, maximumFractionDigits: 2 })}` : d.stores?.name}
       cover={coverImage(images[0])}
     />
   );

@@ -26,7 +26,7 @@ export function DmDecryptButton({ grouped, ink, busy, onDecrypt, onLongPress }: 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy, disabled }}
       disabled={disabled} onPress={request} onLongPress={onLongPress}
-      className={`min-h-[44px] flex-row items-center gap-2 px-4 ${grouped ? "rounded-full border border-theme-neutrals-800" : ""}`}>
+      className={`min-h-[44px] flex-row items-center gap-2 px-4 ${grouped ? "rounded-[10px] border border-theme-neutrals-800" : ""}`}>
       {busy ? <ActivityIndicator size="small" color={ink} /> : <Icon name="Lock" size={14} color={ink} />}
       <Text className="text-[14px] font-semibold" style={{ color: ink }}>{label}</Text>
     </Pressable>

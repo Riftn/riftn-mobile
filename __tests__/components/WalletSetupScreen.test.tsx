@@ -33,7 +33,7 @@ jest.mock('../../libs/links.utils', () => ({ openInApp: jest.fn() }));
 jest.mock('../../config/links', () => ({ WEBSITE_LINK: 'https://dehub.io' }));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ error: jest.fn(), warn: jest.fn(), info: jest.fn() }) }));
 jest.mock('../../libs/wallet-core/crypto', () => ({ getPayloadKdf: jest.fn() }));
-jest.mock('../../hooks/useSecureScreen', () => ({ useSecureScreen: jest.fn() }));
+jest.mock('../../hooks/useSecureScreen', () => ({ useSecureScreen: () => true }));
 
 const request = { mode: 'create' as const, supabaseUserId: 'apple-user' };
 

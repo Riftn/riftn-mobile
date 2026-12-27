@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
+  I18nManager,
   ScrollView,
   StyleSheet,
   type LayoutChangeEvent,
@@ -11,6 +12,9 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { resolveEdgeFadeMask, resolveEdgeFadeSides, type EdgeFadeSides } from "../../libs/edgeFadeMask";
+
+/** A fast flick covers this much before the next pills stand there. */
+const NEAR_END = 2000;
 
 /**
  * A horizontal pill row whose overflowing edges dissolve the pills themselves.
@@ -29,7 +33,9 @@ export const FadeEdgeRow: React.FC<{
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
-}> = memo(({ children, style, contentContainerStyle }) => {
+  /** The scroll comes near the end: time to add more (see useReachedRows). */
+  onNearEnd?: () => void;
+}> = memo(({ children, style, contentContainerStyle, onNearEnd }) => {
   const metrics = useRef({ contentWidth: 0, offset: 0 });
   const [layoutWidth, setLayoutWidth] = useState(0);
   const [sides, setSides] = useState<EdgeFadeSides>({ start: false, end: false });
@@ -54,7 +60,11 @@ export const FadeEdgeRow: React.FC<{
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     metrics.current = { contentWidth: contentSize.width, offset: contentOffset.x };
     sync(layoutMeasurement.width);
-  }, [sync]);
+    if (!onNearEnd) return;
+    const after = contentSize.width - layoutMeasurement.width - contentOffset.x;
+    // Right to left, phones differ on which side counts as zero: either end will do.
+    if ((I18nManager.isRTL ? Math.min(after, contentOffset.x) : after) < NEAR_END) onNearEnd();
+  }, [sync, onNearEnd]);
 
   const mask = useMemo(() => resolveEdgeFadeMask(sides, layoutWidth), [sides, layoutWidth]);
 

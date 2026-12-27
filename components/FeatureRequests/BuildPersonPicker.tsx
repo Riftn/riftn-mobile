@@ -4,6 +4,7 @@ import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
+import { useOnOpen } from "../../hooks/useOnOpen";
 import { formatCount } from "../../libs/format-count";
 import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
 import { PersonName } from "../common/PersonName";
@@ -23,11 +24,11 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
   const shown = q
     ? people.filter((p) => p.username?.toLowerCase().includes(q) || p.wallet.includes(q))
     : people;
-  const close = () => { setQuery(""); onClose(); };
+  useOnOpen(visible, () => setQuery(""));
 
   return (
-    <GlassModal visible={visible} onClose={close} presentation="bottom" dragFromContent>
-      <View className="p-5" style={{ maxHeight: 520, flexShrink: 1 }}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="80%" panelHeight="80%">
+      <View className="flex-1 px-5 pt-5">
         <Text className="mb-3 text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
           {t("features.byPerson", "By person")}
         </Text>
@@ -48,7 +49,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
           keyExtractor={(p) => p.wallet}
           renderItem={({ item: p }) => (
             <Pressable
-              onPress={() => { onPick({ wallet: p.wallet, username: p.username }); close(); }}
+              onPress={() => { onPick({ wallet: p.wallet, username: p.username }); onClose(); }}
               accessibilityRole="button"
               style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", paddingVertical: 11, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}
             >

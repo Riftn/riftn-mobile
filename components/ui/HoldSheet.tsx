@@ -432,16 +432,17 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
           {sideTiles.map((tile) => {
             const fg = tile.destructive ? "#f87171" : inkColor;
             return (
-              <View key={tile.key} style={{ width: sideTiles.length === 1 ? "100%" : "50%", padding: 4 }}>
+              // Two to a row; a long label takes the row for itself.
+              <View key={tile.key} style={{ flexGrow: 1, minWidth: "50%", maxWidth: "100%", padding: 4 }}>
                 <TouchableOpacity
                   onPress={tile.onPress}
                   activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={tile.label}
-                  style={{ height: 44, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: chipFill }}
+                  style={{ height: 44, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 12, backgroundColor: chipFill }}
                 >
                   <Icon name={tile.icon} size={17} color={fg} />
-                  <Text numberOfLines={1} style={{ color: fg, fontSize: 13, fontWeight: "600" }}>{tile.label}</Text>
+                  <Text numberOfLines={1} style={{ flexShrink: 1, color: fg, fontSize: 13, fontWeight: "600" }}>{tile.label}</Text>
                 </TouchableOpacity>
               </View>
             );

@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   followPill: {
     height: 30,
     paddingHorizontal: 14,
-    borderRadius: 16,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },

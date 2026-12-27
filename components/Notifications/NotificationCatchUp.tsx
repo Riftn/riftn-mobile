@@ -90,10 +90,13 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
       <View className="gap-4 px-4 pb-5 pt-2">
         <View className="flex-row items-center justify-between gap-3">
           <Text accessibilityRole="header" className="text-lg font-semibold text-theme-neutrals-100">{title}</Text>
-          <Action label={t('notifications.catchUp.close', { defaultValue: 'Close' })} onPress={() => onOpenChange(false)} disabled={!!state.pending} />
+          <Pressable accessibilityRole="button" accessibilityLabel={t('notifications.catchUp.close', { defaultValue: 'Close' })} disabled={!!state.pending}
+            onPress={() => onOpenChange(false)} hitSlop={12}>
+            <Icon name="X" size={20} color="#D4D4D8" />
+          </Pressable>
         </View>
         <Text className="text-sm text-theme-neutrals-400">
-          {t('notifications.catchUp.scope', { defaultValue: 'Ask about your 30 most recent unread notifications. Your question and notification previews are used to generate the answer.' })}
+          {t('notifications.catchUp.scope', { defaultValue: 'Reads your last 30 unread notifications to answer.' })}
         </Text>
         <View className="flex-row flex-wrap gap-2">
           {catchUpPrompts.map(prompt => (

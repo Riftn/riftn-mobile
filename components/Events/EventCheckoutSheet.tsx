@@ -1,11 +1,13 @@
 import { PaymentBalance } from '../common/PaymentBalance';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { ethers } from 'ethers';
 import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
+import { KitButton } from '../page/PageKit';
+import { ButtonLoader } from '../DeHubLoader';
 import { useAppTheme } from '../../context/ThemeContext';
 import { ChainId } from '../../config/constants';
 import { DHB_TOKEN_ADDRESSES, STREAM_CONTROLLER_CONTRACT_ADDRESSES } from '../../config/web3.constants';
@@ -93,7 +95,7 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
       <View style={{ padding: 20, gap: 14 }}>
         <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: '700' }}>{event.title}</Text>
         <PaymentBalance wallet={wallet} chainId={ChainId.BASE_MAINNET} network="Base" />
-        <Text style={{ color: colors.foreground }}>{t('events.entryFeeCoins', { count: event.gate_fee })} · Base</Text>
+        <Text style={{ color: colors.foreground }}>{`${t('tokenEntry.fee')} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}`}</Text>
         {recovering && <>
           <Text style={{ color: colors.foreground }}>{t('work.integrity.recoverTx')}</Text>
           <TextInput value={hash} onChangeText={setHash} editable={!busy} autoCapitalize="none" autoCorrect={false}
@@ -101,12 +103,8 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
             style={{ color: colors.foreground, borderColor: colors.border, borderWidth: 1, padding: 10 }} />
         </>}
         {Boolean(error) && <Text accessibilityLiveRegion="polite" style={{ color: colors.foreground }}>{error}</Text>}
-        <Pressable accessibilityRole="button" onPress={pay} disabled={disabled}
-          style={{ padding: 14, borderRadius: 12, alignItems: 'center', backgroundColor: colors.accent, opacity: disabled ? 0.6 : 1 }}>
-          {busy ? <ActivityIndicator color={colors.accentForeground} /> : <Text style={{ color: colors.accentForeground }}>
-            {recovering ? t('work.integrity.checkPayment') : t('events.payToJoin')}
-          </Text>}
-        </Pressable>
+        <KitButton label={recovering ? t('work.integrity.checkPayment') : t('events.payToJoin')} onPress={pay} disabled={disabled}
+          icon={busy ? <ButtonLoader /> : undefined} />
         {result?.state === 'recover' && result.staleClaim && !busy &&
           <Text accessibilityRole="button" style={{ color: colors.foreground }} onPress={() => release(result.staleClaim!)}>
             {t('work.integrity.releaseSignature')}

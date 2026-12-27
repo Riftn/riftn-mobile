@@ -126,7 +126,7 @@ export function StageDubSheet({ spaceId, visible, onClose }: { spaceId: string; 
               <KitButton label={t("badgeShowcase.buyTokens")} onPress={buy} style={styles.button} />
             ) : (
               <KitButton
-                label={price ? t("stageDub.start", { amount: exact(price.pricePerMinuteDhb) }) : t("common.loading")}
+                label={price ? t("stageDub.start", { amount: exact(price.pricePerMinuteDhb) }) : t("copy.e4bb9f1ece9a", { defaultValue: "Start" })}
                 disabled={!price || !language || starting}
                 icon={starting ? <ActivityIndicator size="small" color="#71717A" /> : undefined}
                 onPress={() => { void start(); }}
