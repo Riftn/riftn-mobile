@@ -18,7 +18,7 @@ export default function ScheduledLivestreams({ address }: { address: string }) {
     if (starting) return;
     setStarting(item.streamId);
     try {
-      const [response, key, ingest] = await Promise.all([getLiveStream(item.streamId), getStreamKey(item.streamId), getIngestUrl(item.streamId)]);
+      const [response, key, ingest] = await Promise.all([getLiveStream(item.streamId, { history: false }), getStreamKey(item.streamId), getIngestUrl(item.streamId)]);
       const stream = "result" in response ? response.result : response;
       if (!stream || stream.tokenId == null || !key.streamKey) throw new Error("Missing stream credentials");
       nav.navigate(ScreenNames.LiveProducer, { streamId: item.streamId, tokenId: stream.tokenId, streamKey: key.streamKey, ingestUrl: ingest.ingestUrl, discardIfNeverLive: false });

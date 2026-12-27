@@ -265,7 +265,7 @@ const BuyUsernameSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed
 };
 
 const styles = StyleSheet.create({
-  sheet: { paddingTop: 8 },
+  sheet: { paddingTop: 8, flexShrink: 1 },
   grabber: {
     alignSelf: "center",
     width: 38,

@@ -66,7 +66,7 @@ export default function PrivateLiveDoor({ streamId, view, host, title, cover, en
   useEffect(() => {
     if (!opened) return;
     let gone = false;
-    const read = () => getLiveStream(streamId)
+    const read = () => getLiveStream(streamId, { history: false })
       .then((res: any) => { if (!gone && !isPrivateLiveShut((res?.result ?? res)?.privateLive)) onOpened(); })
       .catch(() => undefined);
     void read();

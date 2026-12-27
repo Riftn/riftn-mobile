@@ -662,6 +662,7 @@
     "chains": "Redes",
     "showOnProfile": "Mostrar en mi perfil",
     "showOnProfileOn": "Cualquiera puede ver tus NFTs en la pestaña Coleccionados.",
+    "walletProfileHint": "También puedes cambiarlo en {{profile}} → {{tab}}.",
     "showOnProfileOff": "Solo tú puedes ver tu pestaña Coleccionados.",
     "private": "Coleccionados es privado",
     "privateBody": "Esta persona guarda para sí los NFTs que tiene.",

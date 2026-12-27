@@ -14,5 +14,7 @@ describe('live detail requests', () => {
     (apiClient.get as jest.Mock).mockResolvedValue({ title: 'Live' });
     await expect(getLiveStream(id)).resolves.toEqual({ title: 'Live' });
     expect(apiClient.get).toHaveBeenCalledWith(`/live/${id}`, { isAuthRequired: true });
+    await getLiveStream(id, { history: false });
+    expect(apiClient.get).toHaveBeenLastCalledWith(`/live/${id}?activities=0`, { isAuthRequired: true });
   });
 });
