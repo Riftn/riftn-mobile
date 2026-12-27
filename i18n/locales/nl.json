@@ -16424,7 +16424,7 @@
     "try3": "Hoe deden mijn berichten het deze maand, en wat moet ik nu posten?",
     "try4": "Geef @friend 500 Tokens fooi voor de laatste video.",
     "try5": "Zoek een evenement voor dit weekend en houd een plek voor me vrij.",
-    "try6": "Maak van mijn beste bericht een advertentie voor hoogstens 5K Tokens.",
+    "try6": "Maak van mijn beste bericht een advertentie voor hoogstens 15K Tokens.",
     "claudeStep1": "Voeg Riftn toe aan Claude",
     "claudeStep2": "Verbind je account",
     "claudeStep2Body": "Druk op Verbinden. Riftn opent: meld je aan, kies wat Claude mag doen en druk op Verbinding toestaan.",
@@ -23052,5 +23052,27 @@
     "pick": "Kies een tweede live",
     "chat": "Chat van {{name}}",
     "listen": "Luister naar {{name}}"
+  },
+  "plugIn": {
+    "title": "Sluit Riftn aan op je AI",
+    "may": "Wat {{app}} mag doen",
+    "connect": "Verbinden",
+    "connectApp": "{{app}} verbinden",
+    "disconnectApp": "{{app}} loskoppelen",
+    "disconnectAsk": "{{app}} loskoppelen?",
+    "account": "Je account en cijfers bekijken",
+    "post": "Posten en je profiel beheren",
+    "spentOf": "{{spent}} van {{limit}} vandaag",
+    "notInChatgpt": "Niet in ChatGPT",
+    "onComputer": "Op computer",
+    "copyLink": "Kopieer de link voor je computer",
+    "already": "Al verbonden?",
+    "ask": "Wat je kunt vragen",
+    "keys": "Persoonlijke sleutels voor bots",
+    "other": "Een andere app gebruiken",
+    "help": "Werkt er iets niet?",
+    "address": "Adres om in de app te plakken",
+    "nothingYet": "Nog niets.",
+    "copied": "Gekopieerd"
   }
 }

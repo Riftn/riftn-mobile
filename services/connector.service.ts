@@ -16,6 +16,8 @@ export interface Connection {
   expires_at: number;
   kind?: string;
   host?: string;
+  /** ChatGPT connections can't pay. */
+  chatgpt?: boolean;
   used_at?: number;
   daily_tokens?: number;
   spent_today?: number;
@@ -62,10 +64,6 @@ export const PERMISSIONS = [
   { scope: "dehub:spend", title: "accountConnect.canSpend" },
   { scope: "dehub:ads", title: "accountConnect.canAds" },
 ] as const;
-/** The ones worth naming next to a linked app: acting for others, private chats and paying. */
-const NAMED = ["dehub:agents", "dehub:messages", ...SPENDING];
-export const namedPermissions = (scopes: string[]) => PERMISSIONS.filter(({ scope }) => NAMED.includes(scope) && scopes.includes(scope));
-
 async function read<T>(response: Response): Promise<T> {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error_description || data.error || i18n.t("accountConnect.failed"));
@@ -104,6 +102,9 @@ export const getConnectorActivity = async (wallet: string | undefined) =>
   (await call<{ activity: ConnectorActivity[] }>("activity", wallet)).activity;
 export const endConnection = (wallet: string | undefined, id: string) => call("disconnect", wallet, { id });
 export const setConnectionLimit = (wallet: string | undefined, id: string, daily_tokens: number) => call("limit", wallet, { id, daily_tokens });
+
+/** Replaces what an app may do. It counts from its next call. */
+export const setConnectionPermissions = (wallet: string | undefined, id: string, scopes: string[]) => call("permissions", wallet, { id, scopes });
 
 /** Reads a payment an app asked for; with `approve`, answers it. */
 export const connectorPayment = (wallet: string | undefined, id: string, approve?: boolean) =>
