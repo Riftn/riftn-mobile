@@ -12,7 +12,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { KitButton, PageSection } from "../components/page/PageKit";
+import { KitButton, PageSection, ScenePane } from "../components/page/PageKit";
 import { useTokenTopUp } from "../components/Wallet/useTokenTopUp";
 import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthActions } from "../context/AuthContext";
@@ -35,10 +35,10 @@ export default function PricingScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("nav.pricing")} icon="buy" />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 4 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
+        <ScenePane style={styles.hero}>
           <Text style={styles.title}>{t("pricing.payAsYouGo")}</Text>
           <Text style={styles.subtitle}>{t("pricing.payAsYouGoText")}</Text>
-        </View>
+        </ScenePane>
 
         {AMOUNTS_USD.map((usd) => (
           <PageSection key={usd}>
@@ -54,12 +54,14 @@ export default function PricingScreen() {
           </PageSection>
         ))}
 
-        <Text style={styles.footerText}>
-          {t("pricing.lookingForPremium")}{" "}
-          <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.Premium)}>
-            {t("pricing.seePremiumPlans")}
+        <ScenePane openStyle={{ paddingTop: 12 }}>
+          <Text style={styles.footerText}>
+            {t("pricing.lookingForPremium")}{" "}
+            <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.Premium)}>
+              {t("pricing.seePremiumPlans")}
+            </Text>
           </Text>
-        </Text>
+        </ScenePane>
       </ScrollView>
       {topUp.sheet}
     </View>
@@ -76,6 +78,6 @@ const styles = StyleSheet.create({
   tokensText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
   examples: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 8 },
   cta: { marginTop: 16 },
-  footerText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", lineHeight: 19, marginTop: 12, paddingHorizontal: 16 },
+  footerText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", lineHeight: 19, paddingHorizontal: 16 },
   link: { color: "#FFFFFF", textDecorationLine: "underline" },
 });

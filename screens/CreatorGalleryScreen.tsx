@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import LoadErrorState from '../components/ui/LoadErrorState';
 import CommentsSkeleton from "../components/Feed/CommentsSkeleton";
@@ -136,7 +137,7 @@ export default function CreatorGalleryScreen() {
         {iconButton('LayoutGrid', t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}
         {iconButton('ChevronRight', t('common.next', { defaultValue: 'Next' }), () => goTo(items[index + 1]?.id), index < 0 || index >= items.length - 1)}</> : undefined} />
     <MenuViewport>
-    {id ? <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 100 }}>
+    {id ? <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}>
       {detail.isLoading ? <View style={{ padding: 12 }}><GalleryCard style={{ height: width * 0.85, opacity: 0.6 }}><View /></GalleryCard></View> : detail.isError ? button(t('common.retry', { defaultValue: 'Retry' }), () => void detail.refetch()) : !item ? <View style={{ padding: 12 }}><GalleryCard><View style={{ padding: 24, alignItems: 'center', gap: 12 }}><Text style={styles.muted}>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</Text>{button(t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}</View></GalleryCard></View> : <>
         <View style={{ paddingHorizontal: 12, paddingTop: 4 }}><GalleryCard radius={22}>
         {index >= 0 ? <FlatList ref={pager} data={items} horizontal pagingEnabled initialScrollIndex={index} keyExtractor={row => row.id} showsHorizontalScrollIndicator={false}
@@ -178,7 +179,7 @@ export default function CreatorGalleryScreen() {
           }, !draft.trim() || mutation.isPending, true)}
         </View></GalleryCard></View>
       </>}
-    </ScrollView> : <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 100 }} scrollEventThrottle={200}
+    </ScrollView> : <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: TAB_BAR_PAGE_END }} scrollEventThrottle={200}
       onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; if (list.hasNextPage && !list.isFetchingNextPage && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) void list.fetchNextPage(); }}>
       {list.isLoading && <MosaicSkeleton />}
       {list.isError && <LoadErrorState gutter={12} onRetry={list.refetch} />}

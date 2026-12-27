@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import CompactVideoInfiniteList from '../Home/CompactVideoInfiniteList';
@@ -66,7 +67,7 @@ const VideosRoute: React.FC<VideosRouteProps> = ({
       cinematic={cinematicPhone && !!listHeader}
       listRef={listRef}
       address={address || FALLBACK_ADDRESS}
-      bottomPadding={80}
+      bottomPadding={TAB_BAR_PAGE_END}
       showCreator={showCreator}
       enablePreview={false}
       onScroll={onScroll}

@@ -4,6 +4,7 @@
  * post_drafts rows, which RLS only returns for the signed-in wallet. Tapping
  * one reopens it in the composer to keep editing.
  */
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React, { useCallback } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -51,7 +52,7 @@ export default function OwnerDraftsRoute({ address, listHeader, onScroll }: {
           subtitle={t("profile.ownerQueue.draftsEmpty", { defaultValue: "Posts you save for later wait here. Only you can see them." })}
         />
       ) : (
-        <View style={{ paddingBottom: 96 }}>
+        <View style={{ paddingBottom: TAB_BAR_PAGE_END }}>
           <ScenePane edge>
             <OnlyYouNote />
             {drafts.map((draft) => (

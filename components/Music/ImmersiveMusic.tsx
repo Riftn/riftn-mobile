@@ -65,7 +65,7 @@ import { PUT_AWAY } from "../../libs/put-away";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { stationLogo } from "../../libs/radio-logo";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { getNFTs, type GetNFTsResult } from "../../services/nft.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import LoadErrorState from "../ui/LoadErrorState";
@@ -587,7 +587,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  list: { paddingBottom: TAB_BAR_CONTENT_INSET + 64 },
+  list: { paddingBottom: TAB_BAR_PAGE_END + 64 },
   top: { height: PHONE_FEED_HEIGHT },
   inset: { paddingHorizontal: SIDE },
   section: { paddingHorizontal: SIDE, paddingTop: 20 },

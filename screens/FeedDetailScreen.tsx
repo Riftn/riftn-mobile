@@ -39,7 +39,7 @@ import WhenOpened from "../components/ui/WhenOpened";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
 import ReportModal from "../components/common/ReportModal";
 import { useUser, useAuthActions } from "../context/AuthContext";
-import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { useCommentTipTotals } from "../hooks/useCommentTipTotals";
 import { ProfileOpenOverride, useUserProfileSheet } from "../context/UserProfileSheetContext";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
@@ -256,7 +256,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // list ends above the bar the same way it does inside Home. A post opened
   // over the notifications on iPhone covers that bar, so it keeps no room for it.
   const overBar = !embedded && Platform.OS === "ios" && !!route?.params?.overDrawer;
-  const bottomInset = embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_CONTENT_INSET;
+  const bottomInset = embedded ? embeddedBottomInset : overBar ? 0 : TAB_BAR_PAGE_END;
   const navigation = useNavigation<any>();
   
   // Get params - tokenId and optional commentId for highlighting

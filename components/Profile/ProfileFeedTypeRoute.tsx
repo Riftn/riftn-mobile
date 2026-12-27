@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React, { useCallback, useMemo } from "react";
 import { useTranslation as _useCopy } from "react-i18next";
 import { View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
@@ -119,7 +120,7 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
         pageSize={10}
         endReachedThreshold={FEED_PAGE_LEAD}
         isSignedIn={isSignedIn}
-        contentContainerStyle={{ paddingBottom: 80, paddingTop: listHeader ? 0 : 8 }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END, paddingTop: listHeader ? 0 : 8 }}
         enableBackToTop={false}
         onScroll={onScroll}
         headerComponent={listHeader}

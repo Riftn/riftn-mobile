@@ -75,7 +75,7 @@ import type {
   FeedPostType,
   UnifiedFeedItem,
 } from "../services/feed.unified.service";
-import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { tabPressIntentOf } from "../navigation/tabPressIntent";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { BottomTabParamList } from "../navigation/types";
@@ -148,7 +148,7 @@ function FeedPostLayer({ tokenId, onClose, style }: { tokenId: string | null; on
       importantForAccessibility={tokenId ? "auto" : "no-hide-descendants"}
       testID="home-feed-post"
     >
-      <FeedPostSurface key={shown} tokenId={shown} onClose={onClose} bottomInset={TAB_BAR_CONTENT_INSET} />
+      <FeedPostSurface key={shown} tokenId={shown} onClose={onClose} bottomInset={TAB_BAR_PAGE_END} />
     </Animated.View>
   );
 }
@@ -367,7 +367,7 @@ function ScrollerViewport() {
   // On Android Home extends behind the system keys. The pager already
   // reserves the app bar, so add only its lift.
   const insets = useSafeAreaInsets();
-  return <View style={{ flex: 1, backgroundColor: "#000", paddingBottom: Platform.OS === "android" ? insets.bottom : 0 }}><ScrollerHome /></View>;
+  return <View style={{ flex: 1, backgroundColor: "#000", paddingBottom: insets.bottom }}><ScrollerHome /></View>;
 }
 
 export default function HomeScreen() {
@@ -1622,7 +1622,7 @@ function StandardHomeScreen() {
         // Home's View row: Posts, List or Grid (libs/feedViewMode).
         viewModeTab={feedType === "all" ? "home" : feedType === "video" ? "videos" : undefined}
         // Home runs under Android's system buttons.
-        underSystemBar={Platform.OS === "android"}
+        underSystemBar
         headerComponent={feedHeader}
       />
     );
@@ -1929,7 +1929,7 @@ function StandardHomeScreen() {
           topInset={headerHeight}
           headerTranslateY={headerTranslateY}
           cover={imageFeedCover}
-          bottomInset={TAB_BAR_CONTENT_INSET}
+          bottomInset={TAB_BAR_PAGE_END}
           scrollHandler={scrollHandler}
           onScrollBegin={handleScrollBegin}
           onScrollEnd={handleScrollEnd}

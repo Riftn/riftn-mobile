@@ -452,9 +452,10 @@ const MEDIA_EDGES: React.ComponentProps<typeof SafeAreaView>["edges"] = ["left",
  * or closing a Short, live room or image feed re-renders this frame only,
  * not the gate and every navigator under it.
  *
- * On Android it never changes: the page stack always runs the whole height of
- * the window (WholeWindow) and each page keeps itself between the clock and
- * the system buttons. This frame is for what floats beside the stack.
+ * The page stack runs down behind the phone's own buttons (WholeWindow), and a
+ * page without the bottom bar keeps itself above them. On Android it runs up
+ * behind the clock too, and this frame never changes. What floats beside the
+ * stack stays inside it.
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
   const edgeToEdgeMedia = useEdgeToEdgeMedia();

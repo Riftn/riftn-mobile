@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { inSentence } from "../../libs/in-sentence";
 import { PROFILE_BAR_HEIGHT, PROFILE_TABS_TOP_GAP, PINNED_PROFILE_TABS_HEIGHT } from '../Profile/useProfileCollapse';
 import { useSaveProfileView } from "../../hooks/useSaveProfileView";
@@ -133,7 +134,7 @@ interface UserProfileBottomContentTabsProps {
 const CONTENT_PX = 12;
 
 /** Stable contentContainerStyle (same identity across renders to avoid FlatList churn). */
-const LIST_CONTENT_STYLE = { paddingBottom: 80 } as const;
+const LIST_CONTENT_STYLE = { paddingBottom: TAB_BAR_PAGE_END } as const;
 const LIST_CONTENT_STYLE_COLLAPSED = { paddingBottom: 24 } as const;
 const PLAN_ROW_STYLE = { paddingHorizontal: CONTENT_PX, marginBottom: 8 } as const;
 

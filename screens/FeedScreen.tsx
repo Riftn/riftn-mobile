@@ -49,6 +49,7 @@ import { tabPressIntentOf } from "../navigation/tabPressIntent";
 import { RouteBusyMark } from "../context/RouteBusyContext";
 import { PAGE_LEAD } from "../libs/pageLead";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 
 const fallbackCategories = ["All"];
 
@@ -702,7 +703,7 @@ const FeedScreen = () => {
           initialNumToRender={8}
           maxToRenderPerBatch={6}
           windowSize={9}
-          contentContainerStyle={{ paddingBottom: feedData.length ? 0 : 80 }}
+          contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}
           refreshControl={
             <DeHubRefreshControl refreshing={feedRefreshing} onRefresh={handleRefresh} tintColor="#FFFFFF" />
           }

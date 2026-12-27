@@ -1,3 +1,4 @@
+import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { usePerfProbe, perfMark } from "../libs/perfTrace";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -1101,7 +1102,7 @@ const DirectMessagesInner: React.FC = () => {
           renderItem={wallRows(renderRow, "inbox")}
           keyboardShouldPersistTaps="handled"
           {...inboxMotion}
-          contentContainerStyle={{ paddingTop: 6, paddingBottom: (picking ? 150 : 80) + (Platform.OS === "android" ? keyboardLift : 0) }}
+          contentContainerStyle={{ paddingTop: 6, paddingBottom: (picking ? 150 : TAB_BAR_PAGE_END) + (Platform.OS === "android" ? keyboardLift : 0) }}
           extraData={bulkIds}
           className="flex-1"
           ListHeaderComponent={listHeader}

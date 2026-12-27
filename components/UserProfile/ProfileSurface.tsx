@@ -4,6 +4,7 @@ import { useBackPress } from "../../hooks/useBackPress";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ItemMenuHost from "../common/ItemMenuHost";
+import { useBehindButtons } from "../../context/BehindButtonsContext";
 import SafetyHost from "../Safety/SafetyHost";
 import { FrostRest } from "../theme/frostRest";
 import { coverDockTarget } from "../../libs/magneticDock";
@@ -209,6 +210,7 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
 }) {
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
+  const behindButtons = useBehindButtons();
   const { progress, grow, style: motion } = useProfileMotion();
   // How much of the profile shows, from the top down.
   const shown = useSharedValue(1);
@@ -272,7 +274,7 @@ function AndroidProfileSurface({ visible, held = false, wipe = false, keepMounte
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
       style={[StyleSheet.absoluteFill, {
-        top: -insets.top, bottom: -insets.bottom,
+        top: -insets.top, bottom: behindButtons ? 0 : -insets.bottom,
         left: -insets.left, right: -insets.right,
         overflow: "hidden",
       }, frame]}>
