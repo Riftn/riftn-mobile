@@ -1,0 +1,139 @@
+import type { ProfileAsk } from "./useProfileChat";
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTranslation } from 'react-i18next';
+import AssistantNavIcon from '../ui/AssistantNavIcon';
+import { formatCount } from '../../libs/format-count';
+
+export function AskAiMenuRow({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7} testID="profile-ask-ai"
+      className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10">
+      <View className="w-5 h-5 items-center justify-center mr-3">
+        <AssistantNavIcon size={18} color="#fff" />
+      </View>
+      <View className="flex-1">
+        <Text className="text-white text-[15px] font-medium">{t('profileAskAi.row', { defaultValue: 'Ask AI' })}</Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+interface Props {
+  username: string;
+  avatarUrl?: string;
+  isFollowing: boolean;
+  postsCount?: number | null;
+  onBack: () => void;
+  onAsk: (ask: ProfileAsk) => void;
+}
+
+export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, postsCount, onBack, onAsk }: Props) {
+  const { t } = useTranslation();
+  const [question, setQuestion] = useState('');
+  const handle = username.startsWith('@') ? username : `@${username}`;
+  const count = postsCount && postsCount > 0 ? postsCount : null;
+
+  const actions = [
+    !isFollowing && {
+      key: 'followLikeAll',
+      icon: <Ionicons name="add" size={18} color="#fff" />,
+      title: t('profileAskAi.followLikeAll', { defaultValue: 'Follow and like everything' }),
+      prompt: t('profileAskAi.promptFollowLikeAll', { handle, defaultValue: 'Follow {{handle}} and react to all of their posts' }),
+      count,
+    },
+    {
+      key: 'likeAll',
+      icon: <Ionicons name="heart-outline" size={17} color="#fff" />,
+      title: t('profileAskAi.likeAll', { defaultValue: 'Like all their posts' }),
+      prompt: t('profileAskAi.promptLikeAll', { handle, defaultValue: 'React to all of the posts by {{handle}}' }),
+      count,
+    },
+    {
+      key: 'catchUp',
+      icon: <Ionicons name="flash" size={16} color="#fff" />,
+      title: t('profileAskAi.catchUp', { defaultValue: 'Catch me up' }),
+      prompt: t('profileAskAi.promptCatchUp', { handle, defaultValue: 'Catch me up on what {{handle}} has posted lately' }),
+      count: null,
+    },
+    {
+      key: 'message',
+      icon: <Ionicons name="create-outline" size={16} color="#fff" />,
+      title: t('profileAskAi.message', { defaultValue: 'Write them a message' }),
+      prompt: t('profileAskAi.promptMessage', { handle, defaultValue: 'Help me write a message to {{handle}}' }),
+      count: null,
+    },
+  ].filter(Boolean) as { key: string; icon: React.ReactNode; title: string; prompt: string; count: number | null }[];
+
+  const submit = () => {
+    const q = question.trim();
+    if (!q) return;
+    onAsk({ handle, prompt: t('profileAskAi.promptAbout', { handle, question: q, defaultValue: 'About {{handle}}: {{question}}' }) });
+  };
+
+  return (
+    <View className="px-3" testID="profile-ask-ai-rows">
+      <TouchableOpacity onPress={onBack} activeOpacity={0.7} className="flex-row items-center py-2 px-1 self-start">
+        <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.6)" />
+        <Text className="text-white/60 text-sm font-medium ml-1">{t('profileAskAi.back', { defaultValue: 'Back' })}</Text>
+      </TouchableOpacity>
+
+      <View className="flex-row items-center px-1 pb-3">
+        {avatarUrl ? (
+          <Image source={{ uri: avatarUrl }} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)' }} />
+        ) : (
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)' }} />
+        )}
+        <View className="flex-1 ml-3">
+          <Text className="text-white text-base font-semibold" numberOfLines={1}>
+            {t('profileAskAi.title', { handle, defaultValue: 'Ask AI about {{handle}}' })}
+          </Text>
+          <Text className="text-theme-neutrals-500 text-xs mt-0.5">
+            {t('profileAskAi.sub', { defaultValue: 'The Assistant does it, you confirm' })}
+          </Text>
+        </View>
+        <AssistantNavIcon size={26} color="#fff" />
+      </View>
+
+      {actions.map((a) => (
+        <TouchableOpacity
+          key={a.key}
+          testID={`ask-ai-${a.key}`}
+          onPress={() => onAsk({ prompt: a.prompt, handle, key: a.key })}
+          activeOpacity={0.7}
+          className="flex-row items-center px-1 py-3.5 rounded-xl active:bg-white/10"
+        >
+          <View className="w-5 h-5 items-center justify-center mr-3">{a.icon}</View>
+          <Text className="flex-1 text-white text-[15px] font-medium">{a.title}</Text>
+          {a.count != null && <Text className="ml-2 text-white/60 text-[13px]">{formatCount(a.count)}</Text>}
+        </TouchableOpacity>
+      ))}
+
+      <View
+        className="flex-row items-center mt-1.5 pl-4 pr-1.5 py-1.5 rounded-xl"
+        style={{ backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' }}
+      >
+        <TextInput
+          value={question}
+          onChangeText={setQuestion}
+          onSubmitEditing={submit}
+          returnKeyType="send"
+          placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}…' })}
+          placeholderTextColor="rgba(255,255,255,0.4)"
+          className="flex-1 text-white text-sm py-1.5"
+        />
+        <TouchableOpacity
+          onPress={submit}
+          disabled={!question.trim()}
+          accessibilityLabel={t('profileAskAi.send', { defaultValue: 'Send' })}
+          className="w-9 h-9 rounded-full bg-white items-center justify-center"
+          style={{ opacity: question.trim() ? 1 : 0.4 }}
+        >
+          <Ionicons name="arrow-up" size={18} color="#000" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
