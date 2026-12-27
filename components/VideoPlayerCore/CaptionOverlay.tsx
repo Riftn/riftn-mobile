@@ -118,6 +118,9 @@ const CaptionOverlay: React.FC<Props> = ({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const [fixOpen, setFixOpen] = useState(false);
+  // It listens to the keyboard and keeps a draft: not on a player nobody fixes a line on.
+  const [fixSeen, setFixSeen] = useState(false);
+  if (fixOpen && !fixSeen) setFixSeen(true);
   const { on: dubOn, lang: dubPref } = useDubSettings();
 
   const [audible, setAudible] = useState(false);
@@ -412,6 +415,10 @@ const CaptionOverlay: React.FC<Props> = ({
         visible={pickerOpen}
         onRequestClose={() => setPickerOpen(false)}
       >
+        {/* Built while it is open only (the drawer keeps what it showed last on
+            its way out): opening a post draws its player nine times, and with
+            subtitles on every tick draws this again, thirty rows and all. */}
+        {pickerOpen && <>
         <Pressable style={styles.backdrop} onPress={() => setPickerOpen(false)} />
         {/* Edge-to-edge Modal: the last language row has to clear the nav bar. */}
         <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
@@ -516,15 +523,16 @@ const CaptionOverlay: React.FC<Props> = ({
             ))}
           </ScrollView>
         </View>
+        </>}
       </SheetModal>
 
-      <CaptionFixSheet
+      {fixSeen && <CaptionFixSheet
         visible={fixOpen}
         onClose={() => setFixOpen(false)}
         transcriptId={transcript?.id ?? null}
         segmentIndex={activeSegment?.index ?? null}
         originalText={activeSegment?.text ?? ''}
-      />
+      />}
     </>
   );
 };
