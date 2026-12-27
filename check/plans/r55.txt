@@ -1,0 +1,6 @@
+in | stop ; wait 2 ; start ; wait 45 ; shot home
+g01-home | link https://riftn.com/app ; wait 9 ; shot home2 ; swipe 360 1200 360 500 400 ; wait 3 ; shot down ; swipe 360 500 360 1200 400 ; wait 3
+g02-post | link https://riftn.com/app/post/10361 ; wait 12 ; shot post ; back ; wait 6 ; shot under
+g03-cold | stop ; wait 2 ; link https://riftn.com/mike ; wait 25 ; shot profile ; back ; wait 7 ; shot cold
+g04-nft | link https://riftn.com/app/fractions ; wait 14 ; shot nft ; back ; wait 4
+g05-stages | link https://riftn.com/app/stages ; wait 12 ; shot stages ; back ; wait 5 ; shot last
