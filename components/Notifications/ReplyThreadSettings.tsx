@@ -1,12 +1,16 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { apiClient } from "../../libs/api.client";
 import { useUser } from "../../context/AuthContext";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import PrimaryButton from "../ui/PrimaryButton";
+
+/** The size of the switch that takes its place. */
+const SWITCH = { width: 46, height: 28, borderRadius: 14 } as const;
 
 export interface ReplyThreadTarget {
   tokenId: number | string;
@@ -59,7 +63,7 @@ export default function ReplyThreadSettings({
           {status.isError ? (
             <PrimaryButton neutral size="sm" title={t("common.retry", "Retry")} onPress={() => void status.refetch()} loading={status.isFetching} />
           ) : muted === undefined ? (
-            <ActivityIndicator />
+            <SkeletonBlock style={SWITCH} />
           ) : (
             <CustomSwitch
               value={muted}

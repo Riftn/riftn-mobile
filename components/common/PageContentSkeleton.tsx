@@ -98,9 +98,14 @@ function shapeOf(shape: SkeletonShape, count: number, columns: number, round: bo
   ));
 }
 
-/** A page or section on its way in, in the shape of what replaces it. */
-export default function PageContentSkeleton({ style, section = false, shape = 'rows', count = 3, columns = 3, round = false }: Pick<ViewProps, 'style'> & {
+/**
+ * A page or section on its way in, in the shape of what replaces it. `section`
+ * is one part of a page that is already there; with `pane` that part has no
+ * surface yet, so over a painted scene the shapes bring their own.
+ */
+export default function PageContentSkeleton({ style, section = false, pane = false, shape = 'rows', count = 3, columns = 3, round = false }: Pick<ViewProps, 'style'> & {
   section?: boolean;
+  pane?: boolean;
   shape?: SkeletonShape;
   count?: number;
   columns?: number;
@@ -110,7 +115,7 @@ export default function PageContentSkeleton({ style, section = false, shape = 'r
   useRouteBusy(!section);
   const { t } = useTranslation();
   const onPane = useContext(OnPaneContext);
-  const inside = section || onPane;
+  const inside = (section && !pane) || onPane;
   const { paddingHorizontal = 16, ...place }: ViewStyle = Object.assign({}, ...([style] as unknown[]).flat(9));
   const pieces = shapeOf(shape, count, columns, round);
   return (

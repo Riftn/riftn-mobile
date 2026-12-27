@@ -10,7 +10,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, PaneRow } from "../components/page/PageKit";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useDrafts } from "../hooks/useDrafts";
@@ -143,10 +143,12 @@ const DraftsScreen: React.FC = () => {
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: Draft }) => (
-      <DraftItem draft={item} onPress={handleRestore} onDelete={handleDelete} />
+    ({ item, index }: { item: Draft; index: number }) => (
+      <PaneRow first={index === 0} last={index === drafts.length - 1}>
+        <DraftItem draft={item} onPress={handleRestore} onDelete={handleDelete} />
+      </PaneRow>
     ),
-    [handleRestore, handleDelete],
+    [handleRestore, handleDelete, drafts.length],
   );
 
   const keyExtractor = useCallback((item: Draft) => item.id, []);

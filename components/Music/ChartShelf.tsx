@@ -17,12 +17,10 @@ import { glowLine } from "../ui/glow";
  */
 
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GestureDetector } from "react-native-gesture-handler";
 import { Image } from "expo-image";
-import MaskedView from "@react-native-masked-view/masked-view";
-import { LinearGradient } from "expo-linear-gradient";
 
 import Icon, { type IconName } from "../ui/Icon";
 import { FEED_SIDE } from "../Home/feedLayout";
@@ -31,6 +29,7 @@ import Avatar from "../common/Avatar";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { PUT_AWAY } from "../../libs/put-away";
+import ListFade, { fadeEdge } from "../ui/ListFade";
 import LoadErrorState from "../ui/LoadErrorState";
 
 export interface ChartShelfRow {
@@ -50,7 +49,7 @@ export interface ChartShelfRow {
 const LIST_HEIGHT = 352;
 /** The last bit of the list fades, with the top of the next row still showing. */
 const LIST_FADE = 28;
-const LIST_EDGE = { start: 0, end: LIST_FADE };
+const LIST_EDGE = fadeEdge(LIST_FADE);
 
 function ChartShelf<S extends string>({
   icon,
@@ -252,7 +251,7 @@ function ChartShelf<S extends string>({
               {renderSelected(selected.id, { next, folded: !opened })}
             </View>
           )}
-          <ListFade>
+          <ListFade size={LIST_FADE} style={styles.list}>
             <ScrollView ref={listRef} nestedScrollEnabled fadingEdgeLength={LIST_EDGE} showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
               {listRows.map(row => {
                 const current = (!compact || opened) && row.id === selected.id;
@@ -288,22 +287,6 @@ function ChartShelf<S extends string>({
 }
 
 export default ChartShelf;
-
-/** The list fades out at the bottom instead of being cut, as on web. */
-const ListFade: React.FC<{ children: React.ReactNode }> = ({ children }) => Platform.OS === "web" ? (
-  <View style={[styles.list, { maskImage: `linear-gradient(180deg,#000 ${LIST_HEIGHT - LIST_FADE}px,transparent)` } as any]}>{children}</View>
-) : Platform.OS === "android" ? (
-  // Android fades the list's own edges (fadingEdgeLength). A mask over it
-  // turned into a black box for as long as the page itself was fading.
-  <View style={styles.list}>{children}</View>
-) : (
-  <MaskedView
-    style={styles.list}
-    maskElement={<LinearGradient colors={["#000", "#000", "transparent"]} locations={[0, (LIST_HEIGHT - LIST_FADE) / LIST_HEIGHT, 1]} style={StyleSheet.absoluteFill} />}
-  >
-    {children}
-  </MaskedView>
-);
 
 /** A row's picture. A link that no longer opens left an empty square: whose it is stands there instead. */
 function RowArt({ row, square }: { row: ChartShelfRow; square: boolean }) {

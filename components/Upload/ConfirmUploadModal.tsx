@@ -1,7 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { View, Text, ActivityIndicator } from "react-native";
+import { View, Text } from "react-native";
+import { ButtonLoader } from "../DeHubLoader";
 import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
 
@@ -67,7 +68,7 @@ const ConfirmUploadModal: React.FC<Props> = ({
           <KitButton variant="quiet" label={t("common.cancel")} disabled={busy} onPress={onClose} />
           <KitButton
             label={busy ? stageLabel(stage, t) : t("common.continue")}
-            icon={busy ? <ActivityIndicator size="small" /> : undefined}
+            icon={busy ? <ButtonLoader /> : undefined}
             disabled={busy}
             onPress={onConfirm}
           />

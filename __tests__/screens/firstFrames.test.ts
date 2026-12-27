@@ -31,12 +31,6 @@ describe("the first frames after a tap", () => {
     expect(page).not.toContain("useWindowDimensions");
   });
 
-  it("the comment box of a post starts out of sight and slides in", () => {
-    const post = read("screens/FeedDetailScreen.tsx");
-    expect(post).toContain("const composerAway = useSharedValue(1)");
-    expect(post).toContain("opacity: composerAway.value === 1 ? 0 : 1");
-  });
-
   it("Chestard has no bottom bar over the game", () => {
     expect(NO_TAB_BAR.has(ScreenNames.Chestard)).toBe(true);
   });

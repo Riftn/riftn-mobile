@@ -729,7 +729,7 @@ const ArcadeChessOnlineScreen = () => {
     const waiting = match.status === "open";
     const finished = match.status === "finished";
     return (
-      <View style={styles.matchScreen}>
+      <View className="dark-surface" style={styles.matchScreen}>
         <StatusBar hidden />
         {suspended ? (
           <View style={styles.web} />

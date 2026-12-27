@@ -208,7 +208,7 @@ export default function PlannedScreen() {
         {!wallet ? (
           <PageEmpty icon="events" title={t("planned.signIn", { defaultValue: "Sign in to see what you have planned" })} />
         ) : loading ? (
-          <PageContentSkeleton section style={{ paddingVertical: 12 }} />
+          <PageContentSkeleton section pane style={{ paddingVertical: 12 }} />
         ) : lost.length && !days.length ? (
           <LoadErrorState onRetry={() => lost.forEach((query) => void query.refetch())} />
         ) : !days.length ? (

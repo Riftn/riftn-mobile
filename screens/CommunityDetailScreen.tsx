@@ -25,6 +25,8 @@ import { useTranslation } from "react-i18next";
 import { toolCopy } from "../libs/community-tools";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors } from "../components/page/PageKit";
+import { OnPaneContext } from "../components/page/openPage";
+import { SceneGlass, useTilePane } from "../components/page/tileGlass";
 import { useBackPress } from "../hooks/useBackPress";
 import { typingLine, useRoomTypers } from "../libs/community-typing";
 import CommunityFeedRoute from "../components/Communities/CommunityFeedRoute";
@@ -142,6 +144,10 @@ const CommunityDetailScreen: React.FC = () => {
   // are there at once, and the rest comes in behind them.
   const [seed] = useState(() => knownCommunity(slug));
   const [community, setCommunity] = useState<Community | null>(seed);
+  // Over a painted scene the chat stands on one pane of glass, unless its
+  // reader picked a background for it.
+  const chatBackground = chatPrefs.get(roomChatId(community?.id ?? ""))?.background;
+  const chatGlass = !!useTilePane() && !chatBackground;
   const [members, setMembers] = useState<CommunityMember[]>([]);
   // undefined = not known yet. The chat holds back "Join this community"
   // until it is, so a member never sees it flash.
@@ -934,7 +940,7 @@ const CommunityDetailScreen: React.FC = () => {
       {TabBar}
       </ScenePane>
       {tab==='posts' && walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
-        <View className="px-4"><AddExistingPost communityId={community.id} wallet={walletAddress} /></View>
+        <AddExistingPost communityId={community.id} wallet={walletAddress} />
       )}
     </View>
   );
@@ -1061,7 +1067,7 @@ const CommunityDetailScreen: React.FC = () => {
         <View className="flex-1">
           <ScenePane pinned>{TabBar}</ScenePane>
           <View className="flex-1">
-            <ChatBackgroundLayer background={chatPrefs.get(roomChatId(community.id))?.background} />
+            <ChatBackgroundLayer background={chatBackground} />
             {/* The server keeps a private room's messages from anyone outside
                 it: asking for them only drew "Failed to load". */}
             {community.is_private && !isMember ? (membership === undefined && walletAddress ? <ChatLinesSkeleton /> : (
@@ -1072,7 +1078,9 @@ const CommunityDetailScreen: React.FC = () => {
                   action={isPending ? undefined : <KitButton label={joinLabel} disabled={actionLoading} onPress={handleJoinLeave} />}
                 />
               </View>
-            )) : <CommunityChatPanel
+            )) : <View style={chatGlass ? styles.chatPane : styles.chatOpen}>
+            {chatGlass ? <SceneGlass /> : null}
+            <OnPaneContext.Provider value={chatGlass}><CommunityChatPanel
               community={community}
               membership={membership}
               isMember={isMember}
@@ -1084,7 +1092,8 @@ const CommunityDetailScreen: React.FC = () => {
               onToolsOpenChange={setToolsOpen}
               onBubbleColor={() => setBubbleColorOpen(true)}
               sharedIn={route.params?.sharedIn}
-            />}
+            /></OnPaneContext.Provider>
+            </View>}
           </View>
         </View>
       ) : tab === "events" ? (
@@ -1109,7 +1118,7 @@ const CommunityDetailScreen: React.FC = () => {
           }}
           onEndReachedThreshold={PAGE_LEAD}
           ListEmptyComponent={
-            <ScenePane><Text className="text-zinc-400 text-center py-8">{t(community.is_private && !isMember ? "communities.joinToSeeMembers" : "communities.noMembers")}</Text></ScenePane>
+            <PageEmpty icon="communities" title={t(community.is_private && !isMember ? "communities.joinToSeeMembers" : "communities.noMembers")} />
           }
           renderItem={({ item: m, index }) => {
             const muted = !!m.muted_until && new Date(m.muted_until).getTime() > Date.now();
@@ -1322,6 +1331,8 @@ const styles = StyleSheet.create({
   nameWaiting: { width: 112, height: 12, borderRadius: 4, marginVertical: 4 },
   handleWaiting: { width: 76, height: 10, borderRadius: 4, marginTop: 5, marginBottom: 3 },
   joinFirst: { padding: 12 },
+  chatOpen: { flex: 1 },
+  chatPane: { flex: 1, marginHorizontal: 8, marginBottom: 6, borderRadius: 12, overflow: "hidden" },
   earnStrip: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   holderChip: {
     flexDirection: "row",

@@ -270,6 +270,9 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     const id = requestAnimationFrame(() => setBuilt(true));
     return () => cancelAnimationFrame(id);
   }, [built]);
+  // The clips above start once the options are on screen: opening their players
+  // in the same moment kept the form empty for seconds on a slow phone.
+  const [formUp, setFormUp] = useState(false);
 
   // Track if we've already handled navigation for this sign-in attempt
   const hasNavigatedRef = useRef(false);
@@ -1002,7 +1005,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
             contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24 }}
           >
             <View style={{ marginBottom: 20 }}>
-              <LoginShortsStack active={isFocused && !showLoader} viewportHeight={loginViewportHeight} reservedHeight={loginFormHeight + 20} />
+              <LoginShortsStack active={isFocused && !showLoader && formUp} viewportHeight={loginViewportHeight} reservedHeight={loginFormHeight + 20} />
             </View>
             <View onLayout={(event) => {
               const { height } = event.nativeEvent.layout;
@@ -1040,7 +1043,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 {/* Accounts still saved on this phone (logging out of one keeps
                     the others), same rows as the sign-in sheet. */}
                 {built ? <SignInSavedProfiles disabled={isLoading} /> : null}
-                {!built ? <View style={{ height: loginFormHeight }} /> : <Animated.View entering={asSheet ? FadeIn.duration(180) : undefined}><SocialLoginIcons
+                {!built ? <View style={{ height: loginFormHeight }} /> : <Animated.View onLayout={() => setFormUp(true)} entering={asSheet ? FadeIn.duration(180) : undefined}><SocialLoginIcons
                   onGoogle={handleGoogleLogin}
                   onApple={handleAppleLogin}
                   onTelegram={handleTelegramLogin}

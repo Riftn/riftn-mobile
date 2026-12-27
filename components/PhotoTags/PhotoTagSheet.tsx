@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, Pressable, Image, TextInput, ScrollView, ActivityIndicator, useWindowDimensions } from "react-native";
+import { View, Text, Pressable, Image, TextInput, ScrollView, useWindowDimensions } from "react-native";
 import DarkPageModal from "../ui/DarkPageModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import Avatar from "../common/Avatar";
 import { mentionSearch, type MentionUser } from "../../services/mention.service";
 import { getAvatarUrl } from "../../libs/misc";
 import type { PhotoTag } from "../../services/photo-tags.service";
 import KeyboardSpace from "../ui/KeyboardSpace";
+import { ButtonLoader } from "../DeHubLoader";
+import { useOnOpen } from "../../hooks/useOnOpen";
 
 const MAX_TAGS = 20;
 
@@ -37,7 +40,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
   const [ratio, setRatio] = useState(1);
   const searchSeq = useRef(0);
 
-  useEffect(() => { if (visible) { setTags(initialTags); setIndex(0); setSpot(null); setQuery(""); } }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+  useOnOpen(visible, () => { setTags(initialTags); setIndex(0); setSpot(null); setQuery(""); });
 
   const uri = images[index];
   useEffect(() => {
@@ -99,7 +102,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
           </Pressable>
           <Text style={{ color: "rgba(255,255,255,1)", fontSize: 16, fontWeight: "600" }}>{t("photoTags.title")}</Text>
           <Pressable onPress={done} disabled={saving} hitSlop={10} accessibilityRole="button">
-            {saving ? <ActivityIndicator size="small" color="rgba(255,255,255,1)" /> : <Text style={{ color: "rgba(255,255,255,1)", fontSize: 15, fontWeight: "600" }}>{t("photoTags.done")}</Text>}
+            {saving ? <ButtonLoader /> : <Text style={{ color: "rgba(255,255,255,1)", fontSize: 15, fontWeight: "600" }}>{t("photoTags.done")}</Text>}
           </Pressable>
         </View>
 
@@ -158,9 +161,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
           {spot && results.map((user) => (
             <Pressable key={user.address || user.username} onPress={() => pickUser(user)} accessibilityRole="button">
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 }}>
-                {user.avatarImageUrl
-                  ? <Image source={{ uri: getAvatarUrl(user.avatarImageUrl, 32) }} style={{ width: 32, height: 32, borderRadius: 16 }} />
-                  : <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.1)" }} />}
+                <Avatar uri={user.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 32) : null} name={user.displayName || user.username} size={32} />
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={{ color: "rgba(255,255,255,1)", fontSize: 14, fontWeight: "600" }}>{user.displayName || user.username}</Text>
                   <Text numberOfLines={1} style={{ color: "rgba(255,255,255,0.5)", fontSize: 12 }}>@{user.username}</Text>

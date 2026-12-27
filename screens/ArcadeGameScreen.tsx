@@ -586,7 +586,7 @@ const ArcadeGameScreen = () => {
   }
 
   return (
-    <View style={styles.screen}>
+    <View className="dark-surface" style={styles.screen}>
       <StatusBar hidden />
 
       {failed ? (

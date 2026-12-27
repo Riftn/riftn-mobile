@@ -3,7 +3,9 @@ import { View, Text, TextInput, Image, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
 import GlassModal from '../ui/GlassModal';
+import Icon from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
+import { KitButton } from '../page/PageKit';
 import { useAuthActions, useAuthState, useUser } from '../../context/AuthContext';
 import { useSubmitFeatureRequest, type FeatureAttachment } from '../../hooks/useFeatureRequests';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -50,11 +52,10 @@ export default function ReportBugModal({ visible, onClose, context }: Props) {
       <Text className="text-white font-bold text-lg mb-2">{t('quickActions.question')}</Text>
       <Text className="text-theme-neutrals-400 text-sm mb-4">{t('quickActions.publicNotice')}</Text>
       <TextInput accessibilityLabel={t('quickActions.question')} value={message} onChangeText={setMessage} maxLength={1500} multiline textAlignVertical="top" placeholder={t('quickActions.placeholder')} placeholderTextColor="#888" className="bg-theme-neutrals-800 text-white border border-theme-neutrals-700 rounded-xl p-3 min-h-28" />
-      <Text className="text-theme-neutrals-400 text-xs my-3">{t('quickActions.deviceNotice')}</Text>
-      {attachment ? <View>
+      <View className="my-3">{attachment ? <View>
         <Image accessibilityLabel={t('quickActions.screenshot')} source={{ uri: attachment.uri }} style={{ height: 140, width: '100%', borderRadius: 12 }} resizeMode="contain" />
         <TouchableOpacity accessibilityRole="button" onPress={() => setAttachment(null)} className="py-3"><Text className="text-theme-neutrals-400 text-sm">{t('quickActions.removeScreenshot')}</Text></TouchableOpacity>
-      </View> : <TouchableOpacity accessibilityRole="button" onPress={pick} className="py-3"><Text className="text-white text-sm">{t('quickActions.attachScreenshot')}</Text></TouchableOpacity>}
+      </View> : <KitButton variant="quiet" label={t('quickActions.attachScreenshot')} icon={<Icon name="Image" size={16} color="#FFFFFF" />} onPress={pick} />}</View>
       {failed && <Text accessibilityRole="alert" className="text-red-400 text-sm mb-3">{t('quickActions.failed')}</Text>}
       <PrimaryButton title={t(isSignedIn ? 'quickActions.send' : 'quickActions.signIn')} onPress={send} disabled={!message.trim()} loading={submit.isPending} />
       <TouchableOpacity accessibilityRole="button" disabled={submit.isPending} onPress={close} className="px-4 py-3"><Text className="text-theme-neutrals-400 text-center">{t('common.close')}</Text></TouchableOpacity>

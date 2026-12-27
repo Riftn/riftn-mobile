@@ -3,7 +3,7 @@
  * gallery) or "Audio file" (any audio on the phone). Limits match the
  * backend's /comment_image and /comment_media.
  */
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Keyboard } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
@@ -107,33 +107,37 @@ export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => voi
     }
   }, [onPicked, tooBig, t]);
 
+  const attachOptions = useMemo<ChatAttachOption[]>(() => [
+    {
+      key: "gallery",
+      icon: "Image",
+      label: t("comments.attachPhotoOrVideo", { defaultValue: "Photo or video" }),
+      onPress: () => { void pickGallery(); },
+    },
+    {
+      key: "audio",
+      icon: "Music",
+      label: t("comments.attachAudioFile", { defaultValue: "Audio file" }),
+      onPress: () => { void pickAudio(); },
+    },
+    ...(extra ?? []),
+  ], [t, pickGallery, pickAudio, extra]);
+
   const sheet = (
     <WhenOpened open={open}>
       {() => (
         <ChatAttachSheet
           visible={open}
           onClose={() => setOpen(false)}
-          options={[
-            {
-              key: "gallery",
-              icon: "Image",
-              label: t("comments.attachPhotoOrVideo", { defaultValue: "Photo or video" }),
-              onPress: () => { setOpen(false); void pickGallery(); },
-            },
-            {
-              key: "audio",
-              icon: "Music",
-              label: t("comments.attachAudioFile", { defaultValue: "Audio file" }),
-              onPress: () => { setOpen(false); void pickAudio(); },
-            },
-            ...(extra ?? []).map((option) => ({ ...option, onPress: () => { setOpen(false); option.onPress(); } })),
-          ]}
+          options={attachOptions}
         />
       )}
     </WhenOpened>
   );
 
   return {
+    /** The same rows, for a box that shows them in place (`AttachRow`). */
+    attachOptions,
     openAttachPicker: useCallback(() => { Keyboard.dismiss(); setOpen(true); }, []),
     attachSheet: sheet,
   };

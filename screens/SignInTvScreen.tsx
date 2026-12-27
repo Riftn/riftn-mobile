@@ -10,6 +10,7 @@ import {
   ScrollView,
   Keyboard,
 } from 'react-native';
+import { ButtonLoader } from '../components/DeHubLoader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRoute, type RouteProp } from '@react-navigation/native';
@@ -202,7 +203,7 @@ export default function SignInTvScreen() {
             <View style={{ gap: 12 }}>
               <KitButton
                 label={t('tv.pairApprove')}
-                icon={busy ? <ActivityIndicator size="small" /> : undefined}
+                icon={busy ? <ButtonLoader /> : undefined}
                 disabled={busy}
                 onPress={() => void answer(true)}
               />

@@ -294,10 +294,24 @@ export function FrostAt({ left, top, radius, tint }: { left: number; top: number
  * two pictures meet, and the list still goes away behind the bar. `keys` is the
  * room the sheet keeps for the keyboard, which moves the bar further up.
  */
-export function SheetFrost({ lift = 0, keys }: { lift?: number; keys?: SharedValue<number> }) {
+export function SheetFrost({ lift = 0, keys, tintsItself = false }: {
+  lift?: number;
+  keys?: SharedValue<number>;
+  /** ThemeSurface lays the theme's page and tint anyway. */
+  tintsItself?: boolean;
+}) {
   const { skin } = useAppTheme();
   const frost = useBackdropFrost();
-  if (!skin?.pillTint || !frost) return null;
+  if (!skin?.pillTint) return null;
+  if (!frost) {
+    // No picture of the scene (yet, or on a phone that can't draw it): the
+    // theme's own colour, as every other sheet, not the caller's near black.
+    return tintsItself ? null : (
+      <View testID="sheet-tint" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin.page }]}>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: skin.card.backgroundColor }]} />
+      </View>
+    );
+  }
   const { top: _fromTheTop, ...box } = pictureBox(frost);
   const picture = <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[box, { bottom: -lift }]} />;
   return (

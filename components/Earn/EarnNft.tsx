@@ -267,7 +267,7 @@ export function EarnTab({ onMake, bottomInset = 120, preview }: {
   return (
     <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} testID="earn-tab">
       {loading ? (
-        <PageContentSkeleton section />
+        <PageContentSkeleton section pane />
       ) : openItems.length ? (
         <>
         <ScenePane edge>

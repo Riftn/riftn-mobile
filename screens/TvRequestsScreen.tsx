@@ -6,8 +6,8 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
-  ActivityIndicator,
 } from 'react-native';
+import { ButtonLoader } from '../components/DeHubLoader';
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -240,7 +240,7 @@ const RequestCard = React.memo<{
           <KitButton
             style={{ flex: 1 }}
             label={t('tv.reviewAndApprove')}
-            icon={busy ? <ActivityIndicator size="small" /> : undefined}
+            icon={busy ? <ButtonLoader /> : undefined}
             disabled={busy}
             onPress={onApprove}
           />

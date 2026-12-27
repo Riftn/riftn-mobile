@@ -12,6 +12,7 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 const mockRoute: { params?: { code?: string } } = {};
 jest.mock('@react-navigation/native', () => ({ useRoute: () => mockRoute }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('../../components/DeHubLoader', () => ({ ButtonLoader: 'ButtonLoader' }));
 jest.mock('../../components/page/PageKit', () => ({
   ScenePane: ({ children }: any) => children,
   KitButton: ({ label, ...rest }: any) => jest.requireActual('react').createElement('TouchableOpacity', rest, jest.requireActual('react').createElement('Text', null, label)),

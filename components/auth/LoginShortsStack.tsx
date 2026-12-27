@@ -162,10 +162,10 @@ export default function LoginShortsStack({ active = true, viewportHeight, reserv
   const [armedLanes, setArmedLanes] = useState(0);
   const onArrived = useCallback(() => setSignShown(true), []);
   useEffect(() => {
-    if (!signShown || armedLanes >= MAX_LANES) return;
+    if (still || !signShown || armedLanes >= MAX_LANES) return;
     const id = setTimeout(() => setArmedLanes((n) => n + 1), armedLanes ? LANE_START_MS : 0);
     return () => clearTimeout(id);
-  }, [signShown, armedLanes]);
+  }, [still, signShown, armedLanes]);
 
   const headlineText = `${headline?.top ?? t("loginStack.headlineTop", "You will own everything")}\n${headline?.accent ?? t("loginStack.headlineAccent", "and be happy.")}`;
   const line = isLight ? "rgba(11,11,13,0.08)" : theme === "osaka" ? "rgba(80,200,255,0.4)" : "rgba(255,255,255,0.10)";

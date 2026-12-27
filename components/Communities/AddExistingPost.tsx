@@ -1,9 +1,11 @@
 import React,{useState} from 'react';
-import {View,Text,TextInput,TouchableOpacity,ActivityIndicator} from 'react-native';
+import {View,Text,TextInput} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {useQueryClient} from '@tanstack/react-query';
 import {addCommunityPost} from '../../services/community-posts.service';
 import {toastSuccess} from '../../libs/toast';
+import {KitButton,ScenePane} from '../page/PageKit';
+import {ButtonLoader} from '../DeHubLoader';
 
 export default function AddExistingPost({communityId,wallet}:{communityId:string;wallet:string}) {
   const {t}=useTranslation();
@@ -27,19 +29,16 @@ export default function AddExistingPost({communityId,wallet}:{communityId:string
       setErrorKey(key);
     } finally {setBusy(false);}
   };
-  return <View className="my-3 gap-2">
-    <Text className="text-theme-neutrals-50 font-semibold">{t('communities.existingPost.add')}</Text>
-    <Text className="text-theme-neutrals-400 text-xs">{t('communities.existingPost.hint')}</Text>
+  return <ScenePane openStyle={{marginVertical:12,paddingHorizontal:16}}>
+    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
     <TextInput value={input} onChangeText={value=>{setInput(value);setErrorKey(null);}} autoCapitalize="none" autoCorrect={false} editable={!busy}
-      accessibilityLabel={t('communities.existingPost.placeholder')} placeholder={t('communities.existingPost.placeholder')}
+      accessibilityLabel={t('communities.existingPost.add')} placeholder={t('communities.existingPost.placeholder')}
       accessibilityHint={errorKey ? t(`communities.existingPost.${errorKey}`) : undefined}
-      placeholderTextColor="#71717a" className="border border-white/15 rounded-xl px-3 py-3 text-theme-neutrals-50" />
-    {errorKey && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-red-400">
+      placeholderTextColor="#A1A1AA" className="flex-1 min-w-0 border border-white/15 rounded-xl px-3 text-theme-neutrals-50" style={{height:42,fontSize:14}} />
+    <KitButton variant="quiet" label={t('readLanguages.add')} onPress={()=>void add()} disabled={busy || !input.trim()} icon={busy ? <ButtonLoader /> : undefined} />
+    </View>
+    {errorKey && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-red-400" style={{marginTop:8}}>
       {t(`communities.existingPost.${errorKey}`)}
     </Text>}
-    <TouchableOpacity onPress={()=>void add()} disabled={busy || !input.trim()} accessibilityRole="button"
-      className="rounded-xl border border-white/20 p-3 items-center" style={{opacity:busy || !input.trim()?0.5:1}}>
-      {busy?<ActivityIndicator color="#a1a1aa"/>:<Text className="text-theme-neutrals-50">{t('communities.existingPost.add')}</Text>}
-    </TouchableOpacity>
-  </View>;
+  </ScenePane>;
 }

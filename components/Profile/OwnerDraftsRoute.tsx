@@ -14,6 +14,7 @@ import { DraftItem } from "../../screens/DraftsScreen";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedScrollView } from "./profilePaneScroll";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { ScenePane } from "../page/PageKit";
 
 export function OnlyYouNote() {
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export default function OwnerDraftsRoute({ address, listHeader, onScroll }: {
     <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
       {listHeader}
       {loading ? (
-        <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
+        <PageContentSkeleton section pane count={5} style={{ paddingVertical: 12 }} />
       ) : drafts.length === 0 ? (
         <ProfileEmptyState
           kind="posts"
@@ -51,10 +52,12 @@ export default function OwnerDraftsRoute({ address, listHeader, onScroll }: {
         />
       ) : (
         <View style={{ paddingBottom: 96 }}>
-          <OnlyYouNote />
-          {drafts.map((draft) => (
-            <DraftItem key={draft.id} draft={draft} onPress={open} onDelete={deleteDraft} />
-          ))}
+          <ScenePane edge>
+            <OnlyYouNote />
+            {drafts.map((draft) => (
+              <DraftItem key={draft.id} draft={draft} onPress={open} onDelete={deleteDraft} />
+            ))}
+          </ScenePane>
         </View>
       )}
     </PaneAnimatedScrollView>
