@@ -28,7 +28,6 @@ import {
   Pressable,
   TextInput,
   ScrollView,
-  ActivityIndicator,
   KeyboardAvoidingView,
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -45,6 +44,7 @@ import {
 import type { MyUsernameListing, UsernameSale } from "../../services/username-market.service";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import LoadErrorState from "../ui/LoadErrorState";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   isAuthed: boolean;
@@ -254,16 +254,13 @@ const SellUsernamePanel: React.FC<Props> = ({
           </View>
 
           <View style={styles.actions}>
-            <Pressable
+            <KitButton
+              label={active ? t("usernames.updateListing") : t("usernames.listForSale")}
+              icon={createListing.isPending ? <ButtonLoader /> : undefined}
               onPress={submit}
               disabled={!canSubmit}
-              style={[styles.primaryBtn, styles.grow, !canSubmit && styles.disabled]}
-            >
-              {createListing.isPending && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.primaryBtnText}>
-                {active ? t("usernames.updateListing") : t("usernames.listForSale")}
-              </Text>
-            </Pressable>
+              style={{ flex: 1 }}
+            />
             {!!active && (
               <Pressable
                 onPress={() => cancelListing.mutate(active.id)}
@@ -346,7 +343,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: {},
 
-  emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingHorizontal: 32 },
 
   form: { gap: 16 },
   field: { gap: 6 },
@@ -406,20 +402,7 @@ const styles = StyleSheet.create({
   warningText: { flex: 1, color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
-  grow: { flex: 1 },
-  disabled: { opacity: 0.45 },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
   // The accent is near-white; its foreground has to be the near-black.
-  primaryBtnText: { color: "#09090B", fontSize: 14.5, fontWeight: "700", flexShrink: 0 },
   iconBtn: {
     width: 46,
     height: 46,
@@ -442,7 +425,6 @@ const styles = StyleSheet.create({
   staleText: { color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
   historyBlock: { gap: 8 },
-  historyTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", marginTop: 4 },
   row: {
     flexDirection: "row",
     alignItems: "center",

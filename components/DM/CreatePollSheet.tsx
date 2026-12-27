@@ -192,7 +192,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
               placeholder={t("dm.askSomething")}
               placeholderTextColor="#8B8D90"
               maxLength={200}
-              className="bg-theme-neutrals-700 rounded-xl px-3 py-2.5 text-white text-sm mb-4"
+              className="border border-white/10 bg-white/[0.06] rounded-xl px-3 py-2.5 text-white text-sm mb-4"
             />
 
             {/* Options */}
@@ -204,7 +204,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
                 key={idx}
                 className="flex-row items-center gap-2 mb-2"
               >
-                <View className="flex-1 flex-row items-center bg-theme-neutrals-700 rounded-xl px-3 py-2.5 gap-2">
+                <View className="flex-1 flex-row items-center border border-white/10 bg-white/[0.06] rounded-xl px-3 py-2.5 gap-2">
                   <Text className="text-zinc-500 text-xs font-medium w-4">
                     {idx + 1}
                   </Text>

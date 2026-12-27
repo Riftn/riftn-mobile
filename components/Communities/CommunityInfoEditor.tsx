@@ -12,11 +12,13 @@ import { useDraftState } from '../../hooks/useDraftState';
  * still lacks.
  */
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { useCommunityModeration } from "../../hooks/useCommunityAdmin";
 import type { Community } from "../../types/community";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 const NAME_MAX = 60;
 const DESCRIPTION_MAX = 500;
@@ -112,19 +114,13 @@ export function CommunityInfoEditor({ community, onSaved }: CommunityInfoEditorP
         >
           <Text style={styles.secondaryBtnText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.primaryBtn, !canSave && styles.btnDisabled]}
-          disabled={!canSave}
+        <KitButton
+          label={t("communities.saveChanges", { defaultValue: "Save" })}
+          icon={saving ? <ButtonLoader /> : undefined}
           onPress={handleSave}
-        >
-          {saving ? (
-            <ActivityIndicator size="small" color="#000" />
-          ) : (
-            <Text style={styles.primaryBtnText}>
-              {t("communities.saveChanges", { defaultValue: "Save" })}
-            </Text>
-          )}
-        </TouchableOpacity>
+          disabled={!canSave}
+          style={{ minWidth: 76 }}
+        />
       </View>
     </View>
   );
@@ -160,16 +156,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   textarea: { minHeight: 88, textAlignVertical: "top" },
-  primaryBtn: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 10,
-    minWidth: 76,
-    alignItems: "center",
-  },
-  primaryBtnText: { color: "#000", fontWeight: "700", fontSize: 13 },
-  btnDisabled: { opacity: 0.5 },
   secondaryBtn: {
     paddingHorizontal: 14,
     paddingVertical: 9,

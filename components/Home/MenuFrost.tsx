@@ -4,30 +4,24 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useBackdropFrost } from "../../libs/backdropFrost";
 import type { AppThemeName } from "../../theme/colors";
 
-export type FrostKind = "winter" | "hazy" | "osaka" | "jungle" | "plain";
+export type FrostKind = "winter" | "scene";
 type RGB = readonly [number, number, number];
 
 export const MenuFrostAccent = createContext<{ idle: string; active: string } | null>(null);
 
 export function frostKind(theme: AppThemeName, hasSkin: boolean): FrostKind | null {
   if (!hasSkin) return null;
-  return theme === "winter" || theme === "hazy" || theme === "osaka" || theme === "jungle" ? theme : "plain";
+  return theme === "winter" ? "winter" : "scene";
 }
 
-const accents: Record<Exclude<FrostKind, "plain">, RGB> = {
-  winter: [225, 240, 255],
-  hazy: [243, 155, 255],
-  osaka: [127, 227, 224],
-  jungle: [200, 240, 170],
-};
-
-export function frostControlFills(kind: FrostKind, accent: RGB) {
-  const a = kind === "plain" ? accent : accents[kind];
-  return { idle: "rgba(255,255,255,0.07)", active: `rgba(${a[0]},${a[1]},${a[2]},0.18)` };
+export function frostControlFills(accent: RGB) {
+  return { idle: "rgba(255,255,255,0.07)", active: `rgba(${accent.map((c) => Math.round(c * 0.45 + 140)).join(",")},0.18)` };
 }
 
 type Props = {
   kind: FrostKind | null;
+  /** The theme's own glass (skin.pillTint), as on the posts and the bars. */
+  tint?: string;
   light: boolean;
   base: string;
   blurred: boolean;
@@ -36,14 +30,13 @@ type Props = {
 /** One continuous surface under the controls, footer and system inset.
  * Canvas themes already have a blurred wallpaper shared with the feed.
  * The opaque backing keeps text hidden while that image loads. */
-export default memo(function MenuFrost({ kind, light, base, blurred }: Props) {
+export default memo(function MenuFrost({ kind, tint, light, base, blurred }: Props) {
   const wallpaper = useBackdropFrost();
   // Winter publishes a cover image after layout. Until then the shared
   // snapshot can still belong to the previous WebView scene, or vice versa.
   const matchesTheme = (kind === "winter") === (wallpaper?.fit === "cover");
   const wash = light ? "rgba(248,250,255,0.76)"
-    : kind === "winter" ? "rgba(6,27,48,0.48)"
-    : kind ? "rgba(9,12,22,0.54)" : "rgba(12,14,22,0.70)";
+    : tint ?? "rgba(12,14,22,0.70)";
   // The glass already has its final palette. Keep the light pass from
   // turning its white backing and wash into ink alongside the menu labels.
   return (

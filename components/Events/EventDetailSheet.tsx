@@ -55,6 +55,7 @@ import {
 import { usePersonName } from "../../hooks/usePersonName";
 import { PersonName } from "../common/PersonName";
 import { personName } from "../../libs/person-name";
+import { KitButton } from "../page/PageKit";
 
 
 interface Props {
@@ -336,17 +337,15 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   ) : !showPurchaseOffer && !tokenPay.on ? (
                     <Text style={styles.faint}>{t("storefront.unavailable")}</Text>
                   ) : (
-                    <Pressable
-                      style={[styles.primaryBtn, checkingPaid && { opacity: 0.5 }]}
-                      disabled={checkingPaid || Boolean(wallet && isPrivateBlocked)}
+                    <KitButton
+                      label={t("events.payToJoin")}
+                      icon={<Icon name="Lock" size={13} color="#000" />}
                       onPress={() => {
                         if (!DIGITAL_PURCHASES_ENABLED && !tokenPay.on) { openWebPurchase(`/app/events/${event.event_number}`); return; }
                         if (!needAuth()) setShowPay(true);
                       }}
-                    >
-                      <Icon name="Lock" size={13} color="#000" />
-                      <Text style={styles.primaryText}>{t("events.payToJoin")}</Text>
-                    </Pressable>
+                      disabled={checkingPaid || Boolean(wallet && isPrivateBlocked)}
+                    />
                   )}
                 </View>
               </View>
@@ -367,16 +366,12 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   ) : isDenied ? (
                     <Text style={styles.badText}>{t("copy.68cc8e3eaed5", { defaultValue: " Denied" }).trim()}</Text>
                   ) : (
-                    <Pressable
-                      style={isPending ? styles.quietBtn : styles.primaryBtn}
-                      disabled={rsvpMutation.isPending}
+                    <KitButton
+                      variant={isPending ? "quiet" : "primary"}
+                      label={isPending ? t("events.pending") : t("events.requestAccess")}
                       onPress={handleRequest}
-                    >
-                      {isPending && <Icon name="Clock" size={13} color="#D4D4D8" />}
-                      <Text style={isPending ? styles.quietText : styles.primaryText}>
-                        {isPending ? t("events.pending") : t("events.requestAccess")}
-                      </Text>
-                    </Pressable>
+                      disabled={rsvpMutation.isPending}
+                    />
                   )}
                 </View>
               </View>
@@ -575,10 +570,6 @@ const styles = StyleSheet.create({
   faint: { color: "#71717A", fontSize: 12 },
   okText: { color: "#4ADE80", fontSize: 12, fontWeight: "600" },
   badText: { color: "#F87171", fontSize: 12, fontWeight: "600" },
-  primaryBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: "#fff" },
-  primaryText: { color: "#000", fontSize: 13, fontWeight: "700" },
-  quietBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
-  quietText: { color: "#D4D4D8", fontSize: 13, fontWeight: "600" },
   smallIcon: { padding: 7, borderRadius: 10 },
   section: { color: "#fff", fontSize: 14, fontWeight: "600", marginBottom: 6 },
   desc: { color: "#A1A1AA", fontSize: 14, lineHeight: 20 },

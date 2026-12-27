@@ -277,6 +277,7 @@ import { PhotoBars } from "../components/Post/SoundtrackBadge";
 import { parseSoundtrack } from "../libs/parseSoundtrack";
 import { applyVideoVolume } from "../libs/dub-mix";
 import { BoldText } from "../libs/bold-markup";
+import { shortWallet } from "../libs/person-name";
 import { TextGlide, useTextGlide } from "../components/common/TextGlide";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import { useSentTipTotal } from "../hooks/useSentTipTotal";
@@ -983,7 +984,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     item.minterUser?.displayName ||
     item.minterDisplayName ||
     username ||
-    t("copy.b764cdc0eab7", { defaultValue: "Unknown" });
+    shortWallet(item.minter);
   // The title carries the caption in practice: UploadScreen puts the composer
   // body into `name` and leaves `description` empty unless the author fills in
   // a separate one, so almost every live short has text here and nothing in

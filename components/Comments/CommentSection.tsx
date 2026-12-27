@@ -98,6 +98,8 @@ import { mentionsAssistant } from "../../libs/assistant";
 import { aiConsentDeclinedMessage, ensureAiConsent, hasAiConsent } from "../../libs/ai-consent";
 import { collapsedReplyIds } from "../../libs/comment-preview";
 import { authorThreadFirst, isAuthorThreadRoot } from "../../libs/author-thread";
+import { commentMatches, orderThreads } from "../../libs/comment-order";
+import type { CommentSort } from "./CommentTabRow";
 import { useCommentTipTotals } from "../../hooks/useCommentTipTotals";
 import { useBookBoost, useSuperpowers } from "../../hooks/useSuperpowers";
 import { getNFT, getTipWall } from "../../services/nft.service";
@@ -138,6 +140,12 @@ interface FlatComment extends Comment {
 /** A comment, or a line of post activity between the threads. */
 type CommentRow = FlatComment | { activity: PostActivityLineData };
 
+/** `replyTo` and `edit` aim the box at a comment; `{}` only brings the box up. */
+export interface CommentStart {
+  replyTo?: Comment;
+  edit?: Comment;
+}
+
 interface CommentSectionProps {
   /** The split-view parent already sizes this area above the keyboard. */
   keyboardHandled?: boolean;
@@ -146,6 +154,11 @@ interface CommentSectionProps {
   tokenId: number | string;
   onClose?: () => void;
   highlightCommentId?: number | string;
+  /** What the sheet was opened to write; read once. */
+  start?: CommentStart;
+  sort?: CommentSort;
+  /** Words to look for, from the sheet's own search box. */
+  query?: string;
   contentType?: "video" | "feed";
   /** Creator turned replies off. Replaces the composer with a notice and leaves
    *  the list alone — disabling hides no history, the server simply refuses new
@@ -223,6 +236,11 @@ export function warmCommentThread(
     .catch(() => {});
 }
 
+/** The sheet's own slide up (CommentBottomSheet) and a frame. */
+const START_AFTER_SLIDE_MS = 320;
+/** Pages read on their own so that a search or another order covers the thread. */
+const MOST_PAGES_FOR_ORDER = 10;
+
 /** How many replies a thread shows before it needs a tap to open up. */
 const REPLIES_SHOWN_COLLAPSED = 1;
 
@@ -249,6 +267,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   tokenId,
   onClose,
   highlightCommentId,
+  start,
+  sort = "recent",
+  query = "",
   contentType = "video",
   commentsDisabled = false,
   replyPolicy,
@@ -735,6 +756,17 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     }
   }, [nextPage, loading, tokenId, userAddress, topTippedIds.join(","), rethread]);
 
+  // The server sends pages newest first. A search, Oldest and Liked are about
+  // the whole thread, so its other pages are read without waiting for a scroll.
+  const ownPageRef = useRef<number | null>(null);
+  useEffect(() => {
+    if ((sort === "recent" && !query.trim()) || nextPage == null || nextPage >= MOST_PAGES_FOR_ORDER) return;
+    // Once each: a page that failed is asked for again by the scroll.
+    if (loading || loadingMore || ownPageRef.current === nextPage) return;
+    ownPageRef.current = nextPage;
+    void loadMore();
+  }, [sort, query, nextPage, loading, loadingMore, loadMore]);
+
   // Tagging @assistant produces a real comment, but only once the model has
   // answered — several seconds after the post returns. This keeps a placeholder
   // in the thread and reloads until the reply lands.
@@ -881,6 +913,22 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     if (!editingComment) setInputText((current) => (current.length ? current : `@${mentionName} `));
     focusWithKeys(() => inputRef.current);
   }, [editingComment, setInputText]);
+
+  // The post page has no box of its own: answering or editing a comment of the
+  // author's thread there opens the sheet on it. The keys wait for the slide.
+  const startRef = useRef(start);
+  useEffect(() => {
+    const first = startRef.current;
+    startRef.current = undefined;
+    if (!first) return;
+    const timer = setTimeout(() => {
+      if (first.edit) handleStartEdit(first.edit);
+      else if (first.replyTo) handleReply(first.replyTo);
+      else focusWithKeys(() => inputRef.current);
+    }, START_AFTER_SLIDE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Cancel reply or edit
   const cancelReplyOrEdit = useCallback(() => {
@@ -1618,12 +1666,12 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     );
 
     const onWall = (root: number) => tipWallIds.has(root) && root !== openTipId;
-    let visible = flatComments.filter((c) => {
+    let visible = orderThreads(flatComments, sort, query, threadCreator).filter((c) => {
       if (isAuthorBlocked(c.address)) return false;
       if (!c.isReply) return !onWall(Number(c.id));
       const root = Number(c.rootParentId);
       if (onWall(root)) return false;
-      if (expandedCommentIds.has(root)) return true;
+      if (expandedCommentIds.has(root) || commentMatches(c, query)) return true;
       // Arriving from a notification means the reply itself is the destination.
       if (highlightedId != null && Number(c.id) === highlightedId) return true;
       return preview.get(String(root))?.has(String(c.id)) ?? false;
@@ -1699,7 +1747,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
     return { visibleComments: visible, threadMeta: meta };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flatComments, expandedCommentIds, highlightedId, threadCreator, tipWallIds, tipWallRows, openTipId, blockedVersion]);
+  }, [flatComments, sort, query, expandedCommentIds, highlightedId, threadCreator, tipWallIds, tipWallRows, openTipId, blockedVersion]);
 
   // Public likes, reactions, reposts and (nameless) reports, slotted between
   // the threads by time, newest first like the comments, as lines in a live
@@ -1711,8 +1759,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     staleTime: 30_000,
     retry: false,
   });
+  // Not above the comment someone came for either.
+  const plainOrder = sort === "recent" && !query.trim() && highlightCommentId == null;
   const listRows = useMemo((): CommentRow[] => {
-    if (!activityLines?.length) return visibleComments;
+    if (!activityLines?.length || !plainOrder) return visibleComments;
     const queue = [...activityLines].reverse();
     const time = (at?: string) => Date.parse(at ?? "") || 0;
     const out: CommentRow[] = [];
@@ -1725,7 +1775,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     }
     for (const line of queue) out.push({ activity: line });
     return out;
-  }, [visibleComments, activityLines]);
+  }, [visibleComments, activityLines, plainOrder]);
 
   // Bring a just-sent comment in front of the reader, wherever it landed in
   // the list. The scroll waits for the keyboard to finish closing (the list
@@ -1989,7 +2039,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             ) : (
               <View className="flex-1 items-center justify-center py-16">
                 <Text style={{ color: "#8B8D90", fontSize: 14 }}>
-                  {t("comments.noneYetBeFirst")}
+                  {t(query.trim() ? "common.noResults" : "comments.noneYetBeFirst")}
                 </Text>
               </View>
             )

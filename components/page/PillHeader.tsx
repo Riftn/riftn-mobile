@@ -13,7 +13,7 @@ import Reanimated, {
 import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
-import { FEED_PILL_RADIUS, FeedPillBrackets, FeedPillSurface } from "../ui/FeedPillSurface";
+import { FEED_PILL_RADIUS, FeedPillSurface } from "../ui/FeedPillSurface";
 import { PageHeaderContext } from "./PageHeaderContext";
 import { useSceneText } from "../../theme/sceneText";
 import { PILL_ROW_HEIGHT, SCROLLER_ROW_HEIGHT, SCROLLER_TABS_HEIGHT } from "./pillMetrics";
@@ -227,7 +227,7 @@ export default function PillHeader({
           media || open ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
         ]}
       >
-        {!open && !media && <><FeedPillSurface /><FeedPillBrackets /></>}
+        {!open && !media && <FeedPillSurface />}
         <PageHeaderContext.Provider value>
           <Reanimated.View style={[styles.row, scroller && styles.scrollerRow, open && styles.openRow, contentStyle]}>
             {stacked ? <View style={styles.side} onLayout={(e) => setLeadWidth(Math.round(e.nativeEvent.layout.width))}>{showBack ? (

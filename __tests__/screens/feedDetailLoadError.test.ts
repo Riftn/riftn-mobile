@@ -51,6 +51,6 @@ describe("post page when the post fails to load", () => {
     expect(empty.indexOf('t("comments.loadFailed")')).toBeLessThan(empty.indexOf('t("comments.noneYetAddYours")'));
 
     expect(detail).toContain("const postUnavailable = !item && !loading && (loadError != null || privateError);");
-    expect(detail).toMatch(/\{!postUnavailable && !leanPost && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
+    expect(detail).toMatch(/\{!postUnavailable && !stageLayout && \(\r?\n\s*<Reanimated\.View\r?\n\s*pointerEvents=\{hideComposer/);
   });
 });

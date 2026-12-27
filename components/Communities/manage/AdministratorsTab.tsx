@@ -67,7 +67,7 @@ export function AdministratorsTab({ community, membership }: Props) {
     ],
     [roster, abilities],
   );
-  const { byAddress: identities } = useMemberIdentities(lookup);
+  const { byAddress: identities, isLoading: namesLoading } = useMemberIdentities(lookup);
   const identityOf = (m: CommunityMember) => identities.get(m.wallet_address.toLowerCase());
 
   const matches = useMemo(() => {
@@ -98,6 +98,7 @@ export function AdministratorsTab({ community, membership }: Props) {
       {owner ? (
         <View className="border-b border-white/5">
           <MemberIdentity
+            waiting={namesLoading}
             address={owner.wallet_address}
             identity={identityOf(owner)}
             trailing={
@@ -135,6 +136,7 @@ export function AdministratorsTab({ community, membership }: Props) {
               className="border-b border-white/5"
             >
               <MemberIdentity
+                waiting={namesLoading}
                 address={admin.wallet_address}
                 identity={identityOf(admin)}
                 trailing={
@@ -210,6 +212,7 @@ export function AdministratorsTab({ community, membership }: Props) {
               {matches.rows.map((member) => (
                 <View key={member.id} className="border-b border-white/5">
                   <MemberIdentity
+                    waiting={namesLoading}
                     address={member.wallet_address}
                     identity={identityOf(member)}
                     trailing={

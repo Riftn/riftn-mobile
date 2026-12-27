@@ -1,5 +1,5 @@
-import { TokenText, TokenWord } from "../common/TokenAmount";
-import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
+import { TokenWord } from "../common/TokenAmount";
+import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, {
@@ -12,13 +12,11 @@ import React, {
 import {
   View,
   Text,
-  TouchableOpacity,
   Modal,
   Pressable,
   useWindowDimensions,
   StyleSheet,
   Platform,
-  ActivityIndicator,
   KeyboardAvoidingView,
 } from "react-native";
 import Animated, {
@@ -44,7 +42,7 @@ import {
   useStreamControllerContract,
 } from "../../hooks/use-web3";
 import * as ethersImport from "ethers";
-import { applyGasMargin, parseTxError } from "../../libs/web3.util";
+import { parseTxError } from "../../libs/web3.util";
 import { writeContractAA } from "../../libs/aa.write";
 import {
   confirmPPVPurchase,
@@ -65,6 +63,8 @@ import { getMyAppTokens, payPpvWithAppTokens } from "../../services/app-tokens.s
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 import { errorLine } from "../../libs/friendly-error";
 import KeyboardSpace from "../ui/KeyboardSpace";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
 
@@ -437,10 +437,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
 
           {phase !== "sent" && shortfall ? (
             <View style={styles.content}>
-              <View style={styles.headerRow}>
-                <Icon name="Ticket" size={18} color="#F9FBFF" />
-                <Text style={styles.headerTitle}>{t("ppv.topUpToUnlock")}</Text>
-              </View>
+              <Text style={styles.headerTitle}>{t("ppv.topUpToUnlock")}</Text>
               <PPVTopUpStep
                 shortfall={shortfall}
                 account={account}
@@ -453,10 +450,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
             </View>
           ) : phase !== "sent" ? (
             <View style={styles.content}>
-              <View style={styles.headerRow}>
-                <Icon name="Ticket" size={18} color="#F9FBFF" />
-                <Text style={styles.headerTitle}>{t("ppv.title")}</Text>
-              </View>
+              <Text style={styles.headerTitle}>{t("ppv.title")}</Text>
 
               <View style={styles.priceRow}>
                 <Text style={styles.priceLabel}>{t("ppv.unlockPrice")}</Text>
@@ -477,45 +471,21 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               )}
               {ppvError && <Text style={styles.errorText}>{ppvError}</Text>}
 
-              {phase === "approving" && (
-                <View style={styles.statusRow}>
-                  <ActivityIndicator size="small" color="#A6A9AC" />
-                  <Text style={styles.statusText}>{_copy("copy.39f4e6134a22", { defaultValue: "Approving " })}{ppvTokenLabel(tokenSymbol)}…</Text>
-                </View>
-              )}
-              {phase === "sending" && (
-                <View style={styles.statusRow}>
-                  <ActivityIndicator size="small" color="#A6A9AC" />
-                  <Text style={styles.statusText}>{t("ppv.processing")}</Text>
-                </View>
-              )}
-
               <View style={styles.buttonRow}>
-                <TouchableOpacity
-                  onPress={isBusy ? undefined : closeSheet}
-                  disabled={isBusy}
-                  style={[styles.closeBtn, isBusy && { opacity: 0.5 }]}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.closeBtnText}>{t("common.close")}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
+                <KitButton variant="quiet" label={t("common.close")} onPress={closeSheet} disabled={isBusy} style={styles.half} />
+                <KitButton
+                  label={phase === "approving"
+                    ? `${_copy("copy.39f4e6134a22", { defaultValue: "Approving " }).trim()}…`
+                    : isBusy
+                      ? t("paywall.paying")
+                      : phase === "error"
+                        ? _copy("copy.942087cc2d41", { defaultValue: "Retry" })
+                        : _copy("copy.f082eb679e6b", { defaultValue: "Pay {{value1}} {{value2}}", value1: formatCompactNumber(numericAmount), value2: ppvTokenLabel(tokenSymbol) })}
+                  icon={isBusy ? <ButtonLoader /> : undefined}
                   onPress={handleUnlock}
                   disabled={isBusy || isSelf}
-                  style={[styles.payBtn, (isBusy || isSelf) && { opacity: 0.5 }]}
-                  activeOpacity={0.7}
-                >
-                  {isBusy ? (
-                    <ActivityIndicator size="small" color="#010305" />
-                  ) : (
-                    <Text style={styles.payBtnText}>
-                      {phase === "error"
-                        ? _copy("copy.942087cc2d41", { defaultValue: "Retry" })
-                        : <TokenText size={15} text={_copy("copy.f082eb679e6b", { defaultValue: "Pay {{value1}} {{value2}}", value1: formatCompactNumber(numericAmount), value2: tokenSlot(tokenSymbol) })} />}
-                    </Text>
-                  )}
-                </TouchableOpacity>
+                  style={styles.half}
+                />
               </View>
             </View>
           ) : (
@@ -569,17 +539,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 16,
-  },
   headerTitle: {
     color: "#F9FBFF",
     fontSize: 17,
     fontWeight: "700",
+    marginBottom: 16,
   },
+  half: { flex: 1 },
   priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12, paddingVertical: 8 },
   priceLabel: {
     color: "#A6A9AC",
@@ -601,48 +567,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginBottom: 8,
   },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-  },
-  statusText: {
-    color: "#A6A9AC",
-    fontSize: 13,
-  },
   buttonRow: {
     flexDirection: "row",
     gap: 12,
     marginTop: 8,
-  },
-  closeBtn: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeBtnText: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  payBtn: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  payBtnText: {
-    color: "#010305",
-    fontSize: 14,
-    fontWeight: "600",
   },
   successWrap: {
     alignItems: "center",
@@ -669,22 +597,6 @@ const styles = StyleSheet.create({
     color: "#A6A9AC",
     fontSize: 13,
     marginBottom: 8,
-  },
-  continueBtn: {
-    width: "100%",
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 4,
-  },
-  continueBtnText: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
   },
 });
 

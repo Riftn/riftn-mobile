@@ -160,7 +160,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       return (
         <View
           className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
-          style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
+          style={isMinimal ? MINIMAL_QUOTE_STYLE : undefined}
         >
           <Text className="text-theme-neutrals-500 text-sm">{t("quotePolicy.removed")}</Text>
         </View>
@@ -171,7 +171,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       return (
         <View
           className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
-          style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
+          style={isMinimal ? MINIMAL_QUOTE_STYLE : undefined}
         >
           <View accessibilityLabel={t("feedCard.loadingQuoted")} style={{ gap: 8 }}>
             <SkeletonBlock style={{ height: 12, width: "42%" }} />
@@ -185,7 +185,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       return (
         <View
           className={isMinimal ? `${MINIMAL_QUOTE_CLASS} py-1` : "mt-3 rounded-xl border border-theme-neutrals-800 p-3"}
-          style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
+          style={isMinimal ? MINIMAL_QUOTE_STYLE : undefined}
         >
           <View className="flex-row items-center gap-2">
             <Ionicons name="alert-circle-outline" size={16} color="#6F7174" />
@@ -282,7 +282,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
         })}
         activeOpacity={0.7}
         className={isMinimal ? MINIMAL_QUOTE_CLASS : "mt-3 rounded-2xl border border-theme-neutrals-700 overflow-hidden"}
-        style={isMinimal ? MINIMAL_QUOTE_STYLE : skin?.material === 'glass' ? skin.card : undefined}
+        style={isMinimal ? MINIMAL_QUOTE_STYLE : undefined}
       >
         {/* Content */}
         {/* Minimal: the rule's pl-3 already insets the text, so only vertical padding here. */}

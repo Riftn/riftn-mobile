@@ -411,8 +411,8 @@ const FeatureCard: React.FC<{
   const saved = isSaved(feature.id);
   const { isMinimal, skin, colors, theme } = useAppTheme();
   const metaGrey = useMetaGrey();
-  // The usual grey sinks into the Winter picture behind the card.
-  const cardIcon = theme === "winter" ? metaGrey : "#808089";
+  // The usual grey sinks into the scenery behind the card.
+  const cardIcon = skin?.quiet ?? "#808089";
   const flatCard = useFlatStyles().row;
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();

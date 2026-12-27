@@ -40,14 +40,15 @@ function subscribe(key: string, listener: () => void): () => void {
   };
 }
 
-/** Shared across feed copies and remounts; a stale card cannot undo a reply. */
-export function useCommentCount(tokenId: string | number | undefined, server = 0): number {
+/** Shared across feed copies and remounts; a stale card cannot undo a reply.
+ *  Without `server` it only reads what the post's own card has counted. */
+export function useCommentCount(tokenId: string | number | undefined, server?: number): number {
   const key = tokenId == null ? '' : String(tokenId);
-  const snapshot = useCallback(() => readCommentCount(key, server), [key, server]);
+  const snapshot = useCallback(() => readCommentCount(key, server ?? 0), [key, server]);
   const watch = useCallback((listener: () => void) => subscribe(key, listener), [key]);
   const count = useSyncExternalStore(watch, snapshot, snapshot);
   useEffect(() => {
-    if (key) observeCommentCount(key, server);
+    if (key && server != null) observeCommentCount(key, server);
   }, [key, server]);
-  return key ? count : server;
+  return key ? count : server ?? 0;
 }

@@ -17,7 +17,6 @@ import {
   TextInput,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
   KeyboardAvoidingView,
   StyleSheet,
 } from "react-native";
@@ -26,6 +25,8 @@ import Icon from "../../ui/Icon";
 import { useCommunityModeration } from "../../../hooks/useCommunityAdmin";
 import { getCommunityAbilities } from "../../../libs/community-permissions";
 import type { Community, CommunityMember } from "../../../types/community";
+import { KitButton } from "../../page/PageKit";
+import { ButtonLoader } from "../../DeHubLoader";
 
 const MAX_RULES = 20;
 const MAX_RULE_LENGTH = 200;
@@ -209,33 +210,21 @@ export function RulesTab({ community, membership }: RulesTabProps) {
 
         {canEdit && (
           <>
-            <TouchableOpacity
-              style={[
-                styles.secondaryBtn,
-                (rules.length >= MAX_RULES || saving) && { opacity: 0.5 },
-              ]}
+            <KitButton
+              variant="quiet"
+              label={t("communities.manage.addRule", { defaultValue: "Add rule" })}
+              icon={<Icon name="Plus" size={16} color="#fff" />}
               onPress={addRule}
               disabled={rules.length >= MAX_RULES || saving}
-            >
-              <Icon name="Plus" size={16} color="#fff" />
-              <Text style={styles.secondaryBtnText}>
-                {t("communities.manage.addRule", { defaultValue: "Add rule" })}
-              </Text>
-            </TouchableOpacity>
+            />
 
-            <TouchableOpacity
-              style={[styles.actionBtn, (!dirty || saving) && { opacity: 0.5 }]}
+            <KitButton
+              label={t("communities.manage.saveRules", { defaultValue: "Save rules" })}
+              icon={saving ? <ButtonLoader /> : undefined}
               onPress={handleSave}
               disabled={!dirty || saving}
-            >
-              {saving ? (
-                <ActivityIndicator size="small" color="#000" />
-              ) : (
-                <Text style={styles.actionBtnText}>
-                  {t("communities.manage.saveRules", { defaultValue: "Save rules" })}
-                </Text>
-              )}
-            </TouchableOpacity>
+              style={{ marginTop: 10 }}
+            />
           </>
         )}
       </ScrollView>
@@ -259,25 +248,4 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   iconBtn: { padding: 14 },
-  secondaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  secondaryBtnText: { color: "#fff", fontSize: 13, fontWeight: "600" },
-  actionBtn: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 10,
-  },
-  actionBtnText: { color: "#000", fontWeight: "700", fontSize: 14 },
 });

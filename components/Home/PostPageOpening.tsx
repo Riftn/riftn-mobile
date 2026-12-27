@@ -1,5 +1,4 @@
 import React from "react";
-import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { Platform, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SkeletonBlock from "../Feed/SkeletonBlock";
@@ -10,14 +9,10 @@ import { FEED_BENTO_RADIUS } from "../../libs/feed-image-layout";
 import { FEED_SIDE, FEED_TOP } from "./feedLayout";
 import { FrostCard } from "../theme/CardFrost";
 
-/** Phones get the "Stage" post page; from this width up the plain one. */
-export const POST_STAGE_MAX_WIDTH = 640;
-
-/** The logo bar stays over the post on phones. Immersive has none to keep. */
+/** The logo bar stays over the post. Immersive has none to keep. */
 export function usePostPageLogo(): boolean {
   const { skin, theme } = useAppTheme();
-  const { width } = useUprightWindow();
-  return width < POST_STAGE_MAX_WIDTH && !(theme === "immersive" && !skin);
+  return !(theme === "immersive" && !skin);
 }
 
 /**

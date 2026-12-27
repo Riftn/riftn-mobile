@@ -1,4 +1,4 @@
-import { Platform, type ViewStyle } from 'react-native';
+import { type ViewStyle } from 'react-native';
 import type { AppThemeName } from './colors';
 
 /**
@@ -13,18 +13,25 @@ import type { AppThemeName } from './colors';
  * border.
  */
 export interface ThemeSkin {
-  material?: 'glass' | 'solid';
-  /** How much of the theme colour tintSkin mixes in, and the card veil's opacity.
+  /** `scene`: the shared glass over a theme's scenery. `solid`: Scroller's flat tiles. */
+  material: 'scene' | 'solid';
+  /** How much of the theme colour tintSkin mixes in, and the glass's opacity.
    *  Horror keeps its cards black iron with only a breath of crimson. */
-  tint?: { pill: number; card: number; cardAlpha: number; pillAlpha?: number };
-  /** Frost over the feed tab pill. Defaults to the strip colour, thin. */
+  tint?: { pill: number; card: number; cardAlpha: number };
+  /** Frost over the bars and drawers: the cards' own glass. Scenes only. */
   pillTint?: string;
+  /** How far a bright scene is turned down behind the glass (web --scene-dim). */
+  dim?: number;
+  /** Quiet words and idle icons on the glass, in the theme's own pale shade. Scenes only. */
+  quiet?: string;
   /** Opaque backing beneath floating controls that cross scrolling text. */
   navigationBase?: string;
   /** Web runs a live canvas behind this theme; every screen shows it. */
   backdrop: true;
   /** Page colour. Page fills become a see-through veil of it (libs/jsx/shape.js). */
   page: string;
+  /** Glass paints its own page, so the page takes a breath of the theme colour over this. */
+  pageInk?: readonly [number, number, number];
   /** Every corner square, as War draws it. */
   square: boolean;
   /** Feed post bento. */
@@ -41,12 +48,6 @@ export interface ThemeSkin {
   centreIcon: string;
   barIcon: string;
   barIconActive: string;
-  /** Wood grain over surfaces (Jungle). */
-  grain: boolean;
-  /** Glow on the active tab and the centre button (War, Osaka), or null. */
-  glow: string | null;
-  /** HUD corner brackets on the tab strip and bottom nav (War), or null. */
-  brackets: string | null;
   /** Post titles, captions and counts set in monospace, as War sets them. */
   mono: boolean;
 }
@@ -63,70 +64,63 @@ export const GLASS_PLAYBACK_CONTROL: ViewStyle = {
   borderRadius: 10,
 };
 
-/** Cosmic, Hazy Nights, Swarms, Lava Lamp and Winter share one smoked glass. */
-const glass: Omit<ThemeSkin, 'page'> = {
-  backdrop: true,
-  square: false,
-  card: {
-    backgroundColor: 'rgba(9,9,11,0.82)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
-    borderTopColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 16,
-  },
-  strip: {
-    backgroundColor: 'rgba(9,9,11,0.97)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-  },
-  stripActive: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 12,
-  },
-  tabIcon: '#A1A1AA',
-  tabIconActive: '#FFFFFF',
-  barFill: { backgroundColor: 'rgb(9,9,11)' },
-  barBorder: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)', borderRadius: 16 },
-  centre: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
-    borderRadius: 12,
-  },
-  centreIcon: '#FFFFFF',
-  barIcon: 'rgba(255,255,255,0.72)',
-  barIconActive: '#FFFFFF',
-  grain: false,
-  glow: null,
-  brackets: null,
-  mono: false,
+/**
+ * One glass for every theme with scenery: Winter's. The posts, page boxes,
+ * menu, feed bar and bottom bar are the same thin frosted pane with a lit
+ * rim; tintSkin (themeColor.ts) colours it from the theme's accent. A theme
+ * brings its page colour, the dark its glass is mixed from and its icon inks.
+ * War and Hacker keep their square corners and readout type.
+ */
+const RADII = { card: 16, bar: 12, button: 12 };
+type SceneOwn = Pick<ThemeSkin, 'page' | 'tabIcon'> & Partial<ThemeSkin> & {
+  /** r,g,b the glass is mixed from. */
+  base: string;
+  /** Icon under the finger and in the bars when picked; white unless the theme has its own. */
+  active?: string;
+};
+function scene({ base, active = '#FFFFFF', square = false, ...own }: SceneOwn): ThemeSkin {
+  const corner = (radius: number) => ({ borderRadius: square ? 0 : radius, borderWidth: 1 });
+  return {
+    material: 'scene',
+    backdrop: true,
+    square,
+    tint: { pill: .15, card: .28, cardAlpha: .45 },
+    card: { ...corner(RADII.card), backgroundColor: `rgba(${base},0.45)` },
+    strip: { ...corner(RADII.bar), backgroundColor: `rgba(${base},0.97)` },
+    stripActive: corner(RADII.bar),
+    barFill: { backgroundColor: `rgb(${base})` },
+    barBorder: corner(RADII.card),
+    centre: { ...corner(RADII.button), backgroundColor: `rgba(${base},0.45)` },
+    tabIconActive: active,
+    centreIcon: own.mono ? active : '#FFFFFF',
+    barIcon: own.tabIcon,
+    barIconActive: active,
+    mono: false,
+    ...own,
+  };
+}
+
+const SCENES: Partial<Record<AppThemeName, ThemeSkin>> = {
+  winter: scene({ page: '#071423', base: '9,26,44', tabIcon: '#B0C5D7', active: '#EFF9FF', navigationBase: '#16344D' }),
+  glass: scene({ page: '#082a30', pageInk: [3, 11, 17], dim: .75, base: '4,24,28', tabIcon: '#B8D5D8' }),
+  cosmic: scene({ page: '#040407', base: '9,9,11', tabIcon: '#B9B9C2' }),
+  hazy: scene({ page: '#0A0714', base: '9,9,11', tabIcon: '#BDB4D0' }),
+  swarms: scene({ page: '#03080D', base: '9,9,11', tabIcon: '#AEC3CF' }),
+  lavalamp: scene({ page: '#120704', dim: .58, base: '9,9,11', tabIcon: '#D2BDB3' }),
+  island: scene({ page: '#1A2A4A', dim: .75, base: '9,9,11', tabIcon: '#B4CBD2' }),
+  horror: scene({ page: '#070506', base: '12,9,10', tabIcon: '#C9B5B7', tint: { pill: .08, card: .07, cardAlpha: .45 } }),
+  osaka: scene({ page: '#0A0812', dim: .75, base: '17,14,28', tabIcon: 'rgb(196,190,214)', active: 'rgb(255,111,181)' }),
+  jungle: scene({ page: '#16110C', dim: .75, base: '38,28,19', tabIcon: 'rgb(214,202,180)', active: 'rgb(246,240,227)' }),
+  war: scene({ page: '#060A09', base: '14,20,18', tabIcon: 'rgb(200,206,204)', active: 'rgb(79,227,224)', square: true, mono: true }),
+  hacker: scene({ page: '#000000', base: '0,8,3', tabIcon: 'rgb(150,214,176)', active: 'rgb(57,255,136)', square: true, mono: true }),
 };
 
-const HUD = 'rgb(79,227,224)';
-const RAIN = 'rgb(57,255,136)';
-const SAKURA = 'rgb(255,111,181)';
-
 const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
-  // Glass keeps its lit rim but takes System's corners: cards 16, bars 12,
-  // buttons 10, matching web's --glass-r-* tokens.
-  glass: {
-    ...glass,
-    material: 'glass',
-    page: '#082a30',
-    card: { ...glass.card, borderRadius: 16, borderColor: 'rgba(225,255,255,0.22)', borderTopColor: 'rgba(255,255,255,0.48)', borderBottomColor: 'rgba(225,255,255,0.12)' },
-    strip: { ...glass.strip, borderRadius: 12, borderColor: 'rgba(225,255,255,0.22)', borderTopColor: 'rgba(255,255,255,0.48)' },
-    stripActive: { ...glass.stripActive, borderRadius: 12, borderColor: 'rgba(225,255,255,0.5)', backgroundColor: 'rgba(210,255,255,0.18)' },
-    barBorder: { ...glass.barBorder, borderRadius: 16, borderColor: 'rgba(225,255,255,0.22)', borderTopColor: 'rgba(255,255,255,0.48)' },
-    centre: { ...glass.centre, borderRadius: 12, borderColor: 'rgba(225,255,255,0.5)' },
-    tabIcon: '#B8D5D8',
-    barIcon: '#B8D5D8',
-  },
+  ...SCENES,
   scroller: {
-    ...glass,
     material: 'solid',
+    backdrop: true,
+    square: false,
     page: '#000000',
     card: { backgroundColor: '#161618', borderRadius: 10, borderWidth: 0, borderColor: '#29292D' },
     strip: { backgroundColor: '#242427', borderRadius: 8, borderWidth: 0, borderColor: '#343438' },
@@ -136,221 +130,7 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
     barBorder: { borderRadius: 0 },
     barIcon: '#FFFFFF', barIconActive: '#FFFFFF',
     centre: { backgroundColor: '#C1FF39', borderRadius: 12, borderColor: '#29292D' },
-    centreIcon: '#000000', glow: null,
-  },
-  cosmic: { ...glass, page: '#040407' },
-  hazy: { ...glass, page: '#0A0714' },
-  swarms: { ...glass, page: '#03080D' },
-  lavalamp: { ...glass, page: '#120704' },
-  winter: {
-    ...glass,
-    page: '#071423',
-    navigationBase: '#16344D',
-    // The header, posts, settings and inbox all use the same Winter frost.
-    tint: { pill: .15, card: .28, cardAlpha: .45, pillAlpha: .45 },
-    card: {
-      ...glass.card, backgroundColor: 'rgba(9,26,44,0.45)',
-      borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',
-    },
-    strip: { ...glass.strip, borderColor: 'rgba(185,227,255,0.22)' },
-    stripActive: { ...glass.stripActive, backgroundColor: 'rgba(155,211,251,0.18)' },
-    barBorder: { ...glass.barBorder, borderColor: 'rgba(185,227,255,0.25)' },
-    tabIcon: '#B0C5D7', tabIconActive: '#EFF9FF', barIcon: '#B0C5D7', barIconActive: '#EFF9FF',
-  },
-  island: { ...glass, page: '#1A2A4A' },
-  horror: {
-    ...glass,
-    page: '#070506',
-    tint: { pill: 0.08, card: 0.07, cardAlpha: 0.86 },
-    card: { ...glass.card, backgroundColor: 'rgba(12,9,10,0.86)', borderColor: 'rgba(214,40,52,0.30)', borderTopColor: 'rgba(255,140,120,0.22)' },
-    barBorder: { ...glass.barBorder, borderColor: 'rgba(214,40,52,0.30)' },
-  },
-
-  // Terminal: black panels ringed in rain green, square corners, monospace.
-  hacker: {
-    backdrop: true,
-    page: '#000000',
-    square: true,
-    card: {
-      backgroundColor: 'rgba(0,8,3,0.86)',
-      borderWidth: 1,
-      borderColor: 'rgba(57,255,136,0.30)',
-      borderTopColor: 'rgba(57,255,136,0.45)',
-      borderRadius: 0,
-    },
-    strip: {
-      backgroundColor: 'rgba(0,8,3,0.97)',
-      borderWidth: 1,
-      borderColor: 'rgba(57,255,136,0.30)',
-      borderRadius: 0,
-    },
-    stripActive: {
-      backgroundColor: 'rgba(57,255,136,0.12)',
-      borderWidth: 1,
-      borderColor: 'rgba(57,255,136,0.6)',
-      borderRadius: 0,
-    },
-    tabIcon: 'rgb(120,200,150)',
-    tabIconActive: RAIN,
-    barFill: { backgroundColor: 'rgb(0,8,3)' },
-    barBorder: { borderWidth: 1, borderColor: 'rgba(57,255,136,0.4)', borderRadius: 0 },
-    centre: {
-      backgroundColor: 'rgba(57,255,136,0.14)',
-      borderWidth: 1,
-      borderColor: 'rgba(57,255,136,0.8)',
-      borderRadius: 0,
-    },
-    centreIcon: RAIN,
-    barIcon: 'rgba(180,255,210,0.75)',
-    barIconActive: RAIN,
-    grain: false,
-    glow: RAIN,
-    brackets: null,
-    mono: true,
-  },
-
-  // Tactical HUD: one cyan accent, sand readouts, square everything.
-  war: {
-    backdrop: true,
-    page: '#060A09',
-    square: true,
-    card: {
-      backgroundColor: 'rgba(14,20,18,0.8)',
-      borderWidth: 1,
-      borderColor: 'rgba(79,227,224,0.32)',
-      borderTopColor: 'rgba(79,227,224,0.46)',
-      borderRadius: 0,
-    },
-    strip: {
-      backgroundColor: 'rgba(14,20,18,0.97)',
-      borderWidth: 1,
-      borderColor: 'rgba(79,227,224,0.32)',
-      borderRadius: 0,
-    },
-    stripActive: {
-      backgroundColor: 'rgba(79,227,224,0.12)',
-      borderWidth: 1,
-      borderColor: 'rgba(79,227,224,0.55)',
-      borderRadius: 0,
-    },
-    tabIcon: 'rgb(190,196,194)',
-    tabIconActive: HUD,
-    barFill: { backgroundColor: 'rgb(14,20,18)' },
-    barBorder: { borderWidth: 1, borderColor: 'rgba(79,227,224,0.4)', borderRadius: 0 },
-    centre: {
-      backgroundColor: 'rgba(79,227,224,0.14)',
-      borderWidth: 1,
-      borderColor: 'rgba(79,227,224,0.8)',
-      borderRadius: 0,
-    },
-    centreIcon: HUD,
-    barIcon: 'rgba(214,208,190,0.8)',
-    barIconActive: HUD,
-    grain: false,
-    glow: HUD,
-    brackets: 'rgba(79,227,224,0.8)',
-    mono: true,
-  },
-
-  // Rainy neon city. The canvas carries every sign colour; the chrome locks to
-  // one — sakura pink — over slate panels with a pink lit edge.
-  osaka: {
-    backdrop: true,
-    page: '#0A0812',
-    square: false,
-    card: {
-      backgroundColor: 'rgba(17,14,28,0.84)',
-      borderWidth: 1,
-      borderColor: 'rgba(236,233,245,0.09)',
-      borderTopColor: 'rgba(255,111,181,0.30)',
-      borderBottomColor: 'rgba(255,111,181,0.14)',
-      borderRadius: 16,
-    },
-    strip: {
-      backgroundColor: 'rgba(17,14,28,0.97)',
-      borderWidth: 1,
-      borderColor: 'rgba(236,233,245,0.10)',
-      borderTopColor: 'rgba(255,111,181,0.30)',
-      borderRadius: 16,
-    },
-    stripActive: {
-      backgroundColor: 'rgba(255,111,181,0.10)',
-      borderWidth: 1,
-      borderColor: 'rgba(255,111,181,0.70)',
-      borderRadius: 12,
-    },
-    tabIcon: 'rgb(176,170,196)',
-    tabIconActive: SAKURA,
-    barFill: { backgroundColor: 'rgb(17,14,28)' },
-    barBorder: {
-      borderWidth: 1,
-      borderColor: 'rgba(236,233,245,0.10)',
-      borderTopColor: 'rgba(255,111,181,0.30)',
-      borderRadius: 16,
-    },
-    centre: {
-      backgroundColor: 'rgba(255,111,181,0.10)',
-      borderWidth: 1,
-      borderColor: 'rgba(255,111,181,0.75)',
-      borderRadius: 14,
-    },
-    centreIcon: 'rgb(255,190,222)',
-    barIcon: 'rgba(236,233,245,0.72)',
-    barIconActive: SAKURA,
-    grain: false,
-    glow: SAKURA,
-    brackets: null,
-    mono: false,
-  },
-
-  // Carved timber: bark planks with a lit top edge, the active tab sunk in.
-  jungle: {
-    backdrop: true,
-    page: '#16110C',
-    square: false,
-    card: {
-      backgroundColor: 'rgba(38,28,19,0.86)',
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.55)',
-      borderTopColor: 'rgba(255,246,226,0.16)',
-      borderRadius: 11,
-    },
-    strip: {
-      backgroundColor: 'rgba(38,28,19,0.97)',
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.6)',
-      borderTopColor: 'rgba(255,246,226,0.20)',
-      borderRadius: 14,
-    },
-    stripActive: {
-      backgroundColor: 'rgba(22,17,12,0.75)',
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.7)',
-      borderBottomColor: 'rgba(255,246,226,0.12)',
-      borderRadius: 10,
-    },
-    tabIcon: 'rgb(198,182,158)',
-    tabIconActive: 'rgb(246,240,227)',
-    barFill: { backgroundColor: 'rgb(38,28,19)' },
-    barBorder: {
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.5)',
-      borderTopColor: 'rgba(255,246,226,0.18)',
-      borderRadius: 16,
-    },
-    centre: {
-      backgroundColor: 'rgba(22,17,12,0.7)',
-      borderWidth: 1,
-      borderColor: 'rgba(0,0,0,0.6)',
-      borderBottomColor: 'rgba(255,246,226,0.12)',
-      borderRadius: 10,
-    },
-    centreIcon: 'rgb(246,240,227)',
-    barIcon: 'rgba(222,210,188,0.75)',
-    barIconActive: 'rgb(246,240,227)',
-    grain: Platform.OS !== 'android',
-    glow: null,
-    brackets: null,
+    centreIcon: '#000000',
     mono: false,
   },
 };
@@ -372,7 +152,7 @@ export function getThemeSkin(theme: AppThemeName): ThemeSkin | null {
   return SKINS[theme] ?? null;
 }
 
-/** Jungle's wood fibre, tiled over its planks. */
+/** Paper fibre, tiled over drawn covers. */
 export const GRAIN = require('../assets/theme-backdrop/grain.png');
 
 /**

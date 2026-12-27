@@ -14,7 +14,7 @@ export function PaymentBalance({ wallet, chainId, network }: {
 }) {
   const { t } = useTranslation();
   const enabled = useAppTokensEnabled();
-  const { data: credits } = useAppTokens(enabled);
+  const { data: credits, isLoading: creditsLoading } = useAppTokens(enabled);
   const balance = useQuery({
     queryKey: ['payment-wallet-balance', wallet.toLowerCase(), chainId],
     enabled: !!wallet,
@@ -40,7 +40,7 @@ export function PaymentBalance({ wallet, chainId, network }: {
       ) : (
         <Text className="text-white text-xs">{balance.data == null ? '…' : formatNumber(Number(balance.data), 2)} <TokenWord symbol={'DHB'} /></Text>
       )}
-      {enabled && credits && <Text className="text-zinc-300 text-xs">{t('appTokens.rowHint')} · {formatNumber(Number(credits.balance), 2)} <TokenWord symbol={'DHB'} /></Text>}
+      {enabled && (credits || creditsLoading) && <Text className="text-zinc-300 text-xs">{t('appTokens.rowHint')} · {credits ? formatNumber(Number(credits.balance), 2) : '…'} <TokenWord symbol={'DHB'} /></Text>}
     </View>
   );
 }

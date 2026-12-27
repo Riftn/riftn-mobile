@@ -298,9 +298,20 @@ export function SheetFrost({ lift = 0, keys }: { lift?: number; keys?: SharedVal
   const { skin } = useAppTheme();
   const frost = useBackdropFrost();
   if (!skin?.pillTint || !frost) return null;
-  const picture = <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { top: undefined, bottom: -lift }]} />;
-  return keys ? <Riding keys={keys}>{picture}</Riding> : picture;
+  const { top: _fromTheTop, ...box } = pictureBox(frost);
+  const picture = <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[box, { bottom: -lift }]} />;
+  return (
+    <>
+      {keys ? <Riding keys={keys}>{picture}</Riding> : picture}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, SHEET_VEIL]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(skin.card.backgroundColor, VEIL) }]} />
+    </>
+  );
 }
+
+// A sheet lies over words and photos: the same tinted, blurred scene as the boxes,
+// turned down (web: --float-glass in scene-glass.css), so its rows read anywhere on it.
+const SHEET_VEIL = { backgroundColor: "rgba(0,0,0,0.35)" } as const;
 
 function Riding({ keys, children }: { keys: SharedValue<number>; children: React.ReactNode }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: keys.value }] }));

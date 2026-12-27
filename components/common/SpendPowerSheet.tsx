@@ -278,9 +278,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
   const loadingPosts = resolvingPaste || searching;
 
   const row = (picked: boolean) =>
-    `flex-row items-center gap-3 rounded-2xl border p-3 ${
-      picked ? "border-white/40 bg-white/10" : "border-white/10"
-    }`;
+    `flex-row items-center gap-3 border-b border-white/10 pb-3 ${picked ? "" : "pr-7"}`;
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
@@ -415,7 +413,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                         {post.createdAt ? new Date(post.createdAt).toLocaleDateString(appLocale()) : `#${id}`}
                       </Text>
                     </View>
-                    {picked ? <Icon name="Check" size={16} color="#4ADE80" /> : null}
+                    {picked ? <Icon name="Check" size={16} color="#F4F4F5" /> : null}
                   </Pressable>
                 );
               })}
@@ -452,9 +450,8 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                       <Text numberOfLines={2} className="text-sm text-white">
                         {comment.content}
                       </Text>
-                      <Text className="text-[11px] text-zinc-500">#{comment.tokenId}</Text>
                     </View>
-                    {picked ? <Icon name="Check" size={16} color="#4ADE80" /> : null}
+                    {picked ? <Icon name="Check" size={16} color="#F4F4F5" /> : null}
                   </Pressable>
                 );
               })}
@@ -486,9 +483,9 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                       <Text numberOfLines={1} className="text-sm text-white">
                         {stage.title}
                       </Text>
-                      <Text className="text-[11px] text-zinc-500">{stage.status}</Text>
+                      <Text className="text-[11px] text-zinc-500">{stage.status === "live" ? t("stages.liveNow") : t("stages.scheduled")}</Text>
                     </View>
-                    {picked ? <Icon name="Check" size={16} color="#4ADE80" /> : null}
+                    {picked ? <Icon name="Check" size={16} color="#F4F4F5" /> : null}
                   </Pressable>
                 );
               })}

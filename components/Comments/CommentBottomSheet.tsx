@@ -15,8 +15,11 @@ import Animated, {
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Icon from "../ui/Icon";
-import CommentSection from "./CommentSection";
+import CommentSection, { type CommentStart } from "./CommentSection";
+import CommentsSheetHead, { type CommentsSheetTab } from "./CommentsSheetHead";
+import type { CommentSort } from "./CommentTabRow";
+import { useCommentCount } from "../../libs/comment-count-store";
+import { readCommentSort, saveCommentSort } from "../../libs/comment-sort-pref";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import RepostTab from "./RepostTab";
 import QuoteTab from "./QuoteTab";
@@ -28,11 +31,6 @@ import { SheetFrost } from "../theme/CardFrost";
 import { ProfileOpenOverride, useUserProfilePresentation, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import {
   MINIMAL_HAIRLINE,
-  MINIMAL_TAB_TEXT,
-  MINIMAL_TAB_TEXT_ACTIVE,
-  minimalTab,
-  minimalTabActive,
-  minimalTabStrip,
   minimalPage,
 } from "../../theme/minimal";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
@@ -53,15 +51,6 @@ const ListContextResetter = require('@react-native/virtualized-lists').default
 
 // No likes tab: who reacted is the author's to see, and it lives behind the ⓘ
 // in the reaction tray (ReactionInfoSheet) rather than in this public sheet.
-type SheetTab = "comments" | "quotes" | "reposts";
-
-// Keys, not words: the tabs are icon-only, so this is the only thing a screen
-// reader has to announce, and it announced English in every language.
-const TAB_CONFIG: { key: SheetTab; icon: React.ComponentProps<typeof Icon>["name"]; labelKey: string }[] = [
-  { key: "comments", icon: "MessageSquare", labelKey: "postInfo.comments" },
-  { key: "quotes", icon: "Quote", labelKey: "screens.quotesTab" },
-  { key: "reposts", icon: "Repeat2", labelKey: "screens.repostsTab" },
-];
 
 interface CommentBottomSheetProps {
   /** Render within a shorts split view instead of covering the player. */
@@ -75,6 +64,8 @@ interface CommentBottomSheetProps {
   onClose: () => void;
   tokenId: number | string;
   highlightCommentId?: number | string;
+  /** Opened to answer, edit or write, not only to read: the box comes up on it. */
+  start?: CommentStart;
   contentType?: "video" | "feed";
   /** Composer hint for a new comment, passed to the comment list. */
   placeholder?: string;
@@ -134,6 +125,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   onClose,
   tokenId,
   highlightCommentId,
+  start,
   contentType = "video",
   commentsDisabled = false,
   replyPolicy,
@@ -160,7 +152,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const backdropOpacity = useSharedValue(0);
   const [isFullyClosed, setIsFullyClosed] = useSheetClosed(visible);
   // The comment list mounts one render after the sheet itself. The handle and
-  // the tab row are what slide into view first, and building the list in the
+  // the title row are what slide into view first, and building the list in the
   // same render held the slide back until the whole list existed. Once in, it
   // stays while the sheet is up or closing, so a reopen mid-close keeps it.
   const bodyNow = useDeferredValue(visible, false);
@@ -172,7 +164,17 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   // whole page on every frame the comment list scrolls (same cost PageDrawer
   // dropped). iOS keeps its system material, which is cheap.
   const backdrop = useSheetBackdrop(!inline && !split && Platform.OS !== "android");
-  const [activeTab, setActiveTab] = useState<SheetTab>("comments");
+  const [activeTab, setActiveTab] = useState<CommentsSheetTab>("comments");
+  const count = useCommentCount(tokenId);
+  // Opens in the order the reader last picked on this device.
+  const [sort, setSort] = useState<CommentSort>(readCommentSort);
+  const pickSort = useCallback((next: CommentSort) => {
+    saveCommentSort(next);
+    setSort(next);
+  }, []);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const toggleSearch = useCallback(() => setSearchOpen((open) => !open), []);
   /** Something unsent in the composer — CommentSection tells us. */
   const [hasUnsent, setHasUnsent] = useState(false);
   // While typing, the sheet grows by the room the keys take, up to the clock, so
@@ -187,7 +189,11 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const grown = useAnimatedStyle(() => ({ height: Math.min(sheetMost, SHEET_HEIGHT + keys.value) }), [sheetMost, SHEET_HEIGHT]);
   const keysRoom = useAnimatedStyle(() => ({ height: keys.value }));
 
-  useOnOpen(visible, () => setActiveTab("comments"));
+  useOnOpen(visible, () => {
+    setActiveTab("comments");
+    setSearchOpen(false);
+    setQuery("");
+  });
 
   useEffect(() => {
     if (visible) {
@@ -333,53 +339,25 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
             <SheetFrost />
           </View>
 
-          {/* The handle and the tab row both start the swipe down — the 24dp
+          {/* The handle and the title row both start the swipe down — the 24dp
               handle alone was too thin a target. */}
             <Animated.View>
               <Animated.View style={{ height: inline ? 20 : 24, alignItems: "center", justifyContent: "center" }}>
                 <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
               </Animated.View>
 
-              {/* Minimal turns this into a file-tab strip: one baseline across the
-                  sheet, the active tab outlined on three sides and breaking it. */}
-              <View style={[glassStyles.tabBar, isMinimal && glassStyles.minimalTabBar, isMinimal && { backgroundColor: minimalPage(isLight) }]}>
-                {TAB_CONFIG.map((tab) => {
-                  const isActive = activeTab === tab.key;
-                  return (
-                    <Pressable
-                      key={tab.key}
-                      onPress={() => setActiveTab(tab.key)}
-                      style={[
-                        glassStyles.tab,
-                        isActive && glassStyles.tabActive,
-                        isMinimal && (isActive ? minimalTabActive : minimalTab),
-                      ]}
-                      hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
-                      accessibilityRole="tab"
-                      accessibilityLabel={t(tab.labelKey)}
-                      accessibilityState={{ selected: isActive }}
-                    >
-                      <Icon
-                        name={tab.icon}
-                        size={18}
-                        color={
-                          isMinimal
-                            ? isActive ? MINIMAL_TAB_TEXT_ACTIVE : MINIMAL_TAB_TEXT
-                            : isActive ? "#F9FBFF" : "#6F7174"
-                        }
-                        strokeWidth={isActive ? 2.2 : 1.8}
-                      />
-                    </Pressable>
-                  );
-                })}
-
-
-                {inline && (
-                  <Pressable onPress={requestClose} accessibilityRole="button" accessibilityLabel={t("comments.closeComments")} style={{ marginLeft: "auto", padding: 8 }}>
-                    <Icon name="ChevronDown" size={22} color="#F9FBFF" />
-                  </Pressable>
-                )}
-              </View>
+              <CommentsSheetHead
+                tab={activeTab}
+                onTab={setActiveTab}
+                count={count}
+                sort={sort}
+                onSortChange={pickSort}
+                searchOpen={searchOpen}
+                query={query}
+                onQueryChange={setQuery}
+                onToggleSearch={toggleSearch}
+                onClose={inline ? requestClose : undefined}
+              />
             </Animated.View>
 
           {activeTab === "comments" && visible && !bodyMounted && <LateRows />}
@@ -389,6 +367,9 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
                 tokenId={tokenId}
                 onClose={requestClose}
                 highlightCommentId={highlightCommentId}
+                start={start}
+                sort={sort}
+                query={searchOpen ? query : ""}
                 contentType={contentType}
                 commentsDisabled={commentsDisabled}
                 replyPolicy={replyPolicy}
@@ -453,37 +434,10 @@ const glassStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: SHEET_GLASS_BORDER,
   },
-  tabBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    paddingBottom: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
-  },
-  tab: {
-    width: 44,
-    minHeight: 44,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 4,
-  },
-  tabActive: {
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
   // Minimal: body in the page colour, a single hairline along the top edge.
   minimalOverlay: {
     borderTopWidth: 1,
     borderColor: MINIMAL_HAIRLINE,
-  },
-  // No bottom padding and bottom-aligned (the inline close chevron is taller
-  // than a tab), so the active tab's -1 margin lands on the baseline.
-  minimalTabBar: {
-    ...minimalTabStrip,
-    alignItems: "flex-end",
-    paddingHorizontal: 12,
-    paddingBottom: 0,
   },
 });
 

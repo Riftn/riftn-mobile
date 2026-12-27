@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 import Icon from "../ui/Icon";
 import AnyCoinPay from "../Assistant/AnyCoinPay";
 import type { AnyCoin } from "../../libs/studioCoinIntent";
@@ -180,32 +182,25 @@ export default function AgentFeeSheet({
               <Text style={s.balance}>{t("agents.fee.balance", { defaultValue: "You hold {{amount}} tokens", amount: feeTokens(held) })}</Text>
             )}
 
-            <Pressable
+            <KitButton
+              label={tokensOk
+                ? t("agents.fee.payTokens", { defaultValue: "Pay {{amount}} tokens", amount: feeTokens(price.tokens) })
+                : t("agents.fee.otherCurrencies", { defaultValue: "Pay with other currencies" })}
+              icon={busy === "tokens" ? <ButtonLoader /> : undefined}
               onPress={() => (tokensOk ? pay("tokens") : setAnyCoin(true))}
               disabled={!!busy}
-              accessibilityRole="button"
-              style={({ pressed }) => [s.primary, { opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}
-            >
-              {busy === "tokens" ? <ActivityIndicator size="small" color="#0B0B0C" /> : (
-                <Text style={s.primaryText}>
-                  {tokensOk
-                    ? t("agents.fee.payTokens", { defaultValue: "Pay {{amount}} tokens", amount: feeTokens(price.tokens) })
-                    : t("agents.fee.otherCurrencies", { defaultValue: "Pay with other currencies" })}
-                </Text>
-              )}
-            </Pressable>
+              style={s.pay}
+            />
 
             {studioOk && (
-              <Pressable
+              <KitButton
+                variant="quiet"
+                label={t("agents.fee.payStudio", { defaultValue: "Pay ${{usd}} from Studio balance", usd: feeUsd(price.usdCents) })}
+                icon={busy === "studio" ? <ButtonLoader /> : undefined}
                 onPress={() => pay("studio")}
                 disabled={!!busy}
-                accessibilityRole="button"
-                style={({ pressed }) => [s.quiet, { opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}
-              >
-                {busy === "studio" ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
-                  <Text style={s.quietText}>{t("agents.fee.payStudio", { defaultValue: "Pay ${{usd}} from Studio balance", usd: feeUsd(price.usdCents) })}</Text>
-                )}
-              </Pressable>
+                style={s.payStudio}
+              />
             )}
 
             {tokensOk ? (
@@ -245,13 +240,8 @@ const s = StyleSheet.create({
   renewRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginTop: 12 },
   renewText: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   balance: { color: "rgba(255,255,255,0.68)", fontSize: 12, marginTop: 12 },
-  primary: { height: 48, marginTop: 12, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  primaryText: { color: "#0B0B0C", fontSize: 15, fontWeight: "800" },
-  quiet: {
-    height: 44, marginTop: 8, borderRadius: 12, alignItems: "center", justifyContent: "center",
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  quietText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  pay: { marginTop: 12 },
+  payStudio: { marginTop: 8 },
   linkBtn: { height: 44, alignItems: "center", justifyContent: "center", marginTop: 4 },
   linkText: { color: "rgba(255,255,255,0.8)", fontSize: 13, fontWeight: "600" },
   note: { color: "rgba(255,255,255,0.68)", fontSize: 12, textAlign: "center", marginTop: 8 },

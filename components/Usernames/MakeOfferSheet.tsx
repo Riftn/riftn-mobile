@@ -25,7 +25,6 @@ import {
   StyleSheet,
   Pressable,
   TextInput,
-  ActivityIndicator,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -34,6 +33,8 @@ import { DhbCoin } from "../common/DhbCoin";
 import { useUsernameMarketConfig } from "../../hooks/useUsernameMarket";
 import { useCreateUsernameOffer } from "../../hooks/useUsernameOffers";
 import { sanitizeAmountInput } from "../../libs/amount-input";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   /** The handle being bid for, without the @. */
@@ -134,18 +135,14 @@ const MakeOfferSheet: React.FC<Props> = ({ username, visible, onClose, isAuthed,
           </View>
 
           {isAuthed ? (
-            <Pressable
-              style={[styles.primaryBtn, (!valid || createOffer.isPending) && styles.disabled]}
-              disabled={!valid || createOffer.isPending}
+            <KitButton
+              label={t("profile.submitOffer")}
+              icon={createOffer.isPending ? <ButtonLoader /> : undefined}
               onPress={submit}
-            >
-              {createOffer.isPending && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.primaryBtnText}>{t("profile.submitOffer")}</Text>
-            </Pressable>
+              disabled={!valid || createOffer.isPending}
+            />
           ) : (
-            <Pressable style={styles.primaryBtn} onPress={onSignIn}>
-              <Text style={styles.primaryBtnText}>{t("usernames.signIn")}</Text>
-            </Pressable>
+            <KitButton label={t("usernames.signIn")} onPress={onSignIn} />
           )}
         </View>
     </GlassModal>
@@ -198,18 +195,7 @@ const styles = StyleSheet.create({
   notice: {  },
   noticeText: { color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
-  disabled: { opacity: 0.45 },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
   // The accent is near-white; its foreground has to be the near-black.
-  primaryBtnText: { color: "#09090B", fontSize: 14.5, fontWeight: "700" },
 });
 
 export default MakeOfferSheet;

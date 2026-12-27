@@ -8,7 +8,7 @@
  * /api/post-stats refuses anyone else.
  */
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
@@ -19,6 +19,7 @@ import { ScreenNames } from "../../../navigation/ScreenNames";
 import { closeProfileSheetForLink } from "../../../libs/deeplink.events";
 import { getPostStats } from "../../../services/post-stats.service";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
+import { KitButton } from "../../page/PageKit";
 
 export function usePostStats(tokenId: string | number | null | undefined, enabled = true) {
   return useQuery({
@@ -104,17 +105,14 @@ export default function PostStatsSheet({ visible, onClose, tokenId }: { visible:
               </View>
             ) : null}
 
-            <Pressable
-              accessibilityRole="button"
+            <KitButton
+              label={t("postStats.seeAll")}
               onPress={() => {
                 onClose();
                 closeProfileSheetForLink();
                 navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) });
               }}
-              style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}
-            >
-              <Text style={styles.ctaText}>{t("postStats.seeAll")}</Text>
-            </Pressable>
+            />
           </>
         )}
       </View>
@@ -131,6 +129,4 @@ const styles = StyleSheet.create({
   headAside: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   ofTotal: { color: "rgba(255,255,255,0.5)", fontSize: 12, fontWeight: "600" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 },
-  cta: { height: 44, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  ctaText: { color: "#000000", fontSize: 14, fontWeight: "600" },
 });

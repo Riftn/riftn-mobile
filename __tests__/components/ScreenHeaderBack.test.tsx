@@ -19,7 +19,6 @@ jest.mock('../../components/ui/NavPillSurface', () => 'NavPillSurface');
 jest.mock('../../components/ui/FeedPillSurface', () => ({
   FEED_PILL_RADIUS: 12,
   FeedPillSurface: 'NavPillSurface',
-  FeedPillBrackets: () => null,
   FeedPillIndicator: () => null,
 }));
 jest.mock('../../components/ui/FrostedPill', () => ({ __esModule: true, default: 'FrostedPill', LIGHT_PILL_SHADOW: {} }));

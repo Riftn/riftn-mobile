@@ -27,7 +27,6 @@ import {
   Pressable,
   TextInput,
   ScrollView,
-  ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -47,6 +46,7 @@ import type { UsernameListing } from "../../services/username-market.service";
 import { personName, personUsername } from "../../libs/person-name";
 import BuyUsernameSheet from "./BuyUsernameSheet";
 import LoadErrorState from "../ui/LoadErrorState";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   isAuthed: boolean;
@@ -166,18 +166,13 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
               {t("usernames.acceptedAwaitingPayment", { handle: offer.replacementUsername || "" })}
             </Text>
           </View>
-          <Pressable
-            style={[styles.secondaryBtn, decline.isPending && styles.disabled]}
-            disabled={decline.isPending}
+          <KitButton
+            variant="quiet"
+            label={t("usernames.withdrawAcceptance")}
+            icon={decline.isPending ? <ButtonLoader /> : <Icon name="X" size={15} color="#F4F4F5" />}
             onPress={() => decline.mutate(offer.id)}
-          >
-            {decline.isPending ? (
-              <ActivityIndicator size="small" color="#F4F4F5" />
-            ) : (
-              <Icon name="X" size={15} color="#F4F4F5" />
-            )}
-            <Text style={styles.secondaryBtnText}>{t("usernames.withdrawAcceptance")}</Text>
-          </Pressable>
+            disabled={decline.isPending}
+          />
         </View>
       ) : answering ? (
         <View style={styles.block}>
@@ -198,23 +193,18 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
           </View>
           <Text style={styles.hint}>{t("usernames.acceptMovesNothingYet")}</Text>
           <View style={styles.actions}>
-            <Pressable
-              style={[
-                styles.primaryBtn,
-                styles.grow,
-                (!replacementValid || accept.isPending) && styles.disabled,
-              ]}
-              disabled={!replacementValid || accept.isPending}
+            <KitButton
+              label={t("usernames.confirmAccept")}
+              icon={accept.isPending ? <ButtonLoader /> : undefined}
               onPress={() =>
                 accept.mutate({
                   offerId: offer.id,
                   replacementUsername: replacement.trim().toLowerCase(),
                 })
               }
-            >
-              {accept.isPending && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.primaryBtnText}>{t("usernames.confirmAccept")}</Text>
-            </Pressable>
+              disabled={!replacementValid || accept.isPending}
+              style={{ flex: 1 }}
+            />
             <Pressable style={styles.ghostBtn} onPress={() => setAnswering(false)}>
               <Text style={styles.ghostBtnText}>{t("usernames.cancel")}</Text>
             </Pressable>
@@ -222,22 +212,20 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
         </View>
       ) : (
         <View style={styles.actions}>
-          <Pressable style={[styles.primaryBtn, styles.grow]} onPress={() => setAnswering(true)}>
-            <Icon name="Check" size={15} color="#09090B" />
-            <Text style={styles.primaryBtnText}>{t("usernames.acceptOffer")}</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.secondaryBtn, styles.grow, decline.isPending && styles.disabled]}
-            disabled={decline.isPending}
+          <KitButton
+            label={t("usernames.acceptOffer")}
+            icon={<Icon name="Check" size={15} color="#09090B" />}
+            onPress={() => setAnswering(true)}
+            style={{ flex: 1 }}
+          />
+          <KitButton
+            variant="quiet"
+            label={t("usernames.declineOffer")}
+            icon={decline.isPending ? <ButtonLoader /> : <Icon name="X" size={15} color="#F4F4F5" />}
             onPress={() => decline.mutate(offer.id)}
-          >
-            {decline.isPending ? (
-              <ActivityIndicator size="small" color="#F4F4F5" />
-            ) : (
-              <Icon name="X" size={15} color="#F4F4F5" />
-            )}
-            <Text style={styles.secondaryBtnText}>{t("usernames.declineOffer")}</Text>
-          </Pressable>
+            disabled={decline.isPending}
+            style={{ flex: 1 }}
+          />
         </View>
       )}
     </View>
@@ -275,26 +263,16 @@ function OutgoingRow({ offer, onPay }: { offer: UsernameOffer; onPay: () => void
 
       <View style={styles.actions}>
         {offer.status === "accepted" && (
-          <Pressable style={[styles.primaryBtn, styles.grow]} onPress={onPay}>
-            <Text style={styles.primaryBtnText}>{t("usernames.payAndClaim")}</Text>
-          </Pressable>
+          <KitButton label={t("usernames.payAndClaim")} onPress={onPay} style={{ flex: 1 }} />
         )}
-        <Pressable
-          style={[
-            styles.secondaryBtn,
-            offer.status !== "accepted" && styles.grow,
-            withdraw.isPending && styles.disabled,
-          ]}
-          disabled={withdraw.isPending}
+        <KitButton
+          variant="quiet"
+          label={t("usernames.withdrawOffer")}
+          icon={withdraw.isPending ? <ButtonLoader /> : <Icon name="Trash2" size={15} color="#F4F4F5" />}
           onPress={() => withdraw.mutate(offer.id)}
-        >
-          {withdraw.isPending ? (
-            <ActivityIndicator size="small" color="#F4F4F5" />
-          ) : (
-            <Icon name="Trash2" size={15} color="#F4F4F5" />
-          )}
-          <Text style={styles.secondaryBtnText}>{t("usernames.withdrawOffer")}</Text>
-        </Pressable>
+          disabled={withdraw.isPending}
+          style={{ flex: 1 }}
+        />
       </View>
     </View>
   );
@@ -404,9 +382,7 @@ const styles = StyleSheet.create({
   scroll: {},
   list: { gap: 10 },
 
-  emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingHorizontal: 32 },
 
-  sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", marginTop: 10 },
   empty: {
     color: "#808089",
     fontSize: 11.5,
@@ -453,32 +429,7 @@ const styles = StyleSheet.create({
   hint: { color: "#808089", fontSize: 11, lineHeight: 16 },
 
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
-  disabled: { opacity: 0.45 },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
   // The accent is near-white; its foreground has to be the near-black.
-  primaryBtnText: { color: "#09090B", fontSize: 14, fontWeight: "700" },
-  secondaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-  secondaryBtnText: { color: "#F4F4F5", fontSize: 14, fontWeight: "600" },
   ghostBtn: { paddingVertical: 12, paddingHorizontal: 14 },
   ghostBtnText: { color: "#A1A1AA", fontSize: 14, fontWeight: "600" },
 

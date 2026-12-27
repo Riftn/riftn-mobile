@@ -97,7 +97,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
     () => [...pending, ...banned, ...ordered].map((m) => m.wallet_address),
     [pending, banned, ordered],
   );
-  const { byAddress: identities } = useMemberIdentities(lookup);
+  const { byAddress: identities, isLoading: namesLoading } = useMemberIdentities(lookup);
 
   const { selected: roster, filter, choose } = useMemberRoster(community.id, ordered);
   useEffect(() => {
@@ -167,6 +167,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
             return (
               <View key={member.id} className="border-b border-white/5">
                 <MemberIdentity
+                  waiting={namesLoading}
                   address={member.wallet_address}
                   identity={identity}
                   trailing={
@@ -277,6 +278,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                   onPress={() => openActions(member)}
                 >
                   <MemberIdentity
+                    waiting={namesLoading}
                     address={member.wallet_address}
                     identity={identities.get(member.wallet_address.toLowerCase())}
                     trailing={
@@ -337,6 +339,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                   way out of this list.
                 */}
                 <MemberIdentity
+                  waiting={namesLoading}
                   address={member.wallet_address}
                   identity={identity}
                   trailing={

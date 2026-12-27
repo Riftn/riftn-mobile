@@ -31,6 +31,8 @@ import {
 } from "../../libs/studioCoinIntent";
 import { errorLine } from "../../libs/friendly-error";
 import { LIGHT_PAGE_FILL } from "../../theme/colors";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 const LOGOS: Record<string, any> = {
   BTC: require("../../assets/tokens/BTC.png"),
@@ -321,16 +323,13 @@ const AnyCoinPay: React.FC<{
           {_copy("anyCoin.refundHint", { defaultValue: "Only used if the payment can’t go through. Use your own wallet, not an exchange." })}
         </Text>
         {!!error && <Text style={s.error}>{error}</Text>}
-        <TouchableOpacity
+        <KitButton
+          label={_copy("anyCoin.getAddress", { defaultValue: "Get payment address" })}
+          icon={opening ? <ButtonLoader /> : undefined}
           onPress={open}
           disabled={opening || !refund.trim() || !quote?.amountInFormatted}
-          style={[s.cta, (opening || !refund.trim() || !quote?.amountInFormatted) && { opacity: 0.5 }]}
-          activeOpacity={0.8}
-        >
-          {opening ? <ActivityIndicator size="small" color="#09090B" /> : (
-            <Text style={s.ctaText}>{_copy("anyCoin.getAddress", { defaultValue: "Get payment address" })}</Text>
-          )}
-        </TouchableOpacity>
+          style={{ marginTop: 4 }}
+        />
       </View>
     );
   }
@@ -386,8 +385,6 @@ const s = StyleSheet.create({
   warn: { color: "#FDE68A", fontSize: 12 },
   error: { color: "#FCA5A5", fontSize: 12 },
   input: { height: 44, borderRadius: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.06)", color: "#F9FBFF", fontSize: 13 },
-  cta: { height: 50, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", marginTop: 4 },
-  ctaText: { color: "#09090B", fontSize: 16, fontWeight: "800" },
   sendCard: { flexDirection: "row", gap: 12, padding: 12, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)" },
   qr: { width: 124, height: 124, borderRadius: 14, backgroundColor: LIGHT_PAGE_FILL, alignItems: "center", justifyContent: "center" },
   amountRow: { flexDirection: "row", alignItems: "center", gap: 6 },

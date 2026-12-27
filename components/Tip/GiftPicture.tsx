@@ -23,8 +23,9 @@ export default function GiftPicture({ tierKey, emoji, amount, coin, size, large 
   return (
     <View style={styles.gift}>
       <View style={[styles.art, { width: size, height: size }]}>
-        {/* Shows until the picture arrives, and stays if it never does. */}
-        {ready ? null : <Text style={{ fontSize: size * 0.42 }}>{emoji}</Text>}
+        {/* Shows until the picture arrives, and stays if it never does. As big
+            as the picture, so the swap doesn't make the gift grow. */}
+        {ready ? null : <Text style={{ fontSize: size * 0.7, lineHeight: size }} allowFontScaling={false}>{emoji}</Text>}
         <Image
           source={{ uri: `${GIFT_PICTURES}/${tierKey}.webp?v=${GIFT_PICTURES_V}` }}
           style={StyleSheet.absoluteFill}

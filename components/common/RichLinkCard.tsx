@@ -24,7 +24,7 @@ export default function RichLinkCard({ preview, style }: { preview: RichPreview;
   const number = (value: number) => new Intl.NumberFormat(i18n.language?.replace('_', '-'), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
   const metric = (item: RichDetails['metrics'][number]) => item.kind === 'duration' ? duration(item.value) : item.kind === 'tvl'
     ? new Intl.NumberFormat(i18n.language?.replace('_', '-'), { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 }).format(item.value) : number(item.value);
-  return <View style={[styles.card, isMinimal && minimalFlat, skin?.material === 'glass' && skin.card, style]}>
+  return <View style={[styles.card, isMinimal && minimalFlat, style]}>
     <TouchableOpacity activeOpacity={0.85} accessibilityRole="link" onPress={() => openInApp(preview.url)} style={styles.body}>
       <View style={styles.row}>
         <Text style={styles.source}>{preview.siteName}</Text>

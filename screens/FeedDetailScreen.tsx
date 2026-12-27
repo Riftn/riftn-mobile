@@ -1,6 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import { PageEmpty } from "../components/page/PageKit";
+import { PageEmpty, ScenePane } from "../components/page/PageKit";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { useCoAuthorState } from "../libs/coAuthors";
 import { CoAuthorInviteCard } from "../components/common/CoAuthorSheet";
@@ -26,8 +26,12 @@ import { PostBgLayer, ProfilePostBgArtContext } from "../components/Profile/Post
 import { gridTileKind } from "../components/Profile/ProfileGridTile";
 import { seenPercent, useReadTime } from "../libs/read-time";
 import { useAuthorPostBg } from "../components/Profile/useAuthorPostBg";
-import { authorThreadFirst, byThreadOrder, isAuthorThreadRoot, selectAuthorThreadIds } from "../libs/author-thread";
+import { byThreadOrder, isAuthorThreadRoot, selectAuthorThreadIds } from "../libs/author-thread";
 import AuthorThreadBlock from "../components/Comments/AuthorThreadBlock";
+import PostCommentsPeek, { firstWrittenComment } from "../components/Comments/PostCommentsPeek";
+import type { CommentStart } from "../components/Comments/CommentSection";
+import { orderThreads } from "../libs/comment-order";
+import { isAuthorBlocked } from "../libs/blocked-authors";
 import { CommentBottomSheet, CommentItem } from "../components/Comments";
 import { takePendingFeedComments } from "../libs/feedPostHost";
 import type { TranslateToggle } from "../components/ui/TranslateButton";
@@ -90,13 +94,11 @@ import { MINIMAL_TAB_LINE, minimalPage } from "../theme/minimal";
 import { FrostAt, SheetFrost } from "../components/theme/CardFrost";
 import { peekPostDetailSeed, postWarmKey, takeWarmRequest } from "../libs/navPrefetch";
 import { useTransitionSettled } from "../hooks/useTransitionSettled";
-import CommentsStageHeader from "../components/Comments/CommentsStageHeader";
 import PostStageMiniPlayer, { MINI_PLAYER_HEIGHT } from "../components/Home/PostStageMiniPlayer";
 import { useStageBack } from "../components/Home/PostStage";
-import FrostedPill from "../components/ui/FrostedPill";
 import { androidFrostSupported, FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
-import { POST_STAGE_MAX_WIDTH, PostCreatorPlaceholder, usePostPageLogo } from "../components/Home/PostPageOpening";
+import { PostCreatorPlaceholder, usePostPageLogo } from "../components/Home/PostPageOpening";
 import EarnNftStrip from "../components/Earn/EarnNft";
 import { focusWithKeys } from "../libs/focusWithKeys";
 import { formatVideoTime, useVideoTimeTag } from "../libs/videoTimeTag";
@@ -121,46 +123,6 @@ const MORE_POSTS_AHEAD = 1.5;
 const MORE_POSTS_AHEAD_MOVING = 4;
 
 
-/**
- * Reorders whole threads (a root and every reply under it) and, with a query,
- * keeps only the threads where some row matches. The post author's straight
- * comments always lead, oldest first, like an X thread. Recent is the order the
- * server sent — tagged people's replies, pins, anchors, tips and creator
- * answers already on top — so it is left alone; Oldest and Liked re-sort the
- * rest under the tagged and pinned roots,
- * which holds the top whichever way the reader sorts, as on web.
- */
-function orderThreads(rows: ThreadedComment[], sort: CommentSort, query: string, author?: string): ThreadedComment[] {
-  const q = query.trim().toLowerCase();
-  const hasAuthorThread = rows.some((c) => c.depth === 0 && isAuthorThreadRoot(c, author));
-  if (sort === "recent" && !q && !hasAuthorThread) return rows;
-  const threads: ThreadedComment[][] = [];
-  rows.forEach((c) => {
-    if (c.depth === 0 || !threads.length) threads.push([c]);
-    else threads[threads.length - 1].push(c);
-  });
-  const matches = (c: ThreadedComment) => {
-    const u = c.user;
-    return [c.content, u?.username, u?.displayName].some((v) => typeof v === "string" && v.toLowerCase().includes(q));
-  };
-  const kept = q ? threads.filter((t) => t.some(matches)) : threads;
-  if (sort !== "recent") {
-    const time = (c: ThreadedComment) => new Date(c.createdAt).getTime() || 0;
-    kept.sort((a, b) => {
-      // What the people the post tags wrote leads whichever way the reader
-      // sorts, as the server orders Recent and as on web.
-      const tagged = Number(!!b[0].taggedReplied) - Number(!!a[0].taggedReplied);
-      if (tagged) return tagged;
-      const pinned = Number(!!b[0].isPinned) - Number(!!a[0].isPinned);
-      if (pinned) return pinned;
-      return sort === "liked" ? (b[0].likeCount ?? 0) - (a[0].likeCount ?? 0) : time(a[0]) - time(b[0]);
-    });
-  }
-  // The author's own thread leads whichever way the reader sorts, oldest first.
-  const byRoot = new Map(kept.map((t) => [t[0], t]));
-  return authorThreadFirst(kept.map((t) => t[0]), author).flatMap((root) => byRoot.get(root) ?? []);
-}
-
 // Threading is unbounded — the server accepts a reply to a reply at any depth.
 // Nesting is NOT drawn as indentation: every reply sits flush with its parent
 // and the thread line through the avatars carries the relationship, so a deep
@@ -174,6 +136,7 @@ const IMMERSIVE_TYPES = new Set<ReturnType<typeof resolveContentType>>(["video",
 // Rows are px-8, the avatar is 32 wide and CommentItem pads it 10 from the top,
 // so the line runs at x = 32 + 16 and the avatar's centre sits at y = 26.
 const styles = StyleSheet.create({
+  threadPane: { marginTop: 8 },
   postBgHost: { borderRadius: FEED_BENTO_RADIUS, overflow: "hidden" },
   // The flat text post spans the screen; on a backdrop it gets the feed's gutter.
   postBgHostFlat: { marginHorizontal: 8, marginTop: 4 },
@@ -355,8 +318,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const { t } = useTranslation();
   const { isMinimal, isLight, skin, theme: themeName } = useAppTheme();
   const island = themeName === "immersive" && !skin;
-  const { width: windowWidth } = useWindowDimensions();
-  const stageLayout = windowWidth < POST_STAGE_MAX_WIDTH;
+  // Tablets and unfolded phones too: the comments used to lie on the page there, under a typing box that cut through them.
+  const stageLayout = true;
   const withLogo = usePostPageLogo();
   const route = useRoute<any>();
   // A pushed post page has the app-wide bottom bar floating over it, so the
@@ -501,14 +464,15 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // One entry per post, and an edit — which borrows the same box for text that
   // belongs to an existing comment — must not overwrite the draft underneath.
   useEffect(() => {
-    if (!draftKey || editingComment) return;
+    // Phones write in the comments drawer, which keeps its own draft.
+    if (!draftKey || editingComment || stageLayout) return;
     saveCommentDraft(draftKey, {
       text: inputText,
       parentId: replyTo ? Number(replyTo.id) : undefined,
       parentUsername: replyTo?.user?.displayName || replyTo?.user?.username,
       gifUrl: mediaAttachment?.type === "gif" ? mediaAttachment.url : undefined,
     });
-  }, [draftKey, inputText, replyTo, mediaAttachment, editingComment]);
+  }, [draftKey, inputText, replyTo, mediaAttachment, editingComment, stageLayout]);
 
   const holdLift = useHoldLift();
   const commentMenu = useCommentMenu(holdLift.measure);
@@ -541,11 +505,15 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       const rest = current ? text.slice(current.label.length).trimStart() : text;
       return `${time} ${rest}`;
     });
+    if (stageLayout) {
+      openCommentSheet({});
+      return;
+    }
     setComposerAsked(true);
     focusWithKeys(() => inputRef.current);
   });
   // A feed card's comment button opens the post with its comments already up.
-  const [showCommentSheet, setShowCommentSheet] = useState(() => embedded && tokenId != null && takePendingFeedComments(tokenId));
+  const [commentSheet, setCommentSheet] = useState<{ start?: CommentStart; highlight?: string } | null>(() => (embedded && tokenId != null && takePendingFeedComments(tokenId) ? {} : null));
   // Keyboard height minus the bottom inset the root SafeAreaView already spent
   // — see hooks/useKeyboardLayout.ts.
   const { lift: kbLift } = useKeyboardLift();
@@ -572,11 +540,12 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // User avatar for input
   const userAvatar = getAvatarUrl(userAvatarUrl);
 
-  // The post's comment button: the comments drawer, as on home.
-  const openCommentSheet = useCallback(() => {
+  // The comments drawer, as on home. `start` is what the reader came to write.
+  const openCommentSheet = useCallback((start?: CommentStart) => {
     inputRef.current?.blur();
-    setShowCommentSheet(true);
+    setCommentSheet({ start });
   }, []);
+  const readComments = useCallback(() => openCommentSheet(), [openCommentSheet]);
 
   // Voice recording callbacks
   const handleVoiceRecordingComplete = useCallback((result: VoiceNoteResult) => {
@@ -687,8 +656,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const restStyle = useRestOnTabBar(bottomInset, { onHome: embedded, lifted: inputLift > 0 });
 
   const listBottomPadding = useMemo(() => {
-    // The docked Stage composer floats with a margin under it.
-    const base = stageLayout ? 104 : 88;
+    // Phones have no box docked here: only room under the last post.
+    const base = stageLayout ? 24 : 88;
     return base + inputLift + bottomInset + homeIndicator;
   }, [inputLift, stageLayout, bottomInset, homeIndicator]);
 
@@ -942,6 +911,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   );
 
   const handleReplyPress = useCallback((cm: Comment) => {
+    if (stageLayout) {
+      openCommentSheet({ replyTo: cm });
+      return;
+    }
     // Any comment is a valid target, replies included — depth rides along so the
     // optimistic row lands at the right tier.
     setReplyTo(cm as ThreadedComment);
@@ -960,7 +933,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     }
     setComposerAsked(true);
     focusWithKeys(() => inputRef.current);
-  }, [comments, setReplyTo]);
+  }, [comments, setReplyTo, stageLayout, openCommentSheet]);
 
   /**
    * Place a freshly posted comment in the flat list. A reply goes directly under
@@ -1089,10 +1062,14 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   }, [fetchData, t]);
 
   const handleStartEdit = useCallback((comment: Comment) => {
+    if (stageLayout) {
+      openCommentSheet({ edit: comment });
+      return;
+    }
     setEditingComment(comment);
     setComposerAsked(true);
     focusWithKeys(() => inputRef.current);
-  }, []);
+  }, [stageLayout, openCommentSheet]);
 
   const handleContextLike = useCallback(async (contextComment: Comment) => {
     if (!address) return;
@@ -1255,6 +1232,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const isPostAuthor = !!viewerWallet && !!threadCreator && threadCreator.toLowerCase() === viewerWallet;
   const authorThreadTools = useMemo(() => (isPostAuthor ? {
     onAddPart: () => {
+      if (stageLayout) {
+        openCommentSheet({});
+        return;
+      }
       setEditingComment(null);
       setReplyTo(null);
       setComposerAsked(true);
@@ -1278,7 +1259,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         throw error;
       }
     },
-  } : undefined), [isPostAuthor, threadCreator, tokenId, comments, setReplyTo, t]);
+  } : undefined), [isPostAuthor, threadCreator, tokenId, comments, setReplyTo, stageLayout, openCommentSheet, t]);
   const orderedComments = useMemo(
     () =>
       orderThreads(
@@ -1402,7 +1383,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   // (avatars, badges, reactions) in the same frames as the slide made opening
   // a post stutter (29% janky frames on a Galaxy S24+). The skeleton holds
   // their place for those ~300ms.
-  const listComments = transitionSettled || embedded ? visibleComments : EMPTY_COMMENTS;
+  // Phones read them in the drawer.
+  const listComments = !stageLayout && (transitionSettled || embedded) ? visibleComments : EMPTY_COMMENTS;
   /**
    * Bring the linked comment into view once the list holds it.
    *
@@ -1485,7 +1467,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
    * The way out of the focused view — the rest of the post's comments, one tap
    * away rather than loaded over the thing they came to read.
    */
-  const showAllCommentsRow = useMemo(() => focusOnly ? (
+  const showAllCommentsRow = useMemo(() => focusOnly && !stageLayout ? (
     <View className="px-8 py-3">
       <TouchableOpacity
         onPress={() => setShowAllThreads(true)}
@@ -1496,7 +1478,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         <Text className={isMinimal ? "text-white text-xs underline" : "text-theme-neutrals-300 text-xs"}>{t("comments.showAll")}</Text>
       </TouchableOpacity>
     </View>
-  ) : null, [focusOnly, isMinimal, t]);
+  ) : null, [focusOnly, stageLayout, isMinimal, t]);
 
   const handleToggleThread = useCallback((rootId: string) => {
     setExpandedThreads((prev) => {
@@ -1816,10 +1798,30 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   }, [textBg, item]);
   // Only a video keeps the immersive page with the back icon on its player.
   const videoPost = immersive && !!item && resolveContentType(item) !== "image";
-  // Phone text and image posts: the post, an ad straight under it, then more
-  // posts as the reader scrolls. No inline comments and no composer; the
-  // comment button opens the comments drawer, which has its own.
-  const leanPost = !!item && stage && !videoPost && !focusCommentId && resolveContentType(item) === "image";
+  // Phones: the post, a row into its comments, then more posts as the reader
+  // scrolls. The comments and the typing box are the drawer's, on every kind of
+  // post: on the page they ran on behind the box and the bottom bar.
+  // The author's own parts still follow a text or video post, as on web.
+  const threadOnPage = !stage || videoPost || (!immersive && authorThreadEntries.length > 0);
+  // Arrived for one comment (a notification, a shared link): the drawer opens
+  // on it, once. A part of the author's thread is already on the page.
+  const arrivedRef = useRef<string | null>(null);
+  const arrivalReady = stage && restReady && !loading;
+  const onAuthorPart = !!focusCommentId && threadOnPage && authorThreadIds.has(focusCommentId);
+  useEffect(() => {
+    if (!arrivalReady || !focusCommentId || arrivedRef.current === focusCommentId) return;
+    arrivedRef.current = focusCommentId;
+    if (!onAuthorPart) setCommentSheet({ highlight: focusCommentId });
+  }, [arrivalReady, focusCommentId, onAuthorPart]);
+  // The film stays in view above the drawer.
+  const watching = !!commentSheet && stage && videoPost;
+  useEffect(() => {
+    if (watching) listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, [watching]);
+  const peekComment = useMemo(
+    () => (stage ? firstWrittenComment(comments, (c) => (threadOnPage && authorThreadIds.has(String(c.id))) || isAuthorBlocked(c.address)) : undefined),
+    [stage, comments, threadOnPage, authorThreadIds],
+  );
   // Opened from a profile tab: the posts under this one are that tab's next
   // posts, and they keep loading as the reader scrolls.
   const profileFeed = useMemo(() => peekProfileFeedOrigin(tokenId), [tokenId]);
@@ -1841,15 +1843,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
   const handleStageAnchor = useCallback((y: number) => {
     stageAnchorRef.current = y;
   }, []);
-  // The comments tile opens the comments drawer, as on home.
-  const handleStageComment = openCommentSheet;
   const scrollToMedia = useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
-  }, []);
-  const toggleCommentSearch = useCallback(() => {
-    setCommentSearchOpen((open) => {
-      return !open;
-    });
   }, []);
 
   // No comments: no header, no "add yours" line. Comment still opens the
@@ -1909,7 +1904,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           prioritizeMedia
           onBack={watchBack}
           onStageAnchor={handleStageAnchor}
-          onCommentPress={handleStageComment}
+          onCommentPress={readComments}
         />
       ) : item && stage ? (
         // Every post opens as the same bento it is on the feed, video too,
@@ -1925,7 +1920,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
               fullContent
               disablePress
               prioritizeMedia
-              onCommentPress={handleStageComment}
+              onCommentPress={readComments}
             />,
             false,
           )}
@@ -1940,7 +1935,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           disablePress
           prioritizeMedia
           immersive
-          onCommentPress={openCommentSheet}
+          onCommentPress={readComments}
         />
       ) : item ? (
         // No bento: a text post lies flat and full width like the immersive
@@ -1953,7 +1948,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
             disablePress
             prioritizeMedia
             flat
-            onCommentPress={openCommentSheet}
+            onCommentPress={readComments}
           />,
           true,
         )
@@ -1972,36 +1967,31 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       {/* The author's thread is comment rows: it joins the post once the push
           has finished, with the rest of the comments, even when the comments
           arrived during the slide. */}
-      {!!item && !leanPost && (transitionSettled || embedded) && /^\d+$/.test(String(tokenId ?? "")) ? (
+      {!!item && (!stage || videoPost) && (transitionSettled || embedded) && /^\d+$/.test(String(tokenId ?? "")) ? (
         <EarnNftStrip action="like_post" targetId={String(tokenId)} style={{ paddingHorizontal: 12, paddingTop: 12 }} />
       ) : null}
-      {!!item && !leanPost && (transitionSettled || embedded) && (
-        <AuthorThreadBlock
-          entries={authorThreadEntries}
-          renderRow={(c) => renderCommentItem({ item: c })}
-          summarize={(c) => (c.content || "").trim() || (c.imageUrl || c.gifUrl ? t("dm.photo") : c.videoUrl ? t("dm.video") : c.audioUrl ? t("dm.voiceNote") : "")}
-          author={authorThreadTools}
-        />
+      {!!item && threadOnPage && (transitionSettled || embedded) && (authorThreadEntries.length > 0 || isPostAuthor) && (
+        <ThreadPane phone={stage}>
+          <AuthorThreadBlock
+            entries={authorThreadEntries}
+            renderRow={(c) => renderCommentItem({ item: c })}
+            summarize={(c) => (c.content || "").trim() || (c.imageUrl || c.gifUrl ? t("dm.photo") : c.videoUrl ? t("dm.video") : c.audioUrl ? t("dm.voiceNote") : "")}
+            author={authorThreadTools}
+          />
+        </ThreadPane>
+      )}
+      {stage && !(commentsDisabled && displayCommentCount === 0) && (
+        <PostCommentsPeek count={displayCommentCount} first={peekComment} onOpen={readComments} />
       )}
       {/* The comment tab row. Measured so the pinned copy can take over once
           it scrolls under the top of the screen. */}
-      {!postUnavailable && !noComments && !leanPost && (
+      {!postUnavailable && !noComments && !stageLayout && (
         <View onLayout={handleTabRowLayout}>
-          {stage ? (
-            <CommentsStageHeader
-              count={displayCommentCount}
-              sort={commentSort}
-              onSortChange={setCommentSort}
-              searchOpen={commentSearchOpen}
-              query={commentQuery}
-              onQueryChange={setCommentQuery}
-              onToggleSearch={toggleCommentSearch}
-            />
-          ) : renderCommentTabs()}
+          {renderCommentTabs()}
         </View>
       )}
     </View>
-  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, watchPage, watchBack, loading, privateError, loadError, postUnavailable, fetchData, openCommentSheet, isMinimal, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handleStageComment, handlePostBack, commentSort, commentSearchOpen, commentQuery, toggleCommentSearch, comments.length, setCommentQuery, noComments, leanPost, transitionSettled, embedded, tokenId]);
+  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, watchPage, watchBack, loading, privateError, loadError, postUnavailable, fetchData, readComments, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handlePostBack, noComments, transitionSettled, embedded, tokenId, onBackdrop, stageLayout, videoPost, threadOnPage, isPostAuthor, commentsDisabled, displayCommentCount, peekComment]);
 
   // The list is a pure component: it redraws its rows whenever one of its
   // props is a new object. Built inline, the header, footer, empty state and
@@ -2021,7 +2011,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     </View>
   ), [showAllCommentsRow, hasItem, tokenId, transitionSettled, handleContinuationLayout, profileFeed, continuationLoadSignal, morePostsGate, morePostsPlace, readingDown]);
   const commentsPending = hasItem && !noComments && (loading || (!transitionSettled && !embedded && !loadError));
-  const listEmpty = useMemo(() => (leanPost ? null : commentsPending ? (
+  const listEmpty = useMemo(() => (stageLayout ? null : commentsPending ? (
     <View className="px-4 py-3">
       <CommentsSkeleton />
     </View>
@@ -2044,7 +2034,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     <View className="px-4 py-6">
       <Text className="text-theme-neutrals-400 text-sm">{t("comments.noneYetAddYours")}</Text>
     </View>
-  )), [leanPost, commentsPending, hasItem, loadError, noComments, fetchData, isMinimal, t]);
+  )), [stageLayout, commentsPending, hasItem, loadError, noComments, fetchData, isMinimal, t]);
   const listContentStyle = useMemo(() => ({ paddingHorizontal: 0, paddingBottom: listBottomPadding }), [listBottomPadding]);
 
   // The name sits in bold wherever the language puts it. The sentence is
@@ -2063,8 +2053,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
     opacity: composerAway.value === 1 ? 0 : 1,
     transform: [{ translateY: composerAway.value * composerRoom }],
   }), [composerRoom]);
-
-  const stageGlassTint = isMinimal ? "rgba(0,0,0,0.2)" : "rgba(12,12,14,0.2)";
 
   const replyToName = replyTo?.user?.displayName || replyTo?.user?.username || t("dm.userFallback");
   const [replyingToBefore, replyingToAfter = ""] = t("governance.discussion.replyingTo", {
@@ -2115,7 +2103,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         ref={listRef}
         scrollEnabled={!commentMenu.lifting}
         showsVerticalScrollIndicator={false}
-        data={leanPost ? EMPTY_COMMENTS : listComments}
+        data={listComments}
         keyExtractor={commentKey}
         // An element, not the function: FlatList treats a function as a
         // component type, so every new renderHeader identity (loading flips,
@@ -2172,7 +2160,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       {stage && !embedded && <PostStageMiniPlayer tokenId={item?.tokenId ?? (item as any)?.id ?? tokenId} visible={showMini} onPress={scrollToMedia} />}
       {/* Nothing to comment on while the post is private, gone or failed to
           load. A saved draft stays in storage and comes back with the post. */}
-      {!postUnavailable && !leanPost && (
+      {!postUnavailable && !stageLayout && (
         <Reanimated.View
           pointerEvents={hideComposer ? "none" : "auto"}
           ref={composerRef}
@@ -2182,48 +2170,18 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           style={[{ position: "absolute", left: 0, right: 0, bottom: inputLift > 0 ? homeIndicator : bottomInset + restingGap }, composerStyle]}
           onLayout={(e) => setComposerHeight(e.nativeEvent.layout.height)}
         >
-        {/* The band under the box is page colour, so no post shows there. It
-            starts behind the box to fill in under the rounded corners. */}
-        {stage && restingGap > 0 && inputLift === 0 && (
-          <View
-            pointerEvents="none"
-            className="bg-theme-neutrals-900"
-            testID="post-composer-floor"
-            style={{ position: "absolute", left: 0, right: 0, top: Math.max(composerHeight - 14, 0), bottom: -restingGap }}
-          />
-        )}
         <Reanimated.View style={restStyle}>
         <View
-          className={stage ? undefined : "bg-theme-neutrals-900"}
-          testID={stage ? "post-stage-composer" : undefined}
-          // The phone dock samples the scrolling list through shared glass.
-          style={stage
-            ? {
-                position: "relative",
-                zIndex: 1,
-                // On iOS the lift already ends at the keyboard edge.
-                marginBottom: Platform.OS === "ios" && inputLift > 0 ? inputLift : inputLift + (restingGap > 0 ? 0 : 8),
-                marginTop: 4,
-                marginHorizontal: 10,
-                borderRadius: skin?.square ? 0 : 12,
-                borderWidth: 0,
-                overflow: "hidden",
-                backgroundColor: "transparent",
-              }
-            : isMinimal
+          className="bg-theme-neutrals-900"
+          style={isMinimal
             ? { marginBottom: inputLift, backgroundColor: "#000" }
             : skin
               ? { marginBottom: inputLift, backgroundColor: skin.page }
               : { marginBottom: inputLift }}
         >
-          {stage && (
-            <FrostedPill tint={stageGlassTint} borderRadius={skin?.square ? 0 : 12} bordered={false} />
-          )}
-          {!stage && (
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
-              <SheetFrost lift={inputLift > 0 ? homeIndicator + inputLift : bottomInset + restingGap} />
-            </View>
-          )}
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
+            <SheetFrost lift={inputLift > 0 ? homeIndicator + inputLift : bottomInset + restingGap} />
+          </View>
 
           {/* Mention suggestions */}
           <MentionSuggestions
@@ -2304,8 +2262,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
                   minWidth: 0,
                   flexDirection: composerOpen ? "column" : "row",
                   alignItems: composerOpen ? "stretch" : "center",
-                  backgroundColor: stage ? "rgba(255,255,255,0.04)" : isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
-                  borderWidth: stage ? 0 : 1,
+                  backgroundColor: isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
+                  borderWidth: 1,
                   borderColor: isMinimal ? MINIMAL_INPUT_LINE : "rgba(255,255,255,0.10)",
                   borderRadius: COMPOSER.radius,
                   paddingLeft: 12,
@@ -2529,11 +2487,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         )}
       </WhenOpened>
 
-      {showCommentSheet && tokenId != null && (
+      {commentSheet && tokenId != null && (
         <CommentBottomSheet
-          visible={showCommentSheet}
+          visible
           onClose={() => {
-            setShowCommentSheet(false);
+            setCommentSheet(null);
             // Pick up anything posted in the drawer.
             void fetchData();
           }}
@@ -2542,12 +2500,19 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
           replyPolicy={(item as any)?.replyPolicy}
           forKids={!!(item as any)?.forKids}
           postCreator={postCreator}
-          split={stageLayout && !videoPost}
+          split={stageLayout}
+          start={commentSheet.start}
+          highlightCommentId={commentSheet.highlight}
         />
       )}
       </View>
     </View>
   );
+}
+
+/** Phones: the author's thread is its own pane, so its words never lie on the scenery. */
+function ThreadPane({ phone, children }: { phone: boolean; children: React.ReactNode }) {
+  return phone ? <ScenePane edge style={styles.threadPane}>{children}</ScenePane> : <>{children}</>;
 }
 
 /** The co-author ask above a post the reader was invited onto. */

@@ -18,7 +18,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   Alert,
   StyleSheet,
 } from "react-native";
@@ -34,6 +33,8 @@ import { copyToClipboard } from "../../../libs";
 import { toastSuccess } from "../../../libs/toast";
 import type { Community, CommunityInviteLink, CommunityMember } from "../../../types/community";
 import LoadErrorState from "../../ui/LoadErrorState";
+import { KitButton } from "../../page/PageKit";
+import { ButtonLoader } from "../../DeHubLoader";
 
 /** How many links render before "Show more" — these sheets have no virtualisation. */
 const PAGE_SIZE = 30;
@@ -166,36 +167,27 @@ const InviteRow: React.FC<InviteRowProps> = ({ invite, busy, onCopy, onShare, on
 
       {!inactive && (
         <View className="flex-row flex-wrap items-center gap-2 mt-3">
-          <TouchableOpacity style={styles.secondaryBtn} onPress={() => onCopy(url)}>
-            <Icon name="Copy" size={14} color="#fff" />
-            <Text style={styles.secondaryBtnText}>
-              {t("communities.manage.copy", { defaultValue: "Copy" })}
-            </Text>
-          </TouchableOpacity>
+          <KitButton
+            variant="quiet"
+            label={t("communities.manage.copy", { defaultValue: "Copy" })}
+            icon={<Icon name="Copy" size={14} color="#fff" />}
+            onPress={() => onCopy(url)}
+          />
 
-          <TouchableOpacity style={styles.secondaryBtn} onPress={() => onShare(url)}>
-            <Icon name="Share2" size={14} color="#fff" />
-            <Text style={styles.secondaryBtnText}>
-              {t("communities.share", { defaultValue: "Share" })}
-            </Text>
-          </TouchableOpacity>
+          <KitButton
+            variant="quiet"
+            label={t("communities.share", { defaultValue: "Share" })}
+            icon={<Icon name="Share2" size={14} color="#fff" />}
+            onPress={() => onShare(url)}
+          />
 
-          <TouchableOpacity
-            style={[styles.secondaryBtn, busy && styles.btnDisabled]}
+          <KitButton
+            variant="quiet"
+            label={t("communities.manage.revoke", { defaultValue: "Revoke" })}
+            icon={busy ? <ButtonLoader /> : <Icon name="Trash2" size={14} color="#F4F4F5" />}
             onPress={() => onRevoke(invite)}
             disabled={busy}
-          >
-            {busy ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <>
-                <Icon name="Trash2" size={14} color="#F4F4F5" />
-                <Text style={[styles.secondaryBtnText, styles.destructiveText]}>
-                  {t("communities.manage.revoke", { defaultValue: "Revoke" })}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
+          />
         </View>
       )}
     </View>
@@ -378,19 +370,13 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           <CustomSwitch value={requiresApproval} onValueChange={setRequiresApproval} disabled={creating} />
         </View>
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, creating && styles.btnDisabled]}
+        <KitButton
+          label={t("communities.manage.createLink", { defaultValue: "Create link" })}
+          icon={creating ? <ButtonLoader /> : undefined}
           onPress={handleCreate}
           disabled={creating}
-        >
-          {creating ? (
-            <ActivityIndicator size="small" color="#000" />
-          ) : (
-            <Text style={styles.primaryBtnText}>
-              {t("communities.manage.createLink", { defaultValue: "Create link" })}
-            </Text>
-          )}
-        </TouchableOpacity>
+          style={{ marginTop: 16 }}
+        />
       </View>
 
       <View className="mt-5">
@@ -417,14 +403,12 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
               />
             ))}
             {invites.length > shown.length && (
-              <TouchableOpacity
-                style={styles.showMoreBtn}
+              <KitButton
+                variant="quiet"
+                label={t("communities.manage.showMore", { defaultValue: "Show more" })}
                 onPress={() => setVisibleCount((n) => n + PAGE_SIZE)}
-              >
-                <Text style={styles.showMoreText}>
-                  {t("communities.manage.showMore", { defaultValue: "Show more" })}
-                </Text>
-              </TouchableOpacity>
+                style={{ marginTop: 4 }}
+              />
             )}
           </>
         )}
@@ -483,38 +467,4 @@ const styles = StyleSheet.create({
   chipText: { color: "#a1a1aa", fontSize: 11 },
   chipMuted: { backgroundColor: "rgba(255,255,255,0.12)", borderColor: "rgba(255,255,255,0.25)" },
   chipMutedText: { color: "#F4F4F5" },
-  primaryBtn: {
-    marginTop: 16,
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryBtnText: { color: "#000", fontWeight: "700", fontSize: 14 },
-  secondaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  secondaryBtnText: { color: "#fff", fontSize: 12, fontWeight: "600" },
-  destructiveText: { color: "#F4F4F5" },
-  btnDisabled: { opacity: 0.6 },
-  showMoreBtn: {
-    marginTop: 4,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  showMoreText: { color: "#fff", fontSize: 13, fontWeight: "600" },
 });

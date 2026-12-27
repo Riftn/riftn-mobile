@@ -21,7 +21,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  ActivityIndicator,
   StyleSheet,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -32,6 +31,8 @@ import { fundTip, type TipFundingSource } from "../../libs/tip-funding";
 import { fundingErrorText } from "../../libs/tip-funding-error";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import TipPayWith, { tipStageLabel } from "../Tip/TipPayWith";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
 
 /** An unlock that cannot be sent yet because the wallet is short of DHB. */
 export interface PPVShortfall {
@@ -135,12 +136,8 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
 
       {shortfall.inTokens ? (
         <View style={styles.buttonRow}>
-          <TouchableOpacity onPress={onCancel} style={styles.closeBtn} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={styles.closeBtnText}>{t("ppv.notNow")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setBuyOpen(true)} style={styles.payBtn} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={styles.payBtnText}>{t("badgeShowcase.buyTokens")}</Text>
-          </TouchableOpacity>
+          <KitButton variant="quiet" label={t("ppv.notNow")} onPress={onCancel} style={{ flex: 1 }} />
+          <KitButton label={t("badgeShowcase.buyTokens")} onPress={() => setBuyOpen(true)} style={{ flex: 1 }} />
           <BuyDhbSheet visible={buyOpen} onClose={() => setBuyOpen(false)} onDelivered={onFunded} />
         </View>
       ) : inApp ? (
@@ -158,26 +155,20 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
           />
           {phase === "error" ? <Text style={styles.errorText}>{error}</Text> : null}
           <View style={styles.buttonRow}>
-            <TouchableOpacity
+            <KitButton
+              variant="quiet"
+              label={t("common.cancel")}
               onPress={phase === "funding" ? undefined : onCancel}
               disabled={phase === "funding"}
-              style={[styles.closeBtn, phase === "funding" && { opacity: 0.5 }]}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.closeBtnText}>{t("common.cancel")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+              style={{ flex: 1 }}
+            />
+            <KitButton
+              label={t("ppv.topUpAndUnlock")}
+              icon={phase === "funding" ? <ButtonLoader /> : undefined}
               onPress={handleTopUp}
               disabled={phase === "funding" || !payWith}
-              style={[styles.payBtn, (phase === "funding" || !payWith) && { opacity: 0.5 }]}
-              activeOpacity={0.7}
-            >
-              {phase === "funding" ? (
-                <ActivityIndicator size="small" color="#010305" />
-              ) : (
-                <Text style={styles.payBtnText}>{t("ppv.topUpAndUnlock")}</Text>
-              )}
-            </TouchableOpacity>
+              style={{ flex: 1 }}
+            />
           </View>
           {phase === "funding" && stageText ? (
             <View style={styles.statusRow}>
@@ -306,16 +297,6 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 4,
   },
-  closeBtn: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   closeBtnWide: {
     height: 46,
     borderRadius: 12,
@@ -327,19 +308,6 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  payBtn: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  payBtnText: {
-    color: "#010305",
     fontSize: 14,
     fontWeight: "600",
   },

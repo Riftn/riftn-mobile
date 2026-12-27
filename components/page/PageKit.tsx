@@ -49,9 +49,9 @@ export function useKitColors() {
     hairline: app.isMinimal ? MINIMAL_HAIRLINE : HAIRLINE,
     chipBg: immersive ? "#292929" : app.theme === "scroller" ? "#262628" : app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
     chipInk: immersive ? "#F1F1F1" : "rgba(255,255,255,0.72)",
-    activeBg: app.skin?.material === 'glass' ? app.skin.stripActive.backgroundColor : themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
+    activeBg: themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
     // The brighter accents (hazy, swarms, lavalamp, island) carry white ink, as on web.
-    activeInk: app.skin?.material === 'glass' || themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
+    activeInk: themed && BRIGHT_INK_THEMES.has(app.theme) ? "#FFFFFF" : "#0B0B0C",
     card: app.colors?.card ?? "#18181B",
     cardMaterial: app.skin?.card,
     page: app.skin?.page,

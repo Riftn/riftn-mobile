@@ -29,7 +29,6 @@ import {
   Pressable,
   TextInput,
   ScrollView,
-  ActivityIndicator,
   KeyboardAvoidingView,
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -46,6 +45,7 @@ import {
 } from "../../hooks/useAccountMarket";
 import type { AccountSale, MyAccountListing } from "../../services/account-market.service";
 import LoadErrorState from "../ui/LoadErrorState";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   isAuthed: boolean;
@@ -133,7 +133,9 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
             <Text style={styles.resumeText}>
               {sale.failureReason || t("accounts.resumeBody")}
             </Text>
-            <Pressable
+            <KitButton
+              label={t("accounts.resumeTransfer")}
+              icon={resumeClaim.isPending ? <ButtonLoader /> : undefined}
               onPress={() =>
                 resumeClaim.mutate({
                   listingId: sale.id,
@@ -143,11 +145,7 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
                 })
               }
               disabled={resumeClaim.isPending}
-              style={[styles.primaryBtn, resumeClaim.isPending && styles.disabled]}
-            >
-              {resumeClaim.isPending && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.primaryBtnText}>{t("accounts.resumeTransfer")}</Text>
-            </Pressable>
+            />
           </View>
           </PageSection>
         ))}
@@ -201,16 +199,13 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
           </View>
 
           <View style={styles.actions}>
-            <Pressable
+            <KitButton
+              label={active ? t("accounts.updateListing") : t("accounts.listForSale")}
+              icon={createListing.isPending ? <ButtonLoader /> : undefined}
               onPress={submit}
               disabled={!canSubmit}
-              style={[styles.primaryBtn, styles.grow, !canSubmit && styles.disabled]}
-            >
-              {createListing.isPending && <ActivityIndicator size="small" color="#09090B" />}
-              <Text style={styles.primaryBtnText}>
-                {active ? t("accounts.updateListing") : t("accounts.listForSale")}
-              </Text>
-            </Pressable>
+              style={{ flex: 1 }}
+            />
             {!!active && (
               <Pressable
                 onPress={() => cancelListing.mutate(active.id)}
@@ -325,7 +320,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: {},
 
-  emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingHorizontal: 32 },
 
   resumeCard: { gap: 10 },
   resumeTitle: { color: "#D4D4D8", fontSize: 14, fontWeight: "700" },
@@ -366,20 +360,7 @@ const styles = StyleSheet.create({
   keepText: { flex: 1, color: "#808089", fontSize: 11, lineHeight: 16 },
 
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
-  grow: { flex: 1 },
-  disabled: { opacity: 0.45 },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
-  },
   // The accent is near-white; its foreground has to be the near-black.
-  primaryBtnText: { color: "#09090B", fontSize: 14.5, fontWeight: "700", flexShrink: 0 },
   iconBtn: {
     width: 46,
     height: 46,
@@ -392,7 +373,6 @@ const styles = StyleSheet.create({
   },
 
   historyBlock: { gap: 8 },
-  historyTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", marginTop: 4 },
   row: {
     flexDirection: "row",
     alignItems: "center",

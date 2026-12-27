@@ -130,6 +130,7 @@ import { useOnOpen } from "../../hooks/useOnOpen";
 import { DrawerSurface, GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import KeyboardSpace, { useKeyboardSpace } from "../ui/KeyboardSpace";
+import { KitButton } from "../page/PageKit";
 
 const CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
 
@@ -690,13 +691,13 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
             </>
             )}
 
-            <TouchableOpacity style={styles.useBtn} onPress={confirm} disabled={uploading} activeOpacity={0.85} accessibilityRole="button" accessibilityState={{ busy: uploading, disabled: uploading }}>
-              <Text style={styles.useBtnText}>
-                {uploading
+            <KitButton
+              label={uploading
                   ? t("stages.uploading")
                   : t("copy.0418db35eb35", { defaultValue: "Use this sound" })}
-              </Text>
-            </TouchableOpacity>
+              onPress={confirm}
+              disabled={uploading}
+            />
           </View>
         ) : (
           <>
@@ -848,8 +849,6 @@ const styles = StyleSheet.create({
   partHint: { fontSize: 12, color: "#8A8D91" },
   lengthRow: { flexDirection: "row", gap: 8 },
   lengthChip: { flex: 1, height: 36 },
-  useBtn: { height: 50, borderRadius: 12, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  useBtnText: { fontSize: 16, fontWeight: "700", color: "#09090B" },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",

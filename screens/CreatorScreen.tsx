@@ -73,11 +73,7 @@ export default function CreatorScreen() {
   const user = useUser();
   const appTheme = useAppTheme();
   const themeName: string = appTheme.theme ?? (appTheme.isMinimal ? 'minimal' : 'system');
-  const glass = appTheme.skin?.material === 'glass';
-  const stage = useMemo(() => glass ? {
-    colors: ['rgba(225,255,255,0.28)', `rgba(${appTheme.accent.join(',')},0.24)`] as [string, string],
-    ink: '#efffff',
-  } : STAGE_ACCENT[themeName] ?? STAGE_ACCENT.system, [glass, themeName, appTheme.accent]);
+  const stage = STAGE_ACCENT[themeName] ?? STAGE_ACCENT.system;
   const accentInk = stage.ink;
   const { width } = useWindowDimensions();
   const half = Math.floor((width - PAD * 2 - GAP) / 2);
@@ -189,7 +185,7 @@ export default function CreatorScreen() {
         accessibilityLabel={item.label}
         onPress={item.open}
         className="border border-white/10 bg-theme-neutrals-800 p-3.5"
-        style={[glass && appTheme.skin?.card, { width: half, minHeight: 112, borderRadius: 16, gap: 12, justifyContent: 'space-between' }]}
+        style={{ width: half, minHeight: 112, borderRadius: 16, gap: 12, justifyContent: 'space-between' }}
       >
         <SceneGlass radius={16} />
         {iconUrl ? (
@@ -232,7 +228,7 @@ export default function CreatorScreen() {
             colors={stage.colors}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[glass && appTheme.skin?.card, { borderRadius: 16, flexDirection: 'row', alignItems: 'center', padding: 8, gap: 12 }]}
+            style={{ borderRadius: 16, flexDirection: 'row', alignItems: 'center', padding: 8, gap: 12 }}
           >
             <View className="h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.85)' }}>
               <SmartImage source={require('../assets/web-icons/dehub-coin.png')} style={{ width: 30, height: 30 }} contentFit="contain" />
@@ -254,7 +250,7 @@ export default function CreatorScreen() {
     </View>
   );
 
-  }, [t, themeName, half, nav, openStudio, accentInk, stage, query.isLoading, glass, appTheme.skin, wallet, tab, applyCharacter]);
+  }, [t, themeName, half, nav, openStudio, accentInk, stage, query.isLoading, wallet, tab, applyCharacter]);
   const renderAsset = useCallback(({ item }: { item: CreatorAsset }) => <CreatorLibraryCard item={item} posterUrl={item.posterUrl ?? previews[item.id]} width={half} />, [half, previews]);
 
   return (
@@ -357,7 +353,7 @@ function LibraryCardsLoading({ width }: { width: number }) {
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: PAD, paddingTop: GAP }}>
       {[0, 1, 2, 3, 4, 5].map((card) => (
-        <View key={card} className="overflow-hidden rounded-xl border border-white/10 bg-theme-neutrals-800" style={[skin?.material === 'glass' && skin.card, { width, borderRadius: 12 }]}>
+        <View key={card} className="overflow-hidden rounded-xl border border-white/10 bg-theme-neutrals-800" style={{ width, borderRadius: 12 }}>
           <View style={{ height: width, backgroundColor: 'rgba(255,255,255,0.04)' }} />
           <View style={{ padding: 12, gap: 8, height: 82 }}>
             <SkeletonBlock style={{ width: '88%', height: 11 }} />
@@ -392,7 +388,7 @@ const CreatorLibraryCard = memo(function CreatorLibraryCard({ item, posterUrl, w
             accessibilityLabel={t('creator.openGeneration', { prompt: item.prompt || item.modelName })}
             onPress={showOptions}
             className="overflow-hidden rounded-xl border border-white/10 bg-theme-neutrals-800"
-            style={[skin?.material === 'glass' && skin.card, { width: width }]}
+            style={{ width }}
           >
             <CreatorMediaPreview kind={item.kind} url={item.url} posterUrl={posterUrl} width={width} height={item.kind === 'audio' ? width * 0.6 : width} />
             <View className="p-3">

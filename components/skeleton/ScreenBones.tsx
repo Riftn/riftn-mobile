@@ -6,7 +6,7 @@ import { panesForPlainPage, splitPanes, type Bone } from '../../libs/bonePanes';
 import { skeletonFill } from '../../libs/skeleton-fill';
 import { useSceneText } from '../../theme/sceneText';
 import { FrostAt, useCardFrost } from '../theme/CardFrost';
-import { FeedPillBrackets, FeedPillSurface } from '../ui/FeedPillSurface';
+import { FeedPillSurface } from '../ui/FeedPillSurface';
 
 /**
  * [measured width, height, top inset, "x,y,w,h,radius,kind;…"]: a page's real
@@ -174,7 +174,7 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
           width: right - left,
           ...(runsOn ? { bottom: -r } : { height: h }),
         };
-        if (bar) return <View key={`pane-${i}`} style={place}><FeedPillSurface /><FeedPillBrackets /></View>;
+        if (bar) return <View key={`pane-${i}`} style={place}><FeedPillSurface /></View>;
         const radius = square ? 0 : r;
         const blurred = frosted && !!skin;
         return (

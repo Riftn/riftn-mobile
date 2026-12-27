@@ -73,7 +73,7 @@ export function DangerZone({ community, membership, onClose }: DangerZoneProps) 
     [members, owner],
   );
   const lookup = useMemo(() => eligible.map((m) => m.wallet_address), [eligible]);
-  const { byAddress: identities } = useMemberIdentities(lookup);
+  const { byAddress: identities, isLoading: namesLoading } = useMemberIdentities(lookup);
 
   const candidates = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -204,6 +204,7 @@ export function DangerZone({ community, membership, onClose }: DangerZoneProps) 
               return (
                 <View key={member.id} className="border-b border-white/5">
                   <MemberIdentity
+                    waiting={namesLoading}
                     address={member.wallet_address}
                     identity={identities.get(member.wallet_address.toLowerCase())}
                     trailing={

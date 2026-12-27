@@ -8,7 +8,7 @@ import { tokenLabel } from '../../../libs/token-label';
  */
 
 import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, Image } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../../ui/CustomSwitch";
@@ -19,6 +19,8 @@ const DEHUB_COIN = require("../../../assets/web-icons/dehub-coin.png");
 import { toastError, toastSuccess } from "../../../libs/toast";
 import type { Community, CommunityMember } from "../../../types/community";
 import { TopHolders } from "../TopHolders";
+import { KitButton } from "../../page/PageKit";
+import { ButtonLoader } from "../../DeHubLoader";
 
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
@@ -146,15 +148,13 @@ export function HoldersTab({ community, onSaved }: { community: Community; membe
               placeholderTextColor="#8B8D90"
             />
 
-            <TouchableOpacity
+            <KitButton
+              label={t("communities.holderGate.save", { defaultValue: "Save holder rule" })}
+              icon={saving ? <ButtonLoader /> : undefined}
               onPress={() => valid && write({ chainId, token: token.toLowerCase(), min: minNumber, symbol: meta.symbol, decimals: meta.decimals ?? 18 })}
               disabled={!valid || saving}
-              style={[styles.saveBtn, (!valid || saving) && { opacity: 0.5 }]}
-            >
-              {saving ? <ActivityIndicator size="small" color="#000" /> : (
-                <Text style={styles.saveText}>{t("communities.holderGate.save", { defaultValue: "Save holder rule" })}</Text>
-              )}
-            </TouchableOpacity>
+              style={{ marginTop: 16 }}
+            />
           </View>
         )}
       </View>
@@ -194,6 +194,4 @@ const styles = StyleSheet.create({
   choiceActive: { backgroundColor: "#fff", borderColor: "#fff" },
   choiceText: { color: "#a1a1aa", fontSize: 12, fontWeight: "600" },
   choiceTextActive: { color: "#000" },
-  saveBtn: { marginTop: 16, height: 40, borderRadius: 12, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  saveText: { color: "#000", fontSize: 14, fontWeight: "600" },
 });

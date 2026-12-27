@@ -190,10 +190,7 @@ export function FanBadgeSheet({ onClose, onStake, demo }: { onClose: () => void;
               />
             </View>
           ) : (
-            <>
-              <Text className="text-white/60" style={{ fontSize: 12, textAlign: "center" }}>{t("fanBadge.stakersOnly")}</Text>
-              <KitButton onPress={onStake} label={t("fanBadge.stakeToUnlock")} />
-            </>
+            <KitButton onPress={onStake} label={t("fanBadge.stakeToUnlock")} />
           )}
         </View>
       </View>

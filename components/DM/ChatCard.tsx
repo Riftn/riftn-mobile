@@ -43,8 +43,8 @@ function ChatCardComponent({
   checked?: boolean;
   testID?: string;
 }) {
-  const { isMinimal, theme, skin } = useAppTheme();
-  const winterCard = theme === "winter" && skin?.card;
+  const { isMinimal, skin } = useAppTheme();
+  const paneCard = skin?.material === "scene" && skin.card;
   const accent = useChatCardAccent();
   const { messagesPills } = useAppPrefs();
   // Colourful: each chat is its own rounded glowing card (karincatraders' mocks).
@@ -55,11 +55,11 @@ function ChatCardComponent({
   // The clean list (2026-11-24, phones): no card, a hairline that starts
   // where the text does, and a small dot on the left edge for something new.
   return (
-    <FrostCard style={[styles.row, winterCard, checked && (winterCard
+    <FrostCard style={[styles.row, paneCard, checked && (paneCard
       ? { borderColor: accent, borderTopColor: accent }
       : { backgroundColor: "rgba(255,255,255,0.06)" })]} testID={testID}>
       {children}
-      {!winterCard && <View pointerEvents="none" style={[styles.line, isMinimal && { backgroundColor: MINIMAL_HAIRLINE }]} />}
+      {!paneCard && <View pointerEvents="none" style={[styles.line, isMinimal && { backgroundColor: MINIMAL_HAIRLINE }]} />}
       {unread ? (
         <View pointerEvents="none" testID="chat-card-unread" style={[styles.dot, { backgroundColor: accent }]} />
       ) : null}
@@ -73,8 +73,8 @@ export type ChatListTab = "all" | "unread" | "groups" | "requests";
 
 /** The clean list runs edge to edge with no gap; each row carries its own 16px inset. */
 export function useChatListSpacing(): { gap: number; inset: number } {
-  const { theme } = useAppTheme();
-  return theme === "winter" ? { gap: 10, inset: 12 } : { gap: 0, inset: 0 };
+  const { skin } = useAppTheme();
+  return skin?.material === "scene" ? { gap: 10, inset: 12 } : { gap: 0, inset: 0 };
 }
 
 const styles = StyleSheet.create({

@@ -5,16 +5,15 @@ import RouteLoadingShell from "../../navigation/RouteLoadingShell";
 
 const mockGoBack = jest.fn();
 let mockLook: { theme: string; skin?: object } = { theme: "winter", skin: {} };
-let mockWidth = 390;
 jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", FrostCard: "View", useCardFrost: () => false }));
 jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
-jest.mock('../../components/ui/FeedPillSurface', () => ({ FeedPillSurface: 'FeedPillSurface', FeedPillBrackets: 'FeedPillBrackets' }));
+jest.mock('../../components/ui/FeedPillSurface', () => ({ FeedPillSurface: 'FeedPillSurface'}));
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ canGoBack: () => true, goBack: mockGoBack }) }));
 jest.mock("react-native", () => ({
   View: "View", Pressable: "Pressable", Platform: { OS: "android" },
   StyleSheet: { absoluteFill: {} },
-  Dimensions: { get: () => ({ width: mockWidth, height: 844 }), addEventListener: () => ({ remove() {} }) },
+  Dimensions: { get: () => ({ width: 390, height: 844 }), addEventListener: () => ({ remove() {} }) },
 }));
 jest.mock("../../context/ThemeContext", () => ({
   useAppTheme: () => ({ isLight: false, pageColors: { background: "#000" }, ...mockLook }),
@@ -65,7 +64,5 @@ it("has no logo bar where the post page has none", () => {
   mockLook = { theme: "immersive" };
   expect(open("FeedDetail").root.findByType("PostFeedNav" as any).props.withLogo).toBe(false);
   mockLook = { theme: "winter", skin: {} };
-  mockWidth = 800;
-  expect(open("FeedDetail").root.findByType("PostFeedNav" as any).props.withLogo).toBe(false);
-  mockWidth = 390;
+  expect(open("FeedDetail").root.findByType("PostFeedNav" as any).props.withLogo).toBe(true);
 });

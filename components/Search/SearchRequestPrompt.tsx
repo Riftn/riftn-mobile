@@ -56,7 +56,7 @@ export default function SearchRequestPrompt({ query, source, onOpenRequests }: P
     });
   };
 
-  const card = [{ borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", padding: 12 }, skin?.material === "glass" ? skin.card : null];
+  const card = [{ borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", padding: 12 }];
 
   if (sent) {
     return (
