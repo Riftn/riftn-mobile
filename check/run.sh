@@ -41,7 +41,7 @@ adb install -g -r ready.apk | tail -1
 restart; sleep 60; shot 00-first
 DB=/data/data/$PKG/databases/RKStorage
 $A am force-stop $PKG; sleep 1
-if [ "$THEME" != winter ]; then
+if [ "$THEME" != system ]; then
   $A "sqlite3 $DB \"INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('dehub.theme','$THEME');\""
 fi
 for KV in dehub.winterNotice=1 riftn.xmasIntroSeen=2026; do
