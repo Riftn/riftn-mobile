@@ -1,0 +1,14 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+c01-type | link https://riftn.com/app/post/10361 ; wait 12 ; shot page ; tap Comments, ; wait 5 ; shot list ; tap Type here ; wait 4 ; shot keys ; type hello there ; wait 3 ; shot typed ; back ; wait 3 ; shot nokeys ; back ; wait 4 ; shot closed
+-h1 | link https://riftn.com/app ; wait 6
+c02-reply | link https://riftn.com/app/post/10361 ; wait 12 ; tap Comments, ; wait 5 ; tap Reply ; wait 6 ; shot reply ; back ; wait 3 ; back ; wait 4 ; shot after
+-h2 | link https://riftn.com/app ; wait 6
+c03-attach | link https://riftn.com/app/post/10361 ; wait 12 ; tap Comments, ; wait 5 ; tap Attach a photo ; wait 5 ; shot tray ; back ; wait 3 ; tap Type here ; wait 4 ; tap Attach a photo ; wait 5 ; shot tray2 ; back ; wait 3 ; back ; wait 3
+-h3 | link https://riftn.com/app ; wait 6
+c04-end | link https://riftn.com/app/post/7833 ; wait 12 ; swipe 360 1100 360 600 400 ; wait 2 ; tap Comments, ; wait 5 ; swipe 360 1100 360 300 200 ; wait 1 ; swipe 360 1100 360 300 200 ; wait 1 ; swipe 360 1100 360 300 200 ; wait 1 ; swipe 360 1100 360 300 200 ; wait 3 ; shot end ; back ; wait 3
+-h4 | link https://riftn.com/app ; wait 6
+c05-video | link https://riftn.com/app/post/7833 ; wait 12 ; xy 360 450 ; wait 3 ; shot controls ; xy 360 450 ; wait 5 ; shot gone ; back ; wait 4
+c06-stories | xy 66 335 ; wait 7 ; back ; wait 4 ; xy 170 335 ; wait 7 ; back ; wait 4 ; xy 655 335 ; wait 8 ; back ; wait 4
+c07-tv | xy 560 335 ; wait 8 ; back ; wait 4 ; xy 560 335 ; wait 8 ; back ; wait 4
+c08-chat | link https://riftn.com/app/communities/dehub?tab=chat ; wait 12 ; shot chat ; swipe 360 600 360 1100 300 ; wait 3 ; tap Members ; wait 5 ; shot members ; back ; wait 4
+c09-messages | xy 265 1412 ; wait 8 ; shot messages ; swipe 360 1100 360 500 300 ; wait 3 ; back ; wait 4

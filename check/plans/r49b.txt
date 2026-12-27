@@ -1,0 +1,22 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+g01-game | link https://riftn.com/arcade/street-slayer ; wait 16 ; shot game ; back ; wait 5 ; shot after
+-h1 | link https://riftn.com/app ; wait 6
+g02-chess | link https://riftn.com/arcade/kings-gambit/online ; wait 12 ; shot chess ; back ; wait 5
+-h2 | link https://riftn.com/app ; wait 6
+g03-wrap | link https://riftn.com/app/wrap-up/mike ; wait 14 ; shot wrap1 ; xy 560 800 ; wait 4 ; shot wrap2 ; xy 560 800 ; wait 4 ; shot wrap3 ; back ; wait 5
+-h3 | link https://riftn.com/app ; wait 6
+g04-tag | link https://riftn.com/app?sheets=129-130 ; wait 12
+g05-radio | link https://riftn.com/app?sheets=81-84 ; wait 20
+g06-studio | link https://riftn.com/app?sheets=165-166 ; wait 12
+g07-flow | link https://riftn.com/app?sheets=110-111 ; wait 12
+g08-picker | link https://riftn.com/app?sheets=18-19 ; wait 12
+g09-group | link https://riftn.com/app?sheets=35-36 ; wait 12
+-h4 | link https://riftn.com/app ; wait 6
+g10-build | link https://riftn.com/app/features ; wait 14 ; shot build ; tap Options ; wait 5 ; shot options ; back ; wait 4 ; back ; wait 4
+g11-books | link https://riftn.com/app/books ; wait 12 ; shot books ; xy 180 700 ; wait 9 ; shot book ; back ; wait 5
+-h5 | link https://riftn.com/app ; wait 6
+g12-coin | link https://riftn.com/app/launchpad ; wait 14 ; shot coins ; xy 360 800 ; wait 9 ; shot coin ; back ; wait 5
+-h6 | link https://riftn.com/app ; wait 6
+g13-market | link https://riftn.com/app/stores ; wait 14 ; shot stores ; xy 180 900 ; wait 9 ; shot product ; back ; wait 5
+g14-drafts | link https://riftn.com/app/drafts ; wait 9 ; shot drafts ; back ; wait 4
+g15-work | link https://riftn.com/app/work ; wait 12 ; shot work ; xy 360 700 ; wait 8 ; shot job ; back ; wait 5
