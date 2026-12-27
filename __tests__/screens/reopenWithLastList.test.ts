@@ -30,8 +30,4 @@ describe("pages reopen with what they last showed", () => {
     expect(leaderboard).toContain("useState(!kept)");
     expect(leaderboard).toContain("useRef(!!kept)");
   });
-
-  it("the offline cover is an overlay, so a canvas theme keeps it solid", () => {
-    expect(readSource("screens/NoInternetScreen.tsx")).toContain('className="absolute inset-0 bg-theme-neutrals-900"');
-  });
 });

@@ -30,7 +30,7 @@ export interface CollapsingProfileHeaderProps {
 
 /** Floating Back over the cover, until the tab row pins and carries its own
  *  Back and Follow. There is no compact name bar in between. */
-export default function CollapsingProfileHeader({ tabsPinned, tabsNear, canGoBack = true, onBackPress, menu }: CollapsingProfileHeaderProps) {
+export default function CollapsingProfileHeader({ scrollY, tabsPinned, tabsNear, canGoBack = true, onBackPress, menu }: CollapsingProfileHeaderProps) {
   const { theme } = useAppTheme();
   const scroller = theme === 'scroller';
   const [pinned, setPinned] = useState(false);
@@ -46,7 +46,7 @@ export default function CollapsingProfileHeader({ tabsPinned, tabsNear, canGoBac
 
   return (
     <Animated.View pointerEvents={pinned ? 'none' : 'box-none'} accessibilityElementsHidden={pinned} importantForAccessibility={pinned ? 'no-hide-descendants' : 'auto'} style={[styles.bar, barVisibility]}>
-      <ProfileCoverBack canGoBack={canGoBack} onBackPress={onBackPress} />
+      <ProfileCoverBack scrollY={scrollY} canGoBack={canGoBack} onBackPress={onBackPress} />
       {!!menu && <View pointerEvents="box-none" style={styles.content}>{menu}</View>}
       {scroller && !menu && <ScrollerMenuButton />}
     </Animated.View>

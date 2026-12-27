@@ -32,10 +32,10 @@ describe.each([
 });
 
 describe("job detail page", () => {
-  it("keeps a KeyboardAvoidingView only inside its modal", () => {
+  it("leaves the keyboard to the screen pan, and to the drawer for the rejection reason", () => {
     const source = read("screens/WorkJobDetailScreen.tsx");
-    expect(source.match(/<KeyboardAvoidingView/g)).toHaveLength(1);
-    expect(source).toContain('<KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalBackdrop}>');
+    expect(source).not.toContain("<KeyboardAvoidingView");
+    expect(source).toMatch(/<GlassModal visible=\{!!rejectTarget\}.*presentation="bottom"/);
   });
 });
 
