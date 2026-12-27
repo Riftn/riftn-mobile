@@ -24,11 +24,11 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, nav: threebutton, mode: film, plan: r59, part: 0, parts: 1, ours: 0 }
-          - { theme: jungle, nav: gestural, mode: film, plan: r59, part: 0, parts: 1, ours: 0 }
-          - { theme: war, nav: threebutton, mode: film, plan: r59, part: 0, parts: 1, ours: 0 }
-          - { theme: system, nav: threebutton, mode: film, plan: r59, part: 0, parts: 1, ours: 0 }
-          - { theme: hazy, nav: gestural, mode: film, plan: r59, part: 0, parts: 1, ours: 0 }
+          - { theme: winter, nav: threebutton, mode: film, plan: r62, part: 0, parts: 1, ours: 0 }
+          - { theme: horror, nav: gestural, mode: film, plan: r62, part: 0, parts: 1, ours: 0 }
+          - { theme: island, nav: threebutton, mode: film, plan: r62, part: 0, parts: 1, ours: 0 }
+          - { theme: cosmic, nav: gestural, mode: film, plan: r62, part: 0, parts: 1, ours: 0 }
+          - { theme: system-light, nav: threebutton, mode: film, plan: r62, part: 0, parts: 1, ours: 0 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

@@ -1,0 +1,12 @@
+warmin | stop ; wait 2 ; start ; wait 45 ; shot home
+h01-person | link https://riftn.com/arnoud ; wait 14 ; shot person ; swipe 360 1200 360 900 300 ; wait 2 ; shot personbit ; swipe 360 1200 360 300 300 ; wait 3 ; shot persondown ; xy 56 180 ; wait 4 ; shot personback
+h02-stats | link https://riftn.com/stats ; wait 14 ; shot stats ; swipe 360 1200 360 300 300 ; wait 2 ; swipe 360 1200 360 300 300 ; wait 3 ; shot statsdown
+h03-work | link https://riftn.com/app/work ; wait 14 ; shot work ; xy 360 900 ; wait 8 ; shot job ; swipe 360 1200 360 300 300 ; wait 3 ; shot jobdown
+h04-cinema | link https://riftn.com/cinema ; wait 14 ; shot cinema ; swipe 360 1200 360 300 300 ; wait 3 ; shot cinemadown
+h05-launch | link https://riftn.com/app/launchpad ; wait 14 ; shot launch ; xy 360 900 ; wait 8 ; shot coin
+h06-dao | link https://riftn.com/dao ; wait 14 ; shot dao ; swipe 360 1200 360 300 300 ; wait 3 ; shot daodown
+h07-books | link https://riftn.com/app/books ; wait 14 ; shot books ; xy 200 1000 ; wait 8 ; shot book
+h08-events | link https://riftn.com/app/events ; wait 14 ; shot events ; xy 360 900 ; wait 8 ; shot event
+h09-music | link https://riftn.com/app/music ; wait 14 ; shot music ; swipe 360 1200 360 300 300 ; wait 3 ; shot musicdown
+h10-okey | link https://riftn.com/arcade/okey ; wait 14 ; shot okey ; swipe 360 1200 360 300 300 ; wait 3 ; shot okeydown
+h11-packs | link https://riftn.com/app/packs ; wait 14 ; shot packs ; xy 360 900 ; wait 8 ; shot pack
