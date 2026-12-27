@@ -771,14 +771,21 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   /** Any file on the phone: audio, video, a photo or a document. */
   const handlePickAnyFile = useCallback(async () => {
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
+      const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true, multiple: true });
       if (result.canceled || !result.assets?.[0]) return;
       const file = await readFile(result.assets[0]);
       if (!file) return;
       if (file.type === "image" || file.type === "video") {
-        addToStudio([file]);
+        const items: ChatMediaAttachment[] = [file];
+        for (const asset of result.assets.slice(1, 10)) {
+          const item = await readFile(asset);
+          if (item?.type === "image" || item?.type === "video") items.push(item);
+        }
+        if (items.length < result.assets.length) toastInfo(t("shareIn.onlyFirst"));
+        addToStudio(items);
         return;
       }
+      if (result.assets.length > 1) toastInfo(t("shareIn.onlyFirst"));
       setGifUrl(null);
       setStudio([]);
       setMedia(file);
