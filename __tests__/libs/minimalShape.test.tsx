@@ -139,6 +139,21 @@ describe('canvas theme pages and floating surfaces', () => {
     expect(bg(getByTestId('sheet-inline'))).toBe(solid);
   });
 
+  it('lets the scenery through a profile on iPhone, and keeps a sheet opened from it solid', () => {
+    const { Modal } = require('react-native');
+    const { SceneSurfaceScope } = require('../../libs/jsx/surface');
+    const { getByTestId } = render(
+      <Modal transparent>
+        <SceneSurfaceScope>
+          <View testID="profile" className="flex-1 bg-theme-neutrals-900" />
+          <Modal><View testID="sheet" className="bg-theme-neutrals-900" /></Modal>
+        </SceneSurfaceScope>
+      </Modal>,
+    );
+    expect(bg(getByTestId('profile'))).toBe(veil);
+    expect(bg(getByTestId('sheet'))).toBe(solid);
+  });
+
   it('keeps a sheet solid when the screen that opens it creates its contents', () => {
     const { Modal } = require('react-native');
     const Sheet = ({ children }: { children: React.ReactNode }) => <Modal>{children}</Modal>;

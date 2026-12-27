@@ -604,7 +604,7 @@
     "200c05f0c075": "无法为智能帐户导出私钥。使用进口/本地钱包。",
     "2068c67e4b97": "咖啡馆菜单上列出了浓缩咖啡、扁平白葡萄酒和茶",
     "2074fadab822": "查看舞台",
-    "2095b6344189": "无法读取Base或BNB Chain上的DHB余额",
+    "2095b6344189": "无法读取Base或BNB Chain上的代币余额",
     "209d989eb7bf": "来自服务器的付款交易无效。请重试。",
     "21026705cfc3": "直播需要设置缩略图。",
     "212400eb3604": "舞蹈练习时间",
@@ -661,7 +661,7 @@
     "2c3583161a5f": "您可以在此设备上保留 {{value1}} 个档案",
     "2c6ef73fc9e2": "乌尔都语",
     "2cb98d5ef4ac": "一个成年人手里拿着一块黑巧克力",
-    "2d34f6196636": "{{value1}} 不够交换到足够的DHB",
+    "2d34f6196636": "{{value1}} 不够交换到足够的代币",
     "2d38c456a2ec": "拉丁语",
     "2d46a8b3e864": "通往船长的隧道",
     "2d4a48f1702e": "这个提示被模型的安全过滤器阻止了。尝试用不同的方式描述它。",
@@ -768,7 +768,7 @@
     "400bab0f0c7b": "海岸线与海洋相遇的地方",
     "402a1d0d6737": "新手星球卡",
     "40345a8f538e": "您的钱包已更改或无法检查。关闭此屏幕并再试一次。",
-    "404b95ecc333": "DHB金额不可用",
+    "404b95ecc333": "代币金额不可用",
     "4055d45303d8": "一件大衣的模型",
     "405d438698a8": "Bigguy Karate舞蹈挑战",
     "40b93447f633": "您的手机无法读取或安全保存钱包。请尝试在不重新安装应用程序或清除其数据的情况下再试一次。",
@@ -844,7 +844,7 @@
     "4d8a0bff64c5": "无法替换该图片",
     "4da10f1fbb17": "设置",
     "4dc5f1795260": "數量太少了",
-    "4de6a6dfbfe9": "你没有足够的DHB，你持有{{value1}}。",
+    "4de6a6dfbfe9": "你没有足够的代币，你持有{{value1}}。",
     "4dea37c7724e": "池状态超时。请再试一次。",
     "4deae69e50af": "聊天与通讯",
     "4df4dd5fc0be": "在 Solana 帖子中无法获得赏金。",
@@ -860,7 +860,7 @@
     "504dd8463841": "该设备缺少一个项目源",
     "50b673fa43b4": "赏金金额不正确！",
     "50c1bea5bfee": "未能确认付款",
-    "50dd27affcc8": "签名钱包不匹配此DHB地址",
+    "50dd27affcc8": "签名钱包不匹配此钱包地址",
     "50f8429f0d7c": "{{value1}} 已移除",
     "51386f3a6a6a": "Solana广播失败：{{value1}}",
     "51452941c07c": "{{value1}}吋前",
@@ -1332,7 +1332,7 @@
     "ad73ec994362": "网络上传错误",
     "adb82dc1384a": "倫敦精英氣質",
     "ae279fd74c6b": "大胆、运动、运动",
-    "ae5a88fbe8b8": "選一個以 `/` 開頭的 Riftn 目的地啥的。",
+    "ae5a88fbe8b8": "選一個以 / 開頭的 Riftn 目的地啥的。",
     "ae8d723d4d6e": "交易已还原。未确认更改。",
     "aea5cab3f160_one": "·创建{{count}}书签文件夹，填充{{value1}}",
     "aea5cab3f160_other": "·创建{{count}}书签文件夹，填充{{value1}}",
@@ -1543,7 +1543,6 @@
     "d15e3bcbd07a": "共享项目历史不可用",
     "d1921054d40b": "機械手錶機構",
     "d19a16ec7da6": "一张摆放陶器和画笔的桌子",
-    "d19d9442bb64": "需要设备锁定",
     "d20cd42ac367": "偶像结局",
     "d21cb52d8dd9": "一個成年模特兒，戴著雕塑式的銀色耳環。",
     "d22059721c27": "此钱包副本使用密码解锁，而不是生物识别。",
@@ -1555,7 +1554,7 @@
     "d2f93ee383fa": "图片已复制",
     "d30dc251d1dc": "挖矿成本{{value1}} {{value2}} — 充值后再试一次。",
     "d369bf9fe70c": "余额不足",
-    "d37ad7829165": "DHB无法在此网络上发送。",
+    "d37ad7829165": "代币无法在此网络上发送。",
     "d3b5f68b4641": "Solana支付失败：{{value1}}",
     "d3ebc3fed645": "打击舞",
     "d3f74b46d00a": "计划没有被保存",
@@ -1644,7 +1643,7 @@
     "e51c5f7d0545": "资料更新失败",
     "e534338e293d": "转移被撤销。未记录任何支付；您可以重试支付。",
     "e5935a46b477": "宠物编辑",
-    "e602fff0b674": "每个额外的按钮需要文本和一个以 `/` 开头的 Riftn 目的地",
+    "e602fff0b674": "每个额外的按钮需要文本和一个以 / 开头的 Riftn 目的地",
     "e6255632a5bb": "无法保存图片",
     "e66dce25fbed": "一个穿着毛衣和皮靴的成年人在行走",
     "e6bae7d28e51": "奖励代币无效！",
@@ -1961,7 +1960,7 @@
     "5b1a77cb0894": "仇恨言論",
     "5bf941d509e0": "真实的图像和准确的文本",
     "5c3ce8d496e2": "離線",
-    "5ca0a3629fd9": "*斜體文字*",
+    "5ca0a3629fd9": "斜體文字",
     "5ce4aeba4357": "删除失败",
     "5d788f95f78a": "排名變化 (↑↓)",
     "5dc85dbc155e": "BNB Chain",
@@ -5187,7 +5186,7 @@
         "categoryHint": "加入任何類別名稱，以逗號分隔，最多20個。一篇文章可以符合任何選擇的類別。留空則為所有類別。",
         "categoryPlaceholder": "精確類別名稱",
         "dislike": "不喜歡",
-        "filterHelp": "留空過濾器則為所有文章。當兩者都設定時，兩者都要符合。現有反應保留；選擇相反反應則會改變它。",
+        "filterHelp": "留空過濾器則為所有文章。",
         "last1h": "過去一小時",
         "last30d": "過去30天"
       }
@@ -5205,7 +5204,7 @@
     "creating": "创建中...",
     "cancel": "取消",
     "createNew": "创建新代理",
-    "noAgents": "还无代理。创建第一个！",
+    "noAgents": "还无代理",
     "active": "活跃",
     "inactive": "不活跃",
     "apiKey": "API密钥",
@@ -5440,7 +5439,7 @@
     "newRun": "开始新的运行",
     "loadMoreMedia": "加载更多媒体",
     "invalidGraph": "请检查连线：每个输入都需要兼容的来源，且图中不能有循环。",
-    "unsupportedNode": "此节点暂时无法在原生表单中运行。请用网页画布处理此流程。",
+    "unsupportedNode": "请用网页画布处理此流程。",
     "missingPrompt": "请连接一个带提示词的文字节点。",
     "invalidSettings": "所选模型不支持这些设置。",
     "missingCapturedFrame": "在把此视频用作图片输入前，请先在网页画布上截取一帧。",
@@ -5476,7 +5475,7 @@
     "signIn": "登录",
     "password": "密码",
     "continuePasskey": "使用指纹继续",
-    "passkeyIntro": "汝个指纹抑或面孔就系汝个账号。毋须记，毋须打。",
+    "passkeyIntro": "汝个指纹抑或面孔就系汝个账号。",
     "passkeySignIn": "用指纹登录",
     "passkeyCreate": "创建新账号",
     "passkeyNotLinked": "尚无账号同该指纹关联。请创建新账号。",
@@ -7097,7 +7096,7 @@
     "quotesTab": "引用",
     "noQuotesYet": "嘸句號",
     "noRepostsYet": "尚无转发",
-    "glossaryTipDesc": "直接将 Riftn 代币发送给内容创作者，以奖励他们的内容。小费会记录在链上。",
+    "glossaryTipDesc": "直接将 Riftn 代币发送给内容创作者，以奖励他们的内容。",
     "glossaryPpvDesc": "需要支付 Riftn 代币才能解锁的高级内容。创作者设定价格并从每次观看中赚取收入。",
     "glossaryDhbTokenDesc": "代币 是 Riftn 代币的股票代码，是 Riftn 的原生实用代币。用于打赏、按次付费内容、治理投票和质押。",
     "glossaryWalletDesc": "您的链上钱包，持有您的 Riftn 代币和其他加密资产。",
@@ -7141,7 +7140,7 @@
       "standard": "标准",
       "openTheChallenge": "开启挑战",
       "openChallenges": "开放的挑战",
-      "noChallenges": "没有人等待。开启一个挑战并守住棋盘。",
+      "noChallenges": "没有人等待",
       "you": "（你）",
       "firstBattle": "第一场对战",
       "record": "{{wins}} 胜 · {{losses}} 负 · {{draws}} 平",
@@ -7903,7 +7902,7 @@
       "private": "离线记录",
       "more": "显示更多（{{left}}条款）",
       "addresses": "地址查看",
-      "footnote": "链上条目链接到交易本身。卡支付和计划发票没有公共记录，因此它们以每天的总额和支付的数量显示。历史和今天的DHB支付使用的美元金额使用当天的价格，今天的DHB支付使用今天的价格，如“被计算的内容”中所述。",
+      "footnote": "链上条目链接到交易本身。卡支付和计划发票没有公共记录，因此它们以每天的总额和支付的数量显示。历史和今天的代币支付使用的美元金额使用当天的价格，今天的代币支付使用今天的价格，如“被计算的内容”中所述。",
       "missing": "本窗口内没有内容，因为无法读取：{{sources}}。"
     },
     "taxLedger": {
@@ -9144,7 +9143,7 @@
     "updateFailed": "更新貼文失敗",
     "onShopBoard": "在 Shop 版塊的 {{count}}",
     "addToShopBoard": "新增至 Shop 版塊",
-    "shopBoardHint": "您在 Shop 按鈕開啟的商店商品列表和聯盟連結。您可以新增 {{allowance}}。",
+    "shopBoardHint": "您可以新增 {{allowance}}。",
     "commentsOff": "留言已關閉",
     "allowComments": "允許留言",
     "markMature": "标记为成人内容",
@@ -11019,7 +11018,7 @@
       "progressRounded": "圆形端点",
       "seriesPatterns": "按系列改变形状和图案",
       "seriesStructure": "管理数据系列",
-      "seriesStructureHint": "每个系列都遵循价值观和颜色。新系列从零开始。重命名数据网格第一行中的系列。",
+      "seriesStructureHint": "重命名数据网格第一行中的系列。",
       "showAxisValues": "显示刻度标签",
       "showGrid": "显示网格线",
       "skipHierarchyHeader": "跳过第一行",
@@ -11583,7 +11582,7 @@
       "useColour": "使用 {{colour}}"
     },
     "photoBackground": {
-      "mobileHint": "選擇一張照片作為這頁的背景。雙擊背景重新調整框架，或將其拆離成可移動的圖層。",
+      "mobileHint": "選擇一張照片作為這頁的背景。",
       "unavailable": "照片無法更改。檢查鎖定背景及設計的圖層上限。"
     },
     "photoLooks": {
@@ -11825,7 +11824,7 @@
       "sortColumn": "排序欄位",
       "starterHint": "起始範本會取代該草稿个表格資料佮格式。只有當您更新或插入圖表時，目前个畫布才會變更。範例金額佮總計係可編輯个數值；𼆼𣍐自動重新計算。",
       "allColumns": "所有列",
-      "cellItalic": "*斜體*",
+      "cellItalic": "斜體",
       "cellTextSize": "選擇格子內文字大小",
       "cellTypography": "選擇單元格字體樣式",
       "cellVertical": "選擇單元格垂直對齊",
@@ -12748,7 +12747,7 @@
     "batchOwnerChanged": "账号或草稿已更改。请在原账号下重新打开此批次。",
     "batchConflict": "已保存的批次与原始快照不一致。",
     "campaignPlanTitle": "推广活动变体和剧集",
-    "campaignPlanIntro": "最多保存 12 个变体或剧集。每个都会打开工作室进行单独审核和报价。共享备注有助于保持连贯；产品外观、角色和声音在不同生成之间可能有差异。",
+    "campaignPlanIntro": "最多保存 12 个变体或剧集。",
     "campaignTitle": "推广活动或系列名称",
     "campaignContinuity": "共享的角色、声音和风格备注",
     "campaignVariantTitle": "变体或剧集名称",
@@ -13042,7 +13041,7 @@
     "liquidity": "流动性",
     "change1h": "1小时变化",
     "viewOnDexScreener": "在 DexScreener 上查看",
-    "listingBody": "$DHB还未开始交易。一上线就发邮件给你。",
+    "listingBody": "代币还未开始交易。一上线就发邮件给你。",
     "notifyMe": "通知我"
   },
   "linkCard": {
@@ -13234,7 +13233,7 @@
       "dark": "深肤色"
     },
     "addCustom": "新增自订表情符号",
-    "customEmpty": "尚无自订表情符号。请从档案、连结、Discord、Slack、7TV 或 Mastodon 服务器新增。",
+    "customEmpty": "尚无自订表情符号。",
     "back": "返回",
     "modeSingle": "一个表情符号",
     "modePack": "汇入一套",
@@ -13869,7 +13868,7 @@
     "skippedToast": "已跳過 {{platforms}}：此貼文沒有他們需要的照片或影片。",
     "uploadFailed": "無法為跨平台發布上傳您的媒體。",
     "creditRules": "每篇帖子在不同平台需要消耗积分：X平台为{{x}}，Farcaster为{{farcaster}}，其他所有平台为{{other}}。定时发布时会在安排时消耗积分。",
-    "payAsYouGoCredits": "积分用完了？缺少的积分可以在DHB以每个${{price}}的价格购买。",
+    "payAsYouGoCredits": "积分用完了？缺少的积分可以在代币以每个${{price}}的价格购买。",
     "topUpCredits": "{{count}} 积分",
     "perCredit": "每积分 ${{price}}",
     "pendingApproval": "等待您在Farcaster应用中批准dehub",
@@ -14291,8 +14290,8 @@
       "close": "關閉應用",
       "backToStore": "回到 App 囉",
       "notFound": "這個 App 不在 Riftn App Store 裡，或者已經被刪除咧。",
-      "badUrl": "咱家這個地址無法開啟小程式，得是以 `https://` 開頭，或者開發模式下用本地地址。",
-      "readyTimeout": "這個 app 好像都唔係用 `dehub.ready()` 咧，所以 splash screen 8 秒後就自動隱藏咧！"
+      "badUrl": "咱家這個地址無法開啟小程式，得是以 https:// 開頭，或者開發模式下用本地地址。",
+      "readyTimeout": "這個 app 好像都唔係用 dehub.ready() 咧，所以 splash screen 8 秒後就自動隱藏咧！"
     },
     "signIn": {
       "title": "登入 {{name}} 嗎？",
@@ -14332,9 +14331,9 @@
     },
     "pay": {
       "title": "付{{name}}?",
-      "body": "DHB直接存到應用的錢包裡，{{wallet}}。付款無法退款。",
+      "body": "代币直接存到應用的錢包裡，{{wallet}}。付款無法退款。",
       "confirm": "付{{amount}} 代币",
-      "sent": "已付{{amount}} DHB給{{name}}。",
+      "sent": "已付{{amount}} 代币給{{name}}。",
       "testBadge": "测试模式",
       "testBody": "你是这个应用的所有者，所以这是一次测试：不会转移代币，收据会标记为测试。",
       "testSent": "测试付款 {{amount}} 代币。没有实际发送。"
@@ -14479,8 +14478,8 @@
     "settings": "设置",
     "points": {
       "title": "忠实观众",
-      "intro": "观众每观看一分钟即可获得积分，每送出100 DHB即可获得积分。聊天和反应赚不到钱，因此积分无法累积。",
-      "empty": "还没有积分。它们随着人们的观看和赠送而积累。"
+      "intro": "观众每观看一分钟即可获得积分，每送出100 代币即可获得积分。聊天和反应赚不到钱，因此积分无法累积。",
+      "empty": "还没有积分"
     },
     "controls": {
       "title": "快速控制",
@@ -14524,7 +14523,7 @@
     "layoutHintPhone": "拖拽小部件移動，在設定中調整大小。橫屏和直屏流各自保留各自的佈局。",
     "widgets": "小部件",
     "addWidget": "添加小部件",
-    "empty": "暂无小工具。添加提示警报或目标以开始。",
+    "empty": "暂无小工具",
     "remove": "移除小部件",
     "noSettings": "这个小部件没有需要设置的东西。",
     "test": "测试警报",
@@ -14626,7 +14625,7 @@
       "title": "规则",
       "add": "添加规则",
       "limit": "您已达到{{count}}规则的限制。",
-      "empty": "还没有规则。添加一个以响应提示、关注或聊天命令。",
+      "empty": "还没有规则",
       "saved": "规则已保存。它们会在您的下一次小费、关注或消息中运行。",
       "saveFailed": "无法保存您的规则。",
       "saveToTest": "保存您的规则以测试它们。",
@@ -14672,7 +14671,7 @@
         "webhook": "发送到Webhook"
       },
       "summary": {
-        "tip": "小费{{amount}} DHB或以上"
+        "tip": "小费{{amount}} 代币或以上"
       },
       "presets": {
         "blank": "空白规则",
@@ -14692,7 +14691,7 @@
       },
       "presetHints": {
         "readChat": "大声朗读您的关注者的消息，每30秒一个查看者",
-        "bigTip": "播放气喇叭并显示100,000 DHB或以上小费的警报",
+        "bigTip": "播放气喇叭并显示100,000 代币或以上小费的警报",
         "thankFollowers": "当有人关注时，在聊天中发感谢信",
         "command": "在聊天中回答a!命令",
         "blank": "啥都無，從零開始。"
@@ -14728,7 +14727,7 @@
       "followersOnly": "仅粉丝",
       "subscribersOnly": "仅订阅者",
       "bannedWords": "禁言词汇",
-      "bannedWordsHint": "用逗号分隔。逐字母拼写一个词不会绕过禁言。",
+      "bannedWordsHint": "用逗号分隔",
       "wordAction": "当有人使用这些词时",
       "wordBlock": "阻止消息",
       "moderators": "版主",
@@ -14761,7 +14760,7 @@
     },
     "subathon": {
       "title": "苏巴吞",
-      "secondsPerThousand": "每1,000 DHB赠送增加秒数",
+      "secondsPerThousand": "每1,000 代币赠送增加秒数",
       "secondsPerFollow": "每次关注增加的秒数",
       "capHours": "它可以运行的最长时间（小时）",
       "save": "保存金额",
@@ -14789,7 +14788,7 @@
       },
       "title": "多平台推流目标",
       "add": "添加目标",
-      "empty": "还没有目标。添加 Twitch、YouTube、Kick 或任意 RTMP 服务器。",
+      "empty": "添加 Twitch、YouTube、Kick 或任意 RTMP 服务器。",
       "server": "服务器网址",
       "findKey": "查找你的 {{name}} 服务器和密钥",
       "customHint": "粘贴你的平台提供的 RTMP 服务器和密钥。",
@@ -14874,7 +14873,7 @@
     "editor": {
       "count": "{{count}} 頁，共 {{limit}} 頁",
       "coverHint": "第一頁是封面",
-      "empty": "用相片按鈕添加您的頁面。每頁都有標題和替代文字。",
+      "empty": "用相片按鈕添加您的頁面。",
       "cover": "封面",
       "caption": "這頁的標題",
       "alt": "替代文字：這頁顯示的內容"

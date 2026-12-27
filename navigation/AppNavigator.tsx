@@ -29,6 +29,7 @@ import { useGateToHome } from "../hooks/useGateToHome";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { isPuttingPageBack, mayPutPageBack, noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, setPuttingPageBack, subscribePageEvents, takePeekCancel } from "../libs/returnTrip";
+import { standsOverWindow } from "./ownWindow";
 import { holdThemeBackdrop } from "../libs/themeBackdrop";
 import { isProfileCovering } from "../libs/profileCover";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
@@ -275,7 +276,7 @@ function AppNavigatorContent() {
         layout={withFrontRoute}
         screenLayout={withPageLayout}
         screenListeners={MENU_TRIP_LISTENERS}
-        screenOptions={() => ({
+        screenOptions={({ route, navigation }) => ({
           headerShown: false,
           // App resources give this native transition the same centre
           // expansion as profiles, independent of the theme or JS workload.
@@ -306,6 +307,11 @@ function AppNavigatorContent() {
           // theme's live backdrop (ThemeBackdrop at the root) shows through
           // every screen, as on web; each page's own fill is the veil over it.
           contentStyle: { backgroundColor: isMinimal ? minimalPage(isLight) : skin ? 'transparent' : isLight ? LIGHT_PAGE_FILL : '#010305' },
+          // iPhone: opened while a video, a live or sign-in is up, a page has to
+          // go over that window. Left to itself it became a system card, with
+          // round corners under the clock and grey where the scenery belongs.
+          ...(Platform.OS === 'ios' && standsOverWindow(navigation.getState().routes, route.key)
+            ? { presentation: 'transparentModal' as const, contentStyle: { backgroundColor: overDrawerFill } } : null),
           // A screen you have navigated away from keeps rendering otherwise —
           // this stack holds sixty-odd of them, so Home -> Profile -> Community
           // -> Post left four live at once, all re-rendering together on every

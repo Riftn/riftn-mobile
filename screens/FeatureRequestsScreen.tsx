@@ -2162,11 +2162,11 @@ const styles = StyleSheet.create({
   mineFilter: { maxWidth: "36%", flexShrink: 1 },
   savedFilter: { maxWidth: "30%", flexShrink: 1 },
   searchFilter: {
-    height: 40, paddingHorizontal: 10, flexDirection: "row", gap: 6,
+    height: 40, paddingHorizontal: 8, flexDirection: "row", gap: 6,
     alignItems: "center", justifyContent: "center",
   },
   searchFilterActive: { backgroundColor: "rgba(255,255,255,0.20)", borderColor: GLASS_BORDER },
-  searchFilterLine: { position: "absolute", left: 10, right: 10, bottom: 4, height: 2, borderRadius: 1 },
+  searchFilterLine: { position: "absolute", left: 8, right: 8, bottom: 4, height: 2, borderRadius: 1 },
   searchFilterText: { color: "#FFFFFF", fontSize: 14, fontWeight: "500", flexShrink: 1 },
   searchWrap: {
     flex: 1,

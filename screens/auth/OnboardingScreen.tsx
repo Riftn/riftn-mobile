@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import Animated, { FadeInRight, FadeOutLeft } from "react-native-reanimated";
 import PageSafeArea from "../../components/common/PageSafeArea";
+import { PageShade } from "../../components/common/WindowEdges";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import { useTranslation } from "react-i18next";
@@ -205,7 +206,7 @@ const OnboardingScreen: React.FC = () => {
   if (welcome !== false) {
     return (
       <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
-        {veiled ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
+        {veiled ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
         <PageSafeArea style={styles.safe}>
           {welcome ? <WelcomeStep onStart={() => setWelcome(false)} onSignIn={() => void finish()} /> : null}
         </PageSafeArea>
@@ -219,7 +220,7 @@ const OnboardingScreen: React.FC = () => {
     <View style={[styles.root, { backgroundColor: skin ? undefined : colors.background }]}>
       {/* A canvas theme's live backdrop shows through this screen (the auth
           stack leaves it see-through), with a veil so text stays readable. */}
-      {veiled ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
+      {veiled ? <PageShade color="rgba(0,0,0,0.35)" /> : null}
       <PageSafeArea style={styles.safe}>
         <View style={styles.header}>
           <TouchableOpacity
@@ -500,7 +501,6 @@ const OptionFrame: React.FC<{
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  veil: { backgroundColor: "rgba(0,0,0,0.35)" },
   safe: { flex: 1, paddingHorizontal: PAD },
   header: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerButton: { minWidth: 44, height: 44, alignItems: "center", justifyContent: "center" },

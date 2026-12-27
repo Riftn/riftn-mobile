@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { act, create } from 'react-test-renderer';
 import { ScreenErrorBoundary, withScreenBoundary } from '../../components/common/ScreenErrorFallback';
 import { ScreenNames } from '../../navigation/ScreenNames';
+import { Platform } from 'react-native';
 
 let mockTheme = 'system';
 let mockLight = false;
@@ -73,4 +74,21 @@ it.each([
   expect(page.props.allowIOS).toBe(own);
   page.props.onBack();
   expect(navigation.goBack).toHaveBeenCalledTimes(1);
+});
+
+it('gives a page opened over a video or sign-in its own swipe back on iPhone', () => {
+  const os = Platform.OS;
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+  const boundary = (under: string): any => {
+    const navigation: any = {
+      getState: () => ({ type: 'stack', index: 2, routes: [{ key: 'r', name: ScreenNames.Root }, { key: 'u', name: under }, { key: 'k', name: ScreenNames.Leaderboard }] }),
+      isFocused: () => true, goBack: jest.fn(),
+    };
+    return withScreenBoundary({ route: { key: 'k', name: ScreenNames.Leaderboard }, navigation, options: {}, children: <></> } as any);
+  };
+  expect(boundary(ScreenNames.SignIn).props.allowIOS).toBe(true);
+  expect(boundary(ScreenNames.SignIn).props.children.props.overWindow).toBe(true);
+  expect(boundary(ScreenNames.Stages).props.allowIOS).toBe(false);
+  expect(boundary(ScreenNames.Stages).props.children.props.overWindow).toBe(false);
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
 });

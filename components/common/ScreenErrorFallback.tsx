@@ -10,6 +10,7 @@ import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import SwipeBackBoundary from './SwipeBackBoundary';
 import { returnTargetKey, subscribeReturnTrip } from '../../libs/returnTrip';
 import { SheetTopContext } from "../../libs/sheet-top";
+import { isPostOverSheet, standsOverWindow } from "../../navigation/ownWindow";
 import MediaSteadyPage from "./MediaSteadyPage";
 import HeldPagePlaceholder, { HeldPage } from "./HeldPage";
 import { isSwitchingTheme } from "../../libs/themeSwitching";
@@ -194,6 +195,8 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   const editorSurface = route.name === ScreenNames.MediaEditor;
   // Notifications is a sheet over the page, so iPhone gives it no swipe back.
   const sheetSurface = route.name === ScreenNames.Notifications;
+  // Nor to a page opened over a video, a live or sign-in.
+  const overWindow = Platform.OS === "ios" && state.type === 'stack' && standsOverWindow(state.routes, route.key);
   const page = (
     <ScreenErrorBoundary name={String(route.name)} navigation={navigation as unknown as PageNavigation} routeKey={route.key} presentation={(options as any)?.presentation}>
       {children}
@@ -215,9 +218,9 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
-    allowIOS={photoSurface || editorSurface || sheetSurface}
+    allowIOS={photoSurface || editorSurface || sheetSurface || overWindow}
     protectSideways={photoSurface || editorSurface}
-><MediaSteadyPage name={String(route.name)} routeKey={route.key} presentation={(options as any)?.presentation} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
+><MediaSteadyPage name={String(route.name)} routeKey={route.key} presentation={(options as any)?.presentation} overWindow={overWindow} onSheet={isPostOverSheet(route)} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
 }
 
 function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey, children }: {
