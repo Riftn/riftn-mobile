@@ -15,6 +15,8 @@ import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useQueries } from "@tanstack/react-query";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../navigation/ScreenNames";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { useThemeRootStyle } from "../../context/ThemeContext";
@@ -90,6 +92,7 @@ interface Props {
 export default function MintChainSheet({ visible, onClose, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, title, hideAllowance, onlyChains, editionOpen, postType, storageTokens: storageOverride }: Props) {
   const [edition, setEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const { t } = useTranslation();
+  const navigation = useNavigation<any>();
   const rootStyle = useThemeRootStyle();
   const allChains = supportedChainIdsForMinting as number[];
   const chains = onlyChains ? allChains.filter((c) => onlyChains.includes(c)) : allChains;
@@ -117,7 +120,15 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
   const storage = useMintStorage(postType, visible && storageOverride == null);
   const storageTokens = storageOverride ?? storage.quote?.tokens;
   const storagePrice = storageTokens ? t("mintStorage.tokens", { defaultValue: "{{amount}} tokens", amount: storageTokens.toLocaleString() }) : null;
-  const blocked = isMinting || storage.loading || (!hideEdition && !edition.valid);
+  const short = !!storage.quote && !storage.quote.enough;
+  const blocked = isMinting || storage.loading || (!short && !storage.failed && !hideEdition && !edition.valid);
+  const press = () => {
+    if (short) {
+      onClose();
+      navigation.navigate(ScreenNames.Dpay, { initialTab: "buy" });
+    } else if (storage.failed) storage.retry();
+    else onConfirm(selected, { ...(hideEdition ? {} : edition.value), storageTokens });
+  };
 
   const selectedIndex = chains.indexOf(selected);
   const selectedQuote = quotes[selectedIndex]?.data;
@@ -184,13 +195,14 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
           })}
         </View>
 
-        {storagePrice ? (
+        {storagePrice || storage.failed ? (
           <View style={{ gap: 4, paddingHorizontal: 14, paddingVertical: 4 }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
               <Text className="text-white text-sm">{t("mintStorage.year", { defaultValue: "Storage for 1 year" })}</Text>
-              <Text className="text-white text-sm font-semibold">{storagePrice}</Text>
+              <Text className="text-white text-sm font-semibold">{storagePrice ?? t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
             </View>
             <Text className="text-white/70 text-xs">{t("mintStorage.terms", { defaultValue: "After 1 year, you need Premium and a yearly storage fee to keep posting." })}</Text>
+            {short ? <Text className="text-white text-sm">{t("postFile.short")}</Text> : null}
           </View>
         ) : null}
 
@@ -205,7 +217,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         )}
 
         <Pressable
-          onPress={blocked ? undefined : () => onConfirm(selected, { ...(hideEdition ? {} : edition.value), storageTokens })}
+          onPress={blocked ? undefined : press}
           accessibilityRole="button"
           style={{
             flexDirection: "row",
@@ -220,7 +232,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         >
           {isMinting && <ActivityIndicator size="small" color="#000" />}
           <Text style={{ color: "#000", fontSize: 14, fontWeight: "600" }}>
-            {selectedCost
+            {short ? t("postFile.getTokens") : storage.failed ? t("common.retry") : selectedCost
               ? t("mintChain.confirmWithCost", { defaultValue: "Mint on {{chain}} · {{cost}}", chain: selectedName, cost: storagePrice && sponsored && !(selectedQuote?.chargeable && selectedQuote.amount > 0) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(" + ") })
               : t("mintChain.confirm", { defaultValue: "Mint on {{chain}}", chain: selectedName })}
           </Text>
