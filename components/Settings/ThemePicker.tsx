@@ -25,6 +25,7 @@ import winterPreview from '../../assets/winter/preview.json';
 import { winterSwatch } from '../../theme/winterSky';
 import { useTranslation } from 'react-i18next';
 import { scrollerColor } from '../../theme/scrollerColors';
+import { FadeEdgeRow } from '../ui/FadeEdgeRow';
 import { useAppTheme } from '../../context/ThemeContext';
 import { APP_THEMES, isLightChoice, LIGHT_PAIRS, type AppThemeName } from '../../theme/colors';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -94,6 +95,8 @@ const LOOK_H = 128;
 const GAP = 12;
 /** SettingsScrollView's bento padding; the row bleeds through it to the bento edge. */
 const BENTO_PAD = 16;
+/** How much of a card dissolves at a side that has more. */
+const CARD_FADE = 40;
 
 const MockPost: React.FC<{ s: Swatch; media?: boolean }> = ({ s, media }) => {
   if (s.edge) {
@@ -346,7 +349,7 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
 
   return (
     <View>
-      <ScrollView horizontal ref={familyRow} showsHorizontalScrollIndicator={false}
+      <FadeEdgeRow scrollRef={familyRow} fadeWidth={CARD_FADE}
         style={{ marginHorizontal: -BENTO_PAD }}
         contentContainerStyle={{ gap: GAP, paddingHorizontal: BENTO_PAD, paddingBottom: 8 }}>
         {families.filter(key => choices.includes(key)).map(key => {
@@ -358,10 +361,9 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
               width={card} active={family === key} ring={ring} onPress={() => setTheme(value)} />
           );
         })}
-      </ScrollView>
+      </FadeEdgeRow>
       {family === 'system' && (
-        <ScrollView horizontal ref={styles} contentOffset={start} showsHorizontalScrollIndicator={false}
-          onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        <FadeEdgeRow scrollRef={styles} contentOffset={start} fadeWidth={CARD_FADE} onRowWidth={setWidth}
           contentContainerStyle={{ gap: 8, paddingVertical: 6 }}>
           {looks.map(value => (
             <View key={value} onLayout={e => {
@@ -374,7 +376,7 @@ const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false })
                 active={value === base} onPress={() => setTheme(withTone(value, light))} />
             </View>
           ))}
-        </ScrollView>
+        </FadeEdgeRow>
       )}
       <ThemeMode />
     </View>

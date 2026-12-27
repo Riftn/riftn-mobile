@@ -3,6 +3,7 @@ import {
   I18nManager,
   ScrollView,
   StyleSheet,
+  View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -11,7 +12,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import MaskedView from "@react-native-masked-view/masked-view";
-import { resolveEdgeFadeMask, resolveEdgeFadeSides, type EdgeFadeSides } from "../../libs/edgeFadeMask";
+import { resolveEdgeFadeMask, resolveEdgeFadeSides, resolveEdgeFadeWidths, type EdgeFadeSides } from "../../libs/edgeFadeMask";
 
 /** A fast flick covers this much before the next pills stand there. */
 const NEAR_END = 2000;
@@ -35,21 +36,35 @@ export const FadeEdgeRow: React.FC<{
   contentContainerStyle?: StyleProp<ViewStyle>;
   /** The scroll comes near the end: time to add more (see useReachedRows). */
   onNearEnd?: () => void;
-}> = memo(({ children, style, contentContainerStyle, onNearEnd }) => {
-  const metrics = useRef({ contentWidth: 0, offset: 0 });
+  scrollRef?: React.Ref<ScrollView>;
+  /** Where the row opens. */
+  contentOffset?: { x: number; y: number };
+  /**
+   * How much dissolves at a side: longer for picture cards. A row that sets it
+   * is masked from its first frame, so its pictures are never mounted twice.
+   */
+  fadeWidth?: number;
+  onRowWidth?: (width: number) => void;
+}> = memo(({ children, style, contentContainerStyle, onNearEnd, scrollRef, contentOffset, fadeWidth, onRowWidth }) => {
+  const metrics = useRef({ contentWidth: 0, offset: contentOffset?.x ?? 0 });
   const [layoutWidth, setLayoutWidth] = useState(0);
   const [sides, setSides] = useState<EdgeFadeSides>({ start: false, end: false });
+  const [widths, setWidths] = useState<{ start: number; end: number }>();
 
   const sync = useCallback((width: number) => {
     const next = resolveEdgeFadeSides({ ...metrics.current, layoutWidth: width });
     setSides((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
-  }, []);
+    if (fadeWidth === undefined) return;
+    const long = resolveEdgeFadeWidths({ ...metrics.current, layoutWidth: width }, fadeWidth);
+    setWidths((prev) => (prev?.start === long.start && prev.end === long.end ? prev : long));
+  }, [fadeWidth]);
 
   const handleLayout = useCallback((e: LayoutChangeEvent) => {
     const width = e.nativeEvent.layout.width;
     setLayoutWidth((prev) => (prev === width ? prev : width));
     sync(width);
-  }, [sync]);
+    onRowWidth?.(width);
+  }, [sync, onRowWidth]);
 
   const handleContentSizeChange = useCallback((contentWidth: number) => {
     metrics.current.contentWidth = contentWidth;
@@ -66,14 +81,18 @@ export const FadeEdgeRow: React.FC<{
     if ((I18nManager.isRTL ? Math.min(after, contentOffset.x) : after) < NEAR_END) onNearEnd();
   }, [sync, onNearEnd]);
 
-  const mask = useMemo(() => resolveEdgeFadeMask(sides, layoutWidth), [sides, layoutWidth]);
+  const mask = useMemo(() => resolveEdgeFadeMask(sides, layoutWidth, widths), [sides, layoutWidth, widths]);
+
+  const masked = !!mask || fadeWidth !== undefined;
 
   const row = (
     <ScrollView
+      ref={scrollRef}
       horizontal
+      contentOffset={contentOffset}
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      style={mask ? undefined : style}
+      style={masked ? undefined : style}
       contentContainerStyle={contentContainerStyle}
       onLayout={handleLayout}
       onContentSizeChange={handleContentSizeChange}
@@ -84,12 +103,12 @@ export const FadeEdgeRow: React.FC<{
     </ScrollView>
   );
 
-  if (!mask) return row;
+  if (!masked) return row;
 
   return (
     <MaskedView
       style={style}
-      maskElement={
+      maskElement={mask ? (
         <LinearGradient
           colors={mask.colors as [string, string, ...string[]]}
           locations={mask.locations as [number, number, ...number[]]}
@@ -97,7 +116,7 @@ export const FadeEdgeRow: React.FC<{
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}
         />
-      }
+      ) : <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }]} />}
     >
       {row}
     </MaskedView>

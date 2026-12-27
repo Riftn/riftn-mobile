@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { CHECK, CHECK_ORIGINS, isPhoneCheckUrl } from "../../libs/phone-check-url";
+import { isLightTone } from "../../theme/colors";
+import { CHECK, CHECK_ORIGINS, isCheckPage, isPhoneCheckUrl } from "../../libs/phone-check-url";
 
 const STORAGE = "riftn.phone.installation";
 export type PhoneProof = { deviceId: string; turnstileToken: string };
@@ -46,9 +47,9 @@ export function usePhoneCheck() {
   // Only load the native browser after a phone challenge has been issued.
   const { WebView } = require("react-native-webview") as typeof import("react-native-webview");
   const widget = (
-    <View style={{ width: "100%", height: 86, marginVertical: 8 }}>
+    <View style={{ width: "100%", height: 65, marginTop: 8, marginBottom: 16 }}>
       <WebView
-        source={{ uri: CHECK + "#" + siteKey }}
+        source={{ uri: `${CHECK}?theme=${isLightTone() ? "light" : "dark"}#${siteKey}` }}
         style={{ backgroundColor: "transparent" }}
         scrollEnabled={false}
         originWhitelist={CHECK_ORIGINS}
@@ -56,7 +57,7 @@ export function usePhoneCheck() {
         onError={() => finish("")}
         onHttpError={() => finish("")}
         onMessage={({ nativeEvent }) => {
-          if (nativeEvent.url.split("#")[0] !== CHECK) return;
+          if (!isCheckPage(nativeEvent.url)) return;
           try {
             const message = JSON.parse(nativeEvent.data);
             if (message?.type === "riftn-phone-check" && typeof message.token === "string") {
