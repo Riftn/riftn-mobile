@@ -74,7 +74,9 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
     if (visible) void reconcilePendingGifts();
   }, [visible]);
 
-  const unit = plan ? planPrice(plan) ?? 0 : 0;
+  const usdPrice = (p: SubscriptionPlan) => (planPrice(p) ?? 0) *
+    (p.currency?.toUpperCase() === "DHB" ? DHB_PRELISTING_USD : 1);
+  const unit = plan ? usdPrice(plan) : 0;
   const n = mode === "random" ? count : 1;
   const cost = dhbForUsd(unit * n, DHB_PRELISTING_USD) ?? 0;
   const tokenPay = useTokenCheckout(cost, visible);
@@ -92,13 +94,16 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
   const canSend = !!plan && !busy && (mode === "random" ? !!streamId : recipient.trim().length > 1);
 
   const send = () => requireAuth(async () => {
-    if (!plan) return;
+    if (!plan || tokenPay.unavailable) return;
     let result: GiftResult | null = null;
     try {
       setStage("preparing");
       const quote = await quoteSubscriptionGift(
         planKey(plan),
-        mode === "random" ? { count, streamId: streamId || "" } : { recipient: recipient.trim().replace(/^@/, "") },
+        {
+          ...(mode === "random" ? { count, streamId: streamId || "" } : { recipient: recipient.trim().replace(/^@/, "") }),
+          ...(tokenPay.on ? { paymentMethod: "app_tokens", expectedUnitMicros: Math.round(unit * 1e6), expectedDuration: plan.duration } : {}),
+        },
       );
       if (!quote.giftId || (!tokenPay.on && (!quote.dhbToken || !quote.treasuryAddress || !quote.dhbAmountWei))) {
         throw new Error(t("liveHype.gift.notReady", { defaultValue: "Gifting is not available for this plan yet" }));
@@ -176,7 +181,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
                     {selected ? <View pointerEvents="none" style={styles.ring} /> : null}
                     {selected ? <Icon name="CircleCheck" size={16} color="#F4F4F5" /> : <Icon name="Circle" size={16} color="#71717A" />}
                     <Text numberOfLines={1} className="text-theme-neutrals-100 font-medium text-sm flex-1 ml-2">{p.name}</Text>
-                    <Text className="text-theme-neutrals-100 text-sm">${(planPrice(p) ?? 0).toFixed(2)}</Text>
+                    <Text className="text-theme-neutrals-100 text-sm">${usdPrice(p).toFixed(2)}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -240,7 +245,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
             <KitButton
               label={busy ? t(`liveHype.gift.stage.${stage}`) : tokenPay.short ? t("badgeShowcase.buyTokens") : t("liveHype.gift.send", { count: n, price: (unit * n).toFixed(2) })}
               onPress={tokenPay.short ? buyTokens : send}
-              disabled={tokenPay.short ? busy : !canSend}
+              disabled={tokenPay.unavailable || (tokenPay.short ? busy : !canSend)}
               icon={busy ? <ButtonLoader /> : undefined}
             />
             {!tokenPay.on ? (

@@ -10761,6 +10761,10 @@
     "minimumRequired": "Minimum {{currency}} gerekli"
   },
   "subscriptions": {
+    "renewEvery": "Her {{days}} günde {{amount}} RIFT karşılığında otomatik yenile",
+    "renewHelp": "Sonraki ödemeden önce cüzdanın Tokenlar bölümünden kapatabilirsin. Fiyat veya süre değişirse ya da bakiye yetersizse yenileme durur.",
+    "renewSetting": "Otomatik yenileme",
+    "renewError": "Yenilemeler yüklenemedi veya güncellenemedi. Tokenlar bölümünü yeniden aç.",
     "creatorPaidTokensNote": "İçerik üretici payını hemen alır. Riftn küçük bir platform ücreti alır.",
     "priceChanged": "Bu planın fiyatı az önce değişti. Yeni fiyatı görmek için yeniden aç.",
     "tokenCheckoutNotReady": "Jeton aboneliği ödeme işlemi hazır değil — lütfen kısa süre sonra tekrar deneyin",
