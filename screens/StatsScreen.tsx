@@ -238,7 +238,6 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
                   ? { backgroundColor: colors.muted, borderColor: "transparent" }
                   : { borderColor: open ? colors.foreground : colors.border },
               ]}>
-              {step.reached ? <Icon name="Check" size={12} color={colors.foreground} /> : null}
               <Text style={[styles.rungLabel, step.reached || open ? ink : muted, open && styles.rungOpen]}>{formatCount(step.target)}</Text>
             </View>
           );
@@ -452,7 +451,7 @@ const styles = StyleSheet.create({
   barPercent: { fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   barCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
   fill: { height: 6, borderRadius: 3 },
-  ladder: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
+  ladder: { flexDirection: "row", gap: 6, marginTop: 12 },
   missionHead: { flexDirection: "row", alignItems: "center", gap: 12 },
   missionTile: { width: 40, height: 40, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   missionText: { flex: 1, minWidth: 0 },
@@ -462,7 +461,8 @@ const styles = StyleSheet.create({
   missionTrack: { flex: 0, height: 8, borderRadius: 4, marginTop: 12 },
   missionFill: { height: 8, borderRadius: 4 },
   missionFoot: { flexDirection: "row", alignItems: "baseline", gap: 12, marginTop: 8 },
-  rung: { flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1 },
+  // One line of equal steps: a wrapped row left its last step alone underneath.
+  rung: { flex: 1, alignItems: "center", justifyContent: "center", height: 28, borderRadius: 8, borderWidth: 1 },
   rungLabel: { fontSize: 12, fontVariant: ["tabular-nums"] },
   rungOpen: { fontWeight: "600" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

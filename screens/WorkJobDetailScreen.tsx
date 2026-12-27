@@ -1,4 +1,3 @@
-import ThemePanel from '../components/ui/ThemePanel';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { tokenLabel } from '../libs/token-label';
 /**
@@ -9,8 +8,8 @@ import { tokenLabel } from '../libs/token-label';
  * approve, review and dispute controls mirrors web exactly.
  *
  * One platform difference: web uses window.prompt() for the rejection reason.
- * Alert.prompt is iOS-only in React Native, so rejection uses a small modal
- * with a text field instead — same data, works on both platforms.
+ * Alert.prompt is iOS-only in React Native, so rejection opens a small drawer
+ * with a text field instead: same data, works on both platforms.
  */
 import React, { useCallback, useMemo, useState } from "react";
 import {
@@ -20,8 +19,6 @@ import {
   Pressable,
   ScrollView,
   TextInput,
-  Modal,
-  KeyboardAvoidingView,
   Platform,
   Alert,
 } from "react-native";
@@ -34,7 +31,7 @@ import Icon from "../components/ui/Icon";
 import TranslateButton from "../components/ui/TranslateButton";
 import { useTranslation as useTextTranslation } from "../hooks/useTranslation";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PageSection, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, useKitColors } from "../components/page/PageKit";
 import { theme } from "../theme";
 import { openInApp } from "../libs/links.utils";
 import { toastError } from "../libs/toast";
@@ -67,7 +64,8 @@ import {
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { PersonName } from "../components/common/PersonName";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
-import KeyboardSpace from "../components/ui/KeyboardSpace";
+import GlassModal from "../components/ui/GlassModal";
+import { useRiseFocus } from "../hooks/useRiseFocus";
 
 const num = (n: number, max = 4) =>
   (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: max });
@@ -113,6 +111,7 @@ export default function WorkJobDetailScreen() {
   const { hairline } = useKitColors();
   const rowStyle = (i: number) => [styles.row, i > 0 && { borderTopWidth: 1, borderTopColor: hairline }];
   const insets = useSafeAreaInsets();
+  const { field: reasonField, onRise, autoFocus } = useRiseFocus();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.WorkJobDetail>>();
   const { jobId, job: seed } = route.params;
@@ -822,55 +821,34 @@ export default function WorkJobDetailScreen() {
         </ScrollView>
       </View>
 
-      {/* Rejection reason — web uses window.prompt(), which RN has no
-          cross-platform equivalent for. */}
-      <Modal statusBarTranslucent={Platform.OS === "android"} navigationBarTranslucent={Platform.OS === "android"}
-        visible={!!rejectTarget}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setRejectTarget(null)}
-      >
-        {/* The edge-to-edge Android dialog window ignores adjustResize, so the
-            centred card sat under the keyboard the autofocus raised. */}
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalBackdrop}>
-          <ThemePanel solid style={styles.modalCard}>
-            <Text style={styles.modalTitle}>{t("work.detail.rejectionReason")}</Text>
-            <TextInput
-              value={rejectReason}
-              onChangeText={setRejectReason}
-              placeholder={t("work.detail.rejectionPlaceholder")}
-              placeholderTextColor="#8B8D90"
-              multiline
-              autoFocus
-              style={[styles.input, styles.textarea]}
-            />
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
-              <Pressable
-                onPress={() => setRejectTarget(null)}
-                style={[styles.secondaryBtn, { flex: 1 }]}
-              >
-                <Text style={styles.secondaryBtnText}>{t("common.cancel")}</Text>
-              </Pressable>
-              <Pressable
-                disabled={!rejectReason.trim()}
-                onPress={() => {
-                  const target = rejectTarget;
-                  if (!target || !rejectReason.trim()) return;
-                  rejectMutation.mutate({
-                    submission_id: target.id,
-                    job_id: job.id,
-                    reason: rejectReason.trim(),
-                  }, { onSuccess: () => { if (setRejectReason.complete(rejectReason, "")) setRejectTarget(null); } });
-                }}
-                style={[styles.rejectConfirm, !rejectReason.trim() && styles.disabled, { flex: 1 }]}
-              >
-                <Text style={styles.rejectConfirmText}>{t("work.detail.reject")}</Text>
-              </Pressable>
-            </View>
-          </ThemePanel>
-          <KeyboardSpace bare />
-        </KeyboardAvoidingView>
-      </Modal>
+      <GlassModal visible={!!rejectTarget} onClose={() => setRejectTarget(null)} onRise={onRise} presentation="bottom" dragFromContent>
+        <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 12, gap: 12 }}>
+          <Text style={styles.modalTitle}>{t("work.detail.rejectionReason")}</Text>
+          <TextInput
+            ref={reasonField}
+            value={rejectReason}
+            onChangeText={setRejectReason}
+            placeholder={t("work.detail.rejectionPlaceholder")}
+            placeholderTextColor="#8B8D90"
+            multiline
+            autoFocus={autoFocus}
+            style={[styles.input, styles.textarea]}
+          />
+          <KitButton
+            label={t("work.detail.reject")}
+            disabled={!rejectReason.trim() || rejectMutation.isPending}
+            onPress={() => {
+              const target = rejectTarget;
+              if (!target || !rejectReason.trim()) return;
+              rejectMutation.mutate({
+                submission_id: target.id,
+                job_id: job.id,
+                reason: rejectReason.trim(),
+              }, { onSuccess: () => { if (setRejectReason.complete(rejectReason, "")) setRejectTarget(null); } });
+            }}
+          />
+        </View>
+      </GlassModal>
       <DeHubRefreshMark refreshing={isRefetching} />
     </View>
   );
@@ -1044,20 +1022,6 @@ const styles = StyleSheet.create({
 
   dim: { color: "#808089", fontSize: 13 },
 
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    justifyContent: "center",
-    paddingHorizontal: 22,
-  },
-  modalCard: {
-    backgroundColor: "#0C0C0E",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    padding: 18,
-  },
-  modalTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginBottom: 12 },
   secondaryBtn: {
     borderRadius: 12,
     backgroundColor: "rgba(255,255,255,0.06)",
@@ -1066,12 +1030,5 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     alignItems: "center",
   },
-  secondaryBtnText: { color: "#E4E4E7", fontSize: 13.5, fontWeight: "600" },
-  rejectConfirm: {
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.30)",
-    paddingVertical: 11,
-    alignItems: "center",
-  },
-  rejectConfirmText: { color: "#D4D4D8", fontSize: 13.5, fontWeight: "700" },
+  modalTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
 });

@@ -985,11 +985,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // clears the whole inset. The 48dp three-button bar keeps the old maths
   // (pill at 14dp), which it was laid out against.
   const bottomPadding = tabBarBottomPadding(insets.bottom, Platform.OS);
-  // Android: the tabs, the layer over the pages and an open profile all run
-  // under the system buttons, whatever is in front. The bar stands on the
+  // The tabs, the layer over the pages and an open profile all run under the
+  // phone's own buttons, whatever is in front. The bar stands on the
   // buttons' strip, covers it while up and takes it along when it slides away.
   // A page that ends above the buttons brings a bar that starts there too.
-  const lift = Platform.OS === "android" && (overKeys || !noEntrance) ? insets.bottom : 0;
+  const lift = overKeys || !noEntrance ? insets.bottom : 0;
   // Christmas lights hang under the pill: keep them on the screen.
   const xmasLift = xmas && !edgeBar ? Math.max(0, 14 + TAB_BAR_DROP - bottomPadding - lift) : 0;
   const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
