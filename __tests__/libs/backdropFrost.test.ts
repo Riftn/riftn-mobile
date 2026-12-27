@@ -1,7 +1,7 @@
 jest.mock('react-native-reanimated', () => ({ __esModule: true, makeMutable: (value: number) => ({ value }) }));
 
 import { Image, Platform } from 'react-native';
-import { frostJustCame, getBackdropFrost, scaleAlpha, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from '../../libs/backdropFrost';
+import { FROST_FADE_MS, frostJustCame, getBackdropFrost, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from '../../libs/backdropFrost';
 import { FROST_EVERY_MS, FROST_REST_MS, FROST_SNAPSHOT_SCRIPT } from '../../libs/backdropFrostScript';
 import { setFeedScrolling } from '../../libs/scrollActivity';
 
@@ -14,12 +14,6 @@ describe('backdrop frost', () => {
     setBackdropFrostSize(390, 844);
     setBackdropFrost('data:image/jpeg;base64,AAAA');
     expect(getBackdropFrost()).toEqual({ uri: 'data:image/jpeg;base64,AAAA', width: 390, height: 844 });
-  });
-
-  it('thins the card tint that sits over the frost', () => {
-    expect(scaleAlpha('rgba(10,20,30,0.7)', 0.5)).toBe('rgba(10,20,30,0.35)');
-    expect(scaleAlpha('rgb(10,20,30)', 0.5)).toBe('rgba(10,20,30,0.5)');
-    expect(scaleAlpha('#123456', 0.5)).toBe('#123456');
   });
 
   describe('a new copy of the same wallpaper', () => {
@@ -55,6 +49,14 @@ describe('backdrop frost', () => {
       expect(getBackdropFrost()?.uri).toBe(uri(0));
       decoded[uri(1)]();
       expect(getBackdropFrost()?.uri).toBe(uri(1));
+    });
+
+    it('fades in over the copy before it, which then goes', () => {
+      showBackdropFrost(uri(1));
+      decoded[uri(1)]();
+      expect(getBackdropFrost()).toMatchObject({ uri: uri(1), was: uri(0) });
+      jest.advanceTimersByTime(FROST_FADE_MS + 100);
+      expect(getBackdropFrost()).toEqual({ uri: uri(1), width: 390, height: 844 });
     });
 
     it('never comes back after the theme dropped its picture or a newer copy came', () => {

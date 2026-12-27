@@ -18,8 +18,12 @@ export interface ThemeSkin {
   /** How much of the theme colour tintSkin mixes in, and the glass's opacity.
    *  Horror keeps its cards black iron with only a breath of crimson. */
   tint?: { pill: number; card: number; cardAlpha: number };
-  /** Frost over the bars and drawers: the cards' own glass. Scenes only. */
+  /** The cards' own colour, for bars and menus while there is no picture of the scene. Scenes only. */
   pillTint?: string;
+  /** Over the scene in sheets and menus: smoked glass in the dark of the theme's colour (web --float-glass). */
+  veil?: string;
+  /** What `veil` is mixed from, where it is not just the accent's own dark. */
+  veilInk?: readonly [number, number, number];
   /** How far a bright scene is turned down behind the glass (web --scene-dim). */
   dim?: number;
   /** Quiet words and idle icons on the glass, in the theme's own pale shade. Scenes only. */
@@ -65,11 +69,14 @@ export const GLASS_PLAYBACK_CONTROL: ViewStyle = {
 };
 
 /**
- * One glass for every theme with scenery: Winter's. The posts, page boxes,
- * menu, feed bar and bottom bar are the same thin frosted pane with a lit
- * rim; tintSkin (themeColor.ts) colours it from the theme's accent. A theme
- * brings its page colour, the dark its glass is mixed from and its icon inks.
- * War and Hacker keep their square corners and readout type.
+ * One glass for every theme with scenery: the clear glass of the first Winter
+ * Drops. The posts, page boxes, menu, feed bar and bottom bar show the scene
+ * through them, softened just enough for words, inside a bright rim. No fill
+ * and no milky blur: more of either turns it into frosted glass. The colours
+ * in `card` are what a pane wears until the picture of the scene is there
+ * (components/theme/CardFrost). A theme brings its page colour, the dark its
+ * panes are mixed from and its icon inks. War and Hacker keep their square
+ * corners and readout type.
  */
 const RADII = { card: 16, bar: 12, button: 12 };
 type SceneOwn = Pick<ThemeSkin, 'page' | 'tabIcon'> & Partial<ThemeSkin> & {
@@ -101,16 +108,16 @@ function scene({ base, active = '#FFFFFF', square = false, ...own }: SceneOwn): 
 }
 
 const SCENES: Partial<Record<AppThemeName, ThemeSkin>> = {
-  winter: scene({ page: '#071423', base: '9,26,44', tabIcon: '#B0C5D7', active: '#EFF9FF', navigationBase: '#16344D' }),
+  winter: scene({ page: '#071423', base: '9,26,44', veilInk: [9, 26, 44], tabIcon: '#B0C5D7', active: '#EFF9FF', navigationBase: '#16344D' }),
   glass: scene({ page: '#082a30', pageInk: [3, 11, 17], dim: .75, base: '4,24,28', tabIcon: '#B8D5D8' }),
   cosmic: scene({ page: '#040407', base: '9,9,11', tabIcon: '#B9B9C2' }),
-  hazy: scene({ page: '#0A0714', base: '9,9,11', tabIcon: '#BDB4D0' }),
+  hazy: scene({ page: '#0A0714', dim: .85, base: '9,9,11', tabIcon: '#BDB4D0' }),
   swarms: scene({ page: '#03080D', base: '9,9,11', tabIcon: '#AEC3CF' }),
-  lavalamp: scene({ page: '#120704', dim: .58, base: '9,9,11', tabIcon: '#D2BDB3' }),
-  island: scene({ page: '#1A2A4A', dim: .75, base: '9,9,11', tabIcon: '#B4CBD2' }),
+  lavalamp: scene({ page: '#120704', dim: .53, base: '9,9,11', tabIcon: '#D2BDB3' }),
+  island: scene({ page: '#1A2A4A', dim: .56, base: '9,9,11', tabIcon: '#B4CBD2' }),
   horror: scene({ page: '#070506', base: '12,9,10', tabIcon: '#C9B5B7', tint: { pill: .08, card: .07, cardAlpha: .45 } }),
   osaka: scene({ page: '#0A0812', dim: .75, base: '17,14,28', tabIcon: 'rgb(196,190,214)', active: 'rgb(255,111,181)' }),
-  jungle: scene({ page: '#16110C', dim: .75, base: '38,28,19', tabIcon: 'rgb(214,202,180)', active: 'rgb(246,240,227)' }),
+  jungle: scene({ page: '#16110C', dim: .6, base: '38,28,19', tabIcon: 'rgb(214,202,180)', active: 'rgb(246,240,227)' }),
   war: scene({ page: '#060A09', base: '14,20,18', tabIcon: 'rgb(200,206,204)', active: 'rgb(79,227,224)', square: true, mono: true }),
   hacker: scene({ page: '#000000', base: '0,8,3', tabIcon: 'rgb(150,214,176)', active: 'rgb(57,255,136)', square: true, mono: true }),
 };

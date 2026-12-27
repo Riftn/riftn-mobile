@@ -29,7 +29,7 @@ jest.mock('../../components/page/openPage', () => ({ OnPaneContext: require('rea
 jest.mock('../../libs/pageFrost', () => ({ pageFrost: {} }));
 jest.mock('../../libs/frostFollow', () => ({ useFrostFollowSwitch: () => false }));
 jest.mock('../../libs/backdropFrost', () => ({
-  useBackdropFrost: () => mockFrost, scaleAlpha: (c: string) => c, frostClock: { value: 0 }, frostJustCame: () => false, readFrostClock: () => undefined,
+  useBackdropFrost: () => mockFrost, frostClock: { value: 0 }, frostJustCame: () => false, readFrostClock: () => undefined, FROST_FADE_MS: 900,
 }));
 
 import AttachRow from '../../components/Comments/AttachRow';
@@ -53,7 +53,6 @@ const scene = { pillTint: 'rgba(1,2,3,.3)', page: '#16110C', card: { backgroundC
 it("wears the theme's colour while the scene has no picture", () => {
   mockSkin = scene; mockFrost = null;
   expect(JSON.stringify(draw(<SheetFrost />).toJSON())).toContain('rgba(90,110,50,0.45)');
-  expect(draw(<SheetFrost tintsItself />).toJSON()).toBeNull();
   mockSkin = null;
   expect(draw(<SheetFrost />).toJSON()).toBeNull();
 });

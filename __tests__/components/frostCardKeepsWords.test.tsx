@@ -5,7 +5,7 @@ import TestRenderer, { act } from 'react-test-renderer';
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 let mockFrost: unknown = null;
 jest.mock('../../libs/backdropFrost', () => ({
-  frostClock: { value: 0 }, readFrostClock: () => () => undefined, scaleAlpha: (c: unknown) => c,
+  frostClock: { value: 0 }, readFrostClock: () => () => undefined, FROST_FADE_MS: 900,
   frostJustCame: () => true, useBackdropFrost: () => mockFrost,
 }));
 jest.mock('react-native', () => ({
@@ -16,7 +16,7 @@ jest.mock('react-native', () => ({
 jest.mock('react-native-reanimated', () => {
   const mockReact = jest.requireActual('react');
   return {
-    __esModule: true, default: { View: 'AnimatedView' },
+    __esModule: true, default: { View: 'AnimatedView', Image: 'AnimatedImage' },
     measure: () => null, useAnimatedRef: () => mockReact.useRef(null), useAnimatedStyle: () => ({}),
     useSharedValue: (value: unknown) => mockReact.useRef({ value }).current, withTiming: (value: unknown) => value,
   };

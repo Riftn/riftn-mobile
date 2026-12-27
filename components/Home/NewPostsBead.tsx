@@ -35,7 +35,7 @@ function ChipMaterial({ radius, islandChrome }: { radius: number; islandChrome: 
   if (islandChrome || !skin) return <NavPillSurface borderRadius={radius} />;
   return (
     <>
-      <FrostedPill tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)} base={skin.pillTint ? null : undefined} borderRadius={radius} bordered={false} />
+      <FrostedPill tint={skin.pillTint ?? glassTint(String(skin.strip.backgroundColor), 0.22)} base={skin.navigationBase} scene={skin.material === "scene"} borderRadius={radius} bordered={false} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, skin.strip, { backgroundColor: "transparent", borderRadius: radius }]} />
     </>
   );

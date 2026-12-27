@@ -179,7 +179,7 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
         const blurred = frosted && !!skin;
         return (
           <View key={`pane-${i}`} style={[skin?.card, place, { borderRadius: radius }, blurred && { backgroundColor: 'transparent' }]}>
-            {blurred ? <FrostAt left={place.left} top={y + insets.top - measuredTop} radius={radius} tint={skin.card.backgroundColor} /> : null}
+            {blurred ? <FrostAt left={place.left} top={y + insets.top - measuredTop} radius={radius} /> : null}
           </View>
         );
       })}

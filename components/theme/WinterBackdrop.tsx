@@ -56,9 +56,9 @@ const SnowLayer = memo(function SnowLayer({ width, height, seconds, near }: Laye
 function WinterBackdrop() {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
-  // Posts, page bentos and nav pills frost over a blurred copy of the same
-  // painting (made ahead of time; the snow is left out), so Winter reads as
-  // liquid glass like the other canvas themes instead of a clear pane.
+  // Posts, page bentos and nav pills show a softened copy of the same painting
+  // (made ahead of time; the snow is left out): clear glass, blurred by 5
+  // points like web's (scene-glass.css).
   const wide = size.width >= size.height;
   useEffect(() => {
     if (size.width <= 0 || size.height <= 0) return;

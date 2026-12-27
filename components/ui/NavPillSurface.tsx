@@ -25,7 +25,8 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
   const glass = !isMinimal && !opaque;
   // System Light's frost (FrostedPill) carries its own hairline rim.
   const lightFrost = isLight && glass && !skin;
-  const iosThemed = glass && Platform.OS === "ios" && !!skin;
+  const scene = skin?.material === "scene";
+  const iosThemed = glass && Platform.OS === "ios" && !!skin && !scene;
   // Every painted layer must share the rim's shape. The capsule leaves its
   // controls unclipped, so a square fill otherwise shows behind rounded corners.
   const radius = skin?.square ? 0 : Number(borderRadius ?? skin?.barBorder.borderRadius ?? NAV_PILL_RADIUS);
@@ -40,6 +41,7 @@ export default function NavPillSurface({ borderRadius, opaque = false }: { borde
         <FrostedPill
           tint={skin?.pillTint ?? glassTint(String(skin?.barFill.backgroundColor ?? styles.fill.backgroundColor), 0.22)}
           base={skin?.navigationBase ?? (skin?.pillTint ? null : undefined)}
+          scene={scene}
           borderRadius={radius}
           bordered={false}
         />

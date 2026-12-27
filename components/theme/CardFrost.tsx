@@ -1,7 +1,7 @@
 import React, { createContext, memo, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react';
-import { Dimensions, Image, Platform, StyleSheet, View, type ViewProps } from 'react-native';
+import { Dimensions, Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { measure, useAnimatedRef, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { frostClock, frostJustCame, readFrostClock, scaleAlpha, useBackdropFrost, type Frost } from '../../libs/backdropFrost';
+import { FROST_FADE_MS, frostClock, frostJustCame, readFrostClock, useBackdropFrost, type Frost } from '../../libs/backdropFrost';
 import { useFrostFollowSwitch, type FrostFollow, type HostView } from '../../libs/frostFollow';
 import { pageFrost } from '../../libs/pageFrost';
 import { pagerPageIntersectsViewport } from '../../libs/pagerVisibility';
@@ -21,17 +21,15 @@ function usePlaceAtRest(place: () => void) {
   useEffect(() => { if (rest) place(); }, [rest, place]);
 }
 
-/** How much of the card's own tint stays over the frost. Web's phone cards
- *  sit near 45% smoke over a 24px blur; the app's tints run 70-86%, so this
- *  lands them around 50%: the blurred wallpaper reads through as glass. */
-const VEIL = 0.62;
 /** measure() runs on the UI runtime on phones; on web everything is one thread. */
 const IS_WEB = Platform.OS === 'web';
 
 /**
- * Frosted glass behind a feed card: the shared blurred copy of the wallpaper
- * (libs/backdropFrost), shifted so each card shows the part of the wallpaper
- * that is actually behind it, with the card's own tint laid over it.
+ * The glass behind a feed card: the shared, slightly softened copy of the
+ * wallpaper (libs/backdropFrost), shifted so each card shows the part of the
+ * wallpaper that is actually behind it. Clear, as the first Winter Drops drew
+ * it: nothing is laid over it (web: scene-glass.css). `tint` is only what the
+ * card wore until the picture came.
  *
  * Returns null until the backdrop has posted a picture, so the card keeps its
  * plain tint (callers pass that tint here and drop it from the card only when
@@ -47,12 +45,9 @@ export const CardFrost = memo(function CardFrost({ radius, tint, page, placer }:
   const follow = useContext(FrostFollowContext);
   const [arriving] = useState(frostJustCame);
   if (!frost) return null;
-  const glass = (
-    <>
-      {follow ? <FollowingPicture frost={frost} follow={follow} placer={placer} /> : page ? <PagePicture frost={frost} placer={placer} /> : <ClockedPicture frost={frost} />}
-      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(tint, VEIL) }]} /> : null}
-    </>
-  );
+  const glass = follow ? <FollowingPicture frost={frost} follow={follow} placer={placer} />
+    : page ? <PagePicture frost={frost} placer={placer} />
+      : <ClockedPicture frost={frost} />;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
       {arriving ? <Arriving tint={tint}>{glass}</Arriving> : glass}
@@ -98,6 +93,18 @@ function useFirstSpot(box: RefObject<unknown>, skip: boolean): Spot | null {
   }, [box, skip]);
   return spot;
 }
+/** One copy of the scene. The one that takes over fades in on top of the one before it. */
+function Copy({ uri, frost }: { uri: string; frost: ShownFrost }) {
+  const [fades] = useState(!!frost.was && frost.was !== uri);
+  const seen = useSharedValue(fades ? 0 : 1);
+  useEffect(() => { if (fades) seen.value = withTiming(1, { duration: FROST_FADE_MS }); }, [fades, seen]);
+  const style = useAnimatedStyle(() => ({ opacity: seen.value }));
+  return <Animated.Image source={{ uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }, style]} />;
+}
+/** Fills the box that is moved to its place. Keyed by picture, so the copy that was on top stays as it is under the next. */
+function Copies({ frost }: { frost: ShownFrost }) {
+  return <>{[...new Set([frost.was, frost.uri])].map((uri) => (uri ? <Copy key={uri} uri={uri} frost={frost} /> : null))}</>;
+}
 const pictureBox = (frost: ShownFrost) => ({ position: 'absolute', left: 0, top: 0, width: frost.width, height: frost.height }) as const;
 
 /** Reads its own spot on every frame a feed moves: bars, sheets and lists that don't carry their frost. */
@@ -134,7 +141,7 @@ function ClockedPicture({ frost, covers, placer }: { frost: ShownFrost; covers?:
   useImperativeHandle(placer, () => ({ place: onLayout }), [onLayout]);
   return (
     <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
-      <Animated.Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), first, shift]} />
+      <Animated.View style={[pictureBox(frost), first, shift]}><Copies frost={frost} /></Animated.View>
     </Animated.View>
   );
 }
@@ -159,15 +166,14 @@ function StillPicture({ frost, placer }: { frost: ShownFrost; placer?: Ref<Frost
   const height = Math.max(frost.height, at?.height ?? 0);
   return (
     <View ref={box} collapsable={false} onLayout={place} style={StyleSheet.absoluteFill}>
-      <Image
-        source={{ uri: frost.uri }}
-        fadeDuration={0}
-        resizeMode={fitOf(frost)}
+      <View
         style={[pictureBox(frost), { height }, at && { transform: [
           { translateX: acrossAt(at.x, at.width, frost.width) },
           { translateY: -Math.max(0, Math.min(at.y, height - at.height)) },
         ] }]}
-      />
+      >
+        <Copies frost={frost} />
+      </View>
     </View>
   );
 }
@@ -197,7 +203,7 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
   onStill?: () => void;
 }) {
   const box = useAnimatedRef<View>();
-  const picture = useRef<Image>(null);
+  const picture = useRef<View>(null);
   const page = useContext(FrostPage);
   const alone = follow === pageFrost && !page;
   const layout = useSharedValue(0);
@@ -236,7 +242,7 @@ function FollowingPicture({ frost, follow, placer, onStill }: {
   return (
     <Animated.View ref={box} collapsable={false} onLayout={onLayout} style={StyleSheet.absoluteFill}>
       <Animated.View style={[pictureBox(frost), spot && { transform: [{ translateX: alone ? acrossAt(spot.x, spot.width, frost.width) : -spot.x }] }, across]}>
-        <Image ref={picture} source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[{ width: frost.width, height: frost.height }, spot && { transform: [{ translateY: -spot.y }] }]} />
+        <View ref={picture} collapsable={false} style={[{ width: frost.width, height: frost.height }, spot && { transform: [{ translateY: -spot.y }] }]}><Copies frost={frost} /></View>
       </Animated.View>
     </Animated.View>
   );
@@ -275,30 +281,27 @@ export function FrostCard({ style, onLayout, children, ...props }: ViewProps) {
  * pane's first frame: a shape that is handed from the route to the page went
  * back to the sharp wallpaper for a moment. Null where the theme has no blur.
  */
-export function FrostAt({ left, top, radius, tint }: { left: number; top: number; radius: number; tint: unknown }) {
+export function FrostAt({ left, top, radius }: { left: number; top: number; radius: number }) {
   const frost = useBackdropFrost();
   if (!frost) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-      <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[pictureBox(frost), { left: -left, top: -top }]} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(tint, VEIL) }]} />
+      <View style={[pictureBox(frost), { left: -left, top: -top }]}><Copies frost={frost} /></View>
     </View>
   );
 }
 
 /**
- * Behind a sheet or drawer of a frosted theme (Winter): the blurred lower half
- * of its wallpaper, so a sheet is the same glass as the cards and not a flat
- * slate. It moves with the sheet, so it never has to be measured again. A bar
+ * Behind a sheet or drawer of a frosted theme (Winter): the softened lower half
+ * of its wallpaper under smoked glass (skin.veil, web --float-glass): a sheet
+ * lies over words and photos, so it is darker than the cards. It moves with the sheet, so it never has to be measured again. A bar
  * docked in the sheet has its own copy, `lift` above the end of the screen: the
  * two pictures meet, and the list still goes away behind the bar. `keys` is the
  * room the sheet keeps for the keyboard, which moves the bar further up.
  */
-export function SheetFrost({ lift = 0, keys, tintsItself = false }: {
+export function SheetFrost({ lift = 0, keys }: {
   lift?: number;
   keys?: SharedValue<number>;
-  /** ThemeSurface lays the theme's page and tint anyway. */
-  tintsItself?: boolean;
 }) {
   const { skin } = useAppTheme();
   const frost = useBackdropFrost();
@@ -306,26 +309,21 @@ export function SheetFrost({ lift = 0, keys, tintsItself = false }: {
   if (!frost) {
     // No picture of the scene (yet, or on a phone that can't draw it): the
     // theme's own colour, as every other sheet, not the caller's near black.
-    return tintsItself ? null : (
+    return (
       <View testID="sheet-tint" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin.page }]}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: skin.card.backgroundColor }]} />
       </View>
     );
   }
   const { top: _fromTheTop, ...box } = pictureBox(frost);
-  const picture = <Image source={{ uri: frost.uri }} fadeDuration={0} resizeMode={fitOf(frost)} style={[box, { bottom: -lift }]} />;
+  const picture = <View style={[box, { bottom: -lift }]}><Copies frost={frost} /></View>;
   return (
     <>
       {keys ? <Riding keys={keys}>{picture}</Riding> : picture}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, SHEET_VEIL]} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: scaleAlpha(skin.card.backgroundColor, VEIL) }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin.veil }]} />
     </>
   );
 }
-
-// A sheet lies over words and photos: the same tinted, blurred scene as the boxes,
-// turned down (web: --float-glass in scene-glass.css), so its rows read anywhere on it.
-const SHEET_VEIL = { backgroundColor: "rgba(0,0,0,0.35)" } as const;
 
 function Riding({ keys, children }: { keys: SharedValue<number>; children: React.ReactNode }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: keys.value }] }));

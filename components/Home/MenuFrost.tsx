@@ -20,7 +20,7 @@ export function frostControlFills(accent: RGB) {
 
 type Props = {
   kind: FrostKind | null;
-  /** The theme's own glass (skin.pillTint), as on the posts and the bars. */
+  /** The smoke over the wallpaper (skin.veil), as in the sheets. */
   tint?: string;
   light: boolean;
   base: string;
@@ -45,13 +45,14 @@ export default memo(function MenuFrost({ kind, tint, light, base, blurred }: Pro
         <Image source={{ uri: wallpaper.uri }} fadeDuration={0} resizeMode="cover" style={StyleSheet.absoluteFill} />
       ) : null}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: wash }]} />
-      <LinearGradient
+      {/* Clear glass has no milky sheen: only the menus without scenery behind them get one. */}
+      {kind ? null : <LinearGradient
         colors={["rgba(255,255,255,0.16)", "rgba(255,255,255,0.04)", "rgba(255,255,255,0.02)", "rgba(255,255,255,0.09)"]}
         locations={[0, 0.18, 0.7, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0.32, y: 1 }}
         style={StyleSheet.absoluteFill}
-      />
+      />}
     </View>
   );
 });
