@@ -41,6 +41,7 @@ import { getSignInDisplayName } from "../../services/auth/supabaseAuth.service";
 import { followUser, getRankedSuggestions, unfollowUser, type SuggestedAccount } from "../../services/user.service";
 
 import { toastError } from "../../libs";
+import { ADULT_AGE, ageOn, BIRTH_DATE_PREF, birthToIso } from "../../libs/birth-date";
 import { setAuthUser } from "../../libs/auth.utils";
 import { User } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -78,14 +79,8 @@ const MIN_INTERESTS = 3;
 const PEOPLE_LIMIT = 8;
 /** Store rules: nobody under 13 holds an account. Under 18 starts with mature content off. */
 const MIN_AGE = 13;
-const ADULT_AGE = 18;
 const PAD = 20;
 
-function ageOn(birth: Date, today = new Date()): number {
-  let age = today.getFullYear() - birth.getFullYear();
-  if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age -= 1;
-  return age;
-}
 
 interface SetProfileScreenProps {
   navigation: any;
@@ -318,8 +313,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       markAvatarPromptSignupSession();
       // Private to the account (wallet-scoped preferences), never on the profile.
       if (birth && myAddress) {
-        const iso = `${birth.getFullYear()}-${String(birth.getMonth() + 1).padStart(2, "0")}-${String(birth.getDate()).padStart(2, "0")}`;
-        saveAccountPrefs(myAddress, { birthDate: iso }).catch((e) => log.warn("birth date save failed", e));
+        saveAccountPrefs(myAddress, { [BIRTH_DATE_PREF]: birthToIso(birth) }).catch((e) => log.warn("birth date save failed", e));
       }
       setSaved(true);
       // Fetched now so the people step opens full.

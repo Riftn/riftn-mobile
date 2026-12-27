@@ -59,7 +59,8 @@ import { shareAudioWhenSilent } from "../libs/videoAudioMixing";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
 import * as FileSystem from "expo-file-system/legacy";
 import * as VideoThumbnails from "expo-video-thumbnails";
-import { captureVideoCoverFrame, withVideoFrameSize } from "../libs/videoCover";
+import { captureVideoCoverFrame, musicOpeningFrame, withVideoFrameSize } from "../libs/videoCover";
+import { mergeHashtagCategories } from "../libs/strings.util";
 import ExtraVideosStrip, { type ExtraClip } from "../components/Upload/ExtraVideosStrip";
 import { MAX_VIDEO_SET_EXTRAS, moveExtra } from "../libs/video-set";
 import {
@@ -663,6 +664,7 @@ export default function UploadScreen() {
   const [coverPictureDraft, setCoverPictureDraft] = useState<string | null>(null);
   // The plain frame the cover was taken from, so edits are painted on it only once.
   const rawThumbRef = useRef<string | null>(null);
+  const automaticCover = useRef<{ video: string; uri: string; opening?: string } | null>(null);
   // Invalidate old auto captures and edits when the confirmed cover changes.
   const coverRevision = useRef(0);
   const pendingFrame = useRef(0);
@@ -1731,7 +1733,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, extraVideos, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -2261,11 +2263,32 @@ export default function UploadScreen() {
       if (revision !== coverRevision.current) return;
       setPickedVideo((video) => video?.uri === uri ? withVideoFrameSize(video, frame) : video);
       rawThumbRef.current = frame.uri;
+      automaticCover.current = { video: uri, uri: frame.uri };
       setThumbnailUri(frame.uri);
     } catch (err) {
       console.warn("[UploadScreen] thumbnail generation failed:", err);
     }
   }, []);
+
+  const musicVideo = !!pickedVideo && mergeHashtagCategories(titleText, bodyText, categories)
+    .some(category => category.toLowerCase() === "music");
+  useEffect(() => {
+    const auto = automaticCover.current;
+    if (!auto || auto.video !== pickedVideo?.uri || coverUri || videoCoverAt != null || videoTrim || videoEdits) return;
+    if (!musicVideo) {
+      if (auto.opening && thumbnailUri === auto.opening) setThumbnailUri(auto.uri);
+      return;
+    }
+    if (thumbnailUri !== auto.uri) return;
+    let cancelled = false;
+    const revision = coverRevision.current;
+    void musicOpeningFrame(auto.video).then(uri => {
+      if (!uri || cancelled || revision !== coverRevision.current || auto !== automaticCover.current) return;
+      auto.opening = uri;
+      setThumbnailUri(current => current === auto.uri ? uri : current);
+    });
+    return () => { cancelled = true; };
+  }, [musicVideo, pickedVideo?.uri, coverUri, videoCoverAt, videoTrim, videoEdits, thumbnailUri]);
 
   // A tap on one of the three suggested frames under the video: the same as
   // picking that frame in the editor and confirming.
@@ -2509,6 +2532,46 @@ export default function UploadScreen() {
    * with its two separate inputs, so a mixed selection keeps the video and
    * says so rather than silently dropping half the pick.
    */
+  const allowVideoSet = !isQuoteMode && !isLiveMode && !isStageMode;
+  const appendExtraVideos = useCallback(async (assets: PickedAsset[]) => {
+    const room = MAX_VIDEO_SET_EXTRAS - extraVideos.length;
+    const added: ExtraClip[] = [];
+    for (const asset of assets.slice(0, room)) {
+      try {
+        const info = await FileSystem.getInfoAsync(asset.uri);
+        const size = asset.fileSize ?? (info.exists ? info.size : undefined);
+        if (size && size > mediaUploadLimitBytes) {
+          toastError(t("upload.videoTooLarge", { tier: postQuota?.tier || "base", limit: mediaUploadLimitLabel }));
+          continue;
+        }
+      } catch {}
+      const frame = await captureVideoCoverFrame(asset.uri).catch(() => null);
+      added.push({
+        uri: asset.uri,
+        name: getFileName(asset.uri, "video.mp4"),
+        mimeType: asset.mimeType || guessMime(asset.uri, "video/mp4"),
+        thumbnailUri: frame?.uri ?? null,
+        duration: asset.duration ? asset.duration / 1000 : undefined,
+      });
+    }
+    if (added.length) setExtraVideos((prev) => [...prev, ...added].slice(0, MAX_VIDEO_SET_EXTRAS));
+  }, [extraVideos.length, mediaUploadLimitBytes, mediaUploadLimitLabel, postQuota?.tier, t]);
+
+  const adoptVideos = useCallback(async (assets: PickedAsset[]) => {
+    const limit = allowVideoSet ? MAX_VIDEO_SET_EXTRAS + 1 - extraVideos.length : 1;
+    if (assets.length > limit) {
+      toastError(t("videoSet.max", { defaultValue: "Up to {{n}} videos in one post", n: limit }));
+      return;
+    }
+    if (assets.some(asset => (asset.fileSize ?? 0) > mediaUploadLimitBytes)) {
+      toastError(t("upload.videoTooLarge", { tier: postQuota?.tier || "base", limit: mediaUploadLimitLabel }));
+      return;
+    }
+    if (assets.length && await adoptVideoAsset(assets[0]) && assets.length > 1) {
+      await appendExtraVideos(assets.slice(1));
+    }
+  }, [allowVideoSet, extraVideos.length, mediaUploadLimitBytes, mediaUploadLimitLabel, postQuota?.tier, adoptVideoAsset, appendExtraVideos, t]);
+
   const handlePickMediaLibrary = useCallback(async () => {
     if (mediaDisabled) return;
     // In live mode the file this button picks is the stream's preview image,
@@ -2543,10 +2606,11 @@ export default function UploadScreen() {
             toastError(t("upload.imagesOrVideo"));
             return;
           }
-          if (videos.length > 1 || images.length > 0) {
-            toastError(t("upload.onlyOneVideo"));
+          if (images.length > 0) {
+            toastError(t("upload.imagesOrVideo"));
+            return;
           }
-          await adoptVideoAsset(videos[0]);
+          await adoptVideos(videos);
           return;
         }
 
@@ -2564,7 +2628,7 @@ export default function UploadScreen() {
     pickedVideo,
     pickedImages.length,
     imageLimit,
-    adoptVideoAsset,
+    adoptVideos,
     adoptImageAssets,
   ]);
 
@@ -2576,18 +2640,21 @@ export default function UploadScreen() {
     }
     Keyboard.dismiss();
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: "video/*", copyToCacheDirectory: true });
-      if (result.canceled || !result.assets?.[0]) return;
-      const file = result.assets[0];
-      if (file.size && file.size > mediaUploadLimitBytes) {
-        toastError(t("upload.videoTooLarge", { tier: postQuota?.tier || "base", limit: mediaUploadLimitLabel }));
-        return;
-      }
-      await adoptVideoAsset({ uri: file.uri, fileName: file.name, mimeType: file.mimeType, fileSize: file.size, type: "video", width: 0, height: 0 });
+      const result = await DocumentPicker.getDocumentAsync({
+        type: "video/*", copyToCacheDirectory: true, multiple: allowVideoSet && !pickedVideo,
+      });
+      if (result.canceled || !result.assets?.length) return;
+      setPreparingPick(true);
+      await adoptVideos(result.assets.map(file => ({
+        uri: file.uri, fileName: file.name, mimeType: file.mimeType, fileSize: file.size,
+        type: "video", width: 0, height: 0,
+      })));
     } catch (error) {
       toastError(t("reactionInfo.fileError"));
+    } finally {
+      setPreparingPick(false);
     }
-  }, [mediaDisabled, pickedImages.length, adoptVideoAsset, mediaUploadLimitBytes, mediaUploadLimitLabel, postQuota?.tier, t]);
+  }, [mediaDisabled, pickedImages.length, allowVideoSet, pickedVideo, adoptVideos, t]);
 
   const handlePickMedia = useCallback(() => {
     if (mediaDisabled) return;
@@ -2787,31 +2854,12 @@ export default function UploadScreen() {
           ...extra,
         }));
         if (result.canceled || !result.assets?.length) return;
-        const added: ExtraClip[] = [];
-        for (const asset of result.assets.slice(0, room)) {
-          try {
-            const info = await FileSystem.getInfoAsync(asset.uri);
-            const size = (info as any)?.size as number | undefined;
-            if (size && size > mediaUploadLimitBytes) {
-              toastError(t("upload.videoTooLarge", { tier: postQuota?.tier || "base", limit: mediaUploadLimitLabel }));
-              continue;
-            }
-          } catch {}
-          const frame = await captureVideoCoverFrame(asset.uri).catch(() => null);
-          added.push({
-            uri: asset.uri,
-            name: getFileName(asset.uri, "video.mp4"),
-            mimeType: asset.mimeType || guessMime(asset.uri, "video/mp4"),
-            thumbnailUri: frame?.uri ?? null,
-            duration: asset.duration ? asset.duration / 1000 : undefined,
-          });
-        }
-        if (added.length) setExtraVideos((prev) => [...prev, ...added].slice(0, MAX_VIDEO_SET_EXTRAS));
+        await appendExtraVideos(result.assets);
       });
     } catch (err) {
       console.warn("[UploadScreen] extra video pick failed:", err);
     }
-  }, [extraVideos.length, mediaUploadLimitBytes, mediaUploadLimitLabel, postQuota?.tier, t]);
+  }, [extraVideos.length, appendExtraVideos, t]);
 
   /* ── Audio handlers ─────────────────────────────────────────── */
   const handleRemoveAudio = useCallback(async () => {

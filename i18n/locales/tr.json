@@ -20170,6 +20170,16 @@
     "moveFailed": "Taşınamadı. Tekrar dene.",
     "seeAll": "Planladığın her şeyi gör"
   },
+  "matureAge": {
+    "title": "Ne zaman doğdun?",
+    "confirmTitle": "Doğum tarihin bu mu?",
+    "body": "Yetişkin içeriği yalnızca {{age}} yaş ve üzeri içindir. Doğum tarihin gizli kalır.",
+    "returning": "Yetişkin içeriği yalnızca {{age}} yaş ve üzeri içindir. Görmeye devam etmek için yaşını onayla.",
+    "tooYoungTitle": "Yetişkin içeriği kapalı kalıyor",
+    "tooYoung": "Yetişkin içeriğini görmek için en az {{age}} yaşında olmalısın.",
+    "confirm": "Yetişkin içeriğini göster",
+    "keepOff": "Kapalı kalsın"
+  },
   "welcome": {
     "about": {
       "birthdayTitle": "Doğum günün ne zaman?",
