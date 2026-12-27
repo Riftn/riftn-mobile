@@ -24,12 +24,11 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, nav: gestural, mode: film, plan: r50a, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: jungle, nav: gestural, mode: film, plan: r50a, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system-light, nav: gestural, mode: film, plan: r50a, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: winter, nav: gestural, mode: film, plan: r50b, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system, nav: gestural, mode: film, plan: r50b, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
-          - { theme: system-light, nav: gestural, mode: film, plan: r50b, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: winter, nav: gestural, mode: film, plan: r51, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: jungle, nav: gestural, mode: film, plan: r51, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: island, nav: gestural, mode: film, plan: r51, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: glass, nav: gestural, mode: film, plan: r51, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
+          - { theme: hazy, nav: gestural, mode: film, plan: r51, part: 0, parts: 1, ours: 1, apk: fix, code: signed }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration

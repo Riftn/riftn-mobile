@@ -1,0 +1,9 @@
+in | stop ; wait 2 ; link https://riftn.com/app ; wait 45 ; shot home
+g01-home | wait 14 ; shot home2 ; swipe 360 1200 360 500 400 ; wait 1 ; swipe 360 1200 360 500 400 ; wait 1 ; swipe 360 500 360 1200 400 ; wait 4 ; shot scrolled
+g02-explore | xy 553 1412 ; wait 8 ; shot explore ; swipe 360 1200 360 600 400 ; wait 4 ; swipe 360 1200 360 600 400 ; wait 5 ; shot down
+g03-messages | xy 265 1412 ; wait 8 ; shot messages ; swipe 360 1200 360 600 400 ; wait 3
+-h1 | link https://riftn.com/app ; wait 6
+g04-menu | xy 40 90 ; wait 5 ; shot menu ; back ; wait 3
+g05-settings | link https://riftn.com/app/settings ; wait 9 ; shot settings ; swipe 360 1200 360 500 400 ; wait 4 ; shot down ; back ; wait 4
+g06-post | link https://riftn.com/app/post/10361 ; wait 10 ; shot post ; xy 279 1349 ; wait 6 ; shot comments ; back ; wait 3 ; back ; wait 4
+g07-chat | link https://riftn.com/app/public-chat ; wait 10 ; shot chat ; swipe 360 700 360 1200 400 ; wait 3 ; back ; wait 4
