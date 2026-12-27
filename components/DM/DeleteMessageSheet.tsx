@@ -19,6 +19,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { Tick } from "../ui/TickRow";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -161,9 +162,7 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
           accessibilityState={{ checked: remember }}
           testID="delete-remember"
         >
-          <View style={[styles.tick, remember && styles.tickOn]}>
-            {remember ? <Icon name="Check" size={13} color="#09090B" strokeWidth={3.5} /> : null}
-          </View>
+          <Tick checked={remember} />
           <View style={{ flex: 1 }}>
             <Text style={styles.rememberText}>{t("msgDelete.remember", { defaultValue: "Remember my choice" })}</Text>
             {remember ? (
@@ -193,8 +192,6 @@ const styles = StyleSheet.create({
   rowText: { color: "#F4F4F5", fontSize: 15.5, fontWeight: "500", flex: 1 },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.12)", marginLeft: 48, marginRight: 16 },
   remember: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingVertical: 14 },
-  tick: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.45)", alignItems: "center", justifyContent: "center" },
-  tickOn: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
   rememberText: { color: "#F4F4F5", fontSize: 14.5, fontWeight: "500" },
   hint: { color: "#A6A9AC", fontSize: 12, marginTop: 1 },
   cancel: {

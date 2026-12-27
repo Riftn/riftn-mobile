@@ -12,8 +12,9 @@ import {
   subscriberPlanKey,
   type SubscriberGroup,
 } from "../../services/subscriber-groups.service";
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Switch } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import CustomSwitch from "../ui/CustomSwitch";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { useKitColors } from "../page/PageKit";
@@ -438,7 +439,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
                     <Text style={{ color: "#fff" }}>{t("subscriptions.renewEvery", { amount: dhbEstimate.toLocaleString(undefined, { maximumFractionDigits: 3 }), days: term === 12 ? 365 : term * 30 })}</Text>
                     <Text style={s.confirmCheckoutDhb}>{t("subscriptions.renewHelp")}</Text>
                   </View>
-                  <Switch value={autoRenew} disabled={subscribing} onValueChange={setAutoRenew}
+                  <CustomSwitch value={autoRenew} disabled={subscribing} onValueChange={setAutoRenew}
                     accessibilityLabel={t("subscriptions.renewSetting")} />
                 </View>
               )}

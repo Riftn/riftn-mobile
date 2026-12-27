@@ -38,6 +38,7 @@ import type { EncryptedPayload } from "../../libs/wallet-core/crypto";
 import { getPayloadKdf } from "../../libs/wallet-core/crypto";
 import { useSecureScreen } from "../../hooks/useSecureScreen";
 import { errorLine } from "../../libs/friendly-error";
+import { Tick } from "../ui/TickRow";
 
 export type WalletSetupRequest =
   | { mode: "unlock"; supabaseUserId: string; address: string; payload: EncryptedPayload }
@@ -301,11 +302,7 @@ const ResetWalletPanel: React.FC<ResetWalletPanelProps> = memo(
           accessibilityLabel={t("walletSetup.understandOldWalletA11y")}
           style={styles.ackRow}
         >
-          <Ionicons
-            name={acknowledged ? "checkbox" : "square-outline"}
-            size={22}
-            color={acknowledged ? authColors.label : authColors.muted}
-          />
+          <Tick checked={acknowledged} />
           <Text style={[authText.body, { flex: 1, color: authColors.label }]}>
             {t("walletSetup.understandOldWallet")}
           </Text>
