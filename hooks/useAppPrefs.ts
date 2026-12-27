@@ -179,15 +179,10 @@ export interface AppPrefs {
 }
 
 /** What a phone that never picked a theme wears once its preferences load. */
-export const DEFAULT_THEME: AppThemeName = 'winter';
+export const DEFAULT_THEME: AppThemeName = 'system';
 
-/** Set once the Winter Drops notice or the festive invite has shown (components/theme/WinterDefaultToastHost). */
-export const WINTER_NOTICE_KEY = 'dehub.winterNotice';
-
-/** Same defaults web falls back to when a key is absent. */
 export const DEFAULT_APP_PREFS: AppPrefs = {
-  // Only until storage answers, behind the launch cover; then DEFAULT_THEME.
-  theme: 'system',
+  theme: DEFAULT_THEME,
   // Feed playback waits for scrolling to settle and allocates only the
   // autoplay candidate, with a capped buffer. A saved opt-out still wins.
   autoplay: true,
@@ -263,7 +258,7 @@ function parseNum(raw: string | null, fallback: number): number {
 
 let initialised = false;
 /** True while the theme on screen is the default rather than a pick. */
-let themeIsDefault = false;
+let themeIsDefault = true;
 export function isDefaultTheme(): boolean {
   return themeIsDefault;
 }
@@ -294,16 +289,13 @@ function init() {
       // Minimal first needed it; the canvas themes, which also start a WebView
       // behind the app, get the same net.
       const stored = get('theme');
-      const wanted: AppThemeName | null = stored === null ? DEFAULT_THEME
-        : isAppThemeName(stored) && stored !== 'system' ? stored : null;
-      const wantsThemed = wanted !== null;
-      const theme: AppThemeName = wanted !== null && claimMinimalLaunch(bootRevealed) ? wanted : 'system';
-      if (wantsThemed && theme === 'system') {
+      const choice = stored === 'christmas' ? 'winter' : stored;
+      const wanted = isAppThemeName(choice) ? choice : DEFAULT_THEME;
+      const theme = wanted !== 'system' && !claimMinimalLaunch(bootRevealed) ? 'system' : wanted;
+      if (theme !== wanted) {
         AsyncStorage.setItem(KEYS.theme, 'system').catch(() => { /* best effort */ });
-        // Winter did not come up on this phone, so never invite it back.
-        if (wanted === 'winter') AsyncStorage.setItem(WINTER_NOTICE_KEY, '1').catch(() => { /* best effort */ });
       }
-      themeIsDefault = stored === null && theme === DEFAULT_THEME;
+      themeIsDefault = stored === null;
       cache = {
         theme,
         autoplay: parseBool(get('autoplay'), DEFAULT_APP_PREFS.autoplay),
