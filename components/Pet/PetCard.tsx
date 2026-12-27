@@ -3,7 +3,9 @@
  * stage, how it feels, and how far it is from growing up. On the creator's
  * profile and in Live Studio.
  */
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "react-native-reanimated";
+import PetEvolution from "./PetEvolution";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,11 +25,35 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
   const hours = Math.floor(pet.streamedMinutes / 60);
   const requests = petRequestKey(pet, own);
   const post = petPostKey(pet, own);
+  const reduced = useReducedMotion();
+  const [playing, setPlaying] = useState(false);
+  const previous = useRef(pet);
+  const stop = useCallback(() => setPlaying(false), []);
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = pet;
+    if (last.owner !== pet.owner || last.hatchedAt !== pet.hatchedAt) stop();
+    else if (own && !reduced && pet.stageIndex > last.stageIndex) setPlaying(true);
+  }, [pet, own, reduced, stop]);
+  useEffect(() => {
+    if (!playing) return;
+    const timeout = setTimeout(stop, 12000);
+    return () => clearTimeout(timeout);
+  }, [playing, pet.stage, stop]);
 
   return (
     <View testID="stream-pet-card" className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className || ""}`}>
       <View className="flex-row items-center gap-4">
-        <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive />
+        <TouchableOpacity accessibilityRole="button" disabled={pet.stage === "egg"}
+          accessibilityLabel={pet.name + " · " + t(`streamPet.stage.${pet.stage}`)}
+          accessibilityState={{ expanded: playing }} onPress={() => setPlaying(!playing)}>
+          <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive />
+          {pet.stage !== "egg" ? (
+            <View className="absolute right-0 bottom-0 rounded-full bg-black/70 p-1">
+              <Icon name="Play" size={16} color="#fff" />
+            </View>
+          ) : null}
+        </TouchableOpacity>
         <View className="flex-1 min-w-0">
           <View className="flex-row flex-wrap items-center gap-2">
             <Text numberOfLines={1} className="text-white text-base font-semibold">{pet.name}</Text>
@@ -70,6 +96,11 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
           ) : null}
         </View>
       </View>
+      {playing && pet.stage !== "egg" ? (
+        <View style={{ width: "100%", maxWidth: 384, alignSelf: "center", aspectRatio: 480 / 387, marginTop: 12, borderRadius: 12, overflow: "hidden" }}>
+          <PetEvolution key={pet.stage} pet={pet} stage={pet.stage} onEnd={stop} />
+        </View>
+      ) : null}
       {nextStage ? (
         <>
           <View className="mt-4 h-2 rounded-full bg-white/10 border border-white/10 overflow-hidden">

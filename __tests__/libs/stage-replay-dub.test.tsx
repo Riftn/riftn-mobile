@@ -17,13 +17,16 @@ jest.mock('../../libs/stage-playback', () => ({
 }));
 jest.mock('expo-audio', () => ({ createAudioPlayer: jest.fn() }));
 import { useStageReplayDub } from '../../hooks/useStageReplayDub';
+import { getStageRecordingLanguage, requestStageRecordingDub } from '../../libs/stage-recording-language';
+requestStageRecordingDub('stage', 'es');
+const { request } = getStageRecordingLanguage('stage');
 const lines = [{ start: 0, end: 4, text: 'Hola a todos' }, { start: 6, end: 10, text: 'Seguimos' }];
 beforeEach(() => {
   jest.clearAllMocks(); mockPlayback = { spaceId: 'stage', paused: false, loading: false, position: 1, rate: 1 };
   mockOriginal.currentTime = 1; mockOriginal.volume = 1;
 });
 it('speaks the selected translation and follows pause and seek', async () => {
-  const { result, rerender, unmount } = renderHook(() => useStageReplayDub('stage', 'transcript', 'es', lines));
+  const { result, rerender, unmount } = renderHook(() => useStageReplayDub('stage', 'transcript', 'es', lines, undefined, request));
   await waitFor(() => expect(result.current.ready).toBe(true));
   await waitFor(() => expect(mockSpeech.speak).toHaveBeenCalledWith('Hola a todos', expect.objectContaining({ language: 'es', voice: 'spanish-voice' })));
   expect(mockOriginal.volume).toBe(0);
@@ -38,8 +41,20 @@ it('speaks the selected translation and follows pause and seek', async () => {
   expect(mockOriginal.volume).toBe(1);
 });
 it('does not speak original text while a selected translation is missing', async () => {
-  const { result } = renderHook(() => useStageReplayDub('stage', 'transcript', 'es', null));
+  const { result } = renderHook(() => useStageReplayDub('stage', 'transcript', 'es', null, undefined, request));
   await act(async () => {});
   expect(result.current.ready).toBe(false);
   expect(mockSpeech.speak).not.toHaveBeenCalled();
+});
+
+it('does not start device speech from a language preview or playback resume', async () => {
+  const hook = renderHook(() => useStageReplayDub('stage', 'transcript', 'es', lines));
+  await act(async () => {});
+  mockPlayback = { ...mockPlayback, paused: true };
+  hook.rerender({});
+  mockPlayback = { ...mockPlayback, paused: false };
+  hook.rerender({});
+  await act(async () => {});
+  expect(mockSpeech.speak).not.toHaveBeenCalled();
+  expect(mockOriginal.volume).toBe(1);
 });
