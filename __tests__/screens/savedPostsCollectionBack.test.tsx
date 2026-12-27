@@ -6,7 +6,7 @@ import { act, create, ReactTestRenderer } from 'react-test-renderer';
 jest.mock('../../navigation/tabBarPageEnd', () => ({ TAB_BAR_PAGE_END: 96 }));
 jest.mock("../../components/ui/KeyboardSpace", () => ({ __esModule: true, default: () => null, useKeyboardSpace: () => ({ value: 0 }), useKeyedHeight: () => null }));
 jest.mock('../../components/common/PageContentSkeleton', () => ({ __esModule: true, default: 'PageContentSkeleton' }));
-jest.mock('../../components/page/tileGlass', () => ({ SceneGlass: () => null, useTileGlass: () => ({ frost: null }), useTilePane: () => undefined }));
+jest.mock('../../components/page/tileGlass', () => ({ SceneGlass: () => null, SceneLine: ({ children }: any) => children, useTileGlass: () => ({ frost: null }), useTilePane: () => undefined }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 
 // Hardware-back listeners currently registered, newest last.
@@ -66,7 +66,8 @@ jest.mock('@react-navigation/native', () => ({
 // Stable like the real t: fetchFoldersList depends on it.
 const mockT = (key: string) => key;
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockT }) }));
-jest.mock('../../components/ui/ThemePanel', () => 'ThemePanel');
+jest.mock('../../components/ui/GlassModal', () => ({ __esModule: true, default: ({ visible, children }: any) => (visible ? children : null) }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }), useAuthState: () => ({ isSignedIn: true, needsUsername: false }) }));
 jest.mock('../../hooks/useGateToHome', () => ({ useGateToHome: () => {} }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isMinimal: false }) }));
@@ -98,7 +99,10 @@ jest.mock('../../components/page/PageKit', () => ({
     );
   },
   PageEmpty: () => null,
-  KitButton: () => null,
+  PaneRow: ({ children }: any) => children,
+  useKitColors: () => ({ flat: true }),
+  KitButton: ({ label, disabled, onPress }: any) =>
+    require('react').createElement('TouchableOpacity', { disabled, onPress }, require('react').createElement('Text', null, label)),
 }));
 jest.mock('../../components/Profile/PostsInfiniteList', () => 'PostsInfiniteList');
 jest.mock('../../components/Profile/PlaylistPlayRow', () => 'PlaylistPlayRow');
@@ -126,7 +130,8 @@ jest.mock('../../services/bookmark.service', () => ({
 }));
 
 import SavedPostsScreen from '../../screens/SavedPostsScreen';
-import { getFolders } from '../../services/bookmark.service';
+import { Alert } from 'react-native';
+import { createFolder, deleteFolder, getFolders } from '../../services/bookmark.service';
 
 const fetchFolders = getFolders as jest.Mock;
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
@@ -254,3 +259,41 @@ it('does not catch back on a post opened from the collection', async () => {
 });
 
 beforeEach(() => { draftStorage.delete('dehub-drafts-v1'); __resetDraftCacheForTests(); });
+
+const nameField = () => tree.root.find((n) => n.type === 'TextInput' && n.props.placeholder === 'savedPosts.namePlaceholder').props;
+const pressMenu = () => act(() => {
+  tree.root.find((n) => n.type === 'TouchableOpacity' && n.props.accessibilityLabel === 'savedPosts.collectionOptions').props.onPress();
+});
+
+it('starts a new folder empty after another one was opened for editing', async () => {
+  mockRouteParams = { initialTab: 'folders' };
+  act(() => { tree = create(<SavedPostsScreen />); });
+  await flush();
+  pressMenu();
+  pressText(tree, 'savedPosts.editCollection');
+  expect(nameField().value).toBe('Road trip');
+  pressText(tree, 'savedPosts.newCollection');
+  expect(nameField().value).toBe('');
+  act(() => nameField().onChangeText('Sea'));
+  (createFolder as jest.Mock).mockResolvedValue({ status: true, result: { _id: 'f2', name: 'Sea' } });
+  pressText(tree, 'communities.create');
+  await flush();
+  expect(createFolder).toHaveBeenCalledWith('Sea', '', false);
+  expect(tree.root.findAll((n) => n.type === 'TextInput')).toHaveLength(0);
+});
+
+it('stays in the open folder until it is really deleted', async () => {
+  mockRouteParams = { initialTab: 'folders' };
+  act(() => { tree = create(<SavedPostsScreen />); });
+  await flush();
+  pressText(tree, 'Road trip');
+  expect(openCollection(tree)).toHaveLength(1);
+  (deleteFolder as jest.Mock).mockResolvedValue({ status: true });
+  const header = tree.root.find((n) => n.props.rightContent && n.props.canGoBack);
+  act(() => header.props.rightContent.props.onPress());
+  pressText(tree, 'savedPosts.deleteCollection');
+  expect(openCollection(tree)).toHaveLength(1);
+  const [, , buttons] = (Alert.alert as jest.Mock).mock.calls.at(-1)!;
+  await act(async () => { await buttons[1].onPress(); });
+  expect(openCollection(tree)).toHaveLength(0);
+});

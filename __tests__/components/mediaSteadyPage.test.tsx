@@ -76,7 +76,7 @@ it("keeps a viewer off Android's buttons from its first frame, and the page unde
   [post, short, story].forEach((p) => p.done());
 });
 
-it("runs a page with the bottom bar on behind Android's buttons, and keeps the others above them", () => {
+it("runs a page with the bottom bar on behind the phone's own buttons, and keeps the others above them", () => {
   const behind: Record<string, boolean> = {};
   const Probe = ({ name }: { name: string }) => { behind[name] = useBehindButtons(); return null; };
   const bottoms = (names: string[]) => names.map((name) => {
@@ -85,13 +85,13 @@ it("runs a page with the bottom bar on behind Android's buttons, and keeps the o
     shown.done();
     return bottom;
   });
-  expect(bottoms([ScreenNames.FeedDetail, ScreenNames.Stages, ScreenNames.CommunityDetail])).toEqual([0, 0, 0]);
-  expect(bottoms([ScreenNames.Chat, ScreenNames.EditProfile])).toEqual([24, 24]);
-  bottoms([ScreenNames.WrapUp]);
-  expect(behind).toEqual({ FeedDetail: true, Stages: true, CommunityDetail: true, Chat: false, EditProfile: false, WrapUp: false });
-  Platform.OS = 'ios';
-  expect(bottoms([ScreenNames.Stages])).toEqual([0]);
-  expect(behind.Stages).toBe(false);
+  (['android', 'ios'] as const).forEach((os) => {
+    Platform.OS = os;
+    expect(bottoms([ScreenNames.FeedDetail, ScreenNames.Stages, ScreenNames.CommunityDetail])).toEqual([0, 0, 0]);
+    expect(bottoms([ScreenNames.Chat, ScreenNames.EditProfile])).toEqual([24, 24]);
+    bottoms([ScreenNames.WrapUp]);
+    expect(behind).toEqual({ FeedDetail: true, Stages: true, CommunityDetail: true, Chat: false, EditProfile: false, WrapUp: false });
+  });
 });
 
 it('leaves an iPhone window of its own alone', () => {
@@ -99,7 +99,10 @@ it('leaves an iPhone window of its own alone', () => {
   act(() => setEdgeToEdgeMedia(true));
   const sheet = page(ScreenNames.SignIn, 'modal');
   const post = page(ScreenNames.FeedDetail);
+  const chat = page(ScreenNames.Chat, 'modal');
   expect([sheet.top(), post.top()]).toEqual([0, 32]);
+  expect([sheet.bottom(), chat.bottom()]).toEqual([0, 0]);
+  chat.done();
   [sheet, post].forEach((p) => p.done());
 });
 
@@ -208,6 +211,6 @@ it('draws a black page black behind the clock and the buttons, on both phones', 
   };
   expect(strips(ScreenNames.ArcadeGame)).toEqual([expect.objectContaining({ top: 0, bottom: 0, backgroundColor: '#000' })]);
   Platform.OS = 'ios';
-  expect(strips(ScreenNames.WrapUp)).toEqual([expect.objectContaining({ top: -32, bottom: -24 })]);
+  expect(strips(ScreenNames.WrapUp)).toEqual([expect.objectContaining({ top: -32, bottom: 0 })]);
   expect(strips(ScreenNames.FeedDetail)).toEqual([]);
 });

@@ -4,9 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BehindButtonsContext } from "../../context/BehindButtonsContext";
 
 /**
- * Android: the page stack always runs the whole height of the window, the
- * strips behind the clock and behind the system buttons included, and every
- * page keeps itself between them.
+ * The page stack runs down to the bottom edge of the window, behind the phone's
+ * own buttons or home line, and a page that must not keeps itself above them.
+ * On Android it reaches up behind the clock as well.
  *
  * The strips used to be handed over only while Home, a video, a story or a
  * live was open. A native page learns its new height from the phone a while
@@ -16,21 +16,18 @@ import { BehindButtonsContext } from "../../context/BehindButtonsContext";
  */
 export function WholeWindow({ children }: { children: ReactNode }) {
   const { top, bottom } = useSafeAreaInsets();
-  if (Platform.OS !== "android") return <>{children}</>;
-  return <View style={{ flex: 1, marginTop: -top, marginBottom: -bottom }}>{children}</View>;
+  return <View style={{ flex: 1, marginTop: Platform.OS === "android" ? -top : 0, marginBottom: -bottom }}>{children}</View>;
 }
 
 /** A page of the stack that has no MediaSteadyPage around it. */
 export function BetweenBars({ children }: { children: ReactNode }) {
   const { top, bottom } = useSafeAreaInsets();
-  if (Platform.OS !== "android") return <>{children}</>;
-  return <View style={{ flex: 1, marginTop: top, marginBottom: bottom }}>{children}</View>;
+  return <View style={{ flex: 1, marginTop: Platform.OS === "android" ? top : 0, marginBottom: bottom }}>{children}</View>;
 }
 
 /** What has its typing box at the bottom edge: a chat inside a page that reaches the bottom of the window. */
 export function AboveButtons({ children }: { children: ReactNode }) {
   const { bottom } = useSafeAreaInsets();
-  if (Platform.OS !== "android") return <>{children}</>;
   return (
     <BehindButtonsContext.Provider value={false}>
       <View style={{ flex: 1, marginBottom: bottom }}>{children}</View>

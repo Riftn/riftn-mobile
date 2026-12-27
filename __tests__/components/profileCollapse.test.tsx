@@ -1,9 +1,10 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import CollapsingProfileHeader from '../../components/Profile/CollapsingProfileHeader';
+import ProfileCoverBack from '../../components/Profile/ProfileCoverBack';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
-jest.mock('react-native', () => ({ Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: (x: unknown) => x } }));
+jest.mock('react-native', () => ({ Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: (x: unknown) => x, absoluteFill: {} } }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/ScreenHeader', () => 'Back');
@@ -13,7 +14,9 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: nul
 let mockReaction: (() => void) | undefined;
 jest.mock('react-native-reanimated', () => ({
   __esModule: true, default: { View: 'AnimatedView' },
-  useAnimatedStyle: () => ({}),
+  useAnimatedStyle: (style: () => unknown) => style(),
+  Extrapolation: { CLAMP: 'clamp' },
+  interpolate: (at: number, [from, to]: number[]) => Math.max(0, Math.min(1, (at - from) / (to - from))),
   runOnJS: (fn: unknown) => fn,
   useAnimatedReaction: (prepare: () => boolean, react: (next: boolean, previous: boolean | null) => void) => {
     mockReaction = () => react(prepare(), null);
@@ -69,4 +72,25 @@ it.each([
     mockLight = false;
     act(() => tree?.unmount());
   }
+});
+
+it('closes the Back chip once the cover has scrolled away, so the bio never shows through it', () => {
+  const shown = (y: number) => {
+    let tree!: ReturnType<typeof create>;
+    act(() => { tree = create(<CollapsingProfileHeader scrollY={{ value: y } as any} tabsPinned={{ value: false } as any}
+      identityBottom={{ value: 230 } as any} actionsBottom={{ value: 190 } as any} />); });
+    const chip = tree.root.findByType('Back' as any).parent!.findByType('AnimatedView' as any);
+    const opacity = Object.assign({}, ...chip.props.style).opacity;
+    act(() => tree.unmount());
+    return opacity;
+  };
+  expect(shown(0)).toBe(0);
+  expect(shown(200)).toBe(1);
+});
+
+it('draws the open Back chip on a profile that is still opening and has nothing to scroll', () => {
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<ProfileCoverBack />); });
+  expect(Object.assign({}, ...tree.root.findByType('AnimatedView' as any).props.style).opacity).toBe(0);
+  act(() => tree.unmount());
 });

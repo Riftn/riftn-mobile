@@ -20,8 +20,8 @@ export default function TeamSessionPill() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { lift } = useKeyboardLift();
-  // On Android this layer runs down behind the system buttons (OverPages).
-  const edgeLift = Platform.OS === 'android' ? insets.bottom : 0;
+  // This layer runs down behind the phone's own buttons (OverPages).
+  const edgeLift = insets.bottom;
   const user = useUser();
   const { switchToProfile, openAddProfile } = useAuthActions();
   const session = useLiveTeamSession(user?.address ?? user?.walletAddress ?? null);
@@ -29,7 +29,7 @@ export default function TeamSessionPill() {
   if (!session || !user) return null;
   const owner = session.ownerUsername || user.username || '';
 
-  // Android lifts the whole dock, including its gesture padding.
+  // The whole dock is lifted, including its gesture padding.
   const navTop = edgeLift + tabBarPillTop(insets.bottom, Platform.OS);
   const keyboardTop = edgeLift + lift;
   const visibleHeight = height - insets.top - insets.bottom - lift;

@@ -367,7 +367,7 @@ function ScrollerViewport() {
   // On Android Home extends behind the system keys. The pager already
   // reserves the app bar, so add only its lift.
   const insets = useSafeAreaInsets();
-  return <View style={{ flex: 1, backgroundColor: "#000", paddingBottom: Platform.OS === "android" ? insets.bottom : 0 }}><ScrollerHome /></View>;
+  return <View style={{ flex: 1, backgroundColor: "#000", paddingBottom: insets.bottom }}><ScrollerHome /></View>;
 }
 
 export default function HomeScreen() {
@@ -1622,7 +1622,7 @@ function StandardHomeScreen() {
         // Home's View row: Posts, List or Grid (libs/feedViewMode).
         viewModeTab={feedType === "all" ? "home" : feedType === "video" ? "videos" : undefined}
         // Home runs under Android's system buttons.
-        underSystemBar={Platform.OS === "android"}
+        underSystemBar
         headerComponent={feedHeader}
       />
     );
