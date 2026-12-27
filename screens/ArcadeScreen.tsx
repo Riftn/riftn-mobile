@@ -7,7 +7,7 @@
  * cards use the same approved branding or game captures as the web cards.
  */
 import React, { useCallback } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, Linking, useWindowDimensions } from "react-native";
+import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Linking, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
@@ -22,12 +22,15 @@ import ArcadeStreet from "../components/Arcade/ArcadeStreet";
 import StreetWait from "../components/Arcade/StreetWait";
 import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
-import { PageSection } from "../components/page/PageKit";
+import { PageEmpty, PageSection, SceneGlass } from "../components/page/PageKit";
+import { ChipRow, MarketChip } from "../components/NftMarket/MarketChips";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { ARCADE_GAMES, type ArcadeGame } from "../config/arcade-games";
+import { ANY, factsOf, findGames, GENRES, SORTS, WAYS, type Look } from "../config/arcade-finder";
 import { COCHRANIZ3R, groupArcadeGames } from "../config/arcade-creators";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useUser } from "../context/AuthContext";
+import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import { useSquareNow } from "../hooks/useSquareNow";
 import { formatCount } from "../libs/format-count";
@@ -39,6 +42,7 @@ import { getArcadeListings, setArcadeListing, type ArcadeListingState } from "..
 import { toastError } from "../libs/toast";
 import { WEBSITE_LINK } from "../config/links";
 import { colors } from "../theme/colors";
+import { useMetaGrey } from "../theme/metaGrey";
 import { useSceneText } from "../theme/sceneText";
 import { useAppTheme } from '../context/ThemeContext';
 import { useRouteBusy } from '../context/RouteBusyContext';
@@ -278,6 +282,15 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
   const { showUserProfile } = useUserProfileSheet();
   const wallet = useUser()?.walletAddress?.toLowerCase() ?? null;
   const [manageGames, setManageGames] = React.useState(false);
+  const [look, setLook] = React.useState<Look>(ANY);
+  const searchMaterial = useSearchFieldMaterial(true);
+  const metaGrey = useMetaGrey();
+  const wayWords = { single: t("arcade.waySingle"), multi: t("arcade.wayMulti"), online: t("arcade.wayOnline") };
+  const genreWords = {
+    action: t("arcade.genreAction"), strategy: t("arcade.genreStrategy"), puzzle: t("arcade.genrePuzzle"), table: t("arcade.genreTable"),
+    explore: t("arcade.genreExplore"), casual: t("arcade.genreCasual"), social: t("arcade.genreSocial"),
+  };
+  const sortWords = { street: t("arcade.sortCreator"), newest: t("arcade.sortNewest"), name: t("arcade.sortName") };
   const kids = useKidsModeLock();
   const focused = useIsFocused();
   const queryClient = useQueryClient();
@@ -351,6 +364,89 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
     [navigation],
   );
 
+  const shelves = CREATOR_GROUPS.map((group) => {
+    const profile = group.username ? profiles.find((entry) => entry.username?.toLowerCase() === group.username) : undefined;
+    const name = profile?.displayName?.trim() || group.name || (group.id === "riftn" ? "Riftn" : t("arcade.otherGames"));
+    const games = group.games.filter((game) => {
+      if (game === SQUARE) return !kids;
+      const slug = arcadeListingSlug(game);
+      return !slug || (listings.data && (!listings.data.hidden.includes(slug) || listings.data.editable.includes(slug)));
+    }).map((game) => ({ game, by: name }));
+    return { group, profile, name, games };
+  });
+  type Shown = (typeof shelves)[number]["games"][number];
+  const about = ({ game, by }: Shown) => {
+    const id = "slug" in game ? game.slug : arcadeListingSlug(game) ?? "";
+    const { genre, ways } = factsOf(id);
+    const [title, line] = !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : [t(game.title), t(game.body)];
+    return { id, title, line, creator: by, handle: shelves.find(({ name }) => name === by)?.group.username, words: [genreWords[genre], ...ways.map((way) => wayWords[way])].join(" ") };
+  };
+  const all = shelves.flatMap(({ games }) => games);
+  const found = findGames(all, about, look);
+  const genres = GENRES.filter((genre) => all.some((one) => factsOf(about(one).id).genre === genre));
+  const typed = look.query.trim().toLowerCase();
+  // Builder games have no kind of their own, so only a search finds them.
+  const foundBuilds = look.way || look.genre ? [] : builds.filter((build) => build.name.toLowerCase().includes(typed));
+
+  /** `named` says who made it, where the shelf does not. */
+  const gameCard = ({ game, by }: Shown, width: number, named = false) => {
+    const slug = arcadeListingSlug(game);
+    const canEdit = slug !== null && listings.data?.editable.includes(slug);
+    const hidden = slug !== null && Boolean(listings.data?.hidden.includes(slug));
+    const price = priceOf(slug);
+    const loading = changeListing.isPending && changeListing.variables?.slug === slug;
+    const action = t(hidden ? "arcade.showListing" : "arcade.hideListing");
+    return (
+      <View key={"slug" in game ? game.slug : game.screen} style={[styles.listingCard, { width }]}>
+        {!("title" in game) ? (
+          <SquareCard open={squareOpen} onPress={onSquare} />
+        ) : "slug" in game ? (
+          <GameCard
+            game={game}
+            onPress={openGame}
+            onManual={game.manual ? () => navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug, manual: true }) : undefined}
+            manualLabel={t("games.chestard.howTitle")}
+            onPlayOnline={game.slug === "kings-gambit" ? openChessOnline : undefined}
+            playOnlineLabel={t("arcade.chessOnline.playOnline")}
+            onSlow={game.slug === "kings-gambit" ? openSlowChess : undefined}
+            slowLabel={t("games.chess.slowButton")}
+            onPick={game.slug === "kings-gambit" ? openPickChess : undefined}
+            pickLabel={t("games.chess.pickButton")}
+          />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(game.title)}
+            onPress={() => navigation.navigate(game.screen)}
+            style={({ pressed }) => [styles.fill, pressed && styles.cardPressed]}
+          >
+            <View className="dark-surface" style={[styles.friendCard, styles.fill, { backgroundColor: game.tint }]}>
+              <Icon name={game.icon} size={18} color="#FFFFFF" />
+              <View style={styles.fill} />
+              <Text style={styles.friendTitle} numberOfLines={1}>{t(game.title)}</Text>
+              <Text style={styles.friendBody} numberOfLines={3}>{t(game.body)}</Text>
+            </View>
+          </Pressable>
+        )}
+        {named && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={1}>{`${t("arcade.createdBy")} ${by}`}</Text>}
+        {price && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={2}>{price}</Text>}
+        {canEdit && slug && <ArcadePricing slug={slug} />}
+        {canEdit && (
+          <PrimaryButton
+            title={action}
+            accessibilityLabel={t("arcade.listingActionLabel", { action, game: "screen" in game ? t(game.title) : game.slug })}
+            icon={hidden ? "Eye" : "EyeOff"}
+            loading={loading}
+            disabled={changeListing.isPending && !loading}
+            hitSlop={2}
+            style={styles.listingAction}
+            onPress={() => changeListing.mutate({ slug, hidden: !hidden })}
+          />
+        )}
+      </View>
+    );
+  };
+
   return (
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader title={t("nav.arcade")} icon="arcade" />
@@ -362,21 +458,59 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
         {listings.isError && !listings.data && (
           <Text className="text-theme-neutrals-400" style={styles.listingHint}>{t("arcade.listingsLoadError")}</Text>
         )}
-        {CREATOR_GROUPS.map((group) => {
-          const games = group.games.filter((game) => {
-            if (game === SQUARE) return !kids;
-            const slug = arcadeListingSlug(game);
-            return !slug || (listings.data && (!listings.data.hidden.includes(slug) || listings.data.editable.includes(slug)));
-          });
-          if (!games.length) return null;
-          const editable = games.some((game) => {
+        <View style={styles.finder}>
+          <View style={[styles.searchWrap, searchMaterial.surface]}>
+            <SceneGlass />
+            <Icon name="Search" size={16} color={metaGrey} />
+            <TextInput
+              value={look.query}
+              onChangeText={(query) => setLook((now) => ({ ...now, query }))}
+              placeholder={t("arcade.findHint")}
+              accessibilityLabel={t("arcade.findHint")}
+              placeholderTextColor={metaGrey}
+              style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
+              onFocus={searchMaterial.onFocus}
+              onBlur={searchMaterial.onBlur}
+              maxLength={60}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="search"
+            />
+            {look.query.length > 0 && (
+              <Pressable onPress={() => setLook((now) => ({ ...now, query: "" }))} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")}>
+                <Icon name="X" size={16} color={metaGrey} />
+              </Pressable>
+            )}
+          </View>
+          <ChipRow inset={12}>
+            {WAYS.map((way) => (
+              <MarketChip key={way} label={wayWords[way]} on={look.way === way} onPress={() => setLook((now) => ({ ...now, way: now.way === way ? null : way }))} />
+            ))}
+            {genres.map((genre) => (
+              <MarketChip key={genre} label={genreWords[genre]} on={look.genre === genre} onPress={() => setLook((now) => ({ ...now, genre: now.genre === genre ? null : genre }))} />
+            ))}
+          </ChipRow>
+          <ChipRow inset={12}>
+            {SORTS.map((sort) => (
+              <MarketChip key={sort} label={sortWords[sort]} on={look.sort === sort} onPress={() => setLook((now) => ({ ...now, sort }))} />
+            ))}
+          </ChipRow>
+        </View>
+        {listings.data && !found.length && !foundBuilds.length && (
+          <PageEmpty title={t("arcade.noGames")} action={<PrimaryButton size="sm" neutral title={t("arcade.clearFilters")} onPress={() => setLook((now) => ({ ...ANY, sort: now.sort }))} />} />
+        )}
+        {look.sort !== "street" && (
+          <View style={styles.column}>
+            {found.map((one) => gameCard(one, width - 24, true))}
+          </View>
+        )}
+        {look.sort === "street" && shelves.map(({ group, profile, name, games }) => {
+          const shown = games.filter((one) => found.includes(one));
+          if (!shown.length) return null;
+          const editable = shown.some(({ game }) => {
             const slug = arcadeListingSlug(game);
             return slug !== null && listings.data?.editable.includes(slug);
           });
-          const profile = group.username ? profiles.find((entry) => entry.username?.toLowerCase() === group.username) : undefined;
-          const name = profile?.displayName?.trim() || group.name || (
-            group.id === "riftn" ? "Riftn" : t("arcade.otherGames")
-          );
           const avatarUrl = profile?.avatarImageUrl ? getAvatarUrl(profile.avatarImageUrl, 32) : group.avatarUrl;
           const { username, profileUrl } = group;
           const openProfile = username
@@ -408,7 +542,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
                   <View style={styles.creatorIdentity}>{identity}</View>
                 )}
                 <Text className="text-theme-neutrals-400" style={[styles.gameCount, onScene]}>
-                  {t("arcade.gameCount", { count: games.length })}
+                  {t("arcade.gameCount", { count: shown.length })}
                 </Text>
               </View>
               {editable && (
@@ -420,79 +554,24 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
                 nestedScrollEnabled
                 contentContainerStyle={styles.creatorGames}
               >
-                {games.map((game) => {
-                  const slug = arcadeListingSlug(game);
-                  const canEdit = slug !== null && listings.data?.editable.includes(slug);
-                  const hidden = slug !== null && Boolean(listings.data?.hidden.includes(slug));
-                  const price = priceOf(slug);
-                  const loading = changeListing.isPending && changeListing.variables?.slug === slug;
-                  const action = t(hidden ? "arcade.showListing" : "arcade.hideListing");
-                  return (
-                    <View key={"slug" in game ? game.slug : game.screen} style={[styles.listingCard, { width: cardWidth }]}>
-                      {!("title" in game) ? (
-                        <SquareCard open={squareOpen} onPress={onSquare} />
-                      ) : "slug" in game ? (
-                        <GameCard
-                          game={game}
-                          onPress={openGame}
-                          onManual={game.manual ? () => navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug, manual: true }) : undefined}
-                          manualLabel={t("games.chestard.howTitle")}
-                          onPlayOnline={game.slug === "kings-gambit" ? openChessOnline : undefined}
-                          playOnlineLabel={t("arcade.chessOnline.playOnline")}
-                          onSlow={game.slug === "kings-gambit" ? openSlowChess : undefined}
-                          slowLabel={t("games.chess.slowButton")}
-                          onPick={game.slug === "kings-gambit" ? openPickChess : undefined}
-                          pickLabel={t("games.chess.pickButton")}
-                        />
-                      ) : (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={t(game.title)}
-                          onPress={() => navigation.navigate(game.screen)}
-                          style={({ pressed }) => [styles.fill, pressed && styles.cardPressed]}
-                        >
-                          <View className="dark-surface" style={[styles.friendCard, styles.fill, { backgroundColor: game.tint }]}>
-                            <Icon name={game.icon} size={18} color="#FFFFFF" />
-                            <View style={styles.fill} />
-                            <Text style={styles.friendTitle} numberOfLines={1}>{t(game.title)}</Text>
-                            <Text style={styles.friendBody} numberOfLines={3}>{t(game.body)}</Text>
-                          </View>
-                        </Pressable>
-                      )}
-                      {price && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={2}>{price}</Text>}
-                      {canEdit && slug && <ArcadePricing slug={slug} />}
-                      {canEdit && (
-                        <PrimaryButton
-                          title={action}
-                          accessibilityLabel={t("arcade.listingActionLabel", { action, game: "screen" in game ? t(game.title) : game.slug })}
-                          icon={hidden ? "Eye" : "EyeOff"}
-                          loading={loading}
-                          disabled={changeListing.isPending && !loading}
-                          hitSlop={2}
-                          style={styles.listingAction}
-                          onPress={() => changeListing.mutate({ slug, hidden: !hidden })}
-                        />
-                      )}
-                    </View>
-                  );
-                })}
+                {shown.map((one) => gameCard(one, cardWidth))}
               </ScrollView>
             </View>
           );
         })}
 
-        {builds.length > 0 && (
+        {foundBuilds.length > 0 && (
           <View style={styles.creatorShelf} testID="arcade-builder-shelf">
             <View style={styles.creatorHeader}>
               <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>
                 {t("builderSpace.shelfTitle", "Made with Builder")}
               </Text>
               <Text className="text-theme-neutrals-400" style={[styles.gameCount, onScene]}>
-                {t("arcade.gameCount", { count: builds.length })}
+                {t("arcade.gameCount", { count: foundBuilds.length })}
               </Text>
             </View>
             <ScrollView horizontal directionalLockEnabled nestedScrollEnabled contentContainerStyle={styles.creatorGames}>
-              {builds.map((build) => {
+              {foundBuilds.map((build) => {
                 const owner = ownerProfiles.find((p) => p.address?.toLowerCase() === build.owner_wallet?.toLowerCase());
                 const by = owner?.username ? `@${owner.username}` : owner?.displayName || null;
                 return (
@@ -602,6 +681,10 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
   },
   onlineLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
+  finder: { gap: 10, marginBottom: 16, paddingHorizontal: 12 },
+  searchWrap: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
+  searchInput: { flex: 1, minHeight: 42, color: "#FFFFFF", fontSize: 15, padding: 0 },
+  column: { paddingHorizontal: 12, gap: 20, marginBottom: 18 },
   creatorShelf: { marginBottom: 18 },
   creatorHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, marginBottom: 8, gap: 12 },
   creatorIdentity: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
