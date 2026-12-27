@@ -6,11 +6,11 @@ export const paysMintStorage = (postType?: string | null) => postType === "live"
 
 /**
  * This person's price for one minted live or video. `quote` is null while
- * nothing is charged, or when the price could not be read.
+ * nothing is charged; `failed` when the price could not be read.
  */
-export function useMintStorage(postType: string | null | undefined, enabled = true): { quote: MintStorageQuote | null; loading: boolean } {
+export function useMintStorage(postType: string | null | undefined, enabled = true): { quote: MintStorageQuote | null; loading: boolean; failed: boolean; retry: () => void } {
   const on = enabled && paysMintStorage(postType);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ["mint-storage", postType === "live" ? "live" : "video"],
     queryFn: () => getMintStorage(postType!),
     enabled: on,
@@ -18,5 +18,5 @@ export function useMintStorage(postType: string | null | undefined, enabled = tr
     refetchInterval: 60_000,
     retry: 1,
   });
-  return { quote: on && data?.chargeable ? data : null, loading: on && isLoading };
+  return { quote: on && data?.chargeable ? data : null, loading: on && (isLoading || (!data && isFetching)), failed: on && !data && !isFetching, retry: () => { void refetch(); } };
 }
