@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, View, type ViewStyle } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import { OnPaneContext, useFlatPage } from "./openPage";
@@ -41,3 +41,25 @@ export function SceneGlass({ radius = 12 }: { radius?: number }) {
   if (!pane || theme.startsWith("scroller")) return null;
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, pane, { borderRadius: radius }]}>{frost}</View>;
 }
+
+/** True where words between the panes would stand straight on painted scenery. */
+export function useOnScene(): boolean {
+  const { theme } = useAppTheme();
+  return !!useTilePane() && !theme.startsWith("scroller");
+}
+
+/**
+ * Loose words between the panes: a date, a count, the title of a row of cards.
+ * On a painted scene they get a slim strip of the same glass, as wide as the
+ * words or, with `fill`, as the panes. A plain box everywhere else.
+ */
+export function SceneLine({ fill, style, children }: { fill?: boolean; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  const onScene = useOnScene();
+  return (
+    <View style={[style, onScene && LINE, onScene && !fill && { alignSelf: "flex-start" }]}>
+      {onScene ? <SceneGlass radius={8} /> : null}
+      {children}
+    </View>
+  );
+}
+const LINE: ViewStyle = { paddingHorizontal: 10, paddingVertical: 6 };

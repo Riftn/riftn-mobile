@@ -25,7 +25,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ThemeSurface from "../components/ui/ThemeSurface";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PaneRow, ScenePane } from "../components/page/PageKit";
+import { PageEmpty, PaneRow, ScenePane, useSideGap } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
@@ -55,7 +55,7 @@ import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/
 import { CHAIN_LABEL, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { GlowTabs } from "../components/ui/GlowTabs";
-import { SceneGlass } from "../components/page/tileGlass";
+import { SceneGlass, SceneLine } from "../components/page/tileGlass";
 import { pollLoaded } from "../libs/poll-loaded";
 
 type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
@@ -126,9 +126,10 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
-  // Tile widths for the CDN size: 16pt page gutters, 6pt (3-up) / 12pt (2-up) gaps.
-  const tile3 = Math.ceil((screenW - 32 - 12) / 3);
-  const tile2 = Math.ceil((screenW - 32 - 12) / 2);
+  const side = useSideGap();
+  // Tile widths for the CDN size: page gutters, 6pt (3-up) / 12pt (2-up) gaps.
+  const tile3 = Math.ceil((screenW - side * 2 - 12) / 3);
+  const tile2 = Math.ceil((screenW - side * 2 - 12) / 2);
   const { provider, account, chainId } = useWeb3Provider();
   const canTrade = DIGITAL_PURCHASES_ENABLED;
   const searchMaterial = useSearchFieldMaterial(true);
@@ -529,9 +530,11 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       </ChipRow>
       <ChainChips value={chains} onChange={setChains} />
       {floor ? (
-        <Text style={[styles.floorLine, { color: metaGrey }, onScene]}>
-          {t("fractions.listingsFloor", { count: rows.length })} <Text style={[styles.floorValue, onScene]}>{floor}</Text>
-        </Text>
+        <SceneLine>
+          <Text style={[styles.floorLine, { color: metaGrey }, onScene]}>
+            {t("fractions.listingsFloor", { count: rows.length })} <Text style={[styles.floorValue, onScene]}>{floor}</Text>
+          </Text>
+        </SceneLine>
       ) : null}
     </View>
   );
@@ -540,12 +543,12 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const showcaseFooter =
     showExtras && !cartMode && gridMints.length && (!coll || !listedItems.length) ? (
       <View style={styles.showcase}>
-        <View style={styles.sectionRow}>
+        <SceneLine fill style={styles.sectionRow}>
           <Text style={[styles.sectionTitle, onScene]}>
             {coll ? t("nftMarket.openToOffers", { defaultValue: "Open to offers" }) : t("nftMarket.latestMints", { defaultValue: "Latest mints" })}
           </Text>
           {canTrade ? <Text style={[styles.sectionHint, onScene]}>{t("nftMarket.tapToOffer", { defaultValue: "Tap one to make an offer" })}</Text> : null}
-        </View>
+        </SceneLine>
         {Array.from({ length: Math.ceil(gridMints.length / 3) }, (_, r) => (
           <View key={r} style={[styles.gridRowTight, { flexDirection: "row" }]}>
             {pad(gridMints.slice(r * 3, r * 3 + 3), 3).map((n, i) =>
@@ -573,10 +576,10 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   const osItems = showExtras && !dehubOnly && !book.search.trim() && !coll && !cartMode ? (openSea.data ?? []).slice(0, previewCount) : [];
   const openSeaFooter = osItems.length ? (
     <View style={styles.showcase}>
-      <View style={styles.sectionRow}>
+      <SceneLine fill style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>{t("nftMarket.fromOpenSea", { defaultValue: "Top collections on OpenSea" })}</Text>
         <Pressable accessibilityRole="button" onPress={() => setTab("rankings")}><Text style={styles.actName}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</Text></Pressable>
-      </View>
+      </SceneLine>
       {Array.from({ length: Math.ceil(osItems.length / 3) }, (_, r) => (
         <View key={r} style={[styles.gridRowTight, { flexDirection: "row" }]}>
           {pad(osItems.slice(r * 3, r * 3 + 3), 3).map((l, i) =>
@@ -622,7 +625,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           {openSeaFooter}
         </>
       }
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + (cart.length ? 180 : 96) }]}
+      contentContainerStyle={[styles.content, { paddingHorizontal: side, paddingBottom: insets.bottom + (cart.length ? 180 : 96) }]}
       showsVerticalScrollIndicator={false}
       refreshControl={<DeHubRefreshControl refreshing={activeQuery.isRefetching && !listings.isFetchingNextPage} onRefresh={() => {
         void listings.refetch();
@@ -646,9 +649,9 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
         />
       ) : <View style={styles.spacer} />}
       ListEmptyComponent={activeQuery.isLoading ? loading : activeQuery.isError ? (
-        <LoadErrorState gutter={16} onRetry={activeQuery.refetch} />
+        <LoadErrorState gutter={side} onRetry={activeQuery.refetch} />
       ) : (showcaseFooter || openSeaFooter) ? null : (
-        <PageEmpty gutter={16} icon="nfts" title={t("market.noMatches", { defaultValue: "No matching orders" })} />
+        <PageEmpty gutter={side} icon="nfts" title={t("market.noMatches", { defaultValue: "No matching orders" })} />
       )}
     />
   );
@@ -658,7 +661,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       data={activity.isLoading || activity.isError ? [] : activityRows}
       keyExtractor={(r) => `${r.type}:${r.o.orderHash}`}
       ListHeaderComponent={
-        <View style={styles.activityFilters}>
+        <View style={[styles.activityFilters, { paddingHorizontal: side }]}>
           <ChipRow>
             {(["all", "sale", "listing", "offer"] as ActivityKind[]).map((k) => (
               <MarketChip
@@ -725,11 +728,13 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       numColumns={2}
       columnWrapperStyle={styles.gridRow}
       ListHeaderComponent={
-        <Text style={[styles.hint, onScene]}>
-          {t("nftMarket.walletOn", { chain: CHAIN_LABEL[walletChain] ?? walletChain, defaultValue: "NFTs in your wallet on {{chain}}" })}
-        </Text>
+        <SceneLine style={styles.walletOn}>
+          <Text style={[styles.hint, onScene]}>
+            {t("nftMarket.walletOn", { chain: CHAIN_LABEL[walletChain] ?? walletChain, defaultValue: "NFTs in your wallet on {{chain}}" })}
+          </Text>
+        </SceneLine>
       }
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+      contentContainerStyle={[styles.content, { paddingHorizontal: side, paddingBottom: insets.bottom + 96 }]}
       showsVerticalScrollIndicator={false}
       refreshControl={<DeHubRefreshControl refreshing={wallet.isRefetching} onRefresh={() => { void wallet.refetch(); void myOrders.refetch(); }} tintColor="#fff" />}
       renderItem={({ item }) => {
@@ -749,8 +754,8 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           />
         );
       }}
-      ListEmptyComponent={wallet.isLoading ? loading : wallet.isError ? <LoadErrorState gutter={16} onRetry={wallet.refetch} /> : (
-        <PageEmpty gutter={16} icon="nfts" title={t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
+      ListEmptyComponent={wallet.isLoading ? loading : wallet.isError ? <LoadErrorState gutter={side} onRetry={wallet.refetch} /> : (
+        <PageEmpty gutter={side} icon="nfts" title={t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
       )}
     />
   );
@@ -822,14 +827,15 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
-  content: { paddingHorizontal: 16, gap: 12 },
+  content: { gap: 12 },
   gridRow: { gap: 12 },
   gridRowTight: { gap: 6 },
-  sectionTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "700", paddingTop: 10, paddingBottom: 6 },
-  sectionRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+  sectionTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  sectionRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginTop: 10, marginBottom: 6 },
+  walletOn: { marginVertical: 8 },
   sectionHint: { color: "#808089", fontSize: 11.5 },
   headerStack: { gap: 10 },
-  activityFilters: { gap: 10, paddingHorizontal: 16, paddingBottom: 6 },
+  activityFilters: { gap: 10, paddingBottom: 6 },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -870,7 +876,7 @@ const styles = StyleSheet.create({
   collTitle: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   collCount: { color: "#808089", fontWeight: "400" },
   spacer: { flex: 1 },
-  hint: { color: "#808089", fontSize: 12, paddingVertical: 8 },
+  hint: { color: "#808089", fontSize: 12 },
   signIn: { paddingHorizontal: 18, height: 40, borderRadius: 10, justifyContent: "center", backgroundColor: "#F4F4F5" },
   signInText: { color: "#09090B", fontWeight: "700", fontSize: 14 },
   islandBtn: {

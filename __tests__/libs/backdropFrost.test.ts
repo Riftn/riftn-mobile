@@ -96,6 +96,7 @@ describe('backdrop frost', () => {
       const host = { style: { opacity: '0' }, parentElement: null };
       const scene = { parentElement: host, getBoundingClientRect: () => ({ left: 0, top: 0, width: 96, height: 200 }) };
       const look = { flat: false };
+      const all: object[] = [scene];
       let frames: ((t: number) => void)[] = [];
       let shots = 0;
       const context = {
@@ -108,7 +109,7 @@ describe('backdrop frost', () => {
         ReactNativeWebView: { postMessage: (m: string) => posted.push(JSON.parse(m)) },
       };
       const doc = {
-        body: {}, querySelectorAll: () => [scene],
+        body: {}, querySelectorAll: () => all,
         createElement: () => ({ width: 0, height: 0, getContext: () => context, toDataURL: () => `data:image/png;base64,${'A'.repeat(300)}${shots++}` }),
       };
       new Function('window', 'document', 'getComputedStyle', FROST_SNAPSHOT_SCRIPT)(win, doc, () => ({ opacity: '1', display: 'block', visibility: 'visible' }));
@@ -118,7 +119,7 @@ describe('backdrop frost', () => {
         frames = [];
         run.forEach((cb) => cb(0));
       };
-      return { posted, host, look, frame, win };
+      return { posted, host, look, frame, win, all };
     };
     afterEach(() => jest.useRealTimers());
 
@@ -129,6 +130,24 @@ describe('backdrop frost', () => {
       frame(() => { host.style.opacity = '1'; });
       expect(posted).toHaveLength(1);
       expect(posted[0].drawn).toBe(true);
+    });
+
+    it('waits for the film a scene is painted from, unless it failed', () => {
+      const run = (change: object) => {
+        const { posted, host, frame, all } = page();
+        host.style.opacity = '1';
+        const film = { ...all[0], tagName: 'VIDEO', readyState: 0, error: null };
+        all.push(film);
+        const wait = (times: number) => { for (let i = 0; i < times; i++) { jest.advanceTimersByTime(1000); frame(); } };
+        wait(30);
+        expect(posted).toHaveLength(0);
+        Object.assign(film, change);
+        wait(3);
+        expect(posted.length).toBeGreaterThan(0);
+        expect(posted[0].drawn).toBe(true);
+      };
+      run({ readyState: 4 });
+      run({ error: {} });
     });
 
     it('does not lay one flat colour behind the cards while the scene loads', () => {

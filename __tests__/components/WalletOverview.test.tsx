@@ -21,7 +21,9 @@ jest.mock('../../components/page/PageKit', () => ({
   KitButton: ({ label, onPress }: any) => require('react').createElement('Pressable', { accessibilityLabel: label, onPress }),
   PageTabs: () => null,
   useTileGlass: () => ({ frost: null }),
+  useSideGap: () => 16,
 }));
+jest.mock('../../components/page/tileGlass', () => ({ SceneLine: ({ children }: any) => children }));
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({ DeHubRefreshControl: 'RefreshControl' }));
 const mockAccount = { ownBadgeBalance: 100, balanceData: [], isBanned: false };
 const mockSignOut = jest.fn(async () => {});

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
 import PageContentSkeleton from "../common/PageContentSkeleton";
-import { PageEmpty } from "../page/PageKit";
+import { PageEmpty, useSideGap } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import { ChainChips, ChipRow, MarketChip } from "../NftMarket/MarketChips";
 import FractionTile from "./FractionTile";
@@ -35,7 +35,7 @@ import {
   type MarketSort,
 } from "../../hooks/useFractionMarket";
 import { PersonName } from "../../components/common/PersonName";
-import { SceneGlass } from "../page/tileGlass";
+import { SceneGlass, SceneLine } from "../page/tileGlass";
 
 interface Props {
   sort: MarketSort;
@@ -117,6 +117,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
   const { t } = useTranslation();
   const onScene = useSceneText();
   const insets = useSafeAreaInsets();
+  const side = useSideGap();
   const wallet = useFractionWallet();
   const [search, setSearch] = useSurfaceDraft("components/Fractions/BrowseFractionsTab.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial(true);
@@ -183,12 +184,12 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       </ChipRow>
       <ChainChips value={chains} onChange={onChains} />
       {floor !== null && (
-        <View style={styles.floorRow}>
+        <SceneLine style={styles.floorRow}>
           <Text style={[styles.floor, onScene]}>{t("fractions.listingsFloor", { count: listings.length })} </Text>
           <Text style={[styles.floorValue, onScene]}>{fmt(floor, 4)} </Text>
           <DhbCoin size={11} />
           <Text style={[styles.floor, onScene]}> {t("fractions.perFraction")}</Text>
-        </View>
+        </SceneLine>
       )}
     </View>
   );
@@ -201,7 +202,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       numColumns={2}
       columnWrapperStyle={styles.gridRow}
       ListHeaderComponent={header}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+      contentContainerStyle={[styles.content, { paddingHorizontal: side, paddingBottom: insets.bottom + 96 }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#fff" />}
@@ -209,9 +210,9 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
         isLoading ? (
           <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
         ) : isError ? (
-          <LoadErrorState gutter={16} onRetry={refetch} />
+          <LoadErrorState gutter={side} onRetry={refetch} />
         ) : (
-          <PageEmpty gutter={16}
+          <PageEmpty gutter={side}
             icon="fractions"
             title={t(debounced ? "fractions.noSearchMatch" : "fractions.noneForSale")}
             body={debounced ? undefined : t("fractions.startTheMarketHint")}
@@ -223,7 +224,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
 };
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 16, gap: 12 },
+  content: { gap: 12 },
   gridRow: { gap: 12 },
   spacer: { flex: 1 },
   header: { gap: 10 },

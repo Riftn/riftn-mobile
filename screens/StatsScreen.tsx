@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
+import { SceneLine } from "../components/page/tileGlass";
 import DeveloperSection from "../components/Stats/DeveloperSection";
 import FinanceSection from "../components/Stats/FinanceSection";
 import TrafficSection from "../components/Stats/TrafficSection";
@@ -292,7 +293,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
           </View>
         ))}
       </PageSection>
-      <Text style={[styles.source, styles.note, muted, onScene]}>{t("insights.date", { time })}</Text>
+      <SceneLine style={onScene ? styles.noteOnScene : styles.note}><Text style={[styles.source, muted, onScene]}>{t("insights.date", { time })}</Text></SceneLine>
     </>
   );
 }
@@ -468,6 +469,7 @@ const styles = StyleSheet.create({
   finishedRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
   finishedLabel: { flex: 1, fontSize: 13 },
   note: { marginHorizontal: 16, marginTop: 4 },
+  noteOnScene: { marginHorizontal: 8 },
   root: { flex: 1, backgroundColor: "#010305" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET },
@@ -482,7 +484,7 @@ const styles = StyleSheet.create({
   cardHint: { color: "#8B8D90", fontSize: 11 },
   chartLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
   chartLabel: { color: "#6F7174", fontSize: 10 },
-  source: { color: "#8B8D90", fontSize: 11, lineHeight: 16, marginTop: 14 },
+  source: { color: "#8B8D90", fontSize: 11, lineHeight: 16 },
   empty: { color: "#8B8D90", textAlign: "center", paddingVertical: 60 },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
 });

@@ -8,7 +8,7 @@ import { FIELD_TEXT } from "../../theme/inputs";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import GlassModal from "../ui/GlassModal";
-import { SceneGlass, useTilePane } from "../page/tileGlass";
+import { SceneGlass, useOnScene } from "../page/tileGlass";
 import { useProfileViewMode, useSetProfileViewMode } from "../../libs/profileViewMode";
 
 
@@ -101,7 +101,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
   const { t } = useTranslation();
   const [isSearchOpen, setIsSearchOpen] = React.useState(Boolean(search));
   const [isSortOpen, setIsSortOpen] = React.useState(false);
-  const glass = useTilePane();
+  const glass = useOnScene();
   // Written dark; System Light's tone pass turns these to ink on white.
   const { isMinimal, theme } = useAppTheme();
   const ink = "#FFFFFF";

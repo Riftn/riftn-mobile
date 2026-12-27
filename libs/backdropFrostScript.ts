@@ -27,6 +27,8 @@
  * one behind a transparent page and then fades in; a copy taken in that time is
  * one flat sheet of its pale haze, which lay behind every card (grey icons on
  * light green) for seconds, and for good on a phone that holds the scene still.
+ * Osaka paints its street from a film that comes over the network: until it has
+ * a picture the scene is rain on black, and that copy turned every card black.
  *
  * A new copy repaints every card at once. It used to be due every 4 seconds by
  * the clock, so it nearly always landed in the frame a scroll came to rest, or
@@ -53,7 +55,7 @@ export const FROST_REST_MS = 1200;
 
 export const FROST_SNAPSHOT_SCRIPT = `(function(){
   if (window.__dehubFrost) return;
-  var W = ${FROST_WIDTH[0]}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, DIM = window.__BACKDROP_DIM || 1, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, began = Date.now();
+  var W = ${FROST_WIDTH[0]}, BLUR = ${FROST_BLUR_PT}, SAT = ${FROST_SATURATE}, DIM = window.__BACKDROP_DIM || 1, WAIT = ${FROST_WAIT_MS}, EVERY = ${FROST_EVERY_MS}, REST = ${FROST_REST_MS}, ran = 0, seen = Date.now(), want = false, lastSent = '', drawn = false, hidden = false, film = false, began = Date.now();
   var post = function(data){ try { window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify({ frost: data, drawn: drawn })); } catch (e) {} };
   var again = function(){ setTimeout(function(){ want = true; }, 300); };
   // Not shown yet: the scene keeps its page see-through until its first full
@@ -73,6 +75,12 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
       if (hi - lo > 6) return false;
     }
     return true;
+  }
+  // The scene is painted from a film that has no picture yet. A film that
+  // failed is not waited for: the scene goes on without it.
+  function filmLate(list){
+    for (var i = 0; i < list.length; i++) if (list[i].tagName === 'VIDEO' && !list[i].error && list[i].readyState < 2) return true;
+    return false;
   }
   var pool = [];
   function canvasAt(i, w, h){
@@ -118,6 +126,8 @@ export const FROST_SNAPSHOT_SCRIPT = `(function(){
       var waiting = !drawn && Date.now() - began < WAIT;
       if (hidden) { want = true; return; }
       var list = document.querySelectorAll('canvas, video');
+      if (filmLate(list)) { film = true; want = false; return again(); }
+      if (film) { film = false; return again(); }
       W = Math.max(${FROST_WIDTH[0]}, Math.min(${FROST_WIDTH[1]}, Math.round(vw / ${FROST_POINTS})));
       // Start at the first power-of-two multiple of W that covers the screen.
       var big = W; while (big < vw) big *= 2;

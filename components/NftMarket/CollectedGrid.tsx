@@ -342,9 +342,10 @@ export default function CollectedGrid({ address, own, showSwitch, profileHint, q
   ) : null;
 
   const hasControls = (own && showSwitch) || (manage && canEdit) || split || !!chainTabs || editable;
-  return (
-    <View style={styles.wrap} testID="collected-nfts">
-      {hasControls ? <ScenePane gutter={horizontalInset}><View style={styles.controls}>
+  // Chips and buttons have their own glass. Only plain words need a pane under them.
+  const wordy = (own && showSwitch) || !!chainTabs;
+  const controls = (
+    <View style={styles.controls}>
       {own && showSwitch ? <HideSwitch hint={profileHint} /> : null}
       {manage && canEdit ? (
         <ChipRow inset={horizontalInset}>
@@ -400,7 +401,11 @@ export default function CollectedGrid({ address, own, showSwitch, profileHint, q
           ]}
         />
       ) : null}
-      </View></ScenePane> : null}
+    </View>
+  );
+  return (
+    <View style={styles.wrap} testID="collected-nfts">
+      {!hasControls ? null : wordy ? <ScenePane gutter={horizontalInset}>{controls}</ScenePane> : controls}
 
       {loading ? (
         <PageContentSkeleton section shape="tiles" count={4} style={styles.waiting} />
@@ -545,7 +550,7 @@ export default function CollectedGrid({ address, own, showSwitch, profileHint, q
 
 const styles = StyleSheet.create({
   wrap: { gap: GAP },
-  controls: { gap: GAP, paddingHorizontal: 8 },
+  controls: { gap: GAP },
   tabs: { marginBottom: 2, marginLeft: -12 },
   row: { flexDirection: "row", gap: GAP },
   spacer: { flex: 1 },

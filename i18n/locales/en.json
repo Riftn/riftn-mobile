@@ -10144,7 +10144,7 @@
     "minimumRequired": "Minimum {{currency}} required"
   },
   "subscriptions": {
-    "renewEvery": "Auto-renew for {{amount}} RIFT every {{days}} days",
+    "renewEvery": "Auto-renew for {{amount}} Tokens every {{days}} days",
     "renewHelp": "Turn off in Wallet under Tokens before the next charge. Renewal stops if the price or term changes or your balance is too low.",
     "renewSetting": "Automatic renewal",
     "renewError": "Couldn’t load or update renewals. Reopen Tokens and check again.",

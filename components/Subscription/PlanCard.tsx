@@ -128,7 +128,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
     : t("subscriptions.tokenPrice", { amount: formatAmount(price) });
   const tokenPay = useTokenCheckout(dhbEstimate, confirmVisible);
   const [confirmedMethod, setConfirmedMethod] = useState<boolean | null>(null);
-  const [autoRenew, setAutoRenew] = useState(true);
+  const [autoRenew, setAutoRenew] = useState(false);
   const term = normaliseDuration(plan.duration) ?? 0;
   const checkoutBlocked = tokenPay.unavailable || confirmedMethod !== tokenPay.on;
   const [buyOpen, setBuyOpen] = useState(false);

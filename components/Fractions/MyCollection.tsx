@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
-import { KitButton, PageEmpty, PageSection, ThemeIcon, useKitColors } from "../page/PageKit";
+import { KitButton, PageEmpty, PageSection, ScenePane, ThemeIcon, useKitColors, useSideGap } from "../page/PageKit";
 import { GlowTabs } from "../ui/GlowTabs";
 import CollectedGrid from "../NftMarket/CollectedGrid";
 import { ChipRow, MarketChip } from "../NftMarket/MarketChips";
@@ -52,12 +52,13 @@ interface GridItem {
   onPress: () => void;
 }
 
-/** Two across, the NFT market's own grid. `inset`: its own 16pt gutters (off inside a PageSection, which has them). */
+/** Two across, the NFT market's own grid. `inset`: its own gutters (off inside a PageSection, which has them). */
 function Grid({ items, tileWidth, inset = true, onMore }: { items: GridItem[]; tileWidth: number; inset?: boolean; onMore?: (item: GridItem) => void }) {
+  const side = useSideGap();
   const rows: (GridItem | null)[][] = [];
   for (let i = 0; i < items.length; i += 2) rows.push([items[i], items[i + 1] ?? null]);
   return (
-    <View style={[styles.grid, inset && styles.pad]}>
+    <View style={[styles.grid, inset && { paddingHorizontal: side }]}>
       {rows.map((row, r) => (
         <View key={r} style={styles.gridRow}>
           {row.map((n, i) =>
@@ -122,7 +123,8 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
-  const tile2 = Math.ceil((screenW - 32 - 12) / 2);
+  const side = useSideGap();
+  const tile2 = Math.ceil((screenW - side * 2 - 12) / 2);
   const wallet = useFractionWallet();
   const [{ kind, part }, setView] = useState(() => collectionView(params ?? {}));
   const show = (next: { kind?: CollectionKind; part?: CollectionPart }) => setView((v) => ({ ...v, ...next }));
@@ -237,7 +239,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   let refreshed: { refetch: () => unknown; isRefetching: boolean } = portfolio;
   if (part === "owned") {
     refreshed = collected;
-    body = <View style={styles.pad}><CollectedGrid address={wallet} own manage skip={asFractions} asks={asks} waiting={portfolio.isLoading || asksLoading} horizontalInset={16} /></View>;
+    body = <View style={{ paddingHorizontal: side }}><CollectedGrid address={wallet} own manage skip={asFractions} asks={asks} waiting={portfolio.isLoading || asksLoading} horizontalInset={side} /></View>;
   } else if (part === "earnings") {
     body = kind === "fractions" ? <FractionEarnings me={wallet} onOpenPost={onOpenPost} /> : <NftEarnings me={wallet} onOpenNft={onOpenNft} />;
   } else if (part === "created") {
@@ -336,7 +338,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
 
   return (
     <View style={styles.root} testID={`my-collection-${kind}-${part}`}>
-      <View style={styles.kinds} accessibilityRole="tablist">
+      <View style={[styles.kinds, { paddingHorizontal: side }]} accessibilityRole="tablist">
         <KindTab
           kind="nfts"
           label={t("nftMarket.shortTitle", { defaultValue: "NFTs" })}
@@ -352,7 +354,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
           onPress={() => show({ kind: "fractions" })}
         />
       </View>
-      <View style={styles.parts}>
+      <ScenePane pinned style={styles.parts}>
         <GlowTabs<CollectionPart>
           value={part}
           onChange={(next) => show({ part: next })}
@@ -363,7 +365,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
             { id: "earnings", label: t("fractions.mineEarnings", { defaultValue: "Earnings" }) },
           ]}
         />
-      </View>
+      </ScenePane>
       {portfolioPart ? (
         <PortfolioTab key={portfolioPart} part={portfolioPart} onSignIn={onSignIn} onOpenPost={onOpenPost} onSell={onSell} onSend={onSend} />
       ) : (
@@ -373,7 +375,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
           showsVerticalScrollIndicator={false}
           refreshControl={part === "earnings" ? undefined : <DeHubRefreshControl refreshing={refreshed.isRefetching} onRefresh={() => void refreshed.refetch()} tintColor="#fff" />}
         >
-          <View style={styles.pad}>
+          <View style={{ paddingHorizontal: side }}>
             <SettlementRail />
           </View>
           {body}
@@ -399,7 +401,6 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  pad: { paddingHorizontal: 16 },
   created: { gap: 10 },
   none: { alignItems: "center", gap: 6, paddingVertical: 28, paddingHorizontal: 20 },
   noneText: { color: "#D4D4D8", fontSize: 13, textAlign: "center" },
@@ -408,7 +409,7 @@ const styles = StyleSheet.create({
   gridRow: { flexDirection: "row", gap: 12 },
   spacer: { flex: 1 },
   pressed: { opacity: 0.85 },
-  kinds: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
+  kinds: { flexDirection: "row", gap: 8, paddingTop: 4, paddingBottom: 8 },
   kindHit: { flex: 1, minWidth: 0 },
   kind: { height: 54, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
   kindLabel: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", flexShrink: 1 },
