@@ -1,3 +1,4 @@
+import type { StageDubRequest } from '../libs/stage-recording-language';
 import { useEffect, useRef, useState } from 'react';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useCachedVideoDub } from './useCachedVideoDub';
@@ -6,11 +7,13 @@ import type { TranscriptSegment } from './useTranscript';
 import { getStageRecordingPlayer, getStagePlaybackState, pauseStageRecording, useStagePlayback } from '../libs/stage-playback';
 
 /** Dubbed replay uses the recording's transport, including seeks and lock-screen pauses. */
-export function useStageReplayDub(stageId: string | undefined, transcriptId: string | null, language: string | null, segments: TranscriptSegment[] | null, onWait?: () => void) {
+export function useStageReplayDub(stageId: string | undefined, transcriptId: string | null, language: string | null, segments: TranscriptSegment[] | null, onWait?: () => void, request?: StageDubRequest) {
   const waitHandler = useRef(onWait);
   waitHandler.current = onWait;
   const playback = useStagePlayback();
-  const cached = useCachedVideoDub(transcriptId, language, !!language && !!segments?.length);
+  const cached = useCachedVideoDub(transcriptId, language, !!language, {
+    stage: true, request: segments?.length ? request : undefined,
+  });
   const [voice, setVoice] = useState<string | null | undefined>(null);
   const [deviceFailed, setDeviceFailed] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
@@ -30,11 +33,11 @@ export function useStageReplayDub(stageId: string | undefined, transcriptId: str
     let alive = true;
     setVoice(null); setDeviceFailed(false); setAudioFailed(false);
     stopSpeech();
-    if (language) void findVoice(language).then((found) => {
+    if (language && request) void findVoice(language).then((found) => {
       if (alive) setVoice(found === null ? null : found?.identifier);
     });
     return () => { alive = false; stopSpeech(); };
-  }, [language, transcriptId]);
+  }, [language, transcriptId, request]);
   useEffect(() => {
     if (!url) return;
     const audio = createAudioPlayer({ uri: url }, { updateInterval: 200 });
@@ -45,10 +48,10 @@ export function useStageReplayDub(stageId: string | undefined, transcriptId: str
       if (dub.current === audio) dub.current = null;
     };
   }, [url]);
-  const ready = !language || (!!segments?.length && (!!url || (voice !== null && !deviceFailed && !!Speech)));
+  const ready = !language || !!url || !request || (!!segments?.length && voice !== null && !deviceFailed && !!Speech);
   useEffect(() => {
     const original = getStageRecordingPlayer();
-    const active = !!stageId && playback.spaceId === stageId && !!language;
+    const active = !!stageId && playback.spaceId === stageId && !!language && (!!request || !!url);
     if (!original || !active) { dub.current?.pause(); stopSpeech(); return; }
     const audio = dub.current;
     const current = getStagePlaybackState();
@@ -77,7 +80,7 @@ export function useStageReplayDub(stageId: string | undefined, transcriptId: str
       const sub = audio.addListener('playbackStatusUpdate', () => { void sync(); });
       return () => { alive = false; sub.remove(); };
     }
-    if (!playing || !ready || !Speech || !segments || !language) { stopSpeech(); return; }
+    if (!playing || !ready || !request || !Speech || !segments || !language) { stopSpeech(); return; }
     if (lastTime.current >= 0 && (t < lastTime.current - 0.25 || t - lastTime.current > 2 * current.rate)) stopSpeech();
     lastTime.current = t;
     const index = segmentIndexAt(segments, t);
@@ -97,7 +100,7 @@ export function useStageReplayDub(stageId: string | undefined, transcriptId: str
         onError: () => { if (utterance.current === id) setDeviceFailed(true); },
       });
     });
-  }, [playback.position, playback.paused, playback.loading, playback.spaceId, playback.rate, stageId, language, segments, ready, url, voice]);
+  }, [playback.position, playback.paused, playback.loading, playback.spaceId, playback.rate, stageId, language, segments, ready, url, voice, request]);
   useEffect(() => () => {
     const original = getStageRecordingPlayer();
     if (original && getStagePlaybackState().spaceId === stageId) original.volume = 1;
