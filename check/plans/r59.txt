@@ -1,0 +1,10 @@
+in | stop ; wait 2 ; start ; wait 45 ; shot home
+g01-stages | link https://riftn.com/app/stages ; wait 14 ; shot st ; swipe 360 1200 360 300 300 ; wait 2 ; swipe 360 1200 360 300 300 ; wait 2 ; swipe 360 1200 360 300 300 ; wait 3 ; shot stend
+g02-board | link https://riftn.com/app/leaderboard ; wait 14 ; shot lb ; xy 300 700 ; wait 9 ; shot lbperson ; back ; wait 4 ; shot lbback
+g03-post | link https://riftn.com/app/post/8092 ; wait 14 ; shot post ; swipe 360 1200 360 200 300 ; wait 3 ; swipe 360 1200 360 200 300 ; wait 3 ; shot postend
+g04-requests | link https://riftn.com/app/features ; wait 16 ; shot req ; swipe 360 1200 360 300 300 ; wait 3 ; shot reqdown
+g05-explore | link https://riftn.com/app ; wait 6 ; xy 553 1412 ; wait 10 ; shot explore ; swipe 360 1200 360 300 300 ; wait 3 ; shot exploredown
+g06-room | link https://riftn.com/app/communities ; wait 14 ; shot rooms ; xy 360 560 ; wait 10 ; shot room
+g07-person | link https://riftn.com/arnoud ; wait 14 ; shot person ; swipe 360 1200 360 300 300 ; wait 3 ; shot persondown
+g08-form | link https://riftn.com/creators ; wait 14 ; swipe 360 1200 360 200 200 ; wait 2 ; swipe 360 1200 360 200 200 ; wait 2 ; swipe 360 1200 360 200 200 ; wait 2 ; swipe 360 1200 360 200 200 ; wait 3 ; shot form ; xy 360 900 ; wait 4 ; shot formkeys ; back ; wait 2
+g09-price | link https://riftn.com/pricing ; wait 12 ; shot price ; swipe 360 1200 360 200 200 ; wait 2 ; swipe 360 1200 360 200 200 ; wait 3 ; shot priceend
