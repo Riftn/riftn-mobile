@@ -77,10 +77,15 @@ export interface LiveStreamEntity {
   [k: string]: any;
 }
 
-export async function getLiveStream(streamId: string) {
+/**
+ * One live. `history: false` leaves out `activities`, everything said and given
+ * in the room: over 100 KB on a busy live, and only the first read of an opened
+ * room shows it.
+ */
+export async function getLiveStream(streamId: string, { history = true }: { history?: boolean } = {}) {
   if (!streamId) throw new Error('streamId required');
   if (!/^[a-f\d]{24}$/i.test(streamId)) throw new Error('Invalid stream id');
-  return apiClient.get<LiveStreamEntity | { result?: LiveStreamEntity }>(`/live/${encodeURIComponent(streamId)}`, { isAuthRequired: true });
+  return apiClient.get<LiveStreamEntity | { result?: LiveStreamEntity }>(`/live/${encodeURIComponent(streamId)}${history ? '' : '?activities=0'}`, { isAuthRequired: true });
 }
 
 /**

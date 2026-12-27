@@ -11,7 +11,7 @@ import { deletePost } from "../services/nft.service";
  */
 export async function removeIfNeverAired(tokenId: string | number, streamId?: string): Promise<boolean> {
   if (streamId) {
-    const res = await getLiveStream(streamId).catch(() => null);
+    const res = await getLiveStream(streamId, { history: false }).catch(() => null);
     const stream = ((res as { result?: LiveStreamEntity } | null)?.result ?? res) as LiveStreamEntity | null;
     if (!stream?.address || stream.startedAt) return false;
   }

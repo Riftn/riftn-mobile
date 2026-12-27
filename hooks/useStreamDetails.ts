@@ -29,6 +29,8 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
   const [streamKeyLoading, setStreamKeyLoading] = useState<boolean>(false);
   const [streamKeyError, setStreamKeyError] = useState<string | null>(null);
   const generation = useRef(0);
+  // The room's history came with the live that is here: later reads go without it.
+  const hasHistory = useRef(!!streamEntity);
   // Consecutive failed reads. A failed read is not an answer about the stream,
   // so the viewer keeps trying instead of settling on whatever it showed last.
   const [failures, setFailures] = useState(0);
@@ -38,12 +40,12 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
     const requestGeneration = generation.current;
     if (!background) setStreamLoading(true);
     setStreamError(null);
-    getLiveStream(streamId)
+    getLiveStream(streamId, { history: !hasHistory.current })
       .then((res: any) => {
         if (requestGeneration !== generation.current) return;
         const entity: any = res?.result || res;
         // An empty body is a failed read too; never trade a stream we have for nothing.
-        if (entity) { setStreamEntity(entity); setFailures(0); } else setFailures((n) => n + 1);
+        if (entity) { hasHistory.current = true; setStreamEntity(entity); setFailures(0); } else setFailures((n) => n + 1);
       })
       .catch((e: any) => {
         if (requestGeneration !== generation.current) return;
@@ -74,6 +76,7 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
   useEffect(() => {
     generation.current += 1;
     const seed = fetchKey ? null : prefetchedLiveStream(streamId);
+    hasHistory.current = !!seed;
     setStreamEntity(seed);
     setStreamKeyValue(null);
     setStreamKeyLoading(false);

@@ -50,3 +50,14 @@ it('opens a swiped-to live from its read-ahead answer and refreshes it quietly',
   await act(async () => {});
   expect(getLiveStream).toHaveBeenCalledTimes(2);
 });
+
+it('asks for the room\'s history until it has it, then refreshes without', async () => {
+  const get = (getLiveStream as jest.Mock).mockReset().mockRejectedValueOnce(new Error('network')).mockResolvedValue({ result: { _id: 'a', status: 'LIVE' } });
+  const { result, rerender } = renderHook<ReturnType<typeof useStreamDetails>, { id: string }>(({ id }) => useStreamDetails(id, false), { initialProps: { id: 'a' } });
+  await act(async () => {});
+  await act(async () => { result.current.refetchStream(true); });
+  await act(async () => { result.current.refetchStream(true); });
+  rerender({ id: 'b' });
+  await act(async () => {});
+  expect(get.mock.calls).toEqual([['a', { history: true }], ['a', { history: true }], ['a', { history: false }], ['b', { history: true }]]);
+});

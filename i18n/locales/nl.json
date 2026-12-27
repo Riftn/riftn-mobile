@@ -662,6 +662,7 @@
     "chains": "Netwerken",
     "showOnProfile": "Tonen op mijn profiel",
     "showOnProfileOn": "Iedereen kan je NFT's zien in het tabblad Verzameld.",
+    "walletProfileHint": "Je kunt dit ook wijzigen via {{profile}} → {{tab}}.",
     "showOnProfileOff": "Alleen jij ziet je tabblad Verzameld.",
     "private": "Verzameld is privé",
     "privateBody": "Deze persoon houdt de NFT's die ze hebben voor zichzelf.",

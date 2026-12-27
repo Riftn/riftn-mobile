@@ -263,7 +263,7 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
         if (Date.now() >= nextStatusCheck) {
           nextStatusCheck = Date.now() + 30_000;
           const ticket = progress;
-          void getLiveStream(entry.streamId).then((response) => {
+          void getLiveStream(entry.streamId, { history: false }).then((response) => {
             const room = response && "result" in response ? response.result : response;
             if (canPlay() && progress === ticket && hasStreamEnded(room)) {
               toastInfo(t("liveViewer.streamHasEnded"));

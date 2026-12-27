@@ -187,7 +187,9 @@ export const sheetStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  sheet: { paddingTop: 8 },
+  // Shrinks with the panel's height limit; without it a long form runs past the
+  // bottom of the screen and cannot be scrolled.
+  sheet: { paddingTop: 8, flexShrink: 1 },
   grabber: {
     alignSelf: "center",
     width: 38,
