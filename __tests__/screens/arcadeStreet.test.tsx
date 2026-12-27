@@ -8,7 +8,7 @@ const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn();
 let mockKids = false;
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
-  View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar',
+  View: 'View', Text: 'Text', Pressable: 'Pressable', TextInput: 'TextInput', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar',
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s, absoluteFill: {}, absoluteFillObject: {}, hairlineWidth: 1 },
   Platform: { OS: 'android', Version: 36, select: (o: Record<string, unknown>) => o.android ?? o.default },
   Linking: { openURL: jest.fn(async () => true) }, useWindowDimensions: () => ({ width: 390, height: 844 }),
@@ -28,7 +28,9 @@ jest.mock('../../components/ui/PrimaryButton', () => 'PrimaryButton');
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../components/Stages/SquareDoor', () => ({ SquareWorld: 'SquareWorld' }));
 jest.mock('../../components/DM/BuilderSpaceSheet', () => 'BuilderSpaceSheet');
-jest.mock('../../components/page/PageKit', () => ({ PageSection: 'PageSection' }));
+jest.mock('../../components/page/PageKit', () => ({ PageSection: 'PageSection', PageEmpty: 'PageEmpty', SceneGlass: 'SceneGlass' }));
+jest.mock('../../components/NftMarket/MarketChips', () => ({ ChipRow: 'ChipRow', MarketChip: 'MarketChip' }));
+jest.mock('../../hooks/useSearchFieldMaterial', () => ({ useSearchFieldMaterial: () => ({}), SEARCH_INPUT_CLEAR: {} }));
 jest.mock('../../screens/ArcadePricing', () => ({ ArcadePricing: 'ArcadePricing' }));
 jest.mock('../../context/UserProfileSheetContext', () => ({ useUserProfileSheet: () => ({ showUserProfile: mockProfile }) }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => null }));
