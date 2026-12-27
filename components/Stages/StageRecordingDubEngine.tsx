@@ -6,14 +6,15 @@ import { setStageRecordingDubStatus, useStageRecordingLanguage } from '../../lib
 
 export default function StageRecordingDubEngine() {
   const playback = useStagePlayback();
-  const { language } = useStageRecordingLanguage(playback.spaceId);
+  const { language, request } = useStageRecordingLanguage(playback.spaceId);
   const wanted = !!playback.spaceId && language !== 'original';
-  const { transcript } = useTranscript('stage', playback.spaceId, wanted);
+  const { transcript: row } = useTranscript('stage', playback.spaceId, wanted);
+  const transcript = row?.source_ref === playback.spaceId && row?.source_kind === 'stage' ? row : null;
   const dubLanguage = wanted && language !== transcript?.source_lang ? language : null;
-  const { translation } = useTranscriptTranslation(transcript?.id ?? null, language, !!dubLanguage && transcript?.status === 'ready');
+  const { translation } = useTranscriptTranslation(transcript?.id ?? null, language, !!request && !!dubLanguage && transcript?.status === 'ready');
   const waiting = useRef<string | null>(null);
   const dub = useStageReplayDub(playback.spaceId ?? undefined, transcript?.id ?? null, dubLanguage,
-    translation?.status === 'ready' ? translation.segments : null, () => { waiting.current = playback.spaceId; });
+    translation?.status === 'ready' ? translation.segments : null, () => { waiting.current = playback.spaceId; }, request);
   useEffect(() => {
     const id = playback.spaceId;
     if (!id) return;
