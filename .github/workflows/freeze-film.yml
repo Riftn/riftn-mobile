@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [ { theme: system, plan: tour, code: a } ] }
+      matrix: { include: [ { theme: system, plan: tour2, code: a }, { theme: system, plan: tour2, code: b }, { theme: winter, plan: tour2, code: a }, { theme: winter, plan: tour2, code: b } ] }
     steps:
       - uses: actions/checkout@v4
       - run: |
