@@ -23139,6 +23139,7 @@
     "daysAgo": "{{n}} gün önce",
     "daysN": "{{n}} gün",
     "delete": "Sil",
+    "downloadFile": "Dosyayı indir",
     "deleteBook": "Kitabı sil",
     "deleteBookBody": "Okurlar satın almadıkları bölümlere erişimi kaybeder. Parası ödenmiş kitaplar silinmez, gizlenir.",
     "deleted": "Kitap silindi",

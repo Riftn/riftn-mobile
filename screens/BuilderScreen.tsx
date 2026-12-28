@@ -10,7 +10,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  *
  * BuilderPreviewScreen stays: that is where the links the bot sends open.
  */
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -67,7 +67,8 @@ export default function BuilderScreen() {
   const side = useSideGap();
   const { isSignedIn } = useAuthState();
   const queryClient = useQueryClient();
-  const [tier, setTier] = useSurfaceDraft<string>("screens/BuilderScreen.tsx:tier", "anthropic/claude-sonnet-");
+  // Null until a stop is tapped: the saved model stands until then.
+  const [stop, setStop] = useState<string | null>(null);
   const { data: pricing } = useQuery({
     queryKey: ["builder-pricing"],
     queryFn: () => builderApi.pricing(),
@@ -77,13 +78,20 @@ export default function BuilderScreen() {
   });
   const { data: showcase } = useQuery({ queryKey: ["builder-showcase"], queryFn: fetchBuilderShowcase, staleTime: 300_000 });
 
-  // A saved model that is one of the dial's stops lights that stop.
+  // A model picked in the list below is the newer choice: it takes over from
+  // a tapped stop. The first answer from the server does not, or signing in
+  // would undo a stop tapped before it.
+  const savedModel = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (pricing && TIERS.some((x) => pricing.model.startsWith(x.family))) setTier(pricing.model);
-  }, [pricing?.model]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (savedModel.current && pricing?.model !== savedModel.current) setStop(null);
+    savedModel.current = pricing?.model;
+  }, [pricing?.model]);
 
-  // The stop names a family; the server's list says which version it is today.
-  const active = pricing?.models?.find((m) => m.id.startsWith(TIERS.find((x) => tier.startsWith(x.family))?.family ?? tier));
+  const tier = stop ?? pricing?.model ?? "anthropic/claude-sonnet-";
+  // A stop names a family; the server's list says which version it is today.
+  const active = stop
+    ? pricing?.models?.find((m) => m.id.startsWith(stop))
+    : pricing?.models?.find((m) => m.id === pricing.model);
 
   /** Open the @assistant thread, sending `body` into it when there is one. */
   const openChat = (body?: string) => {
@@ -159,7 +167,7 @@ export default function BuilderScreen() {
                         key={family}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
-                        onPress={() => setTier(family)}
+                        onPress={() => setStop(family)}
                         style={[styles.dialStop, on && { backgroundColor: kit.activeBg }]}
                       >
                         <Text style={[styles.dialText, on && { color: kit.activeInk }]}>{t(key)}</Text>

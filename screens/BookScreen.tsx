@@ -17,6 +17,7 @@ import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
 import { toastError, toastSuccess } from "../libs/toast";
+import { saveBookFile } from "../libs/save-book-file";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import {
@@ -55,6 +56,7 @@ export default function BookScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
   const [adding, setAdding] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [stats, setStats] = useState<BookStats | null>(null);
 
@@ -257,6 +259,14 @@ export default function BookScreen() {
     </View>
   );
 
+  const download = async () => {
+    if (!book || downloading) return;
+    setDownloading(true);
+    try {
+      await saveBookFile(await booksApi.epub(book.id));
+    } catch (err) { toastError(bookErrorText(err) || tx("errGeneric")); } finally { setDownloading(false); }
+  };
+
   const authorTools = v?.isAuthor && book ? (
     <BookPanel>
       <Text style={styles.eyebrow}>{tx("yourBook")}</Text>
@@ -264,6 +274,7 @@ export default function BookScreen() {
         <KitButton fit style={styles.tool} label={tx("addChapter")} icon={<Icon name="Plus" size={16} color={c.primaryInk} />} onPress={() => setAdding(true)} />
         <KitButton fit style={styles.tool} variant="quiet" label={tx("editBook")} icon={<Icon name="Pencil" size={16} color={BOOK_INK} />} onPress={() => navigation.navigate(ScreenNames.BookPublish, { edit: book.slug })} />
         {book.status !== "published" ? <KitButton fit style={styles.tool} variant="quiet" label={tx("publishNow")} onPress={publishNow} /> : null}
+        <KitButton fit style={styles.tool} variant="quiet" label={tx("downloadFile")} disabled={downloading || !book.chapterCount} icon={<Icon name="Download" size={16} color={BOOK_INK} />} onPress={download} />
         <KitButton fit style={styles.tool} variant="quiet" label={tx("delete")} icon={<Icon name="Trash2" size={16} color={BOOK_INK} />} onPress={() => setConfirmDelete(true)} />
       </View>
     </BookPanel>

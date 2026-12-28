@@ -98,6 +98,9 @@ function sourceLabelFor(job: ConverterImport): string | null {
   return job.url ? detectConverterSource(job.url)?.label ?? null : null;
 }
 
+/** White on the thumbnail in every theme: light mode turns a plain white around. */
+const ON_IMAGE = { color: 'hsla(0, 0%, 100%, 1)' };
+
 export default function ConverterScreen() {
   const { isSignedIn } = useAuthState();
   const user = useUser();
@@ -465,14 +468,14 @@ function ConverterSession() {
               style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
             >
               {job.state === 'completed' && (
-                <Icon name="CircleCheckBig" size={13} color="#34d399" />
+                <Icon name="CircleCheckBig" size={13} color="hsla(158, 64%, 52%, 1)" />
               )}
               {job.state === 'failed' && <Icon name="CircleX" size={13} color="#f87171" />}
               {!done && job.state !== 'active' && <Icon name="Clock" size={13} color="#d4d4d8" />}
               {!done && job.state === 'active' && (
                 <ActivityIndicator size="small" color="#d4d4d8" />
               )}
-              <Text className="text-white text-xs font-medium ml-1.5">{statusLabel(job)}</Text>
+              <Text className="text-xs font-medium ml-1.5" style={ON_IMAGE}>{statusLabel(job)}</Text>
             </View>
 
             {/* Which platform this one came from. A queue is mixed now, and
@@ -487,7 +490,7 @@ function ConverterSession() {
                     become three different posts — the same TikTok URL is a
                     video, a sound or a slideshow depending on what was
                     picked. */}
-                <Text className="text-white/90 text-[11px] font-medium">
+                <Text className="text-[11px] font-medium" style={ON_IMAGE}>
                   {job.mediaKind && job.mediaKind !== 'video'
                     ? t('converter.tileSourceKind', {
                         source,
@@ -551,15 +554,22 @@ function ConverterSession() {
               </Pressable>
             )}
             {job.state === 'completed' && tokenId && (
-              <Pressable
-                onPress={() => navigation.navigate(ScreenNames.FeedDetail, { tokenId: String(tokenId) })}
-                hitSlop={6}
-                className="mt-1.5"
-              >
-                <Text className="text-theme-neutrals-50 text-xs underline">
-                  {t('converter.viewPost')}
-                </Text>
-              </Pressable>
+              <View className="mt-1.5 flex-row items-center gap-4">
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => navigation.navigate(ScreenNames.FeedDetail, { tokenId: String(tokenId) })}
+                  hitSlop={6}
+                >
+                  <Text className="text-theme-neutrals-50 text-xs underline">{t('converter.viewPost')}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) })}
+                  hitSlop={6}
+                >
+                  <Text className="text-theme-neutrals-50 text-xs underline">{t('postInfo.mintPost')}</Text>
+                </Pressable>
+              </View>
             )}
             {job.state === 'failed' && job.url && (previous.has(id) ? (
               <Text accessibilityLiveRegion="polite" className="mt-1.5 text-theme-neutrals-50 text-xs">
