@@ -35,7 +35,7 @@ import ArcadeShareSheet from '../components/games/ArcadeShareSheet';
 import { formatCount } from '../libs/format-count';
 import { playCoinPalette } from '../libs/playcoinColors';
 import {
-  SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinUpgrade,
+  SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinTitle, playCoinUpgrade,
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgrade, type SillyUpgradeKind,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
@@ -459,7 +459,7 @@ const PlayCoinScreen = () => {
   });
   const [shareOpen, setShareOpen] = useState(false);
   const pal = useMemo(() => playCoinPalette(data?.coin.accent), [data?.coin.accent]);
-  const title = data ? `${data.coin.name} (${data.coin.symbol})` : symbol || t('games.playcoins.title');
+  const title = data ? playCoinTitle(data.coin) : symbol || t('games.playcoins.title');
 
   return (
     <View className="bg-theme-background" style={{ flex: 1 }}>

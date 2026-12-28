@@ -104,10 +104,6 @@ export function saveRadioFavorites(list: readonly RadioStation[], wallet?: strin
   return clean;
 }
 
-export function isRadioFavorite(stationuuid: string): boolean {
-  return getRadioFavorites().some((s) => s.stationuuid === stationuuid);
-}
-
 /** Add (to the front) or take off one station. Returns true when it is now a favourite. */
 export function toggleRadioFavorite(station: RadioStation, wallet?: string | null): boolean {
   const list = getRadioFavorites();

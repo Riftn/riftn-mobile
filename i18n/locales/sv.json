@@ -1309,7 +1309,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "okänt fel",
     "3e630d2964a0": "Toppen",
-    "3e8ec7933cc7": "Laddningar är inte tillgängliga just nu. Försök igen om kort tid.",
     "3e9abebf2d88": "Solana-transaktionen förföll. Försök igen.",
     "3eff4d981d60": "Du behöver {{value1}} tokens för att köpa detta konto.",
     "3f64cf58aa44": "Nätverksfel när du pratar med assistenten",
@@ -7134,7 +7133,6 @@
     "endSpaceConfirm": "Avsluta \"{{title}}\"? Ljudrummet går av sändning för alla.",
     "endThisStage": "Avsluta det här ljudrummet",
     "ended": "Avslutad",
-    "hostedBy": "Värd:",
     "hostingEmptyTitle": "Inget i arkivet ännu",
     "live": "LIVE",
     "liveCount": "({{count}} direkt)",
@@ -7568,25 +7566,6 @@
     "lyricsNone": "Ingen låttext hittades"
   },
   "transfer": {
-    "arcTitle": "Skicka USDC på Arc",
-    "recipientAddress": "Mottagarens adress",
-    "invalidAddress": "Ange en giltig 0x-adress",
-    "arcFeeNote": "Nätverksavgifter på Arc betalas i USDC från det här saldot.",
-    "unlockToSend": "Lås upp plånboken för att skicka.",
-    "arcUnavailable": "Arc är inte tillgängligt för det här kontot just nu.",
-    "title": "Överför tokens",
-    "enterAmount": "Ange belopp i",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Otillräckligt saldo",
-    "toSelfHint": "Du kan inte överföra till dig själv",
-    "searchUser": "Sök efter en användare",
-    "searchPlaceholder": "Ange användarnamn eller klistra in adress",
-    "clearRecipient": "Rensa mottagare",
-    "transferringTo": "Överför till",
-    "transferring": "Överför...",
-    "sent": "Överföring skickad",
-    "toSelf": "Du kan inte skicka tokens till dig själv",
-    "insufficientOnChain": "Otillräckligt on-chain-saldo för den här tokenen"
   },
   "converter": {
     "title": "Importera en video",
@@ -7662,7 +7641,6 @@
     "tips": "Dricks",
     "ppv": "PPV",
     "ppvSales": "PPV-försäljning",
-    "total": "Totalt",
     "tipsReceived": "Mottagen dricks",
     "recentTransactions": "Senaste transaktioner",
     "tipReceived": "Dricks mottagen"
@@ -8809,19 +8787,14 @@
     "lyricsFailed": "Det gick inte att skapa texten"
   },
   "assets": {
-    "arcUsdc": "USDC på Arc",
     "send": "Skicka",
-    "topUp": "Fyll på",
     "bridge": "Brygga",
     "comingSoon": "kommer snart",
-    "title": "Tillgångar",
     "held": "Innehav",
     "staked": "Stakat",
-    "gotIt": "Uppfattat",
     "otherBalancesNote": "Dina övriga saldon finns bara på {{network}} (kedja {{chainId}}). {{gas}} är ditt gassaldo. Värden kan släpa efter några sekunder. Bryggför eller överför tillgångar till {{network}} för att använda dem här.",
     "tokensAndStocks": "Tokens & aktier",
-    "dhbPositionNote": "Det här är hela din tokenposition – innehavda plus satsade, över Base och BNB Chain. Det mesta är vanligtvis satsat, så det här är mer än vad du kan spendera just nu.",
-    "stakedIncludesUnstaking": "Satsade tokens inkluderar allt du har begärt att ta bort men ännu inte fått tillbaka."
+    "dhbPositionNote": "Det här är hela din tokenposition – innehavda plus satsade, över Base och BNB Chain. Det mesta är vanligtvis satsat, så det här är mer än vad du kan spendera just nu."
   },
   "feedCard": {
     "reactionTip": "Håll in gilla-knappen för fler reaktioner",
@@ -13898,7 +13871,6 @@
     "launched": "{{symbol}} lanserad",
     "launching": "Lanserar…",
     "liveActivity": "Liveaktivitet",
-    "marketCap": "Marknadsvärde",
     "max5mb": "Max 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap till examen",
     "mockNote": "Fas 1 mock — ingen on-chain-transaktion skickas.",
@@ -14085,7 +14057,6 @@
     "topUpDone": "{{amount}} har lagts till i dina prenumerationstokens",
     "topUpFailed": "Det gick inte att lägga till prenumerationstoken",
     "untradableTokens": "Dessa är oomsättningsbara prenumerationstoken",
-    "withdraw": "Ta ut",
     "close": "Stäng",
     "tokenAmount": "{{amount}} polletter",
     "subscriptionTokensOnly": "Endast för AI-generering",

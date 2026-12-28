@@ -138,8 +138,6 @@ export const COLOURFUL_GROUPS = {
   money: '#36d07c',
   riftn: '#4aa8ff',
 } as const;
-/** Colourful's signature gradient: Create key, Join buttons. */
-export const COLOURFUL_GRADIENT = ['#8b5cff', '#ff4fa3'] as const;
 
 /**
  * Colourful's page: midnight indigo, violet-lit panels and lavender greys

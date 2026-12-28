@@ -1348,7 +1348,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "errore sconosciuto",
     "3e630d2964a0": "Novembre",
-    "3e8ec7933cc7": "Le ricariche non sono disponibili al momento. Riprova a breve.",
     "3e9abebf2d88": "La transazione Solana è scaduta. Riprova.",
     "3eff4d981d60": "Hai bisogno di {{value1}} token per acquistare questo account.",
     "3f64cf58aa44": "Errore di rete nel parlare con l'assistente",
@@ -7204,7 +7203,6 @@
     "endSpaceConfirm": "Terminare \"{{title}}\"? Andrà fuori onda per tutti.",
     "endThisStage": "Termina questa stanza audio",
     "ended": "Terminato",
-    "hostedBy": "Condotta da",
     "hostingEmptyTitle": "Niente nell'archivio ancora",
     "live": "IN DIRETTA",
     "liveCount": "({{count}} in diretta)",
@@ -7638,25 +7636,6 @@
     "lyricsNone": "Nessun testo trovato"
   },
   "transfer": {
-    "arcTitle": "Invia USDC su Arc",
-    "recipientAddress": "Indirizzo del destinatario",
-    "invalidAddress": "Inserisci un indirizzo 0x valido",
-    "arcFeeNote": "Le commissioni di rete Arc sono pagate in USDC da questo saldo.",
-    "unlockToSend": "Sblocca il wallet per inviare.",
-    "arcUnavailable": "Arc non è disponibile per questo account al momento.",
-    "title": "Trasferisci token",
-    "enterAmount": "Inserisci l'importo in",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Saldo insufficiente",
-    "toSelfHint": "Non puoi trasferire a te stesso",
-    "searchUser": "Cerca un utente",
-    "searchPlaceholder": "Inserisci il nome utente o incolla l'indirizzo",
-    "clearRecipient": "Cancella destinatario",
-    "transferringTo": "Trasferimento a",
-    "transferring": "Trasferimento...",
-    "sent": "Trasferimento inviato",
-    "toSelf": "Non puoi inviare token a te stesso",
-    "insufficientOnChain": "Saldo on-chain insufficiente per questo token"
   },
   "converter": {
     "title": "Importa un video",
@@ -7732,7 +7711,6 @@
     "tips": "Mance",
     "ppv": "PPV",
     "ppvSales": "Vendite PPV",
-    "total": "Totale",
     "tipsReceived": "Mance ricevute",
     "recentTransactions": "Transazioni recenti",
     "tipReceived": "Mancia ricevuta"
@@ -8927,19 +8905,14 @@
     "lyricsFailed": "Impossibile generare il testo"
   },
   "assets": {
-    "arcUsdc": "USDC su Arc",
     "send": "Invia",
-    "topUp": "Ricarica",
     "bridge": "Ponte",
     "comingSoon": "in arrivo",
-    "title": "Asset",
     "held": "Detenuto",
     "staked": "In staking",
-    "gotIt": "Ho capito",
     "otherBalancesNote": "I tuoi altri saldi sono solo su {{network}} (chain {{chainId}}). {{gas}} è il tuo saldo per il gas. I valori possono avere qualche secondo di ritardo. Porta gli asset su {{network}} per usarli qui.",
     "tokensAndStocks": "Token e azioni",
-    "dhbPositionNote": "Questa è la tua intera posizione in token — detenuti più messi in staking, su Base e BNB Chain. La maggior parte è solitamente messa in staking, quindi questa è più grande di quella che puoi spendere al momento.",
-    "stakedIncludesUnstaking": "I token messi in staking includono tutto ciò che hai richiesto di rimuovere dallo staking ma non hai ancora ricevuto indietro."
+    "dhbPositionNote": "Questa è la tua intera posizione in token — detenuti più messi in staking, su Base e BNB Chain. La maggior parte è solitamente messa in staking, quindi questa è più grande di quella che puoi spendere al momento."
   },
   "feedCard": {
     "reactionTip": "Tieni premuto il pulsante Mi piace per altre reazioni",
@@ -13954,7 +13927,6 @@
     "imageFilesOnly": "Solo file immagine",
     "imageHint": "PNG/JPG/GIF · fino a 5MB",
     "liveActivity": "Attività live",
-    "marketCap": "Capitalizzazione di mercato",
     "mcapToGraduation": "{{current}} / {{target}} mcap alla laurea",
     "mockNote": "Fase 1 finta — non viene inviata alcuna transazione on-chain.",
     "mockTradeNote": "Mock trade",
@@ -14155,7 +14127,6 @@
     "topUpDone": "{{amount}} aggiunto ai token di abbonamento",
     "topUpFailed": "Impossibile aggiungere token di abbonamento",
     "untradableTokens": "Questi sono token di abbonamento non negoziabili",
-    "withdraw": "Preleva",
     "close": "Chiudi",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Solo per la generazione di IA",

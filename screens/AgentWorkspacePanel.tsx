@@ -126,5 +126,5 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
 }
 const styles = StyleSheet.create({
   panel: { gap: 8 }, title: { color: '#fff', fontSize: 17, fontWeight: '600' }, text: { color: '#fff', fontSize: 14, lineHeight: 21 }, muted: { color: '#D4D4D8', fontSize: 12, lineHeight: 18 }, error: { color: '#fca5a5', fontSize: 13 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }, group: { gap: 10 }, card: { paddingTop: 12, gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' }, input: { minHeight: 52, color: '#fff', padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 10, textAlignVertical: 'top' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }, group: { gap: 10 }, card: { paddingTop: 12, gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' }, input: { minHeight: 52, color: '#fff', padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderRadius: 12, textAlignVertical: 'top' },
 });

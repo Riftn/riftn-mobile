@@ -708,7 +708,7 @@ const styles = StyleSheet.create({
   addArtHint: { color: "rgba(255,255,255,0.6)", fontSize: 12, textAlign: "center" },
   field: { gap: 6 },
   label: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
-  input: { color: "#FFFFFF", fontSize: 15, borderRadius: 10, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
+  input: { color: "#FFFFFF", fontSize: 15, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
   chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
   chainIcon: { width: 24, height: 24, borderRadius: 6 },

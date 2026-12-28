@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
   buyButton: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: PINK },
   buyLabel: { color: PINK_INK, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'], flexShrink: 1 },
   note: { color: FAINT, fontSize: 12, lineHeight: 17, marginTop: 10 },
-  input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: WHITE, backgroundColor: 'hsla(263, 100%, 5%, 0.55)', borderWidth: 1, borderColor: 'hsla(311, 100%, 58%, 0.3)' },
+  input: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: WHITE, backgroundColor: 'hsla(263, 100%, 5%, 0.55)', borderWidth: 1, borderColor: 'hsla(311, 100%, 58%, 0.3)' },
   transfer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   transferText: { flex: 1, minWidth: 0, color: LILAC, fontSize: 12 },
   transferAmount: { fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },

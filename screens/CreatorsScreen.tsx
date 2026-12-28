@@ -25,7 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { ScenePane } from "../components/page/PageKit";
+import { ScenePane, useGutter } from "../components/page/PageKit";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { supabase } from "../services/supabase";
 import { toastError, toastSuccess } from "../libs";
@@ -93,6 +93,7 @@ const Field = ({
 );
 
 export default function CreatorsScreen() {
+  const gutter = useGutter();
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -141,7 +142,7 @@ export default function CreatorsScreen() {
       <ScreenHeader title={t("creators.title")} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

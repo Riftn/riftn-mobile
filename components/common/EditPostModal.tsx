@@ -1057,7 +1057,7 @@ const INK = "#FFFFFF";
 const sheetStyles = StyleSheet.create({
   grabWrap: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
   grab: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
-  head: { flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8, height: 40 },
+  head: { flexDirection: "row", alignItems: "center", paddingLeft: 12, paddingRight: 8, height: 40 },
   title: { flex: 1, fontSize: 16, fontWeight: "700", color: INK },
   closeKey: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   segments: { flexDirection: "row", marginHorizontal: 12, marginTop: 4, marginBottom: 8, padding: 3, borderRadius: 10 },

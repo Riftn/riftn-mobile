@@ -25,21 +25,6 @@ export async function searchMusicPosts(
   return (res.result || []).filter(isVisibleInMusic);
 }
 
-/** Everything musical: Music-category posts of any kind plus every audio upload. */
-export async function searchAllMusic(query: string, address?: string): Promise<GetNFTsResult[]> {
-  const lists = await Promise.all(
-    [{ category: "Music", postType: "all" }, { postType: "feed-audio" }, { postType: "audio" }].map(filter =>
-      searchMusicPosts(query, filter, address).catch(() => [] as GetNFTsResult[])),
-  );
-  const seen = new Set<string>();
-  return lists.flat()
-    .filter(nft => {
-      const id = String(nft.tokenId ?? nft.id);
-      return !seen.has(id) && (seen.add(id), true);
-    })
-    .sort((a: any, b: any) => (Number(b.views ?? b.totalViews) || 0) - (Number(a.views ?? a.totalViews) || 0));
-}
-
 /** Stations whose name or genre matches, from the whole radio directory. */
 export async function searchRadio(query: string): Promise<RadioStation[]> {
   const [byName, byTag] = await Promise.all([

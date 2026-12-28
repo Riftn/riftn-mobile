@@ -588,7 +588,6 @@
     "3e284681b695": "Jazà",
     "3e4443e52275": "olana tsy fantatra",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Tsy misy ny famenoana (top-ups) amin'izao fotoana izao. Andramo indray afaka fotoana fohy.",
     "3e9abebf2d88": "Lany daty ny fifanakalozana Solana. Azafady mba andramo indray.",
     "3eff4d981d60": "Mila {{value1}} marika ianao hividianana ity kaonty ity.",
     "3f64cf58aa44": "Nisy olana tamin'ny tambajotra nandritra ny fifandraisana tamin'ny mpanampy",
@@ -7115,7 +7114,6 @@
     "endSpaceConfirm": "Hofaranana ny “{{title}}”? Hijanona ho an'ny rehetra ny fandefasana.",
     "endThisStage": "Farano ity efitrano feo ity",
     "ended": "Vita",
-    "hostedBy": "Tantanan'i",
     "hostingEmptyTitle": "Mbola tsy misy na inona na inona ao amin'ny arisiva",
     "live": "MIVANTANA",
     "liveCount": "({{count}} mivantana)",
@@ -7549,25 +7547,6 @@
     "lyricsNone": "Tsy nahitana tononkira"
   },
   "transfer": {
-    "arcTitle": "Alefaso ny USDC amin'ny Arc",
-    "recipientAddress": "Adiresin'ny mpandray",
-    "invalidAddress": "Ampidiro adiresy 0x manan-kery",
-    "arcFeeNote": "Aloa amin'ny USDC avy amin'ity fitambarambola ity ny saran'ny tambajotra Arc.",
-    "unlockToSend": "Sokafy ny kitaponao mba handefasana.",
-    "arcUnavailable": "Tsy azo ampiasaina amin'ity kaonty ity ny Arc amin'izao fotoana izao.",
-    "title": "Mamindra tokens",
-    "enterAmount": "Ampidiro ny habetsahan'ny",
-    "balance": "Ambiny: {{balance}}",
-    "insufficient": "Tsy ampy ny ambiny",
-    "toSelfHint": "Tsy afaka mamindra ho an'ny tenanao ianao",
-    "searchUser": "Mitady mpampiasa",
-    "searchPlaceholder": "Ampidiro ny anaran'ny mpampiasa na apetaho ny adiresy",
-    "clearRecipient": "Fafao ny mpandray",
-    "transferringTo": "Mamindra ho an'ny",
-    "transferring": "Mamindra...",
-    "sent": "Nalefa ny famindrana",
-    "toSelf": "Tsy afaka mandefa tokens ho an'ny tenanao ianao",
-    "insufficientOnChain": "Tsy ampy ny ambiny eo amin'ny rojo ho an'ity token ity"
   },
   "converter": {
     "title": "Mamitaka video",
@@ -7643,7 +7622,6 @@
     "tips": "VeloMelon",
     "ppv": "PPV",
     "ppvSales": "Varotra PPV",
-    "total": "Totaly",
     "tipsReceived": "Tips voaray",
     "recentTransactions": "Fifampiraharahana farany",
     "tipReceived": "Tip voaray"
@@ -8790,19 +8768,14 @@
     "lyricsFailed": "Tsy voaforona ny tononkira"
   },
   "assets": {
-    "arcUsdc": "USDC amin'ny Arc",
     "send": "Alefa",
-    "topUp": "Ampio vola",
     "bridge": "Tetezana",
     "comingSoon": "tsy ho ela",
-    "title": "Fananana",
     "held": "Tazonina",
     "staked": "Nampiasaina staking",
-    "gotIt": "Azoko",
     "otherBalancesNote": "Ao amin'ny {{network}} (rojo {{chainId}}) ihany ny volanao hafa. {{gas}} no volanao ho an'ny gas. Mety hisy fahatarana segondra vitsy ny sanda. Alefaso any amin'ny {{network}} ny fananana raha te hampiasa azy eto.",
     "tokensAndStocks": "Tombontsoa sy tahiry",
-    "dhbPositionNote": "Ity no toerana famantaranao manontolo — voatazona sy napetraka, manerana ny Base sy BNB Chain. Ny ankamaroany dia matetika napetraka, ka lehibe kokoa noho izay azonao ampiasaina amin'izao fotoana izao izany.",
-    "stakedIncludesUnstaking": "Ny famantarana napetraka dia ahitana izay nangatahinao hofoanana fa mbola tsy raisinao akory."
+    "dhbPositionNote": "Ity no toerana famantaranao manontolo — voatazona sy napetraka, manerana ny Base sy BNB Chain. Ny ankamaroany dia matetika napetraka, ka lehibe kokoa noho izay azonao ampiasaina amin'izao fotoana izao izany."
   },
   "feedCard": {
     "reactionTip": "Tazony ny bokotra tia raha hahazo fihetsika fanampiny",
@@ -13947,7 +13920,6 @@
     "launch": "Miainga",
     "launching": "Launchingâ",
     "liveActivity": "Asa atao mivantana",
-    "marketCap": "Tsena Cap",
     "mockNote": "Ny dingana 1 mock â Â no on-chain dia nalefa.",
     "mockTradeNote": "Mock varotra",
     "next": "Manaraka",
@@ -14137,7 +14109,6 @@
     "topUpDone": "{{amount}} nanampy ho an'ny famandrihan-toerana misy anao",
     "topUpFailed": "Tsy afaka nampiditra famantarana famandrihana",
     "untradableTokens": "Ireo dia mari-pamantarana tsy azo ovaina",
-    "withdraw": "Fanesorana",
     "close": "Mifanakaiky",
     "tokenAmount": "{{amount}} tapaho",
     "subscriptionTokensOnly": "Ho an'ny taranaka mifandimby ihany",

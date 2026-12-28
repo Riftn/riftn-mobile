@@ -10,7 +10,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useGutter } from "../components/page/PageKit";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -25,7 +25,7 @@ import {
   knownBook,
 } from "../libs/books-api";
 import {
-  BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, BookTag, BooksSheet, HeaderButton, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF,
+  BOOK_FAINT, BOOK_INK, BOOK_MUTED, BookChip, BookCover, BooksSheet, HeaderButton, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF,
   authorName, BookPanel, bookByline, bookInputStyle, booksStyles, genreLabel, useAhead, useBookColors, useBooksCopy,
 } from "../components/Books/BookParts";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
@@ -40,6 +40,7 @@ function daysUntil(iso: string | null): number {
 }
 
 export default function BookScreen() {
+  const gutter = useGutter();
   const { params } = useRoute<RouteProp<AppStackParamList, ScreenNames.Book>>();
   const slug = params?.slug || "";
   const tx = useBooksCopy();
@@ -164,11 +165,13 @@ export default function BookScreen() {
       );
     }
     if (ch.access === "locked") return <Icon name="Lock" size={16} color={BOOK_FAINT} accessibilityLabel={tx("locked")} />;
-    if (ch.access === "scheduled") return <Text numberOfLines={2} style={styles.faint}>{ahead(ch.releasedAt)}</Text>;
     if (p && ch.no < (p.furthest || 0)) return <Icon name="Check" size={16} color={BOOK_MUTED} accessibilityLabel={tx("finished")} />;
     if (p && ch.no === p.chapterNo && p.pct > 0) return <ProgressBar value={p.pct > 1 ? p.pct / 100 : p.pct} width={56} />;
-    return <Text style={styles.faint}>{tx("minLeft", { n: ch.readMinutes })}</Text>;
+    return null;
   };
+
+  // "Free" only says something in a book where other chapters cost.
+  const sellsChapters = !!book && !book.classic && book.mode !== "free" && !owned;
 
   const chapterSub = (ch: ChapterRow) => {
     if (ch.access === "early") {
@@ -176,11 +179,10 @@ export default function BookScreen() {
       const d = daysUntil(ch.freeAt);
       return `${tx("earlyAccess")}${ch.freeAt ? ` · ${d <= 0 ? tx("freeSoon") : d === 1 ? tx("freeTomorrow") : tx("freeInDays", { n: d })}` : ""}`;
     }
-    if (ch.access === "locked") return tx("locked");
     if (ch.access === "scheduled") return tx("comingWhen", { when: ahead(ch.releasedAt) });
     if (ch.status === "draft") return tx("draft");
-    if (ch.access === "free") return tx("free");
-    return tx("readTime", { n: ch.readMinutes });
+    const time = tx("readTime", { n: ch.readMinutes });
+    return ch.access === "free" && sellsChapters ? `${tx("free")} · ${time}` : time;
   };
 
   const header = book ? (
@@ -198,20 +200,17 @@ export default function BookScreen() {
       </Pressable>
       <Text style={[styles.meta, { textAlign: "center", marginTop: 4 }]}>
         {[
-          book.genres[0] ? genreLabel(tx, book.genres[0]) : null,
+          book.status === "draft" ? tx("draft") : null,
+          book.classic ? tx("freeClassic") : null,
+          ...book.genres.slice(0, 4).map((g) => genreLabel(tx, g)),
           book.mode === "serial" ? tx("serialTag") : null,
           tx("chaptersCount", { count: book.chapterCount, n: formatCount(book.chapterCount) }),
           book.readers ? tx("readersCount", { count: book.readers, n: formatCount(book.readers) }) : null,
           book.mode === "serial" && book.schedule ? tx("newEvery", { schedule: book.schedule }) : null,
+          book.aiWritten ? tx("aiWritten") : null,
+          book.ageRating !== "all" ? tx(book.ageRating === "18" ? "age_18" : "age_teen") : null,
         ].filter(Boolean).join(" · ")}
       </Text>
-      <View style={styles.tags}>
-        {book.classic ? <BookTag strong label={tx("freeClassic")} /> : null}
-        {book.genres.slice(1, 4).map((g) => <BookTag key={g} label={genreLabel(tx, g)} />)}
-        {book.aiWritten ? <BookTag label={tx("aiWritten")} /> : null}
-        {book.ageRating !== "all" ? <BookTag label={tx(book.ageRating === "18" ? "age_18" : "age_teen")} /> : null}
-        {book.status === "draft" ? <BookTag strong label={tx("draft")} /> : null}
-      </View>
       {!data ? (
         // What you can do with it depends on you, so the buttons wait for the answer in their own size.
         <View style={styles.actions} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -275,7 +274,7 @@ export default function BookScreen() {
         <KitButton fit style={styles.tool} variant="quiet" label={tx("editBook")} icon={<Icon name="Pencil" size={16} color={BOOK_INK} />} onPress={() => navigation.navigate(ScreenNames.BookPublish, { edit: book.slug })} />
         {book.status !== "published" ? <KitButton fit style={styles.tool} variant="quiet" label={tx("publishNow")} onPress={publishNow} /> : null}
         <KitButton fit style={styles.tool} variant="quiet" label={tx("downloadFile")} disabled={downloading || !book.chapterCount} icon={<Icon name="Download" size={16} color={BOOK_INK} />} onPress={download} />
-        <KitButton fit style={styles.tool} variant="quiet" label={tx("delete")} icon={<Icon name="Trash2" size={16} color={BOOK_INK} />} onPress={() => setConfirmDelete(true)} />
+        <KitButton fit style={styles.tool} variant="quiet" danger label={tx("delete")} icon={<Icon name="Trash2" size={16} color="#F87171" />} onPress={() => setConfirmDelete(true)} />
       </View>
     </BookPanel>
   ) : null;
@@ -296,11 +295,11 @@ export default function BookScreen() {
           />
         </BookPanel>
       ) : null}
-      {!book.classic && book.mode !== "free" ? (
+      {!book.classic && book.mode !== "free" && (book.badgeFree || book.holdersFree) ? (
         <BookPanel>
           <Text style={styles.panelTitle}>{tx("badgePerks")}</Text>
-          <View style={styles.kv}><Text style={styles.kvKey}>{tx("anyBadge")}</Text><Text style={styles.kvVal}>{book.badgeFree ? tx("earlyFree") : "-"}</Text></View>
-          <View style={styles.kv}><Text style={styles.kvKey}>{tx("holdersPerk")}</Text><Text style={styles.kvVal}>{book.holdersFree ? tx("wholeBookFree") : "-"}</Text></View>
+          {book.badgeFree ? <View style={styles.kv}><Text style={styles.kvKey}>{tx("anyBadge")}</Text><Text style={styles.kvVal}>{tx("earlyFree")}</Text></View> : null}
+          {book.holdersFree ? <View style={styles.kv}><Text style={styles.kvKey}>{tx("holdersPerk")}</Text><Text style={styles.kvVal}>{tx("wholeBookFree")}</Text></View> : null}
         </BookPanel>
       ) : null}
       {data.topReaders.length ? (
@@ -338,7 +337,7 @@ export default function BookScreen() {
               <Text numberOfLines={1} style={[styles.chapTitle, ch.access === "scheduled" && { color: BOOK_FAINT }]}>{ch.title}</Text>
               <Text numberOfLines={1} style={styles.meta}>{chapterSub(ch)}</Text>
             </View>
-            <View style={{ flexShrink: 0, maxWidth: ch.access === "scheduled" ? "33%" : undefined }}>{chapterRight(ch)}</View>
+            <View style={{ flexShrink: 0 }}>{chapterRight(ch)}</View>
           </Pressable>
         );
       })}
@@ -348,12 +347,12 @@ export default function BookScreen() {
   return (
     <View className="bg-theme-background" style={styles.root}>
       <ScreenHeader
-        title={book?.title || params?.title || tx("title")}
+        title={tx("title")}
         icon="books"
         rightContent={<HeaderButton label={tx("share")} onPress={share} icon={<Icon name="Share2" size={18} color={BOOK_INK} />} />}
       />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor="#FFFFFF" />}
       >
@@ -445,7 +444,6 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
       </View>
       {/* exact-number: money stays exact */}
       <Text style={styles.bigNumber}>{tx("tokens", { n: stats.month.toLocaleString() })}</Text>
-      <Text style={styles.meta}>{tx("earnedLine")}</Text>
       <View style={styles.bars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {stats.days.map((d, i) => (
           <View key={i} style={{ flex: 1, height: `${Math.max(4, (d / max) * 100)}%`, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.7)", opacity: d ? 1 : 0.25 }} />
@@ -459,10 +457,10 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
         <Text style={styles.kvKey}>{tx("bookSales")} · {formatCount(stats.bookSales.count)}</Text>
         <Text style={styles.kvVal}>{stats.bookSales.tokens.toLocaleString() /* exact-number */}</Text>
       </View>
-      <Text style={[styles.body13, { fontWeight: "600", marginTop: 16 }]}>{tx("whereStop")}</Text>
-      <Text style={[styles.meta, { fontSize: 13 }]}>
-        {stats.dropAt && dropPct > 0 ? tx("dropLine", { n: stats.dropAt.no, pct: dropPct }) : tx("noDropYet")}
-      </Text>
+      {first ? <Text style={[styles.body13, { fontWeight: "600", marginTop: 16 }]}>{tx("whereStop")}</Text> : null}
+      {first && stats.dropAt && dropPct > 0 ? (
+        <Text style={[styles.meta, { fontSize: 13 }]}>{tx("dropLine", { n: stats.dropAt.no, pct: dropPct })}</Text>
+      ) : null}
       {first ? (
         <View style={{ marginTop: 8, gap: 4 }}>
           {stats.perChapter.slice(0, 12).map((ch) => (
@@ -488,7 +486,6 @@ const styles = StyleSheet.create({
   meta: { color: BOOK_MUTED, fontSize: 12, lineHeight: 17 },
   faint: { color: BOOK_FAINT, fontSize: 12 },
   body13: { color: "#D4D4D8", fontSize: 13 },
-  tags: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 8 },
   actions: { alignSelf: "stretch", gap: 8, marginTop: 16 },
   description: { color: "#D4D4D8", fontSize: 15, lineHeight: 23, marginTop: 20 },
   eyebrow: { color: BOOK_MUTED, fontSize: 13, fontWeight: "500" },

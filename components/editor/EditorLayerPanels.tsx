@@ -360,7 +360,7 @@ export function TemplateTiles(props: {
   onPick: (id: string) => void;
 }) {
   return (
-    <View className="flex-row flex-wrap" style={{ gap: 10 }}>
+    <View className="flex-row flex-wrap justify-between" style={{ rowGap: 10 }}>
       {props.templates.map((tpl) => (
         <Pressable
           key={tpl.id}
@@ -368,7 +368,7 @@ export function TemplateTiles(props: {
           disabled={!!props.busyId}
           accessibilityRole="button"
           accessibilityLabel={tpl.detail ? `${tpl.title} · ${tpl.detail}` : tpl.title}
-          style={{ width: "47%", gap: 4, opacity: props.busyId && props.busyId !== tpl.id ? 0.5 : 1 }}
+          style={{ width: "48.5%", gap: 4, opacity: props.busyId && props.busyId !== tpl.id ? 0.5 : 1 }}
         >
           {/* One frame shape for every tile so the grid lines up; the drawing
               inside keeps the template's own proportions. */}
@@ -380,8 +380,8 @@ export function TemplateTiles(props: {
               : <View className="rounded-md" style={{ width: "60%", height: "70%", backgroundColor: tpl.preview.bg }} />}
             {props.busyId === tpl.id ? <View className="absolute inset-0 items-center justify-center bg-black/50"><ButtonLoader size={24} /></View> : null}
           </View>
-          <Text className="text-xs font-medium text-white/90 px-0.5" numberOfLines={2}>{tpl.title}</Text>
-          <Text className="text-[10px] text-white/60 px-0.5">{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
+          <Text className="text-xs font-medium text-white/90" numberOfLines={2}>{tpl.title}</Text>
+          <Text className="text-[10px] text-white/60">{tpl.aspect}{tpl.detail ? ` · ${tpl.detail}` : ""}</Text>
         </Pressable>
       ))}
     </View>

@@ -14,8 +14,7 @@
  * yours. `balanceData` — the raw per-chain rows — gives the same figure
  * without that risk, so it is the fallback.
  *
- * Extracted from ProfileAssets so the Settings row cannot drift from it; the
- * Settings row used to show `tokenBalances.DHB`, the liquid half only.
+ * Shared, so no screen shows `tokenBalances.DHB`, the liquid half only.
  */
 
 export interface DhbBalanceRow {

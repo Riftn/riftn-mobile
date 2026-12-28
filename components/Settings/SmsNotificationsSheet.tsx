@@ -256,7 +256,7 @@ function SmsNotificationsSheet({
                 </Text>
                 <View className="flex-row gap-2">
                   <TextInput
-                    className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-3 text-white"
+                    className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-3 text-white"
                     style={{ height: 44, fontSize: 16 }}
                     placeholder="+447700900123"
                     placeholderTextColor="#6b7280"
@@ -293,7 +293,7 @@ function SmsNotificationsSheet({
                     </Text>
                     <View className="flex-row gap-2">
                       <TextInput
-                        className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-3 text-white"
+                        className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-3 text-white"
                         style={{ height: 44, fontSize: 16 }}
                         placeholder="123456"
                         placeholderTextColor="#6b7280"

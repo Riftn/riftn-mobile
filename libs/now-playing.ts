@@ -183,11 +183,6 @@ export function listenStop(owner: string) {
   scheduleSend();
 }
 
-/** The app went to the background with nothing playing, or signed out: drop the card now. */
-export function flushListening() {
-  void sendNow();
-}
-
 export function getLocalListening(): LocalListening | null {
   return snapshot;
 }

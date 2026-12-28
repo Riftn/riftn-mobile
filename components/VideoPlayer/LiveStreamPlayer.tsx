@@ -150,7 +150,7 @@ import { useLivePostReactions } from "../../hooks/useLivePostReactions";
 import { useTranslation as useCopy } from "react-i18next";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { EDGE } from "../common/ViewerChrome";
-import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
+import { speakTipMessage, setTipTtsEnabled, stopTipTts } from "../../libs/tipTts";
 import { stopGiftSounds } from "../../libs/gift-sound";
 import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar, { TALL_BAR_EXTRA_HEIGHT, TALL_BAR_EXTRA_LIFT } from "../common/ViewerScrubBar";
@@ -1874,6 +1874,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     setTipTtsEnabled(!playbackMuted);
     if (playbackMuted) stopGiftSounds();
   }, [playbackMuted]);
+  // Leaving the live also ends the tip being read. A minimised live plays on,
+  // so its reading may finish.
+  useEffect(() => () => { if (!getLiveMini()) stopTipTts(); }, []);
   const giftVolume = useCallback(() => (playbackMuted ? 0 : 1), [playbackMuted]);
   const toggleMute = useCallback(() => setIsMuted((m) => !m), []);
 

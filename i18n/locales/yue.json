@@ -605,7 +605,6 @@
     "3e284681b695": "爵士樂",
     "3e4443e52275": "未知錯誤",
     "3e630d2964a0": "月",
-    "3e8ec7933cc7": "充值暫時不可用。稍後再試。",
     "3e9abebf2d88": "Solana 交易已過期。請再試一次。",
     "3eff4d981d60": "你需要 {{value1}} 代幣 才能購買此帳戶。",
     "3f64cf58aa44": "與助手溝通時發生網絡錯誤",
@@ -7112,7 +7111,6 @@
     "endSpaceConfirm": "結束「{{title}}」？大家都聽唔到喇。",
     "endThisStage": "結束呢個語音房",
     "ended": "已結束",
-    "hostedBy": "主持人",
     "hostingEmptyTitle": "存檔重未有嘢",
     "live": "直播中",
     "liveCount": "（{{count}} 個直播中）",
@@ -7546,25 +7544,6 @@
     "lyricsNone": "搵唔到歌詞"
   },
   "transfer": {
-    "arcTitle": "喺 Arc 傳送 USDC",
-    "recipientAddress": "收款地址",
-    "invalidAddress": "請輸入有效嘅 0x 地址",
-    "arcFeeNote": "Arc 網絡費用會由呢個餘額以 USDC 支付。",
-    "unlockToSend": "解鎖錢包先可以傳送。",
-    "arcUnavailable": "Arc 暫時唔適用於呢個帳戶。",
-    "title": "轉帳代幣",
-    "enterAmount": "輸入金額",
-    "balance": "餘額：{{balance}}",
-    "insufficient": "餘額不足",
-    "toSelfHint": "唔可以轉畀自己",
-    "searchUser": "搜尋用戶",
-    "searchPlaceholder": "輸入用戶名或貼上地址",
-    "clearRecipient": "清除收款人",
-    "transferringTo": "轉帳至",
-    "transferring": "轉帳中...",
-    "sent": "轉帳已發送",
-    "toSelf": "唔可以向自己發送代幣",
-    "insufficientOnChain": "呢個代幣嘅鏈上餘額不足"
   },
   "converter": {
     "title": "匯入視頻",
@@ -7640,7 +7619,6 @@
     "tips": "打賞",
     "ppv": "付費觀看",
     "ppvSales": "付費觀看銷售",
-    "total": "總計",
     "tipsReceived": "收到嘅打賞",
     "recentTransactions": "最近交易",
     "tipReceived": "收到打賞"
@@ -8787,19 +8765,14 @@
     "lyricsFailed": "無法生成歌詞"
   },
   "assets": {
-    "arcUsdc": "Arc 上嘅 USDC",
     "send": "傳送",
-    "topUp": "增值",
     "bridge": "跨鏈",
     "comingSoon": "即將推出",
-    "title": "資產",
     "held": "持有",
     "staked": "質押",
-    "gotIt": "知道喇",
     "otherBalancesNote": "你其他嘅餘額只喺 {{network}}（鏈 {{chainId}}）上面。{{gas}} 係你嘅 gas 餘額。數值可能延遲幾秒。將資產跨鏈或轉賬去 {{network}} 先可以喺度用。",
     "tokensAndStocks": "代幣與股票",
-    "dhbPositionNote": "這是您的全部代幣倉位 — 持有加上質押，分佈在 Base 和 BNB Chain 上。大部分通常已質押，因此這比您目前可以花費的金額要多。",
-    "stakedIncludesUnstaking": "已質押的代幣包括您已要求取消質押但尚未收回的任何內容。"
+    "dhbPositionNote": "這是您的全部代幣倉位 — 持有加上質押，分佈在 Base 和 BNB Chain 上。大部分通常已質押，因此這比您目前可以花費的金額要多。"
   },
   "feedCard": {
     "reactionTip": "㩒住讚好掣唔放，就可以揀更多反應",
@@ -13872,7 +13845,6 @@
     "launched": "{{symbol}} 已啟動",
     "launching": "正在啟動…",
     "liveActivity": "即時活動",
-    "marketCap": "市值",
     "max5mb": "最多 5MB",
     "mcap": "市值",
     "mcapToGraduation": "{{current}} / {{target}} 市值至畢業",
@@ -14058,7 +14030,6 @@
     "topUpDone": "{{amount}} 加入咗你嘅訂閱憑證",
     "topUpFailed": "加唔到訂閱憑證",
     "untradableTokens": "呢啲係唔可以交易嘅訂閱代幣",
-    "withdraw": "撤回",
     "close": "關閉",
     "tokenAmount": "{{amount}} 個代幣",
     "subscriptionTokensOnly": "只適用於 AI 生成",

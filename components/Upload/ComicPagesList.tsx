@@ -38,7 +38,7 @@ const ComicPageRow = React.memo(function ComicPageRow({ page, index: i, onCaptio
           multiline
           placeholder={t("comic.editor.caption", { defaultValue: "Caption for this page" })}
           placeholderTextColor="rgba(255,255,255,0.4)"
-          style={{ color: "#fff", fontSize: 14, minHeight: 40, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.25)" }}
+          style={{ color: "#fff", fontSize: 14, minHeight: 40, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.25)" }}
         />
         <Pressable
           onPress={() => onAlt(i)}

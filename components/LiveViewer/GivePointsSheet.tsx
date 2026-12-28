@@ -93,7 +93,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               autoCorrect={false}
               placeholder="@username"
               placeholderTextColor="#71717A"
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
             />
           </View>
         ) : null}
@@ -116,7 +116,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               keyboardType="number-pad"
               maxLength={6}
               accessibilityLabel={t("livePoints.give.howMany")}
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-3 text-[15px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-3 text-[15px]"
               style={{ width: 84, height: 36 }}
             />
           </View>

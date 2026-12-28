@@ -1305,7 +1305,6 @@
     "3e284681b695": "Musikang Jazz",
     "3e4443e52275": "hindi kilalang error",
     "3e630d2964a0": "Nob",
-    "3e8ec7933cc7": "Hindi available ang mga top - up sa ngayon. Subukan muli sa ilang sandali.",
     "3e9abebf2d88": "Nag - expire na ang transaksyon sa Solana. Pakisubukan muli.",
     "3eff4d981d60": "Kailangan mo ng {{value1}} token para bilhin ang account na ito.",
     "3f64cf58aa44": "Network error sa pakikipag - usap sa assistant",
@@ -7157,7 +7156,6 @@
     "endSpaceConfirm": "Tapusin ang \"{{title}}\"? Ititigil ang pag-broadcast nito para sa lahat.",
     "endThisStage": "Tapusin ang audio room na ito",
     "ended": "Nagtapos na",
-    "hostedBy": "Hino-host ni",
     "hostingEmptyTitle": "Wala pang laman ang archive",
     "live": "BUHAY",
     "liveCount": "({{count}} live)",
@@ -7591,25 +7589,6 @@
     "lyricsNone": "Walang nakitang liriko"
   },
   "transfer": {
-    "arcTitle": "Magpadala ng USDC sa Arc",
-    "recipientAddress": "Address ng tatanggap",
-    "invalidAddress": "Maglagay ng valid na 0x address",
-    "arcFeeNote": "Ang network fee ng Arc ay binabayaran sa USDC mula sa balanseng ito.",
-    "unlockToSend": "I-unlock ang iyong wallet para makapagpadala.",
-    "arcUnavailable": "Hindi available ang Arc para sa account na ito ngayon.",
-    "title": "Maglipat ng token",
-    "enterAmount": "Ilagay ang halaga ng",
-    "balance": "Balanse: {{balance}}",
-    "insufficient": "Kulang ang balanse",
-    "toSelfHint": "Hindi ka makakapaglipat sa iyong sarili",
-    "searchUser": "Maghanap ng user",
-    "searchPlaceholder": "Ilagay ang username o i-paste ang address",
-    "clearRecipient": "Alisin ang tatanggap",
-    "transferringTo": "Inililipat kay",
-    "transferring": "Inililipat...",
-    "sent": "Naipadala ang paglipat",
-    "toSelf": "Hindi ka makakapagpadala ng token sa iyong sarili",
-    "insufficientOnChain": "Kulang ang on-chain na balanse para sa token na ito"
   },
   "converter": {
     "title": "Mag-import ng video",
@@ -7685,7 +7664,6 @@
     "tips": "Mga Tip",
     "ppv": "PPV",
     "ppvSales": "Benta ng PPV",
-    "total": "Kabuuan",
     "tipsReceived": "Natanggap na tips",
     "recentTransactions": "Kamakailang Transaksyon",
     "tipReceived": "Natanggap na tip"
@@ -8832,19 +8810,14 @@
     "lyricsFailed": "Hindi makabuo ng liriko"
   },
   "assets": {
-    "arcUsdc": "USDC sa Arc",
     "send": "Ipadala",
-    "topUp": "Mag-top up",
     "bridge": "Tulay",
     "comingSoon": "malapit na",
-    "title": "Mga asset",
     "held": "Hawak",
     "staked": "Naka-stake",
-    "gotIt": "Nakuha ko",
     "otherBalancesNote": "Nasa {{network}} (chain {{chainId}}) lang ang iba mong balanse. Ang {{gas}} ang gas balance mo. Puwedeng ma-delay ng ilang segundo ang halaga. Mag-bridge o maglipat ng asset sa {{network}} para magamit dito.",
     "tokensAndStocks": "Mga Token at stock",
-    "dhbPositionNote": "Ito ang iyong buong posisyon sa token — hawak kasama ang naka-stake, sa Base at BNB Chain. Karamihan dito ay karaniwang naka-stake, kaya mas malaki ito kaysa sa magagamit mo ngayon.",
-    "stakedIncludesUnstaking": "Kasama sa mga naka-stake na token ang anumang hiniling mong i-unstake ngunit hindi pa natatanggap pabalik."
+    "dhbPositionNote": "Ito ang iyong buong posisyon sa token — hawak kasama ang naka-stake, sa Base at BNB Chain. Karamihan dito ay karaniwang naka-stake, kaya mas malaki ito kaysa sa magagamit mo ngayon."
   },
   "feedCard": {
     "reactionTip": "Pindutin nang matagal ang like button para sa iba pang reaksyon",
@@ -14046,7 +14019,6 @@
     "launched": "{{symbol}} ilunsad",
     "launching": "Ilulunsad…",
     "liveActivity": "Live na aktibidad",
-    "marketCap": "Marketplace",
     "max5mb": "$ 5.00/mo",
     "mcapToGraduation": "{{current}}/ {{target}} mcap hanggang sa pagtatapos",
     "mockNote": "Phase 1 mock — walang on - chain transaksyon ay ipinadala.",
@@ -14237,7 +14209,6 @@
     "topUpDone": "Idinagdag sa iyong mga token ng subscription ang {{amount}}",
     "topUpFailed": "Hindi makapagdagdag ng mga token ng subscription",
     "untradableTokens": "Ang mga ito ay untradable token subscription",
-    "withdraw": "Mag - withdraw",
     "close": "Isara",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Para sa henerasyon ng AI lamang",

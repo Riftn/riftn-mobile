@@ -159,8 +159,8 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
               {/* The bot is a normal account, so without this it looks like a
                   user who happened to take the handle. */}
               {isAssistant && (
-                <View className="ml-1.5 px-1.5 py-0.5 rounded-md bg-white/15 border border-white/15">
-                  <Text className="text-white/75 text-[10px] font-semibold leading-none">
+                <View className="ml-1.5">
+                  <Text className="text-theme-neutrals-400 text-xs">
                     AI
                   </Text>
                 </View>

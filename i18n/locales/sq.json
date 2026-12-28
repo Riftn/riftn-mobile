@@ -1335,7 +1335,6 @@
     "3e284681b695": "Xhaz",
     "3e4443e52275": "gabim i panjohur",
     "3e630d2964a0": "Nëntor",
-    "3e8ec7933cc7": "Përditësimet shtesë nuk janë të disponueshme për momentin. Provo përsëri së shpejti.",
     "3e9abebf2d88": "Transaksioni Solana skadoi. Provo përsëri.",
     "3eff4d981d60": "Të duhet {{value1}} tokena për të blerë këtë llogari.",
     "3f64cf58aa44": "Gabim në rrjet gjatë bisedës me asistentin",
@@ -7136,7 +7135,6 @@
     "endSpaceConfirm": "Ta përfundosh “{{title}}”? Transmetimi ndalet për të gjithë.",
     "endThisStage": "Përfundo këtë dhomë audio",
     "ended": "Përfundoi",
-    "hostedBy": "Pritur nga",
     "hostingEmptyTitle": "Ende s'ka asgjë në arkiv",
     "live": "DREJTPËRDREJT",
     "liveCount": "({{count}} drejtpërdrejt)",
@@ -7570,25 +7568,6 @@
     "lyricsNone": "Nuk u gjet tekst"
   },
   "transfer": {
-    "arcTitle": "Dërgo USDC në Arc",
-    "recipientAddress": "Adresa e marrësit",
-    "invalidAddress": "Fut një adresë 0x të vlefshme",
-    "arcFeeNote": "Tarifat e rrjetit Arc paguhen në USDC nga kjo gjendje.",
-    "unlockToSend": "Shkyç portofolin për të dërguar.",
-    "arcUnavailable": "Arc nuk është i disponueshëm për këtë llogari tani.",
-    "title": "Transfero tokena",
-    "enterAmount": "Vendos shumën në",
-    "balance": "Bilanci: {{balance}}",
-    "insufficient": "Bilanc i pamjaftueshëm",
-    "toSelfHint": "Nuk mund t'i transferosh vetes",
-    "searchUser": "Kërko një përdorues",
-    "searchPlaceholder": "Vendos emrin e përdoruesit ose ngjit adresën",
-    "clearRecipient": "Pastro marrësin",
-    "transferringTo": "Transferim te",
-    "transferring": "Po transferohet...",
-    "sent": "Transferimi u dërgua",
-    "toSelf": "Nuk mund t'i dërgosh tokena vetes",
-    "insufficientOnChain": "Bilanc i pamjaftueshëm on-chain për këtë token"
   },
   "converter": {
     "title": "Importo një video",
@@ -7664,7 +7643,6 @@
     "tips": "Bakshishe",
     "ppv": "PPV",
     "ppvSales": "Shitje PPV",
-    "total": "Gjithsej",
     "tipsReceived": "Bakshishe të marra",
     "recentTransactions": "Transaksionet e fundit",
     "tipReceived": "Bakshish i marrë"
@@ -8811,19 +8789,14 @@
     "lyricsFailed": "Teksti nuk u gjenerua dot"
   },
   "assets": {
-    "arcUsdc": "USDC në Arc",
     "send": "Dërgo",
-    "topUp": "Rimbush",
     "bridge": "Urë",
     "comingSoon": "së shpejti",
-    "title": "Asetet",
     "held": "Në zotërim",
     "staked": "Në staking",
-    "gotIt": "E kuptova",
     "otherBalancesNote": "Bilancet e tua të tjera janë vetëm në {{network}} (zinxhiri {{chainId}}). {{gas}} është bilanci yt i gazit. Vlerat mund të vonohen disa sekonda. Kalo asetet te {{network}} për t'i përdorur këtu.",
     "tokensAndStocks": "Shenjat dhe aksionet",
-    "dhbPositionNote": "Kjo është e gjithë pozicioni juaj i tokenave - i mbajtur plus i vendosur, në Base dhe BNB Chain. Shumica e tyre zakonisht janë të vendosura, kështu që kjo është më e madhe se sa mund të shpenzoni tani.",
-    "stakedIncludesUnstaking": "Tokenat e vendosura përfshijnë gjithçka që keni kërkuar të çvendosni, por ende nuk i keni marrë."
+    "dhbPositionNote": "Kjo është e gjithë pozicioni juaj i tokenave - i mbajtur plus i vendosur, në Base dhe BNB Chain. Shumica e tyre zakonisht janë të vendosura, kështu që kjo është më e madhe se sa mund të shpenzoni tani."
   },
   "feedCard": {
     "reactionTip": "Mbani shtypur butonin Pëlqej për më shumë reagime",
@@ -13898,7 +13871,6 @@
     "launched": "{{symbol}} lëshuar",
     "launching": "Duke lëshuar…",
     "liveActivity": "Aktiviteti i drejtpërdrejtë",
-    "marketCap": "Kapitali i tregut",
     "max5mb": "Maksimumi 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap deri në diplomim",
@@ -14082,7 +14054,6 @@
     "topUpDone": "{{amount}} u shtua në shenjat e abonimit",
     "topUpFailed": "I pamundur shtimi i tokenëve të abonimit",
     "untradableTokens": "Këto janë shenja të pakontestueshme të abonimit",
-    "withdraw": "Tërhiq",
     "close": "Mbyll",
     "tokenAmount": "{{amount}} tokena",
     "subscriptionTokensOnly": "Vetëm për gjeneratën AI",

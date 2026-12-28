@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   kindCardActive: { borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(255,255,255,0.1)" },
   kindHead: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginTop: 4 },
   label: { color: "#A1A1AA", fontSize: 12 },
-  input: { color: "#FFFFFF", fontSize: 14, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
+  input: { color: "#FFFFFF", fontSize: 14, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
   mono: { fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace", fontSize: 13 },
   totalBox: { gap: 4 },
   total: { color: "#FFFFFF", fontSize: 22, fontWeight: "700" },

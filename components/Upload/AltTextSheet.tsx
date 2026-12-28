@@ -82,7 +82,7 @@ export default function AltTextSheet({ visible, onClose, kind, previewUri, initi
           autoFocus={autoFocus}
           placeholder={t("altText.placeholder")}
           placeholderTextColor="rgba(255,255,255,0.4)"
-          className="mt-3 rounded-xl border border-white/15 bg-white/5 p-3 text-white text-sm"
+          className="mt-3 rounded-[12px] border border-white/15 bg-white/5 p-3 text-white text-sm"
           accessibilityLabel={kind === "video" ? t("altText.titleVideo") : t("altText.titleImage")}
           accessibilityHint={t("altText.help")}
           style={{ minHeight: 112, maxHeight: 200, textAlignVertical: "top", lineHeight: 20 }}

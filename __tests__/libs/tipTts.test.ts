@@ -13,6 +13,7 @@ import {
   createHostTipReader,
   speakTipMessage,
   setTipTtsEnabled,
+  stopTipTts,
   tipVoiceLang,
   MAX_TTS_CHARS,
 } from "../../libs/tipTts";
@@ -141,6 +142,18 @@ describe("speakTipMessage", () => {
     speakTipMessage("should stay quiet");
     await flush();
     expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("cuts the reading and drops the next one when the viewer leaves the live", async () => {
+    speak.mockImplementationOnce(() => undefined);
+    speakTipMessage("still reading");
+    speakTipMessage("waiting its turn");
+    await flush();
+    expect(speak).toHaveBeenCalledTimes(1);
+    stopTipTts();
+    await flush();
+    expect(Speech.stop).toHaveBeenCalled();
+    expect(speak).toHaveBeenCalledTimes(1);
   });
 
   it("reads a paid tip once on a host even when the background player is muted", async () => {

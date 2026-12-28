@@ -178,7 +178,7 @@ export default function StoreDetailScreen() {
         <PageEmpty
           icon="stores"
           title={t("stores.storeNotFound")}
-          action={<KitButton variant="quiet" label={t("common.goBack")} onPress={leave} />}
+          action={<KitButton label={t("common.goBack")} onPress={leave} />}
         />
       ) : (
         <FlatList<any>

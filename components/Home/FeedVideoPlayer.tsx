@@ -40,7 +40,6 @@ import {
   I18nManager,
 } from "react-native";
 import { VideoView, VideoPlayer, isPictureInPictureSupported } from "expo-video";
-import Reanimated, { FadeIn } from "react-native-reanimated";
 import PictureInPictureButton from "../common/PictureInPictureButton";
 import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../../libs/audioSession";
 import { useFeedVolumeResponder } from "../../libs/feed-volume-responder";
@@ -100,6 +99,7 @@ import { videoQuarterTurn } from '../../libs/video-display-aspect';
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useCellState } from "../../hooks/useCellState";
 import { useKeepWhileCovering } from "../../hooks/useKeepWhileCovering";
+import { useVideoViewTurn } from '../../hooks/useVideoViewTurn';
 import { useLeaveOnFrame } from "../../hooks/useLeaveOnFrame";
 import { copyVideoFrame } from "../../libs/videoFrame";
 import { useKeepWhileScrolling } from "../../hooks/useKeepWhileScrolling";
@@ -122,6 +122,7 @@ import {
 import { doubleTapReaction, showTapBurst, type TapBurstReaction } from "../../libs/tap-reaction-layer";
 import { reactionMeta } from "../../libs/reactions";
 import { trackPlayerWatchTime } from "../../libs/watch-time";
+import { clipEndCover } from "../../libs/clipEndCover";
 import { listenStart, listenStop } from "../../libs/now-playing";
 import { FEED_LINE_SIDE_GAIN, useFeedLineMode } from "../../libs/feedSeparator";
 
@@ -757,7 +758,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // While the viewer opens it has the player, and this view keeps the last
   // frame it drew: dropping it here showed the cover under the opening page.
   const opening = useVideoIsOpening(videoUrl);
-  const clipShowing = !songMode && firstFrameRendered && (leaving || opening || (hideControls
+  // A clip that has ended can be left on black: its cover stands right behind.
+  const ended = atEnd && !!thumbnail;
+  const clipShowing = !songMode && firstFrameRendered && !ended && (leaving || opening || (hideControls
     ? (hasStartedAutoplay && videoReady)
     : (isPlaying || hasStartedAutoplay)));
   useLayoutEffect(() => {
@@ -768,6 +771,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // The post page opens on the frame the card was showing, not on the cover,
   // until its own view has drawn the clip. Back does the same for the card.
   const openingPicture = useOpeningFrame(isContentGated ? null : videoUrl);
+  const { up: viewUp, round: viewRound } = useVideoViewTurn({
+    allowed: canPlay && (isVisible || leaving) && sourceRequested && !!player, owns: ownsVideo, leaving, opening,
+  });
   useEffect(() => {
     if (postPage && clipShowing) releaseOpeningVideo(videoUrl);
   }, [postPage, clipShowing, videoUrl]);
@@ -1012,6 +1018,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
   useEffect(() => {
     if (!player) return;
+    const endCover = clipEndCover(player, setAtEnd, () => ownsPlayerRef.current() && !postPageRef.current);
     const subs: Array<{ remove: () => void }> = [];
     try {
       subs.push(
@@ -1055,6 +1062,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             currentTimeRef.current = ct ?? 0;
             if (showControlsRef.current) setCurrentTime(ct ?? 0);
           }
+          endCover.tick(ct);
           if (ct != null && captionsShownRef.current && getSubtitlesEnabled()) setCaptionPosMs(ct * 1000);
           if (ct != null && postPageRef.current && player.duration > 0) {
             patchPostStage(tokenIdRef.current, { progress: Math.min(1, Math.max(0, ct / player.duration)) });
@@ -1070,7 +1078,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       );
     } catch {}
     try { if (ownsPlayerRef.current() && player.status === "readyToPlay") applyResume(player); } catch {}
-    return () => { subs.forEach((s) => { try { s.remove(); } catch {} }); };
+    return () => { endCover.stop(); subs.forEach((s) => { try { s.remove(); } catch {} }); };
   }, [player, flushPendingPlay, maybeSkipSegment, stopPlayback, tokenId, applyResume]);
 
   // The other side of the same race: readiness landing before the intent, or a
@@ -1740,9 +1748,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], pictureRound]} />
       )}
 
-      {canPlay && (isVisible || leaving) && sourceRequested && (ownsVideo || opening || leaving) && player && (
+      {viewUp && (
         <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
         <PersistentVideoView
+          key={viewRound}
           ref={videoViewRef}
           player={player}
           focusable={false}
@@ -1763,13 +1772,6 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         />
         </View>
       )}
-
-      {atEnd && !postPage && !sharedPoster && thumbnail ? (
-        <Reanimated.View entering={FadeIn.duration(200)} pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <SmartImage source={{ uri: thumbnail }} contentFit={posterFit} transition={0}
-            style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], pictureRound]} />
-        </Reanimated.View>
-      ) : null}
 
       {playbackPhase === 'failed' && canPlay && (
         <View style={[styles.statusOverlay, { zIndex: 20 }]}>

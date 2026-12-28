@@ -47,7 +47,7 @@ jest.mock('react-native-agora', () => ({
 }));
 import { useCall } from '../../hooks/useCall';
 import { visualActivity } from '../../libs/visualActivity';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { groupCallUid, GROUP_CALL_MAX_PEOPLE, GROUP_CALL_MAX_CAMERAS } from '../../libs/groupCall';
 import { callScreenUid } from '../../libs/callScreenShare';
 
@@ -179,6 +179,25 @@ it('releases the engine when a video room join fails', async () => {
   expect(engine.release).toHaveBeenCalledTimes(1);
   expect(mockTrack).not.toHaveBeenCalled();
   expect(result.current.currentCall).toBeNull();
+});
+
+it('joins a video room with the camera off when Android refuses the camera', async () => {
+  const native = jest.requireMock('react-native') as Record<string, unknown>;
+  const before = native.PermissionsAndroid; const os = Platform.OS;
+  native.PermissionsAndroid = {
+    PERMISSIONS: { RECORD_AUDIO: 'mic', CAMERA: 'camera' }, RESULTS: { GRANTED: 'granted' },
+    requestMultiple: jest.fn(async () => ({ mic: 'granted', camera: 'denied' })),
+  };
+  Platform.OS = 'android';
+  try {
+    const { result } = renderHook(useCall);
+    await join(result, 'video');
+    expect(result.current.currentCall).not.toBeNull();
+    expect(result.current.isCameraOff).toBe(true);
+    expect(engine.startPreview).not.toHaveBeenCalled();
+    expect(engine.joinChannel.mock.calls[0][3]).toMatchObject({ publishCameraTrack: false, publishMicrophoneTrack: true, autoSubscribeVideo: true });
+    expect(mockToastInfo).toHaveBeenCalledTimes(1);
+  } finally { native.PermissionsAndroid = before; Platform.OS = os; }
 });
 
 it('keeps a reconnecting room and releases it on terminal failure', async () => {

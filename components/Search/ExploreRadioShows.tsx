@@ -8,6 +8,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
+import StatusWord from "../ui/StatusWord";
+import { LiveDot } from "../common/LiveDot";
 import Avatar from "../common/Avatar";
 import { ExploreSection, exploreRowStyles as row } from "./ExploreSection";
 import { useStages } from "../../context/StageContext";
@@ -79,10 +81,9 @@ function ExploreRadioShows({ first }: { first?: boolean }) {
                   : ""}
               </Text>
             </View>
-            <View style={[styles.pill, live ? styles.pillLive : null]}>
-              <Text style={[styles.pillText, live ? styles.pillTextLive : null]}>
-                {live ? t("stages.radioShow.onAir") : t("stages.radioShow.soon")}
-              </Text>
+            <View style={styles.state}>
+              {live ? <LiveDot /> : null}
+              <StatusWord>{live ? t("stages.radioShow.onAir") : t("stages.radioShow.soon")}</StatusWord>
             </View>
           </Pressable>
         );
@@ -92,15 +93,7 @@ function ExploreRadioShows({ first }: { first?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  pill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    backgroundColor: "hsla(240, 4%, 46%, 0.2)",
-  },
-  pillLive: { backgroundColor: "hsla(0, 84%, 60%, 0.18)" },
-  pillText: { fontSize: 11, fontWeight: "700", color: "hsla(240, 5%, 65%, 1)" },
-  pillTextLive: { color: "hsla(0, 91%, 71%, 1)" },
+  state: { flexDirection: "row", alignItems: "center", gap: 6 },
 });
 
 export default React.memo(ExploreRadioShows);

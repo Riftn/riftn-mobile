@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   title: { color: "#fff", fontSize: 18, fontWeight: "700" },
   metaLine: { marginTop: 3 },
   meta: { color: "#A1A1AA", fontSize: 13, flexShrink: 1 },
-  iconBtn: { padding: 8, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)" },
+  iconBtn: { padding: 8 },
   card: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.1)", paddingTop: 14, gap: 6 },
   cardRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 8 },

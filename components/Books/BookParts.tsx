@@ -85,7 +85,7 @@ export function useBookColors() {
 export function BookPanel({ children }: React.PropsWithChildren) {
   const { hairline } = useBookColors();
   return (
-    <ScenePane gutter={12} openStyle={{ marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: hairline, paddingVertical: 14 }}>
+    <ScenePane gutter={12} openStyle={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: hairline, paddingVertical: 16 }}>
       {children}
     </ScenePane>
   );
@@ -310,16 +310,6 @@ export function RowButton({ label, icon, onPress, solid }: { label: string; icon
   );
 }
 
-/** A small read-only tag (genre, age rating, draft). */
-export function BookTag({ label, strong }: { label: string; strong?: boolean }) {
-  const c = useBookColors();
-  return (
-    <View style={[styles.tag, { borderColor: c.hairline }, strong && { backgroundColor: c.chipBg }]}>
-      <Text numberOfLines={1} style={[styles.tagLabel, { color: strong ? BOOK_INK : "#D4D4D8" }]}>{label}</Text>
-    </View>
-  );
-}
-
 /** A plain text input styled for the books forms. */
 export const bookInputStyle = (hairline: string, chipBg: string): ViewStyle => ({
   minHeight: 44, borderRadius: 10, paddingHorizontal: 12, backgroundColor: chipBg, borderWidth: StyleSheet.hairlineWidth, borderColor: hairline,
@@ -340,8 +330,6 @@ const styles = StyleSheet.create({
   chipLabel: { fontSize: 13, fontWeight: "600" },
   rowButton: { height: 32, borderRadius: 8, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6 },
   rowButtonLabel: { fontSize: 13, fontWeight: "600" },
-  tag: { borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 8, paddingVertical: 2 },
-  tagLabel: { fontSize: 12, fontWeight: "600" },
 });
 
 /** An icon button for the page header island. */

@@ -99,8 +99,8 @@ const SessionCard = React.memo<{
                 {getDeviceLabel(session, t)}
               </Text>
               {session.current && (
-                <View className="ml-2 bg-white/10 px-2 py-0.5 rounded-full">
-                  <Text className="text-theme-neutrals-200 text-[11px] font-bold">{t('sessions.thisDevice')}</Text>
+                <View className="ml-2">
+                  <Text className="text-theme-neutrals-400 text-xs">{t('sessions.thisDevice')}</Text>
                 </View>
               )}
             </View>

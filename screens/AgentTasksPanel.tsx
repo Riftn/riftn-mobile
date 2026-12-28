@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   muted: { color: '#D4D4D8', fontSize: 13, lineHeight: 20 }, error: { color: '#fca5a5', fontSize: 13 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   chip: { padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#333' }, selected: { borderColor: '#fff' },
-  dateField: { flexGrow: 1, flexBasis: 140, gap: 6 }, dateInput: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  dateField: { flexGrow: 1, flexBasis: 140, gap: 6 }, dateInput: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
   input: { minHeight: 148, color: '#fff', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 16, fontSize: 15, lineHeight: 22, textAlignVertical: 'top' },
   card: { gap: 10, borderTopColor: 'rgba(255,255,255,0.1)', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14 }, group: { gap: 10 },
 });

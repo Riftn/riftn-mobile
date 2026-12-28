@@ -832,8 +832,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
-  stageFlag: { fontSize: 11, fontWeight: "600", color: "#D4D4D8", backgroundColor: "rgba(255,255,255,0.10)",
-    paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
+  stageFlag: { fontSize: 12, fontWeight: "600", color: "#A1A1AA" },
   countRow: {
     flexDirection: "row",
     alignItems: "center",

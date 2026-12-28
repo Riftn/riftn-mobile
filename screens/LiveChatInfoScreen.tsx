@@ -81,8 +81,8 @@ const UserRow: React.FC<{
           </Text>
           <NameBadge address={user.address} badge={badgeImg} size={14} lineHeight={20} rowGap={6} />
           {user.isModerator && (
-            <View className="bg-white/10 rounded px-1.5 py-0.5">
-              <Text className="text-theme-neutrals-200 text-[10px] font-bold">{t("liveChat.modBadge")}</Text>
+            <View>
+              <Text className="text-theme-neutrals-400 text-[11px]">{t("liveChat.modBadge")}</Text>
             </View>
           )}
         </View>

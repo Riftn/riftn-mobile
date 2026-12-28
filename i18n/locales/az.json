@@ -1306,7 +1306,6 @@
     "3e284681b695": "Caz",
     "3e4443e52275": "naməlum xəta",
     "3e630d2964a0": "Noyabr",
-    "3e8ec7933cc7": "Hazırda top-toplar mövcud deyil. Qısa zamanda yenidən cəhd edin.",
     "3e9abebf2d88": "Solana əməliyyatının müddəti bitdi. Yenidən cəhd edin.",
     "3eff4d981d60": "Bu hesabın satılmaq üçün {{value1}} token lazım.",
     "3f64cf58aa44": "Köməkçi ilə söhbət zamanı şəbəkə xətası",
@@ -7092,7 +7091,6 @@
     "endSpaceConfirm": "\"{{title}}\" bitsin? Hamı üçün efirdən çıxacaq.",
     "endThisStage": "Bu səsli otağı bitir",
     "ended": "Başa çatdı",
-    "hostedBy": "Ev sahibi:",
     "hostingEmptyTitle": "Hələ arxivdə heç nə yoxdur",
     "live": "CANLI",
     "liveCount": "({{count}} canlı)",
@@ -7526,25 +7524,6 @@
     "lyricsNone": "Söz tapılmadı"
   },
   "transfer": {
-    "arcTitle": "Arc-da USDC göndər",
-    "recipientAddress": "Alıcının ünvanı",
-    "invalidAddress": "Düzgün 0x ünvanı daxil edin",
-    "arcFeeNote": "Arc şəbəkə haqları bu balansdan USDC ilə ödənilir.",
-    "unlockToSend": "Göndərmək üçün pulqabının kilidini açın.",
-    "arcUnavailable": "Arc hazırda bu hesab üçün əlçatan deyil.",
-    "title": "Tokenləri köçür",
-    "enterAmount": "Məbləği daxil et:",
-    "balance": "Balans: {{balance}}",
-    "insufficient": "Balans kifayət deyil",
-    "toSelfHint": "Özünə köçürə bilməzsən",
-    "searchUser": "İstifadəçi axtar",
-    "searchPlaceholder": "İstifadəçi adı daxil et və ya ünvanı yapışdır",
-    "clearRecipient": "Alıcını təmizlə",
-    "transferringTo": "Köçürülür:",
-    "transferring": "Köçürülür...",
-    "sent": "Köçürmə göndərildi",
-    "toSelf": "Özünə token göndərə bilməzsən",
-    "insufficientOnChain": "Bu token üçün zəncirdə balans kifayət deyil"
   },
   "converter": {
     "title": "Videonu idxal et",
@@ -7620,7 +7599,6 @@
     "tips": "Bəxşişlər",
     "ppv": "PPV",
     "ppvSales": "PPV satışları",
-    "total": "Cəmi",
     "tipsReceived": "Alınan bəxşişlər",
     "recentTransactions": "Son əməliyyatlar",
     "tipReceived": "Bəxşiş alındı"
@@ -8775,19 +8753,14 @@
     "lyricsFailed": "Sözlər yaradıla bilmədi"
   },
   "assets": {
-    "arcUsdc": "Arc-da USDC",
     "send": "Göndər",
-    "topUp": "Balansı artır",
     "bridge": "Körpü",
     "comingSoon": "tezliklə",
-    "title": "Aktivlər",
     "held": "Saxlanılan",
     "staked": "Steyk edilmiş",
-    "gotIt": "Anladım",
     "otherBalancesNote": "Digər balanslarınız yalnız {{network}} ({{chainId}} zənciri) üzərindədir. {{gas}} sizin qaz balansınızdır. Dəyərlər bir neçə saniyə gecikə bilər. Burada istifadə etmək üçün aktivləri {{network}} şəbəkəsinə körpüləyin və ya köçürün.",
     "tokensAndStocks": "Tokenlər və səhmlər",
-    "dhbPositionNote": "Bu, sizin bütün token mövqeyinizdir — Base və BNB Chain-də saxlanılan və steykinq edilmiş. Əksəriyyəti adətən steykinq edilir, buna görə də bu, hazırda xərcləyə biləcəyinizdən daha böyükdür.",
-    "stakedIncludesUnstaking": "Steykinq edilmiş tokenlər, geri qaytarılmasını xahiş etdiyiniz, lakin hələ almadığınız hər şeyi əhatə edir."
+    "dhbPositionNote": "Bu, sizin bütün token mövqeyinizdir — Base və BNB Chain-də saxlanılan və steykinq edilmiş. Əksəriyyəti adətən steykinq edilir, buna görə də bu, hazırda xərcləyə biləcəyinizdən daha böyükdür."
   },
   "feedCard": {
     "reactionTip": "Daha çox reaksiya üçün bəyən düyməsini basıb saxlayın",
@@ -13857,7 +13830,6 @@
     "launched": "{{symbol}} başladı",
     "launching": "Başladılır…",
     "liveActivity": "Canlı fəaliyyət",
-    "marketCap": "Bazar qapağı",
     "max5mb": "Maksimum 5MB",
     "mcap": "Makap",
     "mockNote": "Faza 1 mock — zəncir üzərində heç bir əməliyyat göndərilmir.",
@@ -14046,7 +14018,6 @@
     "topUpDone": "{{amount}} abunə ayələrinizə əlavə edildi",
     "topUpFailed": "Abunə nişanları əlavə edilə bilmədi",
     "untradableTokens": "Bunlar təkraredilməz abunə ayələridir",
-    "withdraw": "Geri götür",
     "close": "Bağla",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Yalnız AI nəsli üçün",

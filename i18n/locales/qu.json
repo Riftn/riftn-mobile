@@ -592,7 +592,6 @@
     "3e284681b695": "jazz nisqa",
     "3e4443e52275": "mana riqsisqa pantay",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Kunanqa manam top-ups kanchu. Pisi tiempollamanta yapamanta ruway.",
     "3e9abebf2d88": "Solana qullqi kuyuyqa manam kanchu. Ama hina kaspa yapamanta ruway.",
     "3eff4d981d60": "Kay cuenta rantinaykipaqqa {{value1}} simikuna necesitanki.",
     "3f64cf58aa44": "Yanapaqwan rimachkaptiykiqa pantaymi karun",
@@ -7140,7 +7139,6 @@
     "endSpaceConfirm": "“{{title}}” tukuchinachu? Willakuyqa llapallanpaq tukukunqa.",
     "endThisStage": "Kay uyarina wasita tukuchiy",
     "ended": "Tukukun",
-    "hostedBy": "Pusaqnin",
     "hostingEmptyTitle": "Waqaychanapi manaraq imapas kanchu",
     "live": "KAWSAYPI",
     "liveCount": "({{count}} kawsaypi)",
@@ -7574,25 +7572,6 @@
     "lyricsNone": "Mana simikuna tarikunchu"
   },
   "transfer": {
-    "arcTitle": "USDC Arc-pi kachay",
-    "recipientAddress": "Chaskiqpa tiyanan",
-    "invalidAddress": "Allin 0x tiyananta qillqay",
-    "arcFeeNote": "Arc llikapa pagunkunaqa kay qullqimanta USDC-wan pagakun.",
-    "unlockToSend": "Kachanaykipaq billeteraykita kichay.",
-    "arcUnavailable": "Arc manam kunan kay cuentapaq kanchu.",
-    "title": "Tokenkunata apachiy",
-    "enterAmount": "Hayk'a kasqanta churay:",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Mana aypaq saldo",
-    "toSelfHint": "Kikiykiman mana apachiyta atinkichu",
-    "searchUser": "Llamk'achiqta maskay",
-    "searchPlaceholder": "Sutiykita churay utaq direccionta churay",
-    "clearRecipient": "Chaskiqta pichay",
-    "transferringTo": "Apachichkan",
-    "transferring": "Apachichkan...",
-    "sent": "Apachiy kachasqa",
-    "toSelf": "Kikiykiman tokenkunata mana kachayta atinkichu",
-    "insufficientOnChain": "Kay tokenpaq chainpi mana aypaq saldo"
   },
   "converter": {
     "title": "Videoita allichay",
@@ -7668,7 +7647,6 @@
     "tips": "Propinakuna",
     "ppv": "PPV",
     "ppvSales": "PPV rantikuy",
-    "total": "Llapan",
     "tipsReceived": "Chaskisqa propinakuna",
     "recentTransactions": "Qhipa ruwaykuna",
     "tipReceived": "Propina chaskisqa"
@@ -8815,19 +8793,14 @@
     "lyricsFailed": "Taki simita mana ruwayta atinchu"
   },
   "assets": {
-    "arcUsdc": "USDC Arc-pi",
     "send": "Kachay",
-    "topUp": "Huntachiy",
     "bridge": "Chaka",
     "comingSoon": "ñachu",
-    "title": "Imayuq kaykuna",
     "held": "Hap'isqa",
     "staked": "Churasqa",
-    "gotIt": "Hap' irquni",
     "otherBalancesNote": "Huk qullqiykikunaqa {{network}} (chain {{chainId}}) ukhullapim. {{gas}} gas qullqiykim. Yupaykunaqa pisi segundollatam qhipakunman. Kaypi llamk'achinaykipaq imayuq kaykunata {{network}} man apachiy.",
     "tokensAndStocks": "Fichas & stocks nisqakuna",
-    "dhbPositionNote": "Kayqa tukuy tokennikuna — hapishasqa chaynataq churashasqa, Base chaynataq BNB Chainpi. Astawanqa churashasqa kachkan, chayraykuytaq kunanqa pisillata llamk'achiyta atinki.",
-    "stakedIncludesUnstaking": "Churashasqa tokenkunaqa imaymana churashasqayki chaynataq kutiyta munashasqayki chaykuna, ichaqa manaraq hapishasqayki."
+    "dhbPositionNote": "Kayqa tukuy tokennikuna — hapishasqa chaynataq churashasqa, Base chaynataq BNB Chainpi. Astawanqa churashasqa kachkan, chayraykuytaq kunanqa pisillata llamk'achiyta atinki."
   },
   "feedCard": {
     "reactionTip": "Munani butunta ñit'iykuy aswan kutichiykunapaq",
@@ -13902,7 +13875,6 @@
     "launched": "{{symbol}} qallarisqa",
     "launching": "Qallarisqan...",
     "liveActivity": "Kawsay llamk'ay",
-    "marketCap": "T'ikaynin",
     "max5mb": "5MBkama",
     "mcap": "T'ikaynin",
     "mcapToGraduation": "{{current}} / {{target}} t'ikaynin graduaykama",
@@ -14086,7 +14058,6 @@
     "topUpDone": "{{amount}} suscripción tokensniykiman yapasqa",
     "topUpFailed": "Mana suscripción tokenkunata yapayta atirqanchu",
     "untradableTokens": "Kaykunaqa mana rantikuy atiq kikinmi",
-    "withdraw": "Hark'ay",
     "close": "Kichay",
     "tokenAmount": "{{amount}} fichas nisqakuna",
     "subscriptionTokensOnly": "AI mirayllapaq",

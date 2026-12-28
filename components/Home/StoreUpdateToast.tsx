@@ -6,7 +6,6 @@ import { toast } from "sonner-native";
 import GlassToast from "../ui/GlassToast";
 import { useActiveScreenEffect } from "../../hooks/useScreenActivity";
 import { bootRevealed } from "../../libs/bootReveal";
-import { noticeOnScreen } from "../../libs/toast";
 import { dismissStoreUpdate, openStoreListing, snoozeStoreUpdate, useStoreUpdate } from "../../libs/storeUpdate";
 
 const TOAST_ID = "store-update";
@@ -48,8 +47,7 @@ const StoreUpdateToast: React.FC = () => {
     if (!version) return;
     let timer: ReturnType<typeof setTimeout>;
     const attempt = () => {
-      // One toast shows at a time, so raising this now would wipe the other.
-      if (!bootRevealed || noticeOnScreen()) {
+      if (!bootRevealed) {
         timer = setTimeout(attempt, DELAY_MS);
         return;
       }

@@ -6,11 +6,12 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
 import CustomSwitch from "../ui/CustomSwitch";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { openInApp } from "../../libs/links.utils";
@@ -32,25 +33,6 @@ interface Props {
   project: BuilderProject;
   listing: BuilderListing | null;
   onChanged: () => void;
-}
-
-function Btn({ label, onPress, disabled, primary }: { label: string; onPress: () => void; disabled?: boolean; primary?: boolean }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={{
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        borderRadius: 8,
-        backgroundColor: primary ? "#fff" : "rgba(255,255,255,0.1)",
-        opacity: disabled ? 0.4 : 1,
-      }}
-    >
-      <Text style={{ color: primary ? "#000" : "#fff", fontSize: 13, fontWeight: "600" }}>{label}</Text>
-    </Pressable>
-  );
 }
 
 const h = { color: "#fff", fontSize: 14, fontWeight: "600" as const, marginBottom: 6 };
@@ -122,7 +104,8 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
               <Text style={{ color: "#fff", flex: 1 }} numberOfLines={1} onPress={() => void openInApp(url)}>
                 {url}
               </Text>
-              <Btn
+              <KitButton
+                variant="quiet"
                 label={t("builder.manage.copy")}
                 onPress={() => void Clipboard.setStringAsync(url).then(() => toastSuccess(t("builder.manage.copied")))}
               />
@@ -136,11 +119,10 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
               autoCapitalize="none"
               autoCorrect={false}
               accessibilityLabel={t("builder.manage.address")}
-              style={{ flex: 1, color: "#fff", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 }}
+              style={{ flex: 1, color: "#fff", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 }}
             />
             <Text style={dim}>.{BUILDER_APPS_DOMAIN}</Text>
-            <Btn
-              primary
+            <KitButton
               label={t("builder.manage.save")}
               disabled={!slug || slug === project.slug || busy}
               onPress={() => void run(() => builderApi.setSlug(project.id, slug), t("builder.manage.addressSaved"))}
@@ -170,14 +152,14 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
           </Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
             {onArcade ? (
-              <Btn
+              <KitButton
+                variant="quiet"
                 label={t("builderSpace.remove", "Remove")}
                 disabled={busy || !wallet}
                 onPress={() => void run(() => setBuildOnArcade(project.id, wallet, false).then(() => setOnArcade(false)), t("builderSpace.removed", "Taken off the Arcade"))}
               />
             ) : (
-              <Btn
-                primary
+              <KitButton
                 label={t("builderSpace.publish", "Publish to Arcade")}
                 disabled={busy || project.version < 1 || !wallet}
                 onPress={() => void run(() => publishToArcade(project.id, wallet).then(() => setOnArcade(true)), t("builderSpace.published", "On the Arcade now"))}
@@ -194,8 +176,9 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
                 {listing?.tier === "unlisted" ? t("builder.manage.inStoreUnreviewed") : t("builder.manage.inStore")}
               </Text>
               <View style={{ flexDirection: "row", gap: 8 }}>
-                <Btn label={t("builder.manage.viewInStore")} onPress={() => void openInApp(`${SHARE_ORIGIN}/apps/${listing!.slug}`)} />
-                <Btn
+                <KitButton variant="quiet" label={t("builder.manage.viewInStore")} onPress={() => void openInApp(`${SHARE_ORIGIN}/apps/${listing!.slug}`)} />
+                <KitButton
+                  variant="quiet"
                   label={t("builder.manage.unpublish")}
                   disabled={busy}
                   onPress={() => void run(() => builderApi.unpublish(project.id), t("builder.manage.unpublished"))}
@@ -206,8 +189,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
             <>
               
               <View style={{ flexDirection: "row" }}>
-                <Btn
-                  primary
+                <KitButton
                   label={t("builder.manage.publish")}
                   disabled={busy || project.version < 1}
                   onPress={() => void run(() => builderApi.publish(project.id), t("builder.manage.publishedToast"))}
@@ -241,7 +223,8 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
                 {v.version === project.version ? (
                   <Text style={dim}>{t("builder.manage.current")}</Text>
                 ) : (
-                  <Btn
+                  <KitButton
+                    variant="quiet"
                     label={t("builder.manage.restore")}
                     disabled={busy}
                     onPress={() =>

@@ -5,7 +5,7 @@ import { Modal, Pressable, Share, ScrollView, Text, View, StyleSheet, Platform }
 import { clients, useClientTree } from "./useClientTree";
 import ScreenHeader from "../components/ScreenHeader";
 import { HeaderButton } from "../components/Books/BookParts";
-import { PageTabs, ScenePane, useKitColors } from "../components/page/PageKit";
+import { PageTabs, ScenePane, useGutter, useKitColors } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import PageSafeArea from "../components/common/PageSafeArea";
 import LoadErrorState from "../components/ui/LoadErrorState";
@@ -16,6 +16,7 @@ const TABS = clients.map((id) => ({ id, label: id }));
 
 /** Riftn Git: the public code of each app, and the people who built it. */
 export function ClientSource({ close }: { close: () => void }) {
+  const gutter = useGutter();
   const { t } = useTranslation();
   const c = useKitColors();
   const tree = useClientTree();
@@ -41,7 +42,7 @@ export function ClientSource({ close }: { close: () => void }) {
         />
         {people ? <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: 32 }}><BuildActivity /></ScrollView> : <>
           <View><PageTabs tabs={TABS} value={client} onChange={tree.select} /></View>
-          <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 32 }}>
+          <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 32 }}>
             {view.error ? <LoadErrorState gutter={12} onRetry={tree.retry} />
               : view.rows ? <ScenePane gutter={12}>
                 {!path.length && client === "Xbox" ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}

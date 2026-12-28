@@ -10,7 +10,7 @@ import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
 import { PersonName } from "../common/PersonName";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 
-const ROW = { flexDirection: "row", alignItems: "center", minHeight: 44, paddingHorizontal: 4 } as const;
+const ROW = { flexDirection: "row", alignItems: "center", minHeight: 44 } as const;
 /** Name widths of the rows that are still on their way. */
 const WAITING = [112, 84, 128, 96, 116, 72, 104, 88] as const;
 
@@ -44,7 +44,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
           accessibilityLabel={t("features.findPerson", "Find a person…")}
           autoCapitalize="none"
           autoCorrect={false}
-          style={{ height: 40, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 8 }}
+          style={{ height: 40, flexShrink: 0, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 8 }}
         />
         <FlatList
           renderScrollComponent={(props) => <SheetScrollView {...props} />}

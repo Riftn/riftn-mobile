@@ -143,10 +143,3 @@ export function replayRecheckDelay(attempt: number): number {
   const steps = [5_000, 10_000, 15_000, 20_000, 30_000];
   return attempt < steps.length ? steps[attempt] : 45_000;
 }
-
-/** The recording and timing fields an ended live's replay state is read from. */
-export function replayRecordOf(stream: unknown): { recording?: unknown; endedAt?: string; updatedAt?: string; startedAt?: string } | undefined {
-  const value = stream as { recording?: unknown; endedAt?: string; updatedAt?: string; startedAt?: string } | null | undefined;
-  if (!value || typeof value !== 'object') return undefined;
-  return { recording: value.recording, endedAt: value.endedAt, updatedAt: value.updatedAt, startedAt: value.startedAt };
-}

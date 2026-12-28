@@ -618,7 +618,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "unknown error",
     "3e630d2964a0": "O kɔ, a ye",
-    "3e8ec7933cc7": "O la, a tɛ se ka kɛ ko a ye fɛɛrɛ dɔ sɔrɔ min be se ka kɛ. I be se k'a ɲini tugu joona joona.",
     "3e9abebf2d88": "Ko Solana a kawo kasa. Koma a yi kira.",
     "3eff4d981d60": "I mako be {{value1}} o ye koo ɲuman ye. la walisa ka nin kunnafoni san.",
     "3f64cf58aa44": "N'i ye mɔgɔ dɔ ye, i ka kan ka kuma n'a ye.",
@@ -7085,7 +7084,6 @@
     "endSpaceConfirm": "I b'a fɛ ka “{{title}}” ban? Mankan bɛna tigɛ bɛɛ ye.",
     "endThisStage": "Nin kan bon ban",
     "ended": "A banna",
-    "hostedBy": "Bon tigi",
     "hostingEmptyTitle": "Foyi tɛ maralen na fɔlɔ",
     "live": "SISAN",
     "liveCount": "({{count}} sisan)",
@@ -7519,25 +7517,6 @@
     "lyricsNone": "Dɔnkili kuma si ma sɔrɔ"
   },
   "transfer": {
-    "arcTitle": "USDC ci Arc kan",
-    "recipientAddress": "Mɔgɔ min bɛ a sɔrɔ, o ka adrɛsi",
-    "invalidAddress": "0x adrɛsi ɲuman sɛbɛn",
-    "arcFeeNote": "Arc rezo sara bɛ sara ni USDC ye ka bɔ nin wari in na.",
-    "unlockToSend": "I ka wallet dayɛlɛ walasa ka ci.",
-    "arcUnavailable": "Arc tɛ sɔrɔ nin jatebila in ye sisan.",
-    "title": "Tokenw ci",
-    "enterAmount": "Hakɛ sɛbɛn",
-    "balance": "Balansi: {{balance}}",
-    "insufficient": "Balansi man ca",
-    "toSelfHint": "I tɛ se ka ci i yɛrɛ ma",
-    "searchUser": "Mɔgɔ ɲini",
-    "searchPlaceholder": "Tɔgɔ sɛbɛn walima adrɛsi don",
-    "clearRecipient": "Sɔrɔbaga bɔ",
-    "transferringTo": "Ci ka taa",
-    "transferring": "Ci bɛ kɛ...",
-    "sent": "Ci cira",
-    "toSelf": "I tɛ se ka tokenw ci i yɛrɛ ma",
-    "insufficientOnChain": "Nin token ka balansi man ca chain kan"
   },
   "converter": {
     "title": "Ka videwo nin bila sen kan",
@@ -7613,7 +7592,6 @@
     "tips": "Tipw",
     "ppv": "PPV ka baara",
     "ppvSales": "PPV feereli",
-    "total": "Bɛɛ lajɛlen",
     "tipsReceived": "Tipw sɔrɔlen",
     "recentTransactions": "Jago kuraw",
     "tipReceived": "Tip sɔrɔlen"
@@ -8767,19 +8745,14 @@
     "lyricsFailed": "Dɔnkili kumaw ma se ka dilan"
   },
   "assets": {
-    "arcUsdc": "USDC Arc kan",
     "send": "Ka ci",
-    "topUp": "A fa",
     "bridge": "Tɛmɛsira",
     "comingSoon": "sɔɔni",
-    "title": "Nafolow",
     "held": "Marali",
     "staked": "Staking kɛlen",
-    "gotIt": "N y'a faamu",
     "otherBalancesNote": "I ka wari tɔw bɛ {{network}} (chain {{chainId}}) dɔrɔn kan. {{gas}} ye i ka gas wari ye. Hakɛw bɛ se ka kɔfɛ ni sekonde damadɔ ye. Nafolow lasegin {{network}} kan walisa k'u baara yan.",
     "tokensAndStocks": "Fɛɛn minw be sɔrɔ a kɔnɔ, a ka ɲi ka kɛ olu ye",
-    "dhbPositionNote": "Dis na yɔ hɔl tɔkɛn pɔzishɔn — hɛl plɛs stɛk, kros Bɛs ɛn BNB Cɛn. Mɔs ɔf i yuzhɔli stɛk, sɔ dis na lɔja dɛn wa yɔ kɛn spɛn rait naw.",
-    "stakedIncludesUnstaking": "Stɛk tɔkɛns inklud nafitin yɔ ɛs fɔ ʌnstɛk bɔt nɔ yɛt risiv bɛk."
+    "dhbPositionNote": "Dis na yɔ hɔl tɔkɛn pɔzishɔn — hɛl plɛs stɛk, kros Bɛs ɛn BNB Cɛn. Mɔs ɔf i yuzhɔli stɛk, sɔ dis na lɔja dɛn wa yɔ kɛn spɛn rait naw."
   },
   "feedCard": {
     "shareAndRepost": "Aw ye a fɛnɛ ani ka a kɔrɔsi tugun",
@@ -13850,7 +13823,6 @@
     "launched": "{{symbol}} lanced",
     "launching": "Ka daminɛ...",
     "liveActivity": "Ɲɛnamaya kɛcogo",
-    "marketCap": "Fanga min be sɔrɔ o la",
     "max5mb": "O ye n' ka fanga dɔgɔya ye.",
     "mcap": "Mcap",
     "namePlaceholder": "o ye wari min ye, o ye wari min ye.",
@@ -14037,7 +14009,6 @@
     "topUpDone": "{{amount}} farala i ka abonman token kan",
     "topUpFailed": "Abonman token ma se ka fara a kan",
     "untradableTokens": "O ye siginidenw ye minw tɛ se ka yɛlɛma.",
-    "withdraw": "Ka bɔ yen",
     "close": "Ka fɛ",
     "tokenAmount": "{{amount}} tɔkɛns",
     "subscriptionTokensOnly": "AI baara dɔrɔn kama",

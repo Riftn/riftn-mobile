@@ -1309,7 +1309,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "neznáma chyba",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Dobíjanie momentálne nie je dostupné. Skúste to znova o chvíľu.",
     "3e9abebf2d88": "Transakcia Solana vypršala. Prosím, skúste to znova.",
     "3eff4d981d60": "Na kúpu tohto účtu potrebujete {{value1}} tokenov.",
     "3f64cf58aa44": "Chyba siete pri komunikácii s asistentom",
@@ -7218,7 +7217,6 @@
     "endSpaceConfirm": "Ukončiť „{{title}}“? Vysielanie sa zastaví pre všetkých.",
     "endThisStage": "Ukončiť túto audio miestnosť",
     "ended": "Ukončené",
-    "hostedBy": "Moderuje",
     "hostingEmptyTitle": "V archíve zatiaľ nič nie je",
     "live": "NAŽIVO",
     "liveCount": "({{count}} naživo)",
@@ -7652,25 +7650,6 @@
     "lyricsNone": "Text sa nenašiel"
   },
   "transfer": {
-    "arcTitle": "Odoslať USDC v sieti Arc",
-    "recipientAddress": "Adresa príjemcu",
-    "invalidAddress": "Zadajte platnú adresu 0x",
-    "arcFeeNote": "Poplatky siete Arc sa platia v USDC z tohto zostatku.",
-    "unlockToSend": "Na odoslanie odomknite peňaženku.",
-    "arcUnavailable": "Arc momentálne nie je pre tento účet dostupný.",
-    "title": "Previesť tokeny",
-    "enterAmount": "Zadajte sumu v",
-    "balance": "Zostatok: {{balance}}",
-    "insufficient": "Nedostatočný zostatok",
-    "toSelfHint": "Nemôžete previesť sami sebe",
-    "searchUser": "Vyhľadať používateľa",
-    "searchPlaceholder": "Zadajte používateľské meno alebo vložte adresu",
-    "clearRecipient": "Vymazať príjemcu",
-    "transferringTo": "Prevod na",
-    "transferring": "Prevádza sa...",
-    "sent": "Prevod odoslaný",
-    "toSelf": "Nemôžete poslať tokeny sami sebe",
-    "insufficientOnChain": "Nedostatočný on-chain zostatok pre tento token"
   },
   "converter": {
     "title": "Importovať video",
@@ -7746,7 +7725,6 @@
     "tips": "Prepitné",
     "ppv": "PPV",
     "ppvSales": "Predaje PPV",
-    "total": "Celkom",
     "tipsReceived": "Prijaté prepitné",
     "recentTransactions": "Nedávne transakcie",
     "tipReceived": "Prijaté prepitné"
@@ -8893,19 +8871,14 @@
     "lyricsFailed": "Text sa nepodarilo vytvoriť"
   },
   "assets": {
-    "arcUsdc": "USDC v sieti Arc",
     "send": "Odoslať",
-    "topUp": "Dobiť",
     "bridge": "Most",
     "comingSoon": "už čoskoro",
-    "title": "Aktíva",
     "held": "Držané",
     "staked": "V stakingu",
-    "gotIt": "Rozumiem",
     "otherBalancesNote": "Vaše ostatné zostatky sú len na {{network}} (reťazec {{chainId}}). {{gas}} je váš zostatok na poplatky. Hodnoty sa môžu o pár sekúnd oneskoriť. Presuňte aktíva na {{network}}, aby ste ich tu mohli použiť.",
     "tokensAndStocks": "Tokeny a akcie",
-    "dhbPositionNote": "Toto je vaša celá pozícia tokenov – držané plus stakované, naprieč Base a BNB Chain. Väčšina z nich je zvyčajne stakovaná, takže je to viac, ako môžete momentálne minúť.",
-    "stakedIncludesUnstaking": "Stakované tokeny zahŕňajú čokoľvek, čo ste požiadali o zrušenie stakovania, ale ešte ste nedostali späť."
+    "dhbPositionNote": "Toto je vaša celá pozícia tokenov – držané plus stakované, naprieč Base a BNB Chain. Väčšina z nich je zvyčajne stakovaná, takže je to viac, ako môžete momentálne minúť."
   },
   "feedCard": {
     "reactionTip": "Pre ďalšie reakcie podržte tlačidlo Páči sa mi to",
@@ -14042,7 +14015,6 @@
     "launched": "{{symbol}} spustené",
     "launching": "Spúšťa sa…",
     "liveActivity": "Živá aktivita",
-    "marketCap": "Trhová kapitalizácia",
     "max5mb": "Max 5 MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap do absolvovania",
@@ -14226,7 +14198,6 @@
     "topUpDone": "{{amount}} pridané do vašich tokenov predplatného",
     "topUpFailed": "Nepodarilo sa pridať tokeny predplatného",
     "untradableTokens": "Toto sú neobchodovateľné tokeny predplatného",
-    "withdraw": "Vybrať",
     "close": "Zavrieť",
     "tokenAmount": "{{amount}} tokenov",
     "subscriptionTokensOnly": "Len pre generáciu AI",

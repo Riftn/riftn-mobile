@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, lineHeight: 18, color: MUTED },
   form: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 },
   formStacked: { gap: 8, marginTop: 12 },
-  field: { flexGrow: 1, flexShrink: 1, minWidth: 0, height: 44, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, fontSize: 16, color: INK, backgroundColor: "rgba(255,255,255,0.07)" },
+  field: { flexGrow: 1, flexShrink: 1, minWidth: 0, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 16, color: INK, backgroundColor: "rgba(255,255,255,0.07)" },
   switch: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start", marginTop: 4, marginBottom: -8 },
   switchLabel: { fontSize: 13, fontWeight: "600", color: INK, textDecorationLine: "underline" },
   dialBone: { alignSelf: "center", width: 260, height: 130, borderTopLeftRadius: 130, borderTopRightRadius: 130 },

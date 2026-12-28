@@ -17,7 +17,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
-import { KitButton, PageEmpty, PageSection, useKitColors } from '../components/page/PageKit';
+import { KitButton, PageEmpty, PageSection, ScenePane, useKitColors } from '../components/page/PageKit';
+import StatusWord from '../components/ui/StatusWord';
 import ChessBoardNative, { type BoardMove } from '../components/games/ChessBoardNative';
 import CustomSwitch from '../components/ui/CustomSwitch';
 import { useAppTheme } from '../context/ThemeContext';
@@ -62,8 +63,9 @@ function timeLeft(deadline: string | null, now: number): string {
 function PlayerChip({ player, active, clock }: { player: GamePlayer | null; active?: boolean; clock?: string }) {
   const name = nameOf(player);
   const { colors } = useAppTheme();
+  const flat = useKitColors().flat;
   return (
-    <View style={[styles.chip, active && styles.chipActive]}>
+    <ScenePane edge style={[styles.chip, active && flat && styles.chipActive]}>
       {player?.address === COMPUTER ? (
         <View style={[styles.cpu, { width: 30, height: 30 }]}><Icon name="Cpu" size={16} color="#FFFFFF" /></View>
       ) : (
@@ -71,19 +73,7 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
       )}
       <Text style={[styles.chipName, { color: colors.foreground }]} numberOfLines={1}>{name}</Text>
       {clock ? <Text style={[styles.clock, { color: active ? '#FFFFFF' : MUTED }]}>{clock}</Text> : null}
-    </View>
-  );
-}
-
-function ActionButton({ label, onPress, disabled, icon, tone = 'quiet' }: { label: string; onPress: () => void; disabled?: boolean; icon?: string; tone?: 'primary' | 'quiet' | 'danger' }) {
-  const ink = tone === 'primary' ? '#0B0B0C' : tone === 'danger' ? 'hsla(0, 94%, 82%, 1)' : '#E4E4E7';
-  return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.85 : 1 })}>
-      <View style={[styles.action, { backgroundColor: tone === 'primary' ? '#FFFFFF' : 'rgba(255,255,255,0.1)' }]}>
-        {icon ? <Icon name={icon as never} size={14} color={ink} /> : null}
-        <Text style={[styles.actionLabel, { color: ink }]}>{label}</Text>
-      </View>
-    </Pressable>
+    </ScenePane>
   );
 }
 
@@ -145,9 +135,7 @@ function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
         <Text className="text-theme-neutrals-100" style={[styles.status, { flexShrink: 1 }]}>
           {pick.best ? t('games.chess.pickBest', { san: pick.san }) : t('games.chess.pickNotBest', { best: pick.bestSan, san: pick.san })}
         </Text>
-        <View style={[styles.pill, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
-          <Text style={[styles.pillText, { color: '#D4D4D8' }]}>{t('games.chess.pickPoints', { n: pick.points })}</Text>
-        </View>
+        <StatusWord>{t('games.chess.pickPoints', { n: pick.points })}</StatusWord>
       </View>
       <View style={{ gap: 2, marginTop: 6 }}>
         {pick.options.map((o, i) => (
@@ -230,11 +218,10 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     status = game.invitee && wallet === game.invitee.address
       ? t('games.chess.statusInvited', { name: nameOf(game.createdBy), days: game.daysPerMove })
       : t('games.chess.statusWaiting');
-  } else if (game.status === 'active' && computer) {
-    status = game.yourTurn ? t('games.chess.statusYourMoveNoClock') : t('games.chess.statusComputerThinking');
   } else if (game.status === 'active') {
-    status = game.yourTurn
-      ? t('games.chess.statusYourMove', { time: clock })
+    // The clock itself runs beside the name of whoever is to move.
+    status = game.yourTurn ? t('games.chess.statusYourMoveNoClock')
+      : computer ? t('games.chess.statusComputerThinking')
       : t('games.chess.statusTheirMove', { name: nameOf(game.turn === 'w' ? game.white : game.black), time: clock });
   } else if (game.status === 'finished') {
     const reason = t(`games.chess.end.${game.endReason}`, { defaultValue: game.endReason ?? '' });
@@ -284,33 +271,30 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
         <View style={styles.actions}>
           {game.status === 'pending' && wallet && wallet !== game.createdBy?.address && (!game.invitee || game.invitee.address === wallet) ? (
             <>
-              <ActionButton tone="primary" label={t('games.chess.accept')} disabled={busy} onPress={() => void run(() => chessAction(id, 'accept'))} />
+              <KitButton label={t('games.chess.accept')} disabled={busy} onPress={() => void run(() => chessAction(id, 'accept'))} />
               {game.invitee?.address === wallet ? (
-                <ActionButton label={t('games.chess.decline')} disabled={busy} onPress={() => void run(() => chessAction(id, 'decline'))} />
+                <KitButton variant="quiet" label={t('games.chess.decline')} disabled={busy} onPress={() => void run(() => chessAction(id, 'decline'))} />
               ) : null}
             </>
           ) : null}
           {game.status === 'pending' && wallet === game.createdBy?.address ? (
-            <ActionButton label={t('games.chess.cancel')} disabled={busy} onPress={() => void run(() => chessAction(id, 'decline'))} />
+            <KitButton variant="quiet" label={t('games.chess.cancel')} disabled={busy} onPress={() => void run(() => chessAction(id, 'decline'))} />
           ) : null}
           {game.status === 'active' && game.you ? (
             <>
               {computer ? null : opponentOffered ? (
                 <>
-                  <ActionButton tone="primary" icon="Handshake" label={t('games.chess.acceptDraw')} disabled={busy} onPress={() => void run(() => chessDraw(id, 'accept'))} />
-                  <ActionButton label={t('games.chess.declineDraw')} disabled={busy} onPress={() => void run(() => chessDraw(id, 'decline'))} />
+                  <KitButton icon={<Icon name="Handshake" size={16} color="#FFFFFF" />} label={t('games.chess.acceptDraw')} disabled={busy} onPress={() => void run(() => chessDraw(id, 'accept'))} />
+                  <KitButton variant="quiet" label={t('games.chess.declineDraw')} disabled={busy} onPress={() => void run(() => chessDraw(id, 'decline'))} />
                 </>
               ) : (
-                <ActionButton
-                  icon="Handshake"
+                <KitButton variant="quiet" icon={<Icon name="Handshake" size={16} color="#FFFFFF" />}
                   label={iOffered ? t('games.chess.drawOffered') : t('games.chess.offerDraw')}
                   disabled={busy || iOffered}
                   onPress={() => void run(() => chessDraw(id, 'offer'))}
                 />
               )}
-              <ActionButton
-                tone="danger"
-                icon="Flag"
+              <KitButton variant="quiet" danger icon={<Icon name="Flag" size={16} color="#FFFFFF" />}
                 label={t('games.chess.resign')}
                 disabled={busy}
                 onPress={() => Alert.alert(t('games.chess.resignConfirm'), undefined, [
@@ -320,8 +304,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               />
             </>
           ) : null}
-          <ActionButton
-            icon="Share2"
+          <KitButton variant="quiet" icon={<Icon name="Share2" size={16} color="#FFFFFF" />}
             label={t('games.share')}
             onPress={() => void shareWithRef({ url: `${PAGE_URL}?game=${id}`, message: `${t('games.chess.title')} ${PAGE_URL}?game=${id}` }).catch(() => undefined)}
           />
@@ -365,12 +348,12 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
   const opponent = game.status === 'pending'
     ? (game.createdBy?.address === wallet ? game.invitee : game.createdBy)
     : (game.white?.address === wallet ? game.black : game.white);
+  // Each list is named after whose move it is; a row only says what its list doesn't.
+  const mine = game.createdBy?.address === wallet;
   let note = '';
-  if (game.status === 'active') note = game.yourTurn ? t('games.chess.rowYourMove') : t('games.chess.rowTheirMove');
-  else if (game.status === 'pending') note = game.createdBy?.address === wallet ? t('games.chess.rowSent') : t('games.chess.rowChallenge');
+  if (game.status === 'pending') note = !game.invitee && !mine ? '' : mine ? t('games.chess.rowSent') : t('games.chess.rowChallenge');
   else if (game.status === 'finished') note = game.result === '1/2-1/2' ? t('games.chess.rowDraw') : (game.result === '1-0') === (game.white?.address === wallet) ? t('games.chess.rowWon') : t('games.chess.rowLost');
-  else note = t('games.chess.rowClosed');
-  const hot = game.yourTurn || (game.status === 'pending' && game.createdBy?.address !== wallet);
+  else if (game.status !== 'active') note = t('games.chess.rowClosed');
   return (
     <Pressable onPress={() => onOpen(game.id)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={styles.row}>
@@ -387,9 +370,7 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
             {game.status === 'active' ? ` · ${t('games.chess.moveNumber', { n: Math.floor(game.moves.length / 2) + 1 })}` : ''}
           </Text>
         </View>
-        <View style={hot && [styles.pill, { backgroundColor: 'hsla(161, 94%, 30%, 1)' }]}>
-          <Text style={[styles.pillText, { color: hot ? 'hsla(0, 0%, 100%, 1)' : '#A1A1AA' }]}>{note}</Text>
-        </View>
+        {note ? <StatusWord tone={game.status === 'pending' && !mine ? 'wait' : 'plain'}>{note}</StatusWord> : null}
       </View>
     </Pressable>
   );
@@ -560,21 +541,17 @@ const CorrespondenceChessScreen = () => {
 
 const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
-  chipActive: { backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
+  chipActive: { backgroundColor: 'rgba(255,255,255,0.1)' },
   chipName: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
   clock: { fontSize: 12, fontVariant: ['tabular-nums'] },
   status: { fontSize: 14, fontWeight: '600' },
   sub: { color: MUTED, fontSize: 12, marginTop: 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9 },
-  actionLabel: { fontSize: 12, fontWeight: '600' },
   moveRow: { flexDirection: 'row', paddingVertical: 2 },
   moveText: { color: '#D4D4D8', fontSize: 12, fontFamily: 'monospace' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   rowTitle: { fontSize: 14, fontWeight: '600' },
-  pill: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontSize: 11, fontWeight: '600' },
-  input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.1)' },
+  input: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.1)' },
   label: { color: MUTED, fontSize: 12, marginTop: 12, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   choice: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },

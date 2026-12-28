@@ -58,6 +58,9 @@ import RadioStationCard from "./RadioStationCard";
 import { RadioFavoritesRow } from "./RadioFavorites";
 import { FEED_SIDE } from "../Home/feedLayout";
 import StagesChart from "./StagesChart";
+import TalksChart from "./TalksChart";
+import { useStages } from "../../context/StageContext";
+import { isTalk } from "../../libs/music-talks";
 import ChartShelf, { type ChartShelfRow } from "./ChartShelf";
 import { useChartSearch } from "../../hooks/useChartSearch";
 import RadioStage from "./RadioStage";
@@ -92,12 +95,13 @@ import { PageEmpty, useSideGap } from "../page/PageKit";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
-type MusicSubTab = "all" | "tracks" | "videos" | "radio" | "stages";
+type MusicSubTab = "all" | "talks" | "tracks" | "videos" | "radio" | "stages";
 
-// Same five, in web's order, so the tab you reach for is where you left it.
+// Same six, in web's order, so the tab you reach for is where you left it.
 // Labels are i18n keys, resolved at render time.
 const SUB_TABS: { value: MusicSubTab; label: string; icon: IconName }[] = [
   { value: "all", label: "music.all", icon: "Music" },
+  { value: "talks", label: "music.talks", icon: "Mic" },
   { value: "tracks", label: "music.tracks", icon: "Disc3" },
   { value: "videos", label: "music.videos", icon: "Play" },
   { value: "radio", label: "music.radio", icon: "Radio" },
@@ -109,7 +113,7 @@ type Shelf = "videos" | "radio" | "audio" | "stages";
 const ALL_SHELVES: Shelf[] = ["audio", "videos", "radio", "stages"];
 
 /** The list keys of the shelves whose picked post plays in place (see renderShelf). */
-const PLAYING_SHELF_KEYS: ReadonlySet<string> = new Set(["shelf-audio", "shelf-videos"]);
+const PLAYING_SHELF_KEYS: ReadonlySet<string> = new Set(["shelf-audio", "shelf-videos", "shelf-talks"]);
 
 const CAROUSEL_PAGE_SIZE = 12;
 // How many matches a chart search pulls from its whole zone.
@@ -208,7 +212,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   const publicPost = useHomePostFilter();
   const { data: audioUploads = [], isLoading: loadingAudio, isLoadingError: audioFailed, refetch: refetchAudio } = useQuery({
-    select: rows => rows.filter(publicPost),
+    select: rows => rows.filter(publicPost).filter(row => !isTalk(row)),
     queryKey: ["music-audio-uploads", address, chartSort],
     queryFn: async () => {
       const res = await getNFTs({
@@ -235,7 +239,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   // Chart searches reach every audio upload and music video, not just the chart.
   const audioFound = useChartSearch("audio", audioSearch, async query =>
-    ((await getNFTs({ postType: "feed-audio", search: query, unit: CHART_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter(isVisibleInMusic));
+    ((await getNFTs({ postType: "feed-audio", search: query, unit: CHART_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter(row => isVisibleInMusic(row) && !isTalk(row)));
   const videoFound = useChartSearch("music-videos", videoSearch, async query =>
     ((await getNFTs({ category: "Music", postType: "video", search: query, unit: CHART_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter(isVisibleInMusic));
 
@@ -412,11 +416,18 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   }, [moreVideos, videosComing, nextVideos]);
   const videoDrawn = useAskAhead(videoItems.length, askVideos, VIDEO_ROWS_AHEAD);
 
+  // Finished stages are listed under Talks; All shows the ones on now or coming up.
+  const { liveSpaces, scheduledSpaces } = useStages();
+  const stagesOn = liveSpaces.length + scheduledSpaces.length > 0;
+  const renderTalk = useCallback((post: GetNFTsResult, folded: boolean) => (
+    <DeskPost nft={post} store={shelfVisibility} shelfKey="shelf-talks" active={active && !folded} />
+  ), [shelfVisibility, active]);
+
   const { data, renderItem, keyExtractor } = useMemo(() => {
     switch (tab) {
       case "all":
         return {
-          data: ALL_SHELVES as any[],
+          data: (stagesOn ? ALL_SHELVES : ALL_SHELVES.filter(shelf => shelf !== "stages")) as any[],
           keyExtractor: (item: any) => `shelf-${item}`,
           renderItem: ({ item }: ListRenderItemInfo<any>) => renderShelf(item as Shelf),
         };
@@ -440,6 +451,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
             </View>
           ),
         };
+      case "talks":
+        return {
+          data: ["talks"] as any[],
+          keyExtractor: () => "shelf-talks",
+          renderItem: () => <TalksChart renderPost={renderTalk} />,
+        };
       case "stages":
         return {
           data: ["stages"] as any[],
@@ -457,7 +474,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       default:
         return { data: [] as any[], keyExtractor: (_: any, i: number) => String(i), renderItem: () => null };
     }
-  }, [tab, videoItems, stations, renderShelf, videoDrawn, side]);
+  }, [tab, videoItems, stations, renderShelf, videoDrawn, side, stagesOn, renderTalk]);
 
   const listHeader = useMemo(
     () => (

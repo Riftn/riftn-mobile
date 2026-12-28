@@ -22,6 +22,7 @@ import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection, useKitColors } from '../components/page/PageKit';
+import StatusWord from '../components/ui/StatusWord';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useUser } from '../context/AuthContext';
 import { useAppTheme } from '../context/ThemeContext';
@@ -123,27 +124,6 @@ function useAccentRgb(): string {
   }
   const m = c.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
   return m ? `${m[1]},${m[2]},${m[3]}` : '161,161,170';
-}
-
-function ActionButton({ label, onPress, disabled, icon, tone = 'quiet' }: { label: string; onPress: () => void; disabled?: boolean; icon?: string; tone?: 'primary' | 'quiet' | 'danger' }) {
-  const ink = tone === 'primary' ? '#0B0B0C' : tone === 'danger' ? 'hsla(0, 94%, 82%, 1)' : '#E4E4E7';
-  return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.85 : 1 })}>
-      <View style={[styles.action, { backgroundColor: tone === 'primary' ? INK : FILL }]}>
-        {icon ? <Icon name={icon as never} size={14} color={ink} /> : null}
-        <Text style={[styles.actionLabel, { color: ink }]}>{label}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-function TurnPill({ label, hot }: { label: string; hot: boolean }) {
-  const accent = useAccentRgb();
-  return (
-    <View style={[hot && styles.pill, hot && { backgroundColor: `rgba(${accent},0.34)`, borderWidth: 1, borderColor: `rgba(${accent},1)` }]}>
-      <Text style={[styles.pillText, { color: hot ? INK : '#A1A1AA' }]}>{label}</Text>
-    </View>
-  );
 }
 
 function Rules() {
@@ -263,9 +243,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
       ? t('games.gratitude.statusInvited', { name: nameOf(game.createdBy), days: game.daysPerTurn })
       : t('games.gratitude.statusWaiting');
   } else if (game.status === 'active') {
-    status = game.yourTurn
-      ? t('games.gratitude.statusYourTurn', { time: clock })
-      : game.vsComputer ? t('games.gratitude.statusComputerTurn') : t('games.gratitude.statusTheirTurn', { name: nameOf(game.turn), time: clock });
+    // Whose turn it is stands beside the name, above the lines.
+    status = t('games.gratitude.lineCount', { n: formatCount(game.lineCount) });
   } else if (game.status === 'finished') {
     const reason = game.endReason === 'gave_up' ? t('games.gratitude.endGaveUp') : t('games.gratitude.endTimeout');
     status = game.winner?.address === wallet
@@ -285,12 +264,11 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
             <Text style={styles.sub}>{labels.subtitle(game)}</Text>
           </View>
           {game.status === 'active' ? (
-            <TurnPill
-              hot={game.yourTurn}
-              label={game.yourTurn
+            <StatusWord tone={game.yourTurn ? 'wait' : 'plain'}>
+              {game.yourTurn
                 ? t('games.gratitude.chipYourTurn', { time: clock })
                 : game.vsComputer ? t('games.gratitude.chipComputerTurn') : t('games.gratitude.chipTheirTurn', { time: clock })}
-            />
+            </StatusWord>
           ) : null}
         </View>
 
@@ -349,28 +327,24 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
 
       <PageSection>
         <Text className="text-theme-neutrals-100" style={styles.status}>{status}</Text>
-        <Text style={styles.sub}>{t('games.gratitude.lineCount', { n: formatCount(game.lineCount) })}</Text>
         <View style={styles.actions}>
           {canAccept ? (
             <>
-              <ActionButton tone="primary" label={t('games.gratitude.accept')} disabled={busy} onPress={() => void run(() => gratitudeAction(id, 'accept'))} />
+              <KitButton label={t('games.gratitude.accept')} disabled={busy} onPress={() => void run(() => gratitudeAction(id, 'accept'))} />
               {game.invitee?.address === wallet ? (
-                <ActionButton label={t('games.gratitude.decline')} disabled={busy} onPress={() => void run(() => gratitudeAction(id, 'decline'))} />
+                <KitButton variant="quiet" label={t('games.gratitude.decline')} disabled={busy} onPress={() => void run(() => gratitudeAction(id, 'decline'))} />
               ) : null}
             </>
           ) : null}
-          {canCancel ? <ActionButton label={t('games.gratitude.cancel')} disabled={busy} onPress={() => void run(() => gratitudeAction(id, 'decline'))} /> : null}
+          {canCancel ? <KitButton variant="quiet" label={t('games.gratitude.cancel')} disabled={busy} onPress={() => void run(() => gratitudeAction(id, 'decline'))} /> : null}
           {canCancel && !game.invitee ? (
-            <ActionButton
-              icon="Share2"
+            <KitButton variant="quiet" icon={<Icon name="Share2" size={16} color="#FFFFFF" />}
               label={t('games.gratitude.shareInvite')}
               onPress={() => void shareWithRef({ url: `${PAGE_URL}?game=${id}`, message: `${t('games.gratitude.title')} ${PAGE_URL}?game=${id}` }).catch(() => undefined)}
             />
           ) : null}
           {playing ? (
-            <ActionButton
-              tone="danger"
-              icon="Flag"
+            <KitButton variant="quiet" danger icon={<Icon name="Flag" size={16} color="#FFFFFF" />}
               label={t('games.gratitude.giveUp')}
               disabled={busy}
               onPress={() => Alert.alert(t('games.gratitude.giveUpConfirm', { name: opponentName }), undefined, [
@@ -380,7 +354,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
             />
           ) : null}
           {game.vsComputer && game.status === 'finished' && game.you ? (
-            <ActionButton tone="primary" icon="RotateCcw" label={t('games.gratitude.playAgain')} disabled={replaying} onPress={() => void playAgain()} />
+            <KitButton icon={<Icon name="RotateCcw" size={16} color="#FFFFFF" />} label={t('games.gratitude.playAgain')} disabled={replaying} onPress={() => void playAgain()} />
           ) : null}
         </View>
         {game.status === 'active' && !isQuick(game) ? <Text style={[styles.sub, { marginTop: 12 }]}>{t('games.gratitude.pushNote')}</Text> : null}
@@ -397,19 +371,12 @@ function GameRow({ game, wallet, onOpen }: { game: GratitudeGame; wallet: string
   const { t } = useTranslation();
   const labels = useComputerLabels();
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
+  // Each list is named after whose turn it is; a row only says what its list doesn't.
+  const mine = game.createdBy?.address === wallet;
   let note = '';
-  let hot = false;
-  if (game.status === 'active') {
-    hot = game.yourTurn;
-    note = game.yourTurn ? t('games.gratitude.rowYourTurn') : t('games.gratitude.rowTheirTurn');
-  } else if (game.status === 'pending') {
-    hot = game.createdBy?.address !== wallet;
-    note = hot ? t('games.gratitude.rowInvite') : t('games.gratitude.rowSent');
-  } else if (game.status === 'finished') {
-    note = game.winner?.address === wallet ? t('games.gratitude.rowWon') : t('games.gratitude.rowLost');
-  } else {
-    note = t('games.gratitude.rowClosed');
-  }
+  if (game.status === 'pending') note = !game.invitee && !mine ? '' : mine ? t('games.gratitude.rowSent') : t('games.gratitude.rowInvite');
+  else if (game.status === 'finished') note = game.winner?.address === wallet ? t('games.gratitude.rowWon') : t('games.gratitude.rowLost');
+  else if (game.status !== 'active') note = t('games.gratitude.rowClosed');
   return (
     <Pressable onPress={() => onOpen(game.id)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={styles.row}>
@@ -420,7 +387,7 @@ function GameRow({ game, wallet, onOpen }: { game: GratitudeGame; wallet: string
             {game.lastLine ? `#${formatCount(game.lineCount)} ${game.lastLine.text}` : labels.subtitle(game)}
           </Text>
         </View>
-        <TurnPill hot={hot} label={note} />
+        {note ? <StatusWord tone={game.status === 'pending' && !mine ? 'wait' : 'plain'}>{note}</StatusWord> : null}
       </View>
     </Pressable>
   );
@@ -590,8 +557,6 @@ const styles = StyleSheet.create({
   status: { fontSize: 14, fontWeight: '600' },
   sub: { color: MUTED, fontSize: 12, marginTop: 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
-  actionLabel: { fontSize: 12, fontWeight: '600' },
   line: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, maxWidth: '88%' },
   bubble: { borderRadius: 18, paddingHorizontal: 13, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
   lineMeta: { color: SOFT, fontSize: 11, fontWeight: '500' },
@@ -603,8 +568,6 @@ const styles = StyleSheet.create({
   send: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: INK },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   rowTitle: { fontSize: 14, fontWeight: '600' },
-  pill: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontSize: 11, fontWeight: '600' },
   field: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: INK, backgroundColor: FILL },
   label: { color: MUTED, fontSize: 12, marginTop: 12, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

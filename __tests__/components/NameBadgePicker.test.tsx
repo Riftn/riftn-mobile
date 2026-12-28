@@ -24,10 +24,10 @@ jest.mock("../../libs/badgeShowcase", () => ({ tierForBadgeImage: () => "Crab" }
 jest.mock("../../libs/misc", () => ({
   getBadgeUrl: () => 1, getProfileBadgeStyle: () => ({}), resolveBadgeBalance: () => 1, resolveBadgeLock: () => null, resolveBadgeUsername: () => "mira",
 }));
-jest.mock("../../services/premium.service", () => ({ wearBlueTick: (on: boolean) => mockWear(on) }));
+jest.mock("../../services/premium.service", () => ({ wearPremiumMark: (look: string | null) => mockWear(look) }));
 jest.mock("../../components/common/BadgeArtwork", () => ({ __esModule: true, default: "BadgeArtwork" }));
-jest.mock("../../components/Premium/PremiumMark", () => ({ PremiumTick: "PremiumTick" }));
-jest.mock("../../components/ui/CustomSwitch", () => ({ __esModule: true, default: "CustomSwitch" }));
+jest.mock("../../components/Premium/PremiumMark", () => ({ PremiumArt: "PremiumArt" }));
+jest.mock("../../components/ui/Icon", () => ({ __esModule: true, default: "Icon" }));
 
 import { NameBadgePicker } from "../../components/Premium/NameBadgePicker";
 
@@ -39,18 +39,22 @@ it("stays away from people who pay for no plan", () => {
   expect(screen.queryByTestId("name-badge-picker")).toBeNull();
 });
 
-it("lets a member with no animal badge switch the tick off", () => {
+it("lets a member with no animal badge wear nothing", () => {
   mockTick = { worn: true, canPick: false };
   render(<NameBadgePicker />);
-  expect(screen.queryByTestId("name-badge-animal")).toBeNull();
-  fireEvent(screen.UNSAFE_getByType("CustomSwitch" as any), "valueChange", false);
-  expect(mockWear).toHaveBeenCalledWith(false);
-  expect(mockSet).toHaveBeenCalledWith(["premium-status", "0xab"], false);
+  expect(screen.getByText("premiumPlan.noMark")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("name-badge-animal"));
+  expect(mockWear).toHaveBeenCalledWith(null);
+  expect(mockSet).toHaveBeenCalledWith(["premium-status", "0xab"], null);
 });
 
-it("still offers the animal badge or the tick to someone with both", () => {
+it("offers the animal badge, the tick or the crown to someone with all three", () => {
   mockTick = { worn: false, canPick: true };
   render(<NameBadgePicker />);
-  fireEvent(screen.getByTestId("name-badge-tick"), "press");
-  expect(mockWear).toHaveBeenCalledWith(true);
+  expect(screen.getByText("Crab")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("name-badge-tick"));
+  expect(mockWear).toHaveBeenCalledWith("tick");
+  fireEvent.press(screen.getByTestId("name-badge-crown"));
+  expect(mockWear).toHaveBeenCalledWith("crown");
+  expect(mockSet).toHaveBeenCalledWith(["premium-status", "0xab"], "crown");
 });

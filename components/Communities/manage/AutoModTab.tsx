@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   input: {
     marginTop: 8,
     minHeight: 96,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.15)",
     backgroundColor: "rgba(255,255,255,0.04)",

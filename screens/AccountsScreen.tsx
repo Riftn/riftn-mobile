@@ -133,11 +133,6 @@ const AccountCard: React.FC<{
 
 export type AccountsTab = "browse" | "sell";
 
-/** Deep links and the Market screen's `sub` param: anything else is ignored. */
-export function asAccountsTab(value: unknown): AccountsTab | null {
-  return value === "browse" || value === "sell" ? value : null;
-}
-
 /** Browse and Sell as tabs, shared by this screen and the Market screen. */
 export function useAccountsTabs() {
   const { t } = useTranslation();

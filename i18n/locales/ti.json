@@ -605,7 +605,6 @@
     "3e284681b695": "ጃዝ",
     "3e4443e52275": "ያልታወቀ ስህተት",
     "3e630d2964a0": "ሕዳር",
-    "3e8ec7933cc7": "ምምላእ (Top-ups) ሕጂ የለውን። ድሕሪ ሒደት ደቓይቕ እንደገና ፈትኑ።",
     "3e9abebf2d88": "ናይ ሶላና ትራንዛክሽን ተወዲኡ። በጃኹም እንደገና ፈትኑ።",
     "3eff4d981d60": "ነዚ ኣካውንት ንምግዛእ {{value1}} ቶክንስ የድልየኩም እዩ።",
     "3f64cf58aa44": "ምስቲ ረዳቲ (assistant) ኣብ ዝግበር ዝርርብ ናይ መርበብ ጌጋ ተፈጢሩ",
@@ -7110,7 +7109,6 @@
     "endSpaceConfirm": "“{{title}}” ይዛዘም ድዩ? ስርጭት ንዅሉ ይቋረጽ።",
     "endThisStage": "እዚ ናይ ድምጺ ክፍሊ ዛዝም",
     "ended": "ተዛዚሙ",
-    "hostedBy": "ኣአንጋዲ",
     "hostingEmptyTitle": "ኣብ መዝገብ ገና ዋላ ሓደ የለን",
     "live": "ቀጥታ",
     "liveCount": "({{count}} ቀጥታ)",
@@ -7544,25 +7542,6 @@
     "lyricsNone": "ግጥሚ ኣይተረኽበን"
   },
   "transfer": {
-    "arcTitle": "USDC ኣብ Arc ስደድ",
-    "recipientAddress": "ኣድራሻ ተቐባሊ",
-    "invalidAddress": "ቅኑዕ ኣድራሻ 0x ኣእቱ",
-    "arcFeeNote": "ክፍሊት መርበብ Arc ካብዚ ተረፍ ብUSDC ይኽፈል።",
-    "unlockToSend": "ንምልኣኽ ቦርሳኻ ክፈት።",
-    "arcUnavailable": "Arc ሕጂ ነዚ ሕሳብ ኣይርከብን።",
-    "title": "ቶከናት ኣመሓላልፍ",
-    "enterAmount": "መጠን ኣእቱ፡",
-    "balance": "ተረፍ፡ {{balance}}",
-    "insufficient": "ዘይኣኽል ተረፍ",
-    "toSelfHint": "ናብ ነብስኻ ከተመሓላልፍ ኣይትኽእልን",
-    "searchUser": "ተጠቃሚ ድለ",
-    "searchPlaceholder": "ስም ተጠቃሚ ኣእቱ ወይ ኣድራሻ ልጠፍ",
-    "clearRecipient": "ተቐባሊ ኣጽሪ",
-    "transferringTo": "ናብ ምምሕልላፍ",
-    "transferring": "ይመሓላለፍ ኣሎ...",
-    "sent": "ምምሕልላፍ ተላኢኹ",
-    "toSelf": "ናብ ነብስኻ ቶከናት ክትሰድድ ኣይትኽእልን",
-    "insufficientOnChain": "ነዚ ቶከን ኣብ ቸይን ዘይኣኽል ተረፍ"
   },
   "converter": {
     "tileSourceKind": "{{source}} · {{kind}}",
@@ -7638,7 +7617,6 @@
     "noData": "ዳታ የለን",
     "tips": "ጉርሻ",
     "ppvSales": "መሸጣ PPV",
-    "total": "ጠቕላላ",
     "tipsReceived": "ዝተቐበልካዮ ጉርሻ",
     "recentTransactions": "ናይ ቀረባ ግዜ ንግዳት",
     "tipReceived": "ጉርሻ ተቐቢልካ"
@@ -8785,19 +8763,14 @@
     "lyricsFailed": "ግጥሚ ክፍጠር ኣይተኻእለን"
   },
   "assets": {
-    "arcUsdc": "USDC ኣብ Arc",
     "send": "ስደድ",
-    "topUp": "ምምላእ",
     "bridge": "ድልድል",
     "comingSoon": "ኣብ ቀረባ ግዜ",
-    "title": "ንብረታት",
     "held": "ዝተታሕዘ",
     "staked": "ዝተቐመጠ",
-    "gotIt": "ተረዲኡኒ",
     "otherBalancesNote": "ካልኦት ሚዛናትካ ኣብ {{network}} (ሰንሰለት {{chainId}}) ጥራይ እዮም። {{gas}} ናይ ጋዝ ሚዛንካ እዩ። ክብርታት ቁሩብ ካልኢታት ክድንጉዩ ይኽእሉ። ኣብዚ ንምጥቃም ንብረት ናብ {{network}} ኣመሓላልፍ።",
     "tokensAndStocks": "ኣቑሑትን ኣቑሑትን",
-    "dhbPositionNote": "እዚ ኩሉ ቶክንኩም እዩ — ዝተሓዘን ዝተሰተከን፣ ኣብ Baseን BNB Chainን። ብዙሕ ግዜ ዝተሰተከ እዩ፣ ስለዚ ሕጂ ካብቲ ክትጥቀሙ ዝኽእሉ ዝያዳ እዩ።",
-    "stakedIncludesUnstaking": "ዝተሰተከ ቶክን ንምዝውዋር ዝሓተትኩምዎ ግን ገና ዘይተቐበልኩምዎ ኩሉ ይሓቁፍ።"
+    "dhbPositionNote": "እዚ ኩሉ ቶክንኩም እዩ — ዝተሓዘን ዝተሰተከን፣ ኣብ Baseን BNB Chainን። ብዙሕ ግዜ ዝተሰተከ እዩ፣ ስለዚ ሕጂ ካብቲ ክትጥቀሙ ዝኽእሉ ዝያዳ እዩ።"
   },
   "feedCard": {
     "reactionTip": "ንዝያዳ ግብረ-መልሲ መጠወቒ ፍቶ ጠዊቕኩም ሓዙ",
@@ -13870,7 +13843,6 @@
     "launched": "{{symbol}} ኣስነፈፈ",
     "launching": "ኣብ ምዝርግሕ…",
     "liveActivity": "ናይ ሎሚ ግብሪ",
-    "marketCap": "ገበነኛ መበቖል",
     "max5mb": "ከቢብ 5MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap ናብ ምረቓ",
     "mockNote": "ደረጃ 1 ጽልዋ — ኖት ኦን-ቼይን ግብይቲ ይላኣኽ።",
@@ -14056,7 +14028,6 @@
     "topUpDone": "{{amount}} ኣብ ናይ ኣባልነት ምልክታትካ ተወሰኸ",
     "topUpFailed": "ናይ ኣባልነት ምልክታት ክውስኽ ኣይከኣለን ።",
     "untradableTokens": "እዚ ድማ ዘይንቡር ናይ ኣባልነት ምልክታት እዩ ።",
-    "withdraw": "ምስሕሓብ",
     "close": "ፍለጥ",
     "tokenAmount": "{{amount}} ቶክን",
     "subscriptionTokensOnly": "ንወለዲ ጥራይ",

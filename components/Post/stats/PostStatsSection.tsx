@@ -61,13 +61,6 @@ function WatchRow({ label, w }: { label: string; w: PostWatchSummary | null }) {
 export type StatsPart = "all" | "overview" | "reach" | "audience" | "earnings";
 export type { StatsRange };
 
-/** Last `range` days of a per-day series (the whole series for "all"). */
-export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
-  const list = values ?? [];
-  if (range === "all") return list;
-  // Per-day series can't split a day: 24 hours reads as the last day.
-  return list.slice(-(range === "24h" ? 1 : Number(range)));
-}
 const sum = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
 
 /** "weighted · 33 people": what the big number above it is, and the people behind it. */

@@ -506,7 +506,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                 placeholderTextColor="#71717A"
                 autoCapitalize="none"
                 autoCorrect={false}
-                className="rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-[16px] text-white"
+                className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-3 text-[16px] text-white"
               />
             </View>
           ) : null}

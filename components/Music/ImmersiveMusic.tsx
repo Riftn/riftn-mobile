@@ -44,6 +44,9 @@ import { PHONE_FEED_HEIGHT } from "../Home/IslandTopBar";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import { RadioFavoritesRow } from "./RadioFavorites";
 import StagesChart from "./StagesChart";
+import TalksChart from "./TalksChart";
+import { useStages } from "../../context/StageContext";
+import { isTalk } from "../../libs/music-talks";
 import { RadioChart, type MusicFeedHandle } from "./MusicFeed";
 import { fetchMusicVideoChart, MUSIC_VIDEO_CHART_SORTS, type MusicVideoChartSort } from "./music-video-chart";
 import { isVisibleInMusic } from "./music-curation";
@@ -72,9 +75,10 @@ import LoadErrorState from "../ui/LoadErrorState";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
-type Tab = "all" | "tracks" | "videos" | "radio" | "stages";
+type Tab = "all" | "talks" | "tracks" | "videos" | "radio" | "stages";
 const TABS: { value: Tab; label: string }[] = [
   { value: "all", label: "music.all" },
+  { value: "talks", label: "music.talks" },
   { value: "tracks", label: "music.tracks" },
   { value: "videos", label: "music.videos" },
   { value: "radio", label: "music.radio" },
@@ -378,7 +382,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
 
   const { data: songPosts = NO_POSTS, isLoading: songsLoading, isLoadingError: songsFailed, refetch: refetchSongs } = useQuery({
     queryKey: ["music-deck-songs", address, songSort],
-    queryFn: async () => ((await getNFTs({ postType: "feed-audio", unit: CHART_SIZE, sortMode: songSort, address })).result || []).filter(isVisibleInMusic),
+    queryFn: async () => ((await getNFTs({ postType: "feed-audio", unit: CHART_SIZE, sortMode: songSort, address })).result || []).filter((post) => isVisibleInMusic(post) && !isTalk(post)),
     staleTime: 5 * 60_000,
   });
   // On its own page the opening shape stays until the first chart is here.
@@ -394,7 +398,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
     staleTime: 10 * 60_000,
   });
   const songsFound = useChartSearch("audio", songSearch, async (query) =>
-    ((await getNFTs({ postType: "feed-audio", search: query, unit: MUSIC_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter(isVisibleInMusic));
+    ((await getNFTs({ postType: "feed-audio", search: query, unit: MUSIC_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter((post) => isVisibleInMusic(post) && !isTalk(post)));
   const videosFound = useChartSearch("music-videos", videoSearch, async (query) =>
     ((await getNFTs({ category: "Music", postType: "video", search: query, unit: MUSIC_SEARCH_SIZE, sortMode: "trending", address })).result || []).filter(isVisibleInMusic));
 
@@ -464,6 +468,13 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
   }, [feedRef, toTop]);
   const openTab = useCallback((next: Tab) => { setTab(next); toTop(false); }, [toTop]);
 
+  // Finished stages are listed under Talks; All shows the ones on now or coming up.
+  const { liveSpaces, scheduledSpaces } = useStages();
+  const stagesOn = liveSpaces.length + scheduledSpaces.length > 0;
+  const renderTalk = useCallback((post: GetNFTsResult, folded: boolean) => (
+    <FeedCard item={post as unknown as UnifiedFeedItem} desk isVisible={active && !folded} />
+  ), [active]);
+
   const openPost = useCallback((entry: Entry) => navigation.navigate(ScreenNames.FeedDetail, { tokenId: entry.id, postId: entry.id }), [navigation]);
 
   // ── The page ──────────────────────────────────────────────────────────────
@@ -504,6 +515,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
           <View style={styles.chart}><RadioChart curated={stations} onRetryPicks={stationsFailed ? refetchStations : undefined} /></View>
         </View>
       )}
+      {tab === "talks" && <View style={[styles.chartTab, styles.chart]}><TalksChart renderPost={renderTalk} /></View>}
       {tab === "stages" && <View style={[styles.chartTab, styles.chart]}><StagesChart /></View>}
     </View>
   );
@@ -530,7 +542,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
           </Guarded>
         </View>
       )}
-      <View style={[styles.shelf, styles.chart]}><StagesChart /></View>
+      {stagesOn && <View style={[styles.shelf, styles.chart]}><StagesChart /></View>}
     </View>
   ) : null;
 
@@ -543,7 +555,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
   ), [onSongs, songId, playing, plays, choose, openPost]);
   const retry = onSongs ? (songsFailed ? refetchSongs : undefined) : videosFailed ? refetchVideos : undefined;
   // On the songs tabs the deck above already says it, with the same Retry.
-  const empty = tab === "radio" || tab === "stages" ? null : loading ? <RowSkeletons /> : retry && !searching ? (onSongs ? null : <LoadErrorState compact onRetry={retry} />) : (
+  const empty = tab === "talks" || tab === "radio" || tab === "stages" ? null : loading ? <RowSkeletons /> : retry && !searching ? (onSongs ? null : <LoadErrorState compact onRetry={retry} />) : (
     <Text style={styles.none}>{searching ? t("explorePage.searching") : t("explorePage.noResults")}</Text>
   );
 

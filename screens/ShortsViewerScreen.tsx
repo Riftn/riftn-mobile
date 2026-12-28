@@ -679,6 +679,12 @@ interface ShortItemProps {
 
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
+/**
+ * Android's player goes black at the end of a file and stays black until the
+ * next short has slid in. There a short always runs on into its own start, and
+ * its end is still reported, so the viewer pages on from a moving picture.
+ */
+const RUNS_ON = Platform.OS === "android";
 
 // Keep subtitle updates out of the slide and pager render paths.
 function ShortSubtitles({ progress, duration, enabled, ...props }: {
@@ -819,7 +825,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     // Shorts pause when the app is left; only a PiP window keeps them going.
     p.staysActiveInBackground = false;
     p.showNowPlayingNotification = false;
-    p.loop = getIsLooping();
+    p.loop = RUNS_ON || getIsLooping();
     p.muted = !activeItem || isMuted;
     p.bufferOptions = FEED_BUFFER_OPTIONS;
   }, true, !!miniEntry?.restoring && miniEntry.url === videoUrl);
@@ -905,7 +911,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const { showUserProfile } = useUserProfileSheet();
 
   const isLooping = useMediaLooping();
-  useEffect(() => { try { player.loop = !!photoMedia || isLooping; } catch {} }, [player, photoMedia, isLooping]);
+  useEffect(() => {
+    if (!ownsVideo) return;
+    try { player.loop = !!photoMedia || RUNS_ON || isLooping; } catch {}
+    // Whoever plays it next (the mini player, its feed card) goes by the setting.
+    return () => { try { player.loop = !!photoMedia || getIsLooping(); } catch {} };
+  }, [player, photoMedia, isLooping, ownsVideo]);
   // Loop off (the default): the short that ends moves the viewer on to the next one.
   // Not while the person is typing or reading (comments, a DM or tip note, the
   // opened caption, the keyboard up): it plays again instead, and the next end
@@ -914,7 +925,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   useEffect(() => {
     if (!player || !isActive || photoMedia || !onPlayToEnd) return;
     const activeSince = Date.now();
+    // One that already played out, in its feed card or before a swipe back,
+    // has nothing left to show: it starts over instead of opening on its end.
+    try { if (ownsPlayerRef.current() && !getIsLooping() && player.duration > 0 && player.currentTime >= player.duration - 0.15) player.currentTime = 0; } catch {}
     const sub = player.addListener("playToEnd", () => {
+      // Back at the start by its own loop, not by a fault.
+      if (RUNS_ON) noteShortSeek();
       if (getIsLooping() || !ownsPlayerRef.current() || !navigation.isFocused()) return;
       // A video opened from a Home card arrives on the card's player, which
       // may already sit at its end. Its first play here reports that old end
@@ -928,7 +944,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         try { if (player.playing && player.duration > 0 && player.currentTime < player.duration - 1) return; } catch { return; }
       }
       if (staleEnd || engagedRef.current || Keyboard.isVisible()) {
-        try { player.currentTime = 0; player.play(); } catch {}
+        if (!RUNS_ON || staleEnd) try { player.currentTime = 0; player.play(); } catch {}
         return;
       }
       onPlayToEnd(String(tokenId));
@@ -1432,10 +1448,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   // app) already has its frame and never says it again, so the short played
   // on under its own poster: a still picture with the sound and progress bar
   // running, through pause, play and seeking. If the clock is moving while the
-  // poster is still up, the picture is there: show it.
+  // poster is still up, the picture is there: show it. On Android it may also be
+  // going to another view of the same clip, so take the player back first.
   useEffect(() => {
     if (!viewMounted || !isActive || firstFrameRendered) return;
     let startAt: number | null = null;
+    let takenBack = Platform.OS !== 'android';
     const timer = setInterval(() => {
       let at = 0;
       let playing = false;
@@ -1443,6 +1461,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       if (!playing) { startAt = null; return; }
       if (startAt == null) { startAt = at; return; }
       if (Math.abs(at - startAt) < 0.75) return;
+      if (!takenBack && ownsPlayerRef.current() && !isPictureInPicturePlayer(player)) {
+        takenBack = true;
+        startAt = at;
+        setSurfaceVersion(version => version + 1);
+        return;
+      }
       clearInterval(timer);
       if (Platform.OS === 'ios' && ownsPlayerRef.current() && !isPictureInPicturePlayer(player)) {
         setSurfaceVersion(version => version + 1);
@@ -3223,8 +3247,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     </>
   );
 
+  // Kept, only unseen, while a surface plays: the surface goes the moment the
+  // short is paged away, and a poster that has to be drawn first comes too late.
+  const posterUp = !firstFrameRendered || !viewMounted;
   const poster = (
-    <Reanimated.View style={pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill} pointerEvents="none">
+    <Reanimated.View style={[pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill, !posterUp && styles.unseen]} pointerEvents="none">
       {opening?.from.picture && pictureKnown ? <TappedPicture from={opening.from} width={restClip.width} onShown={onCoverShown} /> : null}
       <Image source={thumbnail} autoplay={false} style={StyleSheet.absoluteFill} contentFit={pictureKnown ? "cover" : "contain"} transition={0} pointerEvents="none" onDisplay={onCoverShown} />
     </Reanimated.View>
@@ -3290,7 +3317,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
               style={[StyleSheet.absoluteFill, { opacity: firstFrameRendered ? 1 : 0 }]}
               contentFit={pictureKnown ? "fill" : "contain"}
               nativeControls={false}
-              key={directSurface ? "surface" : `texture-${surfaceVersion}`}
+              key={`${directSurface ? "surface" : "texture"}-${surfaceVersion}`}
               surfaceType={directSurface ? "surfaceView" : "textureView"}
               pointerEvents="none"
               onFirstFrameRender={() => { setFirstFrameRendered(true); finishInAppMiniRestore(player); }}
@@ -3299,7 +3326,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         ) : null}
         {/* A SurfaceView shows through everything drawn under it, so its
             poster has to sit on top until the first frame is up. */}
-        {directSurface && !noVideo && thumbnail && !firstFrameRendered ? poster : null}
+        {directSurface && !noVideo && thumbnail ? poster : null}
         </Reanimated.View>
         </Reanimated.View>
         {reelStill && (
@@ -5830,6 +5857,7 @@ export default function RoutedShortsViewer() {
 
 const styles = StyleSheet.create({
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },
+  unseen: { opacity: 0 },
   matureSlide: { width: "100%", backgroundColor: "#000", justifyContent: "center", paddingHorizontal: 20 },
   container: {
     flex: 1,

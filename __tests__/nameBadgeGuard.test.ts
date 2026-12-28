@@ -38,7 +38,7 @@ describe("badges beside names", () => {
     const wrong = files.filter((name) => {
       if (OWN.has(name)) return false;
       const text = readFileSync(join(ROOT, name), "utf8");
-      return /<(?:BadgeArtwork|PremiumTick|PremiumMark)\b/.test(text)
+      return /<(?:BadgeArtwork|PremiumTick|PremiumCrown|PremiumArt|PremiumMark)\b/.test(text)
         || /get(?:Inline|Profile|)Badge(?:Hover)?(?:Optical)?Style\b/.test(text)
         // A plain picture of someone's badge.
         || (/getBadgeUrlFor|useAccountBadge/.test(text) && /<\w*Image\s+source=\{\w*[bB]adge\w*!?\}/.test(text));

@@ -343,7 +343,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
               multiline
               numberOfLines={3}
               textAlignVertical="top"
-              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm min-h-[60px]"
+              className="bg-white/5 border border-white/10 rounded-[12px] px-4 py-3 text-white text-sm min-h-[60px]"
             />
           </View>
         )}

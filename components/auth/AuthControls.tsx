@@ -11,7 +11,6 @@ import {
   type ViewStyle,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { LinearGradient } from "expo-linear-gradient";
 
 /**
  * Shared chrome for every sign-in / wallet-setup surface.
@@ -41,18 +40,6 @@ export const AUTH_COMPACT_HEIGHT = 44;
 export const AUTH_RADIUS = 12;
 export const AUTH_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
 
-/**
- * dehubweb's `Button variant="glass"` — `from-white/20 via-white/10 to-white/5`
- * on a `to-br` axis with a `white/30` hairline. `backdrop-blur-xl` is dropped
- * deliberately: these sit on the app's flat black, so a BlurView would cost a
- * render target to blur nothing.
- */
-export const AUTH_GLASS_COLORS = [
-  "rgba(255,255,255,0.20)",
-  "rgba(255,255,255,0.10)",
-  "rgba(255,255,255,0.05)",
-] as const;
-
 export const authColors = {
   /** White-glass fill used by every secondary control. */
   surface: "rgba(255,255,255,0.10)",
@@ -81,13 +68,12 @@ export const authColors = {
 
 export const AUTH_DISABLED_OPACITY = 0.45;
 
-export type AuthButtonVariant = "primary" | "secondary" | "ghost" | "glass" | "danger";
+export type AuthButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANT_FOREGROUND: Record<AuthButtonVariant, string> = {
   primary: authColors.onPrimary,
   secondary: authColors.label,
   ghost: authColors.label,
-  glass: authColors.label,
   // Tinted red on a red wash rather than white on solid #F4F4F5, which lands
   // at ~2.5:1. Same red language as AuthErrorNotice, so "this is the one that
   // cannot be undone" reads without a second look.
@@ -166,7 +152,6 @@ export const AuthButton: React.FC<AuthButtonProps> = memo(
             borderWidth: 1,
             borderColor: authColors.border,
           },
-          variant === "glass" && styles.buttonGlass,
           variant === "danger" && {
             backgroundColor: "rgba(255,255,255,0.12)",
             borderWidth: 1,
@@ -176,18 +161,6 @@ export const AuthButton: React.FC<AuthButtonProps> = memo(
           style,
         ]}
       >
-        {variant === "glass" && (
-          <>
-            <LinearGradient
-              colors={AUTH_GLASS_COLORS}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
-            <View style={styles.glassHighlight} pointerEvents="none" />
-          </>
-        )}
         {loading ? (
           <ActivityIndicator color={foreground} />
         ) : (
@@ -199,7 +172,7 @@ export const AuthButton: React.FC<AuthButtonProps> = memo(
               style={[
                 styles.label,
                 { color: foreground },
-                (variant === "primary" || variant === "glass") && styles.labelPrimary,
+                variant === "primary" && styles.labelPrimary,
                 align === "start" && styles.labelStart,
               ]}
               numberOfLines={1}
@@ -387,25 +360,6 @@ const styles = StyleSheet.create({
     minWidth: 120,
     minHeight: AUTH_COMPACT_HEIGHT,
     paddingHorizontal: 24,
-  },
-  buttonGlass: {
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.30)",
-    // The gradient fill is an absolutely-positioned child, so it has to be
-    // clipped to the radius rather than painted by the container. Web's
-    // `0_8px_32px_rgba(0,0,0,0.2)` drop shadow is not reproduced: iOS clips a
-    // shadow on any view with `overflow: hidden`, and a black shadow on this
-    // screen's black ground reads as nothing either way. The inset top
-    // highlight below is the half of that shadow stack that actually shows.
-    overflow: "hidden",
-  },
-  glassHighlight: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.40)",
   },
   label: {
     fontSize: 16,

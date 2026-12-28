@@ -108,7 +108,7 @@ export default function PackScreen() {
         <ScreenHeader title={t("creatorPacks.title")} />
         {isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="images"
           title={t("creatorPacks.notFound")}
-          action={<KitButton variant="quiet" label={t("creatorPacks.browse")} onPress={openPacks} />}
+          action={<KitButton label={t("creatorPacks.browse")} onPress={openPacks} />}
         />}
       </View>
     );
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     height: 38,
     paddingHorizontal: 10,
     paddingVertical: 0,
-    borderRadius: 8,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
     backgroundColor: "rgba(255,255,255,0.05)",

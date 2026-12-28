@@ -178,7 +178,7 @@ export function EmailSignInSection() {
                   maxLength={6}
                   editable={!busy}
                   onSubmitEditing={confirm}
-                  className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm tracking-widest"
+                  className="flex-1 mr-2 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm tracking-widest"
                 />
                 <TouchableOpacity
                   onPress={confirm}
@@ -227,7 +227,7 @@ export function EmailSignInSection() {
                   editable={!busy}
                   onSubmitEditing={sendCode}
                   returnKeyType="send"
-                  className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+                  className="flex-1 mr-2 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm"
                 />
                 <TouchableOpacity
                   onPress={sendCode}

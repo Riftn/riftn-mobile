@@ -15,7 +15,7 @@ import type { TFunction } from "i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import { GlossaryContent } from "./GlossaryScreen";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, ScenePane } from "../components/page/PageKit";
+import { PageEmpty, ScenePane, useGutter, useSideGap } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { useRoute } from "@react-navigation/native";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
@@ -126,6 +126,8 @@ function sectionMatches(section: GuideSection, tokens: string[]): boolean {
 }
 
 export default function GuideScreen() {
+  const gutter = useGutter();
+  const side = useSideGap();
   const { t, i18n } = useTranslation();
   const sections = useMemo(() => buildSections(t), [t, i18n.language]);
   const insets = useSafeAreaInsets();
@@ -162,7 +164,7 @@ export default function GuideScreen() {
       <ScreenHeader title={t("nav.guide")} />
 
       {/* Search */}
-      <ThemePanel frost style={styles.searchWrap}>
+      <ThemePanel frost style={[styles.searchWrap, { marginHorizontal: side }]}>
         <Icon name="Search" size={16} color="#808089" />
         <TextInput
           value={query}
@@ -175,7 +177,7 @@ export default function GuideScreen() {
       </ThemePanel>
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 8, gap: 8 }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, paddingTop: 8, gap: 8 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -240,7 +242,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginHorizontal: 12,
     marginBottom: 4,
     paddingHorizontal: 12,
     height: 40,
@@ -252,10 +253,10 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   section: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
   sectionLast: { borderBottomWidth: 0 },
-  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
+  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   sectionIcon: { width: 24, alignItems: "center" },
   sectionTitle: { flex: 1, color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
-  sectionBody: { paddingHorizontal: 12, paddingBottom: 14, gap: 10 },
+  sectionBody: { paddingBottom: 14, gap: 10 },
   intro: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
   stepRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   stepNum: {

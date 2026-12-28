@@ -178,7 +178,7 @@ const CommunityInviteScreen: React.FC = () => {
         <PageEmpty
           icon="communities"
           title={message}
-          action={<KitButton variant="quiet" label={t("communities.backButton")} onPress={goToCommunities} />}
+          action={<KitButton label={t("communities.backButton")} onPress={goToCommunities} />}
         />
       </View>
     );

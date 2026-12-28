@@ -630,7 +630,7 @@ const CommunityDetailScreen: React.FC = () => {
         <PageEmpty
           icon="communities"
           title={t("communities.communityNotFound")}
-          action={<KitButton variant="quiet" label={t("communities.backButton")} onPress={() => navigation.popTo(ScreenNames.Communities)} />}
+          action={<KitButton label={t("communities.backButton")} onPress={() => navigation.popTo(ScreenNames.Communities)} />}
         />
       </View>
     );

@@ -216,23 +216,6 @@ export const OPENSEA_CHAINS = [8453, 1, 137] as const;
 let wholeVolume: Intl.NumberFormat | undefined;
 let shortVolume: Intl.NumberFormat | undefined;
 
-/** "1.24 ETH" style, short. */
-export function formatVolume(v: { amount: number; symbol: string }): string {
-  const n = v.amount;
-  let s: string | undefined;
-  if (typeof n === "number") {
-    try {
-      s = n >= 1000
-        ? (wholeVolume ??= new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 })).format(n)
-        : (shortVolume ??= new Intl.NumberFormat(undefined, { maximumSignificantDigits: 3 })).format(n);
-    } catch {
-      // Fall through to the per-call formatter below.
-    }
-  }
-  s ??= n >= 1000 ? n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
-  return `${s} ${v.symbol}`;
-}
-
 export interface ShowcaseNft {
   chainId: number;
   contract: string;

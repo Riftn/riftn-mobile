@@ -328,7 +328,7 @@ export default function BoostSheet({
                   placeholderTextColor="#52525B"
                   autoCapitalize="none"
                   autoCorrect={false}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white"
+                  className="rounded-[12px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white"
                 />
               </View>
             )}

@@ -24,7 +24,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
   const field = (item: MarketingField) => <View key={item} className="mt-4">
     <Text nativeID={`marketing-${item}`} className="mb-1.5 text-[13px] font-medium text-theme-neutrals-100">{t(`creator.marketing.fields.${item}`)}</Text>
     <TextInput accessibilityLabel={t(`creator.marketing.fields.${item}`)} accessibilityLabelledBy={`marketing-${item}`} value={brief[item]} onChangeText={(value) => update(item, value)} multiline maxLength={marketingFieldLimit(item)}
-      textAlignVertical="top" style={fieldFill} className="min-h-[64px] rounded-xl border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
+      textAlignVertical="top" style={fieldFill} className="min-h-[64px] rounded-[12px] border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
   </View>;
   return <ScenePane><View className="px-4 pb-6 pt-3">
     <Text accessibilityRole="header" className="text-[18px] font-bold text-theme-neutrals-100">{t('creator.marketing.title')}</Text>

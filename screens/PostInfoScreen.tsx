@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { formatPostDate, parsePostTimestamp } from "../i18n/post-timestamp";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon, { type IconName } from "../components/ui/Icon";
+import StatusWord from "../components/ui/StatusWord";
 import ScreenHeader from "../components/ScreenHeader";
 import ThemePanel from "../components/ui/ThemePanel";
 import { KitButton, PageEmpty, ScenePane, useKitColors } from "../components/page/PageKit";
@@ -372,7 +373,7 @@ export default function PostInfoScreen() {
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
         {isError && !isMissing(error) ? <LoadErrorState onRetry={refetch} /> : (
-          <PageEmpty icon="posts" title={t("postInfo.notFound")} action={<KitButton variant="quiet" label={t("postInfo.goBack")} onPress={() => navigation.goBack()} />} />
+          <PageEmpty icon="posts" title={t("postInfo.notFound")} action={<KitButton label={t("postInfo.goBack")} onPress={() => navigation.goBack()} />} />
         )}
       </View>
     );
@@ -466,9 +467,7 @@ export default function PostInfoScreen() {
             </View>
             {/* "Minted on" below already says it, so only another state is marked. */}
             {isMinted || isUnminted ? null : (
-              <View style={styles.statusPill}>
-                <Text style={styles.statusText}>{post.status}</Text>
-              </View>
+              <StatusWord>{post.status}</StatusWord>
             )}
           </View>
           {isPlaceholderData && !post.mintTxHash && !isUnminted ? (
@@ -804,11 +803,7 @@ export default function PostInfoScreen() {
 
         {onTab("overview") && categories.length > 0 && (
           <Section title={t("postInfo.categories")}>
-            <View style={styles.chips}>
-              {categories.map((c) => (
-                <View key={c} style={styles.chip}><Text style={styles.chipText}>{c}</Text></View>
-              ))}
-            </View>
+            <Text style={styles.value}>{categories.join(", ")}</Text>
           </Section>
         )}
       </ScrollView>
@@ -928,8 +923,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
   },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.1)" },
-  statusText: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "600" },
   button: {
     flexDirection: "row",
     alignItems: "center",
@@ -965,7 +958,4 @@ const styles = StyleSheet.create({
   },
   statValue: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   statLabel: { flex: 1, color: "rgba(255,255,255,0.8)", fontSize: 14 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.1)" },
-  chipText: { color: "#FFFFFF", fontSize: 13 },
 });

@@ -30,7 +30,7 @@ export enum ChainId {
   // Robinhood Chain — Arbitrum Orbit L2 settling to Ethereum, ETH for gas.
   ROBINHOOD_MAINNET = 4663,
   ROBINHOOD_TESTNET = 46630,
-  // Arc — Circle's L1, USDC for gas. Wallet-only (see libs/arc-wallet.ts).
+  // Arc: Circle's L1, USDC for gas. Wallet only.
   ARC_MAINNET = 5042,
   SEPOLIA = 11155111,
 }

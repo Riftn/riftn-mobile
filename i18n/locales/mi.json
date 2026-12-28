@@ -588,7 +588,6 @@
     "3e284681b695": "Jāsu",
     "3e4443e52275": "hapa kāore i te mōhiotia",
     "3e630d2964a0": "Whiringa-a-rangi",
-    "3e8ec7933cc7": "Kaore i te waatea nga top-ups i tenei wa. Whakamātauria ano wawe.",
     "3e9abebf2d88": "Solana whakawhitinga mutu. tēnā tamata ano.",
     "3eff4d981d60": "E hiahia ana koe {{value1}} tohu ki te hoko i tenei kaute.",
     "3f64cf58aa44": "He hapa whatunga e korero ana ki te kaitiaki",
@@ -7110,7 +7109,6 @@
     "endSpaceConfirm": "Whakamutua “{{title}}”? Ka mutu te pāho mō te katoa.",
     "endThisStage": "Whakamutua tēnei rūma ororongo",
     "ended": "Kua mutu",
-    "hostedBy": "Nā",
     "hostingEmptyTitle": "Kāore anō he mea kei te pūranga",
     "live": "MŌKĀ",
     "liveCount": "({{count}} mōkā)",
@@ -7544,25 +7542,6 @@
     "lyricsNone": "Kāore he kupu i kitea"
   },
   "transfer": {
-    "arcTitle": "Tukua he USDC ki Arc",
-    "recipientAddress": "Wāhitau o te kaiwhiwhi",
-    "invalidAddress": "Tāurua he wāhitau 0x tika",
-    "arcFeeNote": "Ka utua ngā utu whatunga Arc ki te USDC mai i tēnei toenga.",
-    "unlockToSend": "Wetekina tō pūkoro kia tukua.",
-    "arcUnavailable": "Kāore a Arc i te wātea mō tēnei pūkete i tēnei wā.",
-    "title": "Whakawhiti tohu",
-    "enterAmount": "Whakaurua te moni o",
-    "balance": "Toenga: {{balance}}",
-    "insufficient": "Kāore i rawaka te toenga",
-    "toSelfHint": "Kāore e taea te whakawhiti ki a koe anō",
-    "searchUser": "Rapu kaiwhakamahi",
-    "searchPlaceholder": "Whakaurua te ingoa kaiwhakamahi, whakapiri rānei i te wāhitau",
-    "clearRecipient": "Ūkui kaiwhiwhi",
-    "transferringTo": "E whakawhiti ana ki",
-    "transferring": "E whakawhiti ana...",
-    "sent": "Kua tukuna te whakawhiti",
-    "toSelf": "Kāore e taea te tuku tohu ki a koe anō",
-    "insufficientOnChain": "Kāore i rawaka te toenga i runga i te mekameka mō tēnei tohu"
   },
   "converter": {
     "title": "Whakauru i tetahi ataata",
@@ -7638,7 +7617,6 @@
     "tips": "Ngā tohutohu",
     "ppv": "PPV",
     "ppvSales": "Hokonga PPV",
-    "total": "Tapeke",
     "tipsReceived": "Tips i whiwhi",
     "recentTransactions": "Ngā whakawhitinga tata",
     "tipReceived": "Tip i whiwhi"
@@ -8785,19 +8763,14 @@
     "lyricsFailed": "Kāore i taea te waihanga kupu waiata"
   },
   "assets": {
-    "arcUsdc": "USDC ki Arc",
     "send": "Tukua",
-    "topUp": "Whakakī",
     "bridge": "Piriti",
     "comingSoon": "kei te haere mai",
-    "title": "Rawa",
     "held": "Kua puritia",
     "staked": "Kua tāpaetia",
-    "gotIt": "Kua mārama",
     "otherBalancesNote": "Kei runga i te {{network}} (mekameka {{chainId}}) anake ō toenga kē. Ko {{gas}} tō toenga hinu. Tērā pea ka whakaroa ngā uara mō ētahi hēkona. Whakawhitia ngā rawa ki {{network}} kia whakamahia i konei.",
     "tokensAndStocks": "Tōkena me ngā hea",
-    "dhbPositionNote": "Ko tēnei tō tūnga tohu katoa — kei te pupuri me te whakauru, puta noa i te Base me te BNB Chain. Ko te nuinga o taua mea ka whakauruhia, nō reira he nui ake tēnei i tō e taea e koe te whakapau i tēnei wā.",
-    "stakedIncludesUnstaking": "Kei roto i ngā tohu whakauru ngā mea katoa kua tono koe kia unuhia engari kāore anō kia tae mai ki a koe."
+    "dhbPositionNote": "Ko tēnei tō tūnga tohu katoa — kei te pupuri me te whakauru, puta noa i te Base me te BNB Chain. Ko te nuinga o taua mea ka whakauruhia, nō reira he nui ake tēnei i tō e taea e koe te whakapau i tēnei wā."
   },
   "feedCard": {
     "reactionTip": "Pēhi roa i te pātene pai ki ahau mō ētahi atu tauhohenga",
@@ -13872,7 +13845,6 @@
     "launched": "{{symbol}} i whakaekea",
     "launching": "E whakaekea ana…",
     "liveActivity": "Mahi ora",
-    "marketCap": "Nui o te mākete",
     "max5mb": "Mōrahi 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap ki te puta",
@@ -14056,7 +14028,6 @@
     "topUpDone": "{{amount}} taapirihia ki to tohu ohaurunga",
     "topUpFailed": "Kaore e taea te taapiri i nga tohu ohaurunga",
     "untradableTokens": "He tohu ohaurunga kore e taea te whakawhiti",
-    "withdraw": "Whakakorea",
     "close": "Katia",
     "tokenAmount": "{{amount}} tohu",
     "subscriptionTokensOnly": "Mo te whakatupuranga AI anake",

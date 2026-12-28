@@ -396,19 +396,19 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             {!isAssistant ? <ChatPetBadge address={message.senderAddress} fontSize={nameSize} lineHeight={nameLine} /> : null}
           </View>
           {message.isPinned && (
-            <View className="flex-row items-center bg-white/10 rounded px-1.5 py-0.5 gap-0.5">
+            <View className="flex-row items-center gap-0.5">
               <Icon name="Pin" size={9} color="#D4D4D8" />
-              <Text className="text-theme-neutrals-200 text-[10px] font-bold">{t("liveChat.pinned")}</Text>
+              <Text className="text-theme-neutrals-400 text-[11px]">{t("liveChat.pinned")}</Text>
             </View>
           )}
           {isAssistant && (
-            <View className="bg-white/10 rounded px-1.5 py-0.5">
-              <Text className="text-theme-neutrals-200 text-[10px] font-bold">AI</Text>
+            <View>
+              <Text className="text-theme-neutrals-400 text-[11px]">AI</Text>
             </View>
           )}
           {isMod && (
-            <View className="bg-white/10 rounded px-1.5 py-0.5">
-              <Text className="text-theme-neutrals-200 text-[10px] font-bold">{_copy("copy.a4d1abed0b2b", { defaultValue: "MOD" })}</Text>
+            <View>
+              <Text className="text-theme-neutrals-400 text-[11px]">{_copy("copy.a4d1abed0b2b", { defaultValue: "MOD" })}</Text>
             </View>
           )}
           {(message.downvotes ?? 0) > 0 ? (() => {

@@ -225,7 +225,7 @@ export default function ShopSheet({
                 placeholder={t("upload.shopLabelPlaceholder")}
                 placeholderTextColor="#52525B"
                 /* 16px or iOS zooms the whole screen on focus. */
-                className="text-white text-base px-3 py-3 rounded-xl bg-white/[0.06] border border-white/10 mb-2"
+                className="text-white text-base px-3 py-3 rounded-[12px] bg-white/[0.06] border border-white/10 mb-2"
               />
               <TextInput
                 value={row.url}
@@ -235,7 +235,7 @@ export default function ShopSheet({
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
-                className="text-white text-base px-3 py-3 rounded-xl bg-white/[0.06] border"
+                className="text-white text-base px-3 py-3 rounded-[12px] bg-white/[0.06] border"
                 style={{ borderColor: invalid ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.1)" }}
               />
               {invalid ? (

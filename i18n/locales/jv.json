@@ -637,7 +637,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "Kacang bengi",
     "3e630d2964a0": "Nuwun",
-    "3e8ec7933cc7": "Gajelan utawa isi ulang gak bisa dhuwur. Coba lanjut nggawe nggih kanggo waktune.",
     "3e9abebf2d88": "Tranzaksi Solana udah kadaluwargi. Mangsane kanggo ngulang.",
     "3eff4d981d60": "Kamu butuh {{value1}} token guna beli akun ini.",
     "3f64cf58aa44": "Gak bisa ngerti, ngeluarin error jaringan ngawakili bot.",
@@ -7091,7 +7090,6 @@
     "endSpaceConfirm": "Rampungake “{{title}}”? Siarane mandheg kanggo kabeh wong.",
     "endThisStage": "Rampungake ruang swara iki",
     "ended": "Wis rampung",
-    "hostedBy": "Dipandhegani",
     "hostingEmptyTitle": "Ing arsip durung ana apa-apa",
     "live": "LANGSUNG",
     "liveCount": "({{count}} langsung)",
@@ -7525,25 +7523,6 @@
     "lyricsNone": "Lirik ora ketemu"
   },
   "transfer": {
-    "arcTitle": "Kirim USDC ing Arc",
-    "recipientAddress": "Alamat panampa",
-    "invalidAddress": "Lebokna alamat 0x sing valid",
-    "arcFeeNote": "Biaya jaringan Arc dibayar nganggo USDC saka saldo iki.",
-    "unlockToSend": "Bukak kunci dompet sampeyan kanggo ngirim.",
-    "arcUnavailable": "Arc saiki ora kasedhiya kanggo akun iki.",
-    "title": "Transfer token",
-    "enterAmount": "Lebokake jumlah",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Saldo ora cukup",
-    "toSelfHint": "Sampeyan ora bisa transfer menyang awake dhewe",
-    "searchUser": "Golek pangguna",
-    "searchPlaceholder": "Lebokake jeneng pangguna utawa tempel alamat",
-    "clearRecipient": "Busak panampa",
-    "transferringTo": "Transfer menyang",
-    "transferring": "Lagi transfer...",
-    "sent": "Transfer dikirim",
-    "toSelf": "Sampeyan ora bisa ngirim token menyang awake dhewe",
-    "insufficientOnChain": "Saldo on-chain ora cukup kanggo token iki"
   },
   "converter": {
     "title": "Impor video",
@@ -7619,7 +7598,6 @@
     "tips": "Tip",
     "ppv": "Pembayaran Langsung",
     "ppvSales": "Dodolan PPV",
-    "total": "Gunggung",
     "tipsReceived": "Tip ditampa",
     "recentTransactions": "Transaksi Anyar",
     "tipReceived": "Tip ditampa"
@@ -8773,19 +8751,14 @@
     "lyricsFailed": "Gagal nggawe lirik"
   },
   "assets": {
-    "arcUsdc": "USDC ing Arc",
     "send": "Kirim",
-    "topUp": "Isi ulang",
     "bridge": "Kreteg",
     "comingSoon": "bakal teka",
-    "title": "Aset",
     "held": "Dicekel",
     "staked": "Di-staking",
-    "gotIt": "Ngerti",
     "otherBalancesNote": "Saldo liyane mung ana ing {{network}} (chain {{chainId}}). {{gas}} iku saldo gas sampeyan. Nilai bisa telat sawetara detik. Bridge utawa transfer aset menyang {{network}} supaya bisa dienggo ing kene.",
     "tokensAndStocks": "Token & saham",
-    "dhbPositionNote": "Iki kabeh posisi token sampeyan — dicekel ditambah stake, ing Base lan BNB Chain. Umume biasane di-stake, mula iki luwih gedhe tinimbang sing bisa sampeyan gunakake saiki.",
-    "stakedIncludesUnstaking": "Token sing di-stake kalebu apa wae sing wis sampeyan njaluk kanggo dicopot stake nanging durung ditampa maneh."
+    "dhbPositionNote": "Iki kabeh posisi token sampeyan — dicekel ditambah stake, ing Base lan BNB Chain. Umume biasane di-stake, mula iki luwih gedhe tinimbang sing bisa sampeyan gunakake saiki."
   },
   "feedCard": {
     "reactionTip": "Pencet suwe tombol seneng kanggo reaksi liyane",
@@ -13860,7 +13833,6 @@
     "launched": "{{symbol}} diluncurake",
     "launching": "Miwiti…",
     "liveActivity": "Aktivitas langsung",
-    "marketCap": "Kapitalisasi pasar",
     "max5mb": "Maksimal 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap menyang lulus",
@@ -14044,7 +14016,6 @@
     "topUpDone": "{{amount}} ditambahake menyang token langganan sampeyan",
     "topUpFailed": "Ora bisa nambah token langganan",
     "untradableTokens": "Iki token langganan sing ora bisa diperdagangkan",
-    "withdraw": "Tarik",
     "close": "Tutup",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Mung kanggo nggawe nganggo AI",

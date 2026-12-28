@@ -1332,7 +1332,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "Błąd nieznany",
     "3e630d2964a0": "Lis",
-    "3e8ec7933cc7": "Doładowania nie są teraz dostępne. Spróbuj ponownie za chwilę.",
     "3e9abebf2d88": "Transakcja Solany wygasła. Proszę spróbować ponownie.",
     "3eff4d981d60": "Aby kupić to konto, potrzebujesz {{value1}} tokeny.",
     "3f64cf58aa44": "Błąd sieci podczas rozmowy z asystentem",
@@ -7141,7 +7140,6 @@
     "endSpaceConfirm": "Zakończyć \"{{title}}\"? Transmisja zakończy się dla wszystkich.",
     "endThisStage": "Zakończ ten pokój audio",
     "ended": "Zakończone",
-    "hostedBy": "Gospodarzem jest",
     "hostingEmptyTitle": "Nic w archiwum",
     "live": "NA ŻYWO",
     "liveCount": "({{count}} na żywo)",
@@ -7575,25 +7573,6 @@
     "lyricsNone": "Nie znaleziono tekstu"
   },
   "transfer": {
-    "arcTitle": "Wyślij USDC w sieci Arc",
-    "recipientAddress": "Adres odbiorcy",
-    "invalidAddress": "Wpisz prawidłowy adres 0x",
-    "arcFeeNote": "Opłaty sieci Arc są pobierane w USDC z tego salda.",
-    "unlockToSend": "Odblokuj portfel, aby wysłać.",
-    "arcUnavailable": "Arc jest obecnie niedostępny dla tego konta.",
-    "title": "Przelej tokeny",
-    "enterAmount": "Wpisz kwotę w",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Niewystarczające saldo",
-    "toSelfHint": "Nie możesz przelać do siebie",
-    "searchUser": "Wyszukaj użytkownika",
-    "searchPlaceholder": "Wpisz nazwę użytkownika lub wklej adres",
-    "clearRecipient": "Wyczyść odbiorcę",
-    "transferringTo": "Przelew do",
-    "transferring": "Przelewanie...",
-    "sent": "Przelew wysłany",
-    "toSelf": "Nie możesz wysłać tokenów do siebie",
-    "insufficientOnChain": "Niewystarczające saldo on-chain dla tego tokena"
   },
   "converter": {
     "title": "Importuj wideo",
@@ -7669,7 +7648,6 @@
     "tips": "Napiwki",
     "ppv": "PPV",
     "ppvSales": "Sprzedaż PPV",
-    "total": "Razem",
     "tipsReceived": "Otrzymane napiwki",
     "recentTransactions": "Ostatnie transakcje",
     "tipReceived": "Otrzymano napiwek"
@@ -8854,19 +8832,14 @@
     "lyricsFailed": "Nie udało się wygenerować tekstu"
   },
   "assets": {
-    "arcUsdc": "USDC w sieci Arc",
     "send": "Wyślij",
-    "topUp": "Doładuj",
     "bridge": "Most",
     "comingSoon": "wkrótce",
-    "title": "Aktywa",
     "held": "Posiadane",
     "staked": "W stakingu",
-    "gotIt": "Rozumiem",
     "otherBalancesNote": "Twoje pozostałe salda są tylko w sieci {{network}} (łańcuch {{chainId}}). {{gas}} to saldo na opłaty. Wartości mogą być opóźnione o kilka sekund. Przenieś aktywa do {{network}}, aby ich tu użyć.",
     "tokensAndStocks": "Tokeny i akcje",
-    "dhbPositionNote": "To jest Twoja cała pozycja tokenów — posiadane plus postawione, na Base i BNB Chain. Większość z nich jest zazwyczaj postawiona, więc jest to więcej niż możesz teraz wydać.",
-    "stakedIncludesUnstaking": "Postawione tokeny obejmują wszystko, co poprosiłeś o wycofanie, ale jeszcze nie otrzymałeś z powrotem."
+    "dhbPositionNote": "To jest Twoja cała pozycja tokenów — posiadane plus postawione, na Base i BNB Chain. Większość z nich jest zazwyczaj postawiona, więc jest to więcej niż możesz teraz wydać."
   },
   "feedCard": {
     "reactionTip": "Przytrzymaj przycisk Lubię to, aby zobaczyć więcej reakcji",
@@ -14013,7 +13986,6 @@
     "launched": "{{symbol}} uruchomiony",
     "launching": "Uruchamianie…",
     "liveActivity": "Aktywność na żywo",
-    "marketCap": "Kapitalizacja rynkowa",
     "max5mb": "Maks. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}}mcap do ukończenia szkoły",
     "mockNote": "Faza 1 mock — nie jest wysyłana żadna transakcja on-chain.",
@@ -14198,7 +14170,6 @@
     "topUpDone": "{{amount}} dodano do tokenów subskrypcji",
     "topUpFailed": "Nie można dodać tokenów subskrypcji",
     "untradableTokens": "To są niehandlowe tokeny subskrypcji",
-    "withdraw": "Wycofaj",
     "close": "Zamknij",
     "tokenAmount": "{{amount}} tokenów",
     "subscriptionTokensOnly": "Tylko dla generacji sztucznej inteligencji",

@@ -1306,7 +1306,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "error desconegut",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "En aquests moments no hi ha cap recàrrega disponible. Torna-ho a provar en breu.",
     "3e9abebf2d88": "La transacció de Solana ha caducat. Torna-ho a provar.",
     "3eff4d981d60": "Cal que {{value1}} fitxes compre aquest compte.",
     "3f64cf58aa44": "Error de xarxa en parlar amb l'assistent",
@@ -7092,7 +7091,6 @@
     "endSpaceConfirm": "Finalitzar «{{title}}»? Deixarà d'emetre's per a tothom.",
     "endThisStage": "Finalitza aquesta sala d'àudio",
     "ended": "Finalitzat",
-    "hostedBy": "Amfitrió:",
     "hostingEmptyTitle": "Res a l'arxiu encara",
     "live": "EN DIRECTE",
     "liveCount": "({{count}} en directe)",
@@ -7526,25 +7524,6 @@
     "lyricsNone": "No s'ha trobat la lletra"
   },
   "transfer": {
-    "arcTitle": "Envia USDC a Arc",
-    "recipientAddress": "Adreça del destinatari",
-    "invalidAddress": "Introdueix una adreça 0x vàlida",
-    "arcFeeNote": "Les comissions de la xarxa Arc es paguen en USDC d'aquest saldo.",
-    "unlockToSend": "Desbloqueja la cartera per enviar.",
-    "arcUnavailable": "Arc no està disponible per a aquest compte ara mateix.",
-    "title": "Transfereix tokens",
-    "enterAmount": "Introdueix la quantitat de",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Saldo insuficient",
-    "toSelfHint": "No pots transferir-te a tu mateix",
-    "searchUser": "Cerca un usuari",
-    "searchPlaceholder": "Introdueix el nom d'usuari o enganxa l'adreça",
-    "clearRecipient": "Esborra el destinatari",
-    "transferringTo": "Transferint a",
-    "transferring": "Transferint...",
-    "sent": "Transferència enviada",
-    "toSelf": "No pots enviar-te tokens a tu mateix",
-    "insufficientOnChain": "Saldo on-chain insuficient per a aquest token"
   },
   "converter": {
     "title": "Importar un vídeo",
@@ -7620,7 +7599,6 @@
     "tips": "Propines",
     "ppv": "PPV",
     "ppvSales": "Vendes PPV",
-    "total": "Total",
     "tipsReceived": "Propines rebudes",
     "recentTransactions": "Transaccions recents",
     "tipReceived": "Propina rebuda"
@@ -8775,19 +8753,14 @@
     "lyricsFailed": "No s'ha pogut generar la lletra"
   },
   "assets": {
-    "arcUsdc": "USDC a Arc",
     "send": "Envia",
-    "topUp": "Recarrega",
     "bridge": "Pont",
     "comingSoon": "aviat",
-    "title": "Actius",
     "held": "En possessió",
     "staked": "En staking",
-    "gotIt": "Entesos",
     "otherBalancesNote": "Els altres saldos només són a {{network}} (cadena {{chainId}}). {{gas}} és el teu saldo de gas. Els valors poden trigar uns segons. Fes pont o transfereix actius a {{network}} per fer-los servir aquí.",
     "tokensAndStocks": "Tokens i accions",
-    "dhbPositionNote": "Aquesta és la teva posició total de jetons — mantinguts més invertits, a través de Base i BNB Chain. La majoria solen estar invertits, per la qual cosa és més gran del que pots gastar ara mateix.",
-    "stakedIncludesUnstaking": "Els jetons invertits inclouen qualsevol cosa que hagis demanat desinvertir però que encara no hagis rebut."
+    "dhbPositionNote": "Aquesta és la teva posició total de jetons — mantinguts més invertits, a través de Base i BNB Chain. La majoria solen estar invertits, per la qual cosa és més gran del que pots gastar ara mateix."
   },
   "feedCard": {
     "reactionTip": "Mantén premut el botó de m'agrada per a més reaccions",
@@ -13860,7 +13833,6 @@
     "launched": "{{symbol}} llançat",
     "launching": "Llançant…",
     "liveActivity": "Activitat en directe",
-    "marketCap": "Capitalizació de mercat",
     "max5mb": "Màx. 5 MB",
     "mockNote": "Fase 1 simulació — no es realitza cap transacció en cadena.",
     "mockTradeNote": "Operació simulada",
@@ -14046,7 +14018,6 @@
     "topUpDone": "S'han afegit {{amount}} als tokens de subscripció",
     "topUpFailed": "No s'han pogut afegir fitxes de subscripció",
     "untradableTokens": "Són fitxes de subscripció no comercialitzables",
-    "withdraw": "Retirar",
     "close": "Tancar",
     "tokenAmount": "{{amount}} testimonis",
     "subscriptionTokensOnly": "Només per a la generació d'IA",

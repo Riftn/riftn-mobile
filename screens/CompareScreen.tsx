@@ -142,7 +142,7 @@ export default function CompareScreen() {
 }
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: 'transparent' },
-  input: { minHeight: 44, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 },
+  input: { minHeight: 44, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, fontSize: 16 },
   featureRow: { paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth },
   headline: { fontSize: 27, fontWeight: '700', marginVertical: 12 },
   body: { fontSize: 14, lineHeight: 21 },

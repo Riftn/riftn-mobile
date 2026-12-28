@@ -490,7 +490,6 @@
     "3e284681b695": "ジャズ",
     "3e4443e52275": "不明なエラー",
     "3e630d2964a0": "11月",
-    "3e8ec7933cc7": "チャージは現在ご利用いただけません。しばらくしてから再度お試しください。",
     "3e9abebf2d88": "Solanaトランザクションの有効期限が切れました。もう一度やり直してください。",
     "3eff4d981d60": "このアカウントを購入するには{{value1}} トークンが必要です。",
     "3f64cf58aa44": "アシスタントとの通話中にネットワークエラーが発生しました",
@@ -7067,7 +7066,6 @@
     "endSpaceConfirm": "「{{title}}」を終了しますか？全員に対して放送が終了します。",
     "endThisStage": "この音声ルームを終了",
     "ended": "終了",
-    "hostedBy": "ホスト",
     "hostingEmptyTitle": "アーカイブにはまだ何もありません",
     "live": "ライブ",
     "liveCount": "（{{count}}件ライブ中）",
@@ -7501,25 +7499,6 @@
     "lyricsNone": "歌詞が見つかりません"
   },
   "transfer": {
-    "arcTitle": "ArcでUSDCを送金",
-    "recipientAddress": "受取人のアドレス",
-    "invalidAddress": "有効な0xアドレスを入力してください",
-    "arcFeeNote": "Arcのネットワーク手数料はこの残高からUSDCで支払われます。",
-    "unlockToSend": "送金するにはウォレットのロックを解除してください。",
-    "arcUnavailable": "現在、このアカウントではArcを利用できません。",
-    "title": "トークンを送金",
-    "enterAmount": "金額を入力：",
-    "balance": "残高：{{balance}}",
-    "insufficient": "残高不足",
-    "toSelfHint": "自分自身には送金できません",
-    "searchUser": "ユーザーを検索",
-    "searchPlaceholder": "ユーザー名を入力するかアドレスを貼り付け",
-    "clearRecipient": "受取先をクリア",
-    "transferringTo": "送金先",
-    "transferring": "送金中...",
-    "sent": "送金しました",
-    "toSelf": "自分自身にトークンを送ることはできません",
-    "insufficientOnChain": "このトークンのオンチェーン残高が不足しています"
   },
   "converter": {
     "title": "ビデオをインポート",
@@ -7595,7 +7574,6 @@
     "tips": "チップ",
     "ppv": "ペイ・パー・ビュー",
     "ppvSales": "PPV売上",
-    "total": "合計",
     "tipsReceived": "受け取ったチップ",
     "recentTransactions": "最近の取引",
     "tipReceived": "チップ受取"
@@ -8788,19 +8766,14 @@
     "lyricsFailed": "歌詞を生成できませんでした"
   },
   "assets": {
-    "arcUsdc": "Arc上のUSDC",
     "send": "送金",
-    "topUp": "チャージ",
     "bridge": "ブリッジ",
     "comingSoon": "近日公開",
-    "title": "資産",
     "held": "保有",
     "staked": "ステーキング中",
-    "gotIt": "了解",
     "otherBalancesNote": "他の残高は {{network}}（チェーン {{chainId}}）にのみあります。{{gas}} はガス残高です。値は数秒遅れることがあります。ここで使うには資産を {{network}} へブリッジまたは送付してください。",
     "tokensAndStocks": "トークンと株式",
-    "dhbPositionNote": "これはあなたの全トークンポジションです — Base と BNB Chain を合わせた保有およびステーク分です。ほとんどは通常ステークされているため、現在使用できる量よりも多いです。",
-    "stakedIncludesUnstaking": "ステークされたトークンには、アンステークをリクエストしたがまだ返却されていないものも含まれます。"
+    "dhbPositionNote": "これはあなたの全トークンポジションです — Base と BNB Chain を合わせた保有およびステーク分です。ほとんどは通常ステークされているため、現在使用できる量よりも多いです。"
   },
   "feedCard": {
     "reactionTip": "いいねボタンを長押しすると、ほかのリアクションを選べます",
@@ -13819,7 +13792,6 @@
     "imageFilesOnly": "画像ファイルのみ",
     "imageHint": "PNG/JPG/GIF・最大5 MB",
     "liveActivity": "ライブアクティビティ",
-    "marketCap": "時価総額",
     "max5mb": "最大5 MB",
     "mcapToGraduation": "{{current}}/{{target}} mcapから卒業まで",
     "mockNote": "フェーズ1モック—チェーン上のトランザクションは送信されません。",
@@ -14015,7 +13987,6 @@
     "topUpDone": "サブスクリプショントークンに{{amount}}が追加されました",
     "topUpFailed": "サブスクリプショントークンを追加できませんでした",
     "untradableTokens": "これらは取引不可能なサブスクリプショントークンです",
-    "withdraw": "出金",
     "close": "閉じる",
     "tokenAmount": "{{amount}} トークン",
     "subscriptionTokensOnly": "AI生成専用",

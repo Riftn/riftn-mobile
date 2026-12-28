@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   line: { color: "rgba(255,255,255,0.84)", fontSize: 14, lineHeight: 20, textAlign: "center", marginTop: 6, maxWidth: 300 },
   foot: { gap: 10, paddingHorizontal: 16 },
   note: {
-    height: 44, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, color: "#fff",
+    height: 44, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, color: "#fff",
     backgroundColor: "rgba(12,12,14,0.72)", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)",
   },
 });

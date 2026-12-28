@@ -322,6 +322,14 @@ export function useSideGap(): number {
 }
 
 /**
+ * Side padding of a page whose panes pull back out of it (`gutter={12}`): their
+ * own 12 over a painted scene, the title's line on the open page.
+ */
+export function useGutter(): number {
+  return useKitColors().flat ? 16 : 12;
+}
+
+/**
  * Room between a page's header and its first pane: over a painted scene as much
  * as between two panes, whatever the page left there. The open page keeps its own.
  */
@@ -371,6 +379,7 @@ export function KitButton({
   gradient,
   style,
   fit,
+  danger,
 }: {
   label: string;
   onPress?: () => void;
@@ -383,6 +392,8 @@ export function KitButton({
   style?: StyleProp<ViewStyle>;
   /** Keep a long label inside the button: it shrinks to two lines and the button grows, instead of spilling over its neighbours. */
   fit?: boolean;
+  /** Deletes, leaves or gives up: its word is red. */
+  danger?: boolean;
 }) {
   const c = useKitColors();
   const primary = variant === "primary";
@@ -398,7 +409,7 @@ export function KitButton({
   const glass = heldFill ?? c.primaryMaterial;
   const frosted = useCardFrost() && !onPane && !c.flat && !c.scroller && !bare && !gradient && !picked && seeThrough(glass?.backgroundColor);
   const radius = c.scroller ? 22 : c.isMinimal || c.cardMaterial?.borderRadius === 0 || (bare && selected !== undefined) ? 0 : 10;
-  const ink = picked ? c.activeInk : gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
+  const ink = danger ? '#F87171' : picked ? c.activeInk : gradient || (c.scroller && !primary) ? '#FFFFFF' : bare ? (primary ? '#FFFFFF' : '#A1A1AA') : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF';
   return (
     <Pressable
       onPress={onPress}

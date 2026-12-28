@@ -103,7 +103,7 @@ const SubscriptionCreditsTopUpSheet: React.FC<Props> = ({ visible, onClose }) =>
                   setCustom(text.replace(/[^0-9.]/g, ""));
                   setPreset(null);
                 }}
-                className="mb-3 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white"
+                className="mb-3 px-3 py-2.5 rounded-[12px] bg-white/5 border border-white/10 text-white"
               />
 
               <TokenPayRows

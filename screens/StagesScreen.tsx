@@ -699,7 +699,7 @@ export default function StagesScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   filters: { gap: 8, marginHorizontal: 12, marginBottom: 8 },
-  filterInput: { borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 10, color: "#fff", padding: 10 },
+  filterInput: { borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 12, color: "#fff", padding: 10 },
   topicFilters: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   topicFilter: { borderColor: "rgba(255,255,255,0.15)", borderWidth: 1, borderRadius: 8, padding: 7 },
   selectedTopic: { backgroundColor: "rgba(255,255,255,0.22)" },

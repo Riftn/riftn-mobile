@@ -1309,7 +1309,6 @@
     "3e284681b695": "Džezs",
     "3e4443e52275": "nepazīstama kļūda",
     "3e630d2964a0": "Nov.",
-    "3e8ec7933cc7": "Papildinājumi pašlaik nav pieejami. Drīzumā mēģiniet vēlreiz.",
     "3e9abebf2d88": "Solana transakcija izteica. Lūdzu, mēģiniet vēlreiz.",
     "3eff4d981d60": "Lai iegādātos šo kontu, jums ir nepieciešams {{value1}} žetoni.",
     "3f64cf58aa44": "Kompensēšanas kļūda, sarunā ar palīgu",
@@ -7110,7 +7109,6 @@
     "endSpaceConfirm": "Beigt “{{title}}”? Pārraide apstāsies visiem.",
     "endThisStage": "Beigt šo audio istabu",
     "ended": "Beigusies",
-    "hostedBy": "Vada",
     "hostingEmptyTitle": "Arhīvā pagaidām nekā nav",
     "live": "TIEŠRAIDĒ",
     "liveCount": "({{count}} tiešraidē)",
@@ -7544,25 +7542,6 @@
     "lyricsNone": "Vārdi nav atrasti"
   },
   "transfer": {
-    "arcTitle": "Sūtīt USDC Arc tīklā",
-    "recipientAddress": "Saņēmēja adrese",
-    "invalidAddress": "Ievadiet derīgu 0x adresi",
-    "arcFeeNote": "Arc tīkla maksas tiek maksātas USDC no šī atlikuma.",
-    "unlockToSend": "Atbloķējiet maku, lai sūtītu.",
-    "arcUnavailable": "Arc pašlaik šim kontam nav pieejams.",
-    "title": "Pārskaitīt tokenus",
-    "enterAmount": "Ievadi summu:",
-    "balance": "Bilance: {{balance}}",
-    "insufficient": "Nepietiekama bilance",
-    "toSelfHint": "Tu nevari pārskaitīt sev",
-    "searchUser": "Meklēt lietotāju",
-    "searchPlaceholder": "Ievadi lietotājvārdu vai ielīmē adresi",
-    "clearRecipient": "Notīrīt saņēmēju",
-    "transferringTo": "Pārskaitījums uz",
-    "transferring": "Pārskaita...",
-    "sent": "Pārskaitījums nosūtīts",
-    "toSelf": "Tu nevari sūtīt tokenus sev",
-    "insufficientOnChain": "Nepietiekama ķēdes bilance šim tokenam"
   },
   "converter": {
     "title": "Importēt video",
@@ -7638,7 +7617,6 @@
     "tips": "Dzeramnauda",
     "ppv": "PPV",
     "ppvSales": "PPV pārdošana",
-    "total": "Kopā",
     "tipsReceived": "Saņemtā dzeramnauda",
     "recentTransactions": "Pēdējie darījumi",
     "tipReceived": "Saņemta dzeramnauda"
@@ -8785,19 +8763,14 @@
     "lyricsFailed": "Neizdevās izveidot vārdus"
   },
   "assets": {
-    "arcUsdc": "USDC Arc tīklā",
     "send": "Sūtīt",
-    "topUp": "Papildināt",
     "bridge": "Tilts",
     "comingSoon": "drīzumā",
-    "title": "Aktīvi",
     "held": "Turēts",
     "staked": "Likmē",
-    "gotIt": "Sapratu",
     "otherBalancesNote": "Pārējie atlikumi ir tikai {{network}} tīklā (ķēde {{chainId}}). {{gas}} ir jūsu gāzes atlikums. Vērtības var atpalikt dažas sekundes. Pārsūtiet aktīvus uz {{network}}, lai tos šeit izmantotu.",
     "tokensAndStocks": "Žetoni un akcijas",
-    "dhbPositionNote": "Šī ir visa jūsu žetonu pozīcija — turēta un iemaksāta, gan Base, gan BNB Chain. Lielākā daļa parasti tiek iemaksāta, tāpēc tā ir lielāka nekā tā, ko jūs varat tērēt pašlaik.",
-    "stakedIncludesUnstaking": "Iemaksātie žetoni ietver visu, ko esat pieprasījis atsaukt, bet vēl neesat saņēmis atpakaļ."
+    "dhbPositionNote": "Šī ir visa jūsu žetonu pozīcija — turēta un iemaksāta, gan Base, gan BNB Chain. Lielākā daļa parasti tiek iemaksāta, tāpēc tā ir lielāka nekā tā, ko jūs varat tērēt pašlaik."
   },
   "feedCard": {
     "reactionTip": "Lai redzētu vairāk reakciju, turiet nospiestu pogu “Patīk”",
@@ -13870,7 +13843,6 @@
     "launched": "{{symbol}} palaists",
     "launching": "Launching…",
     "liveActivity": "Aktivitāte klātienē",
-    "marketCap": "Tirgus ierobežojums",
     "max5mb": "Maks. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap līdz izlaidumam",
     "mockNote": "1. fāzes izspēle, nav nosūtīts ķēdes darījums.",
@@ -14056,7 +14028,6 @@
     "topUpDone": "{{amount}} pievienoja jūsu abonēšanas marķieriem",
     "topUpFailed": "Nevarēja pievienot abonēšanas marķierus",
     "untradableTokens": "Tie ir netirgojami abonēšanas marķieri",
-    "withdraw": "Atsaukt",
     "close": "Aizvērt",
     "tokenAmount": "{{amount}} žetonu",
     "subscriptionTokensOnly": "Tikai mākslīgā intelekta ģenerēšanai",

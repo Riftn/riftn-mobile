@@ -121,11 +121,9 @@ export function isTipTtsEnabled(): boolean {
   return enabled;
 }
 
-/** Cut the current reading and drop anything waiting. */
+/** Cut the viewer's current reading and drop what waits behind it. */
 export function stopTipTts(): void {
-  current = undefined;
-  queue.length = 0;
-  cutCurrent?.();
+  cancelLines(undefined);
 }
 
 /** A recorded clip is capped at 15 seconds; a little more for a slow network. */

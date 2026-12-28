@@ -594,7 +594,6 @@
     "3e284681b695": "ጃዝ",
     "3e4443e52275": "ያልታወቀ ስህተት",
     "3e630d2964a0": "ህዳር",
-    "3e8ec7933cc7": "ከፍተኛ ክፍያ (Top-ups) በአሁኑ ጊዜ አይሰሩም። በቅርቡ እንደገና ይሞክሩ።",
     "3e9abebf2d88": "የSolana ግብይት ጊዜው አልፎበታል። እባክዎ እንደገና ይሞክሩ።",
     "3eff4d981d60": "ይህንን መለያ ለመግዛት {{value1}} ቶከኖች ያስፈልግዎታል።",
     "3f64cf58aa44": "ረዳቱን በማነጋገር ላይ የኔትወርክ ስህተት ተከስቷል",
@@ -7121,7 +7120,6 @@
     "endSpaceConfirm": "“{{title}}” ይጠናቀቅ? ስርጭቱ ለሁሉም ይቋረጣል።",
     "endThisStage": "ይህን የድምፅ ክፍል አጠናቅቅ",
     "ended": "ተጠናቋል",
-    "hostedBy": "አዘጋጅ",
     "hostingEmptyTitle": "በማህደሩ ውስጥ እስካሁን ምንም የለም",
     "live": "በቀጥታ",
     "liveCount": "({{count}} በቀጥታ)",
@@ -7555,25 +7553,6 @@
     "lyricsNone": "ምንም ግጥም አልተገኘም"
   },
   "transfer": {
-    "arcTitle": "USDC በArc ላይ ላክ",
-    "recipientAddress": "የተቀባይ አድራሻ",
-    "invalidAddress": "ትክክለኛ የ0x አድራሻ ያስገቡ",
-    "arcFeeNote": "የArc አውታረ መረብ ክፍያዎች ከዚህ ቀሪ ሂሳብ በUSDC ይከፈላሉ።",
-    "unlockToSend": "ለመላክ ቦርሳዎን ይክፈቱ።",
-    "arcUnavailable": "Arc ለዚህ መለያ አሁን አይገኝም።",
-    "title": "ቶከኖችን ያስተላልፉ",
-    "enterAmount": "የሚከተለውን መጠን ያስገቡ፦",
-    "balance": "ቀሪ ሂሳብ፦ {{balance}}",
-    "insufficient": "በቂ ቀሪ ሂሳብ የለም",
-    "toSelfHint": "ለራስዎ ማስተላለፍ አይችሉም",
-    "searchUser": "ተጠቃሚ ይፈልጉ",
-    "searchPlaceholder": "የተጠቃሚ ስም ያስገቡ ወይም አድራሻ ይለጥፉ",
-    "clearRecipient": "ተቀባይን አጽዳ",
-    "transferringTo": "ወደ በማስተላለፍ ላይ",
-    "transferring": "በማስተላለፍ ላይ...",
-    "sent": "ማስተላለፍ ተልኳል",
-    "toSelf": "ለራስዎ ቶከን መላክ አይችሉም",
-    "insufficientOnChain": "ለዚህ ቶከን በቂ የቼይን ቀሪ ሂሳብ የለም"
   },
   "converter": {
     "tileSourceKind": "{{source}} · {{kind}}",
@@ -7649,7 +7628,6 @@
     "noData": "ውሂብ የለም",
     "tips": "ጉርሻዎች",
     "ppvSales": "የPPV ሽያጮች",
-    "total": "ጠቅላላ",
     "tipsReceived": "የተቀበሉ ጉርሻዎች",
     "recentTransactions": "የቅርብ ጊዜ ግብይቶች",
     "tipReceived": "ጉርሻ ተቀብለዋል"
@@ -8804,19 +8782,14 @@
     "lyricsFailed": "ግጥም መፍጠር አልተቻለም"
   },
   "assets": {
-    "arcUsdc": "USDC በArc ላይ",
     "send": "ላክ",
-    "topUp": "ሙላ",
     "bridge": "ድልድይ",
     "comingSoon": "በቅርቡ",
-    "title": "ንብረቶች",
     "held": "የተያዘ",
     "staked": "የተቀመጠ",
-    "gotIt": "ገባኝ",
     "otherBalancesNote": "ሌሎች ቀሪ ሂሳቦችዎ በ{{network}} ({{chainId}} ሰንሰለት) ላይ ብቻ ናቸው። {{gas}} የነዳጅ ሂሳብዎ ነው። እሴቶች ጥቂት ሰከንዶች ሊዘገዩ ይችላሉ። እዚህ ለመጠቀም ንብረቶችን ወደ {{network}} ያሻግሩ ወይም ያስተላልፉ።",
     "tokensAndStocks": "ቶከኖች እና አክሲዮኖች",
-    "dhbPositionNote": "ይህ የእርስዎ ሙሉ የቶከን ቦታ ነው — በBase እና BNB Chain ላይ የተያዘ እና የተከማቸ። አብዛኛው ብዙውን ጊዜ የተከማቸ ነው፣ ስለዚህ ይህ አሁን ከሚችሉት በላይ ነው።",
-    "stakedIncludesUnstaking": "የተከማቹ ቶከኖች እርስዎ መልሰው ለመቀበል የጠየቁትን ነገር ግን ገና ያልተቀበሉትን ሁሉ ያካትታሉ።"
+    "dhbPositionNote": "ይህ የእርስዎ ሙሉ የቶከን ቦታ ነው — በBase እና BNB Chain ላይ የተያዘ እና የተከማቸ። አብዛኛው ብዙውን ጊዜ የተከማቸ ነው፣ ስለዚህ ይህ አሁን ከሚችሉት በላይ ነው።"
   },
   "feedCard": {
     "reactionTip": "ለተጨማሪ ምላሾች የመውደድ ቁልፉን ተጭነው ይያዙ",
@@ -13886,7 +13859,6 @@
     "launched": "{{symbol}} ተጀመረ",
     "launching": "እየተጀመረ ነው…",
     "liveActivity": "ቀጥታ እንቅስቃሴ",
-    "marketCap": "የገበያ ዋጋ",
     "max5mb": "ከፍተኛ 5MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap ለምረቃ",
     "mockNote": "ደረጃ 1 ምሳሌ — ምንም on-chain ግብይት አልተላከም።",
@@ -14074,7 +14046,6 @@
     "topUpDone": "{{amount}} በደንበኝነት ምዝገባ ምልክቶችዎ ላይ ታክሏል",
     "topUpFailed": "የደንበኝነት ምዝገባ ምልክቶችን ማከል አልተቻለም",
     "untradableTokens": "እነዚህ የማይበጁ የደንበኝነት ምዝገባ ምልክቶች ናቸው",
-    "withdraw": "ማውጣት",
     "close": "ዝጋ",
     "tokenAmount": "{{amount}} ቶከኖች",
     "subscriptionTokensOnly": "ለአይ ትውልድ ብቻ",

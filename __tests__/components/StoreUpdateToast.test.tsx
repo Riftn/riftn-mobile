@@ -21,8 +21,6 @@ jest.mock("../../hooks/useScreenActivity", () => ({
   useActiveScreenEffect: (effect: () => void, deps: unknown[]) => require("react").useEffect(effect, deps),
 }));
 jest.mock("../../libs/bootReveal", () => ({ bootRevealed: true }));
-let mockNotice = false;
-jest.mock("../../libs/toast", () => ({ noticeOnScreen: () => mockNotice }));
 let mockVersion: string | null = "1.22.0";
 const mockStore = { dismissStoreUpdate: jest.fn(), snoozeStoreUpdate: jest.fn(), openStoreListing: jest.fn(async () => {}) };
 jest.mock("../../libs/storeUpdate", () => ({
@@ -37,7 +35,6 @@ import StoreUpdateToast from "../../components/Home/StoreUpdateToast";
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
-  mockNotice = false;
   mockVersion = "1.22.0";
 });
 afterEach(() => jest.useRealTimers());
@@ -57,16 +54,6 @@ it("stays quiet when the installed build is current", () => {
   render(<StoreUpdateToast />);
   wait(10_000);
   expect(mockCustom).not.toHaveBeenCalled();
-});
-
-it("waits for a once-only notice to finish", () => {
-  mockNotice = true;
-  render(<StoreUpdateToast />);
-  wait(10_000);
-  expect(mockCustom).not.toHaveBeenCalled();
-  mockNotice = false;
-  wait(3_000);
-  expect(mockCustom).toHaveBeenCalledTimes(1);
 });
 
 it("remembers a close, but only opens the store on Update", () => {

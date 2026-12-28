@@ -10,7 +10,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty, PageTabs, ScenePane } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, ScenePane, useGutter } from "../components/page/PageKit";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { useAuthState } from "../context/AuthContext";
@@ -19,8 +19,7 @@ import { formatCount } from "../libs/format-count";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { BOOK_COVER_URL, BOOK_PAGE_URL, booksApi, type Book, type BooksHome, type FeedChapter, type ShelfItem } from "../libs/books-api";
 import {
-  BOOK_INK, BOOK_MUTED, BookCover, SERIF, HeaderButton, PeopleStack, ProgressBar, RowButton, bookByline, bookInputStyle, leftText,
-  useAgo, useBookColors, useBooksCopy, type BooksTx,
+  BOOK_INK, BOOK_MUTED, BookCover, SERIF, HeaderButton, PeopleStack, ProgressBar, RowButton, bookByline, bookInputStyle, leftText, useBookColors, useBooksCopy, type BooksTx,
 } from "../components/Books/BookParts";
 import ChapterCard from "../components/Books/ChapterCard";
 import UnlockSheet, { type UnlockTarget } from "../components/Books/UnlockSheet";
@@ -40,8 +39,8 @@ function priceText(tx: BooksTx, b: Book): string {
 }
 
 export default function BooksScreen() {
+  const gutter = useGutter();
   const tx = useBooksCopy();
-  const ago = useAgo();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
@@ -136,7 +135,6 @@ export default function BooksScreen() {
               <ProgressBar value={current.progress?.overall || 0} style={{ marginTop: 12, maxWidth: 220 }} />
               <Text style={[styles.meta, { marginTop: 8 }]}>
                 {tx("progressLine", { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
-                {current.progress?.updatedAt ? ` · ${tx("syncedWhen", { when: ago(current.progress.updatedAt) })}` : ""}
               </Text>
             </>
           ) : heroBook.description ? (
@@ -165,7 +163,7 @@ export default function BooksScreen() {
           </Pressable>
         ) : null}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 12 }} style={{ marginHorizontal: -12 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: gutter }} style={{ marginHorizontal: -gutter }}>
         {books.map((b) => (
           <Pressable key={b.id} onPress={() => openBook(b)} onLongPress={() => holdBook(b)} accessibilityRole="button" style={{ width: 84 }}>
             <BookCover book={b} width={84} />
@@ -198,7 +196,7 @@ export default function BooksScreen() {
         ? home.friends.map((f, i) => bookRow(
             f.book,
             f.readerCount > 1
-              ? tx("friendsMore", { name: (f.readers[0]?.displayName || f.readers[0]?.username || "").split(" ")[0], n: formatCount(f.readerCount - 1) })
+              ? tx("friendsMore", { name: (f.readers[0]?.displayName || f.readers[0]?.username || "").split(" ")[0], count: f.readerCount - 1, n: formatCount(f.readerCount - 1) })
               : tx("friendsOne", { name: f.readers[0]?.displayName || f.readers[0]?.username || "", n: f.chapterNo }),
             <PeopleStack people={f.readers} size={16} />,
             i === home.friends.length - 1,
@@ -302,13 +300,13 @@ export default function BooksScreen() {
       </ScreenHeader>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#FFFFFF" />}
       >
         {/* The shelves sit in a chip row under the header, as on web: in the
             header pill, beside search and Write, the last one was cut off. */}
-        <View style={{ marginHorizontal: -12 }}>
+        <View style={{ marginHorizontal: -gutter }}>
           <PageTabs<Tab>
             value={tab}
             onChange={(next) => { setTab(next); setQuery(""); }}
@@ -389,12 +387,13 @@ function RowsSkeleton() {
 
 /** Serials: new chapters, each with its writer, cover and first lines. */
 function ChaptersSkeleton() {
+  const gutter = useGutter();
   const c = useBookColors();
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <ChapterPane>
         {[0, 1, 2].map((i) => (
-          <View key={i} style={{ padding: 12, borderBottomWidth: i < 2 ? StyleSheet.hairlineWidth : 0, borderBottomColor: c.hairline }}>
+          <View key={i} style={{ paddingVertical: 12, paddingHorizontal: gutter, borderBottomWidth: i < 2 ? StyleSheet.hairlineWidth : 0, borderBottomColor: c.hairline }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               {bone(32, 32, { borderRadius: 16 })}
               <View style={{ flex: 1 }}>{bone("34%", 13)}{bone("52%", 11, { marginTop: 7 })}</View>
@@ -413,7 +412,8 @@ function ChaptersSkeleton() {
 
 /** The new chapters bring their own side padding: edge to edge on the open page, one pane over a scene. */
 function ChapterPane({ children }: React.PropsWithChildren) {
-  return <View style={{ marginHorizontal: -12, marginTop: 8 }}><ScenePane edge>{children}</ScenePane></View>;
+  const gutter = useGutter();
+  return <View style={{ marginHorizontal: -gutter, marginTop: 8 }}><ScenePane edge>{children}</ScenePane></View>;
 }
 
 const styles = StyleSheet.create({

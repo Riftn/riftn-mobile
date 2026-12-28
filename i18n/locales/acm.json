@@ -681,7 +681,6 @@
     "3e284681b695": "الجاز",
     "3e4443e52275": "خطأ غير معروف",
     "3e630d2964a0": "نوفمبر",
-    "3e8ec7933cc7": "لا يتوفر إعادة التعبئة في الوقت الحالي. حاول مجددًا قريبًا.",
     "3e9abebf2d88": "تمت عملية سولانا انتهاء المدة. حاول مرة أخرى.",
     "3eff4d981d60": "لما بتحتاج {{value1}} توكنز عشان تشتري هذو الحساب.",
     "3f64cf58aa44": "خطأ في الشبكة أثناء التواصل مع المساعد",
@@ -7090,7 +7089,6 @@
     "endSpaceConfirm": "تنهي “{{title}}”؟ راح ينقطع البث عن الكل.",
     "endThisStage": "إنهاء هاي الغرفة الصوتية",
     "ended": "انتهى",
-    "hostedBy": "يقدّمه",
     "hostingEmptyTitle": "ما بعد بالأرشيف شي",
     "live": "مباشر",
     "liveCount": "({{count}} مباشر)",
@@ -7524,25 +7522,6 @@
     "lyricsNone": "لا توجد كلمات"
   },
   "transfer": {
-    "arcTitle": "إرسال USDC على Arc",
-    "recipientAddress": "عنوان المستلم",
-    "invalidAddress": "اكتب عنوان 0x صحيح",
-    "arcFeeNote": "رسوم شبكة Arc تندفع بـ USDC من هذا الرصيد.",
-    "unlockToSend": "افتح محفظتك حتى ترسل.",
-    "arcUnavailable": "Arc مو متاح لهذا الحساب هسه.",
-    "title": "تحويل التوكنات",
-    "enterAmount": "أدخل مبلغ",
-    "balance": "الرصيد: {{balance}}",
-    "insufficient": "الرصيد ما يكفي",
-    "toSelfHint": "ما تگدر تحول لنفسك",
-    "searchUser": "دوّر على مستخدم",
-    "searchPlaceholder": "أدخل اسم المستخدم أو الصق العنوان",
-    "clearRecipient": "امسح المستلم",
-    "transferringTo": "تحويل إلى",
-    "transferring": "دا يحوّل...",
-    "sent": "انبعث التحويل",
-    "toSelf": "ما تگدر تدز توكنات لنفسك",
-    "insufficientOnChain": "الرصيد على الشبكة ما يكفي لهذا التوكن"
   },
   "converter": {
     "tileSourceKind": "{{source}} · {{kind}}",
@@ -7618,7 +7597,6 @@
     "tips": "إكراميات",
     "ppv": "مشاهدات مباشرة",
     "ppvSales": "مبيعات PPV",
-    "total": "المجموع",
     "tipsReceived": "إكراميات واصلة",
     "recentTransactions": "آخر المعاملات",
     "tipReceived": "إكرامية واصلة"
@@ -8770,19 +8748,14 @@
     "lyricsFailed": "ما قدرنا نكتب الكلمات"
   },
   "assets": {
-    "arcUsdc": "USDC على Arc",
     "send": "إرسال",
-    "topUp": "شحن",
     "bridge": "جسر",
     "comingSoon": "قريباً",
-    "title": "الأصول",
     "held": "محتفظ بيه",
     "staked": "مركون",
-    "gotIt": "فهمت",
     "otherBalancesNote": "باقي أرصدتك على {{network}} (تشين {{chainId}}) بس. {{gas}} هو رصيد الغاز مالتك. القيم تتأخر ثواني. سوّي جسر أو حوّل الأصول لـ {{network}} حتى تستخدمها هنا.",
     "tokensAndStocks": "توكنز وأسهم",
-    "dhbPositionNote": "هذا هو وضع التوكنات بالكامل لديك — محتفظ بها بالإضافة إلى مخزنة، عبر Base و BNB Chain. معظمها عادة ما يكون مخزنًا، لذا هذا أكبر مما يمكنك إنفاقه الآن.",
-    "stakedIncludesUnstaking": "تشمل التوكنات المخزنة أي شيء طلبته إلغاء تخزينه ولكن لم تستلمه بعد."
+    "dhbPositionNote": "هذا هو وضع التوكنات بالكامل لديك — محتفظ بها بالإضافة إلى مخزنة، عبر Base و BNB Chain. معظمها عادة ما يكون مخزنًا، لذا هذا أكبر مما يمكنك إنفاقه الآن."
   },
   "feedCard": {
     "reactionTip": "دوس مطوّل على زر الإعجاب حتى تطلع تفاعلات أكثر",
@@ -13857,7 +13830,6 @@
     "launched": "تم إطلاق {{symbol}}",
     "launching": "جارٍ الإطلاق…",
     "liveActivity": "نشاط مباشر",
-    "marketCap": "القيمة السوقية",
     "max5mb": "بحد أقصى 5 ميجابايت",
     "mcap": "رسملة سوقية",
     "mcapToGraduation": "{{current}} / {{target}} رسملة سوقية للتخرج",
@@ -14041,7 +14013,6 @@
     "topUpDone": "تمت إضافة {{amount}} إلى رموز اشتراكك",
     "topUpFailed": "تعذر إضافة رموز الاشتراك",
     "untradableTokens": "هذوله توكنات اشتراك ما تنكدر تتبدل",
-    "withdraw": "اسحب",
     "close": "إغلاق",
     "tokenAmount": "{{amount}} توكن",
     "subscriptionTokensOnly": "للتوليد بالذكاء الاصطناعي فقط",

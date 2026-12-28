@@ -143,7 +143,7 @@ export default function SignInTvScreen() {
               autoCorrect={false}
               autoFocus
               maxLength={9}
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-4 text-white text-2xl font-bold"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-4 py-4 text-white text-2xl font-bold"
               style={{ letterSpacing: 6, textAlign: 'center' }}
             />
 

@@ -100,7 +100,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
               ? <Text className="text-sm text-theme-neutrals-300">{t('editor.voiceClone.owned', { name: status.voiceName ?? '' })}</Text>
               : <>
                 <TextInput value={name} onChangeText={setName} maxLength={40} placeholder={t('editor.voiceClone.defaultName')} placeholderTextColor="rgba(255,255,255,0.4)"
-                  className="rounded-xl border border-white/15 px-3 py-2.5 text-sm text-theme-neutrals-100" />
+                  className="rounded-[12px] border border-white/15 px-3 py-2.5 text-sm text-theme-neutrals-100" />
                 <Pressable accessibilityRole="button" disabled={busy} className={pill}
                   onPress={() => { void (recorder.isRecording ? recorder.stopRecording() : recorder.startRecording()); }}>
                   <Text className="text-sm text-theme-neutrals-100">{recorder.isRecording ? `${t('editor.voiceClone.stop')} · ${Math.floor(recorder.elapsedMs / 1000)}s` : t('editor.voiceClone.record')}</Text>

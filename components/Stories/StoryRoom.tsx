@@ -7,10 +7,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { getStoryComments, type StoryComment } from "../../services/stories.service";
+import { type StoryComment } from "../../services/stories.service";
 import { avatarOf } from "./story-utils";
 import { MomentHeart } from "./MomentIcons";
 import { BoldText } from "../../libs/bold-markup";
@@ -23,17 +22,6 @@ export const TEXT_SHADOW = {
   textShadowOffset: { width: 0, height: 1 },
   textShadowRadius: 4,
 } as const;
-
-export function useMomentComments(itemId: string | undefined, signedIn: boolean, enabled: boolean) {
-  return useQuery({
-    queryKey: ["moment-room-comments", itemId, signedIn],
-    queryFn: () => getStoryComments(itemId!, signedIn),
-    enabled: !!itemId && enabled,
-    staleTime: 10_000,
-    refetchInterval: 15_000,
-    retry: false,
-  });
-}
 
 const nameOfComment = (c: StoryComment) => personName(c.author);
 

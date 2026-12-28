@@ -16,7 +16,7 @@
  *
  * Signing: the source chain is usually not the app's active chain (Arc never
  * is), so a Safe signer is built for it on demand from the device key — the
- * same Safe address on every chain, as libs/arc-wallet.ts does for Arc. The
+ * same Safe address on every chain. The
  * active chain is never switched, so the sheet's Base contracts stay valid.
  *
  * Every hop pays the payer's own address, so an interrupted flow leaves USDC

@@ -234,7 +234,6 @@ export default function LaunchpadCoinScreen() {
         {DIGITAL_PURCHASES_ENABLED && <TradePanel token={token} />}
 
         <PageSection>
-          <Row k={t("launchpad.marketCap")} v={fmtUsd(token.market_cap_usd)} />
           <Row k={t("launchpad.volume24h")} v={fmtUsd(token.volume_24h)} />
           <Row
             k={t("launchpad.supplySold")}
@@ -244,7 +243,6 @@ export default function LaunchpadCoinScreen() {
             k={t("launchpad.curve")}
             v={t(CURVE_KEYS[token.curve_type ?? "standard"] ?? "launchpad.curveStandard")}
           />
-          <Row k={t("launchpad.pair")} v={tokenLabel()} />
         </PageSection>
 
         <FeeBreakdown />
@@ -274,7 +272,7 @@ export default function LaunchpadCoinScreen() {
 
   return (
     <View style={styles.root}>
-      <ScreenHeader title={token ? `$${token.symbol}` : t("launchpad.title")} subtitle={token?.name} />
+      <ScreenHeader title={t("launchpad.title")} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <ScrollView
           contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}

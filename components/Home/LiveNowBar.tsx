@@ -294,7 +294,6 @@ export function LiveNowRow({
           <View style={styles.subRow}>
             {single ? (
               <>
-                {single.kind === "stage" ? <Text style={styles.sub}>{t("stages.hostedBy")} </Text> : null}
                 <NameWithBadge item={single} />
                 {single.displayName ? (
                   <Text style={[styles.sub, styles.shrink]} numberOfLines={1}>
@@ -457,7 +456,6 @@ export function LiveNowSheet({ items, onOpen }: { items: LiveNowItem[]; onOpen: 
                 {item.title}
               </Text>
               <View style={styles.subRow}>
-                {item.kind === "stage" ? <Text style={styles.sub}>{t("stages.hostedBy")} </Text> : null}
                 <NameWithBadge item={item} />
               </View>
             </View>

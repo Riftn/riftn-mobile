@@ -1346,7 +1346,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "lỗi không xác định",
     "3e630d2964a0": "Tháng 11",
-    "3e8ec7933cc7": "Nạp tiền hiện không khả dụng. Hãy thử lại sau ít phút.",
     "3e9abebf2d88": "Giao dịch Solana đã hết hạn. Vui lòng thử lại.",
     "3eff4d981d60": "Bạn cần {{value1}} token để mua tài khoản này.",
     "3f64cf58aa44": "Lỗi mạng khi nói chuyện với trợ lý",
@@ -7164,7 +7163,6 @@
     "endSpaceConfirm": "Kết thúc \"{{title}}\"? Nó sẽ ngừng phát sóng cho mọi người.",
     "endThisStage": "Kết thúc phòng âm thanh này",
     "ended": "Đã kết thúc",
-    "hostedBy": "Tổ chức bởi",
     "hostingEmptyTitle": "Chưa có gì trong kho lưu trữ",
     "live": "TRỰC TIẾP",
     "liveCount": "({{count}} trực tiếp)",
@@ -7598,25 +7596,6 @@
     "lyricsNone": "Không tìm thấy lời"
   },
   "transfer": {
-    "arcTitle": "Gửi USDC trên Arc",
-    "recipientAddress": "Địa chỉ người nhận",
-    "invalidAddress": "Nhập địa chỉ 0x hợp lệ",
-    "arcFeeNote": "Phí mạng Arc được trả bằng USDC từ số dư này.",
-    "unlockToSend": "Mở khóa ví để gửi.",
-    "arcUnavailable": "Arc hiện không khả dụng cho tài khoản này.",
-    "title": "Chuyển token",
-    "enterAmount": "Nhập số lượng",
-    "balance": "Số dư: {{balance}}",
-    "insufficient": "Số dư không đủ",
-    "toSelfHint": "Bạn không thể chuyển cho chính mình",
-    "searchUser": "Tìm người dùng",
-    "searchPlaceholder": "Nhập tên người dùng hoặc dán địa chỉ",
-    "clearRecipient": "Xóa người nhận",
-    "transferringTo": "Chuyển đến",
-    "transferring": "Đang chuyển...",
-    "sent": "Đã gửi chuyển khoản",
-    "toSelf": "Bạn không thể gửi token cho chính mình",
-    "insufficientOnChain": "Số dư trên chuỗi không đủ cho token này"
   },
   "converter": {
     "title": "Nhập một video",
@@ -7692,7 +7671,6 @@
     "tips": "Tiền tip",
     "ppv": "Phí xem thêm",
     "ppvSales": "Doanh thu PPV",
-    "total": "Tổng",
     "tipsReceived": "Tiền tip đã nhận",
     "recentTransactions": "Giao dịch gần đây",
     "tipReceived": "Đã nhận tip"
@@ -8877,19 +8855,14 @@
     "lyricsFailed": "Không tạo được lời bài hát"
   },
   "assets": {
-    "arcUsdc": "USDC trên Arc",
     "send": "Gửi",
-    "topUp": "Nạp thêm",
     "bridge": "Cầu nối",
     "comingSoon": "sắp ra mắt",
-    "title": "Tài sản",
     "held": "Đang giữ",
     "staked": "Đang stake",
-    "gotIt": "Đã hiểu",
     "otherBalancesNote": "Các số dư khác của bạn chỉ nằm trên {{network}} (chuỗi {{chainId}}). {{gas}} là số dư gas của bạn. Giá trị có thể trễ vài giây. Hãy chuyển tài sản sang {{network}} để dùng ở đây.",
     "tokensAndStocks": "Token & cổ phiếu",
-    "dhbPositionNote": "Đây là toàn bộ vị thế token của bạn — đã giữ và đã stake, trên chuỗi Base và BNB. Hầu hết chúng thường được stake, vì vậy con số này lớn hơn số bạn có thể chi tiêu ngay bây giờ.",
-    "stakedIncludesUnstaking": "Token đã stake bao gồm bất kỳ thứ gì bạn đã yêu cầu bỏ stake nhưng chưa nhận lại."
+    "dhbPositionNote": "Đây là toàn bộ vị thế token của bạn — đã giữ và đã stake, trên chuỗi Base và BNB. Hầu hết chúng thường được stake, vì vậy con số này lớn hơn số bạn có thể chi tiêu ngay bây giờ."
   },
   "feedCard": {
     "reactionTip": "Nhấn giữ nút thích để có thêm cảm xúc",
@@ -14029,7 +14002,6 @@
     "imageFilesOnly": "Chỉ tập tin hình ảnh",
     "imageHint": "PNG/JPG/GIF · tối đa 5MB",
     "liveActivity": "Hoạt động trực tiếp",
-    "marketCap": "Vốn hóa thị trường",
     "max5mb": "Tối đa 5MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap đến ngày tốt nghiệp",
     "mockTradeNote": "Giao dịch mô phỏng",
@@ -14228,7 +14200,6 @@
     "topUpDone": "{{amount}} đã được thêm vào mã thông báo đăng ký của bạn",
     "topUpFailed": "Không thể thêm mã thông báo đăng ký",
     "untradableTokens": "Đây là những token đăng ký không thể giao dịch",
-    "withdraw": "Rút tiền",
     "close": "Đóng",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Chỉ dành cho thế hệ AI",

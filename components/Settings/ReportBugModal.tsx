@@ -51,7 +51,7 @@ export default function ReportBugModal({ visible, onClose, context }: Props) {
     <View className="p-5">
       <Text className="text-white font-bold text-lg mb-2">{t('quickActions.question')}</Text>
       <Text className="text-theme-neutrals-400 text-sm mb-4">{t('quickActions.publicNotice')}</Text>
-      <TextInput accessibilityLabel={t('quickActions.question')} value={message} onChangeText={setMessage} maxLength={1500} multiline textAlignVertical="top" placeholder={t('quickActions.placeholder')} placeholderTextColor="#888" className="bg-theme-neutrals-800 text-white border border-theme-neutrals-700 rounded-xl p-3 min-h-28" />
+      <TextInput accessibilityLabel={t('quickActions.question')} value={message} onChangeText={setMessage} maxLength={1500} multiline textAlignVertical="top" placeholder={t('quickActions.placeholder')} placeholderTextColor="#888" className="bg-theme-neutrals-800 text-white border border-theme-neutrals-700 rounded-[12px] p-3 min-h-28" />
       <View className="my-3">{attachment ? <View>
         <Image accessibilityLabel={t('quickActions.screenshot')} source={{ uri: attachment.uri }} style={{ height: 140, width: '100%', borderRadius: 12 }} resizeMode="contain" />
         <TouchableOpacity accessibilityRole="button" onPress={() => setAttachment(null)} className="py-3"><Text className="text-theme-neutrals-400 text-sm">{t('quickActions.removeScreenshot')}</Text></TouchableOpacity>

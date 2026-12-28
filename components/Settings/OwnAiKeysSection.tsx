@@ -150,7 +150,7 @@ export default function OwnAiKeysSection() {
                     placeholder={t('ownKeys.paste', 'Paste your {{name}} key', { name: row.label })}
                     placeholderTextColor="#52525b"
                     onSubmitEditing={() => void save(row)}
-                    className="flex-1 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+                    className="flex-1 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm"
                   />
                   <TouchableOpacity
                     onPress={() => void save(row)}

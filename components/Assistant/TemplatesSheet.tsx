@@ -235,7 +235,7 @@ const s = StyleSheet.create({
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { color: '#F9FBFF', fontSize: 18, fontWeight: '700' },
   scrollContent: { paddingVertical: 8, paddingBottom: 32 },
-  search: { marginHorizontal: 20, marginTop: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', color: '#F9FBFF', fontSize: 14 },
+  search: { marginHorizontal: 20, marginTop: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', color: '#F9FBFF', fontSize: 14 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
