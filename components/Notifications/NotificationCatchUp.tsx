@@ -1,4 +1,5 @@
 import React from 'react';
+import { dropZeroCounts } from '../../libs/drop-zero-counts';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
@@ -63,9 +64,9 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
   const disabled = state.busy || !!state.pending;
   const status = state.status;
   const statusText = status?.key === 'sent'
-    ? t('notifications.catchUp.sent', { defaultValue: '{{count}} sent · {{failed}} failed', count: status.count, failed: status.failed })
+    ? dropZeroCounts(t('notifications.catchUp.sent', { defaultValue: '{{count}} sent · {{failed}} failed', count: status.count, failed: status.failed }))
     : status?.key === 'cleared'
-      ? t('notifications.catchUp.cleared', { defaultValue: '{{count}} marked read · {{failed}} failed', count: status.count, failed: status.failed })
+      ? dropZeroCounts(t('notifications.catchUp.cleared', { defaultValue: '{{count}} marked read · {{failed}} failed', count: status.count, failed: status.failed }))
       : status && t('notifications.catchUp.' + status.key, {
         defaultValue: {
           empty: 'You have no unread notifications in this view.',

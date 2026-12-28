@@ -42,6 +42,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import StageSoundboard from "./StageSoundboard";
 import { ListenerTimer } from "../../libs/listener-timer";
 import StageMusicDeck from "./StageMusicDeck";
+import StageGifts from "./StageGifts";
 import StageScreenShare from "./StageScreenShare";
 import { useBookBoost, useSuperpowers } from "../../hooks/useSuperpowers";
 import { toastError, toastSuccess } from "../../libs";
@@ -1384,6 +1385,7 @@ const LiveStageModal: React.FC = () => {
           <KeyboardSpace />
         </KeyboardAvoidingView>
       </View>
+      <StageGifts key={currentSpace.id} stageId={currentSpace.id} host={currentSpace.host_wallet_address} />
       <WhenOpened open={tipOpen}>
         {() => (
           <GlassTipSheet
@@ -1392,6 +1394,7 @@ const LiveStageModal: React.FC = () => {
             toAddress={currentSpace.host_wallet_address || ""}
             recipientName={currentSpace.host_username || undefined}
             tipContext="user"
+            stageId={currentSpace.id}
           />
         )}
       </WhenOpened>

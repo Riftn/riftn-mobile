@@ -138,6 +138,8 @@ export function tipWithAppTokens(input: {
   selectedTier?: string; message?: string;
   /** The sender's own recording of that line, from uploadTipVoice. */
   voice?: string;
+  /** The stage its host is tipped in: everyone in it sees the gift. */
+  stageId?: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {
   return apiClient.post("/app-tokens/tip", input);
 }

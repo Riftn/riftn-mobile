@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { appLocale } from "../../libs/date.util";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
 export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "tv";
@@ -64,7 +65,7 @@ export function elapsed(at?: string | null) {
   const [size, unit, short] = steps.find(step => age >= step[0]) ?? steps[5];
   const n = Math.max(1, Math.floor(age / size));
   if (typeof Intl.RelativeTimeFormat !== "function") return n + short;
-  return new Intl.RelativeTimeFormat(undefined, { style: "narrow" }).format(-n, unit);
+  return new Intl.RelativeTimeFormat(appLocale(), { style: "narrow" }).format(-n, unit);
 }
 
 export interface Extra {
@@ -131,7 +132,7 @@ export function detailOf(row: Extra) {
   if (row.detail) return row.detail;
   if (row.kind !== "event" && !row.kind.startsWith("scheduled")) return elapsed(row.at);
   const date = new Date(row.at);
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(appLocale(), {
     ...(date.toDateString() === new Date().toDateString() ? {} : { weekday: "short" as const }),
     hour: "numeric", minute: "2-digit",
   });

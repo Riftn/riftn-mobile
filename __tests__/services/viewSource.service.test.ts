@@ -48,4 +48,11 @@ describe("source rows", () => {
     expect(rows.map(r => r.key)).toEqual(["feed", "link", "profile", "search", "other"]);
     expect(rows.reduce((s, r) => s + r.pct, 0)).toBe(100);
   });
+
+  it("keeps places used before, with 0 when unused in the range", () => {
+    const all = { feed: 71, notification: 5, chat: 4, link: 1, other: 3 };
+    const list = (range: Record<string, number>) => sourceRows(range, all).map(r => `${r.key} ${r.n}`);
+    expect(list({ feed: 2, chat: 2, other: 2 })).toEqual(["feed 2", "chat 2", "notification 0", "link 0", "other 2"]);
+    expect(list({})).toEqual(["feed 0", "notification 0", "chat 0", "link 0", "other 0"]);
+  });
 });

@@ -19,7 +19,7 @@ import { formatCompactNumber, toastError, toastSuccess } from "../../libs";
 import { getClaimBountySignature, type BountySignature } from "../../services/nft.service";
 import { getAppBountyStatus, type AppBountyStatus } from "../../services/app-tokens.service";
 import { formatCount } from "../../libs/format-count";
-import { errorLine } from "../../libs/friendly-error";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useStreamControllerContract, useWeb3Provider } from "../../hooks/use-web3";
 import { isV3Chain } from "../../config/constants";
 import { ethers } from "ethers";
@@ -50,7 +50,8 @@ interface ClaimState {
   viewerClaimed: boolean;
   commentorClaimed: boolean;
   loading: boolean;
-  error?: string;
+  /** The check itself didn't get through, so nobody can say yet who is eligible. */
+  unsure?: boolean;
   /** A bounty held from the poster's app balance: paid out on its own, nothing to claim. */
   auto?: AppBountyStatus;
 }
@@ -98,7 +99,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
 
   const checkEligibility = useCallback(async () => {
     if (!tokenId || !isSignedIn || isMinter) return;
-    setClaimState((prev) => ({ ...prev, loading: true, error: undefined }));
+    setClaimState((prev) => ({ ...prev, loading: true, unsure: false }));
     try {
       const response = await getClaimBountySignature(tokenId);
       if ((response as any).autoPaid) {
@@ -128,7 +129,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       setClaimState((prev) => ({
         ...prev,
         loading: false,
-        error: errorLine(e, t("bounty.eligibilityFailed")),
+        unsure: true,
         viewerSignature: undefined,
         commentorSignature: undefined,
       }));
@@ -275,6 +276,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
         </Text>
       );
     }
+    if (claimState.unsure) return null;
     if (canClaim) {
       return (
         <TouchableOpacity
@@ -370,9 +372,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
             </View>
           </View>
 
-          {claimState.error && (
-            <Text style={styles.errorText}>{claimState.error}</Text>
-          )}
+          {claimState.unsure && <LoadErrorState compact onRetry={checkEligibility} />}
 
           {claimState.auto ? <Text style={styles.footerText}>{t(claimState.auto.ended ? "appTokens.bountyEnded" : "appTokens.bountyAutoPayViewer")}</Text> : null}
         </>
@@ -593,11 +593,6 @@ const styles = StyleSheet.create({
     color: "#F9FBFF",
     fontSize: 16,
     fontWeight: "700",
-  },
-  errorText: {
-    color: "#F4F4F5",
-    fontSize: 12,
-    marginBottom: 8,
   },
   footerText: {
     color: "#6F7174",

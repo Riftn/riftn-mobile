@@ -1,4 +1,5 @@
 import { CharCount } from "../ui/CharCount";
+import { dropZeroCounts } from '../../libs/drop-zero-counts';
 import React,{useEffect,useRef,useState} from 'react';
 import {View,Text,TextInput,TouchableOpacity} from 'react-native';
 import PageContentSkeleton from '../common/PageContentSkeleton';
@@ -51,7 +52,7 @@ export default function InviteFollowers({open,onClose,communityId,slug,wallet}:{
     return <TouchableOpacity key={address} disabled={busy} accessibilityRole="checkbox" accessibilityState={{checked,disabled:busy}} onPress={()=>setSelected(value=>checked?value.filter(item=>item!==address):[...value,address])} style={{paddingVertical:10,flexDirection:'row',alignItems:'center',gap:12}}><Tick checked={checked} /><Text style={{color:'white',flex:1}} numberOfLines={1}>{row.displayName||row.username||<PersonName address={address} />}</Text></TouchableOpacity>;
    })}
   </SheetScrollView>
-  {!!Object.keys(results).length&&<Text accessibilityLiveRegion="polite" style={{color:'#a1a1aa'}}>{t('communities.followerInvites.summary',Object.fromEntries(['sent','skipped','review','failed'].map(status=>[status,Object.values(results).filter(value=>value===status).length])))}</Text>}
+  {!!Object.keys(results).length&&<Text accessibilityLiveRegion="polite" style={{color:'#a1a1aa'}}>{dropZeroCounts(t('communities.followerInvites.summary',Object.fromEntries(['sent','skipped','review','failed'].map(status=>[status,Object.values(results).filter(value=>value===status).length]))))}</Text>}
   {failed&&<Text style={{color:'#fca5a5'}}>{t('communities.followerInvites.error')}</Text>}
   {(page>1||hasMore)&&<View style={{flexDirection:'row',gap:8}}>{button(t('communities.followerInvites.previous'),()=>setPage(value=>value-1),busy||page===1)}{button(t('communities.followerInvites.next'),()=>setPage(value=>value+1),busy||followers.isFetching||!hasMore)}</View>}
   {button(busy?t('communities.followerInvites.sending'):selected.length?t('communities.followerInvites.send',{count:selected.length}):t('communities.followerInvites.title'),send,busy||!selected.length||followers.isFetching,true)}
