@@ -121,10 +121,10 @@ const CrossPostPicker: React.FC<{ onManage: () => void }> = ({ onManage }) => {
         <TouchableOpacity
           onPress={onManage}
           accessibilityRole="button"
-          className="px-2.5 py-1 rounded-lg"
-          style={{ borderWidth: 1, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.2)" }}
+          className="px-1.5 py-1"
+          hitSlop={8}
         >
-          <Text className="text-theme-neutrals-400 text-xs">{t("multiPost.manage")}</Text>
+          <Text className="text-white/80 text-xs font-medium">{t("multiPost.manage")}</Text>
         </TouchableOpacity>
       </View>
     </View>

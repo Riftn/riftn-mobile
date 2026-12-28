@@ -79,6 +79,8 @@ const SYSTEM_CONTROL_SURFACE = {
 };
 
 /** What a picked key adds to its theme's key: a raised fill and a brighter rim. */
+// Written white on black. In light mode the colour pass turns it into ink with white words.
+const SOLID_PICKED = { pickedSolid: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderTopColor: '#FFFFFF' }, pickedInk: '#000000' };
 const pickedKey = (fill: ColorValue | undefined, ink: string) => ({ backgroundColor: fill, borderColor: ink, borderTopColor: ink });
 
 /** The same see-through colour, two and a half times as strong. */
@@ -403,6 +405,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     },
     foreground: '#FFFFFF',
     picked: pickedKey('rgba(255,255,255,0.14)', '#FFFFFF'),
+    ...SOLID_PICKED,
     ownedSurfaces: [],
     keepsMain: true,
     // Buttons in a dark room (the live viewer) keep System's glass.
@@ -417,6 +420,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } : SYSTEM_CONTROL_SURFACE,
     foreground: '#FFFFFF',
     picked: pickedKey(theme === 'minimal' ? '#262626' : 'rgba(255,255,255,0.28)', '#FFFFFF'),
+    ...SOLID_PICKED,
     ownedSurfaces: [],
   }, [skin, theme, isLight, accentFill]);
   setControlMaterial(controlMaterial);

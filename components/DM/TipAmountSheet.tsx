@@ -207,10 +207,10 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
                       onPress={() => handlePreset(amount)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className={isSelected ? "bg-white/20 border-white/30" : "bg-white/5 border-white/10"}
+                      className={isSelected ? "bg-white border-white" : "bg-white/5 border-white/10"}
                       style={styles.presetChip}
                     >
-                      <Text style={styles.presetText}>
+                      <Text style={[styles.presetText, isSelected && { color: "#000000" }]}>
                         {formatPreset(amount)}
                       </Text>
                       <Image

@@ -91,7 +91,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
                 activeOpacity={0.8}
                 className={`mr-2 px-3 py-2 rounded-xl border ${
                   selected
-                    ? "bg-white/20 border-white/30"
+                    ? "bg-white border-white"
                     : "bg-white/5 border-white/10"
                 }`}
                 hitSlop={{ top: 6, bottom: 6 }}
@@ -100,7 +100,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
               >
                 <Text
                   className={`text-xs font-medium ${
-                    selected ? "text-white" : "text-white/60"
+                    selected ? "text-black" : "text-white/60"
                   }`}
                 >
                   {t(`videoLooks.${look.id}`)}

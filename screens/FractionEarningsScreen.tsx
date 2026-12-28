@@ -26,7 +26,6 @@ import { appLocale } from "../libs/date.util";
 import { PAGE_LEAD } from "../libs/pageLead";
 import { tokenLabel } from "../libs/token-label";
 import { theme } from "../theme";
-import { useAppTheme } from "../context/ThemeContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   getFractionEarnings,
@@ -72,9 +71,7 @@ function shortDate(iso: string): string {
 
 function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: FractionEarningsRole; onOpen: () => void }) {
   const { t } = useTranslation();
-  const { isLight } = useAppTheme();
-  // Only what is still owed is marked. Light themes need the deep shade.
-  const owedInk = isLight ? "#111114" : "#FFFFFF";
+  // Only what is still owed is marked.
   const title = item.post?.deleted
     ? t("fractionEarnings.removedPost", { defaultValue: "Removed post" })
     : item.post?.name?.trim() || t("fractions.postNumber", { id: item.tokenId });
@@ -96,7 +93,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
           {exactTokens(item.amount)} <Text style={styles.unit}>{tokenLabel()}</Text>
         </Text>
         <Text style={styles.rowMeta} numberOfLines={1}>
-          <Text style={[styles.status, !item.paid && { color: owedInk }]}>
+          <Text style={[styles.status, !item.paid && { color: "#FFFFFF" }]}>
             {item.paid
               ? t("fractionEarnings.statusPaid", { defaultValue: "Paid" })
               : t("fractionEarnings.statusOwed", { defaultValue: "Owed" })}

@@ -179,8 +179,8 @@ function LockedMediaInner({ message, isMine, width, onImagePress, onVideoPress, 
           testID="dm-locked-file"
           className="flex-row items-center rounded-xl px-3 py-2.5 bg-theme-neutrals-800 border border-theme-neutrals-700"
         >
-          <View className="w-10 h-10 rounded-lg bg-theme-neutrals-700 items-center justify-center mr-2.5">
-            <Icon name={realUrl ? "FileText" : "Lock"} size={18} color="#fff" />
+          <View className="mr-2.5">
+            <Icon name={realUrl ? "FileText" : "Lock"} size={20} color="#fff" />
           </View>
           <View className="flex-1">
             <Text className="text-white text-[13px] font-medium" numberOfLines={1}>{name || t("superpowers.locked", "Locked")}</Text>

@@ -165,10 +165,8 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
                 <Text style={{ color: MUTED, fontSize: 13 }}>{t("quiz.pointsLabel")}</Text>
                 <View style={{ flexDirection: "row", gap: 8 }}>
                   {POINTS.map((p) => (
-                    <Pressable key={p} onPress={() => setDraft((d) => ({ ...d, pointsPerQuestion: p }))} accessibilityRole="radio" accessibilityState={{ checked: draft.pointsPerQuestion === p }}>
-                      <View style={{ borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: draft.pointsPerQuestion === p ? WHITE : LINE, backgroundColor: draft.pointsPerQuestion === p ? "rgba(255,255,255,0.12)" : "transparent" }}>
-                        <Text style={{ color: WHITE, fontSize: 14 }}>{p}</Text>
-                      </View>
+                    <Pressable key={p} onPress={() => setDraft((d) => ({ ...d, pointsPerQuestion: p }))} accessibilityRole="radio" accessibilityState={{ checked: draft.pointsPerQuestion === p }} style={{ borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: draft.pointsPerQuestion === p ? "#FFFFFF" : LINE, backgroundColor: draft.pointsPerQuestion === p ? "#FFFFFF" : "rgba(255,255,255,0.06)" }}>
+                      <Text style={{ color: draft.pointsPerQuestion === p ? "#000000" : "#FFFFFF", fontSize: 14 }}>{p}</Text>
                     </Pressable>
                   ))}
                 </View>

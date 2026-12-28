@@ -1183,8 +1183,8 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                 /* A document has no thumbnail to show, so the chip carries the
                    name and size instead of an 80×80 Image of nothing. */
                 <View className="flex-row items-center bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-3 py-2 max-w-[260px]">
-                  <View className="w-9 h-9 rounded-lg bg-theme-neutrals-700 items-center justify-center mr-2.5">
-                    <Icon name={media.type === "audio" ? "Music" : "FileText"} size={18} color="#fff" />
+                  <View className="mr-2.5">
+                    <Icon name={media.type === "audio" ? "Music" : "FileText"} size={20} color="#fff" />
                   </View>
                   <View className="flex-1">
                     <Text className="text-white text-[13px] font-medium" numberOfLines={1}>

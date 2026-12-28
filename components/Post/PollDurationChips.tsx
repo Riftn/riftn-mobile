@@ -44,9 +44,9 @@ function PollDurationChips({ options, value, onChange, custom }: Props) {
       accessibilityRole="button"
       accessibilityState={{ selected }}
       hitSlop={4}
-      className={`rounded-lg border px-3 py-1.5 ${selected ? "bg-white/20 border-white/30" : "bg-white/5 border-white/10"}`}
+      className={`rounded-lg border px-3 py-1.5 ${selected ? "bg-white border-white" : "bg-white/5 border-white/10"}`}
     >
-      <Text className={`text-xs font-semibold ${selected ? "text-white" : "text-white/60"}`}>
+      <Text className={`text-xs font-semibold ${selected ? "text-black" : "text-white/60"}`}>
         {label}
       </Text>
     </Pressable>

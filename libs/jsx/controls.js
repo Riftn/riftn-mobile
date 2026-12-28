@@ -305,8 +305,8 @@ function controlProps(props) {
   if (!classFill && !ownMaterial && !neutral(fill)) return props;
   const base = classFill ? [props.style, material.surface] : paintStyle(props.style);
   const picked = isPicked(props);
-  // Picked and written solid white: over a scene that is the theme's accent,
-  // the same picked chip the page kit draws.
+  // Picked and written solid white: the same picked chip the page kit draws,
+  // the theme's accent over a scene and solid white (ink in light mode) elsewhere.
   if (picked && material.pickedSolid && isWhite(props, fill)) {
     return { ...props, style: withPicked(base, material.pickedSolid), children: paintChildren(props.children, material.pickedInk) };
   }

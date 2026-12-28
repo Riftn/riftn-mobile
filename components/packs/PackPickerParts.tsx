@@ -67,11 +67,11 @@ export function PackStrip({
           onPress={saved.onPress}
           accessibilityRole="tab"
           accessibilityState={{ selected: saved.active }}
-          className={`h-9 px-3 rounded-lg flex-row items-center justify-center ${saved.active ? "bg-white/15" : ""}`}
+          className={`h-9 px-3 rounded-lg flex-row items-center justify-center ${saved.active ? "bg-white" : ""}`}
           style={{ gap: 5 }}
         >
-          <Icon name="Bookmark" size={13} color={saved.active ? "#FFFFFF" : "#A1A1AA"} />
-          <Text className="text-[11px] font-semibold" style={{ color: saved.active ? "#FFFFFF" : "#A1A1AA" }}>
+          <Icon name="Bookmark" size={13} color={saved.active ? "#000000" : "#A1A1AA"} />
+          <Text className="text-[11px] font-semibold" style={{ color: saved.active ? "#000000" : "#A1A1AA" }}>
             {t("savedGifs.tab")}
           </Text>
         </Pressable>
@@ -81,9 +81,9 @@ export function PackStrip({
           onPress={() => onChange(null)}
           accessibilityRole="tab"
           accessibilityState={{ selected: active === null && !saved?.active }}
-          className={`h-9 px-3 rounded-lg items-center justify-center ${active === null && !saved?.active ? "bg-white/15" : ""}`}
+          className={`h-9 px-3 rounded-lg items-center justify-center ${active === null && !saved?.active ? "bg-white" : ""}`}
         >
-          <Text className={`text-[11px] font-semibold ${active === null && !saved?.active ? "text-white" : "text-theme-neutrals-400"}`}>
+          <Text className={`text-[11px] font-semibold ${active === null && !saved?.active ? "text-black" : "text-theme-neutrals-400"}`}>
             {leading}
           </Text>
         </Pressable>

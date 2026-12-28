@@ -37,7 +37,6 @@ const SellerTrustBadge: React.FC<Props> = ({ stats, compact }) => {
   if (settled === 0) {
     return (
       <View style={styles.row} accessibilityLabel={t("fractions.newSellerTitle")}>
-        <Icon name="Sparkles" size={11} color="#808089" />
         <Text style={[styles.text, { color: "#808089" }]}>{t("fractions.newSeller")}</Text>
       </View>
     );

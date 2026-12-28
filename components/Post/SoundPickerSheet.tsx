@@ -712,7 +712,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                 {readingFile
                   ? <ActivityIndicator size="small" color="#A1A1AA" />
                   : <Ionicons name="cloud-upload-outline" size={18} color="#A1A1AA" />}
-                <Text style={styles.chipTextOn}>
+                <Text style={styles.uploadText}>
                   {t("upload.uploadAudio")}
                 </Text>
               </TouchableOpacity>
@@ -826,10 +826,10 @@ const styles = StyleSheet.create({
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
   libraryRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16, marginBottom: 10 },
   chip: { height: 32, paddingHorizontal: 14, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "transparent" },
-  // Fills take the theme's control material, so the pick shows as a ring.
-  chipOn: { backgroundColor: "rgba(255,255,255,0.22)", borderColor: "rgba(255,255,255,0.75)" },
+  chipOn: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
   chipText: { fontSize: 14, fontWeight: "500", color: "rgba(255,255,255,0.7)" },
-  chipTextOn: { color: "#fff", fontWeight: "700" },
+  chipTextOn: { color: "#000000", fontWeight: "700" },
+  uploadText: { color: "#FFFFFF", fontWeight: "700" },
   libraryHint: { fontSize: 11, color: "#8A8D91", marginHorizontal: 16, marginBottom: 6 },
   artBtn: { width: 44, height: 44, borderRadius: 10, overflow: "hidden", marginRight: 12, backgroundColor: "rgba(255,255,255,0.1)" },
   artShade: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" },

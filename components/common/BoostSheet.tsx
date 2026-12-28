@@ -348,10 +348,10 @@ export default function BoostSheet({
                           )
                         }
                         className={`rounded-lg border px-3 py-1 ${
-                          picked ? "border-white/40 bg-white/15" : "border-white/10"
+                          picked ? "bg-white border-white" : "border-white/10"
                         }`}
                       >
-                        <Text className={`text-xs ${picked ? "text-white" : "text-zinc-400"}`}>
+                        <Text className={`text-xs ${picked ? "text-black" : "text-zinc-400"}`}>
                           {name}
                         </Text>
                       </Pressable>

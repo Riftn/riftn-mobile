@@ -1001,7 +1001,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           {isNewMember && (
             <>
               <SettingsToggleRow
-                icon="Sparkles"
+                icon="UserPlus"
                 label={t('settings.showAsNewMember', 'Show me as a new member')}
                 value={!newMemberOptedOut}
                 onValueChange={handleNewMemberToggle}

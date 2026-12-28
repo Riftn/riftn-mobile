@@ -511,7 +511,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
               accessibilityRole="button"
               accessibilityLabel={t("comments.addEmoji")}
             >
-              <Text style={{ fontSize: 18 }}>🙂</Text>
+              <Icon name="Smile" size={20} color="#8B8D90" />
             </Pressable>
           </View>
           {(!text.trim() || dictating) && !editing && !media ? (

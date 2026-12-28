@@ -104,11 +104,11 @@ const SplTokenSelector: React.FC<{
           onPress={() => onSelect(t.symbol)}
           className={`px-3 py-1.5 rounded-lg border ${
             active
-              ? "bg-white/15 border-white/30"
+              ? "bg-white border-white"
               : "bg-theme-neutrals-900 border-theme-neutrals-700"
           }`}
         >
-          <Text className={active ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
+          <Text className={active ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
             {ppvTokenLabel(t.symbol)}
           </Text>
         </TouchableOpacity>
@@ -513,10 +513,10 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     key={sym}
                     onPress={() => setPpvDraft((d) => ({ ...d, tokenSymbol: sym === "DHB" ? undefined : sym }))}
                     className={`px-3 py-1.5 rounded-lg border ${
-                      active ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
+                      active ? "bg-white border-white" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                     }`}
                   >
-                    <Text className={active ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
+                    <Text className={active ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                       {ppvTokenLabel(sym)}
                     </Text>
                   </TouchableOpacity>
@@ -762,10 +762,10 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                         setTokenGateDraft((d) => ({ ...d, tokenSymbol: tok.symbol, contractAddress: tok.address }));
                       }}
                       className={`px-3 py-1.5 rounded-lg border ${
-                        active ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
+                        active ? "bg-white border-white" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                       }`}
                     >
-                      <Text className={active ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
+                      <Text className={active ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                         {ppvTokenLabel(tok.symbol)}
                       </Text>
                     </TouchableOpacity>
@@ -779,10 +779,10 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     setTokenGateDraft((d) => ({ ...d, tokenSymbol: "", contractAddress: "" }));
                   }}
                   className={`px-3 py-1.5 rounded-lg border ${
-                    gateUseCustom ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
+                    gateUseCustom ? "bg-white border-white" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                   }`}
                 >
-                  <Text className={gateUseCustom ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
+                  <Text className={gateUseCustom ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                     {t("monetization.custom")}
                   </Text>
                 </TouchableOpacity>
@@ -795,10 +795,10 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     setTokenGateDraft((d) => ({ ...d, minAmount: d.nftTokenId ? d.minAmount : "1" }));
                   }}
                   className={`px-3 py-1.5 rounded-lg border ${
-                    gateUseNft ? "bg-white/15 border-white/30" : "bg-theme-neutrals-900 border-theme-neutrals-700"
+                    gateUseNft ? "bg-white border-white" : "bg-theme-neutrals-900 border-theme-neutrals-700"
                   }`}
                 >
-                  <Text className={gateUseNft ? "text-white text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
+                  <Text className={gateUseNft ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
                     {t("copy.adf7c90284e3", { defaultValue: "Holders of an NFT" })}
                   </Text>
                 </TouchableOpacity>

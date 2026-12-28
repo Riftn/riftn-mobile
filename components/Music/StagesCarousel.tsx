@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
+import { LiveDot } from "../common/LiveDot";
 import { useStages } from "../../context/StageContext";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { storedAvatarSources } from "../../libs/misc";
@@ -45,7 +46,7 @@ export const StageCard: React.FC<{ space: AudioSpace; onPress: () => void; wide?
       <View style={styles.cardBody}>
       <View style={styles.topRow}>
         <View style={styles.liveChip}>
-          <View style={styles.liveDot} />
+          <LiveDot />
           <Text style={styles.liveText}>{t("stages.live")}</Text>
         </View>
         <View style={styles.headRow}>
@@ -156,9 +157,7 @@ const StagesCarousel: React.FC = () => {
         <LoadErrorState compact onRetry={refreshSpaces} />
       ) : liveSpaces.length === 0 ? (
         <TouchableOpacity onPress={openStages} activeOpacity={0.85} style={styles.empty}>
-          <View style={styles.emptyIcon}>
-            <Icon name="Plus" size={20} color="rgba(255,255,255,0.6)" />
-          </View>
+          <Icon name="Plus" size={22} color="#FFFFFF" />
           <View style={styles.emptyText}>
             <Text style={styles.emptyTitle}>{t("stages.noLiveStages")}</Text>
           </View>
@@ -204,16 +203,6 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.2)",
-  },
-  liveDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: "#FAFAFA",
   },
   liveText: {
     color: "#F4F4F5",
@@ -262,17 +251,8 @@ export const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderStyle: "dashed",
     borderColor: "rgba(255,255,255,0.12)",
     backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  emptyIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    alignItems: "center",
-    justifyContent: "center",
   },
   emptyText: {
     flex: 1,

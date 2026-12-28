@@ -942,16 +942,16 @@ const LiveStageModal: React.FC = () => {
                     paddingHorizontal: 12,
                     paddingVertical: 7,
                     borderRadius: 8,
-                    backgroundColor: voiceEffect === effect.id ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.06)",
+                    backgroundColor: voiceEffect === effect.id ? "#FFFFFF" : "rgba(255,255,255,0.06)",
                     borderWidth: 1,
-                    borderColor: voiceEffect === effect.id ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.1)",
+                    borderColor: voiceEffect === effect.id ? "#FFFFFF" : "rgba(255,255,255,0.1)",
                     flexDirection: "row",
                     alignItems: "center",
                     gap: 4,
                   }}
                   activeOpacity={0.7}
                 >
-                  <Text style={{ color: voiceEffect === effect.id ? "#fff" : "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" }}>
+                  <Text style={{ color: voiceEffect === effect.id ? "#000000" : "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" }}>
                     {t(`stages.voiceEffects.${effect.id}`)}
                   </Text>
                 </TouchableOpacity>

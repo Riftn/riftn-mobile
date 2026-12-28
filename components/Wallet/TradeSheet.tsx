@@ -285,12 +285,12 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
         {step === "choose" && (
           <View>
             <TouchableOpacity activeOpacity={0.7} onPress={() => setStep("amount")} className={`${row} flex-row items-center mb-2`}>
-              <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center"><Icon name="Sparkles" size={18} color="#ffffff" /></View>
+              <View className="mr-3"><Icon name="Sparkles" size={20} color="#ffffff" /></View>
               <View className="flex-1"><Text className="text-white text-sm font-semibold">{t("easyTrade.easyTitle")}</Text><Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("easyTrade.easyHint")}</Text></View>
               <Icon name="ChevronRight" size={18} color="#6b7280" />
             </TouchableOpacity>
             <TouchableOpacity activeOpacity={0.7} onPress={openExchange} className={`${row} flex-row items-center`}>
-              <View className="mr-3 w-9 h-9 rounded-xl bg-theme-neutrals-700/50 items-center justify-center"><Icon name="ChartNoAxesCombined" size={18} color="#ffffff" /></View>
+              <View className="mr-3"><Icon name="ChartNoAxesCombined" size={20} color="#ffffff" /></View>
               <View className="flex-1"><Text className="text-white text-sm font-semibold">{t("easyTrade.exchangeTitle")}</Text><Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("easyTrade.exchangeHint")}</Text></View>
               <Icon name="ChevronRight" size={18} color="#6b7280" />
             </TouchableOpacity>
