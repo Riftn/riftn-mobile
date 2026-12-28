@@ -1,0 +1,408 @@
+{
+  "expo": {
+    "scheme": "dehub",
+    "name": "Riftn",
+    "slug": "dehubmobile",
+    "version": "1.21.2",
+    "orientation": "portrait",
+    "icon": "./assets/AppIcons/playstore.png",
+    "userInterfaceStyle": "dark",
+    "androidNavigationBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#000000",
+      "enforceContrast": false
+    },
+    "splash": {
+      "image": "./assets/AppIcons/playstore.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "updates": {
+      "enabled": true,
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/734211bf-5261-4dce-9e61-2bfc51c339b9"
+    },
+    "runtimeVersion": "sdk55-screen-capture-1",
+    "ios": {
+      "supportsTablet": true,
+      "jsEngine": "hermes",
+      "bundleIdentifier": "io.dehub.mobile",
+      "usesAppleSignIn": true,
+      "icon": "./assets/AppIcons/appstore.png",
+      "associatedDomains": [
+        "applinks:dehub.io",
+        "webcredentials:dehub.io",
+        "applinks:riftn.com",
+        "webcredentials:riftn.com"
+      ],
+      "infoPlist": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Video",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["public.movie", "public.video"]
+          }
+        ],
+        "CFBundleLocalizations": ["af", "am", "ar", "az", "be", "bg", "bn", "ca", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gu", "ha", "he", "hi", "hr", "hu", "hy", "id", "ig", "it", "ja", "jv", "ka", "kk", "km", "kn", "ko", "ku", "ky", "lo", "lt", "lv", "mg", "mi", "ml", "mn", "mr", "ms", "my", "nb", "ne", "nl", "om", "or", "pa", "pl", "pt", "qu", "ro", "ru", "sa", "sd", "si", "sk", "so", "sq", "sr", "sv", "sw", "ta", "te", "tg", "th", "ti", "tk", "tl", "tr", "ug", "uk", "ur", "uz", "vi", "yo", "zh-Hans", "zh-Hant", "zu"],
+        "LSSupportsOpeningDocumentsInPlace": true,
+        "UIBackgroundModes": ["audio", "voip"],
+        "RTCAppGroupIdentifier": "group.io.dehub.mobile.screen-capture",
+        "RTCScreenSharingExtension": "io.dehub.mobile.screen-capture-upload",
+        "LSApplicationQueriesSchemes": [
+          "metamask",
+          "trust",
+          "safe",
+          "rainbow",
+          "uniswap",
+          "safepalwallet"
+        ],
+        "NSCameraUsageDescription": "Riftn uses your camera when you choose to take a profile photo, record a video for a post, start a live stream, or scan a wallet QR code.",
+        "NSMicrophoneUsageDescription": "Riftn uses your microphone when you record a voice message or video, or speak in a live stream or audio stage.",
+        "NSPhotoLibraryUsageDescription": "Riftn lets you choose photos and videos from your library to share in posts and messages or use as your profile picture. For example, you can select a photo to attach to a new post.",
+        "NSPhotoLibraryAddUsageDescription": "Riftn saves a photo or video to your library only when you choose Save or Download, such as saving a photo from a post.",
+        "NSFaceIDUsageDescription": "Riftn uses Face ID to unlock your wallet and confirm sensitive actions, such as sending tokens.",
+        "NSLocationWhenInUseUsageDescription": "Share an approximate location on the Riftn community globe only when you choose Place Me."
+      },
+      "bitcode": false,
+      "entitlements": {
+        "com.apple.security.application-groups": ["group.io.dehub.mobile.screen-capture"]
+      }
+    },
+    "android": {
+      "icon": "./assets/AppIcons/playstore.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/AppIcons/playstore.png",
+        "backgroundColor": "#000000"
+      },
+      "allowBackup": false,
+      "package": "io.dehub.mobile",
+      "versionCode": 48,
+      "compileSdkVersion": 36,
+      "targetSdkVersion": 36,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.INTERNET",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WAKE_LOCK",
+        "android.permission.BLUETOOTH",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "SEND",
+          "category": ["DEFAULT"],
+          "data": [{ "mimeType": "*/*" }]
+        },
+        {
+          "action": "SEND_MULTIPLE",
+          "category": ["DEFAULT"],
+          "data": [{ "mimeType": "*/*" }]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "riftn.com"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/app"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/app/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/newpost/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/stage/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/stages"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/stages/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/packs"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/packs/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/creators"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/builder"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/builder/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/launchpad"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/launchpad/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/bridge"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/depin"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/agents"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/assistant"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/connect"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/connect/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/arcade/kings-gambit/online"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/apps"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/apps/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/cinema"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/cinema/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/premium"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/pricing"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/raffle"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/creator/flow"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/creator/flow/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/work/history"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "path": "/work/disputes"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/post/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/posts/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/bounty/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/communities/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/stores/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/events/"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/@"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPattern": "/.*\\\\.eth"
+            },
+            {
+              "scheme": "https",
+              "host": "dehub.io",
+              "pathPrefix": "/r/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/AppIcons/web/favicon.png",
+      "bundler": "metro"
+    },
+    "description": "Riftn (formerly DeHub) is an open-source social app for live streams, voice rooms, communities and encrypted messages. Use the same account on iPhone, Android and riftn.com.",
+    "jsEngine": "hermes",
+    "plugins": [
+      "expo-splash-screen",
+      "expo-secure-store",
+      "./libs/reown.queries.js",
+      "./libs/android.pointer-tagging.js",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/AppIcons/notification_badge.png",
+          "color": "#8e8e93",
+          "defaultChannel": "default",
+          "sounds": ["./assets/sounds/call_ring.wav"]
+        }
+      ],
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": true,
+          "supportsPictureInPicture": true
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf",
+            "./node_modules/@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf"
+          ]
+        }
+      ],
+      "expo-asset",
+      "@config-plugins/react-native-webrtc",
+      "@react-native-community/datetimepicker",
+      "expo-localization",
+      "expo-web-browser",
+      "expo-apple-authentication",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "enableSeparateBuildPerCPUArchitecture": true,
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "734211bf-5261-4dce-9e61-2bfc51c339b9",
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "DeHubCaptureSetup",
+                  "bundleIdentifier": "io.dehub.mobile.screen-capture-setup",
+                  "entitlements": { "com.apple.security.application-groups": ["group.io.dehub.mobile.screen-capture"] }
+                },
+                {
+                  "targetName": "DeHubCaptureUpload",
+                  "bundleIdentifier": "io.dehub.mobile.screen-capture-upload",
+                  "entitlements": { "com.apple.security.application-groups": ["group.io.dehub.mobile.screen-capture"] }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "owner": "dehubapp"
+  }
+}
