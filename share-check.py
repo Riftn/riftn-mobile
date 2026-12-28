@@ -60,16 +60,20 @@ def series(n):
     for k in range(4): shot(f'{n}-{k}'); time.sleep(2)
     print(n, texts()[:30], flush=True)
     open(f'out/{n}-top.txt','w').write(sh(f'dumpsys activity {P} | grep -E "Screen|Fragment|ReactModal" | cut -c1-200 | head -80'))
-part=sys.argv[2]
-if tap('I already have an account'): print('went past welcome',flush=True)
-time.sleep(5); tap('^Not now'); time.sleep(2); say('02-home')
-if part=='room':
-    link('a'); say('A0-picker'); print('tap', tap('^Public Chat')); series('A-public')
-    link('b'); say('C0-picker'); print('tap', tap('^New post')); series('C-post')
-if part=='people':
-    files(['beach.jpg'],'B-direct',r'Juno Park'); series('B-direct-after')
-    files(['beach.jpg','pier.jpg'],'D-group',r'Skate crew'); series('D-group-after')
-if part=='files':
-    sh('am force-stop '+P); files(['tickets.pdf'],'E-pdf-cold',r'Juno Park'); time.sleep(15); series('E-pdf-cold-after')
-    files(['clip.mp4'],'F-video',r'Kai'); series('F-video-after')
-dump(); print('\n'.join(l for l in log().splitlines() if 'FATAL' in l or 'ANR in' in l or 'ReactNativeJS' in l)[-9000:]); os._exit(0)
+
+CH='com.android.chrome'
+sp.run(['adb','root']); time.sleep(4); sp.run(['adb','wait-for-device'])
+sh('echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line; am set-debug-app --persistent '+CH)
+os.makedirs('site',exist_ok=True)
+open('site/index.html','w').write('<title>Skate park opens Saturday</title><meta name=viewport content="width=device-width"><h1>Skate park opens Saturday</h1><button style="font-size:28px;padding:24px" onclick="navigator.share({title:document.title,url:location.href})">Share this page</button>')
+sp.Popen([sys.executable,'-m','http.server','8000','-d','site']); time.sleep(1); sp.run(['adb','reverse','tcp:8000','tcp:8000'])
+def page():
+    sh('input keyevent 4'); sh(f'am start -a android.intent.action.VIEW -d http://localhost:8000/ -n {CH}/com.google.android.apps.chrome.Main'); time.sleep(10)
+page(); say('G0-chrome')
+for w in ('Accept','No thanks','Use without an account','Not now','Got it'): tap('^'+w)
+say('G1-page'); print('tap page button',tap('Share this page')); time.sleep(5); say('G2-share-sheet')
+sh('input swipe 360 1300 360 400 300'); time.sleep(3); say('G3-share-sheet-more')
+print('tap riftn',tap(r'^Riftn\||^Riftn$|\|Riftn$')); time.sleep(10); say('G4-riftn')
+page(); print('tap menu',tap('Customize and control|More options')); say('H1-menu'); print('tap share',tap('^Share')); time.sleep(5); say('H2-share-sheet')
+print('tap more',tap('^More')); time.sleep(4); say('H3-more'); sh('input swipe 360 1300 360 400 300'); time.sleep(3); say('H4-scrolled')
+dump(); os._exit(0)
