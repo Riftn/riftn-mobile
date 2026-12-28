@@ -1,0 +1,5 @@
+c01-cold | start ; wait 16 ; shot cold
+c02-cold | start ; wait 14 ; shot cold2
+p01-post | link https://riftn.com/app/post/10361 ; wait 9 ; shot postearly ; xy 279 1349 ; wait 5 ; shot welcome ; back ; wait 8 ; shot postlate ; back ; wait 6 ; shot afterpost
+p02-back | link https://riftn.com/app/post/10361 ; wait 12 ; shot post2 ; back ; wait 8 ; shot home2
+p04-live | link https://riftn.com/app/live ; wait 13 ; shot live ; xy 360 700 ; wait 12 ; shot liveopen ; back ; wait 4 ; shot liveback
