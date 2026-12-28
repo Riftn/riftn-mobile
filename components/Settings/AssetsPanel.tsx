@@ -40,7 +40,7 @@ import { isChainAASupported } from '../../libs/wallet-core/smart-account';
 import { forgetLocalWalletForIdentity } from '../../libs/identity-wallet';
 import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
 import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
-import { appLocale } from '../../libs/date.util';
+import { appLocale, shortDay } from '../../libs/date.util';
 import { AuthButton, AuthTextButton, authText } from '../auth/AuthControls';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import SheetEmpty from '../ui/SheetEmpty';
@@ -116,11 +116,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const backedUpDate = useMemo(
     () =>
       backedUpAt
-        ? new Date(backedUpAt).toLocaleDateString(dateLocale, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          })
+        ? shortDay(backedUpAt)
         : null,
     [backedUpAt, dateLocale],
   );

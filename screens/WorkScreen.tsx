@@ -28,7 +28,7 @@ import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { theme } from "../theme";
 import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane } from "../components/page/PageKit";
-import { appLocale, parseDateOnly } from "../libs/date.util";
+import { parseDateOnly, shortDay } from "../libs/date.util";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { useUser } from "../context/AuthContext";
 import {
@@ -65,7 +65,7 @@ const num = (n: number, max = 2) =>
 export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, onPress }) => {
   const { t } = useTranslation();
   const isBoosted = !!job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
-  const deadline = job.deadline ? parseDateOnly(job.deadline).toLocaleDateString(appLocale(), { day: "numeric", month: "short", year: "numeric" }) : "";
+  const deadline = job.deadline ? shortDay(parseDateOnly(job.deadline)) : "";
   const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
   const usd = jobUsd(job.total_budget, job.currency);
   // Bounties are public, so their words read in the reader's language like posts do.

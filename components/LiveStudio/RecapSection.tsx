@@ -21,6 +21,7 @@ import { formatCount } from '../../libs/format-count';
 import BroadcasterViewersSheet from "../LiveProducer/BroadcasterViewersSheet";
 import { personName } from "../../libs/person-name";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { shortDayTime } from "../../libs/date.util";
 interface Props {
   address: string | null | undefined;
   /** A stream to recap instead, e.g. the one just ended. */
@@ -84,7 +85,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
           </Text>
           {r.startedAt ? (
             <Text className="text-theme-neutrals-500 text-xs">
-              {new Date(r.startedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+              {shortDayTime(r.startedAt)}
             </Text>
           ) : null}
         </View>

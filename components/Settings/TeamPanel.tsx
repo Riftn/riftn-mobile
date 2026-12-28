@@ -532,7 +532,7 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
   );
 }
 
-const ACTIVITY_DATE = { dateStyle: 'short', timeStyle: 'short' } as const;
+const ACTIVITY_DATE = { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } as const;
 
 function ActivitySection() {
   const { t } = useTranslation();

@@ -19,7 +19,6 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import { View, Text, Pressable, Image, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
-import { formatDistance } from "date-fns";
 import Icon from "../ui/Icon";
 import { CHROME_HIT_SLOP, EDGE, TEXT_SHADOW } from "../common/ViewerChrome";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
@@ -28,6 +27,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAuthActions } from "../../context/AuthContext";
 import { usePersonName } from "../../hooks/usePersonName";
 import NameBadge from "../common/NameBadge";
+import { formatRelativeFromNow } from "../../libs/date.util";
 
 type Creator = {
   username?: string;
@@ -143,7 +143,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
   const startedLabel = useMemo(() => {
     if (!startedAt) return null;
     return t("liveViewer.startedAgo", {
-      time: formatDistance(startedAt, new Date(), { addSuffix: true }),
+      time: formatRelativeFromNow(startedAt),
     });
     // Re-read each minute through `minuteTick`, so "2 minutes ago" moves on.
     // eslint-disable-next-line react-hooks/exhaustive-deps

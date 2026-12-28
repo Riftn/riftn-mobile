@@ -17,12 +17,13 @@ import { personName } from "../../libs/person-name";
 import { formatCount } from "../../libs/format-count";
 import { getFractionHistory, type FractionHistoryNode, type FractionMove } from "../../services/fraction-history.service";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { shortDay } from "../../libs/date.util";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const nameOf = (n: FractionHistoryNode) => personName(n, short(n.address));
 
-function moveLabel(m: FractionMove, t: TFunction, lang: string): string {
-  const date = new Date(m.at).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
+function moveLabel(m: FractionMove, t: TFunction): string {
+  const date = shortDay(m.at);
   const amountText = t("fractionHistory.count", { count: m.quantity, formatted: formatCount(m.quantity) });
   const how =
     m.kind === "trade"
@@ -41,13 +42,13 @@ function Branch({ node, kids, supply, known, onLeave, isCreator }: {
   onLeave: () => void;
   isCreator?: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const children = kids.get(node.address) ?? [];
   const former = known && node.balance <= 0;
   return (
     <View style={{ gap: 4 }}>
       {node.via ? (
-        <Text style={styles.line}>{moveLabel(node.via, t, i18n.language)}</Text>
+        <Text style={styles.line}>{moveLabel(node.via, t)}</Text>
       ) : !isCreator ? (
         <Text style={styles.line}>{t("fractionHistory.noRecord")}</Text>
       ) : null}
@@ -67,7 +68,7 @@ function Branch({ node, kids, supply, known, onLeave, isCreator }: {
       </View>
       {node.received.slice(1).map((m, i) => (
         <Text key={i} style={[styles.line, { paddingLeft: 12 }]}>
-          {t("fractionHistory.alsoFrom", { line: moveLabel(m, t, i18n.language) })}
+          {t("fractionHistory.alsoFrom", { line: moveLabel(m, t) })}
         </Text>
       ))}
       {children.length > 0 && (

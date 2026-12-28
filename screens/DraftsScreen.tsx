@@ -16,7 +16,7 @@ import { useGateToHome } from "../hooks/useGateToHome";
 import { useDrafts } from "../hooks/useDrafts";
 import type { Draft } from "../hooks/useDrafts";
 import { ScreenNames } from "../navigation/ScreenNames";
-import { appLocale } from "../libs/date.util";
+import { shortDay } from "../libs/date.util";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 
@@ -32,7 +32,7 @@ const formatRelativeDate = (epoch: number, t: Translate): string => {
   if (hrs < 24) return t("drafts.hoursAgo", { count: hrs });
   const days = Math.floor(hrs / 24);
   if (days < 7) return t("drafts.daysAgo", { count: days });
-  return new Date(epoch).toLocaleDateString(appLocale());
+  return shortDay(epoch);
 };
 
 const getMediaLabel = (d: Draft, t: Translate): string => {

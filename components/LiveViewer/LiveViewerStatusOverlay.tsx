@@ -15,11 +15,12 @@ import Animated, {
   withTiming,
   Easing,
 } from "react-native-reanimated";
-import { formatDistance } from "date-fns";
+import { formatDistanceStrict } from "date-fns";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
 import { ChromeFill, TEXT_SHADOW } from "../common/ViewerChrome";
 import { useTranslation } from "react-i18next";
+import { formatRelativeFromNow } from "../../libs/date.util";
 
 interface LiveViewerStatusOverlayProps {
   status: "paused" | "ended" | "scheduled" | "offline" | null;
@@ -125,7 +126,7 @@ const LiveViewerStatusOverlay: React.FC<LiveViewerStatusOverlayProps> = ({
           {endedAtDate ? (
             <Text style={styles.caption}>
               {t("liveViewer.endedAgo", {
-                time: formatDistance(endedAtDate, new Date(), { addSuffix: true }),
+                time: formatRelativeFromNow(endedAtDate),
               })}
             </Text>
           ) : null}
@@ -141,7 +142,7 @@ const LiveViewerStatusOverlay: React.FC<LiveViewerStatusOverlayProps> = ({
           {scheduledForDate ? (
             <Text style={styles.body}>
               {t("liveViewer.startsIn", {
-                time: formatDistance(scheduledForDate, new Date(), {
+                time: formatDistanceStrict(scheduledForDate, new Date(), {
                   addSuffix: true,
                 }),
               })}

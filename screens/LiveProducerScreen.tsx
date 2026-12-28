@@ -81,7 +81,7 @@ import { useUser, useAuthState } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { useStreamerProgress } from "../hooks/useStreamerProgress";
 import { useGateToHome } from "../hooks/useGateToHome";
-import { appLocale } from "../libs/date.util";
+import { appLocale, shortDay } from "../libs/date.util";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { personName } from "../libs/person-name";
 import { useAutoStartLive } from "../hooks/useAutoStartLive";
@@ -1824,7 +1824,7 @@ const LiveProducerScreen: React.FC = () => {
                     {scheduledForDate ? (
                       <Text className="text-white/80 text-xs mt-0.5">
                         {t("goLive.scheduledAt", {
-                          date: scheduledForDate.toLocaleDateString(appLocale()),
+                          date: shortDay(scheduledForDate),
                           time: scheduledForDate.toLocaleTimeString(appLocale(), {
                             hour: "2-digit",
                             minute: "2-digit",

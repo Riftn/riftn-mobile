@@ -49,6 +49,7 @@ import {
 import { ConfirmTick } from "../ui/ConfirmTick";
 import { haptic } from "../../libs/haptics";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import { shortDay } from "../../libs/date.util";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -67,24 +68,15 @@ export function useModerationText() {
   return { tx, txn, lang: i18n.language };
 }
 
-function formatDay(iso: string | null | undefined, lang: string) {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
-  } catch {
-    return iso.slice(0, 10);
-  }
-}
-
 function formatUntil(iso: string, lang: string) {
   const ms = new Date(iso).getTime() - Date.now();
-  if (!Number.isFinite(ms) || ms <= 0) return formatDay(iso, lang);
+  if (!Number.isFinite(ms) || ms <= 0) return shortDay(iso);
   const hours = Math.max(1, Math.round(ms / 3_600_000));
   try {
     const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
     return hours >= 48 ? rtf.format(Math.round(hours / 24), "day") : rtf.format(hours, "hour");
   } catch {
-    return formatDay(iso, lang);
+    return shortDay(iso);
   }
 }
 
@@ -211,7 +203,7 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
 
   return (
     <Row testID={`appeal-card-${appeal.id}`}>
-      <PersonLine person={appeal.user} meta={appeal.bannedAt ? tx("bannedOn", { date: formatDay(appeal.bannedAt, lang) }) : undefined} />
+      <PersonLine person={appeal.user} meta={appeal.bannedAt ? tx("bannedOn", { date: shortDay(appeal.bannedAt) }) : undefined} />
       <ReasonLine reason={appeal.banReason} />
       <Text style={[styles.strong, { marginTop: 8 }]}>{tx("theyWrite")}</Text>
       <Text style={[styles.body, { marginTop: 2, color: MUTED }]}>{appeal.statement}</Text>
@@ -241,10 +233,10 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
 }
 
 function ChatLineRow({ line }: { line: HiddenChatLine }) {
-  const { tx, lang } = useModerationText();
+  const { tx } = useModerationText();
   return (
     <Row>
-      <PersonLine person={line.author} meta={line.hiddenAt ? formatDay(line.hiddenAt, lang) : undefined} />
+      <PersonLine person={line.author} meta={line.hiddenAt ? shortDay(line.hiddenAt) : undefined} />
       <Text style={[styles.body, { color: line.content ? INK : MUTED, fontSize: 14 }]}>{line.content || tx("mediaLine")}</Text>
       <Text style={[styles.small, { marginTop: 8 }]}>{tx("hiddenBy", { n: formatCount(line.downvotes) })}</Text>
     </Row>
@@ -254,14 +246,14 @@ function ChatLineRow({ line }: { line: HiddenChatLine }) {
 const STATUS_KEY = { open: "appealStatusOpen", passed: "appealStatusPassed", failed: "appealStatusFailed", void: "appealStatusVoid" } as const;
 
 function BannedRow({ account }: { account: BannedAccount }) {
-  const { tx, lang } = useModerationText();
+  const { tx } = useModerationText();
   const c = useKitColors();
   const open = account.appeal?.status === "open";
   return (
     <Row>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <PersonLine person={account} meta={account.bannedAt ? tx("bannedOn", { date: formatDay(account.bannedAt, lang) }) : undefined} />
+          <PersonLine person={account} meta={account.bannedAt ? tx("bannedOn", { date: shortDay(account.bannedAt) }) : undefined} />
         </View>
         {account.appeal ? (
           <View style={[styles.statusChip, { backgroundColor: open ? c.activeBg : c.chipBg }]}>
@@ -276,7 +268,7 @@ function BannedRow({ account }: { account: BannedAccount }) {
 
 /** Shown only to a banned viewer: their reason and the appeal box. */
 function YourBan({ overview }: { overview: ModerationOverview }) {
-  const { tx, lang } = useModerationText();
+  const { tx } = useModerationText();
   const c = useKitColors();
   const me = overview.me!;
   const rules = overview.rules ?? DEFAULT_RULES;
@@ -323,7 +315,7 @@ function YourBan({ overview }: { overview: ModerationOverview }) {
           </View>
         </View>
       ) : me.nextAppealAt ? (
-        <Text style={[styles.body, { marginTop: 12, color: MUTED }]}>{tx("appealRetryAt", { date: formatDay(me.nextAppealAt, lang) })}</Text>
+        <Text style={[styles.body, { marginTop: 12, color: MUTED }]}>{tx("appealRetryAt", { date: shortDay(me.nextAppealAt) })}</Text>
       ) : null}
     </PageSection>
   );

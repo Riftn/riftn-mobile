@@ -21184,7 +21184,6 @@
       "done": "{{pet}} tiene un nuevo aspecto"
     },
     "free": "Gratis",
-    "freeHint": "Tu primer bocado en cada directo es gratis",
     "invite": {
       "title": "¿Traes una mascota?",
       "body": "Vive en tu directo y crece mientras transmites. Los espectadores pueden alimentarla.",
@@ -21814,6 +21813,8 @@
   },
   "savedFolders": {
     "newFolder": "Nueva carpeta",
+    "byDate": "Más recientes primero",
+    "byChat": "Agrupar por chat",
     "folderName": "Nombre de la carpeta",
     "create": "Crear",
     "rename": "Renombrar",
@@ -21838,7 +21839,6 @@
     "messageOptions": "Opciones del mensaje",
     "pin": "Fijar",
     "unpin": "Desfijar",
-    "pinned": "Fijados",
     "pinnedToast": "Fijado arriba",
     "unpinnedToast": "Desfijado",
     "deletedTop": "Carpeta eliminada. Lo que había dentro volvió a Mensajes guardados",

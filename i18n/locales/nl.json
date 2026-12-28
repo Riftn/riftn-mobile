@@ -21434,7 +21434,6 @@
       "done": "{{pet}} heeft een nieuwe look"
     },
     "free": "Gratis",
-    "freeHint": "Je eerste snack in elke live is gratis",
     "invite": {
       "title": "Een huisdier meenemen?",
       "body": "Het leeft in je live en groeit terwijl je streamt. Kijkers kunnen het voeren.",
@@ -22065,6 +22064,8 @@
   },
   "savedFolders": {
     "newFolder": "Nieuwe map",
+    "byDate": "Nieuwste eerst",
+    "byChat": "Groeperen per chat",
     "folderName": "Mapnaam",
     "create": "Maken",
     "rename": "Naam wijzigen",
@@ -22089,7 +22090,6 @@
     "messageOptions": "Berichtopties",
     "pin": "Vastzetten",
     "unpin": "Losmaken",
-    "pinned": "Vastgezet",
     "pinnedToast": "Bovenaan vastgezet",
     "unpinnedToast": "Losgemaakt",
     "deletedTop": "Map verwijderd. Wat erin zat staat weer in Opgeslagen berichten",

@@ -57,6 +57,7 @@ import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { SceneGlass, SceneLine } from "../components/page/tileGlass";
 import { pollLoaded } from "../libs/poll-loaded";
+import { shortDay } from "../libs/date.util";
 
 type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
@@ -69,7 +70,7 @@ function ago(iso: string | null | undefined): string {
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return shortDay(iso);
 }
 /** The one card that stands for Riftn Posts on every chain. */
 const DEHUB_ALL = "dehub:all";

@@ -210,7 +210,7 @@ import { aspectToDims, type AspectPreset, type MediaClip, type ProjectSnapshot, 
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { toastError, toastSuccess } from "../libs";
-import { appLocale } from "../libs/date.util";
+import { shortDay } from "../libs/date.util";
 import { LiveProjectSession } from "../components/editor/LiveProjectSession";
 import { useProjectHistory } from "../libs/editor/useProjectHistory";
 import { CloudProjects } from "../components/editor/CloudProjects";
@@ -366,7 +366,7 @@ function Home({ onOpen, onCreate, onNewVideo }: { onOpen: (id: string) => void; 
                 <Text className="text-theme-neutrals-400 text-xs">
                   {t("editor.app.dimensions", { width: item.settings.width, height: item.settings.height })}
                   {" · "}
-                  {new Date(item.updatedAt).toLocaleDateString(appLocale())}
+                  {shortDay(item.updatedAt)}
                 </Text>
               </View>
               <Pressable onPress={() => confirmDelete(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.delete")}>

@@ -34,12 +34,13 @@ import {
 import { openPairing, PHONE_WALLETS } from '../../libs/wallet-app-links';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { FIELD_TEXT } from '../../theme/inputs';
+import { shortDay } from '../../libs/date.util';
 
 type Step = 'link' | 'home' | 'send' | 'move' | 'unlink' | 'recovery' | 'code' | 'recover' | 'waiting';
 
 const EMPTY: ColdWalletStatus = { wallet: null, linkedAt: null, recovery: { enabled: false, usableFrom: null }, incoming: null, outgoing: null };
 export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
-export const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+export const day = (iso: string) => shortDay(iso);
 /** Six digits come from the authenticator app; anything longer is a backup code. */
 const twoFactorFrom = (typed: string): TwoFactorProof => {
   const code = typed.trim();

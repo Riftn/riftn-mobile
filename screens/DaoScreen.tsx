@@ -40,7 +40,7 @@ import { useDaoTreasury, useContributeToDao } from "../hooks/useDaoTreasury";
 import { useAppTokens, useAppTokensConfig } from "../hooks/useAppTokens";
 import { openBuyTokens, toastTokensShort } from "../libs/riftn-pay";
 import { ButtonLoader } from "../components/DeHubLoader";
-import { appLocale } from "../libs/date.util";
+import { shortDay } from "../libs/date.util";
 import { DhbCoin } from "../components/common/DhbCoin";
 import DaoProposals from "../components/Dao/DaoProposals";
 import {
@@ -112,7 +112,7 @@ const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: bool
 
 const RecentRow: React.FC<{ item: DaoContribution }> = ({ item }) => {
   const profile = useContributorProfile(item.from);
-  const when = item.timestamp ? new Date(item.timestamp * 1000).toLocaleDateString(appLocale()) : "";
+  const when = item.timestamp ? shortDay(item.timestamp * 1000) : "";
   const cells = (
     <>
       <Text style={styles.recentName} numberOfLines={1}>{profile.name}</Text>

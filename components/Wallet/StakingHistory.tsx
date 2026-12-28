@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../services/supabase";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { appLocale } from "../../libs/date.util";
+import { appLocale, shortDay } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
@@ -136,7 +136,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
                       {fmt(rec.amount)} <DhbCoin size={12} />
                     </Text>
                     <Text className="text-white/40 text-[11px] mt-0.5">
-                      {rec.chain} · {new Date(rec.created_at).toLocaleDateString(appLocale())}
+                      {rec.chain} · {shortDay(rec.created_at)}
                     </Text>
                   </View>
                   <TouchableOpacity

@@ -14,6 +14,7 @@ import Icon from "../ui/Icon";
 import { cachedThumb, canThumb, thumbFor } from "../../libs/driveThumbs";
 import { useKitColors } from "../page/PageKit";
 import { driveErrorCode, fileBadge, type DriveKind } from "../../services/drive.service";
+import { shortDay } from "../../libs/date.util";
 
 export function errorText(t: TFunction, err: unknown): string {
   switch (driveErrorCode(err)) {
@@ -45,7 +46,7 @@ export function relativeChecked(iso: string | null | undefined, t: TFunction): s
   if (!iso) return t("myFiles.checkedNever");
   const hours = Math.floor((Date.now() - new Date(iso).getTime()) / 3_600_000);
   if (hours < 24) return t("myFiles.checkedToday");
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return shortDay(iso);
 }
 
 /** A bottom drawer on the liquid glass (GlassModal draws SheetGlass). */
