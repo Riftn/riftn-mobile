@@ -63,7 +63,6 @@ export const StageCard: React.FC<{ space: AudioSpace; onPress: () => void; wide?
           borderColor="rgba(255,255,255,0.2)"
         />
         <View style={styles.hostText}>
-          <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>
           <Text style={styles.hostName} numberOfLines={1}>
             @{host}
           </Text>
@@ -239,10 +238,6 @@ export const styles = StyleSheet.create({
   hostText: {
     flex: 1,
     minWidth: 0,
-  },
-  hostedBy: {
-    color: "rgba(255,255,255,0.4)",
-    fontSize: 10,
   },
   hostName: {
     color: "#FFFFFF",

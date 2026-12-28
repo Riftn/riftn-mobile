@@ -1011,7 +1011,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
           <Animated.View
             entering={SlideInDown.duration(200)}
             exiting={FadeOut.duration(100)}
-            className="flex-row items-center px-4 py-2 bg-theme-neutrals-800/50 border-l-2 border-white/20 mx-3 mt-2 rounded-lg"
+            className="flex-row items-center px-4 py-2 bg-theme-neutrals-800/50 mx-3 mt-2 rounded-lg"
           >
             <Icon name="Pencil" size={14} color="#D4D4D8" />
             <View className="flex-1 ml-2">
@@ -1036,10 +1036,10 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
           <Animated.View
             entering={FadeIn.duration(150)}
             exiting={FadeOut.duration(100)}
-            className="flex-row items-center mx-3 mt-2 px-3 py-1.5 bg-amber-500/10 rounded-lg self-start"
+            className="flex-row items-center mx-3 mt-2 px-3 py-1.5 bg-white/10 rounded-lg self-start"
           >
             <Icon name="Gem" size={12} color="#D4D4D8" />
-            <Text className="text-[11px] text-amber-400 font-medium ml-1">{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}{tipAmount} <DhbCoin />
+            <Text className="text-[11px] text-white font-medium ml-1">{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}{tipAmount} <DhbCoin />
             </Text>
             <TouchableOpacity
               onPress={onClearTip}

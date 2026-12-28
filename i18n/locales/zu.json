@@ -1118,7 +1118,6 @@
     "a0c2876a0618": "Ukuthengiselana kuthunyelwe ({{value1}}). Ukuqinisekiswa kusaqhubeka. Hlola isimo sako ngaphambi kokuthumela futhi.",
     "a14162de0c7a": "izindlebe ezintsha ezingenantambo",
     "a196db0f860b": "Umdansi ephakathi kokugxuma namanzi efafaza nxazonke zakhe",
-    "a1a5936d3b0f": "Ubuningi",
     "a1e758501d2a": "Kuhlulekile ukudala i-passkey kule divayisi.",
     "a24c4be46c63": "Isibuyekezo sephrojekthi asitholakali",
     "a26c02fdb7ba": "Irisidi yokuthengiselana iphelelwe yisikhathi. Sicela uzame futhi.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Buka konke",
     "noTransactionsYet": "Ayikho imisebenzi yezimali okwamanje",
     "active": "Kusebenza",
-    "total": "Esesonke",
     "estMonthlySpend": "Ukuchitha okukadiriwe kwenyanga",
     "withdraw": "Hoxisa",
     "buy": "Thenga",
@@ -4672,10 +4670,8 @@
     "title": "Ikhasi Alitholakalanga"
   },
   "profile": {
-    "dislikesEmptyOther": "Akukho okungathandwa okwamanje.",
     "dislikesEmptyOwn": "Amaphosti ongawathandi ashiye ama-feed akho futhi avele lapha. Hlehlisa ukungathandi ukubuyisa iphosti.",
     "dislikesEmptyTitle": "Akukho okungakuthandi okwamanje",
-    "dislikesPrivateDesc": "Le akhawunti igcina okungathandwa yiyo kuyo.",
     "dislikesPrivateTitle": "Okungathandwa kuyimfihlo",
     "tabDislikes": "Ayithandi",
     "replyThread": {
@@ -4706,7 +4702,6 @@
     "backToTop": "Buyela phezulu",
     "noImages": "Azikho izithombe okwamanje",
     "noPlans": "Awekho amaphakheji okubhalisa",
-    "noPlansSub": "Lo mdali akakasetheli noma yiluphi uhlelo",
     "tabPlaylists": "Uhlu lokudlalwayo",
     "offerNotePlaceholder": "Engeza inothi (ongakhetha)",
     "noPostsYet": "Amaphosta akekho okwamanje",
@@ -4812,8 +4807,6 @@
     "tabArticles": "Izihloko",
     "articlesEmptyTitle": "Akukabikho zihloko",
     "likesEmptyOwn": "Okuthunyelwe okuthandayo kuvela lapha. Nguwe kuphela ongakubona ngaphandle uma uvula okuthi Bonisa ukuthanda kwami ku-Zilungiselelo.",
-    "likesEmptyOther": "Akukabikho okuthandiwe.",
-    "likesPrivateDesc": "Le akhawunti igcina ukuthanda kwayo kuyo.",
     "unavailable": "Iphrofayela ayitholakali"
   },
   "tv": {
@@ -7538,8 +7531,6 @@
     "notFollowingAnyone": "Akekho omkhona",
     "noMatches": "Akukho okufanayo kwe-\"{{query}}\"",
     "privateTitle": "Leli akhawunti lisizimele",
-    "privateBody": "I-{{name}} ikhethe ukugcina uhlu lwabalandeli bayo nabayilandelayo luyimfihlo.",
-    "privateBodyGeneric": "Lo msebenzisi ukhethe ukugcina uhlu lwabalandeli bakhe nabayilandelayo luyimfihlo.",
     "noRequests": "Azikho izicelo zokulandela ezilindile",
     "accept": "Yamukela",
     "decline": "Yenqaba",
@@ -7584,7 +7575,6 @@
   "reactionInfo": {
     "title": "Ukusabela",
     "privateTitle": "Ukusabela kuyimfihlo",
-    "privateDescription": "Umbhali wephosti kuphela ongabuka lolu hlu.",
     "empty": "Akukho ukusabela okwamanje",
     "anonymous": "{{count}} likes kusuka kubanikazi bamabheji abangaziwa",
     "privateLikes": "Ukuthanda okuyimfihlo: {{total}}",
@@ -13779,7 +13769,6 @@
     "credits": "{{count}} amakhredithi wokuthumela",
     "topUpTitle": "Gcwalisa futhi wonge",
     "discount": "{{percent}}% isaphulelo",
-    "noDiscount": "Intengo ephelele",
     "total": "Isamba ${{usd}}, sikhokhelwe ku-amathokheni",
     "buy": "Thenga amakhredithi",
     "buying": "Ilinde inkokhelo…",

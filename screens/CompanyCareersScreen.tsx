@@ -101,7 +101,7 @@ export default function CompanyCareersScreen() {
           {ours && <RiftnRoles />}
           {!ours && isLoading && <PageContentSkeleton count={5} />}
           {!ours && error && !company ? (missing ? (
-            <PageEmpty icon="careers" title={t("careers.noCompany")} body={t("careers.noCompanyBody")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
+            <PageEmpty icon="careers" title={t("careers.noCompany")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (
             <LoadErrorState onRetry={refetch} />
           )) : null}

@@ -299,10 +299,8 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
           {loading ? (
             <PageContentSkeleton section round count={7} style={{ paddingTop: 12 }} />
           ) : !canView ? (
-            <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32 }}>
-              <Text style={{ color: "#6F7174", fontSize: 14, textAlign: "center" }}>
-                {t("reactionInfo.privateDescription")}
-              </Text>
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+              <SheetEmpty icon="lock" text={t("reactionInfo.privateTitle")} />
             </View>
           ) : failed ? (
             <LoadErrorState compact onRetry={() => fetchPage(0)} />

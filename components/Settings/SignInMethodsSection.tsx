@@ -168,9 +168,7 @@ export function SignInMethodsSection() {
 
   if (available === false) return <EmailSignInSection />;
 
-  const active = (
-    <Text className="text-emerald-400 text-sm font-medium">{t('settings.signInWays.active')}</Text>
-  );
+  const active = <Text className="text-theme-neutrals-400 text-sm">{t('settings.signInWays.active')}</Text>;
   const needsEmail = <Text className="text-theme-neutrals-500 text-sm">{t('settings.signInWays.needsEmail')}</Text>;
   const phoneHint = codeSent ? null : phoneEntryHint(typed, digits);
   const phoneReady = isValidNationalDigits(digits);

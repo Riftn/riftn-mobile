@@ -7,9 +7,9 @@
  * reason, how to appeal and how to delete the account. `variant="line"` is the
  * one-line form for an input that is still on screen when a ban lands.
  */
+import StatusNote from "../ui/StatusNote";
 import React, { memo } from "react";
 import { View, Text, Linking } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useBannedAccount } from "../../hooks/useBannedAccount";
@@ -38,13 +38,8 @@ const BannedAccountNoticeComponent: React.FC<BannedAccountNoticeProps> = ({
 
   if (variant === "line") {
     return (
-      <View
-        className={`flex-row items-center rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 ${className}`}
-      >
-        <Ionicons name="ban-outline" size={14} color="#FCD34D" />
-        <Text className="flex-1 ml-1.5 text-[12px] text-amber-200">
-          {t("banned.line")}
-        </Text>
+      <View className={className}>
+        <StatusNote icon="Ban">{t("banned.line")}</StatusNote>
       </View>
     );
   }

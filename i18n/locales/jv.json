@@ -1150,7 +1150,6 @@
     "a0c2876a0618": "Transaksi disubmit ({{value1}}). Konfirmasi isih ana ing mangkèn. Cek statusé sadurungé kirim manèh.",
     "a14162de0c7a": "Sèt kèlèt anyar",
     "a196db0f860b": "Tariané wadon ing tengah ngelompol ing wewengkon hutan",
-    "a1a5936d3b0f": "Maksimal",
     "a1e758501d2a": "Ora bisa nggawe kunci pas sadurungé.",
     "a24c4be46c63": "Ulasan proyèk ora bisa diakses",
     "a26c02fdb7ba": "Transaksi receipt ngalami waktu ingkang pungkasan. Cobalah manèh.",
@@ -4108,7 +4107,6 @@
     "viewAll": "Deleng Kabeh",
     "noTransactionsYet": "Durung ana transaksi",
     "active": "Aktif",
-    "total": "Gunggung",
     "estMonthlySpend": "Perkiraan Belanja Saben Sasi",
     "withdraw": "Tarik",
     "buy": "Tuku",
@@ -4670,10 +4668,8 @@
     "title": "Halaman Ora Ditemokake"
   },
   "profile": {
-    "dislikesEmptyOther": "Koyo ngisor ngedekeh.",
     "dislikesEmptyOwn": "Kiriman sing ora kok senengi ilang saka feed-mu lan katon ing kene. Batalna ora seneng kanggo mbalekake kiriman kasebut.",
     "dislikesEmptyTitle": "Durung ana sing ora disenengi",
-    "dislikesPrivateDesc": "Akun ingkang ini ngendhok dislike ingkang ingkang.",
     "dislikesPrivateTitle": "Dislike ngendi-endi.",
     "tabDislikes": "Gak suka",
     "replyThread": {
@@ -4704,7 +4700,6 @@
     "backToTop": "Bali menyang ndhuwur",
     "noImages": "Durung ana gambar",
     "noPlans": "Ora ana paket langganan",
-    "noPlansSub": "Kreator iki durung nggawe paket apa wae",
     "tabPlaylists": "Dhaptar Puter",
     "offerNotePlaceholder": "Tambahi cathetan (opsional)",
     "noPostsYet": "Durung ana kiriman",
@@ -4810,8 +4805,6 @@
     "tabArticles": "Artikel",
     "articlesEmptyTitle": "Durung ana artikel",
     "likesEmptyOwn": "Kiriman sing sampeyan senengi katon ing kene. Mung sampeyan sing bisa ndeleng, kajaba sampeyan nguripake Tuduhake senenganku ing Setelan.",
-    "likesEmptyOther": "Durung ana sing disenengi.",
-    "likesPrivateDesc": "Akun iki ora nuduhake senengane.",
     "unavailable": "Profil ora kasedhiya"
   },
   "tv": {
@@ -7506,8 +7499,6 @@
     "notFollowingAnyone": "Ora ngetutake sapa-sapa",
     "noMatches": "Ora ana sing cocog karo \"{{query}}\"",
     "privateTitle": "Akun iki pribadi",
-    "privateBody": "{{name}} wis milih kanggo nyimpen dhaptar pengikut lan sing ditutake pribadi.",
-    "privateBodyGeneric": "Pangguna iki wis milih kanggo nyimpen dhaptar pengikut lan sing ditutake pribadi.",
     "noRequests": "Ora ana panyuwunan tindakake sing durung ditindakake",
     "accept": "Tampi",
     "decline": "Tolak",
@@ -7555,7 +7546,6 @@
     "mentionedYouPublicChat": "{{name}} nyebut sampeyan ing obrolan umum",
     "title": "Reaksi",
     "privateTitle": "Reaksi iku pribadi",
-    "privateDescription": "Mung penulis kiriman bisa ndeleng dhaftar iki.",
     "empty": "Durung ana reaksi",
     "anonymous": "{{count}} likes saka pemegang badge anonim",
     "privateLikes": "Seneng pribadi: {{total}}",
@@ -13754,7 +13744,6 @@
     "credits": "{{count}} kredit kiriman",
     "topUpTitle": "Top up lan ngirit",
     "discount": "{{percent}}% diskon",
-    "noDiscount": "Rega lengkap",
     "total": "Total ${{usd}}, dibayar ing token",
     "buy": "Tuku kredit",
     "buying": "Ngenteni pembayaran…",

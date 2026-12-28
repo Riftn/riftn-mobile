@@ -120,6 +120,8 @@ export function PageTabs<T extends string>({
   const chipPad = pills ? 14 : size === "sm" ? 10 : 13;
   // On the open page the line is exactly as wide as the word.
   const lineInset = open ? chipPad : 8;
+  // And its first word starts where the page's rows do, not a chip's padding further in.
+  const openStart = open && !iconOnly && !beforeTabs ? -chipPad : 0;
   if (inHeader) {
     // Inside a header pill the tabs are drawn like the home feed's. Loaded on
     // first use so the kit's other pieces stay light.
@@ -129,7 +131,7 @@ export function PageTabs<T extends string>({
   const chips = (
     <>
       {beforeTabs}
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const active = tab.id === value;
         const ink = open ? (active ? "#FFFFFF" : "#A1A1AA") : pills ? (active ? c.primaryInk : "#FFFFFF") : c.scroller ? (active ? "#FFFFFF" : "#A7A7AE") : active ? c.activeInk : c.chipInk;
         return (
@@ -141,7 +143,7 @@ export function PageTabs<T extends string>({
               accessibilityRole="tab"
               accessibilityLabel={iconOnly ? tab.label : undefined}
               accessibilityState={{ selected: active }}
-              style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1, ...(iconOnly ? { flexGrow: 1 } : null) })}
+              style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1, ...(iconOnly ? { flexGrow: 1 } : null), ...(index === 0 && openStart && !wrap ? { marginStart: openStart } : null) })}
             >
               <View
                 style={[
@@ -175,14 +177,14 @@ export function PageTabs<T extends string>({
     </>
   );
   if (wrap) {
-    return <View style={[styles.tabsRow, { flexWrap: "wrap" }, style]} accessibilityRole="tablist">{chips}</View>;
+    return <View style={[styles.tabsRow, openStart ? [styles.openRow, { marginStart: openStart }] : null, { flexWrap: "wrap" }, style]} accessibilityRole="tablist">{chips}</View>;
   }
   return (
     <FadeEdgeRow
       scrollRef={scrollRef}
       fadeWidth={iconOnly ? undefined : CHIP_FADE}
       style={inHeader ? { height, flexGrow: 0 } : undefined}
-      contentContainerStyle={[styles.tabsRow, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
+      contentContainerStyle={[styles.tabsRow, openStart ? styles.openRow : null, style as object, inHeader ? { paddingHorizontal: 0, paddingVertical: 0, paddingTop: 0, paddingBottom: 0 } : undefined, iconOnly ? { flexGrow: 1 } : undefined]}
       accessibilityRole="tablist"
     >
       {chips}
@@ -433,6 +435,7 @@ export function KitButton({
 
 const styles = StyleSheet.create({
   tabsRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  openRow: { paddingHorizontal: 16 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 10 },
   chipLabel: { fontWeight: "600" },
   iconChip: { justifyContent: "center", minWidth: 44 },

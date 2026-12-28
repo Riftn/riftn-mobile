@@ -1,3 +1,4 @@
+import StatusNote from "../ui/StatusNote";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * SellAccountPanel
@@ -188,10 +189,7 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
             />
           </View>
 
-          <View style={styles.warning}>
-            <Icon name="TriangleAlert" size={15} color="#D4D4D8" />
-            <Text style={styles.warningText}>{t("accounts.saleFinal")}</Text>
-          </View>
+          <StatusNote>{t("accounts.saleFinal")}</StatusNote>
 
           <View style={styles.keepRow}>
             <Icon name="Wallet" size={13} color="#808089" />
@@ -344,17 +342,6 @@ const styles = StyleSheet.create({
   textArea: { minHeight: 62, textAlignVertical: "top" },
   hint: { color: "#808089", fontSize: 11, lineHeight: 16 },
 
-  warning: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 9,
-    padding: 11,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.30)",
-  },
-  warningText: { flex: 1, color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
   keepRow: { flexDirection: "row", alignItems: "flex-start", gap: 7 },
   keepText: { flex: 1, color: "#808089", fontSize: 11, lineHeight: 16 },

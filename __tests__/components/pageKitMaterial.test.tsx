@@ -179,3 +179,22 @@ describe('the room inside and above the glass panes', () => {
     expect([top(0), top(8), top(16)]).toEqual([4, 4, 4]);
   });
 });
+
+it('starts loose tabs on dark Legacy where the rows do, on one line and wrapped', () => {
+  mockTheme = 'system';
+  const { OnPageContext } = require('../../components/page/openPage');
+  const tabs = [{ id: 'a', label: 'Received' }, { id: 'b', label: 'Paid out' }];
+  let tree!: ReactTestRenderer;
+  const show = (wrap: boolean) => <OnPageContext.Provider value><PageTabs<string> wrap={wrap} value="a" onChange={() => {}} tabs={tabs} /></OnPageContext.Provider>;
+  act(() => { tree = create(show(false)); });
+  const row = flatten(tree.root.findByType('ScrollView' as any).props.contentContainerStyle);
+  const [first, second] = tree.root.findAllByType('Pressable' as any).map(chip => flatten(chip.props.style({ pressed: false })));
+  const pad = flatten(tree.root.findAllByType('Pressable' as any)[0].findByType('View' as any).props.style).paddingHorizontal;
+  expect(row.paddingHorizontal + first.marginStart + pad).toBe(16);
+  expect(second.marginStart).toBeUndefined();
+  act(() => tree.update(show(true)));
+  const wrapped = flatten(tree.root.findAllByType('View' as any)[0].props.style);
+  expect(wrapped.paddingHorizontal + wrapped.marginStart + pad).toBe(16);
+  expect(flatten(tree.root.findAllByType('Pressable' as any)[0].props.style({ pressed: false })).marginStart).toBeUndefined();
+  act(() => tree.unmount());
+});

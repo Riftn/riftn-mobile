@@ -71,4 +71,3 @@ export function padGrid<T>(items: T[]): (T | null)[] {
 }
 
 export const WARN = "#FCD34D";
-export const OK = "#6EE7B7";

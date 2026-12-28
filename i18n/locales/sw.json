@@ -1847,7 +1847,6 @@
     "a0c2876a0618": "Muamala umewasilishwa ({{value1}}). Uthibitisho bado unasubiriwa. Angalia hali yake kabla ya kutuma tena.",
     "a14162de0c7a": "jozi mpya ya vipokea sauti vya masikioni visivyotumia waya",
     "a196db0f860b": "Mchezaji densi akiwa katikati ya kuruka huku maji yakimwagika kumzunguka",
-    "a1a5936d3b0f": "Kiwango cha juu zaidi",
     "a1e758501d2a": "Imeshindwa kuunda ufunguo wa siri (passkey) kwenye kifaa hiki.",
     "a24c4be46c63": "Hakiki ya mradi haipatikani",
     "a26c02fdb7ba": "Risiti ya muamala imeisha muda wake. Tafadhali jaribu tena.",
@@ -4155,7 +4154,6 @@
     "viewAll": "Tazama yote",
     "noTransactionsYet": "Hakuna miamala bado",
     "active": "Hai",
-    "total": "Jumla",
     "estMonthlySpend": "Matumizi ya kila mwezi yanayokadiriwa",
     "withdraw": "Toa",
     "buy": "Nunua",
@@ -4718,9 +4716,7 @@
     "title": "Ukurasa Haujapatikana"
   },
   "profile": {
-    "dislikesPrivateDesc": "Akaunti hii inaweka sivyopenda vyake kwa siri.",
     "dislikesPrivateTitle": "Sivyopenda ni siri",
-    "dislikesEmptyOther": "Bado hakuna kitu.",
     "dislikesEmptyOwn": "Machapisho usiyoyapenda yanaondoka kwenye milisho yako na kuonekana hapa. Tendua usiyopenda ili kurudisha chapisho.",
     "dislikesEmptyTitle": "Bado hakuna",
     "tabDislikes": "Sivyopenda",
@@ -4752,7 +4748,6 @@
     "backToTop": "Rudi juu",
     "noImages": "Bado hakuna picha",
     "noPlans": "Hakuna mipango ya usajili",
-    "noPlansSub": "Mtayarishaji huyu bado hajaweka mipango yoyote",
     "tabPlaylists": "Orodha za kucheza",
     "offerNotePlaceholder": "Ongeza ujumbe (si lazima)",
     "noPostsYet": "Hakuna machapisho bado",
@@ -4858,8 +4853,6 @@
     "tabArticles": "Makala",
     "articlesEmptyTitle": "Bado hakuna makala",
     "likesEmptyOwn": "Machapisho unayopenda yanaonekana hapa. Ni wewe tu unayeweza kuyaona isipokuwa uwashe Onyesha ninachopenda kwenye Mipangilio.",
-    "likesEmptyOther": "Bado hakuna kilichopendwa.",
-    "likesPrivateDesc": "Akaunti hii inaweka inavyopenda kuwa siri.",
     "unavailable": "Wasifu haupatikani"
   },
   "tv": {
@@ -7554,8 +7547,6 @@
     "notFollowingAnyone": "Hafuatilii mtu yeyote",
     "noMatches": "Hakuna mechi kwa \"{{query}}\"",
     "privateTitle": "Akaunti hii ni ya faragha",
-    "privateBody": "{{name}} ameamua kuweka orodha yake ya wafuasi na wanaofuata kuwa ya faragha.",
-    "privateBodyGeneric": "Mtumiaji huyu ameamua kuweka orodha yake ya wafuasi na wanaofuata kuwa ya faragha.",
     "noRequests": "Hakuna maombi ya ufuataji yanayosubiri",
     "accept": "Kubali",
     "decline": "Kataa",
@@ -7600,7 +7591,6 @@
   "reactionInfo": {
     "title": "Miitikio",
     "privateTitle": "Miitikio ni ya faragha",
-    "privateDescription": "Mwandishi wa chapisho pekee ndiye anayeweza kuona orodha hii.",
     "empty": "Hakuna majibu bado",
     "anonymous": "{{count}} anapenda kutoka kwa wamiliki wa beji wasiojulikana",
     "privateLikes": "Likes za faragha: {{total}}",
@@ -13795,7 +13785,6 @@
     "credits": "{{count}} mikopo ya chapisho",
     "topUpTitle": "Ongeza na uhifadhi",
     "discount": "{{percent}}% punguzo",
-    "noDiscount": "Bei kamili",
     "total": "Jumla ya ${{usd}}, imelipwa katika tokeni",
     "buy": "Nunua mikopo",
     "buying": "Inasubiri malipo…",

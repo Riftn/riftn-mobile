@@ -85,8 +85,8 @@ export default function TokenLaunchNotify({ inSheet }: { inSheet?: boolean }) {
         </Text>
         {joined ? (
           <View style={{ alignItems: "center", marginTop: 16 }} accessibilityLiveRegion="polite">
-            <View style={[styles.joinedPill, { borderRadius: radius }]}>
-              <Ionicons name="checkmark" size={16} color="#34D399" />
+            <View style={styles.joined}>
+              <Ionicons name="checkmark" size={16} color="#FFFFFF" />
               <Text style={styles.joinedText}>{t("tokenLaunch.joinedTitle")}</Text>
             </View>
             <Text className="text-theme-neutrals-400" style={styles.body}>
@@ -144,6 +144,6 @@ const styles = StyleSheet.create({
   input: { height: 44, paddingHorizontal: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.06)", color: "#FFFFFF", fontSize: 15 },
   small: { fontSize: 12, color: "rgba(255,255,255,0.5)", textAlign: "center" },
   error: { fontSize: 12.5, color: "#F87171", marginTop: 8, textAlign: "center" },
-  joinedPill: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "rgba(16,185,129,0.15)" },
-  joinedText: { color: "#34D399", fontSize: 14, fontWeight: "600" },
+  joined: { flexDirection: "row", alignItems: "center", gap: 6 },
+  joinedText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

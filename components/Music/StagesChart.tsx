@@ -74,7 +74,6 @@ const RecordedPanel: React.FC<{ space: RankedStage }> = ({ space }) => {
             borderColor="rgba(255,255,255,0.2)"
           />
           <View style={styles.hostText}>
-            <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>
             <Text style={styles.hostName} numberOfLines={1}><PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} /></Text>
           </View>
           <Icon name="Play" size={18} color="#fff" />

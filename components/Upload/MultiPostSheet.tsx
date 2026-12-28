@@ -165,7 +165,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
               <View className="flex-row justify-between items-baseline">
                 <Text className="text-sm" style={{ color: colors.foreground }}>{t("multiPost.topUpTitle")}</Text>
                 <Text className="text-emerald-400 text-sm">
-                  {discount > 0 ? t("multiPost.discount", { percent: Math.round(discount * 100) }) : t("multiPost.noDiscount")}
+                  {discount > 0 ? t("multiPost.discount", { percent: Math.round(discount * 100) }) : ""}
                 </Text>
               </View>
               <Slider

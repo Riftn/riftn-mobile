@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Lasku on lähetetty ({{value1}}). Vahvistus on vielä odottamassa. Tarkista sen tila ennen uusia yrityksiä.",
     "a14162de0c7a": "Uusi parillinen kuulokeliitäntä",
     "a196db0f860b": "Tanssija, joka on keskellä hyppyliikkeessä veden pölyä ympärillään",
-    "a1a5936d3b0f": "Max",
     "a1e758501d2a": "Ei voitu luoda salasanaa tällä laitteella.",
     "a24c4be46c63": "Projektin arvio on saatavilla",
     "a26c02fdb7ba": "Lasku vastaanotettiin aikakatkaisulla. Yritä uudelleen.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Näytä kaikki",
     "noTransactionsYet": "Ei tapahtumia vielä",
     "active": "Aktiiviset",
-    "total": "Yhteensä",
     "estMonthlySpend": "Arvioitu kuukausikulutus",
     "withdraw": "Nosta",
     "buy": "Osta",
@@ -4671,9 +4669,7 @@
     "title": "Sivua ei löytynyt"
   },
   "profile": {
-    "dislikesPrivateDesc": "Tämä tili pitää en tykkää -merkintänsä omana tietonaan.",
     "dislikesPrivateTitle": "En tykkää -merkinnät ovat yksityisiä",
-    "dislikesEmptyOther": "Ei vielä mitään.",
     "dislikesEmptyOwn": "Julkaisut, joista et tykkää, poistuvat syötteistäsi ja näkyvät täällä. Peru merkintä palauttaaksesi julkaisun.",
     "dislikesEmptyTitle": "Ei vielä en tykkää -merkintöjä",
     "tabDislikes": "En tykkää",
@@ -4705,7 +4701,6 @@
     "backToTop": "Takaisin ylös",
     "noImages": "Ei vielä kuvia",
     "noPlans": "Ei tilauspaketteja",
-    "noPlansSub": "Tämä tekijä ei ole vielä luonut paketteja",
     "tabPlaylists": "Soittolistat",
     "offerNotePlaceholder": "Lisää viesti (valinnainen)",
     "noPostsYet": "Ei julkaisuja vielä",
@@ -4811,8 +4806,6 @@
     "tabArticles": "Artikkelit",
     "articlesEmptyTitle": "Ei vielä artikkeleita",
     "likesEmptyOwn": "Julkaisut, joista tykkäät, näkyvät täällä. Vain sinä näet ne, ellet ota asetuksista käyttöön Näytä tykkäykseni.",
-    "likesEmptyOther": "Ei vielä tykkäyksiä.",
-    "likesPrivateDesc": "Tämä tili pitää tykkäyksensä omana tietonaan.",
     "unavailable": "Profiili ei ole saatavilla"
   },
   "tv": {
@@ -7507,8 +7500,6 @@
     "notFollowingAnyone": "Ei seuraa ketään",
     "noMatches": "Ei osumia hakusanalle \"{{query}}\"",
     "privateTitle": "Tämä tili on yksityinen",
-    "privateBody": "{{name}} on valinnut pitää seuraaja- ja seurattavalistansa yksityisinä.",
-    "privateBodyGeneric": "Tämä käyttäjä on valinnut pitää seuraaja- ja seurattavalistansa yksityisinä.",
     "noRequests": "Ei odottavia seuraajapyyntöjä",
     "accept": "Hyväksy",
     "decline": "Hylkää",
@@ -7553,7 +7544,6 @@
   "reactionInfo": {
     "title": "Reaktiot",
     "privateTitle": "Reaktiot ovat yksityisiä",
-    "privateDescription": "Vain artikkelin kirjoittaja voi tarkastella tätä luetteloa.",
     "empty": "Ei vielä reaktioita",
     "anonymous": "{{count}} tykkäystä nimettömiltä merkkien haltijoilta",
     "privateLikes": "Yksityiset tykkäykset: {{total}}",
@@ -13756,7 +13746,6 @@
     "credits": "{{count}} julkaisupistettä",
     "topUpTitle": "Lisää ja säästä",
     "discount": "{{percent}} % alennus",
-    "noDiscount": "Koko hinta",
     "total": "Yhteensä ${{usd}}, maksettu tokenia:nä",
     "buy": "Osta pisteitä",
     "buying": "Odotetaan maksua…",

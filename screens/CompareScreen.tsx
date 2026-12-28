@@ -136,7 +136,7 @@ export default function CompareScreen() {
           </>}
         </View></PaneRow>;
       }}
-      ListEmptyComponent={<PageEmpty icon="search" title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another phrase or clear the category filter.')} action={<Pressable accessibilityRole="button" onPress={() => { setPlatform('all'); setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
+      ListEmptyComponent={<PageEmpty icon="search" title={copy('empty', 'No matching features')} action={<Pressable accessibilityRole="button" onPress={() => { setPlatform('all'); setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
     />
   </View>;
 }

@@ -2,12 +2,9 @@ import { tokenLabel } from '../libs/token-label';
 /**
  * CommandCentreScreen
  * ===================
- * Native port of the web CommandCentrePage (/app/command-centre) — the same six
- * Overview cards, in the same order: Balance, Income, Engagement, Recent
- * activity, Subscriptions, Stats.
+ * What is left of the retired Command page: engagement, recent activity,
+ * subscriptions and stats, shown on Earnings and on the Wallet.
  *
- * Reuses what already existed on mobile rather than duplicating it:
- *   - ProfileAssets    for the token balance rows
  *   - getMyAnalytics   the same endpoint web's EngagementChart uses
  *   - subscription.service / dpay.service for subs and the DHB ledger
  *
@@ -15,24 +12,23 @@ import { tokenLabel } from '../libs/token-label';
  * on-chain transfer index on mobile).
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
-import Svg, { Circle, Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
+import { View, Text, StyleSheet } from "react-native";
+import Svg, { Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../components/ui/Icon";
-import { PageSection } from "../components/page/PageKit";
-import ProfileAssets from "../components/Profile/ProfileAssets";
+import { PageSection, PageTabs } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { formatCompactNumber } from "../libs";
 import { useUser } from "../context/AuthContext";
 import { getMyAnalytics, type AnalyticsResponse } from "../services/nft.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { useRecentActivity, useSubscriptionsSummary, type IncomeRange, type ActivityItem } from "../hooks/useCommandCentre";
+import { useRecentActivity, useSubscriptionsSummary, type ActivityItem } from "../hooks/useCommandCentre";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
-const INCOME_RANGES: IncomeRange[] = ["1h", "1d", "1w", "1m", "Max"];
 type EngRange = "7d" | "30d" | "90d";
 const ENG_RANGES: EngRange[] = ["7d", "30d", "90d"];
 
@@ -62,87 +58,6 @@ const Card: React.FC<{ children: React.ReactNode; style?: any; title?: string; a
     {children}
   </PageSection>
 );
-
-const RangeRow: React.FC<{
-  items: readonly string[];
-  active: string;
-  onSelect: (v: any) => void;
-}> = ({ items, active, onSelect }) => {
-  const { t } = useTranslation();
-  return (
-  <View style={styles.rangeRow}>
-    {items.map((r) => (
-      <Pressable accessibilityState={{ selected: active === r }}
-        key={r}
-        onPress={() => onSelect(r)}
-        hitSlop={{ top: 10, bottom: 10 }}
-        style={[styles.rangeChip, active === r && styles.rangeChipActive]}
-      >
-        <Text style={[styles.rangeText, active === r && styles.rangeTextActive]}>{r === "Max" ? t("copy.a1a5936d3b0f", { defaultValue: "Max" }) : r}</Text>
-      </Pressable>
-    ))}
-  </View>
-  );
-};
-
-/** A failed read, shown in place of the "nothing here" copy so it is not mistaken for no income. */
-const LoadError: React.FC<{ onRetry: () => void }> = ({ onRetry }) => {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.loadError}>
-      <Text style={styles.dim}>{t("common.failedToLoad")}</Text>
-      <Pressable
-        onPress={onRetry}
-        hitSlop={8}
-        accessibilityRole="button"
-        style={styles.retryBtn}
-      >
-        <Text style={styles.retryText}>{t("common.retry")}</Text>
-      </Pressable>
-    </View>
-  );
-};
-
-// ── Income donut ────────────────────────────────────────────────────────────
-
-/**
- * Donut built from stroke-dasharray arcs on concentric circles — react-native-svg
- * has no chart lib, and this matches web's recharts Pie (inner 45 / outer 70)
- * closely enough at mobile size.
- */
-const IncomeDonut: React.FC<{ slices: { value: number; color: string }[] }> = ({ slices }) => {
-  const SIZE = 148;
-  const R = 52;
-  const STROKE = 22;
-  const C = 2 * Math.PI * R;
-  let offset = 0;
-
-  return (
-    <Svg width={SIZE} height={SIZE}>
-      {slices.map((s, i) => {
-        const len = (s.value / 100) * C;
-        const el = (
-          <Circle
-            key={i}
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={R}
-            stroke={s.color}
-            strokeWidth={STROKE}
-            fill="none"
-            strokeDasharray={`${Math.max(len - 2, 0)} ${C - Math.max(len - 2, 0)}`}
-            strokeDashoffset={-offset}
-            // Start at 12 o'clock like recharts, not 3 o'clock.
-            rotation={-90}
-            origin={`${SIZE / 2}, ${SIZE / 2}`}
-          />
-        );
-        offset += len;
-        return el;
-      })}
-    </Svg>
-  );
-};
 
 // ── Engagement line chart ───────────────────────────────────────────────────
 
@@ -277,6 +192,17 @@ export function CommandSections({ parts }: { parts: CommandPart[] }) {
   });
   const activityError = activity.isError && !activity.data;
 
+  // Someone who pays for nothing and sells nothing sees no card at all.
+  const subsRows: { label: string; value: React.ReactNode }[] = [];
+  if (subs.activeCount > 0) subsRows.push({ label: t("commandCentre.active"), value: <Text style={styles.subsValue}>{fmt(subs.activeCount)}</Text> });
+  if (subs.monthlySpend >= 1) {
+    subsRows.push({
+      label: t("commandCentre.estMonthlySpend"),
+      value: <Text style={styles.subsValue}>{Math.round(subs.monthlySpend).toLocaleString()} <DhbCoin size={14} /></Text>, // exact-number
+    });
+  }
+  if (subs.planCount > 0) subsRows.push({ label: t("commandCentre.plansLabel"), value: <Text style={styles.subsValue}>{fmt(subs.planCount)}</Text> });
+
   const stats = [
     { label: t("commandCentre.followers"), value: fmt(user?.followers ?? 0) },
     { label: t("commandCentre.following"), value: fmt(user?.followings ?? 0) },
@@ -290,9 +216,11 @@ export function CommandSections({ parts }: { parts: CommandPart[] }) {
         <>
         {/* Engagement */}
         <Card title={t("commandCentre.engagement")}>
-          <RangeRow items={ENG_RANGES} active={engRange} onSelect={setEngRange} />
+          <PageTabs value={engRange} onChange={setEngRange} tabs={ENG_RANGES.map((id) => ({ id, label: id }))} style={{ paddingHorizontal: 0, paddingVertical: 0 }} />
           {analytics.isLoading ? (
             <PageContentSkeleton style={{ marginVertical: 32 }} />
+          ) : analytics.isLoadingError ? (
+            <LoadErrorState compact onRetry={() => void analytics.refetch()} />
           ) : (
             <View style={{ marginTop: 10 }}>
               <EngagementChart data={analytics.data} />
@@ -351,7 +279,7 @@ export function CommandSections({ parts }: { parts: CommandPart[] }) {
           {activity.isLoading ? (
             <PageContentSkeleton section />
           ) : activityError ? (
-            <LoadError onRetry={() => void activity.refetch()} />
+            <LoadErrorState compact onRetry={() => void activity.refetch()} />
           ) : (activity.data ?? []).length === 0 ? (
             <Text style={[styles.dim, { paddingVertical: 18, textAlign: "center" }]}>
               {t("commandCentre.noTransactionsYet")}
@@ -363,37 +291,19 @@ export function CommandSections({ parts }: { parts: CommandPart[] }) {
 
         </>
       )}
-      {want("subscriptions") && (
-        <>
-        {/* Subscriptions */}
+      {want("subscriptions") && !subs.isLoading && (subs.failed || subsRows.length > 0) && (
         <Card title={t("commandCentre.subscriptions")}>
-          {subs.isLoading ? (
-            <PageContentSkeleton section />
+          {subs.failed ? (
+            <LoadErrorState compact onRetry={subs.refetch} />
           ) : (
-            <>
-              <View style={styles.statGrid}>
-                {[
-                  { label: t("commandCentre.active"), value: subs.activeCount },
-                  { label: t("commandCentre.total"), value: subs.total },
-                  { label: t("commandCentre.plansLabel"), value: subs.planCount },
-                ].map((s) => (
-                  <View key={s.label} style={styles.statBox}>
-                    <Text style={styles.statBoxLabel}>{s.label}</Text>
-                    <Text style={styles.statBoxValue}>{s.value}</Text>
-                  </View>
-                ))}
+            subsRows.map((row, i) => (
+              <View key={row.label} style={[styles.subsRow, i > 0 && styles.subsLine]}>
+                <Text style={styles.subsLabel}>{row.label}</Text>
+                {row.value}
               </View>
-              <View style={styles.spendBox}>
-                <Text style={styles.dim}>{t("commandCentre.estMonthlySpend")}</Text>
-                <Text style={styles.spendValue}>
-                  {Math.round(subs.monthlySpend).toLocaleString()} <DhbCoin size={18} />
-                </Text>
-              </View>
-            </>
+            ))
           )}
         </Card>
-
-        </>
       )}
     </>
   );
@@ -409,46 +319,9 @@ export default function CommandCentreScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-
   dim: { color: "#A1A1AA", fontSize: 12 },
 
-  walletBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  walletBtnText: { color: "#000000", fontSize: 12, fontWeight: "700" },
-
-  balanceBig: { color: "#FFFFFF", fontSize: 32, fontWeight: "800" },
-  balanceUnit: { color: "#808089", fontSize: 15, fontWeight: "700" },
-
-  incomeTotal: { color: "#F4F4F5", fontSize: 13, fontWeight: "700", marginTop: -6 },
-
-  rangeRow: { flexDirection: "row", gap: 6, marginTop: 4 },
-  rangeChip: {
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  rangeChipActive: { backgroundColor: "#FFFFFF" },
-  rangeText: { color: "#A1A1AA", fontSize: 12, fontWeight: "700" },
-  rangeTextActive: { color: "#000000" },
-
   chartEmpty: { height: 120, alignItems: "center", justifyContent: "center" },
-  loadError: { minHeight: 96, alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 12 },
-  retryBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
-  retryText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 
   legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center", marginTop: 12 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -485,12 +358,10 @@ const styles = StyleSheet.create({
   activityTime: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
   activityAmount: { fontSize: 13, fontWeight: "700" },
 
-  statGrid: { flexDirection: "row", gap: 8, marginTop: 12 },
-  statBox: { flex: 1 },
-  statBoxLabel: { color: "#808089", fontSize: 11 },
-  statBoxValue: { color: "#FFFFFF", fontSize: 19, fontWeight: "700", marginTop: 3 },
-  spendBox: { marginTop: 10 },
-  spendValue: { color: "#FFFFFF", fontSize: 21, fontWeight: "800", marginTop: 4 },
+  subsRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 10 },
+  subsLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
+  subsLabel: { flex: 1, color: "#A1A1AA", fontSize: 13 },
+  subsValue: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 
   statCell: { flex: 1, alignItems: "center", paddingHorizontal: 4 },
   statCellDivider: { borderLeftWidth: 1, borderLeftColor: "rgba(255,255,255,0.07)" },

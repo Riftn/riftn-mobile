@@ -268,7 +268,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {isBanned && authMethod === 'local' && <WalletBackup />}
       </View>
       {/* Sections bring their own side space: inside the inset above they sat in twice as far. */}
-      {!isBanned && !!walletAddress && <CommandSections parts={["activity", "subscriptions"]} />}
+      {!isBanned && !!walletAddress && <View style={flat ? s.sectionsOpen : s.sections}><CommandSections parts={["activity", "subscriptions"]} /></View>}
     </ScrollView>
 
     {peerAddress && <GlassModal visible={peerOpen} onClose={() => setPeerOwner(null)} presentation="bottom" scrollable>
@@ -410,7 +410,7 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, color: '#fff', minHeight: 44, fontSize: 14, paddingVertical: 8 },
   tokenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 }, tokenIcon: { width: 32, height: 32, borderRadius: 16 }, unknownIcon: { backgroundColor: '#303034', alignItems: 'center', justifyContent: 'center' },
   tokenName: { flex: 1, gap: 3 }, tokenValue: { alignItems: 'flex-end', maxWidth: '40%', gap: 3 }, empty: { color: '#aaa', textAlign: 'center', paddingVertical: 30 },
-  loading: { maxWidth: undefined, paddingHorizontal: 0, paddingVertical: 12, gap: 24 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
+  loading: { maxWidth: undefined, paddingHorizontal: 0, paddingVertical: 12, gap: 24 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sections: { marginTop: 12 }, sectionsOpen: { marginTop: 20, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingHorizontal: 14 },
   address: { color: '#fff', textAlign: 'center', fontSize: 13, lineHeight: 20 }, qr: { alignSelf: 'center', backgroundColor: LIGHT_PAGE_FILL, padding: 8, borderRadius: 12 }, error: { color: '#fca5a5', fontSize: 13 },
 });

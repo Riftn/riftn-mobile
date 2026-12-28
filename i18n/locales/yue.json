@@ -1118,7 +1118,6 @@
     "a0c2876a0618": "交易已提交 ({{value1}})。確認尚在進行中。檢查其狀態後再重新發送。",
     "a14162de0c7a": "一副新的無線耳機",
     "a196db0f860b": "一位舞者在空中跳躍，水花四濺",
-    "a1a5936d3b0f": "最大",
     "a1e758501d2a": "此裝置無法建立通行鑰",
     "a24c4be46c63": "專案評論無法獲取",
     "a26c02fdb7ba": "交易收據超時。請重試。",
@@ -4129,7 +4128,6 @@
     "viewAll": "睇全部",
     "noTransactionsYet": "暫時冇交易",
     "active": "活躍",
-    "total": "總計",
     "estMonthlySpend": "估計每月支出",
     "withdraw": "提款",
     "buy": "購買",
@@ -4691,10 +4689,8 @@
     "title": "搵唔到頁面"
   },
   "profile": {
-    "dislikesEmptyOther": "唔係有人贊過。",
     "dislikesEmptyOwn": "你唔贊過嘅留低你嘅料同埋喺度睇。撤銷一贊，將呢個帖子帶返嚟。",
     "dislikesEmptyTitle": "唔係有人贊",
-    "dislikesPrivateDesc": "此帳戶不公開其不喜歡的內容。",
     "dislikesPrivateTitle": "唔贊係私人。",
     "tabDislikes": "唔贊",
     "replyThread": {
@@ -4725,7 +4721,6 @@
     "backToTop": "返去頂部",
     "noImages": "仲未有圖片",
     "noPlans": "冇訂閱方案",
-    "noPlansSub": "呢位創作者仲未設定方案",
     "tabPlaylists": "播放清單",
     "offerNotePlaceholder": "加個備註（可以唔填）",
     "noPostsYet": "暫無貼文",
@@ -4831,8 +4826,6 @@
     "tabArticles": "文章",
     "articlesEmptyTitle": "仲未有文章",
     "likesEmptyOwn": "你讚好嘅帖子會喺呢度出現。除非你喺設定開咗「向所有人顯示我嘅讚好」，否則只有你睇到。",
-    "likesEmptyOther": "仲未讚好任何嘢。",
-    "likesPrivateDesc": "呢個帳戶唔公開佢嘅讚好。",
     "unavailable": "個人檔案用唔到"
   },
   "tv": {
@@ -7527,8 +7520,6 @@
     "notFollowingAnyone": "沒有追蹤任何人",
     "noMatches": "找不到與「{{query}}」相符的結果",
     "privateTitle": "此帳戶是私人帳戶",
-    "privateBody": "{{name}} 已選擇將其追隨者和正在追蹤名單設為私人。",
-    "privateBodyGeneric": "此用戶已選擇將其追隨者和正在追蹤名單設為私人。",
     "noRequests": "沒有待處理的追蹤請求",
     "accept": "接受",
     "decline": "拒絕",
@@ -7573,7 +7564,6 @@
   "reactionInfo": {
     "title": "反應",
     "privateTitle": "反應係私人嘅",
-    "privateDescription": "只有帖子作者先可以睇到呢個清單。",
     "empty": "仲未有反應",
     "anonymous": "{{count}} 讚好來自匿名徽章持有者",
     "privateLikes": "私人讚好：{{total}}",
@@ -13768,7 +13758,6 @@
     "credits": "{{count}} 個帖子積分",
     "topUpTitle": "增值並節省",
     "discount": "{{percent}}% 折扣",
-    "noDiscount": "全價",
     "total": "總計 ${{usd}}，以 代幣 支付",
     "buy": "購買積分",
     "buying": "等待付款…",

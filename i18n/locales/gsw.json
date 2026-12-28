@@ -1132,7 +1132,6 @@
     "a0c2876a0618": "Transaktiun abgesehnt ({{value1}}). Bestätigung isch scho noch nit erfolgt. Überprüf s Status vorher no en anderi Mal.",
     "a14162de0c7a": "Ei neui Paar Wireless-Ohrhörer",
     "a196db0f860b": "Ei Tänzerin, wo mid Sprunge im Wasser umgäbt isch",
-    "a1a5936d3b0f": "Max",
     "a1e758501d2a": "Könnt nützlich en Passkey uf däm Gerät erstelle.",
     "a24c4be46c63": "Projet-Review isch unverfügbar",
     "a26c02fdb7ba": "Transaktiun-Beleg isch abgelaufe. Versuch es no en anderi Mal.",
@@ -4108,7 +4107,6 @@
     "viewAll": "Alli aazeige",
     "noTransactionsYet": "No kei Transaktione",
     "active": "Aktiv",
-    "total": "Gesamt",
     "estMonthlySpend": "Gschätzti monatlechi Usgabe",
     "withdraw": "Abhebe",
     "buy": "Chaufe",
@@ -4670,10 +4668,8 @@
     "title": "Siite nid gfunde"
   },
   "profile": {
-    "dislikesEmptyOther": "Noch nichts abgestimmt.",
     "dislikesEmptyOwn": "Posts, die du nicht magst, verschwinden aus deinen Feeds und tauchen hier auf. Hebe eine Abstimmung auf, um den Post zurückzubringen.",
     "dislikesEmptyTitle": "Keine Abstimmungen noch",
-    "dislikesPrivateDesc": "Das Konto hält seine Abneigungen für sich.",
     "dislikesPrivateTitle": "Abstimmungen sind privat",
     "tabDislikes": "Abstimmungen",
     "replyThread": {
@@ -4704,7 +4700,6 @@
     "backToTop": "Zrugg uf",
     "noImages": "No kei Bilder",
     "noPlans": "Kei Abo-Plän",
-    "noPlansSub": "De Creator het no kei Plän iigrichtet",
     "tabPlaylists": "Playlistä",
     "offerNotePlaceholder": "Notiz dezuetue (optional)",
     "noPostsYet": "No kei Posts",
@@ -4810,8 +4805,6 @@
     "tabArticles": "Artikel",
     "articlesEmptyTitle": "No kei Artikel",
     "likesEmptyOwn": "Biiträg, wo dir gfalled, erschiined da. Nur du gsehsch si, usser du schaltisch i de Istellige Mini Likes zeige ii.",
-    "likesEmptyOther": "No nüt gliked.",
-    "likesPrivateDesc": "Das Konto bhaltet sini Likes für sich.",
     "unavailable": "Profil nöd verfüegbar"
   },
   "tv": {
@@ -7536,8 +7529,6 @@
     "notFollowingAnyone": "Folgt niemertem",
     "noMatches": "Keini Treffer für \"{{query}}\"",
     "privateTitle": "Das Konto isch privat",
-    "privateBody": "{{name}} het gwählt, ihri Follower und Folgelischt privat z'halte.",
-    "privateBodyGeneric": "Dä User het gwählt, ihri Follower und Folgelischt privat z'halte.",
     "noRequests": "Keini offene Folg uufdrägs",
     "accept": "Ahnäh",
     "decline": "Ablehne",
@@ -7582,7 +7573,6 @@
   "reactionInfo": {
     "title": "Reaktione",
     "privateTitle": "Reaktione sind privat",
-    "privateDescription": "Nur de Autor vom Poscht cha die Liste gse.",
     "empty": "Nonig kei Reaktione",
     "anonymous": "{{count}} Likes vo anonyme Badge-Inhaber",
     "privateLikes": "Privati Likes: {{total}}",
@@ -13784,7 +13774,6 @@
     "credits": "{{count}} Post-Credits",
     "topUpTitle": "Auflade und spare",
     "discount": "{{percent}}% Rabatt",
-    "noDiscount": "Voll-Priis",
     "total": "Total ${{usd}}, bezahlt in Tokens",
     "buy": "Credits choufe",
     "buying": "Warte uf Zahlig…",

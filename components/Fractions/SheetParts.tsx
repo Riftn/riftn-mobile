@@ -72,9 +72,9 @@ const WARN_LIGHT = "#B45309";
 export const Note: React.FC<{ text: string; warn?: boolean; icon?: IconName }> = ({ text, warn, icon }) => {
   const isLight = useOptionalIsLight();
   return (
-    <View style={[styles.note, warn && (isLight ? styles.noteWarnLight : styles.noteWarn)]}>
+    <View style={styles.note}>
       <Icon name={icon || (warn ? "TriangleAlert" : "Info")} size={14} color={warn ? (isLight ? WARN_LIGHT : WARN) : "#808089"} />
-      <Text style={[styles.noteText, warn && (isLight ? styles.noteTextWarnLight : styles.noteTextWarn)]}>{text}</Text>
+      <Text style={[styles.noteText, warn && styles.noteTextWarn]}>{text}</Text>
     </View>
   );
 };
@@ -209,11 +209,8 @@ const styles = StyleSheet.create({
   rowValue: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
 
   note: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  noteWarn: { padding: 12, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(252,211,77,0.08)", borderColor: "rgba(252,211,77,0.22)" },
   noteText: { flex: 1, color: "#A1A1AA", fontSize: 12, lineHeight: 17 },
-  noteTextWarn: { color: "#FDE68A" },
-  noteWarnLight: { padding: 12, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(245,158,11,0.12)", borderColor: "rgba(217,119,6,0.35)" },
-  noteTextWarnLight: { color: WARN_LIGHT },
+  noteTextWarn: { color: "#D4D4D8" },
 
   btn: {
     flexDirection: "row",

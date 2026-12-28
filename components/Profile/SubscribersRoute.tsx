@@ -111,7 +111,6 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
               gutter={8}
               kind="subscribers"
               title={t("profile.noPlans")}
-              subtitle={t("profile.noPlansSub")}
             />
           )
         }

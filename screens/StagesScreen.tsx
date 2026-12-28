@@ -49,6 +49,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageTabs, useFlatPage } from "../components/page/PageKit";
 import Icon, { type IconName } from "../components/ui/Icon";
+import type { ThemeIconKey } from "../theme/icons";
 import {
   LiveStageCard,
   RecordedStageCard,
@@ -99,9 +100,8 @@ type Row =
   | {
       key: string;
       kind: "empty";
-      icon: IconName;
+      icon: ThemeIconKey;
       title: string;
-      hint?: string;
       ctaLabel?: string;
       onCta?: () => void;
     };
@@ -356,7 +356,7 @@ export default function StagesScreen() {
           {
             key: "empty-upcoming",
             kind: "empty",
-            icon: "CalendarDays",
+            icon: "events",
             title: t("stages.nothingScheduled"),
             ctaLabel: t("stages.scheduleAStage"),
             onCta: () => openModal("create"),
@@ -372,7 +372,7 @@ export default function StagesScreen() {
           {
             key: "empty-recorded",
             kind: "empty",
-            icon: "Mic",
+            icon: "stages",
             title: t("stages.noRecordedStages"),
           },
         ];
@@ -403,7 +403,7 @@ export default function StagesScreen() {
         out.push({
           key: "empty-hosting",
           kind: "empty",
-          icon: "Mic",
+          icon: "stages",
           title: t("stages.hostingEmptyTitle"),
         });
       }
@@ -427,7 +427,7 @@ export default function StagesScreen() {
       return [{
         key: "empty-filtered",
         kind: "empty",
-        icon: "Radio",
+        icon: "stages",
         title: stageRoomLabel(t, 'noMatchingRooms'),
       }];
     }
@@ -435,7 +435,7 @@ export default function StagesScreen() {
       out.push({
         key: "empty-live",
         kind: "empty",
-        icon: "Radio",
+        icon: "stages",
         title: t("stages.noLiveStages"),
         ctaLabel: t("stages.startAStageButton"),
         onCta: () => openModal("create"),
@@ -530,9 +530,8 @@ export default function StagesScreen() {
         case "empty":
           return (
             <PageEmpty
-              icon={<View style={{ marginBottom: 12 }}><Icon name={item.icon} size={40} color="#A1A1AA" /></View>}
+              icon={item.icon}
               title={item.title}
-              body={item.hint}
               action={
                 item.ctaLabel ? (
                   <KitButton

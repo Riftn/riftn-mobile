@@ -84,8 +84,8 @@ const ChatAttachSheet: React.FC<ChatAttachSheetProps> = ({ visible, onClose, opt
             accessibilityLabel={option.label}
             accessibilityState={{ disabled: !!option.disabled }}
           >
-            <View className="mr-3 w-10 h-10 rounded-xl bg-theme-neutrals-700/50 items-center justify-center">
-              <Icon name={option.icon} size={20} color={option.disabled ? "#3F3F46" : "#D4D4D8"} />
+            <View className="mr-3 w-7 items-center justify-center">
+              <Icon name={option.icon} size={22} color={option.disabled ? "#3F3F46" : "#D4D4D8"} />
             </View>
             <Text
               className={`text-[15px] font-medium ${option.disabled ? "text-theme-neutrals-500" : "text-white"}`}

@@ -244,7 +244,8 @@ export function useSubscriptionsSummary() {
 
   return {
     isLoading: subs.isLoading || plans.isLoading,
-    total: all.length,
+    /** Nothing cached and the read failed: a zero here would be a guess. */
+    failed: subs.isLoadingError,
     activeCount: active.length,
     planCount: (plans.data ?? []).length,
     monthlySpend,

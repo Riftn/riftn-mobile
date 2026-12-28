@@ -295,19 +295,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-  checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 8, marginTop: 6 },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 5,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.30)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 1,
-  },
-  checkboxOn: { backgroundColor: "#6EE7B7", borderColor: "#6EE7B7" },
-  checkText: { flex: 1, color: "#D4D4D8", fontSize: 12.5, lineHeight: 18 },
 
   footer: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
   primaryBtn: {

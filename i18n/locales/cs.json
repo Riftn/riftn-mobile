@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Transakce byla odeslána ({{value1}}). Potvrzení je stále v průběhu. Zkontrolujte její stav před odesláním znovu.",
     "a14162de0c7a": "nový pár bezdrátových sluchek",
     "a196db0f860b": "Tančící žena ve vzduchu s vodou kolem ní",
-    "a1a5936d3b0f": "Max",
     "a1e758501d2a": "Nemohu vytvořit přístupový klíč na tomto zařízení.",
     "a24c4be46c63": "Recenze projektu není dostupná",
     "a26c02fdb7ba": "Doklad o transakci vypršel. Zkuste to znovu.",
@@ -4129,7 +4128,6 @@
     "viewAll": "Zobrazit vše",
     "noTransactionsYet": "Zatím žádné transakce",
     "active": "Aktivní",
-    "total": "Celkem",
     "estMonthlySpend": "Odhadované měsíční výdaje",
     "withdraw": "Vybrat",
     "buy": "Koupit",
@@ -4691,9 +4689,7 @@
     "title": "Stránka nenalezena"
   },
   "profile": {
-    "dislikesPrivateDesc": "Tento účet si svá nelíbí se nechává pro sebe.",
     "dislikesPrivateTitle": "Nelíbí se je soukromé",
-    "dislikesEmptyOther": "Zatím nic.",
     "dislikesEmptyOwn": "Příspěvky, které se ti nelíbí, zmizí z tvých kanálů a objeví se tady. Zruš nelíbí se a příspěvek se vrátí.",
     "dislikesEmptyTitle": "Zatím nic",
     "tabDislikes": "Nelíbí se",
@@ -4725,7 +4721,6 @@
     "backToTop": "Zpět nahoru",
     "noImages": "Zatím žádné obrázky",
     "noPlans": "Žádné plány předplatného",
-    "noPlansSub": "Tento tvůrce zatím žádné plány nenastavil",
     "tabPlaylists": "Playlisty",
     "offerNotePlaceholder": "Přidej poznámku (nepovinné)",
     "noPostsYet": "Žádné příspěvky",
@@ -4831,8 +4826,6 @@
     "tabArticles": "Články",
     "articlesEmptyTitle": "Zatím žádné články",
     "likesEmptyOwn": "Příspěvky, které se vám líbí, se zobrazí zde. Vidíte je jen vy, pokud v Nastavení nezapnete Ukázat moje lajky.",
-    "likesEmptyOther": "Zatím nic se nelíbilo.",
-    "likesPrivateDesc": "Tento účet si své lajky nechává pro sebe.",
     "unavailable": "Profil není k dispozici"
   },
   "tv": {
@@ -7531,8 +7524,6 @@
     "notFollowingAnyone": "Nikoho nesleduji",
     "noMatches": "Žádné výsledky pro \"{{query}}\"",
     "privateTitle": "Tento účet je soukromý",
-    "privateBody": "{{name}} se rozhodl(a) ponechat seznam sledujících a sledovaných soukromý.",
-    "privateBodyGeneric": "Tento uživatel se rozhodl ponechat seznam sledujících a sledovaných soukromý.",
     "noRequests": "Žádné čekající žádosti o sledování",
     "accept": "Přijmout",
     "decline": "Odmítnout",
@@ -7577,7 +7568,6 @@
   "reactionInfo": {
     "title": "Reakce",
     "privateTitle": "Reakce jsou soukromé",
-    "privateDescription": "Tento seznam může zobrazit pouze autor příspěvku.",
     "empty": "Zatím žádné reakce",
     "anonymous": "{{count}} lajky od anonymních držitelů odznaků",
     "privateLikes": "Soukromé lajky: {{total}}",
@@ -13780,7 +13770,6 @@
     "credits": "{{count}} kreditů za příspěvky",
     "topUpTitle": "Doplňte a ušetřete",
     "discount": "{{percent}}% sleva",
-    "noDiscount": "Plná cena",
     "total": "Celkem ${{usd}}, zaplaceno v tokeny",
     "buy": "Koupit kredity",
     "buying": "Čekání na platbu…",

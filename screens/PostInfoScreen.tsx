@@ -717,10 +717,10 @@ export default function PostInfoScreen() {
             </View>
             <View style={styles.grid}>
               <Stat icon="Heart" value={formatCount(likes)} label={t("postInfo.likes")} />
-              <Stat icon="ThumbsDown" value={formatCount(dislikes)} label={t("postInfo.dislikes")} />
+              {dislikes > 0 && <Stat icon="ThumbsDown" value={formatCount(dislikes)} label={t("postInfo.dislikes")} />}
               <Stat icon="Eye" value={formatCount(views)} label={t("postInfo.views")} />
               <Stat icon="MessageSquare" value={formatCount(Number(comments) || 0)} label={t("postInfo.comments")} />
-              {DIGITAL_PURCHASES_ENABLED && (
+              {DIGITAL_PURCHASES_ENABLED && postTips > 0 && (
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} />
               )}
             </View>

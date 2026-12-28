@@ -1154,7 +1154,6 @@
     "a0c2876a0618": "An aika da ma'amala ({{value1}}). Tabbatarwa tana jira har yanzu. Duba matsayinta kafin sake aikawa.",
     "a14162de0c7a": "sabon nau'i-nau'i na kunne mara waya",
     "a196db0f860b": "Dan wasan tsakiya da ruwa ya zube a kusa da ita",
-    "a1a5936d3b0f": "Maksi",
     "a1e758501d2a": "Ba zai iya ƙirƙirar passkey a kan wannan na'urar ba.",
     "a24c4be46c63": "Binciken aikin ba shi da samuwa",
     "a26c02fdb7ba": "Lokacin karɓar ma'amala ya fita. Don Allah a sake gwadawa.",
@@ -4105,7 +4104,6 @@
     "viewAll": "Duba duka",
     "noTransactionsYet": "Babu ma'amaloli tukuna",
     "active": "Mai aiki",
-    "total": "Jimla",
     "estMonthlySpend": "Ƙiyasin kashe kuɗi na wata",
     "withdraw": "Janye",
     "buy": "Saya",
@@ -4667,10 +4665,8 @@
     "title": "Ba a Sami Shafin Ba"
   },
   "profile": {
-    "dislikesEmptyOther": "Babu wani abu da aka ƙi har yanzu.",
     "dislikesEmptyOwn": "Posts da ka ƙi bar your feeds da kuma nuna up a nan. Undo ƙin dawo da post ɗin.",
     "dislikesEmptyTitle": "Babu ƙyama har yanzu",
-    "dislikesPrivateDesc": "Wannan labarin yana ci gaba da ƙin yarda da kansa.",
     "dislikesPrivateTitle": "Ƙaunatattun mutane ne masu zaman kansu",
     "tabDislikes": "Abubuwan da ba su so ba",
     "replyThread": {
@@ -4701,7 +4697,6 @@
     "backToTop": "Koma sama",
     "noImages": "Babu hotuna tukuna",
     "noPlans": "Babu tsare-tsaren biyan kuɗi",
-    "noPlansSub": "Wannan mahaliccin bai kafa wani tsari ba tukuna",
     "tabPlaylists": "Jerin-bidiyoyi",
     "offerNotePlaceholder": "Ƙara saƙo (na zaɓi)",
     "noPostsYet": "Babu sakonni tukuna",
@@ -4807,8 +4802,6 @@
     "tabArticles": "Maƙaloli",
     "articlesEmptyTitle": "Babu maƙaloli tukuna",
     "likesEmptyOwn": "Rubuce-rubucen da kake so suna bayyana a nan. Kai kaɗai ke ganinsu sai dai idan ka kunna Nuna abubuwan da nake so a Saituna.",
-    "likesEmptyOther": "Babu abin da aka so tukuna.",
-    "likesPrivateDesc": "Wannan asusun yana ɓoye abubuwan da yake so.",
     "unavailable": "Bayanan martaba ba ya samuwa"
   },
   "tv": {
@@ -7503,8 +7496,6 @@
     "notFollowingAnyone": "Babu wanda ake bibiya",
     "noMatches": "Babu abin da ya dace da \"{{query}}\"",
     "privateTitle": "Wannan asusun sirri ne",
-    "privateBody": "{{name}} ya zaɓi ya sa jerin masu bibiyarsa da waɗanda yake bibiya su zama sirri.",
-    "privateBodyGeneric": "Wannan mai amfani ya zaɓi ya sa jerin masu bibiyarsa da waɗanda yake bibiya su zama sirri.",
     "noRequests": "Babu buƙatun biyo da ke jiran amincewa",
     "accept": "Karɓa",
     "decline": "Karyewa",
@@ -7549,7 +7540,6 @@
   "reactionInfo": {
     "title": "Ra'ayoyi",
     "privateTitle": "Ra'ayoyi masu zaman kansu ne",
-    "privateDescription": "Kawai marubucin post zai iya duba wannan jerin.",
     "empty": "Babu martani har yanzu",
     "anonymous": "{{count}} yana son daga masu riƙe da alamar da ba a sani ba",
     "privateLikes": "So na sirri: {{total}}",
@@ -13752,7 +13742,6 @@
     "credits": "{{count}} kudin posts",
     "topUpTitle": "Ƙara kuɗi da adanawa",
     "discount": "{{percent}}% rangwame",
-    "noDiscount": "Cikakken farashi",
     "total": "Jimilla ${{usd}}, an biya a tokens",
     "buy": "Sayi kuɗi",
     "buying": "Jiran biya…",

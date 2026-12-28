@@ -11,6 +11,7 @@ import React, { useMemo, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import StatusWord from "../ui/StatusWord";
 import GlassModal from "../ui/GlassModal";
 import WhenOpened from "../ui/WhenOpened";
 import { KitButton, PageSection } from "../page/PageKit";
@@ -72,18 +73,8 @@ function deadline(iso: string, closed: string): string {
 }
 
 // System Light needs darker inks: the pale greens and ambers vanish on white.
-const STATUS_TONE_LIGHT: Record<string, { fg: string; bg: string }> = {
-  good: { fg: "#047857", bg: "rgba(16,185,129,0.14)" },
-  bad: { fg: "#BE123C", bg: "rgba(244,63,94,0.12)" },
-  info: { fg: "#0369A1", bg: "rgba(14,165,233,0.12)" },
-  open: { fg: "#92400E", bg: "rgba(245,158,11,0.16)" },
-};
-const STATUS_TONE: Record<string, { fg: string; bg: string }> = {
-  good: { fg: "#6EE7B7", bg: "rgba(52,211,153,0.12)" },
-  bad: { fg: "#FDA4AF", bg: "rgba(251,113,133,0.12)" },
-  info: { fg: "#7DD3FC", bg: "rgba(56,189,248,0.12)" },
-  open: { fg: "#FDE68A", bg: "rgba(251,191,36,0.12)" },
-};
+const VOTE_INK_LIGHT = { accept: "#047857", reject: "#BE123C" };
+const VOTE_INK = { accept: "#6EE7B7", reject: "#FDA4AF" };
 
 const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWeight, focused }: { proposal: DaoProposal; ownVote?: 1 | -1; ownWeight: number; focused?: boolean }) {
   const showPurchaseOffer = usePurchaseOfferVisible();
@@ -93,7 +84,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
   const { requireAuth } = useAuthActions();
   const vote = useVoteDaoProposal();
   const { isLight } = useAppTheme() as { isLight?: boolean };
-  const tones = isLight ? STATUS_TONE_LIGHT : STATUS_TONE;
+  const ink = isLight ? VOTE_INK_LIGHT : VOTE_INK;
   const status = effectiveDaoProposalStatus(proposal);
   const isOpen = status === "open";
   const cast = proposal.accept_dhb + proposal.reject_dhb;
@@ -108,14 +99,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
       : status === "accepted" && proposal.kind === "buy"
         ? t("dao.acceptedAwaitingPayment", { defaultValue: "Accepted · awaiting payment" })
         : t(`dao.status.${status}`, { defaultValue: status.charAt(0).toUpperCase() + status.slice(1) });
-  const tone =
-    status === "accepted" || status === "completed"
-      ? tones.good
-      : status === "rejected" || status === "expired" || status === "cancelled"
-        ? tones.bad
-        : status === "payment_submitted"
-          ? tones.info
-          : tones.open;
+  const tone = status === "rejected" ? "bad" : status === "accepted" && proposal.kind === "buy" ? "wait" : "plain";
 
   const [cheer, setCheer] = useState(0);
   const castVote = (type: 1 | -1) => {
@@ -149,9 +133,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
                 ? t("copy.07070fb32c93", { defaultValue: "Buy offer" })
                 : t("copy.52a9fac889f1", { defaultValue: "Spend request" })}
             </Text>
-            <View style={[styles.pill, { backgroundColor: tone.bg }]}>
-              <Text style={[styles.pillText, { color: tone.fg }]}>{label}</Text>
-            </View>
+            <StatusWord tone={tone}>{label}</StatusWord>
             {isOpen && (
               <View style={styles.metaRow}>
                 <Icon name="Clock" size={11} color="#71717A" />
@@ -195,11 +177,11 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
         <View style={[styles.barFill, { width: `${acceptPct}%` }]} />
       </View>
       <View style={styles.tallyRow}>
-        <Text style={[styles.accept, { color: tones.good.fg }]}>
+        <Text style={[styles.accept, { color: ink.accept }]}>
           {t("copy.e1245cea2208", { defaultValue: "Accept " })}
           {num(proposal.accept_dhb)}
         </Text>
-        <Text style={[styles.reject, { color: tones.bad.fg }]}>
+        <Text style={[styles.reject, { color: ink.reject }]}>
           {t("copy.02b24c18771c", { defaultValue: "Reject " })}
           {num(proposal.reject_dhb)}
         </Text>
@@ -465,8 +447,6 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: "row", gap: 10 },
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
   kind: { color: "#A1A1AA", fontSize: 12 },
-  pill: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  pillText: { fontSize: 11, fontWeight: "600" },
   title: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", marginTop: 6 },
   amount: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   body: { color: "#D4D4D8", fontSize: 13, lineHeight: 19, marginTop: 10 },

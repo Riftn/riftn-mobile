@@ -43,13 +43,7 @@ import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
 import { appLocale } from '../../libs/date.util';
 import { AuthButton, AuthTextButton, authText } from '../auth/AuthControls';
 import PageContentSkeleton from '../common/PageContentSkeleton';
-
-const EmptyOwnership: React.FC<{ icon: any; label: string }> = ({ icon, label }) => (
-  <View className="items-center justify-center py-8">
-    <Icon name={icon} size={36} color="#4b5563" />
-    <Text className="text-theme-neutrals-500 text-sm mt-3">{label}</Text>
-  </View>
-);
+import SheetEmpty from '../ui/SheetEmpty';
 
 function OwnershipList({ query, rows, empty, unavailable = false }: {
   query: { isError: boolean; refetch: () => void };
@@ -307,7 +301,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
                   `${position.balance} (${Number(position.percentage.toFixed(1))}%)`,
                 ].filter(Boolean).join(' · '),
               }))}
-              empty={<EmptyOwnership icon="ChartPie" label={t('settings.noFractions')} />}
+              empty={<SheetEmpty icon="fractions" text={t('settings.noFractions')} />}
             />
           </SettingsSection>
 
@@ -319,7 +313,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
                 key: holding.username,
                 label: `@${holding.username}`,
               }))}
-              empty={<EmptyOwnership icon="AtSign" label={t('settings.noUsernames')} />}
+              empty={<SheetEmpty icon="usernames" text={t('settings.noUsernames')} />}
             />
           </SettingsSection>
 
@@ -331,7 +325,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
                 key: offer.id,
                 label: `@${offer.username} · ${t(`usernames.offerStatus.${offer.status}`)}`,
               }))}
-              empty={<EmptyOwnership icon="Handshake" label={t('settings.noOffers')} />}
+              empty={<SheetEmpty icon="buy" text={t('settings.noOffers')} />}
             />
           </SettingsSection>
         </>

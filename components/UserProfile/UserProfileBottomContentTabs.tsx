@@ -17,10 +17,8 @@ import React, {
 import {
   Platform,
   Dimensions,
-  Text,
   View,
   FlatList,
-  TouchableOpacity,
   useWindowDimensions,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
@@ -32,10 +30,8 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
-import Icon from "../ui/Icon";
+import { KitButton, PageEmpty } from "../page/PageKit";
 import { SubscriptionDestinationContext, LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
-import { theme as palette } from "../../theme";
 import ImagesRoute from "../Profile/ImagesRoute";
 import PlanCard from "../Subscription/PlanCard";
 import VideosRoute from "../Profile/VideosRoute";
@@ -205,7 +201,6 @@ const UserProfileBottomContentTabsInner: React.FC<
   profileHeader,
   isBlocked = false,
   youBlocked = false,
-  blockedYou = false,
   pendingTab = null,
   onPendingTabConsumed,
   defaultTab = DEFAULT_PROFILE_TAB,
@@ -222,7 +217,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   const subsHidden = IS_APP_STORE_BUILD && !isOwnProfile;
   const linkedPlaylistId = React.useContext(LinkedPlaylistContext);
   const openPlans = React.useContext(SubscriptionDestinationContext) && !subsHidden;
-  const { theme, isMinimal } = useAppTheme();
+  const { theme } = useAppTheme();
   const startTab: ContentTab = linkedPlaylistId ? "playlists" : openPlans ? "subscribers" : theme === "scroller" ? "home" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
   const { t, i18n } = useTranslation();
   const { hideUserProfile } = useUserProfileSheet();
@@ -548,54 +543,19 @@ const UserProfileBottomContentTabsInner: React.FC<
     if (canViewContent) return null;
 
     // Blocked state takes precedence over private
-    // Minimal: the icon sits bare on black — no tinted tile around it.
-    const iconBox = isMinimal ? "p-5 mb-5" : "bg-theme-neutrals-800/50 rounded-2xl p-5 mb-5";
-
     if (isBlocked) {
-      return (
-        <View className="flex-1 items-center justify-center px-6 py-12">
-          <View className={iconBox}>
-            <Icon name="Ban" size={40} color={palette.colors.neutrals[500]} />
-          </View>
-          {!youBlocked && (
-            <Text className="text-white text-lg font-bold text-center mb-2">
-              {t("follow.contentUnavailable")}
-            </Text>
-          )}
-          <Text className="text-gray-400 text-center text-sm leading-5 mb-5">
-            {youBlocked
-              ? t("follow.youBlockedBody")
-              : t("follow.restrictedBody")}
-          </Text>
-        </View>
-      );
+      return youBlocked
+        ? <PageEmpty icon="lock" title={t("follow.youBlockedBody")} />
+        : <PageEmpty icon="lock" title={t("follow.contentUnavailable")} body={t("follow.restrictedBody")} />;
     }
 
     return (
-      <View className="flex-1 items-center justify-center px-6 py-12">
-        <View className={iconBox}>
-          <Icon name="Lock" size={40} color={palette.colors.neutrals[500]} />
-        </View>
-        <Text className="text-white text-lg font-bold text-center mb-2">
-          {t("follow.privateTitle")}
-        </Text>
-        <Text className="text-gray-400 text-center text-sm leading-5 mb-5">
-          {isFollowRequestPending
-            ? t("follow.requestPendingBody")
-            : t("follow.followToSeePosts")}
-        </Text>
-        {!isFollowRequestPending && onFollow && (
-          <AccentButtonGradient>
-            <TouchableOpacity
-              onPress={onFollow}
-              className="bg-transparent px-8 py-3 rounded-xl"
-              activeOpacity={0.8}
-            >
-              <Text className="text-white font-semibold text-sm">{t("follow.follow")}</Text>
-            </TouchableOpacity>
-          </AccentButtonGradient>
-        )}
-      </View>
+      <PageEmpty
+        icon="lock"
+        title={t("follow.privateTitle")}
+        body={isFollowRequestPending ? t("follow.requestPendingBody") : t("follow.followToSeePosts")}
+        action={!isFollowRequestPending && onFollow ? <KitButton label={t("follow.follow")} onPress={onFollow} /> : undefined}
+      />
     );
   }, [
     canViewContent,
@@ -603,8 +563,7 @@ const UserProfileBottomContentTabsInner: React.FC<
     onFollow,
     isBlocked,
     youBlocked,
-    blockedYou,
-    isMinimal,
+    t,
   ]);
 
   /**
@@ -778,7 +737,7 @@ const UserProfileBottomContentTabsInner: React.FC<
               renderItem={renderPlan}
               ListEmptyComponent={!plansRead ? <View style={PLAN_ROW_STYLE}><PlansLoading /></View>
                 : plansRead.failed ? <ProfileTabError onRetry={() => setLoadedPlans(null)} />
-                : <ProfileEmptyState kind="subscribers" title={t("profile.noPlans")} subtitle={t("profile.noPlansSub")} />}
+                : <ProfileEmptyState kind="subscribers" title={t("profile.noPlans")} />}
               scrollEnabled={scrollEnabled}
               onScroll={scrollHandler}
               scrollEventThrottle={16}

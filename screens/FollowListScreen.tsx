@@ -352,25 +352,9 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
   }
 );
 
-const HiddenFollowersMessage: React.FC<{ username?: string }> = ({ username }) => {
+const HiddenFollowersMessage: React.FC = () => {
   const { t } = useTranslation();
-  const { tile } = useFlatStyles();
-  const sceneText = useSceneText();
-  return (
-    <View className="flex-1 items-center justify-center px-8">
-      <ThemePanel frost={14} className="bg-theme-neutrals-800/50 rounded-2xl p-6 mb-6" style={tile}>
-        <Ionicons name="lock-closed" size={48} color="#A1A1AA" />
-      </ThemePanel>
-      <Text className="text-white text-xl font-bold text-center mb-2">
-        {t("follow.privateTitle")}
-      </Text>
-      <Text className="text-gray-400 text-center text-base leading-6">
-        {username
-          ? t("follow.privateBody", { name: `@${username}` })
-          : t("follow.privateBodyGeneric")}
-      </Text>
-    </View>
-  );
+  return <PageEmpty icon="lock" title={t("follow.privateTitle")} />;
 };
 
 const FollowListScreen: React.FC = () => {
@@ -1573,7 +1557,7 @@ const FollowListScreen: React.FC = () => {
           onToast={toastInfo}
         />
       ) : !canViewList ? (
-        <HiddenFollowersMessage username={username} />
+        <HiddenFollowersMessage />
       ) : activeTab === "requests" ? (
         /* Requests Tab Content */
         requestsLoading ? (

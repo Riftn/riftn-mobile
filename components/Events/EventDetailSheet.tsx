@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import StatusWord from "../ui/StatusWord";
 import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
 import EventCheckoutSheet from "./EventCheckoutSheet";
@@ -330,10 +331,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   {isCreator ? (
                     <Text style={styles.faint}>{t("events.youAreCreator")}</Text>
                   ) : hasPaid ? (
-                    <View style={styles.rowGap}>
-                      <Icon name="CircleCheck" size={14} color="#4ADE80" />
-                      <Text style={styles.okText}>{t("copy.93cb6b12aa06", { defaultValue: " Paid" }).trim()}</Text>
-                    </View>
+                    <StatusWord icon="CircleCheck">{t("copy.93cb6b12aa06", { defaultValue: " Paid" }).trim()}</StatusWord>
                   ) : !showPurchaseOffer && !tokenPay.on ? (
                     <Text style={styles.faint}>{t("storefront.unavailable")}</Text>
                   ) : (
@@ -359,10 +357,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                     <Text style={styles.cardTitle}>{t("events.privateEvent")}</Text>
                   </View>
                   {isApproved ? (
-                    <View style={styles.rowGap}>
-                      <Icon name="CircleCheck" size={14} color="#4ADE80" />
-                      <Text style={styles.okText}>{t("copy.81cc1e80317c", { defaultValue: " Approved" }).trim()}</Text>
-                    </View>
+                    <StatusWord icon="CircleCheck">{t("copy.81cc1e80317c", { defaultValue: " Approved" }).trim()}</StatusWord>
                   ) : isDenied ? (
                     <Text style={styles.badText}>{t("copy.68cc8e3eaed5", { defaultValue: " Denied" }).trim()}</Text>
                   ) : (
@@ -393,20 +388,20 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                       <PendingGuest address={r.wallet_address} />
                     </Pressable>
                     <Pressable
-                      style={[styles.smallIcon, { backgroundColor: "rgba(34,197,94,0.12)" }]}
+                      style={[styles.smallIcon, { backgroundColor: "rgba(255,255,255,0.1)" }]}
                       hitSlop={SMALL_ICON_SLOP}
                       onPress={() => manageMutation.mutate({ id: r.id, status: "approved" })}
-                      accessibilityLabel={t("copy.81cc1e80317c", { defaultValue: " Approved" }).trim()}
+                      accessibilityLabel={t("calls.accept")}
                     >
-                      <Icon name="UserCheck" size={14} color="#4ADE80" />
+                      <Icon name="UserCheck" size={14} color="#FFFFFF" />
                     </Pressable>
                     <Pressable
-                      style={[styles.smallIcon, { backgroundColor: "rgba(239,68,68,0.12)" }]}
+                      style={styles.smallIcon}
                       hitSlop={SMALL_ICON_SLOP}
                       onPress={() => manageMutation.mutate({ id: r.id, status: "denied" })}
-                      accessibilityLabel={t("copy.68cc8e3eaed5", { defaultValue: " Denied" }).trim()}
+                      accessibilityLabel={t("calls.decline")}
                     >
-                      <Icon name="UserMinus" size={14} color="#F87171" />
+                      <Icon name="UserMinus" size={14} color="#A1A1AA" />
                     </Pressable>
                   </View>
                 ))}
@@ -568,7 +563,6 @@ const styles = StyleSheet.create({
   rowGap: { flexDirection: "row", alignItems: "center", gap: 8 },
   cardTitle: { color: "#fff", fontSize: 14, fontWeight: "600" },
   faint: { color: "#71717A", fontSize: 12 },
-  okText: { color: "#4ADE80", fontSize: 12, fontWeight: "600" },
   badText: { color: "#F87171", fontSize: 12, fontWeight: "600" },
   smallIcon: { padding: 7, borderRadius: 10 },
   section: { color: "#fff", fontSize: 14, fontWeight: "600", marginBottom: 6 },

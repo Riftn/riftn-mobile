@@ -4,14 +4,14 @@
  * messages) onto it, proved by the account's email, phone or Google sign-in.
  * See libs/wallet-core/settings-reset.ts for the rules.
  */
+import StatusNote from "../ui/StatusNote";
 import React, { useCallback, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
-import Icon from "../ui/Icon";
 import { Tick } from "../ui/TickRow";
 import { useAuthActions } from "../../context/AuthContext";
-import { AuthButton, AuthErrorNotice, AuthField, AuthTextButton, authColors, authText } from "../auth/AuthControls";
+import { AuthButton, AuthErrorNotice, AuthField, AuthTextButton, authText } from "../auth/AuthControls";
 import { assessPassword, MIN_PASSWORD_LENGTH } from "../../libs/wallet-core/passwordStrength";
 import { resetWalletFromSettings, RESET_NEEDS_LOGIN } from "../../libs/wallet-core/settings-reset";
 import { TWO_FACTOR_REQUIRED_CODE } from "../../libs/two-factor-login";
@@ -97,12 +97,9 @@ const ResetWalletModal: React.FC<Props> = ({ visible, onClose, currentAddress })
             <Text style={[authText.body, { marginBottom: 12 }]}>
               {t("resetWallet.intro", { defaultValue: "Makes a new Riftn wallet and moves your username, posts, followers and messages onto it. Use this if your wallet is lost or someone else has its key. The old wallet stops working for sign-in." })}
             </Text>
-            <View style={{ flexDirection: "row", gap: 8, borderWidth: 1, borderColor: "rgba(251,191,36,0.4)", backgroundColor: "rgba(251,191,36,0.1)", borderRadius: 12, padding: 12, marginBottom: 12 }}>
-              <Icon name="TriangleAlert" size={16} color="#fbbf24" />
-              <Text style={[authText.caption, { flex: 1, color: authColors.label }]}>
-                {t("resetWallet.funds", { defaultValue: "Tokens, NFTs and other balances do not move. They stay at the old address. If you can still open the old wallet, send them out first." })}
-              </Text>
-            </View>
+            <StatusNote style={{ marginBottom: 12 }}>
+              {t("resetWallet.funds", { defaultValue: "Tokens, NFTs and other balances do not move. They stay at the old address. If you can still open the old wallet, send them out first." })}
+            </StatusNote>
             <AuthField
               value={password}
               onChangeText={setPassword}

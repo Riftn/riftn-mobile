@@ -1303,7 +1303,6 @@
     "a0c2876a0618": "交易已提交 ({{value1}})。確認尚在進行中。檢查其狀態後再重新發送。",
     "a14162de0c7a": "一副新的無線耳機",
     "a196db0f860b": "一位舞者在空中跳躍，水花四濺",
-    "a1a5936d3b0f": "馬克斯",
     "a1e758501d2a": "此裝置無法建立通行鑰匙",
     "a24c4be46c63": "專案評審無法取得",
     "a26c02fdb7ba": "交易收據逾時。請再試一次",
@@ -4109,7 +4108,6 @@
     "viewAll": "看全部",
     "noTransactionsYet": "暂时呒没交易",
     "active": "活跃",
-    "total": "总计",
     "estMonthlySpend": "估计每月支出",
     "withdraw": "提款",
     "buy": "购买",
@@ -4671,10 +4669,8 @@
     "title": "搜弗到页面"
   },
   "profile": {
-    "dislikesEmptyOther": "無人不喜歡。",
     "dislikesEmptyOwn": "您不喜歡的帖子，請離開您的訂閱並顯示在這裡。取消不喜歡以恢復帖子。",
     "dislikesEmptyTitle": "無人不喜歡",
-    "dislikesPrivateDesc": "呢個賬號一直把不喜歡的留給自己。",
     "dislikesPrivateTitle": "不喜歡是私人",
     "tabDislikes": "不喜歡",
     "replyThread": {
@@ -4705,7 +4701,6 @@
     "backToTop": "回到顶部",
     "noImages": "还没有图片",
     "noPlans": "没有订阅方案",
-    "noPlansSub": "这位创作者还没有设置方案",
     "tabPlaylists": "歌单",
     "offerNotePlaceholder": "加条备注（好勿填）",
     "noPostsYet": "还没有帖子",
@@ -4811,8 +4806,6 @@
     "tabArticles": "文章",
     "articlesEmptyTitle": "还呒没文章",
     "likesEmptyOwn": "侬点赞的帖子会显示勒此地。除非侬勒设置里开启“向所有人显示我的点赞”，否则只有侬看得到。",
-    "likesEmptyOther": "还呒没点赞。",
-    "likesPrivateDesc": "此账户勿公开点赞。",
     "unavailable": "资料页勿可用"
   },
   "tv": {
@@ -7507,8 +7500,6 @@
     "notFollowingAnyone": "没有关注任何人",
     "noMatches": "找不到“{{query}}”的匹配项",
     "privateTitle": "此账号是私密的",
-    "privateBody": "{{name}} 已选择将其关注者和关注列表设为私密。",
-    "privateBodyGeneric": "该用户已选择将其关注者和关注列表设为私密。",
     "noRequests": "没有待处理的关注请求",
     "accept": "接受",
     "decline": "拒绝",
@@ -7553,7 +7544,6 @@
   "reactionInfo": {
     "title": "反应",
     "privateTitle": "反应是私人的",
-    "privateDescription": "只有帖子作者可以查看此列表。",
     "empty": "还没有反应",
     "anonymous": "{{count}} 来自匿名徽章持有者的赞",
     "privateLikes": "私密点赞：{{total}}",
@@ -13748,7 +13738,6 @@
     "credits": "{{count}} 发帖积分",
     "topUpTitle": "充值省钱",
     "discount": "{{percent}}% 折扣",
-    "noDiscount": "原价",
     "total": "总计 ${{usd}}，用 代币 支付",
     "buy": "购买积分",
     "buying": "等待付款…",

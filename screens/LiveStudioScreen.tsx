@@ -7,6 +7,8 @@
  * into the creator's private control room and play on the preview here; they
  * never reach a stream's viewers.
  */
+import StatusNote from "../components/ui/StatusNote";
+import StatusWord from "../components/ui/StatusWord";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Animated, Easing, ScrollView, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -329,9 +331,9 @@ export default function LiveStudioScreen() {
           <Section
             title={t("liveStudio.obs.title")}
             right={data.obsConnected ? (
-              <View className="flex-row items-center px-2 py-0.5 rounded-full bg-emerald-500/15">
+              <View className="flex-row items-center">
                 <View className="w-1.5 h-1.5 rounded-full mr-1.5 bg-emerald-400" />
-                <Text className="text-[11px] font-medium text-emerald-300">{t("liveStudio.obs.connected")}</Text>
+                <StatusWord>{t("liveStudio.obs.connected")}</StatusWord>
               </View>
             ) : undefined}
           >
@@ -353,23 +355,21 @@ export default function LiveStudioScreen() {
               </TouchableOpacity>
             ))}
             {renderIn === "app" && data.obsConnected ? (
-              <View className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 gap-2">
-                <Text className="text-amber-200 text-xs">{t("liveStudio.obs.warnDoubles")}</Text>
+              <View className="gap-2">
+                <StatusNote>{t("liveStudio.obs.warnDoubles")}</StatusNote>
                 <TouchableOpacity
                   onPress={() => {
                     setRenderIn("video");
                     setDirty(true);
                   }}
-                  className="self-start px-3 py-1.5 rounded-xl border border-amber-500/40"
+                  className="self-start ml-6 px-3 py-1.5 rounded-lg border border-white/15"
                 >
-                  <Text className="text-amber-100 text-xs font-medium">{t("liveStudio.obs.switchToVideo")}</Text>
+                  <Text className="text-white text-xs font-medium">{t("liveStudio.obs.switchToVideo")}</Text>
                 </TouchableOpacity>
               </View>
             ) : null}
             {renderIn === "video" && !data.obsConnected ? (
-              <Text className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-200 text-xs">
-                {t("liveStudio.obs.warnNoObs")}
-              </Text>
+              <StatusNote>{t("liveStudio.obs.warnNoObs")}</StatusNote>
             ) : null}
 
             <Text className="text-white text-sm font-medium">{t("liveStudio.obs.link")}</Text>

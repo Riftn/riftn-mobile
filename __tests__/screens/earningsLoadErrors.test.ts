@@ -22,10 +22,11 @@ describe("Command sections load errors", () => {
     expect(error).toBeLessThan(screen.indexOf('t("commandCentre.noTransactionsYet")'));
   });
 
-  it("retries the queries that failed, with the shared strings", () => {
-    expect(screen).toContain('t("common.failedToLoad")');
-    expect(screen).toContain('t("common.retry")');
-    expect(screen).toContain("<LoadError onRetry={() => void activity.refetch()} />");
+  it("retries the queries that failed, with the shared Couldn't load line", () => {
+    expect(screen).toContain('import LoadErrorState from "../components/ui/LoadErrorState";');
+    expect(screen).toContain("<LoadErrorState compact onRetry={() => void activity.refetch()} />");
+    expect(screen).toContain("<LoadErrorState compact onRetry={() => void analytics.refetch()} />");
+    expect(screen).toContain("<LoadErrorState compact onRetry={subs.refetch} />");
   });
 });
 

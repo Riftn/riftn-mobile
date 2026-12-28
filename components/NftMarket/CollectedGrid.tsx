@@ -19,6 +19,8 @@ import { FractionSheet } from "../Fractions/SheetParts";
 import { GlowTabs } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
 import { KitButton, PageEmpty, PageTabs, ScenePane } from "../page/PageKit";
+import { SceneLine } from "../page/tileGlass";
+import { useSceneText } from "../../theme/sceneText";
 import Icon from "../ui/Icon";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useWeb3Provider } from "../../hooks/use-web3";
@@ -167,6 +169,7 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
 }) {
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
+  const sceneText = useSceneText();
   const q = useCollectedNfts(address);
   const loading = q.isLoading || !!waiting;
   const [chain, setChain] = useState<string>("all");
@@ -322,7 +325,6 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
       <PageEmpty
         icon="nfts"
         title={t("collected.private", { defaultValue: "Collected is private" })}
-        body={t("collected.privateBody", { defaultValue: "This person keeps the NFTs they hold to themselves." })}
       />
     );
   }
@@ -478,12 +480,12 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
       )}
 
       {q.failed.length > 0 && !loading ? (
-        <View style={styles.notice}>
-          <Text style={[styles.muted, styles.noticeText]}>
+        <SceneLine fill style={styles.notice}>
+          <Text style={[styles.muted, styles.noticeText, sceneText]}>
             {t("collected.someFailed", { defaultValue: "Could not read {{chains}} right now.", chains: q.failed.map((c) => CHAIN_LABEL[c] ?? c).join(", ") })}
           </Text>
           <KitButton disabled={q.isFetching} label={t("common.retry")} variant="quiet" onPress={() => { void q.retryFailed(); }} />
-        </View>
+        </SceneLine>
       ) : null}
 
       {!loading && !q.isError && (moreLeft || (!editing && !q.retryPage && hasNextPage)) ? (

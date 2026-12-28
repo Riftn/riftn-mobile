@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Transaktsioon edastati ({{value1}}). Kinnitus on veel ootamas. Kontrolli tema staatuse enne uuesti saadmist.",
     "a14162de0c7a": "Uued paarid trükivabad kuulikud",
     "a196db0f860b": "Tantsija õhku hüppamisel, kus vee läikib ümber",
-    "a1a5936d3b0f": "Maks",
     "a1e758501d2a": "Passkey loodud ei saa selle seadmele.",
     "a24c4be46c63": "Projektireviis on saadamatu",
     "a26c02fdb7ba": "Transaktsiooni kinnitus kaob aja jooksul. Palun proovida uuesti.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Vaata kõiki",
     "noTransactionsYet": "Tehinguid veel pole",
     "active": "Aktiivne",
-    "total": "Kokku",
     "estMonthlySpend": "Hinnanguline igakuine kulu",
     "withdraw": "Võta välja",
     "buy": "Osta",
@@ -4671,10 +4669,8 @@
     "title": "Lehte ei leitud"
   },
   "profile": {
-    "dislikesEmptyOther": "Miski ei ole veel meeldinud.",
     "dislikesEmptyOwn": "Postitused, mis sulle ei meeldi, jäta oma uudistevood ja ilmu siia. Tühistage vastumeelsus postituse tagasitoomiseks.",
     "dislikesEmptyTitle": "Ei mingeid mittemeeldimisi veel",
-    "dislikesPrivateDesc": "See konto jätab oma mittemeeldimised endale.",
     "dislikesPrivateTitle": "Mittemeeldimised on privaatsed",
     "tabDislikes": "Ei meeldi",
     "replyThread": {
@@ -4705,7 +4701,6 @@
     "backToTop": "Tagasi üles",
     "noImages": "Pilte veel pole",
     "noPlans": "Tellimusplaane pole",
-    "noPlansSub": "See looja pole veel plaane seadistanud",
     "tabPlaylists": "Esitusloendid",
     "offerNotePlaceholder": "Lisa märkus (valikuline)",
     "noPostsYet": "Postitusi pole veel",
@@ -4811,8 +4806,6 @@
     "tabArticles": "Artiklid",
     "articlesEmptyTitle": "Artikleid veel pole",
     "likesEmptyOwn": "Postitused, mis sulle meeldivad, ilmuvad siia. Ainult sina näed neid, kui sa ei lülita seadetes sisse valikut Näita minu meeldimisi.",
-    "likesEmptyOther": "Veel pole midagi meeldinud.",
-    "likesPrivateDesc": "See konto hoiab oma meeldimised enda teada.",
     "unavailable": "Profiil pole saadaval"
   },
   "tv": {
@@ -7507,8 +7500,6 @@
     "notFollowingAnyone": "Ei jälgi kedagi",
     "noMatches": "Sobivaid tulemusi \"{{query}}\" jaoks pole",
     "privateTitle": "See konto on privaatne",
-    "privateBody": "{{name}} on otsustanud oma jälgijate ja jälgitavate loendi privaatsena hoida.",
-    "privateBodyGeneric": "See kasutaja on otsustanud oma jälgijate ja jälgitavate loendi privaatsena hoida.",
     "noRequests": "Ootel jälgimistaotlusi pole",
     "accept": "Vastu võtma",
     "decline": "Keelduma",
@@ -7553,7 +7544,6 @@
   "reactionInfo": {
     "title": "Reaktsioonid",
     "privateTitle": "Reaktsioonid on privaatsed",
-    "privateDescription": "Seda loendit saab vaadata ainult postituse autor.",
     "empty": "Reaktsioone veel ei ole",
     "anonymous": "{{count}} meeldib anonüümsetelt märgiomanikelt",
     "privateLikes": "Privaatsed meeldimised: {{total}}",
@@ -13756,7 +13746,6 @@
     "credits": "{{count}} postituse krediiti",
     "topUpTitle": "Laadi juurde ja säästa",
     "discount": "{{percent}}% allahindlust",
-    "noDiscount": "Täishind",
     "total": "Kokku ${{usd}}, makstud märki-s",
     "buy": "Osta krediite",
     "buying": "Ootan makset…",

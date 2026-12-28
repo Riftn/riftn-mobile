@@ -172,7 +172,7 @@ const MultiPostPanel: React.FC = () => {
           <View className="flex-row justify-between items-baseline mb-2">
             <Text className="text-white text-base leading-5 font-medium">{t("multiPost.topUpTitle")}</Text>
             <Text className="text-emerald-400 text-sm">
-              {discount > 0 ? t("multiPost.discount", { percent: Math.round(discount * 100) }) : t("multiPost.noDiscount")}
+              {discount > 0 ? t("multiPost.discount", { percent: Math.round(discount * 100) }) : ""}
             </Text>
           </View>
           <Slider

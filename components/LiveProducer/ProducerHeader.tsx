@@ -218,9 +218,9 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
       {/* The kbps figure above is only meaningful to someone who knows what a
           good one looks like. This is the sentence that number is worth. */}
       {isLive && starved ? (
-        <View className="flex-row items-start mt-1.5 ml-12 mr-3 gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-1.5">
-          <SignalLow color="#fff" size={12} />
-          <Text className="flex-1 text-amber-200 text-[10px] leading-[14px]">
+        <View className="flex-row items-start mt-1.5 ml-12 mr-3 gap-1.5">
+          <SignalLow color="#FBBF24" size={12} />
+          <Text className="flex-1 text-white text-[11px] leading-[15px]">
             {t("live.uploadStarved")}
           </Text>
         </View>
