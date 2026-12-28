@@ -46,4 +46,18 @@ describe("DAO treasury", () => {
     mockContributions.mockRejectedValue(new Error("offline"));
     expect(await fetchDaoTreasury()).toMatchObject({ totalBalance: 3000, partial: true });
   });
+
+  it("asks again when the full history fails once, and says so when only the latest part could be read", async () => {
+    const answer = global.fetch;
+    let busy = 1;
+    global.fetch = (async (url: string, init: { body: string }) => {
+      const { method, params } = JSON.parse(init?.body ?? "{}");
+      if (method === "eth_getLogs" && params[0].fromBlock === "0x0" && busy-- > 0) return { ok: false, status: 429 };
+      if (method === "eth_blockNumber") return { ok: true, json: async () => ({ result: "0x1000000" }) };
+      return answer(url as never, init as never);
+    }) as never;
+    expect(await fetchDaoTreasury()).toMatchObject({ totalContributed: 4000, partial: false });
+    busy = 99;
+    expect(await fetchDaoTreasury()).toMatchObject({ partial: true });
+  });
 });
