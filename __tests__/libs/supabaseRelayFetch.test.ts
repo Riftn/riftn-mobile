@@ -176,4 +176,53 @@ describe('supabase relay fetch', () => {
     expect(res.status).toBe(200);
     expect(urls(base as unknown as jest.Mock)[1]).toBe(RELAY + '/functions/v1/translate-caption');
   });
+
+  describe('when nothing ever answers', () => {
+    const start = (path: string, init?: RequestInit) => {
+      jest.useFakeTimers();
+      const base = jest.fn((_input: RequestInfo | URL, init2?: RequestInit) =>
+        new Promise<Response>((_, reject) => init2?.signal?.addEventListener('abort', () => reject(new Error('aborted')))));
+      const f = load().createSupabaseRelayFetch(base as unknown as typeof fetch);
+      const ended = jest.fn();
+      void f(DIRECT + path, init).catch(ended);
+      return { base, ended };
+    };
+
+    it('fails a save after 30 seconds, without sending it twice', async () => {
+      const { base, ended } = start('/rest/v1/posts', { method: 'POST', body: '{}' });
+      await jest.advanceTimersByTimeAsync(29_000);
+      expect(ended).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(1_000);
+      expect(ended).toHaveBeenCalledWith(expect.any(TypeError));
+      expect(base).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails a sign-in refresh after 30 seconds and leaves the retry to the client', async () => {
+      const { base, ended } = start(REFRESH, { method: 'POST', body: '{}' });
+      await jest.advanceTimersByTimeAsync(30_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(base).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails a read once both routes have had their time', async () => {
+      const { base, ended } = start(REST);
+      await jest.advanceTimersByTimeAsync(45_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(base).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives a function longer than the platform does', async () => {
+      const { ended } = start('/functions/v1/tip-record', { method: 'POST', body: '{}' });
+      await jest.advanceTimersByTimeAsync(151_000);
+      expect(ended).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(30_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+    });
+
+    it('never cuts off a file upload', async () => {
+      const { ended } = start('/storage/v1/object/b/f', { method: 'POST', body: new ArrayBuffer(8) });
+      await jest.advanceTimersByTimeAsync(600_000);
+      expect(ended).not.toHaveBeenCalled();
+    });
+  });
 });

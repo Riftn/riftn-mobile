@@ -232,6 +232,8 @@ const OLDER_PAGE = 60;
 const MAX_READ_SPOT_PAGES = 10;
 /** How long an edit may go unacknowledged before the old words are put back. */
 const EDIT_CONFIRM_TIMEOUT_MS = 10_000;
+/** How long the server may take to open a new chat before the send fails. */
+const CREATE_CHAT_WAIT_MS = 10_000;
 const log = createLogger("ChatScreen");
 
 
@@ -1606,6 +1608,11 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     setCreating(true);
 
     const newId: ID = await new Promise<ID>((resolve, reject) => {
+      const stopListening = () => {
+        clearTimeout(noAnswer);
+        ws.off(DMSocketEvent.CreateAndStart, handleOk);
+        ws.off(DMSocketEvent.Error, handleErr);
+      };
       const handleOk = (resp: any) => {
         try {
           const data = resp?.data || resp;
@@ -1622,18 +1629,21 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         } catch (e) {
           reject(e);
         } finally {
-          ws.off(DMSocketEvent.CreateAndStart, handleOk);
-          ws.off(DMSocketEvent.Error, handleErr);
+          stopListening();
         }
       };
       const handleErr = (err: any) => {
         try {
           reject(new Error(err?.msg || "Unable to start DM"));
         } finally {
-          ws.off(DMSocketEvent.CreateAndStart, handleOk);
-          ws.off(DMSocketEvent.Error, handleErr);
+          stopListening();
         }
       };
+      // A socket that drops here never answers, and the chat could not send again.
+      const noAnswer = setTimeout(() => {
+        stopListening();
+        reject(new Error("Unable to start DM"));
+      }, CREATE_CHAT_WAIT_MS);
       ws.on(DMSocketEvent.CreateAndStart, handleOk);
       ws.on(DMSocketEvent.Error, handleErr);
       ws.emitAuthed(DMSocketEvent.CreateAndStart, { _id: acct!._id });

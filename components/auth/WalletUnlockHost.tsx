@@ -61,7 +61,7 @@ import { replacementStillPending } from '../../libs/wallet-core/replacement';
 import { finishWalletReplacement } from '../../libs/wallet-core/finish-replacement';
 import { verifyWalletKeyForAccount } from '../../libs/wallet-core/local-key-recovery';
 import { assertWalletAddress } from '../../libs/wallet-core/assert-wallet-address';
-import { setupAAProvider } from "../../libs/wallet-core/smart-account";
+import { setupSmartAccountInTime } from "../../libs/wallet-core/smart-account-in-time";
 import { getPreferredChainId } from "../../libs/auth.utils";
 import { ChainId } from "../../config/constants";
 import { useAuthActions } from "../../context/AuthContext";
@@ -124,9 +124,10 @@ async function secretMatchesSession(
   sessionAddress: string,
 ): Promise<boolean> {
   if (derivedEoa.toLowerCase() === sessionAddress.toLowerCase()) return true;
+  const chainId = (await getPreferredChainId().catch(() => null)) ?? ChainId.BASE_MAINNET;
+  // Outside the try: no connection is not the same answer as "wrong wallet".
+  const aa = await setupSmartAccountInTime(derivedEoa, privateKey, chainId);
   try {
-    const chainId = (await getPreferredChainId()) ?? ChainId.BASE_MAINNET;
-    const aa = await setupAAProvider(derivedEoa, privateKey, chainId);
     if (!aa) return false;
     const accounts = (await aa.request({ method: "eth_accounts" })) as string[];
     return !!accounts?.[0] && accounts[0].toLowerCase() === sessionAddress.toLowerCase();
@@ -453,7 +454,8 @@ const WalletUnlockHost: React.FC = () => {
     const saved = replacementRef.current;
     if (request?.mode !== 'create' || !request.replacing || !saved) return;
     await finishWalletReplacement(saved.address, saved.privateKey, signInWithWallet);
-    settle(false);
+    // Closed while this was finishing, the sheet may be up for something else by now.
+    if (pendingRef.current?.request === request) settle(false);
   }, [settle, signInWithWallet]);
 
   /**

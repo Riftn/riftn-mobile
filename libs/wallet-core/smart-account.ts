@@ -134,6 +134,7 @@ export function hasAASetupFailed(chainId: number): boolean {
 }
 
 let cachedPimlicoConfig: { bundlerUrl: string; paymasterUrl: string } | null = null;
+const PIMLICO_SHARE_MS = 15_000;
 let pendingPimlicoFetch: Promise<{ bundlerUrl: string; paymasterUrl: string }> | null = null;
 
 async function getPimlicoConfig(): Promise<{ bundlerUrl: string; paymasterUrl: string }> {
@@ -150,10 +151,17 @@ async function getPimlicoConfig(): Promise<{ bundlerUrl: string; paymasterUrl: s
     return config;
   })();
 
+  const mine = pendingPimlicoFetch;
+  // Shared only while it is young: one request stuck on a dead connection must
+  // not hold up every retry behind it.
+  const stale = setTimeout(() => {
+    if (pendingPimlicoFetch === mine) pendingPimlicoFetch = null;
+  }, PIMLICO_SHARE_MS);
   try {
-    return await pendingPimlicoFetch;
+    return await mine;
   } finally {
-    pendingPimlicoFetch = null;
+    clearTimeout(stale);
+    if (pendingPimlicoFetch === mine) pendingPimlicoFetch = null;
   }
 }
 
