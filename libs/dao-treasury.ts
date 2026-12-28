@@ -151,7 +151,7 @@ async function readBalance(chainId: number): Promise<DaoChainBalance> {
   }
 }
 
-async function readIncoming(chainId: number): Promise<DaoContribution[]> {
+async function readIncoming(chainId: number, incomplete: () => void): Promise<DaoContribution[]> {
   const token = DHB_ADDRESSESS[chainId];
   if (!token) return [];
   const url = await rpcUrlFor(chainId);
@@ -160,9 +160,11 @@ async function readIncoming(chainId: number): Promise<DaoContribution[]> {
     topics: [TRANSFER_TOPIC, null, '0x000000000000000000000000' + DAO_TREASURY_ADDRESS.slice(2)],
   };
 
+  const readAll = () => rpc<RpcLog[]>(url, 'eth_getLogs', [{ ...filter, fromBlock: '0x0', toBlock: 'latest' }]);
   let logs: RpcLog[] = [];
   try {
-    logs = await rpc<RpcLog[]>(url, 'eth_getLogs', [{ ...filter, fromBlock: '0x0', toBlock: 'latest' }]);
+    // One busy answer is asked again: the walk below misses everything older.
+    logs = await readAll().catch(readAll);
   } catch {
     // A public node that caps the range: walk the most recent stretch in
     // chunks so the screen shows something rather than nothing.
@@ -181,6 +183,7 @@ async function readIncoming(chainId: number): Promise<DaoContribution[]> {
     }
     logs = (await Promise.all(chunks)).flat();
     if (unread === chunks.length) throw new Error('transfers unavailable');
+    if (floor > BigInt(0) || unread > 0) incomplete();
   }
 
   const missing = [...new Set(logs.filter((l) => !l.blockTimestamp).map((l) => l.blockNumber))];
@@ -303,7 +306,7 @@ export async function fetchDaoTreasury(): Promise<DaoTreasurySnapshot> {
   const [onChain, incoming, inApp] = await Promise.all([
     Promise.all(DAO_BALANCE_CHAINS.map(readBalance)),
     Promise.all([
-      ...DAO_CONTRIBUTION_CHAINS.map((id) => readIncoming(id).catch(missed)),
+      ...DAO_CONTRIBUTION_CHAINS.map((id) => readIncoming(id, missed).catch(missed)),
       ...MISROUTED_CONTRIBUTIONS.map((e) => readMisrouted(e).catch(missed)),
     ]),
     readInApp().catch(() => { partial = true; return null; }),
