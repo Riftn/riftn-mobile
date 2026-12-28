@@ -235,10 +235,11 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
             {options.length < 4 && (
               <TouchableOpacity
                 onPress={addOption}
-                className="flex-row items-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-zinc-500 mb-4"
+                accessibilityRole="button"
+                className="flex-row items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 mb-4"
               >
-                <Icon name="Plus" size={14} color="#A1A1AA" />
-                <Text className="text-zinc-400 text-sm">{t("upload.addOption")}</Text>
+                <Icon name="Plus" size={16} color="#FFFFFF" />
+                <Text className="text-white text-sm font-semibold">{t("upload.addOption")}</Text>
               </TouchableOpacity>
             )}
 

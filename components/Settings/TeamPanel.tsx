@@ -641,8 +641,8 @@ function ActingView({ overview }: { overview: TeamOverview }) {
             <React.Fragment key={perm}>
               {i > 0 && <Divider />}
               <View className="flex-row items-center px-4 py-2.5" testID={`team-can-${perm}`}>
-                <View className={`w-6 h-6 rounded-full items-center justify-center mr-3 ${on ? 'bg-white/[0.12]' : ''}`}>
-                  <Icon name={on ? 'Check' : 'X'} size={14} color={on ? '#FFFFFF' : '#71717A'} />
+                <View className="mr-3">
+                  <Icon name={on ? 'Check' : 'X'} size={16} color={on ? '#FFFFFF' : '#71717A'} />
                 </View>
                 <Text className={`text-sm ${on ? 'text-white' : 'text-theme-neutrals-400'}`}>{teamPermCopy(t, perm).title}</Text>
               </View>

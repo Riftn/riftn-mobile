@@ -384,8 +384,8 @@ const EncryptedMediaComponent: React.FC<Props> = ({
       style={{ maxWidth: maxW }}
       disabled={!url}
     >
-      <View className={`w-9 h-9 rounded-lg items-center justify-center mr-2.5 ${isMine ? "bg-white/15" : "bg-theme-neutrals-700"}`}>
-        <Icon name="FileText" size={18} color={isMine ? "#fff" : "#F4F4F5"} />
+      <View className="mr-2.5">
+        <Icon name="FileText" size={20} color={isMine ? "#fff" : "#F4F4F5"} />
       </View>
       <View className="flex-1">
         <Text className={`text-[14px] font-medium ${isMine ? "text-white" : "text-theme-neutrals-100"}`} numberOfLines={1}>

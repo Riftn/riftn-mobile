@@ -262,7 +262,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
                     onPress={() => setVoiceGender(option.value)}
                     activeOpacity={0.75}
                   >
-                    <Text style={[s.genderLabel, selected && { color: '#F9FBFF' }]}>
+                    <Text style={[s.genderLabel, selected && { color: '#000000' }]}>
                       {t(option.labelKey)}
                     </Text>
                   </TouchableOpacity>
@@ -370,8 +370,8 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
   genderBtnSelected: {
-    borderColor: 'rgba(255,255,255,0.3)',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderColor: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
   },
   genderLabel: { color: '#A6A9AC', fontSize: 13, fontWeight: '500' },
   lyricsHeader: {

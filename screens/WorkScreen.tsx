@@ -46,10 +46,10 @@ type SortKey = "newest" | "highest_pay" | "ending_soon";
 
 /** Tab artwork: theme icon keys, as on web. */
 const TABS: Array<{ id: WorkJobType | "all"; icon: string }> = [
-  { id: "all", icon: "bounties" },
+  { id: "all", icon: "command" },
   { id: "shill", icon: "messages" },
   { id: "clipping", icon: "videos" },
-  { id: "contract", icon: "command" },
+  { id: "contract", icon: "careers" },
 ];
 
 const CURRENCIES: Array<WorkCurrency | "all"> = ["all", "DHB", "USDC"];

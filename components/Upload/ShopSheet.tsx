@@ -251,10 +251,11 @@ export default function ShopSheet({
           <TouchableOpacity
             onPress={() => setRows((current) => [...current, { label: "", url: "" }])}
             activeOpacity={0.7}
-            className="py-3 rounded-xl border border-dashed border-white/20 items-center flex-row justify-center"
+            accessibilityRole="button"
+            className="py-3 rounded-xl border border-white/10 bg-white/5 items-center flex-row justify-center"
           >
-            <Icon name="Plus" size={15} color="#A1A1AA" />
-            <Text className="text-theme-neutrals-400 text-sm ml-2">{t("upload.shopAddLink")}</Text>
+            <Icon name="Plus" size={16} color="#FFFFFF" />
+            <Text className="text-white text-sm font-semibold ml-2">{t("upload.shopAddLink")}</Text>
           </TouchableOpacity>
         ) : IS_APP_STORE_BUILD ? null : (
           <Text className="text-theme-neutrals-500 text-xs text-center py-2">

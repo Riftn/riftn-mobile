@@ -12,7 +12,7 @@ const AiConsentSection: React.FC = () => {
   const { t } = useTranslation();
   const allowed = useSyncExternalStore(subscribeAiConsent, hasAiConsent);
   return (
-    <SettingsSection label={t("aiConsent.settingLabel", "AI features")} icon="Sparkles" anchor="ai-features">
+    <SettingsSection anchor="ai-features">
       <SettingsToggleRow
         icon="Sparkles"
         label={t("aiConsent.settingLabel", "AI features")}

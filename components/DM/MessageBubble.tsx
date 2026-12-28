@@ -1363,12 +1363,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       className="flex-row items-center px-3 py-2.5"
                       style={{ maxWidth: MAX_IMAGE_WIDTH }}
                     >
-                      <View
-                        className={`w-9 h-9 rounded-lg items-center justify-center mr-2.5 ${
-                          isMine ? "bg-white/15" : "bg-theme-neutrals-700"
-                        }`}
-                      >
-                        <Icon name="FileText" size={18} color={isMine ? "#fff" : "#F4F4F5"} />
+                      <View className="mr-2.5">
+                        <Icon name="FileText" size={20} color={isMine ? "#fff" : "#F4F4F5"} />
                       </View>
                       <View className="flex-1">
                         <Text
@@ -1481,13 +1477,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 </View>
               ) : (
                 <View className="flex-row items-center px-3 py-2.5 gap-2.5 min-w-[160px]">
-                  <View
-                    className={`w-8 h-8 rounded-xl items-center justify-center ${
-                      isMine ? "bg-white/15" : "bg-accent/20"
-                    }`}
-                  >
-                    <Icon name="Mic" size={16} color={isMine ? "#fff" : "#F4F4F5"} />
-                  </View>
+                  <Icon name="Mic" size={20} color={isMine ? "#fff" : "#F4F4F5"} />
                   <Text
                     className={`text-[11px] ${
                       isMine ? "text-white/70" : "text-theme-neutrals-500"

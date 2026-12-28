@@ -132,11 +132,11 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
                     justifyContent: "center",
                     borderRadius: 8,
                     borderWidth: 1,
-                    borderColor: active ? "rgba(255,255,255,0.5)" : "transparent",
-                    backgroundColor: active ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
+                    borderColor: active ? "#FFFFFF" : "transparent",
+                    backgroundColor: active ? "#FFFFFF" : "rgba(255,255,255,0.08)",
                   }}
                 >
-                  <Text style={{ color: active ? "#FFFFFF" : "#D4D4D8", fontSize: 12, fontWeight: "600" }}>
+                  <Text style={{ color: active ? "#000000" : "#D4D4D8", fontSize: 12, fontWeight: "600" }}>
                     {t(`player.segmentLabel.${value}`, { defaultValue: SEGMENT_LABELS[value] })}
                   </Text>
                 </Pressable>

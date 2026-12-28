@@ -1427,9 +1427,9 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
     if (selected.kind === "video") {
       return [
         { id: "replaceMedia", icon: "Image", label: t("editor.media.replace", { defaultValue: "Replace selected layer" }) },
-        { id: "removeBg", icon: "Scissors", label: t(selected.videoMatte ? "editor.videoMatte.restore" : "editor.bgRemove.action") },
-        { id: "shots", icon: "Scissors", label: t("editor.shots.detect") },
-        { id: "highlights", icon: "Sparkles", label: t("editor.highlights.title") },
+        { id: "removeBg", icon: "Eraser", label: t(selected.videoMatte ? "editor.videoMatte.restore" : "editor.bgRemove.action") },
+        { id: "shots", icon: "Clapperboard", label: t("editor.shots.detect") },
+        { id: "highlights", icon: "Star", label: t("editor.highlights.title") },
         { id: "captions", icon: "Type", label: captionProgress ? t(captionProgress.stage === "download" ? "editor.captions.downloading" : "editor.captions.working", { percent: Math.round(captionProgress.fraction * 100) }) : t("editor.captions.action") },
         { id: "split", icon: "Scissors", label: t("editor.video.split") },
         { id: "speed", icon: "Gauge", label: t("editor.video.speed") },
@@ -1437,12 +1437,12 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         { id: "detachAudio", icon: "Music", label: t("editor.clipFix.detach") },
         { id: "removeBars", icon: "Crop", label: barsBusy === "bars" ? t("editor.clipFix.scanning") : t("editor.clipFix.removeBars") },
         { id: "reframe", icon: "Expand", label: barsBusy === "reframe" ? t("editor.clipFix.scanning") : t("editor.clipFix.reframe") },
-        { id: "retakes", icon: "Scissors", label: barsBusy === "retakes" ? t("editor.clipFix.listening") : t("editor.clipFix.retakes") },
+        { id: "retakes", icon: "Repeat", label: barsBusy === "retakes" ? t("editor.clipFix.listening") : t("editor.clipFix.retakes") },
         { id: "speakers", icon: "Users", label: barsBusy === "speakers" ? t("editor.clipFix.listening") : t("editor.speakers.find") },
         { id: "reverse", icon: "Undo2", label: barsBusy === "reverse" ? t("editor.reverse.working", { percent: reversePercent }) : t("editor.reverse.action") },
         { id: "behind", icon: "Layers", label: barsBusy === "behind" ? t("editor.behind.working") : t("editor.behind.action") },
         ...(project && findAdjacentNext(project, selected.id) ? [{ id: "transition" as const, icon: "ArrowLeftRight" as IconName, label: t("editor.video.transition") }] : []),
-        { id: "filters", icon: "Sparkles", label: t("editor.app.filters") },
+        { id: "filters", icon: "Palette", label: t("editor.app.filters") },
         { id: "adjust", icon: "SlidersHorizontal", label: t("editor.app.adjust") },
         { id: "crop", icon: "Crop", label: t("editor.layer.crop") },
         { id: "fit", icon: "Expand", label: t("editor.app.fit") },
@@ -1485,8 +1485,8 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
     }
     return [
       { id: "replaceMedia", icon: "Image", label: t("editor.media.replace", { defaultValue: "Replace selected layer" }) },
-      { id: "removeBg", icon: "Scissors", label: t("editor.bgRemove.action") },
-      { id: "filters", icon: "Sparkles", label: t("editor.app.filters") },
+      { id: "removeBg", icon: "Eraser", label: t("editor.bgRemove.action") },
+      { id: "filters", icon: "Palette", label: t("editor.app.filters") },
       { id: "adjust", icon: "SlidersHorizontal", label: t("editor.app.adjust") },
       { id: "crop", icon: "Crop", label: t("editor.layer.crop") },
       { id: "corners", icon: "SquareRoundCorner", label: t("editor.app.corners") },

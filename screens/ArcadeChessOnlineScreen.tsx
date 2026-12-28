@@ -322,7 +322,7 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
       ) : isLoadingError ? (
         <LoadErrorState compact onRetry={refetch} />
       ) : rows.length === 0 ? (
-        <SheetEmpty icon="arcade" text={t("arcade.kingsGambitBoardEmpty")} />
+        <SheetEmpty icon="trophy" text={t("arcade.kingsGambitBoardEmpty")} />
       ) : (
         rows.map((row, index) => (
           <LadderRow key={row.wallet} row={row} rank={index + 1} mine={Boolean(wallet) && row.wallet === wallet} />

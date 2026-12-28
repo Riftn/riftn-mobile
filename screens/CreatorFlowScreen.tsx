@@ -179,6 +179,15 @@ export default function CreatorFlowScreen() {
     </Pressable>
   ) : undefined;
 
+  const newFlow = (
+    <KitButton
+      variant="quiet"
+      icon={<Icon name="Plus" size={16} color="#FFFFFF" />}
+      label={t("creatorFlow.newNativeFlow")}
+      onPress={() => { if (wallet) setAuthor({ wallet }); }}
+    />
+  );
+
   return (
     <View style={styles.root}>
       <ScreenHeader title={t("creatorFlow.title")} rightContent={canvasButton} />
@@ -194,20 +203,14 @@ export default function CreatorFlowScreen() {
           keyExtractor={(row) => row.id}
           refreshControl={<DeHubRefreshControl refreshing={flows.isRefetching} onRefresh={() => void flows.refetch()} />}
           contentContainerStyle={{ paddingTop: pageTop, paddingBottom: insets.bottom + 32 }}
-          ListHeaderComponent={
-            <PageSection>
-              <Pressable accessibilityRole="button" style={styles.secondaryBtn} onPress={() => { if (wallet) setAuthor({ wallet }); }}>
-                <Icon name="Plus" size={16} color="#FFFFFF" /><Text style={styles.secondaryText}>{t('creatorFlow.newNativeFlow')}</Text>
-              </Pressable>
-            </PageSection>
-          }
+          ListHeaderComponent={flows.data?.length ? <PageSection>{newFlow}</PageSection> : null}
           ListEmptyComponent={
             flows.isLoading ? (
               <PageContentSkeleton style={{ marginTop: 24 }} />
             ) : flows.isError ? (
               <LoadErrorState onRetry={flows.refetch} />
             ) : (
-              <PageEmpty icon="command" title={t("creatorFlow.noFlows")} />
+              <PageEmpty icon="command" title={t("creatorFlow.noFlows")} action={newFlow} />
             )
           }
           renderItem={({ item, index }) => (
@@ -331,17 +334,6 @@ const styles = StyleSheet.create({
   headerBtn: { padding: 6 },
   primaryBtnSmall: { borderRadius: 10, backgroundColor: "#FFFFFF", paddingHorizontal: 18, paddingVertical: 10 },
   primaryText: { color: "#000000", fontSize: 14, fontWeight: "700" },
-  secondaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.16)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
   secondaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   ghostBtn: { paddingHorizontal: 14, paddingVertical: 10 },
   row: {

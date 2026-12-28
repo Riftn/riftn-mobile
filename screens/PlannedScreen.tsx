@@ -6,9 +6,10 @@ import ScreenHeader from "../components/ScreenHeader";
 import ScheduleSheet, { type ScheduleKind } from "../components/Upload/ScheduleSheet";
 import Icon from "../components/ui/Icon";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
-import { PageEmpty, PageSection, PageTabs, useKitColors, usePageTop } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors, usePageTop } from "../components/page/PageKit";
 import { useUser } from "../context/AuthContext";
 import { appLocale } from "../libs/date.util";
+import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { countdownParts, useMinuteTick } from "../libs/countdown";
 import { getImageUrl } from "../libs/misc";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
@@ -43,6 +44,7 @@ const KIND_ICON: Record<PlannedKind, string> = { post: "FileText", live: "Radio"
  */
 export default function PlannedScreen() {
   const pageTop = usePageTop(8);
+  const openSignIn = useOpenSignIn();
   const { t } = useTranslation();
   const c = useKitColors();
   const user = useUser() as { walletAddress?: string; address?: string } | null;
@@ -207,7 +209,11 @@ export default function PlannedScreen() {
         refreshControl={<DeHubRefreshControl refreshing={false} onRefresh={refresh} />}
       >
         {!wallet ? (
-          <PageEmpty icon="events" title={t("planned.signIn", { defaultValue: "Sign in to see what you have planned" })} />
+          <PageEmpty
+            icon="events"
+            title={t("planned.signIn", { defaultValue: "Sign in to see what you have planned" })}
+            action={<KitButton label={t("common.signIn")} onPress={() => openSignIn()} />}
+          />
         ) : loading ? (
           <PageContentSkeleton section pane style={{ paddingVertical: 12 }} />
         ) : lost.length && !days.length ? (

@@ -274,7 +274,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t("postBg.scope")}>
             {(["post", "all"] as const).map((s) => (
               <Pressable key={s} onPress={() => changeScope(s)} disabled={saving} style={[styles.chip, scope === s && styles.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: scope === s }}>
-                <Text style={styles.chipText}>{s === "post" ? t("postBg.thisPost") : t("postBg.allPosts")}</Text>
+                <Text style={[styles.chipText, scope === s && styles.chipTextOn]}>{s === "post" ? t("postBg.thisPost") : t("postBg.allPosts")}</Text>
               </Pressable>
             ))}
           </View>
@@ -357,7 +357,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
             [STILL_BGS[0].id, t("postBg.still", "Still"), bg?.kind === "still"],
           ] as const).map(([id, label, on]) => (
             <Pressable key={id} onPress={() => jump(id)} style={[styles.chip, on && styles.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !!on }}>
-              <Text style={styles.chipText}>{label}</Text>
+              <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
             </Pressable>
           ))}
         </View>
@@ -440,7 +440,8 @@ const styles = StyleSheet.create({
   photoBtnText: { color: "#0b0b0f", fontSize: 14, fontWeight: "800" },
   chips: { flexDirection: "row", gap: 8, justifyContent: "center" },
   chip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
-  chipOn: { backgroundColor: "rgba(255,255,255,0.18)" },
+  chipOn: { borderColor: "#FFFFFF", backgroundColor: "#FFFFFF" },
   chipText: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
+  chipTextOn: { color: "#000000" },
   tileText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700", maxWidth: 64 },
 });

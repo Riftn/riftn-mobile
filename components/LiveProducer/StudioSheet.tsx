@@ -50,13 +50,13 @@ function Chip({
       disabled={disabled}
       activeOpacity={0.8}
       className={`mr-2 mb-2 px-3 py-2 rounded-xl border ${
-        selected ? "bg-white/20 border-white/30" : "bg-white/5 border-white/10"
+        selected ? "bg-white border-white" : "bg-white/5 border-white/10"
       } ${disabled ? "opacity-40" : ""}`}
       hitSlop={{ top: 6, bottom: 6 }}
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
     >
-      <Text className={`text-xs font-medium ${selected ? "text-white" : "text-white/60"}`}>{label}</Text>
+      <Text className={`text-xs font-medium ${selected ? "text-black" : "text-white/60"}`}>{label}</Text>
     </TouchableOpacity>
   );
 }

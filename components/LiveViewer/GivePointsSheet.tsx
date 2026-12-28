@@ -104,9 +104,9 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
             {QUICK_AMOUNTS.filter((n) => n <= dailyCap).map((n) => {
               const on = amount === n;
               return (
-                <TouchableOpacity key={n} onPress={() => setAmount(n)} accessibilityRole="button" accessibilityState={{ selected: on }} className="flex-row items-center rounded-lg border border-white/10 bg-white/5 px-3 py-2" style={{ gap: 4 }}>
-                  <PointsIcon size={12} color="#E4E4E7" />
-                  <Text className="text-theme-neutrals-100 text-sm">{formatCount(n)}</Text>
+                <TouchableOpacity key={n} onPress={() => setAmount(n)} accessibilityRole="button" accessibilityState={{ selected: on }} className={`flex-row items-center rounded-lg border px-3 py-2 ${on ? "bg-white border-white" : "bg-white/5 border-white/10"}`} style={{ gap: 4 }}>
+                  <PointsIcon size={12} color={on ? "#000000" : "#E4E4E7"} />
+                  <Text className={`text-sm ${on ? "text-black" : "text-theme-neutrals-100"}`}>{formatCount(n)}</Text>
                 </TouchableOpacity>
               );
             })}

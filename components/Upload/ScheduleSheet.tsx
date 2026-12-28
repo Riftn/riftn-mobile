@@ -286,7 +286,6 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
               >
                 <View style={chip(active)}>
                   <View style={styles.pickTitleRow}>
-                    {pick.prime ? <Icon name="Sparkles" size={13} color={ink(active).color} /> : null}
                     <Text style={[styles.pickTitle, ink(active)]}>{pick.label}</Text>
                   </View>
                   <Text style={[styles.pickSub, ink(active)]}>{sub}</Text>
@@ -305,7 +304,6 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
               style={styles.fansToggle}
             >
               <View style={styles.fansToggleLabel}>
-                <Icon name="Sparkles" size={13} color="rgba(255,255,255,0.75)" />
                 <Text style={styles.fansToggleText}>{t("whenSheet.fansOnline", { defaultValue: "When are my fans online?" })}</Text>
               </View>
               <Text style={styles.fansToggleState}>{showFans ? t("whenSheet.hide", { defaultValue: "Hide" }) : t("whenSheet.show", { defaultValue: "Show" })}</Text>

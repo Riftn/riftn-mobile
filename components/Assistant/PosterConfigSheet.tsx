@@ -489,8 +489,8 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
                     onPress={() => setDimension(option.value)}
                     activeOpacity={0.75}
                   >
-                    <Icon name={option.icon as any} size={16} color={selected ? '#F9FBFF' : '#A6A9AC'} />
-                    <Text style={[s.chipLabel, selected && { color: '#F9FBFF' }]}>
+                    <Icon name={option.icon as any} size={16} color={selected ? '#000000' : '#A6A9AC'} />
+                    <Text style={[s.chipLabel, selected && { color: '#000000' }]}>
                       {option.label}
                     </Text>
                   </TouchableOpacity>
@@ -512,7 +512,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
                 {STYLES.map((option) => (
                   <TouchableOpacity accessibilityState={{ selected: style === option.value }}
                     key={option.value}
-                    style={[s.optionRow, style === option.value && s.chipSelected]}
+                    style={[s.optionRow, style === option.value && s.rowSelected]}
                     onPress={() => {
                       setStyle(option.value);
                       setStyleListOpen(false);
@@ -539,7 +539,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
                     onPress={() => setLogoVariant(option.value)}
                     activeOpacity={0.75}
                   >
-                    <Text style={[s.chipLabel, selected && { color: '#F9FBFF' }]}>
+                    <Text style={[s.chipLabel, selected && { color: '#000000' }]}>
                       {option.label}
                     </Text>
                   </TouchableOpacity>
@@ -584,7 +584,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
                       return (
                         <TouchableOpacity accessibilityState={{ selected: selected }}
                           key={item.value}
-                          style={[s.optionRow, selected && s.chipSelected]}
+                          style={[s.optionRow, selected && s.rowSelected]}
                           onPress={() => toggleFeature(item.value)}
                           activeOpacity={0.75}
                         >
@@ -687,7 +687,8 @@ const s = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  chipSelected: {
+  chipSelected: { borderColor: '#FFFFFF', backgroundColor: '#FFFFFF' },
+  rowSelected: {
     borderColor: 'rgba(255,255,255,0.3)',
     backgroundColor: 'rgba(255,255,255,0.1)',
   },

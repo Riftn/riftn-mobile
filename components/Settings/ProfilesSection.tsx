@@ -131,8 +131,8 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
         activeOpacity={0.7}
         className={`px-4 py-3 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}
       >
-        <View className={`${rtl ? 'ml-3' : 'mr-3'} w-9 h-9 rounded-md border border-dashed border-theme-neutrals-500 items-center justify-center`}>
-          <Icon name="Plus" size={16} color="#9ca3af" />
+        <View className={`${rtl ? 'ml-3' : 'mr-3'} w-9 h-9 items-center justify-center`}>
+          <Icon name="Plus" size={20} color="#FFFFFF" />
         </View>
         <View className="flex-1">
           <Text className="text-white text-base leading-5 font-medium">

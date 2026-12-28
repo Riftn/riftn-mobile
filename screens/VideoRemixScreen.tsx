@@ -6,7 +6,9 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { useTranslation } from "react-i18next";
 import * as Crypto from "expo-crypto";
 import * as FileSystem from "expo-file-system/legacy";
-import { PageEmpty } from "../components/page/PageKit";
+import PrimaryButton from "../components/ui/PrimaryButton";
+import SheetEmpty from "../components/ui/SheetEmpty";
+import StatusNote from "../components/ui/StatusNote";
 import { useUser } from "../context/AuthContext";
 import { runWithPermissions } from "../libs/permissions.util";
 import { videoNeedsAccess } from "../libs/video-access";
@@ -120,8 +122,8 @@ function VideoRemixForAccount() {
       <Text style={{ color: "white", fontWeight: "600", flex: 1 }}>{t("remix.title", { defaultValue: "Remix" })}</Text>
       {(saving || opening) && <ActivityIndicator color="white" />}
     </View>
-    {!!error && <Text accessibilityRole="alert" style={{ color: "#fca5a5", paddingHorizontal: 16, paddingBottom: 10 }}>{error}</Text>}
-    {!validSource ? <PageEmpty icon="videos" title={t("remix.unavailable", { defaultValue: "This video is unavailable for remixing." })} />
+    {!!error && <StatusNote tone="error" alert style={{ paddingHorizontal: 16, paddingBottom: 10 }}>{error}</StatusNote>}
+    {!validSource ? <SheetEmpty icon="videos" text={t("remix.unavailable", { defaultValue: "This video is unavailable for remixing." })} />
       : allowed && active && focused ? <WebView ref={webview} key={bridgeKey} source={{ html, baseUrl: "https://dehub.io/" }} originWhitelist={["https://dehub.io"]}
         onShouldStartLoadWithRequest={request => request.url === "about:blank" || request.url === "https://dehub.io/"}
         javaScriptEnabled domStorageEnabled allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
@@ -130,7 +132,7 @@ function VideoRemixForAccount() {
         onRenderProcessGone={() => { setAllowed(false); setError(t("common.somethingWentWrong")); }} style={{ flex: 1, backgroundColor: "#080808" }} />
       : <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: 20 }}>
         <Text style={{ color: "white", textAlign: "center" }}>{t("remix.startHint", { defaultValue: "Preview your camera over this video, then record your remix. Leaving this screen stops the camera." })}</Text>
-        <Pressable accessibilityRole="button" disabled={saving || opening || !active} onPress={() => { void begin(); }} style={{ backgroundColor: "white", borderRadius: 20, padding: 16 }}><Text style={{ color: "black", fontWeight: "600" }}>{t("remix.openCamera", { defaultValue: "Open camera" })}</Text></Pressable>
+        <PrimaryButton title={t("remix.openCamera", { defaultValue: "Open camera" })} disabled={saving || opening || !active} onPress={() => { void begin(); }} />
       </View>}
   </View>;
 }

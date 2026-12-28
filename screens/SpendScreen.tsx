@@ -20,6 +20,7 @@ import {
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '../libs/spend';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import { errorLine } from '../libs/friendly-error';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { pollLoaded } from "../libs/poll-loaded";
@@ -77,11 +78,9 @@ function Choices<T extends string | number>({ label, values, selected, pick, for
       <View style={styles.choices}>
         {values.map(value => (
           <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: value === selected }}
-            className={value === selected ? 'bg-theme-neutrals-100' : 'bg-theme-neutrals-800'}
-            style={styles.choice} onPress={() => pick(value)}>
+            style={[styles.choice, value === selected && styles.picked]} onPress={() => pick(value)}>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
-              className={value === selected ? 'text-theme-neutrals-900' : 'text-theme-neutrals-100'}
-              style={styles.strong}>{format(value)}</Text>
+              style={[styles.strong, styles.choiceWord, value === selected && styles.pickedWord]}>{format(value)}</Text>
           </Pressable>
         ))}
       </View>
@@ -132,7 +131,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
             <View style={styles.stack}>
               <Text className="text-theme-neutrals-300" style={styles.meta}>{t('games.spend.invitee')}</Text>
               <TextInput
-                className="border border-theme-neutrals-700 bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.input}
+                className="border border-white/10 bg-white/5 text-theme-neutrals-100" style={styles.input}
                 accessibilityLabel={t('games.spend.invitee')} placeholder={t('games.spend.usernamePlaceholder')} placeholderTextColor="#82828a"
                 value={opponent} onChangeText={setOpponent} autoCapitalize="none" autoCorrect={false}
               />
@@ -160,7 +159,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
       </PageSection>
       {list.isPending && <PageContentSkeleton />}
       {list.isError && (
-        <KitButton variant="quiet" label={t('games.spend.retryList')} onPress={() => void list.refetch()} style={{ marginHorizontal: 12, marginBottom: 12 }} />
+        <LoadErrorState onRetry={() => void list.refetch()} />
       )}
       {list.data && (['games', 'open'] as const).map(key => (
         <PageSection key={key} title={t('games.spend.list_' + key)}>
@@ -306,7 +305,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
             ) : (
               <>
                 <Text className="text-theme-neutrals-100" style={styles.strong}>{t('games.spend.prompt', { amount: spendMoney(game.amount) })}</Text>
-                <TextInput className="border border-theme-neutrals-700 bg-theme-neutrals-800 text-theme-neutrals-100" style={styles.input}
+                <TextInput className="border border-white/10 bg-white/5 text-theme-neutrals-100" style={styles.input}
                   accessibilityLabel={t('games.spend.prompt', { amount: spendMoney(game.amount) })}
                   maxLength={game.maxChars} value={text} onChangeText={setText} onSubmitEditing={buy} returnKeyType="send" />
                 <View style={styles.row}>
@@ -393,7 +392,10 @@ const styles = StyleSheet.create({
   meta: { fontSize: 13 },
   strong: { fontSize: 14, fontWeight: '600' },
   choices: { flexDirection: 'row', gap: 8 },
-  choice: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 6 },
+  choice: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: 10, paddingHorizontal: 6, backgroundColor: 'rgba(255,255,255,0.06)' },
+  picked: { backgroundColor: '#FFFFFF' },
+  choiceWord: { color: '#FFFFFF' },
+  pickedWord: { color: '#000000' },
   input: { minHeight: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 15 },
   rules: { fontSize: 14, lineHeight: 20 },
   disclaimer: { marginHorizontal: 16, fontSize: 13 },

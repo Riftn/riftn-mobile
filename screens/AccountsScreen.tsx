@@ -43,7 +43,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useBrowseAccounts, ACCOUNT_SORTS } from "../hooks/useAccountMarket";
 import type { AccountListing, AccountSort } from "../services/account-market.service";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane, usePickedChip, useSideGap } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane, useSideGap } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import NameBadge from "../components/common/NameBadge";
 import { SceneGlass } from "../components/page/tileGlass";
@@ -143,7 +143,7 @@ export function useAccountsTabs() {
   const { t } = useTranslation();
   return [
     { id: "browse" as const, label: t("accounts.browse"), icon: "search" },
-    { id: "sell" as const, label: t("accounts.sell"), icon: "accounts" },
+    { id: "sell" as const, label: t("accounts.sell"), icon: "stores" },
   ];
 }
 
@@ -175,7 +175,6 @@ export default function AccountsScreen() {
  */
 export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; initialHandle?: string }) {
   const side = useSideGap();
-  const picked = usePickedChip();
   const scroller = useAppTheme().theme === "scroller";
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -251,31 +250,25 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
             style={styles.chipScroll}
             contentContainerStyle={[styles.chipRow, { paddingHorizontal: side }]}
           >
-            {ACCOUNT_SORTS.map((s) => (
-              <Pressable accessibilityState={{ selected: sort === s.value }}
-                key={s.value}
-                onPress={() => setSort(s.value)}
-                style={[styles.chip, sort === s.value && (picked?.box ?? styles.chipActive)]}
-              >
-                <Text style={[styles.chipText, sort === s.value && (picked?.word ?? styles.chipTextActive)]}>
-                  {t(`accounts.sorts.${s.labelKey}`)}
-                </Text>
-              </Pressable>
-            ))}
+            <PageTabs
+              wrap
+              size="sm"
+              style={styles.chips}
+              tabs={ACCOUNT_SORTS.map((s) => ({ id: s.value, label: t(`accounts.sorts.${s.labelKey}`) }))}
+              value={sort}
+              onChange={setSort}
+            />
             <View style={styles.chipDivider} />
-            {PRICE_BANDS.map((b) => (
-              <Pressable accessibilityState={{ selected: band === b.key }}
-                key={b.key}
-                // Tapping the active band clears it, so there is always a way
-                // back to "any price" without a separate Clear control.
-                onPress={() => setBand(band === b.key ? null : b.key)}
-                style={[styles.chip, band === b.key && (picked?.box ?? styles.chipActive)]}
-              >
-                <Text style={[styles.chipText, band === b.key && (picked?.word ?? styles.chipTextActive)]}>
-                  {t(`accounts.bands.${b.key}`)}
-                </Text>
-              </Pressable>
-            ))}
+            {/* Tapping the active band clears it, so there is always a way
+                back to "any price" without a separate Clear control. */}
+            <PageTabs
+              wrap
+              size="sm"
+              style={styles.chips}
+              tabs={PRICE_BANDS.map((b) => ({ id: b.key, label: t(`accounts.bands.${b.key}`) }))}
+              value={band ?? ""}
+              onChange={(key) => setBand(band === key ? null : key)}
+            />
           </FadeEdgeRow>
 
           {isLoading ? (
@@ -360,21 +353,7 @@ const styles = StyleSheet.create({
 
   chipScroll: { flexGrow: 0, flexShrink: 0 },
   chipRow: { gap: 8, paddingVertical: 10, alignItems: "center" },
-  chip: {
-    paddingHorizontal: 14,
-    // A fixed height, not vertical padding: text-only chips in a centred
-    // horizontal ScrollView were measured into the strip's leftover height on
-    // Android and rendered with their labels cut through the middle.
-    height: 30,
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  chipActive: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.5)" },
-  chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600", flexShrink: 0 },
-  chipTextActive: { color: "#FFFFFF" },
+  chips: { flexWrap: "nowrap", paddingHorizontal: 0, paddingVertical: 0 },
   chipDivider: { width: 1, height: 18, backgroundColor: "rgba(255,255,255,0.14)" },
 
   card: {

@@ -312,10 +312,10 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                     key={name}
                     onPress={() => setCategory(picked ? "" : name)}
                     className={`rounded-lg border px-3 py-1.5 ${
-                      picked ? "border-white/40 bg-white/15" : "border-white/10"
+                      picked ? "bg-white border-white" : "border-white/10"
                     }`}
                   >
-                    <Text className={`text-xs ${picked ? "text-white" : "text-zinc-400"}`}>{name}</Text>
+                    <Text className={`text-xs ${picked ? "text-black" : "text-zinc-400"}`}>{name}</Text>
                   </Pressable>
                 );
               })}
@@ -528,10 +528,10 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                         )
                       }
                       className={`rounded-lg border px-3 py-1.5 ${
-                        picked ? "border-white/40 bg-white/15" : "border-white/10"
+                        picked ? "bg-white border-white" : "border-white/10"
                       }`}
                     >
-                      <Text className={`text-xs ${picked ? "text-white" : "text-zinc-400"}`}>
+                      <Text className={`text-xs ${picked ? "text-black" : "text-zinc-400"}`}>
                         {name}
                       </Text>
                     </Pressable>

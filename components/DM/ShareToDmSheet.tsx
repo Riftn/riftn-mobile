@@ -501,7 +501,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             accessibilityLabel={newPostName}
             testID="share-in-new-post"
           >
-            <View className="w-10 h-10 rounded-full items-center justify-center bg-theme-neutrals-800">
+            <View className="w-10 h-10 items-center justify-center">
               <Ionicons name="create-outline" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
@@ -522,7 +522,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             accessibilityLabel={publicChatName}
             testID="share-dm-public-chat"
           >
-            <View className="w-10 h-10 rounded-full items-center justify-center bg-theme-neutrals-800">
+            <View className="w-10 h-10 items-center justify-center">
               <Ionicons name="globe-outline" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>

@@ -181,10 +181,10 @@ export function PackTargetField({ target, kind }: { target: PackTarget; kind: Pa
         accessibilityRole="radio"
         accessibilityState={{ selected: active }}
         className={`h-8 px-3 rounded-lg items-center justify-center border ${
-          active ? "bg-white/15 border-white/30" : "bg-white/5 border-white/10"
+          active ? "bg-white border-white" : "bg-white/5 border-white/10"
         }`}
       >
-        <Text numberOfLines={1} className={`text-xs ${active ? "text-white" : "text-theme-neutrals-400"}`}>
+        <Text numberOfLines={1} className={`text-xs ${active ? "text-black" : "text-theme-neutrals-400"}`}>
           {label}
         </Text>
       </Pressable>
