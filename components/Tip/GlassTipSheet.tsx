@@ -37,6 +37,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
   ScrollView,
+  type ViewStyle,
 } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -57,6 +58,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
+import { useSolidMain } from "../page/openPage";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensConfig, useAppTokensEnabled } from "../../hooks/useAppTokens";
@@ -151,6 +153,20 @@ const ACCENT_GRADIENT: [string, string] = [
   "rgba(255,255,255,0.20)",
   "rgba(255,255,255,0.08)",
 ];
+
+/** The one key that moves a step on or sends: solid on dark and light System, the sheet's glass elsewhere. */
+function SendKey({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  if (useSolidMain()) return <View style={[styles.sendGradient, { backgroundColor: "#FFFFFF" }, style]}>{children}</View>;
+  return (
+    <LinearGradient colors={ACCENT_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.sendGradient, style]}>
+      {children}
+    </LinearGradient>
+  );
+}
+
+function SendWord({ children }: { children: React.ReactNode }) {
+  return <Text style={[styles.sendBtnText, useSolidMain() && { color: "#0B0B0C" }]} numberOfLines={1}>{children}</Text>;
+}
 
 // ── Props ────────────────────────────────────────────────────────────────────
 export interface GlassTipSheetProps {
@@ -308,6 +324,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   }));
 
   const { t } = useTranslation();
+  const sendInk = useSolidMain() ? "#0B0B0C" : "#fff";
   const yielded = useYieldToWalletUnlock(visible);
 
   // ── Tip state ────────────────────────────────────────────────────────────
@@ -1237,7 +1254,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                       ) : null}
                       {amountErrors}
                       <View style={[styles.stageEnd, { opacity: numericAmount > 0 ? 1 : 0.45 }]}>
-                        <LinearGradient colors={ACCENT_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.sendGradient}>
+                        <SendKey>
                           <TouchableOpacity
                             testID="tip-next"
                             onPress={afterAmount}
@@ -1245,9 +1262,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             activeOpacity={0.7}
                             style={styles.sendBtn}
                           >
-                            <Text style={styles.sendBtnText} numberOfLines={1}>{t("common.next", "Next")}</Text>
+                            <SendWord>{t("common.next", "Next")}</SendWord>
                           </TouchableOpacity>
-                        </LinearGradient>
+                        </SendKey>
                       </View>
                     </>
                   ) : shownStage === "note" ? (
@@ -1317,7 +1334,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                         </Text>
                       ) : null}
                       <View style={[styles.stageEnd, { opacity: messageTooLong || voiceRecording ? 0.45 : 1 }]}>
-                        <LinearGradient colors={ACCENT_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.sendGradient}>
+                        <SendKey>
                           <TouchableOpacity
                             testID="tip-next"
                             onPress={() => goStage("confirm")}
@@ -1325,11 +1342,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             activeOpacity={0.7}
                             style={styles.sendBtn}
                           >
-                            <Text style={styles.sendBtnText} numberOfLines={1}>
+                            <SendWord>
                               {messageText.trim() || voiceClip ? t("common.next", "Next") : t("tip.skipNote", "Skip")}
-                            </Text>
+                            </SendWord>
                           </TouchableOpacity>
-                        </LinearGradient>
+                        </SendKey>
                       </View>
                     </>
                   ) : (
@@ -1394,12 +1411,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 
                       {/* The one button: it says what is about to be sent. */}
                       <View style={[styles.payWrap, { opacity: disableSend && phase === "idle" ? 0.45 : 1 }]}>
-                        <LinearGradient
-                          colors={ACCENT_GRADIENT}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 0 }}
-                          style={styles.sendGradient}
-                        >
+                        <SendKey>
                           <TouchableOpacity
                             testID="tip-send"
                             onPress={handleSend}
@@ -1408,11 +1420,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                             style={styles.sendBtn}
                           >
                             {isBusy ? (
-                              <ButtonLoader size={16} />
+                              <ButtonLoader size={16} color={sendInk} />
                             ) : phase === "error" ? (
-                              <Icon name="CircleAlert" size={16} color="#fff" />
+                              <Icon name="CircleAlert" size={16} color={sendInk} />
                             ) : null}
-                            <Text style={styles.sendBtnText} numberOfLines={1}>
+                            <SendWord>
                               {phase === "funding"
                                 ? fundingLabel || t("tip.payQuoting", "Getting the best price…")
                                 : phase === "approving"
@@ -1426,9 +1438,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                                     : numericAmount > 0
                                       ? t("tip.payAmount", "Send {{amount}} {{unit}}", { amount: numericAmount.toLocaleString(), unit: unitWord })
                                       : t("tip.send", "Send")}
-                            </Text>
+                            </SendWord>
                           </TouchableOpacity>
-                        </LinearGradient>
+                        </SendKey>
                       </View>
 
                       {/* The other coins, quiet under the button. Their room is kept so the button does not move when they arrive. */}
@@ -1501,16 +1513,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                       {t("tip.again", "Send again")}
                     </Text>
                   </TouchableOpacity>
-                  <LinearGradient
-                    colors={ACCENT_GRADIENT}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={[styles.sendGradient, { flex: 1 }]}
-                  >
+                  <SendKey style={{ flex: 1 }}>
                     <TouchableOpacity onPress={closeSheet} style={styles.sendBtn} activeOpacity={0.7}>
-                      <Text style={styles.sendBtnText}>{t("common.done", "Done")}</Text>
+                      <SendWord>{t("common.done", "Done")}</SendWord>
                     </TouchableOpacity>
-                  </LinearGradient>
+                  </SendKey>
                 </Animated.View>
               </View>
             )}

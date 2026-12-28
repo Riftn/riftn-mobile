@@ -812,21 +812,20 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
         <TouchableOpacity
           onPress={submit}
           disabled={isBusy || !amount || (mode === "stake" && (!!pendingStake || !pendingLoaded))}
-          className={`h-12 rounded-xl items-center justify-center flex-row gap-2 ${
-            isBusy || !amount ? "bg-white/10" : "bg-white/15 border border-white/20"
+          className={`h-12 rounded-xl bg-white items-center justify-center flex-row gap-2 ${
+            isBusy || !amount ? "opacity-50" : ""
           }`}
-          style={tile}
         >
           {isBusy ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color="#000000" />
           ) : (
             <Ionicons
               name={mode === "stake" ? "lock-closed-outline" : "lock-open-outline"}
               size={16}
-              color="white"
+              color="#000000"
             />
           )}
-          <Text className="text-white font-semibold text-sm">
+          <Text className="text-black font-semibold text-sm">
             {isBusy
               ? mode === "stake"
                 ? t("staking.staking")

@@ -193,10 +193,10 @@ const PodcastImportSection: React.FC = () => {
         disabled={!canFetch}
         accessibilityRole="button"
         className="h-11 rounded-xl flex-row items-center justify-center"
-        style={{ backgroundColor: 'rgba(255,255,255,0.1)', opacity: canFetch ? 1 : 0.5 }}
+        style={{ backgroundColor: '#FFFFFF', opacity: canFetch ? 1 : 0.5 }}
       >
-        {fetching && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
-        <Text className="text-theme-neutrals-50 text-sm font-medium">
+        {fetching && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
+        <Text className="text-black text-sm font-medium">
           {fetching ? t('converter.podcast.fetching') : t('converter.podcast.fetchFeed')}
         </Text>
       </Pressable>
@@ -265,10 +265,10 @@ const PodcastImportSection: React.FC = () => {
                 disabled={!canImport}
                 accessibilityRole="button"
                 className="h-11 rounded-xl flex-row items-center justify-center"
-                style={{ backgroundColor: 'rgba(255,255,255,0.1)', opacity: canImport ? 1 : 0.5 }}
+                style={{ backgroundColor: '#FFFFFF', opacity: canImport ? 1 : 0.5 }}
               >
-                {importing && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
-                <Text className="text-theme-neutrals-50 text-sm font-medium">
+                {importing && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
+                <Text className="text-black text-sm font-medium">
                   {importing
                     ? t('converter.podcast.importing')
                     : t('converter.podcast.importSelected', { n: selected.size })}

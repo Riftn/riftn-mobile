@@ -77,10 +77,11 @@ const PrimaryButton: React.FC<{ label: string; onPress: () => void; disabled?: b
       paddingHorizontal: 16,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: disabled ? "rgba(255,255,255,0.1)" : "#F9FBFF",
+      backgroundColor: "#F9FBFF",
+      opacity: disabled ? 0.5 : 1,
     }}
   >
-    <Text style={{ color: disabled ? "#6F7174" : "#010305", fontSize: 14, fontWeight: "600" }}>{label}</Text>
+    <Text style={{ color: "#010305", fontSize: 14, fontWeight: "600" }}>{label}</Text>
   </Pressable>
 );
 

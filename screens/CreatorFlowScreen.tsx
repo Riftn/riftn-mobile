@@ -181,8 +181,7 @@ export default function CreatorFlowScreen() {
 
   const newFlow = (
     <KitButton
-      variant="quiet"
-      icon={<Icon name="Plus" size={16} color="#FFFFFF" />}
+      icon={<Icon name="Plus" size={16} />}
       label={t("creatorFlow.newNativeFlow")}
       onPress={() => { if (wallet) setAuthor({ wallet }); }}
     />

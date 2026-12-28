@@ -18,7 +18,7 @@ import CustomSwitch from "../ui/CustomSwitch";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { useKitColors } from "../page/PageKit";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import type { SubscriptionPlan } from "../../services/subscription.service";
 import {
   buyPlan,
@@ -73,6 +73,7 @@ function formatAmount(value: number | undefined, maximumFractionDigits = 4): str
 
 const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit, onPlanChange }) => {
   const { t } = useTranslation();
+  const keyInk = useKeyInk();
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
   const queryClient = useQueryClient();
@@ -399,10 +400,10 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
               <Text style={[s.editBtnText, { color: "#808089" }]}>{t("subscriptions.notAvailableYet")}</Text>
             </View>
           ) : (
-            <AccentButtonGradient>
+            <AccentButtonGradient inked>
               <TouchableOpacity disabled={tokenPay.unavailable} onPress={handleSubscribe} activeOpacity={0.7} style={s.subBtn}>
-                <Icon name="Star" size={16} color="#FFFFFF" />
-                <Text style={s.subBtnText}>{t("subscriptions.subscribe")}</Text>
+                <Icon name="Star" size={16} color={keyInk} />
+                <Text style={[s.subBtnText, { color: keyInk }]}>{t("subscriptions.subscribe")}</Text>
               </TouchableOpacity>
             </AccentButtonGradient>
           )}
@@ -496,7 +497,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
             >
               <Text style={s.cancelBtnText}>{t("common.cancel")}</Text>
             </TouchableOpacity>
-            <AccentButtonGradient style={{ flex: 1 }}>
+            <AccentButtonGradient inked style={{ flex: 1 }}>
               <TouchableOpacity
                 onPress={tokenPay.short ? buyTokens : handleConfirm}
                 disabled={subscribing || checkoutBlocked}
@@ -504,9 +505,9 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
                 activeOpacity={0.7}
               >
                 {subscribing ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={keyInk} />
                 ) : (
-                  <Text style={s.confirmBtnText}>{t(tokenPay.short ? "badgeShowcase.buyTokens" : "common.confirm")}</Text>
+                  <Text style={[s.confirmBtnText, { color: keyInk }]}>{t(tokenPay.short ? "badgeShowcase.buyTokens" : "common.confirm")}</Text>
                 )}
               </TouchableOpacity>
             </AccentButtonGradient>

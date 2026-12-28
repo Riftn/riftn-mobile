@@ -380,19 +380,19 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                   <TouchableOpacity
                     disabled={!canContinue || isFetching}
                     onPress={handleProceed}
-                    className={`h-11 px-4 rounded-xl items-center justify-center bg-white/10 border border-white/20 ${
+                    className={`h-11 px-4 rounded-xl items-center justify-center bg-white ${
                       canContinue ? "" : "opacity-40"
                     } ${isFetching ? "opacity-80" : ""}`}
                   >
                     {isFetching ? (
                       <View className="flex-row items-center">
-                        <ActivityIndicator color="#FFFFFF" size="small" />
-                        <Text className="text-white font-semibold ml-2">
+                        <ActivityIndicator color="#000000" size="small" />
+                        <Text className="text-black font-semibold ml-2">
                           {t("settings.preparing")}
                         </Text>
                       </View>
                     ) : (
-                      <Text className="text-white font-semibold">{t("settings.iUnderstand")}</Text>
+                      <Text className="text-black font-semibold">{t("settings.iUnderstand")}</Text>
                     )}
                   </TouchableOpacity>
                 </View>

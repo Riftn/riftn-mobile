@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { View, ViewStyle, StyleProp } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
+import { useSolidMain } from "../page/openPage";
 
 export const ACCENT_GRADIENT_COLORS = [
   "rgba(255,255,255,0.20)",
@@ -10,6 +11,12 @@ export const ACCENT_GRADIENT_COLORS = [
   "rgba(255,255,255,0.05)",
 ] as const;
 
+/** What the words, icon and spinner on an `inked` key are drawn in. */
+export function useKeyInk(): string {
+  const { skin } = useAppTheme();
+  const solid = useSolidMain();
+  return skin ? skin.centreIcon : solid ? "#0B0B0C" : "#FFFFFF";
+}
 
 const AccentButtonGradient: React.FC<{
   children: React.ReactNode;
@@ -17,10 +24,11 @@ const AccentButtonGradient: React.FC<{
   borderRadius?: number;
   /** Fixed brand surfaces such as maintenance use System's monochrome material. */
   neutral?: boolean;
-  /** The caller paints its label in `skin.centreIcon`, so it can sit on Scroller's solid key. */
+  /** The caller paints its label in `useKeyInk()`, so it can sit on the solid key of System and Scroller. */
   inked?: boolean;
 }> = ({ children, style, borderRadius = 12, neutral = false, inked = false }) => {
   const { skin, isMinimal, isLight, theme } = useAppTheme();
+  const solid = useSolidMain();
   if (theme === "immersive" && !neutral) {
     return <View style={[style, { borderRadius, overflow: "hidden", backgroundColor: "#383838" }]}>{children}</View>;
   }
@@ -35,6 +43,13 @@ const AccentButtonGradient: React.FC<{
   }
   if (skin && !neutral) {
     return <View style={[{ borderRadius, overflow: "hidden" }, style, skin.centre, theme === "scroller" && { borderRadius, borderWidth: 0 }]}>{children}</View>;
+  }
+  if (solid && inked && !neutral) {
+    // While it can't be pressed only the fill dims: words dimmed as well are hard to read on it.
+    const key = React.isValidElement<{ disabled?: boolean; style?: StyleProp<ViewStyle> }>(children) ? children : null;
+    const off = !!key?.props.disabled;
+    const fill = off ? "rgba(255,255,255,0.5)" : "#FFFFFF";
+    return <View style={[{ borderRadius, overflow: "hidden" }, style, { backgroundColor: fill, borderColor: off ? "transparent" : fill }]}>{key && off ? React.cloneElement(key, { style: [key.props.style, { opacity: 1 }] }) : children}</View>;
   }
   // Light themes keep their controls flat: one wash, one hairline, no sheen.
   if (isLight) {

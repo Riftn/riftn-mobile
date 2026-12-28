@@ -30,12 +30,14 @@ function fills(node: React.ReactElement) {
   return views;
 }
 const button = <PageSection><KitButton label="Post" /></PageSection>;
+const quiet = <PageSection><KitButton label="Details" variant="quiet" /></PageSection>;
 const tabs = <PageTabs<string> value="a" onChange={() => {}} tabs={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} />;
 
 beforeEach(() => { mockApp = system; mockRoom = false; });
 
-it('draws page buttons and tabs without a box on dark System', () => {
-  expect(fills(button)).not.toContain('#FFFFFF');
+it('draws side buttons and tabs without a box on dark System, and the main button solid', () => {
+  expect(fills(button)).toContain('#FFFFFF');
+  expect(fills(quiet)).not.toContain('#FFFFFF');
   // The chosen tab keeps only its 2pt underline.
   expect(fills(tabs)).toEqual(['transparent', '#FFFFFF', 'transparent']);
 });

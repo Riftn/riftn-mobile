@@ -83,6 +83,7 @@ export type ArrivingAccount = {
   name: string;
   /** The staking badge drawn after the name, as on the profile (an image asset). */
   badge?: number;
+  address?: string;
   at: number;
 };
 let arriving: ArrivingAccount | null = null;
@@ -94,6 +95,7 @@ export function noteSignInAccount(user: ({ avatarImageUrl?: string | null; displ
     avatarImageUrl: user.avatarImageUrl || null,
     name: user.displayName || user.username || '',
     badge: user.hideBadgeAndBalance ? undefined : getBadgeUrlFor(user),
+    address: user.address,
     at: Date.now(),
   };
   arrivingListeners.forEach((l) => l());

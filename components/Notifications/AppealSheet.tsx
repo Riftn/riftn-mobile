@@ -186,7 +186,8 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             onPress={submit}
             disabled={!canSubmit}
             style={{
-              backgroundColor: canSubmit ? "#fff" : "#3f3f46",
+              backgroundColor: "#fff",
+              opacity: canSubmit ? 1 : 0.5,
               borderRadius: 12,
               paddingVertical: 13,
               alignItems: "center",
@@ -195,7 +196,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             {submitting ? (
               <ActivityIndicator color="#09090B" />
             ) : (
-              <Text style={{ color: canSubmit ? "#09090B" : "#a1a1aa", fontWeight: "600" }}>
+              <Text style={{ color: "#09090B", fontWeight: "600" }}>
                 {t("moderation.appealSend", "Send appeal")}
               </Text>
             )}

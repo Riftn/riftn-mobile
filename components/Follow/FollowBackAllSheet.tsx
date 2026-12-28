@@ -12,8 +12,7 @@ import Animated, {
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import PrimaryButton from "../ui/PrimaryButton";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
-import { useAppTheme } from "../../context/ThemeContext";
+import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 
 export type FollowBackAllStage = "confirm" | "working" | "done" | "failed";
 
@@ -115,7 +114,6 @@ export interface FollowBackAllButtonProps {
  */
 export function FollowBackAllButton({ onPress, finding, working, completed, total, nudgeKey }: FollowBackAllButtonProps) {
   const { t } = useTranslation();
-  const { skin } = useAppTheme();
   const reducedMotion = useReducedMotion();
   const shift = useSharedValue(0);
 
@@ -130,7 +128,8 @@ export function FollowBackAllButton({ onPress, finding, working, completed, tota
   }));
 
   const busy = working || finding;
-  const ink = busy ? "#A1A1AA" : skin?.centreIcon ?? "#FFFFFF";
+  const keyInk = useKeyInk();
+  const ink = busy ? "#A1A1AA" : keyInk;
   return (
     <Animated.View style={nudgeStyle}>
       <TouchableOpacity

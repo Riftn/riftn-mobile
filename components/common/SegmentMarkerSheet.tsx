@@ -19,6 +19,7 @@ import { SEGMENT_CATEGORIES, SEGMENT_LABELS, type SegmentCategory } from "../../
 import { readVideoClock } from "../../libs/video-clock";
 import PageContentSkeleton from "./PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
+import { ButtonLoader } from "../DeHubLoader";
 import { useOnOpen } from "../../hooks/useOnOpen";
 
 function clock(seconds: number): string {
@@ -147,13 +148,13 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
           <Pressable
             disabled={!canSubmit}
             onPress={handleSubmit}
-            style={{ height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(255,255,255,0.1)", opacity: canSubmit ? 1 : 0.4 }}
+            style={{ height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF", opacity: canSubmit || submit.isPending ? 1 : 0.5 }}
             accessibilityRole="button"
           >
             {submit.isPending ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ButtonLoader size={16} color="#000000" />
             ) : (
-              <Text className="text-white text-sm font-semibold">
+              <Text className="text-black text-sm font-semibold">
                 {start !== null && end !== null
                   ? t("copy.5218ce9ed7ab", { defaultValue: "Submit {{value1}} – {{value2}}", value1: clock(start), value2: clock(end) })
                   : t("copy.155f816c0407", { defaultValue: "Submit" })}

@@ -133,6 +133,8 @@ export interface ProfileIdentitySeed {
   avatarUrl?: string;
   badgeImage?: any;
   handle?: string;
+  /** Their wallet, to ask whether the blue tick stands in for the badge. */
+  address?: string;
 }
 
 const IDENTITY_SEED_LIMIT = 30;
@@ -147,12 +149,14 @@ export const getProfileIdentitySeed = (who?: string | null): ProfileIdentitySeed
   // A wallet address or an .eth name is not the handle.
   const asked = (who || '').replace(/^@/, '');
   const handle = person?.username || (asked && !asked.startsWith('0x') && !asked.includes('.') ? asked : undefined);
-  if (seed) return { handle, ...seed };
+  const address = person?.address || (/^0x[0-9a-f]{40}$/i.test(asked) ? asked : undefined);
+  if (seed) return { handle, address, ...seed };
   return person && {
     displayName: personName(person, '') || undefined,
     avatarUrl: persistableAvatar(getAvatarUrl(person.avatarImageUrl ?? person.avatarUrl)) ?? undefined,
     badgeImage: getBadgeUrlFor(person),
     handle,
+    address,
   };
 };
 

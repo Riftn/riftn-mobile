@@ -186,6 +186,19 @@ it('fills a picked white chip with the accent of a painted theme, and keeps its 
   expect(word(chip(false))).toBe('#FFFFFF');
 });
 
+it('knows the main button when its icon and words share a row or a fragment', () => {
+  const material = { surface: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 }, foreground: '#FFFFFF' };
+  const words = createElement('Text', { style: { color: '#000000' } }, 'Send');
+  const key = (children: unknown) => ({ onPress: jest.fn(), style: { backgroundColor: '#FFFFFF' }, children });
+  setControlMaterial({ ...material, keepsMain: true });
+  const grouped = key(createElement(jest.requireActual('react').Fragment, null, words));
+  const row = key(createElement('View', { style: { flexDirection: 'row' } }, words));
+  const card = key(createElement('View', { style: { padding: 12 } }, words));
+  expect(controlProps(grouped)).toBe(grouped);
+  expect(controlProps(row)).toBe(row);
+  expect(controlProps(card)).not.toBe(card);
+});
+
 it('leaves the one white main button alone where the colour pass turns it to ink, and nothing else', () => {
   const material = { surface: { backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12 }, foreground: '#FFFFFF' };
   const main = { onPress: jest.fn(), style: { backgroundColor: '#FFFFFF' },

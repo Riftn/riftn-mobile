@@ -12,6 +12,16 @@ export function useFlatPage(): boolean {
 }
 
 /**
+ * Dark and light System draw the main button of a page or a pop-up as one solid
+ * key: white with black words, the other way around in light mode. Written white,
+ * the light colour pass turns it.
+ */
+export function useSolidMain(): boolean {
+  const { theme, themeChoice, skin } = useAppTheme();
+  return theme === "system" && !skin && (themeChoice === "system" || themeChoice === "system-light");
+}
+
+/**
  * Dark System's pages carry no boxes: a plain title, tabs as underlined words
  * and buttons as words on the black page (web's styles/legacy-open.css).
  * System Light, Colourful and every theme with a backdrop keep their pill, and

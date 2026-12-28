@@ -23,7 +23,7 @@ import LoadErrorState from '../components/ui/LoadErrorState';
 import CustomSwitch from '../components/ui/CustomSwitch';
 import GlassModal from '../components/ui/GlassModal';
 import { SheetScrollView } from '../components/ui/DraggableSheet';
-import AccentButtonGradient from '../components/ui/AccentButtonGradient';
+import AccentButtonGradient, { useKeyInk } from '../components/ui/AccentButtonGradient';
 import Avatar from '../components/common/Avatar';
 import { useUser, useAuthState, useAuthActions } from '../context/AuthContext';
 import { useGateToHome } from '../hooks/useGateToHome';
@@ -100,6 +100,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
   const { t } = useTranslation();
+  const keyInk = useKeyInk();
   const rtl = useRtlRows();
 
   const {
@@ -1140,7 +1141,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
             {t('settings.switchToPublicDesc')}
           </Text>
           <View className="gap-3">
-            <AccentButtonGradient style={{ borderRadius: 12 }}>
+            <AccentButtonGradient inked style={{ borderRadius: 12 }}>
               <TouchableOpacity
                 onPress={handleAcceptAllAndGoPublic}
                 disabled={publicModalBusy}
@@ -1149,9 +1150,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 activeOpacity={0.85}
               >
                 {publicModalBusy ? (
-                  <ActivityIndicator color="#fff" size="small" />
+                  <ActivityIndicator color={keyInk} size="small" />
                 ) : (
-                  <Text className="text-white font-semibold text-sm">
+                  <Text className="font-semibold text-sm" style={{ color: keyInk }}>
                     {t('settings.acceptAllGoPublic')}
                   </Text>
                 )}

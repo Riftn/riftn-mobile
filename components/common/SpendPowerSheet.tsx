@@ -545,14 +545,14 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
         <Pressable
           onPress={handleSpend}
           disabled={!canSpend}
-          className={`mt-4 items-center rounded-xl border border-white/20 py-3 ${
-            canSpend ? "bg-white/10" : "opacity-50"
+          className={`mt-4 items-center rounded-xl bg-white py-3 ${
+            canSpend ? "" : "opacity-50"
           }`}
         >
           {book.isPending ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="#000000" />
           ) : (
-            <Text className="text-sm text-white">
+            <Text className="text-sm text-black">
               {left < 1
                 ? // A Signal Flare comes out of a second pot the same size as the
                   // boost one, so "no boosts left" is the wrong sentence for it.

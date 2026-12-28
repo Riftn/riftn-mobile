@@ -156,12 +156,11 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
 
         <Pressable
           onPress={checking ? undefined : verify}
-          className="border border-white/15"
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.12)", opacity: checking ? 0.6 : 1 }}
+          style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 14, backgroundColor: "#FFFFFF", opacity: checking ? 0.6 : 1 }}
           accessibilityRole="button"
         >
-          {checking ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="ShieldCheck" size={16} color="#fff" />}
-          <Text className="text-white text-sm font-semibold">
+          {checking ? <ActivityIndicator size="small" color="#000000" /> : <Icon name="ShieldCheck" size={16} color="#000000" />}
+          <Text className="text-black text-sm font-semibold">
             {checking
               ? t("copy.48201f5584e2", { defaultValue: "Checking your balance…" })
               : t("copy.ff701a069af2", { defaultValue: "Verify & unlock" })}

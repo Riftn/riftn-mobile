@@ -18,7 +18,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import { reportContent, reportUser, reportComment } from "../../services/nft.service";
 import { toastError } from "../../libs";
 import { useKeyboard } from "../../hooks/useKeyboard";
@@ -95,6 +95,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
   context,
 }) => {
   const { t } = useTranslation();
+  const keyInk = useKeyInk();
   const [selectedReason, setSelectedReason] = useState<string | null>(null);
   const [additionalInfo, setAdditionalInfo] = useSurfaceDraft("components/common/ReportModal.tsx:additionalInfo", "", JSON.stringify([type, tokenId, userId, commentId]));
   const [submitting, setSubmitting] = useState(false);
@@ -348,7 +349,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         )}
 
         {/* Submit */}
-        <AccentButtonGradient borderRadius={12}>
+        <AccentButtonGradient borderRadius={12} inked>
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={!selectedReason || submitting}
@@ -357,9 +358,9 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
             activeOpacity={0.8}
           >
             {submitting ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={keyInk} />
             ) : (
-              <Text className="text-white text-sm font-semibold">
+              <Text className="text-sm font-semibold" style={{ color: keyInk }}>
                 {t("report.submit")}
               </Text>
             )}

@@ -89,6 +89,8 @@ interface Stream {
   likes: string;
   /** The creator's badge picture, when they hold and show one. */
   badge?: number | null;
+  /** The streamer's wallet. */
+  address?: string;
   thumbnail: string;
   isLive: boolean;
   isPaused: boolean;
@@ -118,6 +120,7 @@ function toStream(row: LiveStreamEntity, index: number, fallbackGame: string): S
     viewers: formatCount(watching ?? (Number(row.postViews ?? row.totalViews) || 0)),
     likes: likes == null ? "" : formatCount(likes),
     badge: account?.hideBadgeAndBalance ? null : getBadgeUrlFor(account),
+    address: account?.address || (row as any).address,
     thumbnail,
     isLive,
     isPaused: row.status?.toUpperCase() === "PAUSED",
@@ -258,7 +261,7 @@ const StreamTile: React.FC<{ stream: Stream; width: number; onPress: () => void 
           </Text>
           <View style={styles.tileBy}>
             <Text style={[styles.tileMeta, { flexShrink: 1 }]} numberOfLines={1}>{stream.streamer}</Text>
-            <NameBadge badge={stream.badge} size={11} rowGap={4} />
+            <NameBadge address={stream.address} badge={stream.badge} size={11} rowGap={4} />
           </View>
         </View>
       </View>

@@ -387,8 +387,8 @@ export function KitButton({
   const c = useKitColors();
   const primary = variant === "primary";
   const openPage = useOpenPage();
-  // On the open page a button is its word (or icon and word), not a block.
-  const bare = React.useContext(OnPageContext) && openPage && !gradient;
+  // On the open page a side button is its word (or icon and word), not a block. The main one is solid.
+  const bare = React.useContext(OnPageContext) && openPage && !gradient && (!primary || selected !== undefined);
   // Scene themes give every button one glass, so the picked one takes the accent.
   const picked = selected && !bare && !gradient && !c.scroller && !!c.primaryMaterial;
   // Over a painted backdrop a faded button vanishes: keep the block, dim the word.

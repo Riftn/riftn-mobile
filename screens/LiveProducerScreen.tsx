@@ -2025,10 +2025,10 @@ const LiveProducerScreen: React.FC = () => {
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleConfirmEnd}
-                className="px-5 h-10 rounded-xl items-center justify-center bg-white/15 border border-white/25"
+                className="px-5 h-10 rounded-xl items-center justify-center bg-white"
                 activeOpacity={0.9}
               >
-                <Text className="text-white text-xs font-semibold">
+                <Text className="text-black text-xs font-semibold">
                   {t("postOptions.endStream")}
                 </Text>
               </TouchableOpacity>
