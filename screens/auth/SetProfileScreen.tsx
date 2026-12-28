@@ -48,6 +48,7 @@ import { setAuthUser } from "../../libs/auth.utils";
 import { User } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { createLogger } from "../../libs/logger";
+import { useUsernameAvailability } from "../../hooks/useUsernameAvailability";
 import { isReservedUsername } from "../../libs/reserved-usernames";
 import { getAvatarUrl } from "../../libs/misc";
 import { formatCompactNumber } from "../../libs/numbers.util";
@@ -134,8 +135,10 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [displayName, setDisplayName] = useSurfaceDraft("screens/auth/SetProfileScreen.tsx:displayName", "");
-  const [checking, setChecking] = useState(false);
-  const [available, setAvailable] = useState<boolean | null>(null);
+  const typedName = username.trim();
+  const { checking, available, failed: checkFailed, retry: recheckUsername, markTaken } = useUsernameAvailability(
+    typedName.length >= 3 && typedName.length <= 30 ? typedName : "",
+  );
   const [submitting, setSubmitting] = useState(false);
   // Local file URI of a picked avatar, uploaded with the profile.
   const [localAvatar, setLocalAvatar] = useState<string | null>(null);
@@ -220,36 +223,6 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
     }
   }, [provisionalUser, needsUsername, navigation]);
 
-  useEffect(() => {
-    const name = username.trim();
-    setAvailable(null);
-    setChecking(false);
-    if (name.length < 3 || name.length > 30) return;
-    if (isReservedUsername(name)) {
-      setAvailable(false);
-      return;
-    }
-
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      setChecking(true);
-      try {
-        const res = await AuthService.checkUsernameAvailability(name);
-        if (cancelled) return;
-        setAvailable(res.available);
-      } catch {
-        if (cancelled) return;
-        setAvailable(null);
-      } finally {
-        if (!cancelled) setChecking(false);
-      }
-    }, 450);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [username]);
-
   const handleUsernameChange = (text: string) => {
     const sanitized = text.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
     setUsername(sanitized);
@@ -329,7 +302,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       toastError(e, t("setProfile.profileFailed"));
       const msg = String(e?.message || "").toLowerCase();
       if (msg.includes("taken") || msg.includes("exists")) {
-        setAvailable(false);
+        markTaken();
         setStep("username");
       }
       return false;
@@ -361,7 +334,9 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       displayName: trimmedDisplayName || username.trim(),
       ...(localAvatar ? { avatarImageUrl: localAvatar } : {}),
     } as User;
-    await setAuthUser(finalUser);
+    // The profile is already saved. A phone that can't write its own copy now
+    // fetches it again at the next start, so it must not hold the door shut.
+    await setAuthUser(finalUser).catch((e) => log.warn("profile copy not saved", e));
     // Sets needsUsername to false, which opens the app via the effect above.
     completeUsername(finalUser);
   };
@@ -565,9 +540,14 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
               : available === false ? <Ionicons name="close-circle" size={20} color="#ef4444" />
               : null}
           </View>
-          <Text style={[s.hint, available === true && { color: "#34d399" }, available === false && { color: "#ef4444" }]}>
+          <Text
+            onPress={checkFailed ? recheckUsername : undefined}
+            accessibilityRole={checkFailed ? "button" : undefined}
+            style={[s.hint, available === true && { color: "#34d399" }, (available === false || checkFailed) && { color: "#ef4444" }]}
+          >
             {available === true ? t("welcome.username.yours", { defaultValue: "@{{name}} is yours", name: username })
               : available === false ? t("setProfile.usernameTaken")
+              : checkFailed ? `${t("common.somethingWentWrong")}. ${t("common.tryAgain")}`
               : t("setProfile.usernameHint")}
           </Text>
         </View>

@@ -11,6 +11,7 @@ import { fetchVoiceCloneStatus, releaseStageVoice, submitVoiceClone, VoiceCloneE
 import { tokenSheet } from "../common/StorefrontGate";
 import SheetModal from '../ui/SheetModal';
 import { DrawerSurface } from '../ui/SheetGlass';
+import LoadErrorState from '../ui/LoadErrorState';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import KeyboardSpace from '../ui/KeyboardSpace';
 
@@ -25,7 +26,8 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
 }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
   const [name, setName] = useState('');
   const [sample, setSample] = useState<Sample | null>(null);
   const [sampleLabel, setSampleLabel] = useState('');
@@ -39,10 +41,11 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
   useEffect(() => {
     if (!visible || !wallet) return;
     let active = true;
-    setLoading(true);
-    void fetchVoiceCloneStatus(wallet).then(next => { if (active) setStatus(next); }).finally(() => { if (active) setLoading(false); });
+    setStatus(null);
+    setFailed(false);
+    void fetchVoiceCloneStatus(wallet).catch(() => null).then(next => { if (active) { setStatus(next); setFailed(!next); } });
     return () => { active = false; };
-  }, [visible, wallet]);
+  }, [visible, wallet, asked]);
 
   const pickFile = async () => {
     try {
@@ -90,7 +93,8 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
         <Text className="text-base font-semibold text-theme-neutrals-100">{t('editor.voiceClone.title')}</Text>
         <Text className="text-xs text-theme-neutrals-400">{t('editor.voiceClone.description')}</Text>
         {!wallet ? <Text className="text-sm text-theme-neutrals-300">{t('creator.signInToGenerate')}</Text>
-          : loading || !status ? <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+          : failed ? <LoadErrorState compact onRetry={() => setAsked(times => times + 1)} />
+          : !status ? <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           : <>
             {status.owned
               ? <Text className="text-sm text-theme-neutrals-300">{t('editor.voiceClone.owned', { name: status.voiceName ?? '' })}</Text>

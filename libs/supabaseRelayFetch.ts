@@ -46,6 +46,8 @@ export const RELAY_WINDOW_MS = 10 * 60 * 1000;
 const DIRECT_READ_DEADLINE_MS = 15_000;
 const REQUEST_DEADLINE_MS = 30_000;
 const FUNCTION_DEADLINE_MS = 180_000;
+/** Signing out waits for this answer behind a full-screen cover, and signs out without it anyway. */
+const LOGOUT_DEADLINE_MS = 5_000;
 
 let relayUntil = 0;
 // Set when the relay answered with something that is not Supabase (before the
@@ -93,6 +95,7 @@ function isRead(path: string, init?: RequestInit): boolean {
 
 /** How long this request may stay unanswered, or null for a file upload. */
 function deadlineFor(path: string, init?: RequestInit): number | null {
+  if (path.startsWith('/auth/v1/logout')) return LOGOUT_DEADLINE_MS;
   if (isRead(path, init)) return REQUEST_DEADLINE_MS;
   if (path.startsWith('/storage/') || isFile(init?.body)) return null;
   return path.startsWith('/functions/') ? FUNCTION_DEADLINE_MS : REQUEST_DEADLINE_MS;

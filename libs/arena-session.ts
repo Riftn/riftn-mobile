@@ -136,7 +136,8 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
       webRef.current?.injectJavaScript(`window.postMessage(${payload}, '*'); true;`);
     };
 
-    void getAuthToken().then((token) => {
+    // An unreadable token counts as signed out: the way back in is the same.
+    void getAuthToken().catch(() => null).then((token) => {
       if (cancelled) return;
       if (!token) {
         setStatus('error');
@@ -147,7 +148,7 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
         // Read at every handshake: logins rotate, and a reconnect must not
         // offer the token this socket was built with.
         auth: (cb) => {
-          void getAuthToken().then((fresh) => cb({ token: fresh || token }));
+          void getAuthToken().catch(() => null).then((fresh) => cb({ token: fresh || token }));
         },
         transports: ['websocket', 'polling'],
         reconnection: true,

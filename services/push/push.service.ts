@@ -688,10 +688,10 @@ export async function unregisterPushTokens(): Promise<boolean> {
 /**
  * Unregister the current device's push token only.
  */
-export async function unregisterCurrentDeviceToken(): Promise<boolean> {
+export async function unregisterCurrentDeviceToken(options: { timeoutMs?: number; expectedAddress?: string } = {}): Promise<boolean> {
   try {
     const deviceId = await getDeviceId();
-    await apiClient.delete(`/push/token/${encodeURIComponent(deviceId)}`, { isAuthRequired: true });
+    await apiClient.delete(`/push/token/${encodeURIComponent(deviceId)}`, { isAuthRequired: true, ...options });
     logger.info('Current device push token unregistered');
     return true;
   } catch (error) {

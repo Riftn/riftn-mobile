@@ -125,6 +125,7 @@ describe('services/auth.service', () => {
       const result = await AuthService.checkUsernameAvailability('someuser');
       expect(result.available).toBe(false);
       expect(result.message).toBe('Lookup failed');
+      expect(result.failed).toBe(true);
     });
   });
 

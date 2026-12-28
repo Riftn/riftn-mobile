@@ -25,7 +25,7 @@ import { apiClient } from "../libs/api.client";
 import { clearEoaSigningProvider, clearSigningProvider } from "../libs/provider.registry";
 import { clearPersistedNavigationState } from "./useNavigationPersistence";
 import { clearPushTokenCache, unregisterCurrentDeviceToken } from "../services/push/push.service";
-import { getAppKitInstance } from "../config/reown.config";
+import { disconnectWalletKit } from "../config/reown.config";
 import { getSupabaseUserId } from "../services/auth/supabaseAuth.service";
 import { fetchWalletReliably } from "../libs/wallet-core/store";
 import { predictSafeAddress } from "../libs/wallet-core/predict-safe-address";
@@ -41,7 +41,11 @@ import {
   stageIncomingIdentity,
 } from "../libs/profiles";
 import { noteSignInAccount } from "../libs/signInHandoff";
+import { noLongerThan } from "../libs/noLongerThan";
 // balances fetching centralized in useBalances
+
+/** How long signing out waits for any one server before it goes on without it. */
+const SIGN_OUT_STEP_MS = 5_000;
 
 type Logger = {
   trace?: (stage: string, metadata?: Record<string, unknown>) => void;
@@ -254,7 +258,11 @@ export function useAuthSession({
       // Stop pushes to this phone only. Signing out here must not silence the
       // same account's other phones and browsers.
       try {
-        await unregisterCurrentDeviceToken();
+        // Tied to this account: an answer that arrives late must not switch
+        // pushes off for whoever signs in next.
+        const { getAuthToken, tokenAddress } = await import('../libs/auth.utils');
+        const expectedAddress = tokenAddress(await getAuthToken()) ?? undefined;
+        await noLongerThan(SIGN_OUT_STEP_MS, unregisterCurrentDeviceToken({ timeoutMs: SIGN_OUT_STEP_MS, expectedAddress }));
       } catch (e) {
         log.warn('signOut:unregisterCurrentDeviceToken:error', e as any);
       }
@@ -275,36 +283,33 @@ export function useAuthSession({
           log.warn('signOut:removeProfile:error', e as any);
         }
       }
-      // Revoke the refresh token on the backend (best-effort)
-      try {
+      // Three goodbyes that need the network, said together: the screen is
+      // covered until they are over, so they share one short wait.
+      const revokeRefreshToken = async () => {
         const refreshToken = await getRefreshToken();
         if (refreshToken) {
-          await apiClient.post('/auth/logout', { refreshToken });
+          await noLongerThan(SIGN_OUT_STEP_MS, apiClient.post('/auth/logout', { refreshToken }, { timeoutMs: SIGN_OUT_STEP_MS }));
         }
-      } catch (e) {
-        log.warn('signOut:revokeRefreshToken:error', e as any);
-      }
-      // Disconnect any WalletConnect (Connect Wallet) session — otherwise
-      // AppKit's connection outlives the Riftn sign-out, and the next visit
-      // to the sign-in screen auto-authenticates with whatever wallet was
-      // last connected instead of showing the sign-in options. Mirrors
-      // dehubweb's clearWagmiStorage() call on disconnect.
-      try {
-        await getAppKitInstance()?.disconnect();
-      } catch (e) {
-        log.warn('signOut:disconnectWalletConnect:error', e as any);
-      }
+      };
       // Also end the Supabase (Google/email) identity session — otherwise the
       // next "Sign in with Google" resumes the previous identity's session
       // instead of asking who is signing in. scope 'local' clears only THIS
       // device; 'global' would revoke the user's web sessions too.
-      try {
+      const endIdentitySession = async () => {
         const { supabase } = await import('../services/supabase');
         const { error } = await supabase.auth.signOut({ scope: 'local' });
         if (error) log.warn('signOut:supabaseSignOut:error', error);
-      } catch (e) {
-        log.warn('signOut:supabaseSignOut:error', e as any);
-      }
+      };
+      await Promise.all([
+        revokeRefreshToken().catch((e) => log.warn('signOut:revokeRefreshToken:error', e)),
+        // Disconnect any WalletConnect (Connect Wallet) session — otherwise
+        // AppKit's connection outlives the Riftn sign-out, and the next visit
+        // to the sign-in screen auto-authenticates with whatever wallet was
+        // last connected instead of showing the sign-in options. Mirrors
+        // dehubweb's clearWagmiStorage() call on disconnect.
+        disconnectWalletKit().catch((e) => log.warn('signOut:disconnectWalletConnect:error', e)),
+        endIdentitySession().catch((e) => log.warn('signOut:supabaseSignOut:error', e)),
+      ]);
       const { clearIdentitySessions } = await import('../libs/storage-full');
       await Promise.all([clearIdentitySessions(), clearAuthData()]);
       setUser(null);

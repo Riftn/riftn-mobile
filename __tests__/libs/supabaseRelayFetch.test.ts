@@ -197,6 +197,12 @@ describe('supabase relay fetch', () => {
       expect(base).toHaveBeenCalledTimes(1);
     });
 
+    it('lets go of a sign-out after 5 seconds', async () => {
+      const { ended } = start('/auth/v1/logout?scope=local', { method: 'POST' });
+      await jest.advanceTimersByTimeAsync(5_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+    });
+
     it('fails a sign-in refresh after 30 seconds and leaves the retry to the client', async () => {
       const { base, ended } = start(REFRESH, { method: 'POST', body: '{}' });
       await jest.advanceTimersByTimeAsync(30_000);

@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import env from './env';
+import { noLongerThan } from '../libs/noLongerThan';
 import type { createAppKit } from '@reown/appkit-ethers5-react-native';
 type Kit = ReturnType<typeof createAppKit>;
 export const isWalletConnectAvailable = !!env.REOWN_PROJECT_ID;
+const DISCONNECT_WAIT_MS = 3_000;
 const listeners = new Set<() => void>();
 let pending: Promise<Kit | undefined> | undefined;
 export function getAppKitInstance(): Kit | undefined {
@@ -18,6 +20,17 @@ export function ensureAppKit(): Promise<Kit | undefined> {
   }).catch(error => { pending = undefined; throw error; });
   return pending;
 }
+
+/**
+ * Lets go of the connected wallet. AppKit forgets it on this phone first and
+ * then tells the wallet app through the WalletConnect relay, which waits for an
+ * answer that never comes on a dead connection. Nothing may wait on that part.
+ */
+export async function disconnectWalletKit(): Promise<void> {
+  const leaving = getAppKitInstance()?.disconnect();
+  if (leaving) await noLongerThan(DISCONNECT_WAIT_MS, leaving);
+}
+
 export function useAppKitReady(): boolean {
   return useSyncExternalStore(fn => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => !!getAppKitInstance());
 }

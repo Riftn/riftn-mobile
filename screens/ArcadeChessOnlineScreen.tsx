@@ -157,7 +157,7 @@ async function invokeChess(
   body: Record<string, unknown>,
   wallet: string | null,
 ): Promise<{ match?: ChessMatch; error?: string }> {
-  const token = await getAuthToken();
+  const token = await getAuthToken().catch(() => null);
   const headers: Record<string, string> = {};
   if (token) {
     headers["x-dehub-token"] = token;
