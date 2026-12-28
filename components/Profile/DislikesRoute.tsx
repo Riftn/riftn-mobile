@@ -139,8 +139,8 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
         ? (isPrivate ? t("profile.likesPrivateTitle") : t("profile.likesEmptyTitle"))
         : (isPrivate ? t("profile.dislikesPrivateTitle") : t("profile.dislikesEmptyTitle"))}
       subtitle={kind === "likes"
-        ? (isPrivate ? t("profile.likesPrivateDesc") : isOwnProfile ? t("profile.likesEmptyOwn") : t("profile.likesEmptyOther"))
-        : (isPrivate ? t("profile.dislikesPrivateDesc") : isOwnProfile ? t("profile.dislikesEmptyOwn") : t("profile.dislikesEmptyOther"))}
+        ? (!isPrivate && isOwnProfile ? t("profile.likesEmptyOwn") : undefined)
+        : (!isPrivate && isOwnProfile ? t("profile.dislikesEmptyOwn") : undefined)}
     />
   );
 

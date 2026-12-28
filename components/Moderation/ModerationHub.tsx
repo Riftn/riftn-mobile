@@ -457,7 +457,7 @@ export function ModerationList({
   ) : q.isError ? (
     <LoadErrorState onRetry={q.refetch} />
   ) : tab === "appeals" ? (
-    <PageEmpty icon="moderation" title={which === "open" ? tx("noAppealsTitle") : tx("noClosedTitle")} body={which === "open" ? tx("noAppealsBody") : undefined} />
+    <PageEmpty icon="moderation" title={which === "open" ? tx("noAppealsTitle") : tx("noClosedTitle")} />
   ) : tab === "posts" ? (
     <PageEmpty icon="moderation" title={tx("noPostsTitle")} />
   ) : tab === "chat" ? (

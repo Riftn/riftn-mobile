@@ -32,6 +32,7 @@ import { useTranslation } from "react-i18next";
 import { KitButton, PageEmpty } from "../components/page/PageKit";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import Icon from "../components/ui/Icon";
+import StatusWord from "../components/ui/StatusWord";
 import { KeepDarkScope } from "../libs/jsx/tone";
 import { onAccent } from "../theme/scrollerColors";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -541,15 +542,9 @@ export default function MiniAppScreen() {
           <Text numberOfLines={1} style={styles.headerDomain}>{app.url.host}</Text>
         </View>
         {app.badge === "unreviewed" ? (
-          <View style={[styles.badge, styles.badgeUnreviewed]}>
-            <Icon name="ShieldAlert" size={12} color="#FCD34D" />
-            <Text style={[styles.badgeLabel, { color: "#FCD34D" }]}>{t("miniApps.badge.unreviewed")}</Text>
-          </View>
+          <StatusWord tone="wait" icon="ShieldAlert">{t("miniApps.badge.unreviewed")}</StatusWord>
         ) : app.badge === "dev" ? (
-          <View style={[styles.badge, styles.badgeDev]}>
-            <Icon name="Wrench" size={12} color="#D4D4D8" />
-            <Text style={[styles.badgeLabel, { color: "#D4D4D8" }]}>{t("miniApps.badge.dev")}</Text>
-          </View>
+          <StatusWord icon="Wrench">{t("miniApps.badge.dev")}</StatusWord>
         ) : null}
       </View>
 
@@ -604,10 +599,6 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   headerName: { flexShrink: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   headerDomain: { color: "#A1A1AA", fontSize: 11, fontFamily: "monospace" },
-  badge: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeUnreviewed: { backgroundColor: "rgba(245,158,11,0.15)" },
-  badgeDev: { backgroundColor: "rgba(255,255,255,0.1)" },
-  badgeLabel: { fontSize: 11, fontWeight: "500" },
   body: { flex: 1 },
   web: { flex: 1, backgroundColor: "#000" },
   splashIcon: { width: 80, height: 80, borderRadius: 18 },

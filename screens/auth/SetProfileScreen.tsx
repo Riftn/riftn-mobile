@@ -11,6 +11,7 @@
  * account. `completeUsername` — which lets the app open — only runs on the
  * last screen, so the flow stays up until "Enter Riftn".
  */
+import StatusNote from "../../components/ui/StatusNote";
 import { currentHold } from "../../services/usernameHold";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useState, useEffect, useCallback, useRef } from "react";
@@ -642,10 +643,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       )}
 
       {error ? (
-        <View style={s.error}>
-          <Ionicons name="alert-circle" size={16} color="#f87171" />
-          <Text style={{ color: "#f87171", fontSize: 14, flex: 1 }}>{error}</Text>
-        </View>
+        <StatusNote tone="error" alert style={{ marginTop: 16 }}>{error}</StatusNote>
       ) : null}
     </>
   );
@@ -812,7 +810,6 @@ function makeStyles(ink: string, muted: string, line: string, field: string) {
     rowAvatar: { width: 44, height: 44, borderRadius: 22 },
     initial: { alignItems: "center", justifyContent: "center", backgroundColor: field },
     follow: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 7 },
-    error: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "rgba(239,68,68,0.25)", backgroundColor: "rgba(239,68,68,0.1)" },
     footer: { paddingTop: 24, paddingBottom: 16 },
   });
 }

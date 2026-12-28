@@ -1106,7 +1106,6 @@
     "a0c2876a0618": "ግብይቱ ቀርቧል ({{value1}})። ማረጋገጫው ገና በመጠባበቅ ላይ ነው። እንደገና ከመላክዎ በፊት ሁኔታውን ያረጋግጡ።",
     "a14162de0c7a": "አዲስ ጥንድ ገመድ አልባ የጆሮ ማዳመጫዎች",
     "a196db0f860b": "ውሃ እየረጨባት በአየር ላይ የምትዘል ዳንሰኛ",
-    "a1a5936d3b0f": "ማክስ",
     "a1e758501d2a": "በዚህ መሳሪያ ላይ የይለፍ ቁልፍ (passkey) መፍጠር አልተቻለም።",
     "a24c4be46c63": "የፕሮጀክት ግምገማ አይገኝም",
     "a26c02fdb7ba": "የግብይት ደረሰኝ ጊዜው አልፎበታል። እባክዎ እንደገና ይሞክሩ።",
@@ -4108,7 +4107,6 @@
     "viewAll": "ሁሉንም ተመልከት",
     "noTransactionsYet": "ገና ምንም ግብይቶች የሉም",
     "active": "ንቁ",
-    "total": "ጠቅላላ",
     "estMonthlySpend": "ግምት ወርሃዊ ወጪ",
     "withdraw": "አውጣ",
     "buy": "ግዛ",
@@ -4670,10 +4668,8 @@
     "title": "ገጽ አልተገኘም"
   },
   "profile": {
-    "dislikesEmptyOther": "እስካሁን ያልተወደደ ነገር የለም ።",
     "dislikesEmptyOwn": "እርስዎ የማይወዷቸው ልጥፎች ምግቦችዎን ይተዉ እና እዚህ ያሳዩ ። ልኡክ ጽሁፉን ለመመለስ አሻፈረኝ ማለት ነው ።",
     "dislikesEmptyTitle": "እስካሁን ድረስ ምንም አሻንጉሊቶች የሉም",
-    "dislikesPrivateDesc": "ይህ ዘገባ ለራሱ ጥላቻን ያቆያል ።",
     "dislikesPrivateTitle": "ጥላቻዎች የግል ናቸው",
     "tabDislikes": "አለመቀበል",
     "replyThread": {
@@ -4704,7 +4700,6 @@
     "backToTop": "ወደ ላይ ተመለስ",
     "noImages": "እስካሁን ምስል የለም",
     "noPlans": "የምዝገባ ዕቅድ የለም",
-    "noPlansSub": "ይህ ፈጣሪ እስካሁን ምንም ዕቅድ አላዘጋጀም",
     "tabPlaylists": "አጫዋች ዝርዝሮች",
     "offerNotePlaceholder": "ማስታወሻ ጨምር (አማራጭ)",
     "noPostsYet": "ምንም ልጥፎች የሉም",
@@ -4810,8 +4805,6 @@
     "tabArticles": "መጣጥፎች",
     "articlesEmptyTitle": "እስካሁን መጣጥፎች የሉም",
     "likesEmptyOwn": "የሚወዷቸው ልጥፎች እዚህ ይታያሉ። በቅንብሮች ውስጥ «ላይኮቼን አሳይ»ን ካላበሩ በስተቀር ማየት የሚችሉት እርስዎ ብቻ ነዎት።",
-    "likesEmptyOther": "እስካሁን የተወደደ ነገር የለም።",
-    "likesPrivateDesc": "ይህ መለያ ላይኮቹን ለራሱ ያስቀምጣል።",
     "unavailable": "መገለጫው አይገኝም"
   },
   "tv": {
@@ -7536,8 +7529,6 @@
     "notFollowingAnyone": "ማንም አይከተልም",
     "noMatches": "\"{{query}}\" የሚል ግጥሚያ የለም",
     "privateTitle": "ይህ አካውንት ግላዊ ነው።",
-    "privateBody": "{{name}} ተከታዮቹን እና የሚከተሉትን ዝርዝር ግላዊ ለማድረግ መርጧል።",
-    "privateBodyGeneric": "ይህ ተጠቃሚ ተከታዮቹን እና የሚከተሉትን ዝርዝር ግላዊ ለማድረግ መርጧል።",
     "noRequests": "የሚጠበቁ የመከተል ጥያቄዎች የሉም",
     "accept": "ተቀበል",
     "decline": "አትቀበል",
@@ -7582,7 +7573,6 @@
   "reactionInfo": {
     "title": "ምላሾች",
     "privateTitle": "ምላሾች ግላዊ ናቸው",
-    "privateDescription": "የልጥፍ ደራሲ ብቻ ይህን ዝርዝር ማየት ይችላል።",
     "empty": "ምንም ምላሽ ገና የለም",
     "anonymous": "{{count}} መውደዶች ከስውር ባጅ ባለቤቶች",
     "privateLikes": "የግል ላይኮች: {{total}}",
@@ -13784,7 +13774,6 @@
     "credits": "{{count}} የልጥፍ ክሬዲቶች",
     "topUpTitle": "ከፍተኛ እና አስቀምጥ",
     "discount": "{{percent}}% ቅናሽ",
-    "noDiscount": "ሙሉ ዋጋ",
     "total": "ጠቅላላ ${{usd}}, በ ቶከኖች ውስጥ ተከፍሏል",
     "buy": "ክሬዲቶችን ይግዙ",
     "buying": "በመጠባበቅ ላይ ያለ ክፍያ…",

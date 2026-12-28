@@ -1,3 +1,4 @@
+import StatusNote from "../ui/StatusNote";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { tokenLabel } from '../../libs/token-label';
 import { useEffect, useState } from "react";
@@ -379,7 +380,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
 
         {step === "done" && result && (
           <View className="items-center py-2">
-            <View className="w-12 h-12 rounded-full bg-white/10 items-center justify-center mb-3"><Icon name="Check" size={24} color="#ffffff" /></View>
+            <View className="mb-3"><Icon name="Check" size={32} color="#ffffff" /></View>
             <Text className="text-white font-semibold text-center">{result.route === "list"
               ? t("easyTrade.doneList", { amount: formatSize(Number(result.amount)), price: formatPrice(result.price) })
               : t("easyTrade.doneInstant", { amount: formatSize(Number(result.amount)) })}</Text>
@@ -396,9 +397,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
         )}
 
         {!!error && (
-          <View className="mt-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5">
-            <Text className="text-xs text-red-200">{error}</Text>
-          </View>
+          <StatusNote tone="error" alert style={{ marginTop: 12 }}>{error}</StatusNote>
         )}
       </View>
     </GlassModal>

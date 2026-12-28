@@ -6,6 +6,7 @@
  * wallet never signs anyone in. Same steps and words as the website's
  * ColdWalletSettings.
  */
+import StatusNote from '../ui/StatusNote';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import PageContentSkeleton from '../common/PageContentSkeleton';
@@ -464,10 +465,7 @@ export default function ColdWalletRow() {
     body = !named ? (
       <>
         <Body>{t('coldWallet.recoverIntro', 'Lost the login to another account? If you turned on recovery there, you can move it to this login.')}</Body>
-        <View style={s.warning}>
-          <Icon name="TriangleAlert" size={16} color="#fbbf24" />
-          <Text style={[s.body, s.grow]}>{t('coldWallet.replaces', 'It replaces the account you’re signed in to now, so use a brand-new one.')}</Text>
-        </View>
+        <StatusNote>{t('coldWallet.replaces', 'It replaces the account you’re signed in to now, so use a brand-new one.')}</StatusNote>
         <Field value={username} onChangeText={setUsername} placeholder={t('coldWallet.oldUsername', 'Old @username')} />
         <Field value={code} onChangeText={setCode} placeholder={t('coldWallet.savedCode', 'Saved recovery code')} />
         <Field value={twoFactor} onChangeText={setTwoFactor} placeholder={t('coldWallet.twoFactorOptional', 'Two-step backup code, if it had one')} />
@@ -515,9 +513,8 @@ export default function ColdWalletRow() {
   return (
     <>
       {now.incoming && (
-        <View accessibilityRole="alert" style={s.alert}>
-          <Text style={s.label}>{t('coldWallet.incomingTitle', 'Someone is recovering your account')}</Text>
-          <Text style={s.body}>{t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: day(now.incoming.readyAt) })}</Text>
+        <View style={s.alert}>
+          <StatusNote tone="error" alert title={t('coldWallet.incomingTitle', 'Someone is recovering your account')}>{t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: day(now.incoming.readyAt) })}</StatusNote>
           <Danger label={t('coldWallet.stop', 'Stop it')} busy={busy} onPress={() => { void stop(); }} />
           {!open && <Problem>{error}</Problem>}
         </View>
@@ -579,7 +576,6 @@ const s = StyleSheet.create({
   recovery: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)' },
   rule: { flexDirection: 'row', gap: 8 }, codeBox: { justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 20, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' }, code: { color: '#fff', fontFamily: 'monospace', fontSize: 16, fontWeight: '600' },
   saved: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  warning: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(251,191,36,0.4)', backgroundColor: 'rgba(251,191,36,0.1)' },
-  alert: { gap: 8, marginHorizontal: 16, marginVertical: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(248,113,113,0.4)', backgroundColor: 'rgba(239,68,68,0.12)' },
+  alert: { gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   danger: { height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(248,113,113,0.4)', backgroundColor: 'rgba(239,68,68,0.18)' },
 });

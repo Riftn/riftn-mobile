@@ -1603,7 +1603,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         {/* Still joining: the lines' placeholder below covers it. */}
         {joining ? null : !connected ? (
           <>
-            <Icon name="WifiOff" size={48} color="rgba(255,255,255,0.15)" />
+            <Icon name="WifiOff" size={40} color="#A1A1AA" />
             <Text className="text-white/60 text-sm mt-3">{t("settings.notConnected")}</Text>
             <View className="mt-3">
               <KitButton variant="quiet" label={t("liveChat.reconnect")} onPress={reconnect} />

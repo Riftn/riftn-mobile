@@ -11,7 +11,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import type { FractionSellerStats } from "../../hooks/useFractionMarket";
-import { formatSettleTime, OK, WARN } from "./fractionFormat";
+import { formatSettleTime, WARN } from "./fractionFormat";
 
 interface Props {
   stats: FractionSellerStats | null | undefined;
@@ -50,12 +50,12 @@ const SellerTrustBadge: React.FC<Props> = ({ stats, compact }) => {
         t("fractions.settledTitle", { count: settled }) + (speed ? t("fractions.settledTitleSpeed", { speed }) : "")
       }
     >
-      <Icon name="ShieldCheck" size={11} color={OK} />
-      <Text style={[styles.text, { color: OK }]}>{t("fractions.settledCount", { count: settled })}</Text>
+      <Icon name="ShieldCheck" size={11} color="#A1A1AA" />
+      <Text style={[styles.text, { color: "#A1A1AA" }]}>{t("fractions.settledCount", { count: settled })}</Text>
       {!compact && !!speed && (
         <>
-          <Icon name="Clock" size={11} color={OK} />
-          <Text style={[styles.text, { color: OK }]}>{speed}</Text>
+          <Icon name="Clock" size={11} color="#A1A1AA" />
+          <Text style={[styles.text, { color: "#A1A1AA" }]}>{speed}</Text>
         </>
       )}
     </View>
@@ -64,7 +64,7 @@ const SellerTrustBadge: React.FC<Props> = ({ stats, compact }) => {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
-  text: { fontSize: 10, fontWeight: "500", flexShrink: 0 },
+  text: { fontSize: 11, fontWeight: "500", flexShrink: 0 },
 });
 
 export default memo(SellerTrustBadge);

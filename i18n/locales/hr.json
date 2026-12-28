@@ -1847,7 +1847,6 @@
     "a0c2876a0618": "Transakcija poslana ({{value1}}). Potvrda još uvijek čeka. Provjerite njen status prije ponovnog slanja.",
     "a14162de0c7a": "Nova para bežičnih slušalica",
     "a196db0f860b": "Tetka u zrakoplovu s vodom oko nje",
-    "a1a5936d3b0f": "Maks.",
     "a1e758501d2a": "Nije uspjelo stvoriti ključnu riječ na ovom uređaju.",
     "a24c4be46c63": "Recenzija projekta nije dostupna",
     "a26c02fdb7ba": "Potvrda transakcije istekla. Molimo pokušajte ponovno.",
@@ -4135,7 +4134,6 @@
     "viewAll": "Prikaži sve",
     "noTransactionsYet": "Još nema transakcija",
     "active": "Aktivno",
-    "total": "Ukupno",
     "estMonthlySpend": "Procijenjeni mjesečni trošak",
     "withdraw": "Povuci",
     "buy": "Kupi",
@@ -4697,10 +4695,8 @@
     "title": "Stranica nije pronađena"
   },
   "profile": {
-    "dislikesEmptyOther": "Ništa mi se još nije svidjelo.",
     "dislikesEmptyOwn": "Objave koje vam se ne sviđaju napustite feedove i pojavite se ovdje. Poništi odbijanje vraćanja objave.",
     "dislikesEmptyTitle": "Još nema nepoželjnih stavki",
-    "dislikesPrivateDesc": "Ovaj račun svoje nevoljke čuva za sebe.",
     "dislikesPrivateTitle": "Ne sviđa mi se što je privatno",
     "tabDislikes": "Ne sviđa mi se",
     "replyThread": {
@@ -4731,7 +4727,6 @@
     "backToTop": "Natrag na vrh",
     "noImages": "Još nema slika",
     "noPlans": "Nema pretplatničkih planova",
-    "noPlansSub": "Ovaj autor još nije postavio planove",
     "tabPlaylists": "Popisi izvođenja",
     "offerNotePlaceholder": "Dodaj poruku (neobavezno)",
     "noPostsYet": "Još nema postova",
@@ -4837,8 +4832,6 @@
     "tabArticles": "Članci",
     "articlesEmptyTitle": "Još nema članaka",
     "likesEmptyOwn": "Objave koje lajkate pojavljuju se ovdje. Samo ih vi vidite osim ako u Postavkama ne uključite Prikaži moje lajkove.",
-    "likesEmptyOther": "Još ništa nije lajkano.",
-    "likesPrivateDesc": "Ovaj račun svoje lajkove drži za sebe.",
     "unavailable": "Profil nije dostupan"
   },
   "tv": {
@@ -7533,8 +7526,6 @@
     "notFollowingAnyone": "Ne prati nikoga",
     "noMatches": "Nema rezultata za \"{{query}}\"",
     "privateTitle": "Ovaj račun je privatan",
-    "privateBody": "{{name}} je odlučio/la zadržati popis pratitelja i praćenja privatnim.",
-    "privateBodyGeneric": "Ovaj korisnik je odlučio/la zadržati popis pratitelja i praćenja privatnim.",
     "noRequests": "Nema čekajućih zahtjeva za praćenje",
     "accept": "Prihvati",
     "decline": "Odbij",
@@ -7579,7 +7570,6 @@
   "reactionInfo": {
     "title": "Reakcije",
     "privateTitle": "Reakcije su privatne",
-    "privateDescription": "Samo autor objave može vidjeti ovaj popis.",
     "empty": "Nema još reakcija",
     "anonymous": "{{count}} sviđanja od anonimnih nositelja značke",
     "privateLikes": "Privatni lajkovi: {{total}}",
@@ -13782,7 +13772,6 @@
     "credits": "{{count}} kredita za objave",
     "topUpTitle": "Nadopuni i uštedi",
     "discount": "{{percent}}% popusta",
-    "noDiscount": "Puna cijena",
     "total": "Ukupno ${{usd}}, plaćeno u tokena-u",
     "buy": "Kupi kredite",
     "buying": "Čeka se plaćanje…",

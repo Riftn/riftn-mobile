@@ -1,3 +1,4 @@
+import StatusNote from "../ui/StatusNote";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -258,9 +259,10 @@ const AnyCoinPay: React.FC<{
           <View style={{ width: 16, flexShrink: 0 }}><Icon name="Copy" size={16} color="#A6A9AC" /></View>
         </TouchableOpacity>
         {!!intent.depositMemo && (
-          <TouchableOpacity onPress={() => copy(intent.depositMemo!)} style={s.memo} activeOpacity={0.7}>
-            <Text style={s.memoNote}>{_copy("anyCoin.memo", { defaultValue: "Add this memo or the payment is lost:" })}</Text>
-            <Text style={s.address}>{intent.depositMemo}</Text>
+          <TouchableOpacity onPress={() => copy(intent.depositMemo!)} activeOpacity={0.7}>
+            <StatusNote title={_copy("anyCoin.memo", { defaultValue: "Add this memo or the payment is lost:" })}>
+              <Text style={s.address}>{intent.depositMemo}</Text>
+            </StatusNote>
           </TouchableOpacity>
         )}
         <View style={[s.status, failed && s.statusFailed]}>
@@ -391,8 +393,6 @@ const s = StyleSheet.create({
   amount: { color: "#F9FBFF", fontSize: 22, fontWeight: "800" },
   addressRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.06)" },
   address: { flex: 1, color: "#F9FBFF", fontSize: 12, fontFamily: "monospace" },
-  memo: { borderRadius: 14, borderWidth: 1, borderColor: "rgba(251,191,36,0.4)", padding: 12, gap: 4 },
-  memoNote: { color: "#FCD34D", fontSize: 12 },
   status: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.06)" },
   statusFailed: { backgroundColor: "rgba(239,68,68,0.1)" },
   statusText: { color: "#F9FBFF", fontSize: 13, fontWeight: "600", flex: 1 },

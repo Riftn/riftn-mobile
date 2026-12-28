@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Transaksie ingedien ({{value1}}). Bevestiging is steeds uitstaande. Kontroleer sy status voor jy dit weer stuur.",
     "a14162de0c7a": "'n nuwe paar draadloos oorhoorknoppe",
     "a196db0f860b": "'n danser mid-leap met water wat om haar spat",
-    "a1a5936d3b0f": "Maksimum",
     "a1e758501d2a": "Kon nie 'n sleutelpas op hierdie toestel skep nie.",
     "a24c4be46c63": "Projekresensie is onbeskikbaar",
     "a26c02fdb7ba": "Transaksiebevestiging het tyd uitgedien. Probeer dit weer.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Sien alles",
     "noTransactionsYet": "Nog geen transaksies",
     "active": "Aktief",
-    "total": "Totaal",
     "estMonthlySpend": "Maandelikse besteding",
     "withdraw": "Onttrek",
     "buy": "Koop",
@@ -4693,10 +4691,8 @@
     "title": "Bladsy nie gevind nie"
   },
   "profile": {
-    "dislikesEmptyOther": "Nog niks dislikes nie.",
     "dislikesEmptyOwn": "Plasings waarvan jy nie hou nie, verlaat jou feeds en verskyn hier. Ontdoen 'n afkeer om die pos terug te bring.",
     "dislikesEmptyTitle": "Nee hou nog nie van nie",
-    "dislikesPrivateDesc": "Hierdie rekening hou sy afkeure vir homself.",
     "dislikesPrivateTitle": "Hou nie van privaat nie",
     "tabDislikes": "Hou Nie Van",
     "replyThread": {
@@ -4727,7 +4723,6 @@
     "backToTop": "Terug na bo",
     "noImages": "Nog geen beelde nie",
     "noPlans": "Geen intekenplanne nie",
-    "noPlansSub": "Hierdie skepper het nog geen planne opgestel nie",
     "tabPlaylists": "Speellyste",
     "offerNotePlaceholder": "Voeg ’n nota by (opsioneel)",
     "editProfile": "Wysig profiel",
@@ -4839,8 +4834,6 @@
     "tabArticles": "Artikels",
     "articlesEmptyTitle": "Nog geen artikels nie",
     "likesEmptyOwn": "Plasings waarvan jy hou, verskyn hier. Net jy kan hulle sien tensy jy Wys my likes in Instellings aanskakel.",
-    "likesEmptyOther": "Nog niks geliked nie.",
-    "likesPrivateDesc": "Hierdie rekening hou sy likes vir homself.",
     "unavailable": "Profiel nie beskikbaar nie"
   },
   "tv": {
@@ -7539,8 +7532,6 @@
     "notFollowingAnyone": "Volg niemand nie",
     "noMatches": "Geen ooreenkomste vir \"{{query}}\" nie",
     "privateTitle": "Hierdie rekening is privaat",
-    "privateBody": "{{name}} het verkies om hul volgelinge en volg-lys privaat te hou.",
-    "privateBodyGeneric": "Hierdie gebruiker het verkies om hul volgelinge en volg-lys privaat te hou.",
     "noRequests": "Geen hangende volgversoeke nie",
     "accept": "Aanvaar",
     "decline": "Verwerp",
@@ -7585,7 +7576,6 @@
   "reactionInfo": {
     "title": "Reaksies",
     "privateTitle": "Reaksies is privaat",
-    "privateDescription": "Slegs die pos outeur kan hierdie lys sien.",
     "empty": "Nog geen reaksie",
     "anonymous": "{{count}} hou van anonieme badgehouers",
     "privateLikes": "Privaat likes: {{total}}",
@@ -13880,7 +13870,6 @@
     "credits": "{{count}} plaaskrediete",
     "topUpTitle": "Vul aan en spaar",
     "discount": "{{percent}}% af",
-    "noDiscount": "Volle prys",
     "total": "Totaal ${{usd}}, betaal in tokens",
     "buy": "Koop krediete",
     "buying": "Wag vir betaling…",

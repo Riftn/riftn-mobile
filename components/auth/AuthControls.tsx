@@ -479,12 +479,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 8,
-    borderRadius: AUTH_RADIUS,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.35)",
-    backgroundColor: "rgba(255,255,255,0.10)",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
   },
   errorText: {
     flex: 1,

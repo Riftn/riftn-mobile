@@ -1,3 +1,4 @@
+import StatusNote from "../ui/StatusNote";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * SellUsernamePanel
@@ -246,12 +247,7 @@ const SellUsernamePanel: React.FC<Props> = ({
             />
           </View>
 
-          <View style={styles.warning}>
-            <Icon name="TriangleAlert" size={15} color="#D4D4D8" />
-            <Text style={styles.warningText}>
-              {t(fromVault ? "usernames.saleFinalHeld" : "usernames.saleFinal")}
-            </Text>
-          </View>
+          <StatusNote>{t(fromVault ? "usernames.saleFinalHeld" : "usernames.saleFinal")}</StatusNote>
 
           <View style={styles.actions}>
             <KitButton
@@ -389,17 +385,6 @@ const styles = StyleSheet.create({
   inputInline: { flex: 1, color: "#FFFFFF", fontSize: 14, paddingVertical: 10, paddingLeft: 2 },
   hint: { color: "#808089", fontSize: 11, lineHeight: 16 },
 
-  warning: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 9,
-    padding: 11,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.30)",
-  },
-  warningText: { flex: 1, color: "#D4D4D8", fontSize: 11.5, lineHeight: 17 },
 
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
   // The accent is near-white; its foreground has to be the near-black.

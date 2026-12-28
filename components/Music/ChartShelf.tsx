@@ -31,6 +31,7 @@ import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearc
 import { PUT_AWAY } from "../../libs/put-away";
 import ListFade, { fadeEdge } from "../ui/ListFade";
 import LoadErrorState from "../ui/LoadErrorState";
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 
 export interface ChartShelfRow {
   id: string;
@@ -166,7 +167,7 @@ function ChartShelf<S extends string>({
       style={styles.pills}
     />
   ) : (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsRow} contentContainerStyle={styles.chips}>
+    <FadeEdgeRow fadeWidth={CHIP_FADE} style={styles.chipsRow} contentContainerStyle={styles.chips}>
       {sorts.map(option => {
         const current = option.value === sort;
         return (
@@ -183,7 +184,7 @@ function ChartShelf<S extends string>({
           </TouchableOpacity>
         );
       })}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 
   return (

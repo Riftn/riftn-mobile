@@ -48,7 +48,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import type { AudioSpace } from "../../hooks/useStages";
 import { appLocale } from "../../libs/date.util";
 import { useAppTheme } from "../../context/ThemeContext";
-import { isLightToneOn } from "../../libs/jsx/tone";
+import { LIVE_RED } from "../common/LiveDot";
 import { ColourfulRoomFrame } from "./ColourfulRoomFrame";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_WASH } from "../../theme/minimal";
 import { KitButton, PageSection } from "../page/PageKit";
@@ -230,7 +230,6 @@ export const HostRow: React.FC<{ space: AudioSpace; compact?: boolean }> = ({ sp
         borderColor="rgba(255,255,255,0.2)"
       />
       <View style={styles.hostText}>
-        {!compact && <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>}
         <Text style={compact ? styles.roomHost : styles.hostName} numberOfLines={1}>
           @{hostHandle(space, t("common.anonymous"))}
         </Text>
@@ -342,12 +341,10 @@ export const LiveStageCard: React.FC<{
     </View>
   );
 
-  // Pale pink on a pale pink chip could not be read on the light themes.
-  const lightPage = isLightToneOn();
   const liveBadge = (
-    <View style={[styles.liveChip, isRadio && styles.radioChip, colourful && styles.roomBadge, colourful && isRadio && styles.roomRadioBadge]}>
-      <View style={[styles.liveDot, isRadio && styles.radioDot, colourful && styles.roomDot]} />
-      <Text style={[styles.liveChipText, isRadio && styles.radioText, lightPage && (isRadio ? styles.radioTextLight : styles.liveChipTextLight), colourful && styles.roomBadgeText]}>
+    <View style={[styles.liveChip, colourful && styles.roomBadge, colourful && isRadio && styles.roomRadioBadge]}>
+      <View style={[styles.liveDot, colourful && styles.roomDot]} />
+      <Text style={[styles.liveChipText, colourful && styles.roomBadgeText]}>
         {isRadio ? stageRoomLabel(t, 'liveRadio') : t("stages.live")}
       </Text>
     </View>
@@ -355,7 +352,7 @@ export const LiveStageCard: React.FC<{
   const roomMeta = (!separateAudience || space.entry_locked || !!space.topic) && (
     <View style={colourful ? styles.roomMeta : [styles.liveMeta, isMinimal && m.body]}>
       {!colourful && liveBadge}
-      {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
+      {space.entry_locked && <Text style={styles.stageFlag}>{stageRoomLabel(t, 'entryLocked')}</Text>}
       {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
       {!separateAudience && audienceLabel}
       {!separateAudience && faces}
@@ -788,7 +785,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   roomHeader: { paddingBottom: 10 },
-  roomBadge: { alignSelf: "flex-start", borderRadius: 99, backgroundColor: "#C71942", paddingVertical: 2 },
+  roomBadge: { alignSelf: "flex-start", borderRadius: 99, backgroundColor: "#C71942", paddingHorizontal: 8, paddingVertical: 2 },
   roomRadioBadge: { backgroundColor: "#036797" },
   roomBadgeText: { color: "#FFFFFF", lineHeight: 16 },
   roomDot: { backgroundColor: "#FFFFFF", width: 6, height: 6 },
@@ -823,30 +820,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.md,
-    backgroundColor: "rgba(244,63,94,0.15)",
   },
-  radioChip: { backgroundColor: "rgba(56,189,248,0.15)" },
   liveDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#FB7185",
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: LIVE_RED,
   },
-  radioDot: { backgroundColor: "#38BDF8" },
   liveChipText: {
-    color: "#FDA4AF",
+    color: "#FFFFFF",
     fontSize: 11,
     fontWeight: "700",
   },
-  radioText: { color: "#7DD3FC" },
-  liveChipTextLight: { color: "#BE123C" },
-  radioTextLight: { color: "#0369A1" },
   stageFlag: { fontSize: 11, fontWeight: "600", color: "#D4D4D8", backgroundColor: "rgba(255,255,255,0.10)",
     paddingHorizontal: 5, paddingVertical: 2, borderRadius: 4 },
-  stageLocked: { color: "#FDE68A", backgroundColor: "rgba(245,158,11,0.15)" },
   countRow: {
     flexDirection: "row",
     alignItems: "center",

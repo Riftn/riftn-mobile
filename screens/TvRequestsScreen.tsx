@@ -213,8 +213,8 @@ const RequestCard = React.memo<{
     <View className="rounded-xl overflow-hidden mb-3" style={GLASS_SHADOW}>
       <ThemePanel frost={10.5} className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-4">
         <View className="flex-row items-center mb-3">
-          <View className="w-10 h-10 rounded-xl bg-theme-neutrals-700/50 items-center justify-center mr-3">
-            <Icon name="Tv" size={20} color="#9ca3af" />
+          <View className="w-7 items-center justify-center mr-3">
+            <Icon name="Tv" size={22} color="#D4D4D8" />
           </View>
           <View className="flex-1">
             <Text className="text-white text-sm font-semibold">

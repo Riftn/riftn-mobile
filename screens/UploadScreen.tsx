@@ -3644,13 +3644,12 @@ export default function UploadScreen() {
             <TouchableOpacity
               onPress={() => setShowScheduleSheet(true)}
               activeOpacity={0.7}
-              className="self-end flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg mt-2"
-              style={{ backgroundColor: "rgba(245,158,11,0.2)" }}
+              className="self-end flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 mt-2"
               accessibilityRole="button"
               accessibilityLabel={t("upload.editSchedule")}
             >
-              <Icon name="Clock" size={12} color="#FBBF24" />
-              <Text className="text-amber-400 text-xs font-medium">
+              <Icon name="Clock" size={12} color="#D4D4D8" />
+              <Text className="text-white/80 text-xs font-medium">
                 {composerSchedule.toLocaleString(undefined, {
                   month: "short",
                   day: "numeric",
@@ -3690,7 +3689,7 @@ export default function UploadScreen() {
             {isLiveMode && React.createElement(require("../components/Upload/ScheduledLivestreams").default, { address: authUser?.walletAddress || authUser?.address || "" })}
             {/* Content warning: shown instead of the post until a viewer opens it. */}
             {!isLiveMode && contentWarning !== null && (
-              <View className="mb-2 flex-row items-center rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2">
+              <View className="mb-2 flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2">
                 <Ionicons name="warning-outline" size={16} color="#FCD34D" />
                 <TextInput
                   value={contentWarning}

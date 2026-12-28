@@ -1101,7 +1101,6 @@
     "a0c2876a0618": "Natolotra ny fifanakalozana ({{value1}}). Mbola miandry ny fanamafisana. Hamarino ny sata misy azy alohan'ny handefasana azy indray.",
     "a14162de0c7a": "tsofoka an-tsofina tsy misy tariby vaovao",
     "a196db0f860b": "Dihy iray mitsambikina miaraka amin'ny rano miparitaka manodidina azy",
-    "a1a5936d3b0f": "Maksy",
     "a1e758501d2a": "Tsy afaka namorona passkey tamin'ity fitaovana ity.",
     "a24c4be46c63": "Tsy misy ny famerenana ny tetikasa",
     "a26c02fdb7ba": "Lany fotoana ny tapakila fifanakalozana. Azafady, manandrama indray.",
@@ -4132,7 +4131,6 @@
     "viewAll": "Hizaha rehetra",
     "noTransactionsYet": "Tsy misy fifanakalozana mbola",
     "active": "Miasa",
-    "total": "Tontaliny",
     "estMonthlySpend": "Est. fandaniana isam-bolana",
     "withdraw": "Fanesorana",
     "buy": "Mividy",
@@ -4694,10 +4692,8 @@
     "title": "Tsy nahitana pejy"
   },
   "profile": {
-    "dislikesEmptyOther": "Mbola tsy misy ny tsy tiana.",
     "dislikesEmptyOwn": "Ireo lahatsoratra tsy tianao dia mamela ny sakafo ary miseho eto. Aza misalasala mamerina mamoaka azy.",
     "dislikesEmptyTitle": "Tsy misy tsy tia hatramin'izao.",
-    "dislikesPrivateDesc": "Ity kaonty ity dia mitazona ny tsy tiany ho azy manokana.",
     "dislikesPrivateTitle": "Tsiambaratelo ny tsy tiana",
     "tabDislikes": "Tsy tiany",
     "replyThread": {
@@ -4728,7 +4724,6 @@
     "backToTop": "Miverina any ambony",
     "noImages": "Mbola tsy misy sary",
     "noPlans": "Tsy misy drafitra fisoratana anarana",
-    "noPlansSub": "Mbola tsy nametraka drafitra ity mpamorona ity",
     "tabPlaylists": "Lisitra filalao",
     "offerNotePlaceholder": "Ampio naoty (tsy voatery)",
     "noPostsYet": "Mbola tsy misy lahatsoratra",
@@ -4834,8 +4829,6 @@
     "tabArticles": "Lahatsoratra",
     "articlesEmptyTitle": "Mbola tsy misy lahatsoratra",
     "likesEmptyOwn": "Eto no miseho ny lahatsoratra tianao. Ianao irery no mahita azy raha tsy alefanao ny Asehoy ny tiako ao amin'ny Fikirana.",
-    "likesEmptyOther": "Mbola tsy misy tiana.",
-    "likesPrivateDesc": "Tazonin'ity kaonty ity ho azy irery ny tiany.",
     "unavailable": "Tsy misy ny mombamomba"
   },
   "tv": {
@@ -7530,8 +7523,6 @@
     "notFollowingAnyone": "Tsy manaraka olona",
     "noMatches": "Tsy nahita valiny ho an'ny \"{{query}}\"",
     "privateTitle": "M private ity kaonty ity",
-    "privateBody": "{{name}} dia nisafidy ny hitazona ny lisitry ny mpanaraka sy ny manaraka ho tsy ho fantatra.",
-    "privateBodyGeneric": "Nisafidy ny hitazona ny lisitry ny mpanaraka sy ny manaraka ho tsy ho fantatra ity mpampiasa ity.",
     "noRequests": "Tsy misy fangatahana manaraka miandry",
     "accept": "Ekena",
     "decline": "Atsipy",
@@ -7576,7 +7567,6 @@
   "reactionInfo": {
     "title": "Fanehoan-kevitra",
     "privateTitle": "Manokana ny fanehoan-kevitra",
-    "privateDescription": "Ireo mpanoratra ihany no afaka mahita an'io lisitra io.",
     "empty": "Tsy mbola misy fanehoan-kevitra",
     "anonymous": "{{count}} tiana avy amin'ny 'badge' tsy mitonona anarana",
     "privateLikes": "Tiana manokana: {{total}}",
@@ -13847,7 +13837,6 @@
     "credits": "{{count}} crédits fandefasana",
     "topUpTitle": "Top up ary vonjy",
     "discount": "{{percent}}% fihenam-bidy",
-    "noDiscount": "Vidiny feno",
     "total": "Total ${{usd}}, aloa amin'ny marika",
     "buy": "Mividiana crédits",
     "buying": "Miandry ny fandoavam-bola…",

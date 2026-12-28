@@ -161,8 +161,8 @@ export function useUsernamesTabs() {
   return [
     { id: "browse" as const, label: t("usernames.browse"), icon: "search" },
     { id: "mine" as const, label: t("usernames.tabMine"), icon: "usernames" },
-    { id: "sell" as const, label: t("usernames.sell"), icon: "usernames" },
-    { id: "offers" as const, label: t("usernames.tabOffers"), icon: "stores" },
+    { id: "sell" as const, label: t("usernames.sell"), icon: "stores" },
+    { id: "offers" as const, label: t("usernames.tabOffers"), icon: "buy" },
   ];
 }
 

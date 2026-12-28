@@ -53,7 +53,7 @@ export default function MomentReplyPreview({ id, shared = false, mention = false
   };
   return (
     <TouchableOpacity onPress={open} onLongPress={onLongPress} accessibilityRole="button"
-      className="mx-1 mt-1 flex-row items-center gap-2.5 rounded-lg border-l-2 border-white/40 bg-white/10 px-2 py-1.5">
+      className="mx-1 mt-1 flex-row items-center gap-2.5 rounded-lg bg-white/10 px-2 py-1.5">
       <View className="h-11 w-8 items-center justify-center rounded-md bg-zinc-800">
         <Icon name="Layers" size={16} color="#fff" />
       </View>

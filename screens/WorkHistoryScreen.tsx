@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
+import StatusWord from "../components/ui/StatusWord";
 import ScreenHeader from "../components/ScreenHeader";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
@@ -45,14 +46,6 @@ const STATUS_OPTIONS: Record<Tab, StatusFilter[]> = {
   worked: ["all", "open", "in_progress", "completed", "disputed", "cancelled", "expired"],
 };
 
-/** Matches web's status pill colours. */
-const statusStyle = (s: string) => {
-  if (s === "open") return { bg: "rgba(16,185,129,0.20)", fg: "#6EE7B7" };
-  if (s === "disputed") return { bg: "rgba(239,68,68,0.20)", fg: "#FCA5A5" };
-  if (s === "completed") return { bg: "rgba(59,130,246,0.20)", fg: "#BFDBFE" };
-  return { bg: "rgba(255,255,255,0.10)", fg: "#A1A1AA" };
-};
-
 const num = (n: number) =>
   (Number(n) || 0).toLocaleString(appLocale(), { maximumFractionDigits: 4 });
 
@@ -63,12 +56,6 @@ const TxLink: React.FC<{ label: string; txHash: string; chain?:number }> = ({ la
       {label}: {txHash.slice(0, 6)}…{txHash.slice(-4)}
     </Text>
   </Pressable>
-);
-
-const Pill: React.FC<{ label: string; bg: string; fg: string }> = ({ label, bg, fg }) => (
-  <View style={[styles.pill, { backgroundColor: bg }]}>
-    <Text style={[styles.pillText, { color: fg }]}>{label}</Text>
-  </View>
 );
 
 export default function WorkHistoryScreen() {
@@ -119,7 +106,6 @@ export default function WorkHistoryScreen() {
     tab === "posted" ? filteredPosted : filteredSubmissions;
 
   const renderPosted = (job: WorkJob) => {
-    const st = statusStyle(job.status);
     return (
       <PageSection flush>
       <Pressable style={styles.card} onPress={() => openJob(job)}>
@@ -127,7 +113,7 @@ export default function WorkHistoryScreen() {
           <Text style={styles.cardTitle} numberOfLines={1}>
             {job.title}
           </Text>
-          <Pill label={statusLabel(job.status)} bg={st.bg} fg={st.fg} />
+          <StatusWord tone={job.status === "disputed" ? "bad" : "plain"}>{statusLabel(job.status)}</StatusWord>
         </View>
         <Text style={styles.meta}>
           {num(job.total_budget)} {tokenLabel(job.currency)} · {new Date(job.created_at).toLocaleDateString(appLocale())}
@@ -148,14 +134,6 @@ export default function WorkHistoryScreen() {
     const paid = s.payout_state === 'confirmed' && !!s.payout_tx_hash;
     const awaitingPayment = s.approval_status === "approved" && !s.payout_tx_hash;
     const due = Number(s.payout_amount) || 0;
-    const subStyle = paid
-      ? { bg: "rgba(16,185,129,0.20)", fg: "#6EE7B7" }
-      : awaitingPayment
-        ? { bg: "rgba(251,191,36,0.20)", fg: "#FDE68A" }
-        : s.approval_status === "rejected"
-          ? { bg: "rgba(239,68,68,0.20)", fg: "#FCA5A5" }
-          : { bg: "rgba(255,255,255,0.10)", fg: "#A1A1AA" };
-    const jobSt = job ? statusStyle(job.status) : null;
     return (
       <PageSection flush>
       <Pressable style={styles.card} onPress={job ? () => openJob(job) : undefined} disabled={!job}>
@@ -163,20 +141,13 @@ export default function WorkHistoryScreen() {
           <Text style={[styles.cardTitle, !job && { color: "#A1A1AA" }]} numberOfLines={1}>
             {job ? job.title : t("work.untitledBounty")}
           </Text>
-          <View style={styles.pillRow}>
-            {job && jobSt && <Pill label={statusLabel(job.status)} bg={jobSt.bg} fg={jobSt.fg} />}
-            <Pill
-              label={
-                paid
-                  ? statusLabel("paid")
-                  : awaitingPayment
-                    ? t("work.status.awaitingPayment")
-                    : statusLabel(s.approval_status)
-              }
-              bg={subStyle.bg}
-              fg={subStyle.fg}
-            />
-          </View>
+          <StatusWord tone={awaitingPayment ? "wait" : s.approval_status === "rejected" ? "bad" : "plain"}>
+            {paid
+              ? statusLabel("paid")
+              : awaitingPayment
+                ? t("work.status.awaitingPayment")
+                : statusLabel(s.approval_status)}
+          </StatusWord>
         </View>
         <Text style={styles.meta}>
           {new Date(s.created_at).toLocaleDateString(appLocale())}
@@ -361,9 +332,6 @@ const styles = StyleSheet.create({
   card: { paddingHorizontal: 16, paddingVertical: 14 },
   cardTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
   cardTitle: { flex: 1, color: "#FFFFFF", fontSize: 14.5, fontWeight: "600" },
-  pillRow: { flexDirection: "row", gap: 5, flexShrink: 0 },
-  pill: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 7 },
-  pillText: { fontSize: 11.5, fontWeight: "600" },
   meta: { color: "#808089", fontSize: 12, marginTop: 4 },
   dimNote: { color: "#52525B", fontSize: 11.5, marginTop: 8 },
   txRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8 },

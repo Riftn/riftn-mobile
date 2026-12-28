@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "La transacció s'ha enviat ({{value1}}). L'avalació encara està pendent. Revisa el seu estat abans d'enviar-la de nou.",
     "a14162de0c7a": "Un nou parell d'auriculars sense fils",
     "a196db0f860b": "Una ballarina a mig salt amb aigua espargida al seu voltant",
-    "a1a5936d3b0f": "Màx",
     "a1e758501d2a": "No s'ha pogut crear una clau de pass a aquest dispositiu.",
     "a24c4be46c63": "La revisió del projecte no està disponible",
     "a26c02fdb7ba": "El recepté de la transacció s'ha esgotat. Torni a intentar-ho.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Veure tot",
     "noTransactionsYet": "Encara no hi ha transaccions",
     "active": "Actiu",
-    "total": "Total",
     "estMonthlySpend": "Despesa mensual estimada",
     "withdraw": "Retirar",
     "buy": "Comprar",
@@ -4671,9 +4669,7 @@
     "title": "Pàgina no trobada"
   },
   "profile": {
-    "dislikesPrivateDesc": "Aquest compte es guarda els seus «no m'agrada».",
     "dislikesPrivateTitle": "Els «no m'agrada» són privats",
-    "dislikesEmptyOther": "Encara res.",
     "dislikesEmptyOwn": "Les publicacions que no t'agraden surten dels teus feeds i apareixen aquí. Desfés el «no m'agrada» per recuperar la publicació.",
     "dislikesEmptyTitle": "Encara cap «no m'agrada»",
     "tabDislikes": "No m'agrada",
@@ -4705,7 +4701,6 @@
     "backToTop": "Torna a dalt",
     "noImages": "Encara no hi ha imatges",
     "noPlans": "Sense plans de subscripció",
-    "noPlansSub": "Aquest creador encara no ha creat cap pla",
     "tabPlaylists": "Llista de reproducció",
     "offerNotePlaceholder": "Afegeix una nota (opcional)",
     "noPostsYet": "Encara no hi ha publicacions",
@@ -4811,8 +4806,6 @@
     "tabArticles": "Articles",
     "articlesEmptyTitle": "Encara no hi ha articles",
     "likesEmptyOwn": "Les publicacions que t'agraden apareixen aquí. Només tu les pots veure, tret que activis Mostra els meus m'agrada a Configuració.",
-    "likesEmptyOther": "Encara no hi ha res que li agradi.",
-    "likesPrivateDesc": "Aquest compte es guarda els seus m'agrada.",
     "unavailable": "Perfil no disponible"
   },
   "tv": {
@@ -7507,8 +7500,6 @@
     "notFollowingAnyone": "No segueix ningú",
     "noMatches": "No hi ha coincidències per a \"{{query}}\"",
     "privateTitle": "Aquest compte és privat",
-    "privateBody": "{{name}} ha decidit mantenir la seva llista de seguidors i seguint en privat.",
-    "privateBodyGeneric": "Aquest usuari ha decidit mantenir la seva llista de seguidors i seguint en privat.",
     "noRequests": "No hi ha sol·licituds de seguiment pendents",
     "accept": "Acceptar",
     "decline": "Rebutjar",
@@ -7553,7 +7544,6 @@
   "reactionInfo": {
     "title": "Reaccions",
     "privateTitle": "Les reaccions són privades",
-    "privateDescription": "Només l'autor de l'entrada pot veure aquesta llista.",
     "empty": "Encara no hi ha cap reacció",
     "anonymous": "{{count}} m'agrada dels titulars de distintius anònims",
     "privateLikes": "M'agrada privats: {{total}}",
@@ -13756,7 +13746,6 @@
     "credits": "{{count}} crèdits de publicació",
     "topUpTitle": "Recarrega i estalvia",
     "discount": "{{percent}}% de descompte",
-    "noDiscount": "Preu complet",
     "total": "Total ${{usd}}, pagat en tokens",
     "buy": "Comprar crèdits",
     "buying": "Esperant pagament…",

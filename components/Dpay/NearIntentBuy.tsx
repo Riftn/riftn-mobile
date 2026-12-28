@@ -1,3 +1,4 @@
+import StatusNote from "../ui/StatusNote";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { tokenLabel } from '../../libs/token-label';
 import { sendSolanaPurchase, connectPurchaseSolanaWallet } from '../../services/solana-purchase';
@@ -187,7 +188,7 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
       {direct && canSendPayment(purchase, flow.now) && <Action label={busy ? t('nearBuy.loading') : t('nearBuy.pay')} disabled={!!busy} onPress={() => flow.pay(purchase, sendPayment)} />}
       {!direct && <Text selectable className="bg-theme-neutrals-900 rounded-xl p-3 text-xs" style={{ color: '#fff' }}>{purchase.depositAddress}</Text>}
       {!direct && canSendPayment(purchase, flow.now) && <Action label={t('nearBuy.copyPayment')} onPress={() => copy(purchase.depositAddress)} />}
-      {purchase.depositMemo != null && <View className="border border-amber-400/40 rounded-xl p-3 my-2"><Text className="text-amber-300 text-sm">{t('nearBuy.memoNotice')}</Text><Text selectable className="my-2" style={{ color: '#fff' }}>{purchase.depositMemo}</Text>{canSendPayment(purchase, flow.now) && <Action label={t('nearBuy.copyMemo')} onPress={() => copy(purchase.depositMemo!)} />}</View>}
+      {purchase.depositMemo != null && <View className="my-2"><StatusNote title={t('nearBuy.memoNotice')}><Text selectable style={{ color: '#fff' }}>{purchase.depositMemo}</Text></StatusNote>{canSendPayment(purchase, flow.now) && <Action label={t('nearBuy.copyMemo')} onPress={() => copy(purchase.depositMemo!)} />}</View>}
       <Text selectable className="text-theme-neutrals-400 text-xs my-2">{t('nearBuy.refundReceipt', { address: purchase.refundTo || '' })}</Text>
       <Text selectable className="text-theme-neutrals-400 text-xs mb-2">{t('nearBuy.destination', { address: purchase.receiverAddress || wallet })}</Text>
       {purchase.tokenSendTxnHash && /^0x[0-9a-fA-F]{64}$/.test(purchase.tokenSendTxnHash) && <Action label={t('nearBuy.viewDelivery')} onPress={() => openInApp(`https://basescan.org/tx/${purchase.tokenSendTxnHash}`)} />}

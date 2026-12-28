@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Transaktionen blev indsendt ({{value1}}). Bekræftelsen er stadig i vente. Kontroller dens status før du sender igen.",
     "a14162de0c7a": "En ny par trådløse øretøj",
     "a196db0f860b": "En danser midt i en spring i vandet",
-    "a1a5936d3b0f": "Maks.",
     "a1e758501d2a": "Kunne ikke oprette en passkey på dette device.",
     "a24c4be46c63": "Projektanmeldelse er uigennemført",
     "a26c02fdb7ba": "Transaktionen modtog ikke bekræftelse. Prøv igen.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Se alle",
     "noTransactionsYet": "Ingen transaktioner endnu",
     "active": "Aktive",
-    "total": "I alt",
     "estMonthlySpend": "Estimeret månedligt forbrug",
     "withdraw": "Hæv",
     "buy": "Køb",
@@ -4671,9 +4669,7 @@
     "title": "Siden blev ikke fundet"
   },
   "profile": {
-    "dislikesPrivateDesc": "Denne konto holder sine dislikes for sig selv.",
     "dislikesPrivateTitle": "Dislikes er private",
-    "dislikesEmptyOther": "Intet endnu.",
     "dislikesEmptyOwn": "Opslag, du disliker, forsvinder fra dine feeds og vises her. Fortryd et dislike for at få opslaget tilbage.",
     "dislikesEmptyTitle": "Ingen dislikes endnu",
     "tabDislikes": "Synes ikke godt om",
@@ -4705,7 +4701,6 @@
     "backToTop": "Tilbage til toppen",
     "noImages": "Ingen billeder endnu",
     "noPlans": "Ingen abonnementsplaner",
-    "noPlansSub": "Denne skaber har endnu ikke oprettet planer",
     "tabPlaylists": "Spillelister",
     "offerNotePlaceholder": "Tilføj en note (valgfrit)",
     "noPostsYet": "Ingen opslag endnu",
@@ -4811,8 +4806,6 @@
     "tabArticles": "Artikler",
     "articlesEmptyTitle": "Ingen artikler endnu",
     "likesEmptyOwn": "Opslag, du synes godt om, vises her. Kun du kan se dem, medmindre du slår Vis mine likes til i Indstillinger.",
-    "likesEmptyOther": "Intet liket endnu.",
-    "likesPrivateDesc": "Denne konto holder sine likes for sig selv.",
     "unavailable": "Profilen er ikke tilgængelig"
   },
   "tv": {
@@ -7511,8 +7504,6 @@
     "notFollowingAnyone": "Følger ingen",
     "noMatches": "Ingen resultater for \"{{query}}\"",
     "privateTitle": "Denne konto er privat",
-    "privateBody": "{{name}} har valgt at holde deres liste over følgere og dem, de følger, privat.",
-    "privateBodyGeneric": "Denne bruger har valgt at holde deres liste over følgere og dem, de følger, privat.",
     "noRequests": "Ingen afventende anmodninger om at følge",
     "accept": "Accepter",
     "decline": "Afvis",
@@ -7557,7 +7548,6 @@
   "reactionInfo": {
     "title": "Reaktioner",
     "privateTitle": "Reaktionerne er private",
-    "privateDescription": "Kun indlægsforfatteren kan se denne liste.",
     "empty": "Ingen reaktioner endnu",
     "anonymous": "{{count}} synes godt om fra anonyme badgeholdere",
     "privateLikes": "Private likes: {{total}}",
@@ -13760,7 +13750,6 @@
     "credits": "{{count}} post-kreditter",
     "topUpTitle": "Top op og spar",
     "discount": "{{percent}}% rabat",
-    "noDiscount": "Fuld pris",
     "total": "I alt ${{usd}}, betalt i tokens",
     "buy": "Køb kreditter",
     "buying": "Venter på betaling…",

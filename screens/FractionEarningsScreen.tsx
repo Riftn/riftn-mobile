@@ -15,7 +15,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, PaneRow } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageSection, PageTabs, PaneRow, useSideGap } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { FractionArt } from "../components/Fractions/FractionTile";
@@ -73,8 +73,8 @@ function shortDate(iso: string): string {
 function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: FractionEarningsRole; onOpen: () => void }) {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
-  // Light themes need the deep shades to stay readable on white.
-  const statusColor = item.paid ? (isLight ? "hsla(163, 94%, 24%, 1)" : "#34D399") : (isLight ? "hsla(23, 83%, 31%, 1)" : "#FBBF24");
+  // Only what is still owed is marked. Light themes need the deep shade.
+  const owedInk = isLight ? "hsla(23, 83%, 31%, 1)" : "#FCD34D";
   const title = item.post?.deleted
     ? t("fractionEarnings.removedPost", { defaultValue: "Removed post" })
     : item.post?.name?.trim() || t("fractions.postNumber", { id: item.tokenId });
@@ -96,7 +96,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
           {exactTokens(item.amount)} <Text style={styles.unit}>{tokenLabel()}</Text>
         </Text>
         <Text style={styles.rowMeta} numberOfLines={1}>
-          <Text style={{ color: statusColor, fontWeight: "600" }}>
+          <Text style={[styles.status, !item.paid && { color: owedInk }]}>
             {item.paid
               ? t("fractionEarnings.statusPaid", { defaultValue: "Paid" })
               : t("fractionEarnings.statusOwed", { defaultValue: "Owed" })}
@@ -121,6 +121,7 @@ function Total({ label, value, unit }: { label: string; value: string; unit?: st
 
 export default function FractionEarningsScreen() {
   const { t } = useTranslation();
+  const sideGap = useSideGap();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
@@ -148,7 +149,7 @@ export default function FractionEarningsScreen() {
         { id: "holder", label: t("fractionEarnings.tabReceived", { defaultValue: "Received" }) },
         { id: "creator", label: t("fractionEarnings.tabPaidOut", { defaultValue: "Paid out" }) },
       ]}
-      style={{ marginBottom: 4, flexGrow: 0 }}
+      style={{ marginBottom: 4, flexGrow: 0, paddingHorizontal: sideGap }}
     />
   );
 
@@ -269,6 +270,7 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, minWidth: 0, gap: 2 },
   rowTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", lineHeight: 20 },
   rowMeta: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },
+  status: { fontWeight: "600" },
   rowSide: { alignItems: "flex-end", gap: 2, flexShrink: 0, maxWidth: "40%" },
   amount: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", lineHeight: 20 },
   unit: { color: "#A1A1AA", fontSize: 12, fontWeight: "500" },

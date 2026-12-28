@@ -226,7 +226,7 @@ const AudioPostMiniPlayer: React.FC = () => {
             accessibilityState={{ selected: shuffle }}
             accessibilityLabel={t("audioPost.shuffle")}
           >
-            <Icon name="Shuffle" size={15} color={shuffle ? "#22C55E" : "#FFFFFF"} />
+            <Icon name="Shuffle" size={15} color="#FFFFFF" />
           </TouchableOpacity>
           <Text style={styles.queuePos}>{`${formatCount(queuePos + 1)} / ${formatCount(queueLength)}`}</Text>
           <TouchableOpacity
@@ -236,7 +236,7 @@ const AudioPostMiniPlayer: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel={t("audioPost.crossfade")}
           >
-            <Text style={[styles.fadeText, crossfade > 0 && { color: "#22C55E" }]}>
+            <Text style={[styles.fadeText, crossfade > 0 && { color: "#FFFFFF" }]}>
               {crossfade > 0 ? `${t("audioPost.crossfade")} ${crossfade}s` : `${t("audioPost.crossfade")} ${t("audioPost.off")}`}
             </Text>
           </TouchableOpacity>
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
   },
   queueBtnOn: {
-    backgroundColor: "rgba(34,197,94,0.14)",
+    backgroundColor: "rgba(255,255,255,0.16)",
   },
   queueBtnOff: {
     opacity: 0.35,

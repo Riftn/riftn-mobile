@@ -1820,7 +1820,6 @@
     "a0c2876a0618": "Ipinadala na ang transaksyon ({{value1}}). Paano pa rin ang pag-confirm. Suriin ang estado nito bago muling ipadala.",
     "a14162de0c7a": "Isang bagong pares ng wireless earbuds",
     "a196db0f860b": "Isang mananayaw sa gitna ng paghihiwalay na may tubig na naglulubog sa paligid",
-    "a1a5936d3b0f": "Max",
     "a1e758501d2a": "Hindi maipapagawad ang isang passkey sa device na ito.",
     "a24c4be46c63": "Hindi magagamit ang pagtingin sa proyekto",
     "a26c02fdb7ba": "Nagpatagal ang receipt ng transaksyon. Subukan muli.",
@@ -4169,7 +4168,6 @@
     "viewAll": "Tingnan lahat",
     "noTransactionsYet": "Wala pang transaksyon",
     "active": "Aktibo",
-    "total": "Kabuuang",
     "estMonthlySpend": "Tinatayang buwanang gastos",
     "withdraw": "Mag - withdraw",
     "buy": "Bumili",
@@ -4736,9 +4734,7 @@
     "title": "Hindi Natagpuan ang Page"
   },
   "profile": {
-    "dislikesPrivateDesc": "Itinatago ng account na ito ang mga ayaw nito.",
     "dislikesPrivateTitle": "Pribado ang mga ayaw",
-    "dislikesEmptyOther": "Wala pang ayaw.",
     "dislikesEmptyOwn": "Ang mga post na ayaw mo ay aalis sa mga feed mo at lalabas dito. I-undo ang ayaw para ibalik ang post.",
     "dislikesEmptyTitle": "Wala pang ayaw",
     "tabDislikes": "Ayaw",
@@ -4770,7 +4766,6 @@
     "backToTop": "Balik sa itaas",
     "noImages": "Wala pang larawan",
     "noPlans": "Walang subscription plan",
-    "noPlansSub": "Wala pang naitakdang plano ang creator na ito",
     "tabPlaylists": "Mga Playlist",
     "offerNotePlaceholder": "Magdagdag ng paalala (opsyonal)",
     "noPostsYet": "Wala pang mga post",
@@ -4876,8 +4871,6 @@
     "tabArticles": "Mga Artikulo",
     "articlesEmptyTitle": "Wala pang artikulo",
     "likesEmptyOwn": "Dito lalabas ang mga post na ni-like mo. Ikaw lang ang makakakita nito maliban kung i-on mo ang Ipakita ang mga like ko sa Settings.",
-    "likesEmptyOther": "Wala pang na-like.",
-    "likesPrivateDesc": "Sinasarili ng account na ito ang mga like nito.",
     "unavailable": "Hindi available ang profile"
   },
   "tv": {
@@ -7572,8 +7565,6 @@
     "notFollowingAnyone": "Hindi sinusundan ang sinuman",
     "noMatches": "Walang tugma para sa \"{{query}}\"",
     "privateTitle": "Pribado ang account na ito",
-    "privateBody": "Piniling itago ni {{name}} ang kanilang listahan ng mga tagasubaybay at sinusundan.",
-    "privateBodyGeneric": "Piniling itago ng user na ito ang kanilang listahan ng mga tagasubaybay at sinusundan.",
     "noRequests": "Walang nakabinbing kahilingan sa pagsunod",
     "accept": "Tanggapin",
     "decline": "Tangihan",
@@ -7618,7 +7609,6 @@
   "reactionInfo": {
     "title": "Mga Reaksyon",
     "privateTitle": "Ang mga reaksyon ay pribado",
-    "privateDescription": "Tanging ang may - akda ng post ang maaaring tumingin sa listahang ito.",
     "empty": "Wala pang reaksyon",
     "anonymous": "{{count}} (na) gusto mula sa mga hindi nakikilalang may hawak ng badge",
     "privateLikes": "Mga pribadong like: {{total}}",
@@ -13947,7 +13937,6 @@
     "credits": "{{count}} kredito sa pag-post",
     "topUpTitle": "Mag-top up at magtipid",
     "discount": "{{percent}}% diskwento",
-    "noDiscount": "Buong presyo",
     "total": "Kabuuang ${{usd}}, binayaran sa tokens",
     "buy": "Bumili ng kredito",
     "buying": "Naghihintay ng bayad…",

@@ -30,6 +30,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon, { type IconName } from '../ui/Icon';
+import StatusWord from '../ui/StatusWord';
 import { toastError, toastInfo, toastSuccess } from '../../libs/toast';
 import { appLocale } from "../../libs/date.util";
 import {
@@ -80,12 +81,7 @@ const TicketRow = memo<{ ticket: SupportTicket }>(({ ticket }) => {
             {ticket.ref} · {t(`support.category.${ticket.category}`)}
           </Text>
         </View>
-        <View style={[s.pill, open ? s.pillOpen : s.pillClosed]}>
-          <Icon name={iconName} size={11} color={open ? OPEN_COLOR : MUTED_COLOR} />
-          <Text style={[s.pillText, { color: open ? OPEN_COLOR : MUTED_COLOR }]}>
-            {t(`support.status.${ticket.status}`)}
-          </Text>
-        </View>
+        <StatusWord icon={iconName}>{t(`support.status.${ticket.status}`)}</StatusWord>
       </View>
 
       {/* The one thing on a ticket written for the reporter to read. */}
@@ -393,25 +389,10 @@ const s = StyleSheet.create({
   rowHeadText: { flex: 1 },
   subject: { color: '#F9FBFF', fontSize: 14, fontWeight: '500' },
   meta: { color: '#6F7174', fontSize: 11, marginTop: 2 },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  pillOpen: { borderColor: 'rgba(255,255,255,0.3)' },
-  pillClosed: { borderColor: 'rgba(255,255,255,0.1)' },
-  pillText: { fontSize: 11 },
   resolution: {
     color: 'rgba(249,251,255,0.7)',
     fontSize: 12,
     marginTop: 8,
-    paddingLeft: 8,
-    borderLeftWidth: 2,
-    borderLeftColor: 'rgba(255,255,255,0.2)',
   },
   timestamp: { color: '#55585B', fontSize: 11, marginTop: 8 },
   fieldLabel: { color: '#6F7174', fontSize: 12, marginBottom: 6, marginTop: 12 },

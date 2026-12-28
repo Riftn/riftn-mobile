@@ -76,10 +76,10 @@ const DEHUB_ALL = "dehub:all";
 
 const TABS: { key: Tab; icon: string; labelKey: string; fallback: string }[] = [
   { key: "browse", icon: "search", labelKey: "nftMarket.tabBrowse", fallback: "Browse" },
-  { key: "create", icon: "nfts", labelKey: "nftMarket.tabCreate", fallback: "Create" },
-  { key: "earn", icon: "nfts", labelKey: "nftMarket.tabEarn", fallback: "Earn" },
+  { key: "create", icon: "paint", labelKey: "nftMarket.tabCreate", fallback: "Create" },
+  { key: "earn", icon: "staking", labelKey: "nftMarket.tabEarn", fallback: "Earn" },
   { key: "mine", icon: "nfts", labelKey: "nftMarket.tabMine", fallback: "Yours" },
-  { key: "rankings", icon: "stats", labelKey: "market.rankings", fallback: "Rankings" },
+  { key: "rankings", icon: "trophy", labelKey: "market.rankings", fallback: "Rankings" },
   // NFT trades only; the Market's own Activity tab has the whole tape.
   { key: "activity", icon: "stats", labelKey: "fractions.tabActivity", fallback: "Activity" },
 ];

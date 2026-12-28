@@ -83,7 +83,7 @@ function Cover({ app, width }: { app: WallApp; width: number }) {
       <View style={styles.caption}>
         <View style={styles.nameLine}>
           <Text numberOfLines={1} style={styles.name}>{app.name}</Text>
-          {app.verified ? <Icon name="CircleCheck" size={14} color="#38BDF8" /> : null}
+          {app.verified ? <Icon name="CircleCheck" size={14} color="#D4D4D8" /> : null}
         </View>
         <Text numberOfLines={2} style={styles.subtitle}>{app.blurb}</Text>
       </View>

@@ -28,6 +28,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
+import StatusWord from "../components/ui/StatusWord";
 import TranslateButton from "../components/ui/TranslateButton";
 import { useTranslation as useTextTranslation } from "../hooks/useTranslation";
 import ScreenHeader from "../components/ScreenHeader";
@@ -58,7 +59,6 @@ import {
   useOpenDispute,
   useMarkComplete, usePublishJob, useReleasePayment, isWorkAdmin,
   isJobEditable,
-  type WorkJobStatus,
   type WorkSubmission,
 } from "../hooks/useWork";
 import LoadErrorState from "../components/ui/LoadErrorState";
@@ -69,15 +69,6 @@ import { useRiseFocus } from "../hooks/useRiseFocus";
 
 const num = (n: number, max = 4) =>
   (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: max });
-
-/** Matches web's status pill colours. */
-const STATUS_STYLE: Record<string, { bg: string; fg: string }> = {
-  open: { bg: "rgba(255,255,255,0.20)", fg: "#D4D4D8" },
-  disputed: { bg: "rgba(255,255,255,0.20)", fg: "#F4F4F5" },
-  completed: { bg: "rgba(255,255,255,0.20)", fg: "#D4D4D8" },
-};
-const statusStyle = (s: WorkJobStatus) =>
-  STATUS_STYLE[s] ?? { bg: "rgba(255,255,255,0.10)", fg: "#A1A1AA" };
 
 const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <View style={{ flex: 1 }}>
@@ -239,7 +230,6 @@ export default function WorkJobDetailScreen() {
 
   const { isPoster, isAwarded, myApp, canReview,reviewTargets,reviewee } = roles;
   const canManage=(isPoster && job.status!=='disputed') || (job.status==='disputed' && isWorkAdmin(me));
-  const st = statusStyle(job.status);
 
   const accepting = ["open","in_progress"].includes(job.status) && (!job.deadline || Date.parse(job.deadline) > Date.now()) && job.units_approved < job.max_units;
   const canApply =
@@ -287,22 +277,13 @@ export default function WorkJobDetailScreen() {
         >
           {/* Header card */}
           <PageSection>
-            <View style={styles.badgeRow}>
-              <View style={styles.badge}>
-                <Icon name="Briefcase" size={11} color="#D4D4D8" />
-                <Text style={styles.badgeText}>{t(`work.types.${job.job_type}`)}</Text>
-              </View>
-              {!!job.platform && (
-                <View style={styles.badgeDim}>
-                  <Text style={styles.badgeDimText}>{job.platform}</Text>
-                </View>
-              )}
-              <View style={[styles.badgeDim, { backgroundColor: st.bg }]}>
-                <Text style={[styles.badgeDimText, { color: st.fg }]}>
-                  {t(`work.status.${job.status}`, { defaultValue: job.status })}
-                </Text>
-              </View>
-            </View>
+            <Text style={styles.kind} numberOfLines={1}>
+              {[
+                t(`work.types.${job.job_type}`),
+                job.platform?.toUpperCase(),
+                job.status !== "open" && t(`work.status.${job.status}`, { defaultValue: job.status }),
+              ].filter(Boolean).join(" · ")}
+            </Text>
 
             <Text style={styles.jobTitle}>{translatedText?.title ?? job.title}</Text>
             <Text style={[styles.dim, { marginTop: 6 }]}>{t(job.fund_tx_hash?'work.integrity.escrowFunded':job.status==='draft'?'work.integrity.draftReady':'work.integrity.reputationNotice')}</Text>
@@ -396,18 +377,7 @@ export default function WorkJobDetailScreen() {
                   <View key={a.id} style={rowStyle(i)}>
                     <View style={styles.rowHead}>
                       <WorkUser address={a.applicant_address} />
-                      <View
-                        style={[
-                          styles.pill,
-                          a.status === "awarded" && { backgroundColor: "rgba(255,255,255,0.20)" },
-                        ]}
-                      >
-                        <Text
-                          style={[styles.pillText, a.status === "awarded" && { color: "#D4D4D8" }]}
-                        >
-                          {t(`work.status.${a.status}`, { defaultValue: a.status })}
-                        </Text>
-                      </View>
+                      {a.status !== "pending" && <StatusWord>{t(`work.status.${a.status}`, { defaultValue: a.status })}</StatusWord>}
                     </View>
                     <Text style={styles.rowBody}>{a.cover_letter}</Text>
                     <ApplicationComments
@@ -535,33 +505,15 @@ export default function WorkJobDetailScreen() {
                         {/* Address under the name: this is the wallet the
                             transfer goes to, so the poster can check it. */}
                         <WorkUser address={s.worker_address} showAddress={isPoster} />
-                        <View
-                          style={[
-                            styles.pill,
-                            paid && { backgroundColor: "rgba(255,255,255,0.20)" },
-                            awaitingPayment && { backgroundColor: "rgba(255,255,255,0.20)" },
-                            rejected && { backgroundColor: "rgba(255,255,255,0.20)" },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.pillText,
-                              paid && { color: "#D4D4D8" },
-                              awaitingPayment && { color: "#D4D4D8" },
-                              rejected && { color: "#F4F4F5" },
-                            ]}
-                          >
+                        {(!isPoster || s.approval_status !== "pending") && (
+                          <StatusWord tone={awaitingPayment ? "wait" : rejected ? "bad" : "plain"}>
                             {paid
                               ? t("work.status.paid", { defaultValue: "Paid" })
                               : awaitingPayment
-                                ? t("work.status.awaitingPayment", {
-                                    defaultValue: "Awaiting payment",
-                                  })
-                                : t(`work.status.${s.approval_status}`, {
-                                    defaultValue: s.approval_status,
-                                  })}
-                          </Text>
-                        </View>
+                                ? t("work.status.awaitingPayment", { defaultValue: "Awaiting payment" })
+                                : t(`work.status.${s.approval_status}`, { defaultValue: s.approval_status })}
+                          </StatusWord>
+                        )}
                       </View>
 
                       <Pressable style={styles.linkRow} onPress={() => openInApp(s.proof_url)}>
@@ -867,29 +819,7 @@ const styles = StyleSheet.create({
   editBtnText: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "600" },
   root: { flex: 1, backgroundColor: "#010305" },
 
-  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 10 },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  badgeText: { color: "#D4D4D8", fontSize: 10.5, fontWeight: "600", textTransform: "capitalize" },
-  badgeDim: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  badgeDimText: {
-    color: "#A1A1AA",
-    fontSize: 10.5,
-    fontWeight: "600",
-    textTransform: "capitalize",
-  },
+  kind: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, marginBottom: 8 },
 
   jobTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", lineHeight: 26 },
   jobDesc: { color: "#D4D4D8", fontSize: 14, lineHeight: 20, marginTop: 8 },
@@ -921,18 +851,6 @@ const styles = StyleSheet.create({
   },
   rowAddr: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   rowBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 20, marginTop: 4 },
-  pill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  pillText: {
-    color: "#A1A1AA",
-    fontSize: 10.5,
-    fontWeight: "600",
-    textTransform: "capitalize",
-  },
   paidText: { color: "#D4D4D8", fontSize: 11, marginTop: 6 },
   awaitingText: { color: "rgba(255,255,255,0.85)", fontSize: 11, marginTop: 6 },
   subActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },

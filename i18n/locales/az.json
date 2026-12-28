@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Tənzimləmə göndərilib ({{value1}}). Təsdiqin hal-həzirovunu yoxlayıb yenidən cəhd edin.",
     "a14162de0c7a": "Yeni bir nəfis qulaq asan",
     "a196db0f860b": "Bir dansçı suyun ətrafında qəfildən",
-    "a1a5936d3b0f": "Maks.",
     "a1e758501d2a": "Bu cihazda passkey yarada bilmədiyiniz üçün",
     "a24c4be46c63": "Proqramın rəyini əldə edə bilmədiyiniz üçün",
     "a26c02fdb7ba": "Tənzimləmə qəbulu zaman aşılıb. Yenidən cəhd edin.",
@@ -4109,7 +4108,6 @@
     "viewAll": "Hamısına bax",
     "noTransactionsYet": "Hələ əməliyyat yoxdur",
     "active": "Aktiv",
-    "total": "Ümumi",
     "estMonthlySpend": "Təxmini aylıq xərc",
     "withdraw": "Çıxar",
     "buy": "Al",
@@ -4671,10 +4669,8 @@
     "title": "Səhifə Tapılmadı"
   },
   "profile": {
-    "dislikesEmptyOther": "Hələ ki, heç nə bəyənilmir.",
     "dislikesEmptyOwn": "Qidalanmalarınızdan imtina etdiyiniz və burada göründüyünüz yazılar. Postu geri gətirməkdən imtina edin.",
     "dislikesEmptyTitle": "Hələ bəyənilmir",
-    "dislikesPrivateDesc": "Bu hesab beğenmədiklərini özündə saxlayır.",
     "dislikesPrivateTitle": "Sevimlilər məxfidir",
     "tabDislikes": "Bəyənilmir",
     "replyThread": {
@@ -4705,7 +4701,6 @@
     "backToTop": "Yuxarı qayıt",
     "noImages": "Hələ şəkil yoxdur",
     "noPlans": "Abunə planı yoxdur",
-    "noPlansSub": "Bu yaradıcı hələ plan qurmayıb",
     "tabPlaylists": "Səsləndirmə siyahıları",
     "offerNotePlaceholder": "Qeyd əlavə et (istəyə bağlı)",
     "noPostsYet": "Hələlik heç bir yazı yoxdur",
@@ -4811,8 +4806,6 @@
     "tabArticles": "Məqalələr",
     "articlesEmptyTitle": "Hələ məqalə yoxdur",
     "likesEmptyOwn": "Bəyəndiyiniz paylaşımlar burada görünür. Parametrlərdə Bəyənmələrimi göstər seçimini aktiv etməsəniz, onları yalnız siz görürsünüz.",
-    "likesEmptyOther": "Hələ heç nə bəyənilməyib.",
-    "likesPrivateDesc": "Bu hesab bəyənmələrini gizli saxlayır.",
     "unavailable": "Profil əlçatan deyil"
   },
   "tv": {
@@ -7507,8 +7500,6 @@
     "notFollowingAnyone": "Heç kimi təqib etmir",
     "noMatches": "\"{{query}}\" üçün uyğun nəticə yoxdur",
     "privateTitle": "Bu hesab şəxsi hesabdır",
-    "privateBody": "{{name}} öz təqibçi və təqib etdiyi siyahısını gizli saxlamağı seçib.",
-    "privateBodyGeneric": "Bu istifadəçi öz təqibçi və təqib etdiyi siyahısını gizli saxlamağı seçib.",
     "noRequests": "Gözləyən təqib xahişi yoxdur",
     "accept": "Qəbul et",
     "decline": "Rədd et",
@@ -7553,7 +7544,6 @@
   "reactionInfo": {
     "title": "Reaksiyalar",
     "privateTitle": "Reaksiyalar məxfidir",
-    "privateDescription": "Bu siyahıya yalnız yazı müəllifi baxa bilər.",
     "empty": "Hələ reaksiya yoxdur",
     "anonymous": "{{count}} anonim nişan sahiblərindən bəyənir",
     "privateLikes": "Gizli bəyənmələr: {{total}}",
@@ -13756,7 +13746,6 @@
     "credits": "{{count}} göndəriş krediti",
     "topUpTitle": "Yuxarı doldurun və qənaət edin",
     "discount": "{{percent}}% endirim",
-    "noDiscount": "Tam qiymət",
     "total": "Ümumi ${{usd}}, token-də ödənilib",
     "buy": "Kredit alın",
     "buying": "Ödəniş gözlənilir…",

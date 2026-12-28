@@ -44,14 +44,14 @@ const CoachSuggestions: React.FC<CoachSuggestionsProps> = ({ status, flags, onDi
   if (flags.length === 0) {
     return (
       <View
-        className="flex-row items-center rounded-xl px-3 py-2"
-        style={{ gap: 8, backgroundColor: "rgba(16,185,129,0.08)", borderWidth: 1, borderColor: "rgba(52,211,153,0.25)" }}
+        className="flex-row items-center py-1"
+        style={{ gap: 8 }}
       >
-        <Icon name="Check" size={14} color="#A7F3D0" />
-        <Text style={{ flex: 1, fontSize: 12, color: "#A7F3D0" }}>{t("conversation.coach.allClear")}</Text>
+        <Icon name="Check" size={14} color="#FFFFFF" />
+        <Text style={{ flex: 1, fontSize: 12, color: "#FFFFFF" }}>{t("conversation.coach.allClear")}</Text>
         {onClear && (
           <Pressable onPress={onClear} hitSlop={HIT} accessibilityRole="button" accessibilityLabel={t("conversation.coach.dismiss")}>
-            <Icon name="X" size={14} color="#A7F3D0" />
+            <Icon name="X" size={14} color="#A1A1AA" />
           </Pressable>
         )}
       </View>
@@ -63,18 +63,15 @@ const CoachSuggestions: React.FC<CoachSuggestionsProps> = ({ status, flags, onDi
       {flags.map((flag, index) => (
         <View
           key={`${flag.kind}-${index}`}
-          className="flex-row items-start rounded-xl px-3 py-2.5"
-          style={{ gap: 10, backgroundColor: "rgba(245,158,11,0.08)", borderWidth: 1, borderColor: "rgba(251,191,36,0.25)" }}
+          className="flex-row items-start py-1.5"
+          style={{ gap: 10 }}
         >
-          <View style={{ marginTop: 2 }}>
-            <Icon name="Sparkles" size={14} color="#FDE68A" />
-          </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 12, fontWeight: "700", color: "#FDE68A" }}>
+            <Text style={{ fontSize: 12, fontWeight: "600", color: "#FFFFFF" }}>
               {t(`conversation.coach.kind.${flag.kind}`)}
             </Text>
             {!!flag.quote && (
-              <Text numberOfLines={2} style={{ marginTop: 2, fontSize: 12, fontStyle: "italic", color: "#A6A9AC" }}>
+              <Text numberOfLines={2} style={{ marginTop: 2, fontSize: 12, color: "#A6A9AC" }}>
                 “{flag.quote}”
               </Text>
             )}

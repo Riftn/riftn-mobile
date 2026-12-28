@@ -1200,7 +1200,6 @@
     "a0c2876a0618": "交易已提交 ({{value1}})。确认尚在进行中。检查其状态后再次发送。",
     "a14162de0c7a": "一副新的无线耳机",
     "a196db0f860b": "一个舞者空中跳跃，周围溅起水花",
-    "a1a5936d3b0f": "最大",
     "a1e758501d2a": "此设备无法创建密钥",
     "a24c4be46c63": "项目评审不可用",
     "a26c02fdb7ba": "交易收据超时。请重试。",
@@ -4109,7 +4108,6 @@
     "viewAll": "查看全部",
     "noTransactionsYet": "还没有交易",
     "active": "活跃",
-    "total": "总计",
     "estMonthlySpend": "预计月支出",
     "withdraw": "提取",
     "buy": "购买",
@@ -4671,10 +4669,8 @@
     "title": "页面找不着"
   },
   "profile": {
-    "dislikesEmptyOther": "目前没有不喜欢的内容。",
     "dislikesEmptyOwn": "不喜欢的帖子会从你的动态中消失并出现在这里。取消不喜欢可以将帖子恢复。",
     "dislikesEmptyTitle": "暂无点赞",
-    "dislikesPrivateDesc": "这个账号保持其不喜欢的内容不公开。",
     "dislikesPrivateTitle": "不喜欢是私密的",
     "tabDislikes": "点赞",
     "replyThread": {
@@ -4705,7 +4701,6 @@
     "backToTop": "回到顶部",
     "noImages": "还没有图片",
     "noPlans": "没有订阅方案",
-    "noPlansSub": "这位创作者还没有设置方案",
     "tabPlaylists": "播放列表",
     "offerNotePlaceholder": "加条备注（可不填）",
     "noPostsYet": "暂无帖子",
@@ -4811,8 +4806,6 @@
     "tabArticles": "文章",
     "articlesEmptyTitle": "还没有文章",
     "likesEmptyOwn": "你点赞的帖子会显示在这里。除非你在设置中开启“向所有人展示我的点赞”，否则只有你能看到。",
-    "likesEmptyOther": "还没有点赞任何内容。",
-    "likesPrivateDesc": "这个账号不公开自己的点赞。",
     "unavailable": "个人资料不可用"
   },
   "tv": {
@@ -7507,8 +7500,6 @@
     "notFollowingAnyone": "没有关注任何人",
     "noMatches": "找不到“{{query}}”匹配项",
     "privateTitle": "此账号是私密的",
-    "privateBody": "{{name}} 已选择将其关注者和正在关注列表设为私密。",
-    "privateBodyGeneric": "此用户已选择将其关注者和正在关注列表设为私密。",
     "noRequests": "没有待处理的关注请求",
     "accept": "接受",
     "decline": "拒绝",
@@ -7553,7 +7544,6 @@
   "reactionInfo": {
     "title": "反应",
     "privateTitle": "反应是私密的",
-    "privateDescription": "只有帖子作者可以查看此列表。",
     "empty": "还没有反应",
     "anonymous": "{{count}} 来自匿名徽章持有者的赞",
     "privateLikes": "私密点赞：{{total}}",
@@ -13803,7 +13793,6 @@
     "credits": "{{count}} 个发布积分",
     "topUpTitle": "充值并节省",
     "discount": "{{percent}}% 折扣",
-    "noDiscount": "全价",
     "total": "总计 {{usd}} 美元，以 代币 支付",
     "buy": "购买积分",
     "buying": "等待付款…",

@@ -1847,7 +1847,6 @@
     "a0c2876a0618": "Tranzakció elküldve ({{value1}}). A megerősítés még várat. Ellenőrizd a státuszát, mielőtt újra küldesz.",
     "a14162de0c7a": "Egy új pár ingyenes fülhallgató",
     "a196db0f860b": "Egy táncos a levegőben, vízcseppek körül",
-    "a1a5936d3b0f": "Max",
     "a1e758501d2a": "Nem sikerült létrehozni egy passzszót ez a device-en.",
     "a24c4be46c63": "A projekt felülvizsgálata nem elérhető",
     "a26c02fdb7ba": "A tranzakciói igazolvány időtúllépett. Kérjük, próbálja újra.",
@@ -4135,7 +4134,6 @@
     "viewAll": "Összes megtekintése",
     "noTransactionsYet": "Még nincsenek tranzakciók",
     "active": "Aktív",
-    "total": "Összesen",
     "estMonthlySpend": "Becsült havi kiadás",
     "withdraw": "Kifizetés",
     "buy": "Vásárlás",
@@ -4697,9 +4695,7 @@
     "title": "Az oldal nem található"
   },
   "profile": {
-    "dislikesPrivateDesc": "Ez a fiók megtartja magának a nemtetszéseit.",
     "dislikesPrivateTitle": "A nemtetszések privátak",
-    "dislikesEmptyOther": "Még semmi.",
     "dislikesEmptyOwn": "A nem tetsző bejegyzések eltűnnek a hírfolyamaidból, és itt jelennek meg. Vond vissza a nemtetszést, hogy visszahozd a bejegyzést.",
     "dislikesEmptyTitle": "Még nincs nemtetszés",
     "tabDislikes": "Nemtetszések",
@@ -4731,7 +4727,6 @@
     "backToTop": "Vissza a tetejére",
     "noImages": "Még nincsenek képek",
     "noPlans": "Nincsenek előfizetési csomagok",
-    "noPlansSub": "Ez az alkotó még nem hozott létre csomagot",
     "tabPlaylists": "Játéklisták",
     "offerNotePlaceholder": "Írj egy üzenetet (nem kötelező)",
     "noPostsYet": "Még nincsenek bejegyzések",
@@ -4837,8 +4832,6 @@
     "tabArticles": "Cikkek",
     "articlesEmptyTitle": "Még nincsenek cikkek",
     "likesEmptyOwn": "Az általad kedvelt bejegyzések itt jelennek meg. Csak te látod őket, hacsak be nem kapcsolod a Kedveléseim megjelenítése opciót a Beállításokban.",
-    "likesEmptyOther": "Még nincs kedvelés.",
-    "likesPrivateDesc": "Ez a fiók megtartja magának a kedveléseit.",
     "unavailable": "A profil nem érhető el"
   },
   "tv": {
@@ -7537,8 +7530,6 @@
     "notFollowingAnyone": "Nem követ senkit",
     "noMatches": "Nincs találat erre: \"{{query}}\"",
     "privateTitle": "Ez a fiók privát",
-    "privateBody": "{{name}} úgy döntött, hogy privátban tartja követői és követett személyek listáját.",
-    "privateBodyGeneric": "Ez a felhasználó úgy döntött, hogy privátban tartja követői és követett személyek listáját.",
     "noRequests": "Nincsenek függőben lévő követési kérések",
     "accept": "Elfogadás",
     "decline": "Elutasítás",
@@ -7583,7 +7574,6 @@
   "reactionInfo": {
     "title": "Reakciók",
     "privateTitle": "A reakciók privátak",
-    "privateDescription": "Ezt a listát csak a bejegyzés szerzője tekintheti meg.",
     "empty": "Még nincsenek reakciók",
     "anonymous": "{{count}} kedveli a névtelen jelvénytulajdonosokat",
     "privateLikes": "Privát kedvelések: {{total}}",
@@ -13785,7 +13775,6 @@
     "credits": "{{count}} posztkredit",
     "topUpTitle": "Feltöltés és megtakarítás",
     "discount": "{{percent}}% kedvezmény",
-    "noDiscount": "Teljes ár",
     "total": "Összesen ${{usd}}, fizetve tokenek-ban",
     "buy": "Kreditek vásárlása",
     "buying": "Fizetésre vár…",

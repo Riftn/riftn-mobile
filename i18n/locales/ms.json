@@ -1821,7 +1821,6 @@
     "a0c2876a0618": "Transaksi disiarkan ({{value1}}). Pengesahan masih dalam proses. Semak statusnya sebelum menghantar semula.",
     "a14162de0c7a": "sepasang earbud nirkabel baru",
     "a196db0f860b": "Seorang penari tengah melompat dengan air menyembur di sekelilingnya",
-    "a1a5936d3b0f": "Maks",
     "a1e758501d2a": "Tidak dapat membuat kunci akses pada peranti ini.",
     "a24c4be46c63": "Ulasan projek tidak tersedia",
     "a26c02fdb7ba": "Resit transaksi melebihi masa. Sila cuba semula.",
@@ -4385,7 +4384,6 @@
     "viewAll": "Lihat semua",
     "noTransactionsYet": "Belum ada transaksi",
     "active": "Aktif",
-    "total": "Jumlah",
     "estMonthlySpend": "Anggaran perbelanjaan bulanan",
     "withdraw": "Tarik balik",
     "buy": "Beli",
@@ -4947,9 +4945,7 @@
     "title": "Halaman Tidak Ditemui"
   },
   "profile": {
-    "dislikesPrivateDesc": "Akaun ini menyimpan tidak sukanya sendiri.",
     "dislikesPrivateTitle": "Tidak suka adalah peribadi",
-    "dislikesEmptyOther": "Belum ada apa-apa.",
     "dislikesEmptyOwn": "Siaran yang anda tidak suka keluar dari suapan anda dan dipaparkan di sini. Batalkan tidak suka untuk mengembalikan siaran.",
     "dislikesEmptyTitle": "Belum ada tidak suka",
     "tabDislikes": "Tidak Suka",
@@ -4981,7 +4977,6 @@
     "backToTop": "Kembali ke atas",
     "noImages": "Belum ada imej",
     "noPlans": "Tiada pelan langganan",
-    "noPlansSub": "Pencipta ini belum menyediakan sebarang pelan",
     "tabPlaylists": "Senarai main",
     "offerNotePlaceholder": "Tambah nota (pilihan)",
     "noPostsYet": "Tiada siaran lagi",
@@ -5087,8 +5082,6 @@
     "tabArticles": "Artikel",
     "articlesEmptyTitle": "Belum ada artikel",
     "likesEmptyOwn": "Siaran yang anda suka dipaparkan di sini. Hanya anda yang boleh melihatnya melainkan anda menghidupkan Tunjukkan suka saya dalam Tetapan.",
-    "likesEmptyOther": "Belum ada yang disukai.",
-    "likesPrivateDesc": "Akaun ini merahsiakan sukanya.",
     "unavailable": "Profil tidak tersedia"
   },
   "tv": {
@@ -7783,8 +7776,6 @@
     "notFollowingAnyone": "Tidak mengikuti sesiapa pun",
     "noMatches": "Tiada padanan untuk \"{{query}}\"",
     "privateTitle": "Akaun ini peribadi",
-    "privateBody": "{{name}} telah memilih untuk merahsiakan senarai pengikut dan yang diikuti mereka.",
-    "privateBodyGeneric": "Pengguna ini telah memilih untuk merahsiakan senarai pengikut dan yang diikuti mereka.",
     "noRequests": "Tiada permintaan ikut yang tertunda",
     "accept": "Terima",
     "decline": "Tolak",
@@ -7829,7 +7820,6 @@
   "reactionInfo": {
     "title": "Tindak balas",
     "privateTitle": "Tindak balas adalah peribadi",
-    "privateDescription": "Hanya pengarang hantaran boleh melihat senarai ini.",
     "empty": "Belum ada reaksi",
     "anonymous": "{{count}} suka daripada pemegang lencana tanpa nama",
     "privateLikes": "Suka peribadi: {{total}}",
@@ -14024,7 +14014,6 @@
     "credits": "{{count}} kredit siaran",
     "topUpTitle": "Tambah dan simpan",
     "discount": "{{percent}}% diskaun",
-    "noDiscount": "Harga penuh",
     "total": "Jumlah ${{usd}}, dibayar dalam token",
     "buy": "Beli kredit",
     "buying": "Menunggu pembayaran…",
