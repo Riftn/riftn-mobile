@@ -22265,6 +22265,7 @@
     "daysAgo": "{{n}} d ago",
     "daysN": "{{n}} days",
     "delete": "Delete",
+    "downloadFile": "Download file",
     "deleteBook": "Delete book",
     "deleteBookBody": "Readers lose access to chapters they haven’t bought. Books people paid for are hidden, not deleted.",
     "deleted": "Book deleted",

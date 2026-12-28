@@ -22278,6 +22278,7 @@
     "daysAgo": "il y a {{n}} j",
     "daysN": "{{n}} jours",
     "delete": "Supprimer",
+    "downloadFile": "Télécharger le fichier",
     "deleteBook": "Supprimer le livre",
     "deleteBookBody": "Les lecteurs perdent l'accès aux chapitres qu'ils n'ont pas achetés. Les livres payés sont masqués, pas supprimés.",
     "deleted": "Livre supprimé",

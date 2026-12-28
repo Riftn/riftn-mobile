@@ -337,6 +337,7 @@ export const BOOKS_COPY = {
   releaseAt: 'Release',
   releaseNow: 'Now',
   chapterAdded: 'Chapter added',
+  downloadFile: 'Download file',
   deleteBook: 'Delete book',
   deleteBookBody: 'Readers lose access to chapters they haven’t bought. Books people paid for are hidden, not deleted.',
   deleted: 'Book deleted',

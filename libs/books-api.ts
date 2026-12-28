@@ -270,6 +270,8 @@ export const booksApi = {
   updateHighlight: (hid: string, body: { note?: string; color?: HighlightColor }) => authed<Highlight>(`/highlights/${hid}`, { method: 'PATCH', body }),
   deleteHighlight: (hid: string) => authed<{ ok: boolean }>(`/highlights/${hid}`, { method: 'DELETE' }),
   assistantContext: (id: string, upTo: number) => authed<{ title: string; author: string; upTo: number; text: string }>(`/${id}/assistant-context`, { params: { upTo } }),
+  /** The author's own copy of the whole book, as an EPUB. */
+  epub: (id: string) => authed<{ name: string; data: string }>(`/${id}/epub`, { timeoutMs: 60_000 }),
   stats: (id: string) => authed<BookStats>(`/${id}/stats`),
 };
 

@@ -22274,6 +22274,7 @@
     "daysAgo": "hace {{n}} d",
     "daysN": "{{n}} días",
     "delete": "Eliminar",
+    "downloadFile": "Descargar archivo",
     "deleteBook": "Eliminar libro",
     "deleteBookBody": "Los lectores pierden el acceso a los capítulos que no han comprado. Los libros que alguien pagó se ocultan, no se eliminan.",
     "deleted": "Libro eliminado",

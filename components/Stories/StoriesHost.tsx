@@ -19,7 +19,7 @@ import type { MadeFilter } from "../../services/made-filters.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import StoryCreator from "./StoryCreator";
 
-/** iPhone: how long the viewer's page takes to leave before a window can go up over the app. */
+/** iPhone: how long the viewer's page takes to leave before another page or window can go up over the app. */
 const IOS_AFTER_VIEWER_MS = 450;
 
 /** Launch is well over by then: the code behind a live, a stage or an event in the row is read ahead of the tap. */
@@ -58,6 +58,11 @@ export default function StoriesHost() {
     let seen = false;
     let requested: unknown = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
+    let leftAt = 0;
+    const left = () => {
+      leftAt = Date.now();
+      setViewerLeftAt(leftAt);
+    };
     const sync = () => {
       if (retry) clearTimeout(retry);
       retry = null;
@@ -78,11 +83,18 @@ export default function StoriesHost() {
           // Its page was left (Back, the Android key, a link clearing the
           // way): the Moments are closed too.
           seen = false;
-          setViewerLeftAt(Date.now());
+          left();
           closeStoryViewer();
           return;
         }
         if (requested === viewer) return;
+        // iPhone: the next person's Moments opened while the last page was
+        // still fading out left the screen white and stuck.
+        const wait = Platform.OS === "ios" ? leftAt + IOS_AFTER_VIEWER_MS - Date.now() : 0;
+        if (wait > 0) {
+          retry = setTimeout(sync, wait);
+          return;
+        }
         requested = viewer;
         (nav.navigate as (name: string) => void)(ScreenNames.StoryViewer);
         return;
@@ -90,7 +102,7 @@ export default function StoriesHost() {
       seen = false;
       requested = null;
       if (!found?.stack.key || !found.stack.routes) return;
-      setViewerLeftAt(Date.now());
+      left();
       const { stack, index } = found;
       const routes = found.stack.routes;
       const top = stack.index ?? routes.length - 1;
