@@ -1,7 +1,7 @@
 import { applyEngagement, peekEngagement, clearAllEngagement, engagementGeneration } from "../../libs/engagementCache";
 import { __resetScrollActivityForTests, LIST_QUIET_MS, setFeedScrolling } from "../../libs/scrollActivity";
 import { QueryClient } from "@tanstack/react-query";
-import { cacheConfirmedReaction, mergeLiveCounts } from "../../libs/liveCounts";
+import { cacheConfirmedReaction, mergeLiveCounts, refreshEditedPosts } from "../../libs/liveCounts";
 
 /**
  * The head poll's second job. Three properties have to hold or it does more
@@ -276,4 +276,32 @@ it("ignores a vote that finished after changing accounts", () => {
     reactionCounts: { like: 1 },
   }, previous);
   expect(client.getQueryData(KEY)).toBe(current);
+});
+
+describe("refreshEditedPosts", () => {
+  it("brings a post edited elsewhere up to date once, words only, and leaves the rest alone", async () => {
+    const client = new QueryClient();
+    const other = { tokenId: 902, name: "Other" };
+    client.setQueryData(KEY, feed([{ tokenId: 901, name: "Old", description: "Old words", views: 5 }, other]), { updatedAt: 123 });
+    const editedAt = new Date().toISOString();
+    const load = jest.fn(async () => ({ name: "New", description: "New words", views: 99 }));
+    await refreshEditedPosts(client, [{ tokenId: 901, editedAt }, { tokenId: 902 }], load);
+    await refreshEditedPosts(client, [{ tokenId: 901, editedAt }], load);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(rowsIn(client)[0]).toEqual({ tokenId: 901, name: "New", description: "New words", views: 5 });
+    expect(rowsIn(client)[1]).toBe(other);
+    expect(client.getQueryState(KEY)?.dataUpdatedAt).toBe(123);
+  });
+
+  it("skips old edits and asks again after a failure", async () => {
+    const client = new QueryClient();
+    client.setQueryData(KEY, feed([{ tokenId: 903, name: "Old" }]));
+    const load = jest.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ name: "New" });
+    await refreshEditedPosts(client, [{ tokenId: 903, editedAt: "2020-01-01T00:00:00Z" }], load);
+    expect(load).not.toHaveBeenCalled();
+    const row = { tokenId: 903, editedAt: new Date().toISOString() };
+    await refreshEditedPosts(client, [row], load);
+    await refreshEditedPosts(client, [row], load);
+    expect(rowsIn(client)[0].name).toBe("New");
+  });
 });

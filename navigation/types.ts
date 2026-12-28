@@ -166,7 +166,7 @@ export type AppStackParamList = {
     menuAfterDrawer?: boolean;
   };
   /** dehub.io/app/post/:tokenId/info */
-  [ScreenNames.PostInfo]: { tokenId: string; tab?: 'ownership'; offerId?: string; offerEntry?: number };
+  [ScreenNames.PostInfo]: { tokenId: string; tab?: 'ownership'; mint?: boolean; offerId?: string; offerEntry?: number };
   [ScreenNames.ImageViewer]: {
     galleryKey?: string;
     imageUrl?: string;

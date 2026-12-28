@@ -471,7 +471,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     openSignIn();
   };
 
-  const loading = <PageContentSkeleton shape="tiles" count={6} />;
+  const loading = <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />;
 
   // Browse: the same layout as the Fractions grid. Search, sort chips, the
   // listing count with the floor, then the cards. Prices stay in the coin
@@ -709,7 +709,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
         </Pressable>
         </PaneRow>
       )}
-      ListEmptyComponent={activity.isLoading ? loading : activity.isLoadingError ? <LoadErrorState art="nfts" onRetry={activity.refetch} /> : (
+      ListEmptyComponent={activity.isLoading ? <PageContentSkeleton count={8} /> : activity.isLoadingError ? <LoadErrorState art="nfts" onRetry={activity.refetch} /> : (
         <PageEmpty icon="stats" title={t("nftMarket.noActivity", { defaultValue: "Nothing here yet" })} />
       )}
     />

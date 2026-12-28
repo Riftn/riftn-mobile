@@ -214,7 +214,7 @@ export default function PacksScreen() {
             >
               <View style={{ gap: 8 }}>
                 {owned.isLoading ? (
-                  <PageContentSkeleton section />
+                  <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
                 ) : (
                   <>
                     {mine.map((p) => <PackCard key={p.id} pack={p} />)}
@@ -261,7 +261,7 @@ export default function PacksScreen() {
         <PageSection title={t("creatorPacks.popular")}>
           <View style={{ gap: 8 }}>
             {popular.isLoading ? (
-              <PageContentSkeleton section count={7} />
+              <PageContentSkeleton section count={7} style={{ paddingHorizontal: 0 }} />
             ) : popular.data?.length ? (
               popular.data.map((pack) => (
                 <PackCard

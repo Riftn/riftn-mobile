@@ -782,7 +782,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           )}
 
           {hydrating ? (
-            <PageContentSkeleton style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
           ) : list.length === 0 ? (
             <PageEmpty
               icon="accounts"

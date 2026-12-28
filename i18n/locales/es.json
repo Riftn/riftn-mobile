@@ -21247,7 +21247,7 @@
     "requestsTomorrow": "Solicitudes en espera: primer bocado mañana",
     "open": "Abrir {{pet}}",
     "feed": "Dar un bocado",
-    "fed": "{{pet}} se comió tu bocado",
+    "fed": "Alimentaste a {{pet}}",
     "fedBy": "{{name}} alimentó a {{pet}}",
     "treatBy": "{{name}} le dio un premio a {{pet}}",
     "mealBy": "El regalo de {{name}} es un banquete para {{pet}}",

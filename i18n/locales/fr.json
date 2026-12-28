@@ -21251,7 +21251,7 @@
     "requestsTomorrow": "Demandes en attente : premier en-cas demain",
     "open": "Ouvrir {{pet}}",
     "feed": "Donner un en-cas",
-    "fed": "{{pet}} a mangé ton en-cas",
+    "fed": "Tu as nourri {{pet}}",
     "fedBy": "{{name}} a nourri {{pet}}",
     "treatBy": "{{name}} a donné une friandise à {{pet}}",
     "mealBy": "Le cadeau de {{name}} est un festin pour {{pet}}",

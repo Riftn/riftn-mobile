@@ -246,7 +246,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           }
         >
           {portfolio.isLoading ? (
-            <PageContentSkeleton section shape="tiles" count={4} style={{ paddingVertical: 12 }} />
+            <PageContentSkeleton section shape="tiles" count={4} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
           ) : portfolio.isLoadingError && allPositions.length === 0 ? (
             // A failed lookup is not "you hold nothing". Gated on an empty list so
             // a failed background refetch keeps the cached holdings on screen.

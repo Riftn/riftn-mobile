@@ -218,7 +218,7 @@ export function CommandSections({ parts }: { parts: CommandPart[] }) {
         <Card title={t("commandCentre.engagement")}>
           <PageTabs value={engRange} onChange={setEngRange} tabs={ENG_RANGES.map((id) => ({ id, label: id }))} style={{ paddingHorizontal: 0, paddingVertical: 0 }} />
           {analytics.isLoading ? (
-            <PageContentSkeleton style={{ marginVertical: 32 }} />
+            <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
           ) : analytics.isLoadingError ? (
             <LoadErrorState compact onRetry={() => void analytics.refetch()} />
           ) : (
@@ -277,7 +277,7 @@ export function CommandSections({ parts }: { parts: CommandPart[] }) {
         {/* Recent activity */}
         <Card title={t("commandCentre.recentActivity")}>
           {activity.isLoading ? (
-            <PageContentSkeleton section />
+            <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
           ) : activityError ? (
             <LoadErrorState compact onRetry={() => void activity.refetch()} />
           ) : (activity.data ?? []).length === 0 ? (

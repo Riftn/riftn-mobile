@@ -180,10 +180,12 @@ export default function PostInfoScreen() {
   const [editing, setEditing] = useState(false);
   // Owner only: Post Info is split into tabs; one date range across them.
   const fromOffer = route.params?.tab === "ownership";
-  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">(fromOffer ? "ownership" : "overview");
+  // The Converter's Mint link comes straight to the sheet.
+  const toMint = route.params?.mint === true;
+  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">(fromOffer || toMint ? "ownership" : "overview");
   useEffect(() => {
-    setInfoTab(fromOffer ? "ownership" : "overview");
-  }, [fromOffer, route.params]);
+    setInfoTab(fromOffer || toMint ? "ownership" : "overview");
+  }, [fromOffer, toMint, route.params]);
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
   // 24 hours is Reach-only and Custom is Reach and Overview; Earnings counts
   // in fixed windows.
@@ -299,6 +301,10 @@ export default function PostInfoScreen() {
   };
 
   const [mintSheet, setMintSheet] = useState(false);
+  const openMint = toMint && isOwner && isUnminted && DIGITAL_PURCHASES_ENABLED;
+  useEffect(() => {
+    if (openMint) setMintSheet(true);
+  }, [openMint]);
   const handleMint = async (chosenChainId: number, edition?: EditionChoice) => {
     if (!post?.tokenId) return;
     const ok = await mint(Number(post.tokenId), chainId, chosenChainId, edition);

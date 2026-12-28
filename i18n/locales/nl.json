@@ -21497,7 +21497,7 @@
     "requestsTomorrow": "Wachtende verzoeken: eerste snack morgen",
     "open": "{{pet}} openen",
     "feed": "Geef een snack",
-    "fed": "{{pet}} heeft je snack opgegeten",
+    "fed": "Je gaf {{pet}} te eten",
     "fedBy": "{{name}} gaf {{pet}} te eten",
     "treatBy": "{{name}} gaf {{pet}} een traktatie",
     "mealBy": "Het cadeau van {{name}} is een feestmaal voor {{pet}}",

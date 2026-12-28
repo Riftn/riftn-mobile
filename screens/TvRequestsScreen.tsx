@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenHeader from '../components/ScreenHeader';
 import { PageEmpty, usePageTop } from "../components/page/PageKit";
+import { useFlatPage } from "../components/page/openPage";
 import Icon from '../components/ui/Icon';
 import { GLASS_SHADOW } from '../components/ui/GlassIndicator';
 import { KitButton } from '../components/page/PageKit';
@@ -53,6 +54,7 @@ export default function TvRequestsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const pageTop = usePageTop(16);
+  const flat = useFlatPage();
   const [requests, setRequests] = useState<TvRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -154,7 +156,7 @@ export default function TvRequestsScreen() {
         ListHeaderComponent={<NowOnTvCard onChange={setOnTv} />}
         ListEmptyComponent={
           onTv ? null : loading ? (
-            <PageContentSkeleton style={{ paddingTop: 0 }} />
+            <PageContentSkeleton section pane style={{ paddingHorizontal: flat ? 0 : 16 }} />
           ) : failed ? (
             <LoadErrorState art="tv" gutter={16} onRetry={load} />
           ) : (

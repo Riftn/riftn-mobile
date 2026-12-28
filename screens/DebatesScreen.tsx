@@ -40,6 +40,7 @@ import {
   type Debate, type DebateBoard, type DebateMatch, type DebateSide, type DebateVolunteer, type Me, type VolunteerSide,
 } from '../libs/debates';
 import { topicsForPage } from '../libs/debate-topics';
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { personHandle, someone } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { pollLoaded } from "../libs/poll-loaded";
@@ -599,7 +600,7 @@ export default function DebatesScreen() {
         ) : null}
 
         {query.isLoading ? (
-          <PageSection><View style={{ height: 180 }} /></PageSection>
+          <PageSection><PageContentSkeleton section shape="article" count={3} style={{ paddingHorizontal: 0 }} /></PageSection>
         ) : single && !board?.debates.length ? (
           <PageEmpty
             icon="debates"

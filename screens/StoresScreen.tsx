@@ -299,7 +299,7 @@ export default function StoresScreen() {
           }
           ListEmptyComponent={
             shelves ? null : isLoading ? (
-              <PageContentSkeleton shape="tiles" count={4} />
+              <PageContentSkeleton section shape="tiles" count={4} style={{ paddingHorizontal: 0 }} />
             ) : isLoadingError ? (
               <LoadErrorState art="stores" onRetry={refetch} />
             ) : plain && canSell ? null : (
