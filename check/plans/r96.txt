@@ -1,0 +1,8 @@
+h01-profile | link https://riftn.com/happygolucky ; wait 50
+h02-list | swipe 360 1150 360 500 400 ; wait 4 ; tap List view ; wait 25 ; shot list
+h03-down | swipe 360 1150 360 650 400 ; wait 40 ; shot down1
+h04-tap | xy 360 1150 ; wait 9 ; views t1 ; wait 14 ; shot tapped ; wait 14
+h05-next | swipe 360 1000 360 250 250 ; wait 14 ; swipe 360 1000 360 250 250 ; wait 14 ; views n2 ; wait 5
+h06-back | back ; wait 20 ; shot back1
+h07-again | xy 360 1150 ; wait 3 ; back ; wait 20 ; shot back2
+h08-again2 | xy 360 1150 ; wait 25 ; views a2 ; shot tapped2
