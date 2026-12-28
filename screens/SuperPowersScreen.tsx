@@ -56,6 +56,7 @@ import BuyDhbSheet from "../components/Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import SheetEmpty from "../components/ui/SheetEmpty";
@@ -183,7 +184,11 @@ export default function SuperPowersScreen() {
           onSelect={power => setSelectedKey(power.key)}
           core={
             loadingStatus ? (
-              <PageContentSkeleton />
+              <View accessibilityRole="progressbar" accessibilityLabel={t("common.loading")} style={{ alignItems: "center", gap: 12 }}>
+                <SkeletonBlock style={{ width: 88, height: 16 }} />
+                <SkeletonBlock style={{ width: 40, height: 30 }} />
+                <SkeletonBlock style={{ width: 132, height: 10 }} />
+              </View>
             ) : status?.tier ? (
               <>
                 {badgeImage(status.tier) ? (
@@ -296,9 +301,7 @@ export default function SuperPowersScreen() {
         {/* ── The ladder ───────────────────────────────────────────────── */}
         {ladderFailed && statusFailed && !status ? null : <PageSection title={t("superpowers.whatEachTierGrants")}>
         {loadingLadder ? (
-          <View style={styles.loading}>
-            <PageContentSkeleton />
-          </View>
+          <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
         ) : ladderFailed ? (
           <LoadErrorState compact onRetry={refetchLadder} />
         ) : (
@@ -429,7 +432,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: systemColors.background },
   content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET + 24 },
   intro: { color: systemColors.mutedForeground, fontSize: 13, lineHeight: 19, paddingHorizontal: 16 },
-  loading: { paddingVertical: 32, alignItems: "center" },
 
   wheel: { marginTop: 12 },
   panel: { gap: 12 },

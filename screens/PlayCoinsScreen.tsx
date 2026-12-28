@@ -322,7 +322,7 @@ const PlayCoinsScreen = () => {
       <ScreenHeader title={t('games.playcoins.title')} icon="wallet" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }} keyboardShouldPersistTaps="handled">
         {isLoading ? (
-          <PageContentSkeleton style={{ marginTop: 40 }} />
+          <PageContentSkeleton count={6} style={{ marginBottom: 24 }} />
         ) : error && !data ? (
           <LoadErrorState art="wallet" onRetry={refetch} />
         ) : (

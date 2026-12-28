@@ -207,11 +207,13 @@ interface Props {
   queue: PetMoment[];
   /** Against its full size, for a small space. */
   scale?: number;
+  /** Who is watching, so their own snack reads "You fed". */
+  me?: string | null;
   /** How its walk has it leaning (see usePetWalk). */
   pose: SharedValue<PetPose>;
 }
 
-export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
+export default function PetOnAir({ pet, queue, scale = 1, me, pose }: Props) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   const moment = queue[0] ?? null;
@@ -267,7 +269,7 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
     line = grew.from === "egg" ? t("streamPet.hatchedLive", { pet: pet.name }) : t("streamPet.grew", { pet: pet.name, stage: t(`streamPet.stage.${grew.to}`) });
   } else if (moment && moment.kind !== "grew") {
     const words = { name: feederName(moment.by), pet: pet.name };
-    line = moment.kind === "meal" ? t("streamPet.mealBy", words) : moment.kind === "treat" ? t("streamPet.treatBy", words) : t("streamPet.fedBy", words);
+    line = moment.kind === "meal" ? t("streamPet.mealBy", words) : moment.kind === "treat" ? t("streamPet.treatBy", words) : me && moment.by.address?.toLowerCase() === me.toLowerCase() ? t("streamPet.fed", words) : t("streamPet.fedBy", words);
   }
 
   return (

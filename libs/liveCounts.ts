@@ -210,6 +210,46 @@ function patchCachedRows(queryClient: QueryClient, patch: (item: RawFeedRow) => 
   }
 }
 
+/** Older edits were already in the page when it was fetched or restored. */
+const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const EDITED_FIELDS = ["name", "description"] as const;
+/** The edit each post was last brought up to, or is being. */
+const seenEdits = new Map<string, string>();
+
+/**
+ * A post edited on the website kept its old words on the phone until the feed
+ * was pulled down. The poll says which posts were edited; those few are read
+ * again and only their words change, in place.
+ */
+export async function refreshEditedPosts(
+  queryClient: QueryClient,
+  rows: readonly RawFeedRow[],
+  load: (id: string) => Promise<RawFeedRow | null | undefined>,
+): Promise<void> {
+  await Promise.all(rows.map(async (row) => {
+    const id = idOf(row);
+    const editedAt = row.editedAt;
+    if (!id || typeof editedAt !== "string" || seenEdits.get(id) === editedAt) return;
+    if (Date.now() - Date.parse(editedAt) > EDIT_WINDOW_MS) return;
+    seenEdits.set(id, editedAt);
+    let fresh: RawFeedRow | null | undefined;
+    try {
+      fresh = await load(id);
+    } catch {
+      fresh = null;
+    }
+    // Asked again at the next poll.
+    if (!fresh) { seenEdits.delete(id); return; }
+    const words = fresh;
+    afterListsQuiet(() => patchCachedRows(queryClient, (item) => {
+      if (idOf(item) !== id || EDITED_FIELDS.every((field) => !(field in words) || item[field] === words[field])) return item;
+      const next = { ...item };
+      for (const field of EDITED_FIELDS) if (field in words) next[field] = words[field];
+      return next;
+    }));
+  }));
+}
+
 function patchCounts(item: RawFeedRow, row: RawFeedRow, fields: LiveFields): RawFeedRow {
   if (row === item) return item;
   let patch: RawFeedRow | undefined;

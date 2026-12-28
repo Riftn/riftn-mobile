@@ -23,7 +23,8 @@ import { AppState, type AppStateStatus } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getUnifiedFeedSignal, type UnifiedFeedParams } from "../services/feed.unified.service";
 import { engagementGeneration } from "../libs/engagementCache";
-import { mergeLiveCounts, type RawFeedRow, type ReactionPoll } from "../libs/liveCounts";
+import { getNFT } from "../services/nft.service";
+import { mergeLiveCounts, refreshEditedPosts, type RawFeedRow, type ReactionPoll } from "../libs/liveCounts";
 
 /** Rows pulled per poll. Also the ceiling on the count the pill can show. */
 const HEAD_SIZE = 20;
@@ -160,7 +161,8 @@ export function useNewPostsSignal({
     const rows = [...data.result, ...(data.visibleResult ?? [])] as unknown as RawFeedRow[];
     pendingRows.current = { rows, poll: data.poll };
     if (!scrolling?.current) flushLiveCounts();
-  }, [data, isFetchedAfterMount, flushLiveCounts, scrolling]);
+    void refreshEditedPosts(queryClient, rows, async (id) => (await getNFT(id, { allowAnonymous: true })).result as RawFeedRow);
+  }, [data, isFetchedAfterMount, flushLiveCounts, scrolling, queryClient]);
 
   const signal = useMemo(() => {
     const newest = chronological && newestCreatedAt ? Date.parse(newestCreatedAt) : NaN;

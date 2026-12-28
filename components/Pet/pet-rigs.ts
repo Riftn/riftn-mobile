@@ -504,6 +504,11 @@ const smooth = (v: number) => {
   return u * u * (3 - 2 * u);
 };
 
+/** Its round, as shares of the time it is out: walk, turn, walk home, turn back. */
+const WALK_OUT = 0.42;
+const TURNED = 0.55;
+const HOME = 0.88;
+
 /**
  * Where a pet is on its walk. The more it has grown the further and higher it
  * goes: a baby waddles a few steps, a legend crosses the picture. It rests at home,
@@ -522,15 +527,13 @@ export function petStep(look: PetLook, stage: number, seconds: number, room: num
   const u = (t - start) / walk.out;
   if (u <= 0) return still;
 
-  // Out by the middle, home by the end, turning round at both.
-  const back = u > 0.5;
-  const leg = back ? (u - 0.5) * 2 : u * 2;
+  // Out, a stop to turn round, home, and a last turn: it never slides while it turns.
+  const back = u > WALK_OUT;
+  const leg = back ? Math.max(0, Math.min(1, (u - TURNED) / (HOME - TURNED))) : u / WALK_OUT;
   const x = -far * (back ? 1 - smooth(leg) : smooth(leg));
-  const turnOut = smooth((u - 0.48) / 0.04);
-  const turnHome = smooth((u - 0.96) / 0.04);
-  const turned = -1 + 2 * turnOut * (1 - turnHome);
-  // Quick through the middle, where it is only an edge.
-  const dir = Math.sign(turned) * Math.sqrt(Math.abs(turned));
+  // A flat picture turning at an even pace: as wide as the angle it is seen from.
+  const angle = smooth((u - WALK_OUT) / (TURNED - WALK_OUT)) - smooth((u - HOME) / (1 - HOME));
+  const dir = -Math.cos(angle * Math.PI);
   const speed = 4 * leg * (1 - leg);
   if (flying) {
     const rise = Math.sin(u * Math.PI);

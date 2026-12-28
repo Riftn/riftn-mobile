@@ -564,7 +564,7 @@ function ConverterSession() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="link"
-                  onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) })}
+                  onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId), mint: true })}
                   hitSlop={6}
                 >
                   <Text className="text-theme-neutrals-50 text-xs underline">{t('postInfo.mintPost')}</Text>

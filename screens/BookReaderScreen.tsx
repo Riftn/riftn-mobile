@@ -21,6 +21,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import GrowingInput from "../components/ui/GrowingInput";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
@@ -571,6 +572,10 @@ export default function BookReaderScreen() {
         }
       />
       {paged ? (
+        <View style={styles.root}>
+        {book ? null : (
+          <View style={StyleSheet.absoluteFill}><PageContentSkeleton shape="article" count={5} /></View>
+        )}
         <KeepDarkScope>
           <PagedBook
             key={slug}
@@ -593,6 +598,7 @@ export default function BookReaderScreen() {
             onNeed={(n) => fetchChapter(n, true)}
           />
         </KeepDarkScope>
+        </View>
       ) : (
       <ScrollView
         ref={scrollRef}

@@ -517,7 +517,7 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
       </PageSection>
 
       <PageSection title={t('games.okey.rooms')}>
-        {isLoading ? <PageContentSkeleton /> : null}
+        {isLoading ? <PageContentSkeleton section style={{ paddingHorizontal: 0 }} /> : null}
         <View style={{ gap: 8 }}>
           {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => onOpen(r.id)} />)}
         </View>

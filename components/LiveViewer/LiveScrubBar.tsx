@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     boxShadow: "0 0 4px rgba(0,0,0,0.45)",
   },
-  labelSeat: { position: "absolute", left: -LABEL_WIDTH / 2, width: LABEL_WIDTH, bottom: 24, alignItems: "center" },
-  // White and solid like the LIVE tag, so it reads over the chat box it floats above.
+  labelSeat: { position: "absolute", left: -LABEL_WIDTH / 2, width: LABEL_WIDTH, bottom: 66, alignItems: "center" },
+  // White and solid like the LIVE tag, clear of the chat box and Share below it.
   label: {
     flexDirection: "row",
     alignItems: "center",

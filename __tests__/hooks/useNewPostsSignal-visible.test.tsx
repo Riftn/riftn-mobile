@@ -12,7 +12,8 @@ jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => mockClient,
 }));
 jest.mock('../../services/feed.unified.service', () => ({ getUnifiedFeedSignal: (...args: any[]) => mockFetch(...args) }));
-jest.mock('../../libs/liveCounts', () => ({ mergeLiveCounts: (...args: any[]) => mockMerge(...args) }));
+jest.mock('../../libs/liveCounts', () => ({ mergeLiveCounts: (...args: any[]) => mockMerge(...args), refreshEditedPosts: jest.fn() }));
+jest.mock('../../services/nft.service', () => ({ getNFT: jest.fn() }));
 import { useNewPostsSignal } from '../../hooks/useNewPostsSignal';
 
 beforeEach(() => {

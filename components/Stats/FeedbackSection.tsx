@@ -250,7 +250,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
           title={t("stats.feedback.wallTitle", "What people say")}
           style={styles.card}
         >
-          {feedback.isPending ? <PageContentSkeleton /> : null}
+          {feedback.isPending ? <PageContentSkeleton section style={{ paddingHorizontal: 0 }} /> : null}
           {wall}
           {feedback.isError ? (
             <LoadErrorState compact onRetry={() => (approved.length ? feedback.fetchNextPage() : feedback.refetch())} />

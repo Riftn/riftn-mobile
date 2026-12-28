@@ -28,6 +28,7 @@ import {
   type StreamPetState,
 } from "../../services/stream-pet.service";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
+import { useUser } from "../../context/AuthContext";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
 import PetOnAir from "./PetOnAir";
@@ -62,6 +63,7 @@ interface Props {
 export default function StreamPetCorner({ streamId, socketOn, own = false, signedIn = false, onSignIn, initiallyOpen = false }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const user = useUser() as any;
   const key = ["stream-pet", streamId, signedIn];
   const { data } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId, signedIn), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
   const pet = data?.pet ?? null;
@@ -255,7 +257,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                 style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
               >
                 <View style={{ width: size, height: size, alignItems: "center", justifyContent: "flex-end" }}>
-                  <PetOnAir pet={pet} queue={queue} scale={petScale} pose={pose} />
+                  <PetOnAir pet={pet} queue={queue} scale={petScale} me={user?.walletAddress || user?.address} pose={pose} />
                 </View>
               </Pressable>
             </Motion.View>

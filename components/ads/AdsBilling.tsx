@@ -29,7 +29,7 @@ export function AdsBilling() {
       </PagePanel>
       <Text accessibilityRole="header" style={[tileStyles.heading, { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 }]}>{t("ads.paymentHistory")}</Text>
       <PagePanel>
-        {payments.isLoading ? <PageContentSkeleton section /> : payments.isLoadingError ? (
+        {payments.isLoading ? <PageContentSkeleton section style={{ paddingHorizontal: 0 }} /> : payments.isLoadingError ? (
           <LoadErrorState compact onRetry={payments.refetch} />
         ) : !payments.data?.length ? (
           <Text style={[adStyles.muted, { paddingVertical: 12 }]}>{t("ads.noPayments")}</Text>

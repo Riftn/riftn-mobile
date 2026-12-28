@@ -286,7 +286,7 @@ export default function DaoScreen() {
                 <ContributorRow key={item.address} row={item} rank={index + 1} isSelf={item.address === self} />
               ))
             ) : isLoading ? (
-              <View style={styles.center}><PageContentSkeleton /></View>
+              <PageContentSkeleton section round style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
             ) : !data || data.partial ? (
               <LoadErrorState compact onRetry={refetch} />
             ) : (
@@ -388,7 +388,6 @@ const styles = StyleSheet.create({
   recentName: { flex: 1, minWidth: 0, color: "#D4D4D8", fontSize: 13 },
   recentWhen: { width: 76, textAlign: "right", color: "#71717A", fontSize: 11, fontVariant: ["tabular-nums"] },
   recentAmount: { width: 84, textAlign: "right", color: "#FFFFFF", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
-  center: { alignItems: "center", justifyContent: "center", paddingVertical: 32 },
   sheet: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 8 },
   sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   input: {
