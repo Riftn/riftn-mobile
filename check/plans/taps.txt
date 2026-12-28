@@ -1,0 +1,11 @@
+-home | wait 20 ; link dehub://app ; wait 10 ; swipe 360 1200 360 300 200 ; wait 2 ; swipe 360 1200 360 300 200 ; wait 2 ; swipe 360 300 360 1300 150 ; wait 1 ; swipe 360 300 360 1300 150 ; wait 4 ; shot t0
+-tabs | xy 246 177 ; wait 7 ; shot t1 ; xy 349 177 ; wait 7 ; xy 446 177 ; wait 7 ; shot t3 ; xy 147 177 ; wait 6 ; shot t4
+-search | xy 548 1518 ; wait 9 ; shot t5 ; swipe 360 1200 360 300 200 ; wait 4 ; xy 166 1518 ; wait 6
+-drawer | xy 50 89 ; wait 5 ; shot t6 ; back ; wait 4
+-post | xy 100 1338 ; wait 10 ; shot t7 ; swipe 360 1200 360 300 200 ; wait 5 ; back ; wait 5
+-photo | xy 360 800 ; wait 7 ; shot t8 ; back ; wait 5
+-person | xy 94 440 ; wait 12 ; shot t9 ; swipe 360 1200 360 300 200 ; wait 5 ; back ; wait 5 ; shot t10
+-personagain | xy 94 440 ; wait 8 ; back ; wait 5
+-board | link dehub://build ; wait 12 ; shot t11 ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 1200 360 300 200 ; wait 5 ; back ; wait 5 ; shot t12
+-settings | link dehub://app/settings ; wait 10 ; shot t13
+-idle | wait 20
