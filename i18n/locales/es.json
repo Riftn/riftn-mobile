@@ -19249,7 +19249,6 @@
     "title": "¿Cuándo naciste?",
     "confirmTitle": "¿Es esta tu fecha de nacimiento?",
     "body": "El contenido para adultos es solo para personas de {{age}} años o más. Tu fecha de nacimiento es privada.",
-    "returning": "El contenido para adultos es solo para personas de {{age}} años o más. Confirma tu edad para seguir viéndolo.",
     "tooYoungTitle": "El contenido para adultos sigue desactivado",
     "tooYoung": "Debes tener al menos {{age}} años para ver contenido para adultos.",
     "confirm": "Mostrar contenido para adultos",
