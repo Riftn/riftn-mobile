@@ -33,7 +33,7 @@ import {
   hasBiometricWrapKey,
   unlockWithBiometrics,
 } from "./wallet-core/biometric-unlock";
-import { setupAAProvider } from "./wallet-core/smart-account";
+import { setupSmartAccountInTime } from "./wallet-core/smart-account-in-time";
 import { getPreferredChainId } from "./auth.utils";
 import { ChainId } from "../config/constants";
 import { translateCopy as _translateCopy } from "../i18n/copy";
@@ -673,9 +673,11 @@ export async function switchActiveWalletForIdentity(
   // returns null for unsupported chains/Pimlico outages, in which case we
   // fall back to the raw EOA address exactly as before).
   let canonicalAddress = derived.ethAddress;
+  // Outside the try: a stalled connection has to end in an error the person can
+  // retry, not in saving the bare key's address.
+  const chainId = (await getPreferredChainId().catch(() => null)) ?? ChainId.BASE_MAINNET;
+  const aaProvider = await setupSmartAccountInTime(derived.ethAddress, derived.ethPrivateKey, chainId);
   try {
-    const chainId = (await getPreferredChainId()) ?? ChainId.BASE_MAINNET;
-    const aaProvider = await setupAAProvider(derived.ethAddress, derived.ethPrivateKey, chainId);
     if (aaProvider) {
       const accounts = (await aaProvider.request({ method: "eth_accounts" })) as string[];
       if (accounts?.[0]) canonicalAddress = accounts[0];

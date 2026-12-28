@@ -6,7 +6,8 @@ import { getLocalAccountDetails } from '../../libs/wallets.local';
 import { getAuthUser, getAuthMethod, getPreferredChainId, setPreferredChainId } from '../../libs/auth.utils';
 import { ethers } from 'ethers';
 import { ethersService } from '../ethers.service';
-import { isChainAASupported, setupAAProvider } from '../../libs/wallet-core/smart-account';
+import { isChainAASupported } from '../../libs/wallet-core/smart-account';
+import { setupSmartAccountInTime } from '../../libs/wallet-core/smart-account-in-time';
 import { createLockedEip1193 } from './lockedProviderShim';
 import { ensureAppKit, getAppKitInstance } from '../../config/reown.config';
 import { createLogger } from '../../libs/logger';
@@ -260,7 +261,7 @@ export class LocalProviderAdapter implements AuthAdapter {
     // Conversely, an EOA session must not silently turn into a Safe session.
     const smartSession = activeAddr.toLowerCase() !== built.address.toLowerCase();
     const aaProvider = smartSession
-      ? await setupAAProvider(built.address, details.privateKey, targetChainId)
+      ? await setupSmartAccountInTime(built.address, details.privateKey, targetChainId)
       : null;
     const shimToUse = await selectSessionProvider(
       activeAddr, built.address, built.shim, aaProvider as Eip1193Shim | null,

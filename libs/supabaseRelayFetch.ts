@@ -33,15 +33,19 @@ const RELAY_ENABLED = DIRECT_BASE_URL === RELAY_PROJECT_URL;
 export const RELAY_WINDOW_MS = 10 * 60 * 1000;
 
 /**
- * React Native's Android client has no connect timeout, so a black-holed
- * address leaves fetch pending for minutes and the fallback never gets a
- * failure to react to. Reads get a ceiling on the time to response headers;
- * REST and storage answer well inside it (the database's own statement timeout
- * is shorter). Edge functions and writes keep the platform behaviour: a slow
- * one may still be running server-side, and aborting it gains nothing we can
- * safely replay.
+ * React Native's Android client never times out by itself, so a request that
+ * gets no answer stays pending for good, and so does the screen waiting on it.
+ * Every request gets a ceiling here, on whichever route it takes. Only file
+ * uploads go without one: how long they take depends on the file.
+ *
+ * A read moves to the other route when its time is up. A write never does (it
+ * may have arrived): it fails as the network failure it is, and the person can
+ * try again. Edge functions are stopped by the platform after 150 s, so their
+ * ceiling only catches a connection that has died.
  */
 const DIRECT_READ_DEADLINE_MS = 15_000;
+const REQUEST_DEADLINE_MS = 30_000;
+const FUNCTION_DEADLINE_MS = 180_000;
 
 let relayUntil = 0;
 // Set when the relay answered with something that is not Supabase (before the
@@ -75,6 +79,58 @@ function isReadOnlyFunction(path: string, init?: RequestInit): boolean {
   return (init?.method || 'GET').toUpperCase() === 'POST' && READ_ONLY_FUNCTION.test(path);
 }
 
+function isFile(body: BodyInit | null | undefined): boolean {
+  return (typeof FormData !== 'undefined' && body instanceof FormData) ||
+    (typeof Blob !== 'undefined' && body instanceof Blob) ||
+    body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(body as ArrayBufferView);
+}
+
+function isRead(path: string, init?: RequestInit): boolean {
+  const method = (init?.method || 'GET').toUpperCase();
+  return ((method === 'GET' || method === 'HEAD') && !path.startsWith('/functions/')) || isReadOnlyFunction(path, init);
+}
+
+/** How long this request may stay unanswered, or null for a file upload. */
+function deadlineFor(path: string, init?: RequestInit): number | null {
+  if (isRead(path, init)) return REQUEST_DEADLINE_MS;
+  if (path.startsWith('/storage/') || isFile(init?.body)) return null;
+  return path.startsWith('/functions/') ? FUNCTION_DEADLINE_MS : REQUEST_DEADLINE_MS;
+}
+
+class RequestTimedOut extends TypeError {}
+
+/** fetch that gives up after `ms`. A caller's own cancel still comes through as theirs. */
+async function boundedFetch(
+  baseFetch: typeof fetch,
+  url: string,
+  init: RequestInit | undefined,
+  ms: number | null,
+): Promise<Response> {
+  if (ms === null) return baseFetch(url, init);
+  const signal = init?.signal ?? undefined;
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  let timedOut = false;
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener?.('abort', cancel, { once: true });
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, ms);
+  try {
+    return await baseFetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    // Our deadline reads as an AbortError, which callers treat as their own
+    // cancel. Surface it as the network failure it is.
+    if (timedOut) throw new RequestTimedOut(_translateCopy('copy.5d9780ca6b35', { defaultValue: 'Network request timed out' }));
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener?.('abort', cancel);
+  }
+}
+
 function canReplay(path: string, init?: RequestInit): boolean {
   if (!reusableBody(init?.body)) return false;
   const method = (init?.method || 'GET').toUpperCase();
@@ -84,8 +140,8 @@ function canReplay(path: string, init?: RequestInit): boolean {
   // session dies while direct is unreachable. GoTrue accepts the same refresh
   // token again within its reuse interval and returns the session it already
   // issued, rather than treating the second use as token theft and revoking
-  // the family. No deadline is applied to it (see above), so a replay follows
-  // a failed send, not a slow one.
+  // the family. A refresh that ran out of time is not replayed on the spot,
+  // so a replay follows a failed send, not a slow one.
   return method === 'POST' && /^\/auth\/v1\/token\?(?:.*&)?grant_type=refresh_token(?:&|$)/.test(path);
 }
 
@@ -115,11 +171,13 @@ export function createSupabaseRelayFetch(baseFetch: typeof fetch = fetch): typeo
     const relayUrl = RELAY_BASE_URL + path;
     const signal = init?.signal ?? undefined;
     const replayable = canReplay(path, init);
+    const read = isRead(path, init);
+    const deadline = deadlineFor(path, init);
 
     if (Date.now() < relayUntil) {
       let relayError: unknown;
       try {
-        const res = await baseFetch(relayUrl, init);
+        const res = await boundedFetch(baseFetch, relayUrl, init, deadline);
         if (fromSupabase(res)) return res;
         relayFailed(path);
         relayError = new TypeError(_translateCopy('copy.14101cfd7af1', { defaultValue: 'Network request failed' }));
@@ -129,46 +187,29 @@ export function createSupabaseRelayFetch(baseFetch: typeof fetch = fetch): typeo
       // The relay answer is unusable or never came. A read can still try
       // direct once; a write may have reached the project, so it fails as is.
       if (!replayable || signal?.aborted) throw relayError;
-      const res = await baseFetch(url, init);
+      const res = await boundedFetch(baseFetch, url, init, deadline);
       relayUntil = 0;
       return res;
     }
 
-    let directInit = init;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let timedOut = false;
-    const method = (init?.method || 'GET').toUpperCase();
-    if (((method === 'GET' || method === 'HEAD') && !path.startsWith('/functions/')) || isReadOnlyFunction(path, init)) {
-      const controller = new AbortController();
-      if (signal?.aborted) controller.abort();
-      else signal?.addEventListener?.('abort', () => controller.abort(), { once: true });
-      timer = setTimeout(() => {
-        timedOut = true;
-        controller.abort();
-      }, DIRECT_READ_DEADLINE_MS);
-      directInit = { ...init, signal: controller.signal };
-    }
-
     try {
-      return await baseFetch(url, directInit);
-    } catch (caught) {
+      return await boundedFetch(baseFetch, url, init, read ? DIRECT_READ_DEADLINE_MS : deadline);
+    } catch (err) {
+      const timedOut = err instanceof RequestTimedOut;
       // A caller's own cancel is not a routing problem.
-      if (signal?.aborted && !timedOut) throw caught;
-      // Our deadline reads as an AbortError, which callers treat as their own
-      // cancel. Surface it as the network failure it is.
-      const err = timedOut ? new TypeError(_translateCopy('copy.5d9780ca6b35', { defaultValue: 'Network request timed out' })) : caught;
+      if (signal?.aborted && !timedOut) throw err;
+      // Nor is a function that takes too long.
+      if (timedOut && deadline === FUNCTION_DEADLINE_MS) throw err;
       directFailed(path, err);
-      if (!replayable || Date.now() < relayUnusableUntil) throw err;
+      if (!replayable || (timedOut && !read) || Date.now() < relayUnusableUntil) throw err;
       try {
-        const res = await baseFetch(relayUrl, init);
+        const res = await boundedFetch(baseFetch, relayUrl, init, deadline);
         if (fromSupabase(res)) return res;
         relayFailed(path);
       } catch (relayErr) {
         if (signal?.aborted) throw relayErr;
       }
       throw err;
-    } finally {
-      clearTimeout(timer);
     }
   };
 }

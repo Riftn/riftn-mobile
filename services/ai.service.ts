@@ -988,6 +988,7 @@ export function streamAIChat(
   };
 
   xhr.open('POST', `${EDGE_BASE}/general-ai-chat`);
+  xhr.timeout = 180_000;
   xhr.setRequestHeader('Content-Type', 'application/json');
   xhr.setRequestHeader('Accept', 'text/event-stream');
   xhr.setRequestHeader('x-dehub-client', 'app');
