@@ -10,9 +10,9 @@ export interface ParsedSoundtrack {
   url: string;
 }
 
+import { MEDIA_BASE, ownMediaPath } from "./media-origin";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 
-const CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
 
 // Supports old format (4 fields) and new format (5 fields with audioPath)
 const SOUNDTRACK_RE = /\[soundtrack:(\d+):([^:]*):([^:\]]*):?([^\]]*)\]/;
@@ -31,7 +31,7 @@ export function parseSoundtrack(description?: string | null): ParsedSoundtrack |
   const audioPath = match[4]?.trim();
   let url: URL;
   try {
-    url = new URL(audioPath || `feed-audio/${tokenId}-audio.mp3`, CDN_BASE);
+    url = new URL(audioPath || `feed-audio/${tokenId}-audio.mp3`, MEDIA_BASE);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   } catch { return null; }
 
@@ -62,9 +62,7 @@ export function buildSoundtrackTag(sound: {
   creator: string;
   url?: string;
 }): string {
-  const relPath = sound.url?.startsWith(CDN_BASE)
-    ? sound.url.slice(CDN_BASE.length)
-    : sound.url;
+  const relPath = ownMediaPath(sound.url) ?? sound.url;
   return `[soundtrack:${sound.tokenId}:${encodeURIComponent(sound.title)}:${encodeURIComponent(sound.creator)}${relPath ? `:${relPath.replace(/\]/g, "%5D")}` : ""}]`;
 }
 

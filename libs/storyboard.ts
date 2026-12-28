@@ -6,6 +6,7 @@
  * [i * spriteDuration, (i + 1) * spriteDuration) and sits at column
  * `i % columns`, row `floor(i / columns)`, each `spriteWidth` x `spriteHeight`.
  */
+import { MEDIA_BASE } from "./media-origin";
 import env from "../config/env";
 
 export interface Storyboard {
@@ -18,14 +19,12 @@ export interface Storyboard {
   columns: number;
 }
 
-const FALLBACK_CDN = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
-
 const positive = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
 
 function absolute(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;
-  const base = (env.CDN_BASE_URL || FALLBACK_CDN).replace(/\/+$/, "");
+  const base = (env.CDN_BASE_URL || MEDIA_BASE).replace(/\/+$/, "");
   return `${base}/${url.replace(/^\/+/, "")}`;
 }
 

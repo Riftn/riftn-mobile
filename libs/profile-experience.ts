@@ -5,11 +5,11 @@
  * a strip of logos under the bio; tapping it opens the details. A job can tag
  * the company's Riftn account, so its logo opens that profile.
  */
+import { MEDIA_BASE } from "./media-origin";
 export const MAX_EXPERIENCE = 10;
 export const MAX_COMPANY = 60;
 export const MAX_TITLE = 60;
 
-const CDN_BASE = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
 const LOGO_KEY = /^experience-logos\/0x[0-9a-f]{40}-[a-z0-9-]+\.(webp|jpg|gif)$/;
 
 export interface ExperienceEntry {
@@ -51,7 +51,7 @@ export function experienceLogoUrl(key: string | null | undefined): string | null
   if (!key) return null;
   // A preview of a picked file before it uploads.
   if (/^(blob|data|file|content|ph|assets-library):/.test(key)) return key;
-  return LOGO_KEY.test(key) ? CDN_BASE + key : null;
+  return LOGO_KEY.test(key) ? MEDIA_BASE + key : null;
 }
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

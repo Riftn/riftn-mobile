@@ -82,7 +82,8 @@ jest.mock('../../libs/wallet-core/secure-offer', () => ({ markWalletSecureOffer:
 jest.mock('../../libs/profiles', () => ({ stageIncomingIdentity: jest.fn() }));
 jest.mock('../../libs/wallet-core/replacement', () => ({
   getPendingWalletReplacement: jest.fn().mockResolvedValue(null),
-  completeWalletReplacement: jest.fn(),
+  noteReplacementFinished: jest.fn(),
+  settleFinishedReplacement: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../libs/wallet-core/crypto', () => ({}));
 jest.mock('../../libs/wallet-core/derive', () => ({}));

@@ -57,7 +57,7 @@ import { getAuthUser } from "../../libs/auth.utils";
 import { decryptString, getPayloadKdf, type EncryptedPayload } from "../../libs/wallet-core/crypto";
 import { deriveFromSecret, generateMnemonic12 } from "../../libs/wallet-core/derive";
 import { fetchWalletReliably } from '../../libs/wallet-core/store';
-import { getPendingWalletReplacement } from '../../libs/wallet-core/replacement';
+import { replacementStillPending } from '../../libs/wallet-core/replacement';
 import { finishWalletReplacement } from '../../libs/wallet-core/finish-replacement';
 import { verifyWalletKeyForAccount } from '../../libs/wallet-core/local-key-recovery';
 import { assertWalletAddress } from '../../libs/wallet-core/assert-wallet-address';
@@ -149,6 +149,8 @@ const WalletUnlockHost: React.FC = () => {
   // is waiting on it forever, which is worse than a refused unlock.
   const pendingRef = useRef<Pending | null>(null);
   const replacementSecretRef = useRef<string | null>(null);
+  // The replacement once saved, so finishing does not derive it again.
+  const replacementRef = useRef<{ address: string; privateKey: string } | null>(null);
   // The saved wallet of a silent sign-up, while "Secure your wallet" is up.
   const securePayloadRef = useRef<EncryptedPayload | null>(null);
 
@@ -156,6 +158,7 @@ const WalletUnlockHost: React.FC = () => {
     const current = pendingRef.current;
     pendingRef.current = null;
     replacementSecretRef.current = null;
+    replacementRef.current = null;
     securePayloadRef.current = null;
     setPending(null);
     closeWalletUnlockPrompt();
@@ -217,7 +220,7 @@ const WalletUnlockHost: React.FC = () => {
           // concurrent unlock between the shim giving up and this running.)
           const pk = await releaseWalletKeyForSignIn(resolution.address);
           if (!pk) return refuse("ready-but-key-not-released", i18n.t("wallet.unlockCancelled"));
-          if (await getPendingWalletReplacement(supabaseUserId, resolution.address)) {
+          if (await replacementStillPending(supabaseUserId, resolution.address, sessionAddress)) {
             await finishWalletReplacement(resolution.address, pk, signInWithWallet);
             return false;
           }
@@ -299,7 +302,7 @@ const WalletUnlockHost: React.FC = () => {
     const secret = await decryptString(payload, password);
     const derived = deriveFromSecret(secret);
     await assertWalletAddress(derived.ethAddress, address);
-    if (await getPendingWalletReplacement(supabaseUserId, derived.ethAddress)) {
+    if (await replacementStillPending(supabaseUserId, derived.ethAddress, current.sessionAddress)) {
       await finishWalletReplacement(derived.ethAddress, derived.ethPrivateKey, signInWithWallet);
       settle(false);
       return;
@@ -323,7 +326,7 @@ const WalletUnlockHost: React.FC = () => {
     if (!current) return;
     if (current.request.mode === 'web-passkey-sync') {
       const recovered = await finishPasskeyUnlock(current.request.supabaseUserId, current.request.address);
-      if (await getPendingWalletReplacement(current.request.supabaseUserId, recovered.address)) {
+      if (await replacementStillPending(current.request.supabaseUserId, recovered.address, current.sessionAddress)) {
         await finishWalletReplacement(recovered.address, recovered.privateKey, signInWithWallet);
         settle(false);
         return;
@@ -340,7 +343,7 @@ const WalletUnlockHost: React.FC = () => {
       address,
       payload,
     );
-    if (await getPendingWalletReplacement(supabaseUserId, derivedAddress)) {
+    if (await replacementStillPending(supabaseUserId, derivedAddress, current.sessionAddress)) {
       await finishWalletReplacement(derivedAddress, privateKey, signInWithWallet);
       settle(false);
       return;
@@ -405,6 +408,7 @@ const WalletUnlockHost: React.FC = () => {
     // its own sign-in before a new action can use the replacement wallet.
     current.resolve(false);
     replacementSecretRef.current = null;
+    replacementRef.current = null;
     const next: Pending = {
       ...current,
       request: { mode: 'create', supabaseUserId: request.supabaseUserId,
@@ -440,15 +444,15 @@ const WalletUnlockHost: React.FC = () => {
     const secret = replacementSecretRef.current ?? generateMnemonic12();
     replacementSecretRef.current = secret;
     const created = await createAndSaveEvmWalletForIdentity(request.supabaseUserId, protection, secret, request.replacing);
+    replacementRef.current = created;
     return { recoveryPhrase: created.secret, address: created.address };
   }, [settle]);
 
   const handleCreateConfirmed = useCallback(async () => {
     const request = pendingRef.current?.request;
-    const secret = replacementSecretRef.current;
-    if (request?.mode !== 'create' || !request.replacing || !secret) return;
-    const derived = deriveFromSecret(secret);
-    await finishWalletReplacement(derived.ethAddress, derived.ethPrivateKey, signInWithWallet);
+    const saved = replacementRef.current;
+    if (request?.mode !== 'create' || !request.replacing || !saved) return;
+    await finishWalletReplacement(saved.address, saved.privateKey, signInWithWallet);
     settle(false);
   }, [settle, signInWithWallet]);
 

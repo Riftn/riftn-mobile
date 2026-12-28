@@ -225,6 +225,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     enabled: true,
     address,
     tier: badge,
+    settled: typeof (user as any)?.badgeBalance === "number",
   });
   useEffect(() => {
     if (!ceremony) return;

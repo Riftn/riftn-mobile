@@ -67,6 +67,13 @@ test('a drag away from the edge claims back only over plain page', () => {
   down(10);
   expect(move(40).activate).toHaveBeenCalled();
 });
+test('a page people swipe across goes back only from the edge', () => {
+  act(() => { tree = create(<SwipeBackBoundary onBack={jest.fn()} allowIOS edgeOnly><Local /></SwipeBackBoundary>); });
+  const calls = mockGesture.onTouchesDown.mock.calls;
+  const down = (x: number) => { const state = { fail: jest.fn() }; calls[calls.length - 1][0]({ numberOfTouches: 1, allTouches: [{ absoluteX: x, absoluteY: 300 }] }, state); return state; };
+  expect(down(150).fail).toHaveBeenCalled();
+  expect(down(10).fail).not.toHaveBeenCalled();
+});
 test('a tab page slides off over Home, then goes back once it has left', () => {
   const pop = jest.fn();
   act(() => { tree = create(<SwipeBackBoundary onBack={pop} allowIOS slide peekKey="home-1" focused><Local /></SwipeBackBoundary>); });

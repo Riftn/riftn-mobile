@@ -29,6 +29,7 @@ import { useMemo } from "react";
 import { useUser } from "../context/AuthContext";
 import { resolveBadgeBalance, resolveBadgeLock } from "../libs/misc";
 import { engagementWeight } from "../libs/engagement-weight";
+import { settleWeight } from "../libs/known-weight";
 
 export function useEngagementWeight(): number {
   const user = useUser();
@@ -36,11 +37,12 @@ export function useEngagementWeight(): number {
   const balance = resolveBadgeBalance(user as any);
   const lock = resolveBadgeLock(user as any);
   const username = (user as any)?.username as string | undefined;
+  const address = (user as any)?.address as string | undefined;
 
   return useMemo(() => {
     // A granted badge weighs whatever it names with no balance behind it, so
     // the empty-balance case can no longer short-circuit to one.
-    if (!balance) return engagementWeight(null, undefined, username);
-    return engagementWeight(balance, { lock }, username);
-  }, [balance, lock?.tier, lock?.requirement, username]);
+    if (!balance) return settleWeight(address, engagementWeight(null, undefined, username));
+    return settleWeight(address, engagementWeight(balance, { lock }, username));
+  }, [address, balance, lock?.tier, lock?.requirement, username]);
 }

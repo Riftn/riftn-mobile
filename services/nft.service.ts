@@ -5,6 +5,7 @@ import { normalizeCategoryList } from "../libs/strings.util";
 import { loadFeedInterests, orderByInterests } from "../libs/feed-interests";
 import { streamInfoKeys } from "../config/constants";
 import type { PostReaction } from "../libs/reactions";
+import { rememberAppliedWeight } from "../libs/known-weight";
 import { xhrUploadFormData } from "../libs/xhr-upload";
 import { ResumableUnsupportedError, resumableUploadFile } from "../libs/resumable-upload";
 import { translateCopy as _translateCopy } from '../i18n/copy';
@@ -307,11 +308,12 @@ export async function voteOnNFT(input: VoteOnNFTInput): Promise<{ error?: string
     // `false` gets rejected as "missing" -- vote must arrive as a non-empty
     // string. Backend then does vote.toString() === 'true' to decide like vs
     // dislike, so the stringified boolean round-trips correctly either way.
-    const res = await apiClient.post<{ error?: string }>(
+    const res = await apiClient.post<{ error?: string; weight?: number }>(
       '/request_vote',
       { streamTokenId: Number(streamTokenId), vote: String(vote) },
       { isAuthRequired: true }
     );
+    rememberAppliedWeight(res?.weight);
     return res;
   } catch (e) {
     console.error('[NFTService] voteOnNFT error', e);
@@ -332,6 +334,8 @@ export interface ReactToNFTResponse {
   reaction?: PostReaction;
   /** Reaction now in force — null when the request toggled it off. */
   currentReaction?: PostReaction | null;
+  /** What the reaction counted for. */
+  weight?: number;
   previousReaction?: PostReaction | null;
   error?: string;
 }
@@ -348,11 +352,13 @@ export async function reactToNFT(input: ReactToNFTInput): Promise<ReactToNFTResp
   const { streamTokenId, reaction } = input || {} as ReactToNFTInput;
   if (streamTokenId == null || !reaction) return undefined;
   try {
-    return await apiClient.post<ReactToNFTResponse>(
+    const res = await apiClient.post<ReactToNFTResponse>(
       '/request_reaction',
       { streamTokenId: Number(streamTokenId), reaction },
       { isAuthRequired: true }
     );
+    rememberAppliedWeight(res?.weight);
+    return res;
   } catch (e) {
     console.error('[NFTService] reactToNFT error', e);
     throw e;

@@ -3,7 +3,7 @@ import { resolveEvmWalletForIdentity, releaseWalletKeyForSignIn } from '../../li
 import { fetchWalletReliably } from '../../libs/wallet-core/store';
 import { getAuthToken, getStoredSupabaseUserId } from '../../libs/auth.utils';
 import { stageIncomingIdentity } from '../../libs/profiles';
-import { getPendingWalletReplacement, completeWalletReplacement } from '../../libs/wallet-core/replacement';
+import { getPendingWalletReplacement, noteReplacementFinished } from '../../libs/wallet-core/replacement';
 import { AuthService } from '../../services';
 import { createAndSaveEvmWalletForIdentity } from '../../libs/identity-wallet';
 import { markWalletSecureOffer } from '../../libs/wallet-core/secure-offer';
@@ -14,7 +14,8 @@ jest.mock('../../services/supabase', () => ({
 }));
 jest.mock('../../libs/wallet-core/replacement', () => ({
   getPendingWalletReplacement: jest.fn().mockResolvedValue(null),
-  completeWalletReplacement: jest.fn().mockResolvedValue(undefined),
+  noteReplacementFinished: jest.fn().mockResolvedValue(undefined),
+  settleFinishedReplacement: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../services', () => ({ AuthService: { rotateWalletForReplacement: jest.fn().mockResolvedValue(undefined) } }));
 
@@ -135,12 +136,12 @@ it('rotates a resumed replacement before authenticating and completing its archi
   jest.mocked(resolveEvmWalletForIdentity).mockResolvedValue({ status: 'ready', address });
   jest.mocked(releaseWalletKeyForSignIn).mockResolvedValue('key');
   jest.mocked(deps.completeLocalSignIn).mockImplementation(async (_address, _key, _meta, opts) => {
-    expect(completeWalletReplacement).not.toHaveBeenCalled();
+    expect(noteReplacementFinished).not.toHaveBeenCalled();
     await opts?.beforeSignIn?.('0xsafe', 8453);
   });
   await expect(provisionAndSignIn('uid', deps)).resolves.toEqual({ kind: 'signed-in' });
   expect(AuthService.rotateWalletForReplacement).toHaveBeenCalledWith('0xsafe', 8453);
-  expect(completeWalletReplacement).toHaveBeenCalledWith(address);
+  expect(noteReplacementFinished).toHaveBeenCalledWith(address);
 });
 
 it('keeps the replacement pending when profile rotation fails', async () => {
@@ -151,7 +152,7 @@ it('keeps the replacement pending when profile rotation fails', async () => {
   jest.mocked(releaseWalletKeyForSignIn).mockResolvedValue('key');
   jest.mocked(deps.completeLocalSignIn).mockRejectedValue(new Error('rotation failed'));
   await expect(provisionAndSignIn('uid', deps)).resolves.toEqual({ kind: 'error', message: 'rotation failed' });
-  expect(completeWalletReplacement).not.toHaveBeenCalled();
+  expect(noteReplacementFinished).not.toHaveBeenCalled();
 });
 
 it('signs a brand-new account straight in with a wallet kept on this device', async () => {

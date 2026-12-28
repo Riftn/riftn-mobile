@@ -13,6 +13,7 @@
  *
  * The same list lives in riftn-web (src/lib/post-backgrounds.ts); keep them in step.
  */
+import { MEDIA_BASE, ownMediaPath } from "./media-origin";
 
 export const POST_BG_CUSTOMS_KEY = "postBg";
 export const POST_BG_COLORS_KEY = "postBgColors";
@@ -93,7 +94,6 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /** Our own upload keys only: postbgs/<wallet>-<hash>.<jpg|webp|mp4>. */
 const IMAGE_KEY = /^postbgs\/0x[0-9a-f]{40}-[0-9a-f]{8,64}\.(?:jpg|webp|mp4)$/;
 const STORED_PHOTO_KEY = /^postbgs\/[a-z0-9-]+\.(jpg|webp|mp4)$/i;
-const CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -158,7 +158,7 @@ export function postBgIsVideo(url: string | null | undefined): boolean {
   return !!url && (/\.(?:mp4|mov|m4v|webm|3gp|mkv)(?:[?#]|$)/i.test(url) || /^blob:.*#video$/.test(url));
 }
 
-export function postBgImageUrl(key: unknown, cdnBase = CDN_BASE): string | null {
+export function postBgImageUrl(key: unknown, cdnBase = MEDIA_BASE): string | null {
   return typeof key === "string" && IMAGE_KEY.test(key) ? cdnBase + key : null;
 }
 
@@ -180,7 +180,7 @@ function sameLook(key: string, make: () => PostBg | null): PostBg | null {
 }
 
 /** The backdrop a customs blob asks for, or null for none / unknown. */
-export function parsePostBg(customs: Record<string, unknown> | null | undefined, cdnBase = CDN_BASE): PostBg | null {
+export function parsePostBg(customs: Record<string, unknown> | null | undefined, cdnBase = MEDIA_BASE): PostBg | null {
   const raw = customs?.[POST_BG_CUSTOMS_KEY];
   const bg = typeof raw === "string" ? BY_ID.get(raw) ?? null : null;
   if (!bg) return null;
@@ -224,7 +224,7 @@ export function postBgFromToken(token: string | null | undefined): PostBg | null
     const bg = postBgById(id);
     if (!bg) return null;
     if (bg.kind === "photo") {
-      return image && (image.startsWith(CDN_BASE) || image.startsWith("blob:") || /^https:\/\/[^/]+\/postbgs\//.test(image)) ? { ...bg, image } : null;
+      return image && (ownMediaPath(image) !== undefined || image.startsWith("blob:") || /^https:\/\/[^/]+\/postbgs\//.test(image)) ? { ...bg, image } : null;
     }
     return withPostBgColors(bg, parsePostBgColors(colors));
   });
@@ -234,7 +234,7 @@ export function postBgFromToken(token: string | null | undefined): PostBg | null
  * One post's own backdrop as the server stores it on the post (Token.postBg):
  * "id|#a,#b,#c|postbgs/key". The picture part is a CDN key, not a URL.
  */
-export function postBgFromStored(raw: unknown, cdnBase = CDN_BASE): PostBg | null {
+export function postBgFromStored(raw: unknown, cdnBase = MEDIA_BASE): PostBg | null {
   if (typeof raw !== "string" || !raw) return null;
   return sameLook(`s\u0000${raw}\u0000${cdnBase}`, () => {
     const [id, colors, key] = raw.split("|");
@@ -249,8 +249,8 @@ export function postBgFromStored(raw: unknown, cdnBase = CDN_BASE): PostBg | nul
 
 /** Reuse the exact stored photo shown in the picker without uploading it again. */
 export function postBgPhotoStored(url: string | null | undefined): string | null {
-  if (!url?.startsWith(CDN_BASE)) return null;
-  const key = url.slice(CDN_BASE.length);
+  const key = ownMediaPath(url);
+  if (!key) return null;
   return STORED_PHOTO_KEY.test(key) ? `photo||${key}` : null;
 }
 

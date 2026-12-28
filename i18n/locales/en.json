@@ -9723,6 +9723,7 @@
     "checkWrong": "Not that one. Look at word #{{n}} again.",
     "skipCheck": "Skip check",
     "signingIn": "Signing you in…",
+    "stillSigningIn": "This is taking longer than usual. You can close this. Your wallet is saved and we'll keep signing you in.",
     "warnOwns": "Anyone with these words owns your wallet.",
     "warnNeverAsk": "Riftn will never ask for them.",
     "warnPaper": "Write them on paper, not in a screenshot or notes app.",

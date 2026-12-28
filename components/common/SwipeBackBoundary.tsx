@@ -8,7 +8,7 @@ import { setTabPeekAwake, tabPeekReveal } from '../../navigation/tabPeek';
 import { SwipeBackActions, SwipeBackEdgeOwner, SwipeBackPan, TabSlideBack, type BackAction, type ClaimEdgeSwipe, type RegisterBackAction } from '../../hooks/useSwipeBack';
 import { PagerGestureProvider } from '../../context/PagerGestureContext';
 
-export default function SwipeBackBoundary({ children, onBack, enabled = true, isFocused, allowIOS = false, protectSideways = false, slide = false, peekKey = null, focused }: {
+export default function SwipeBackBoundary({ children, onBack, enabled = true, isFocused, allowIOS = false, protectSideways = false, edgeOnly = false, slide = false, peekKey = null, focused }: {
   children: React.ReactNode;
   onBack?: BackAction;
   enabled?: boolean;
@@ -17,6 +17,8 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
   allowIOS?: boolean;
   /** Reserve horizontal galleries and controls even near the edge. */
   protectSideways?: boolean;
+  /** Only a swipe that starts at the screen's edge goes back: a page people swipe across. */
+  edgeOnly?: boolean;
   /**
    * The page can follow the finger (iPhone tab pages). Fixed for the life of
    * the screen: it adds the layer that moves.
@@ -183,6 +185,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
       startX.value = touch.absoluteX;
       startY.value = touch.absoluteY;
       fromEdge.value = (direction < 0 ? screenWidth - touch.absoluteX : touch.absoluteX) <= SWIPE_BACK_EDGE;
+      if (edgeOnly && !fromEdge.value) state.fail();
     })
     .onTouchesMove((event, state) => {
       'worklet';
@@ -263,7 +266,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
       }
       cueShown.value = withTiming(0, { duration: 160 });
       cueX.value = withTiming(0, { duration: 160 });
-    }), [active, direction, screenWidth, back, pageOk, startX, startY, fromEdge, multi, claimed, cueX, cueY, cueShown, protectSideways, slides, sliding, held, drag, finishSlide]);
+    }), [active, direction, screenWidth, back, pageOk, startX, startY, fromEdge, multi, claimed, cueX, cueY, cueShown, protectSideways, edgeOnly, slides, sliding, held, drag, finishSlide]);
   return <TabSlideBack.Provider value={slides ? slideBack : null}>
   <SwipeBackActions.Provider value={register}>
     <SwipeBackEdgeOwner.Provider value={claimEdge}>

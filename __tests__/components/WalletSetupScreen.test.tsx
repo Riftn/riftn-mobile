@@ -53,7 +53,7 @@ function renderSheet(onCreate = jest.fn().mockResolvedValue(undefined), onClose 
 }
 
 const buttonLabelled = (screen: ReturnType<typeof render>, label: string) =>
-  screen.UNSAFE_getAllByType('Button' as any).find((b) => b.props.label === label);
+  screen.UNSAFE_queryAllByType('Button' as any).find((b) => b.props.label === label);
 
 it('offers the device key on a device with no biometrics or passcode', async () => {
   (isBiometricUnlockAvailable as jest.Mock).mockResolvedValue(false);
@@ -98,4 +98,55 @@ it('does not let a stray dismiss drop a new sign-in back at the login screen', a
   });
   expect(screen.UNSAFE_getByType('NativeSheet' as any).props.dismissible).toBe(true);
   expect(onClose).not.toHaveBeenCalled();
+});
+
+describe('after the backup offer is answered', () => {
+  const openOffer = async (onCreateConfirmed: jest.Mock, onClose = jest.fn()) => {
+    (isBiometricUnlockAvailable as jest.Mock).mockResolvedValue(false);
+    const screen = render(
+      <WalletSetupScreen visible request={request} onClose={onClose} onUnlock={jest.fn()} onBiometricUnlock={jest.fn()}
+        onCreate={jest.fn().mockResolvedValue({ recoveryPhrase: 'twelve words', address: '0xabc' })}
+        onCreateConfirmed={onCreateConfirmed} />,
+    );
+    await waitFor(() => expect(buttonLabelled(screen, 'walletSetup.secureOnDevice')).toBeDefined());
+    await act(async () => { await buttonLabelled(screen, 'walletSetup.secureOnDevice')!.props.onPress(); });
+    return screen;
+  };
+  const textButton = (screen: ReturnType<typeof render>, label: string) =>
+    screen.UNSAFE_queryAllByType('TextButton' as any).find((b) => b.props.label === label);
+  const texts = (screen: ReturnType<typeof render>) =>
+    screen.UNSAFE_getAllByType('Text' as any).map((node) => node.props.children);
+  afterEach(() => jest.useRealTimers());
+
+  it('shows the sign-in running before the work starts, and lets a slow one be closed', async () => {
+    const onClose = jest.fn();
+    const confirmed = jest.fn(() => new Promise<void>(() => {}));
+    const screen = await openOffer(confirmed as jest.Mock, onClose);
+    jest.useFakeTimers();
+    act(() => { textButton(screen, 'walletBackup.skipForNow')!.props.onPress(); });
+    expect(confirmed).not.toHaveBeenCalled();
+    expect(texts(screen)).toContain('walletBackup.signingIn');
+    expect(screen.UNSAFE_getAllByType('Spinner' as any)).toHaveLength(1);
+    expect(buttonLabelled(screen, 'walletBackup.saveNow')).toBeUndefined();
+
+    await act(async () => { jest.advanceTimersByTime(100); });
+    expect(confirmed).toHaveBeenCalledTimes(1);
+    expect(textButton(screen, 'common.close')).toBeUndefined();
+    await act(async () => { jest.advanceTimersByTime(12_000); });
+    act(() => { textButton(screen, 'common.close')!.props.onPress(); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('comes back with the reason, a retry and a way out when the sign-in fails', async () => {
+    const onClose = jest.fn();
+    const screen = await openOffer(jest.fn().mockRejectedValue(new Error('No connection')), onClose);
+    await act(async () => {
+      textButton(screen, 'walletBackup.skipForNow')!.props.onPress();
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    });
+    expect(screen.UNSAFE_getAllByType('Error' as any)[0].props.message).toBe('No connection');
+    expect(textButton(screen, 'walletBackup.skipForNow')).toBeDefined();
+    act(() => { textButton(screen, 'common.cancel')!.props.onPress(); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

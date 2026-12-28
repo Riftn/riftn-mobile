@@ -11,6 +11,7 @@ describe('useBadgeCeremony', () => {
   beforeEach(() => AsyncStorage.clear());
 
   it('marks the tier seen before the showcase opens', async () => {
+    await AsyncStorage.setItem(key('0xaaa'), low);
     const { result } = renderHook(() => useBadgeCeremony({ enabled: true, address: '0xaaa', tier: high }));
     await waitFor(() => expect(result.current.ceremony?.to).toBe(high));
     expect(await AsyncStorage.getItem(key('0xaaa'))).toBe(high);
@@ -30,12 +31,29 @@ describe('useBadgeCeremony', () => {
   });
 
   it('plays a tier once per session even if storage is lost', async () => {
+    await AsyncStorage.setItem(key('0xccc'), low);
     const first = renderHook(() => useBadgeCeremony({ enabled: true, address: '0xccc', tier: high }));
     await waitFor(() => expect(first.result.current.ceremony?.to).toBe(high));
     first.unmount();
-    await AsyncStorage.clear();
+    await AsyncStorage.setItem(key('0xccc'), low);
     const again = renderHook(() => useBadgeCeremony({ enabled: true, address: '0xccc', tier: high }));
     await flush();
     expect(again.result.current.ceremony).toBeNull();
+  });
+
+  it('only notes the badge on a phone that knows nothing yet', async () => {
+    const { result } = renderHook(() => useBadgeCeremony({ enabled: true, address: '0xddd', tier: high }));
+    await waitFor(async () => expect(await AsyncStorage.getItem(key('0xddd'))).toBe(high));
+    expect(result.current.ceremony).toBeNull();
+  });
+
+  it('plays for a real first badge', async () => {
+    const { result, rerender } = renderHook(
+      ({ tier }: { tier?: string }) => useBadgeCeremony({ enabled: true, address: '0xeee', tier, settled: true }),
+      { initialProps: {} as { tier?: string } },
+    );
+    await waitFor(async () => expect(await AsyncStorage.getItem(key('0xeee'))).toBe('none'));
+    rerender({ tier: low });
+    await waitFor(() => expect(result.current.ceremony?.to).toBe(low));
   });
 });

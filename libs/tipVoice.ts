@@ -8,12 +8,12 @@
  * storage key the upload answers with. Only a key of that exact shape is ever
  * turned into something to play. Mirrors src/lib/live/tip-voice.ts on web.
  */
+import { MEDIA_BASE } from "./media-origin";
 import { apiClient } from "./api.client";
 
 /** Longest clip, a little under the server's limit so the last packet fits. */
 export const TIP_VOICE_SECONDS = 15;
 
-const CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
 const KEY = /^tip-voice\/[0-9a-f]{24}-\d{13}-[0-9a-f]{16}\.[a-z0-9]{3,4}$/;
 
 /** A clip as the sender holds it before it is sent. */
@@ -25,7 +25,7 @@ export interface TipVoiceClip {
 
 /** Where a gift's clip plays from, or nothing when the value is not one of our clip keys. */
 export function tipVoiceUrl(key: unknown): string | undefined {
-  return typeof key === "string" && KEY.test(key) ? `${CDN_BASE}${key}` : undefined;
+  return typeof key === "string" && KEY.test(key) ? `${MEDIA_BASE}${key}` : undefined;
 }
 
 /** The key as a room event may carry it, or nothing. */

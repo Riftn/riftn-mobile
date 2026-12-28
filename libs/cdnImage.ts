@@ -43,6 +43,7 @@
  * That is the same trade web already took, and `setHighQualityImages(true)` is
  * a per-device escape hatch back to plain CDN URLs.
  */
+import { MEDIA_BASE, RIFTN_MEDIA_BASE, SPACES_MEDIA_BASE } from "./media-origin";
 import { useSyncExternalStore } from "react";
 import { AppState, PixelRatio } from "react-native";
 import env from "../config/env";
@@ -77,7 +78,8 @@ export function isImageTransformUrl(url: string | undefined | null): boolean {
  */
 const CDN_PREFIXES = [
   (env.CDN_BASE_URL ?? "").replace(/\/+$/, ""),
-  "https://dehubcdn.ams3.cdn.digitaloceanspaces.com",
+  RIFTN_MEDIA_BASE.slice(0, -1),
+  SPACES_MEDIA_BASE.slice(0, -1),
 ].filter(Boolean);
 
 /**
@@ -275,7 +277,6 @@ export function watchTransformOrigin(): void {
 // same files, so while the CDN host does not answer, media is read from there.
 // It is slower and uncached: only a fallback, re-checked on every foreground.
 
-const SPACES_CDN = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
 const SPACES_DIRECT = "https://dehubcdn.ams3.digitaloceanspaces.com";
 
 let mediaCdnReachable = true;
@@ -357,7 +358,7 @@ export function probeMediaCdn(): Promise<void> {
   if (probingCdn) return probingCdn;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
-  probingCdn = fetch(`${SPACES_CDN}/reachability`, { method: "HEAD", signal: controller.signal })
+  probingCdn = fetch(`${MEDIA_BASE}reachability`, { method: "HEAD", signal: controller.signal })
     .then(markMediaCdnReachable, markMediaCdnUnreachable)
     .finally(() => {
       clearTimeout(timer);

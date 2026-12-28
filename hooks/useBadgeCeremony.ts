@@ -18,6 +18,11 @@
  * remembered in memory for the session, so the ceremony can never reopen
  * itself, even if storage is slow or fails.
  *
+ * A phone with no marker yet (a new phone, or a reinstall) only notes the
+ * badge. It used to play the ceremony for a badge held for months, on top of
+ * the profile that was opened. `none` is noted for an account without a
+ * badge, so a real first badge still gets its moment.
+ *
  * @module hooks/useBadgeCeremony
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -28,6 +33,8 @@ import { isPromotion } from "../libs/badgeMotion";
 const KEY_PREFIX = "dehub.badgeCeremonySeen.";
 /** `address:tier` pairs already played this session. */
 const played = new Set<string>();
+/** The marker of an account seen without a badge. */
+const NO_BADGE = "none";
 
 function storageKey(address: string | null | undefined): string | null {
   const a = address?.trim().toLowerCase();
@@ -45,9 +52,11 @@ interface Args {
   enabled: boolean;
   address: string | null | undefined;
   tier: string | null | undefined;
+  /** The account is loaded, so no tier means no badge rather than not yet. */
+  settled?: boolean;
 }
 
-export function useBadgeCeremony({ enabled, address, tier }: Args) {
+export function useBadgeCeremony({ enabled, address, tier, settled = false }: Args) {
   const [ceremony, setCeremony] = useState<Ceremony | null>(null);
   // The storage read is async, so without this a re-render mid-read can start
   // a second one and show the ceremony twice.
@@ -55,7 +64,7 @@ export function useBadgeCeremony({ enabled, address, tier }: Args) {
   const current = canonicalTierName(tier);
 
   useEffect(() => {
-    if (!enabled || !current || !address || ceremony || checking.current) return;
+    if (!enabled || (!current && !settled) || !address || ceremony || checking.current) return;
     const key = storageKey(address);
     if (!key) return;
     const playedKey = `${key}:${current}`;
@@ -67,8 +76,12 @@ export function useBadgeCeremony({ enabled, address, tier }: Args) {
     AsyncStorage.getItem(key)
       .then((raw) => {
         if (cancelled) return;
-        const seen = canonicalTierName(raw);
-        if (seen === current) return;
+        if (!raw) {
+          AsyncStorage.setItem(key, current ?? NO_BADGE).catch(() => undefined);
+          return;
+        }
+        const seen = raw === NO_BADGE ? undefined : canonicalTierName(raw);
+        if (!current || seen === current) return;
         // A demotion, or a tier already shown: nothing plays, and the marker
         // stays on the highest tier seen.
         if (!isPromotion(seen, current)) return;
@@ -87,7 +100,7 @@ export function useBadgeCeremony({ enabled, address, tier }: Args) {
     return () => {
       cancelled = true;
     };
-  }, [enabled, address, current, ceremony]);
+  }, [enabled, address, current, ceremony, settled]);
 
   /** Call once the ceremony has been handed to the badge showcase. The marker
    *  is already written, so one skipped or closed early is not replayed. */

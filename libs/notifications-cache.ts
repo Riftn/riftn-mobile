@@ -39,6 +39,7 @@ const rowVersion = (n: NotificationItem) =>
 
 const confirmed = new Map<string, Set<string>>();
 const writes = new Map<string, Promise<void>>();
+const marks = new Map<string, number>();
 let inflight: { wallet: string; startedAt: number; id: symbol; promise: Promise<NotificationFirstPage | null> } | null = null;
 
 const sameWallet = (a: string | null | undefined, b: string | null | undefined) =>
@@ -126,6 +127,7 @@ export function noteMarkedAllRead(
 ): void {
   if (!wallet) return;
   const account = wallet.toLowerCase();
+  marks.set(account, (marks.get(account) ?? 0) + 1);
   const confirm = () => {
     const ids = confirmed.get(account) ?? new Set<string>();
     for (const n of onScreen) if (n._id) ids.add(rowVersion(n));
@@ -144,6 +146,11 @@ export function noteMarkedAllRead(
     if (writes.get(account) === settled) writes.delete(account);
   });
   writes.set(account, settled);
+}
+
+/** Goes up with every "mark all as read": a count asked for before it is out of date. */
+export function markAllReadCount(wallet: string | null | undefined): number {
+  return (wallet && marks.get(wallet.toLowerCase())) || 0;
 }
 
 export function markAllReadSettled(wallet: string | null | undefined): Promise<void> | null {

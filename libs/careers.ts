@@ -1,4 +1,5 @@
 /** Shared rules and words for the Careers screens, the same as web's src/lib/careers.ts. */
+import { MEDIA_BASE } from "./media-origin";
 import type { TFunction } from 'i18next';
 import { isJobPicture } from './careers-links';
 import { cdnImage } from './cdnImage';
@@ -29,10 +30,9 @@ export const employmentLabel = (t: TFunction, value: Employment): string => ({
   internship: t('careers.internship', 'Internship'),
 }[value]);
 
-const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
 /** A job's picture, or null when it has none. */
 export const jobPictureUrl = (key: string | undefined, width: number): string | null =>
-  isJobPicture(key) ? cdnImage(`${CDN}${key}`, { width }) : null;
+  isJobPicture(key) ? cdnImage(`${MEDIA_BASE}${key}`, { width }) : null;
 
 /** "London · Hybrid · Part time": where first, and never "Remote · Remote". */
 export function jobFacts(t: TFunction, job: Pick<JobDraft, 'location' | 'workplace' | 'employment' | 'salary'>): string {

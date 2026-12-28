@@ -84,7 +84,7 @@ jest.mock('../../components/Stories/MomentCaption', () => () => null);
 jest.mock('../../components/common/PageContentSkeleton', () => 'PageContentSkeleton');
 jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../libs/activity-viewed', () => ({ markActivityViewed: jest.fn() }));
-jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
+jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null, BADGE_ORDER: [] }));
 jest.mock('../../services/stories.service', () => ({
   momentStill: (item?: StoryItem) => item?.type === 'video' ? item.posterUrl : item?.mediaUrl ?? null,
   markStoryViewed: jest.fn(async () => undefined),

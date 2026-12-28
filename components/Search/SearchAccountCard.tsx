@@ -22,9 +22,11 @@ interface SearchAccountCardProps {
   onFollowChange?: (address: string, newState: FollowState) => void;
   /** The list ends here: no line under it. */
   last?: boolean;
+  /** Only the picture, name and handle, for the list shown while typing. */
+  brief?: boolean;
 }
 
-const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange, last }) => {
+const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange, last, brief }) => {
   const { t: _copy } = _useCopy();
   const { showUserProfile } = useUserProfileSheet();
   const authUser = useUser() as { address?: string } | null;
@@ -88,9 +90,9 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
       activeOpacity={0.8}
       onPress={handlePress}
       onLongPress={() => holdPerson(account, handlePress)}
-      className={`py-3 flex-row items-center ${last ? "" : "border-b border-theme-neutrals-800"}`}
+      className={`${brief ? "py-2.5" : "py-3"} flex-row items-center ${last ? "" : "border-b border-theme-neutrals-800"}`}
     >
-      <Avatar uri={displayAvatar} size={48} name={displayName} />
+      <Avatar uri={displayAvatar} size={brief ? 40 : 48} name={displayName} />
       <View className="flex-1 ml-3 mr-2">
         <View className="flex-row items-center">
           <Text
@@ -103,15 +105,15 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
           <NameBadge address={account.address} badge={badgeImg} size={14} lineHeight={20} />
         </View>
         <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
-          @{username}{showCount ? ` · ${formatCompactNumber(followers)}${_copy("copy.916a8b871759", { defaultValue: " followers" })}` : ""}
+          @{username}{showCount && !brief ? ` · ${formatCompactNumber(followers)}${_copy("copy.916a8b871759", { defaultValue: " followers" })}` : ""}
         </Text>
-        {aboutMe ? (
+        {aboutMe && !brief ? (
           <Text className="text-theme-neutrals-400 text-xs mt-1" numberOfLines={2}>
             {aboutMe}
           </Text>
         ) : null}
       </View>
-      {renderFollowButton()}
+      {brief ? null : renderFollowButton()}
     </TouchableOpacity>
   );
 };

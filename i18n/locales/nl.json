@@ -9620,6 +9620,7 @@
     "checkWrong": "Dat is hem niet. Kijk nog eens naar woord #{{n}}.",
     "skipCheck": "Check overslaan",
     "signingIn": "Je wordt ingelogd…",
+    "stillSigningIn": "Dit duurt langer dan normaal. Je kunt dit sluiten. Je wallet is opgeslagen en we gaan door met inloggen.",
     "warnOwns": "Wie deze woorden heeft, bezit je wallet.",
     "warnNeverAsk": "Riftn zal er nooit om vragen.",
     "warnPaper": "Schrijf ze op papier, niet in een screenshot of notitie-app.",

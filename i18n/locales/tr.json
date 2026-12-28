@@ -10340,6 +10340,7 @@
     "checkWrong": "O değil. {{n}}. kelimeye tekrar bak.",
     "skipCheck": "Kontrolü atla",
     "signingIn": "Giriş yapılıyor…",
+    "stillSigningIn": "Bu normalden uzun sürüyor. Bunu kapatabilirsin. Cüzdanın kaydedildi ve girişine devam ediyoruz.",
     "warnOwns": "Bu kelimelere sahip olan herkes cüzdanının sahibidir.",
     "warnNeverAsk": "Riftn bunları asla istemez.",
     "warnPaper": "Ekran görüntüsüne veya not uygulamasına değil, kâğıda yaz.",

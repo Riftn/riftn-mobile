@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import { KitButton } from "../page/PageKit";
 import { useRiseFocus } from "../../hooks/useRiseFocus";
 
 /** The server's limit (dehub-stream-backend src/nft/media-descriptions), and Mastodon's. */
@@ -69,7 +70,6 @@ export default function AltTextSheet({ visible, onClose, kind, previewUri, initi
         <Text className="text-white text-[17px] font-bold">
           {kind === "video" ? t("altText.titleVideo") : t("altText.titleImage")}
         </Text>
-        <Text className="text-theme-neutrals-400 text-xs mt-1">{t("altText.help")}</Text>
         {kind === "image" && previewUri ? (
           <Image source={{ uri: previewUri }} style={{ width: "100%", height: 140, borderRadius: 12, marginTop: 12 }} resizeMode="contain" />
         ) : null}
@@ -83,22 +83,16 @@ export default function AltTextSheet({ visible, onClose, kind, previewUri, initi
           placeholder={t("altText.placeholder")}
           placeholderTextColor="rgba(255,255,255,0.4)"
           className="mt-3 rounded-xl border border-white/15 bg-white/5 p-3 text-white text-sm"
-          style={{ minHeight: 110, textAlignVertical: "top" }}
+          accessibilityLabel={kind === "video" ? t("altText.titleVideo") : t("altText.titleImage")}
+          accessibilityHint={t("altText.help")}
+          style={{ minHeight: 112, maxHeight: 200, textAlignVertical: "top", lineHeight: 20 }}
         />
-        <View className="flex-row items-center justify-between mt-3">
-          <CharCount className="text-theme-neutrals-500 text-xs" length={draft.length} max={ALT_TEXT_MAX} />
-          <View className="flex-row">
-            <TouchableOpacity onPress={onClose} className="rounded-xl px-4 py-2.5 mr-2" accessibilityRole="button">
-              <Text className="text-white/80 text-sm">{t("common.cancel")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => { onSave(draft.slice(0, ALT_TEXT_MAX).trim()); onClose(); }}
-              className="rounded-xl bg-white px-4 py-2.5"
-              accessibilityRole="button"
-            >
-              <Text className="text-black text-sm font-semibold">{t("common.save")}</Text>
-            </TouchableOpacity>
-          </View>
+        {draft.length >= ALT_TEXT_MAX * 0.8 ? (
+          <CharCount className="text-theme-neutrals-400 text-xs mt-1.5 text-right" length={draft.length} max={ALT_TEXT_MAX} />
+        ) : null}
+        <View className="flex-row mt-3" style={{ gap: 8 }}>
+          <KitButton variant="quiet" label={t("common.cancel")} onPress={onClose} style={{ flex: 1 }} />
+          <KitButton label={t("common.save")} onPress={() => { onSave(draft.slice(0, ALT_TEXT_MAX).trim()); onClose(); }} style={{ flex: 1 }} />
         </View>
       </View>
     </GlassModal>
