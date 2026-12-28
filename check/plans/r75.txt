@@ -1,0 +1,5 @@
+m01-home | link https://riftn.com/app ; wait 14 ; shot home ; xy 360 1080 ; wait 6
+m02-signin | link https://riftn.com/app/messages ; wait 12 ; shot signin
+m03-pages | link https://riftn.com/app/depin ; wait 10 ; shot depin ; link https://riftn.com/careers ; wait 9 ; shot careers ; link https://riftn.com/app/launchpad ; wait 9 ; shot launchpad
+m04-pages | link https://riftn.com/app/planned ; wait 9 ; shot planned ; link https://riftn.com/app/ads ; wait 9 ; shot ads ; link https://riftn.com/app/events ; wait 9 ; shot events
+m05-pages | link https://riftn.com/app/packs ; wait 9 ; shot packs ; link https://riftn.com/app/music ; wait 9 ; shot music ; link https://riftn.com/app/arcade/correspondence-chess ; wait 9 ; shot chess
