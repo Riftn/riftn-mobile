@@ -20,7 +20,7 @@ it("saves the rest of the cache when one entry cannot be written", () => {
 
 it("writes a clean cache untouched", () => {
   const client: any = { timestamp: 1, buster: "v1", clientState: { mutations: [], queries: [query("home-feed", { pages: [] })] } };
-  expect(serializePersistedClient(client)).toBe(JSON.stringify(client));
+  expect(JSON.parse(serializePersistedClient(client))).toEqual(client);
 });
 
 it("saves straight to disk when asked", () => {
@@ -86,7 +86,8 @@ it("takes one current snapshot after motion, even across a second swipe", () => 
     expect(scans).not.toHaveBeenCalled();
     expect(write).not.toHaveBeenCalled();
     jest.advanceTimersByTime(1);
-    expect(scans).toHaveBeenCalledTimes(1);
+    // Once to get the answers ready, once for the save itself.
+    expect(scans).toHaveBeenCalledTimes(2);
     expect(write).toHaveBeenCalledTimes(1);
     expect(JSON.parse(write.mock.calls[0][0]).clientState.queries[0].state.data).toBe(42);
   } finally {

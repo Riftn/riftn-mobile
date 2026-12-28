@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FOLDER_NAME_MAX } from "../../libs/folder-name";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRiseFocus } from "../../hooks/useRiseFocus";
@@ -125,7 +126,7 @@ function FolderForm({ folder, nameField, autoFocus, onSaved }: {
         value={name}
         onChangeText={setName}
         style={styles.input}
-        maxLength={50}
+        maxLength={FOLDER_NAME_MAX}
       />
       <TextInput
         placeholder={t("savedPosts.descriptionPlaceholder")}

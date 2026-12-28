@@ -66,7 +66,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
   }, [request]);
 
   const readerLang = getUserLanguage();
-  const all = useMemo(() => targetLanguages(SUPPORTED_LANGUAGES, readerLang), [readerLang]);
+  const all = useMemo(() => (openedOnce ? targetLanguages(SUPPORTED_LANGUAGES, readerLang) : []), [readerLang, openedOnce]);
   const byCode = useMemo(() => new Map(all.map((l) => [l.code, l])), [all]);
   const suggested = useMemo(
     () => suggestedTargets(known, readerLang, [composeLang]).map((c) => byCode.get(c)).filter((l): l is TargetLanguage => !!l),

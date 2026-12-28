@@ -1,5 +1,6 @@
 import { setFeedScrolling } from "../../libs/scrollActivity";
 import { AppState } from "react-native";
+import { __resetWorkNotesForTests, noteWork } from "../../libs/workNotes";
 import { __resetJsStallMonitorForTests, flushStalls, installJsStallMonitor, summarizeStalls } from "../../libs/jsStallMonitor";
 
 jest.mock("../../libs/errorReporter", () => ({ reportError: jest.fn() }));
@@ -13,6 +14,7 @@ describe("js stall monitor", () => {
     jest.useFakeTimers();
     reportError.mockClear();
     __resetJsStallMonitorForTests();
+    __resetWorkNotesForTests();
     clock = 0;
     listeners = {};
     (globalThis as any).performance = { now: () => clock };
@@ -50,6 +52,24 @@ describe("js stall monitor", () => {
     flushStalls();
     expect(reportError.mock.calls[0][2].metadata.routes).toEqual([
       { route: "LiveChat", n: 2, max: 2000, scrollN: 1, scrollMax: 1200 },
+    ]);
+  });
+
+  it("says what ran during a freeze, and only then", () => {
+    installJsStallMonitor(() => "Home");
+    tick(20_000);
+    flushStalls();
+    reportError.mockClear();
+    noteWork("before");
+    tick(250);
+    clock += 100;
+    noteWork("open Profile");
+    tick(250 + 900);
+    tick(250 + 800);
+    flushStalls();
+    expect(reportError.mock.calls[0][2].metadata.work).toEqual([
+      { label: "open Profile", n: 1, ms: 1000 },
+      { label: "no note", n: 1, ms: 800 },
     ]);
   });
 

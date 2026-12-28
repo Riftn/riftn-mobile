@@ -15,6 +15,7 @@
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 
 import { isAnyListScrolling } from "./scrollActivity";
+import { workBetween } from "./workNotes";
 
 const report = (component: string, message: string, metadata: Record<string, unknown>) =>
   require("./errorReporter").reportError(component, [message], { level: "info", metadata });
@@ -28,7 +29,7 @@ const SUMMARY_EVERY = 10;
 const SESSION_ROWS = 6;
 const MEMORY_WARNINGS_PER_SESSION = 3;
 
-type Stall = { ms: number; route?: string; scrollOverlap?: boolean };
+type Stall = { ms: number; route?: string; scrollOverlap?: boolean; work?: string[] };
 let movingAtLastTick = false;
 
 let stalls: Stall[] = [];
@@ -47,7 +48,8 @@ const now = (): number => {
 
 function tick() {
   const at = now();
-  const late = at - lastTick - TICK_MS;
+  const from = lastTick;
+  const late = at - from - TICK_MS;
   lastTick = at;
   // Sample both ends of the existing heartbeat. This is a JS delay near
   // motion, not a measurement of dropped frames on the Android UI thread.
@@ -55,7 +57,7 @@ function tick() {
   const scrollOverlap = moving || movingAtLastTick;
   movingAtLastTick = moving;
   if (late >= STALL_MS) {
-    stalls.push({ ms: Math.round(late), route: safe(routeOf), scrollOverlap });
+    stalls.push({ ms: Math.round(late), route: safe(routeOf), scrollOverlap, work: workDuring(from, at) });
     if (stalls.length >= SUMMARY_EVERY) flushStalls();
   }
   timer = setTimeout(tick, TICK_MS);
@@ -63,6 +65,16 @@ function tick() {
 
 function safe<T>(read: () => T): T | undefined {
   try { return read(); } catch { return undefined; }
+}
+
+/** The app's first seconds are one long piece of work of their own. */
+const LAUNCH_MS = 15_000;
+let watchingSince = 0;
+
+function workDuring(from: number, to: number): string[] {
+  const work = workBetween(from, to);
+  if (to - watchingSince < LAUNCH_MS) work.unshift("launch");
+  return work;
 }
 
 function start() {
@@ -79,6 +91,16 @@ function stop() {
 
 /** Summary of a batch: count, worst, and which screens froze most. */
 export function summarizeStalls(batch: Stall[]) {
+  // Every note in a freeze counts for it: together they say what to look at.
+  const byWork = new Map<string, { n: number; ms: number }>();
+  for (const s of batch) {
+    for (const label of s.work?.length ? s.work : ["no note"]) {
+      const entry = byWork.get(label) ?? { n: 0, ms: 0 };
+      entry.n++;
+      entry.ms += s.ms;
+      byWork.set(label, entry);
+    }
+  }
   const sorted = batch.map((s) => s.ms).sort((a, b) => a - b);
   const byRoute = new Map<string, { n: number; max: number; scrollN: number; scrollMax: number }>();
   for (const s of batch) {
@@ -101,6 +123,10 @@ export function summarizeStalls(batch: Stall[]) {
       .sort((a, b) => b[1].n - a[1].n)
       .slice(0, 5)
       .map(([route, v]) => ({ route, ...v })),
+    work: [...byWork.entries()]
+      .sort((a, b) => b[1].ms - a[1].ms)
+      .slice(0, 12)
+      .map(([label, v]) => ({ label, ...v })),
   };
 }
 
@@ -144,6 +170,7 @@ export function installJsStallMonitor(
 ): () => void {
   routeOf = route;
   contextOf = context;
+  watchingSince = now();
   subscriptions.forEach((s) => s.remove());
   subscriptions = [
     AppState.addEventListener("change", onAppState),

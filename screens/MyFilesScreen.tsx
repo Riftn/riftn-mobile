@@ -13,6 +13,7 @@
  * Dark values only: System Light's tone pass flips the neutrals.
  */
 import LoadErrorState from "../components/ui/LoadErrorState";
+import { FOLDER_NAME_MAX } from "../libs/folder-name";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -597,7 +598,7 @@ function MyFilesSignedIn() {
           onChangeText={setFolderName}
           placeholder={t("myFiles.folderName")}
           placeholderTextColor="#71717A"
-          maxLength={120}
+          maxLength={FOLDER_NAME_MAX}
           autoFocus
           onSubmitEditing={createFolder}
           style={[styles.input, { backgroundColor: c.chipBg, borderColor: c.hairline }]}
@@ -790,7 +791,7 @@ function RenameSheet({ item, onClose, onDone }: { item: Item | null; onClose: ()
         value={name}
         onChangeText={setName}
         autoFocus
-        maxLength={200}
+        maxLength={item?.kind === "folder" ? FOLDER_NAME_MAX : 200}
         onSubmitEditing={save}
         accessibilityLabel={item?.kind === "folder" ? t("myFiles.folderName") : t("myFiles.fileName")}
         style={[styles.input, { backgroundColor: c.chipBg, borderColor: c.hairline }]}

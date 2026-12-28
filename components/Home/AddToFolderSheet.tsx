@@ -1,5 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { isFailedResponse } from "../../libs/engagementCache";
+import { FOLDER_NAME_MAX } from "../../libs/folder-name";
 import { useOnOpen } from "../../hooks/useOnOpen";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, { memo, useCallback, useEffect, useState } from "react";
@@ -414,7 +415,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
                     value={newFolderName}
                     onChangeText={setNewFolderName}
                     style={styles.input}
-                    maxLength={50}
+                    maxLength={FOLDER_NAME_MAX}
                     autoFocus
                     returnKeyType="next"
                   />

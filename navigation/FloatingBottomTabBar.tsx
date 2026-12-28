@@ -813,17 +813,21 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   useEffect(() => { setPublicChatOnBar(publicChatOnBar); }, [publicChatOnBar]);
 
   // Forty-odd slots, each a drag handle, a natively animated button and a layout
-  // listener: building them all took ~130ms on a Galaxy S24+, and every copy of
-  // the bar paid it again (a profile builds two while it opens). The pill shows
-  // TABS.length at a time, so the rest start as same-width place-holders and are
-  // built a moment after the bar is up, or as soon as the pill is scrolled.
-  const [allSlots, setAllSlots] = useState(false);
+  // listener: building them all took ~130ms on a Galaxy S24+ and most of a second
+  // on a slow phone, and every copy of the bar paid it again (a profile builds two
+  // while it opens). The pill shows TABS.length at a time, so the rest start as
+  // same-width place-holders and are built one screen of the pill at a time. A
+  // copy over a page only has the next screen ready until the pill is moved.
+  const [built, setBuilt] = useState(TABS.length + 1);
+  const [moved, setMoved] = useState(false);
+  const hurry = moved || !!barReorder.draggingId;
+  const goal = hurry || !noEntrance ? barSlots.length : Math.min(barSlots.length, TABS.length * 2 + 1);
   useEffect(() => {
-    if (allSlots) return;
-    const timer = setTimeout(() => startTransition(() => setAllSlots(true)), 400);
+    if (built >= goal) return;
+    const timer = setTimeout(() => startTransition(() => setBuilt((count) => count + TABS.length)), hurry ? 32 : 400);
     return () => clearTimeout(timer);
-  }, [allSlots]);
-  const buildAllSlots = useCallback(() => setAllSlots(true), []);
+  }, [built, goal, hurry]);
+  const buildAllSlots = useCallback(() => setMoved(true), []);
 
   // UIKit refuses to render a visual-effect view correctly when it or any
   // superview has an alpha below 1 — Apple documents this explicitly. The
@@ -1178,7 +1182,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           // the pill's own edge padding makes its page wider than five slots.
           {...(navFives && !edgeBar ? FIVES : null)}
           snapToInterval={navFives && !edgeBar ? tabW * 5 : undefined}
-          onScrollBeginDrag={allSlots ? undefined : buildAllSlots}
+          onScrollBeginDrag={moved ? undefined : buildAllSlots}
         >
           {barSlots.map((id, index) => {
             if (edgeBar && index < 5) {
@@ -1260,7 +1264,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
                 />
               );
             }
-            if (!allSlots && TABS.length < index) return <View key={id} style={{ width: tabW }} />;
+            if (index >= built) return <View key={id} style={{ width: tabW }} />;
             const entry = barById.get(id);
             if (!entry) return null;
             if (edgeBar) {
