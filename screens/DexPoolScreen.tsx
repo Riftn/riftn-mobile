@@ -31,6 +31,7 @@ import { evmMarket, placeEvmOrder, poolProvider, readEvmOrders, withdrawEvmOrder
 import { activeSolanaOrders, cancelSolanaOrder, MIN_ORDER_USD, placeSolanaOrder, quoteSolanaSwap, runSolanaSwap, SOL_MINT, solanaBalance, solanaTrader, spendableSol, USDC_MINT, type SolanaQuote } from '../libs/dex-solana-trade';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { formatClockTime, shortDayTime } from '../libs/date.util';
 
 type Side = 'buy' | 'sell';
 type Mode = 'limit' | 'instant';
@@ -50,8 +51,8 @@ const numeric = <T extends object>(row: T, keys: (keyof T)[]) => { for (const k 
 const clampDecimals = (value: string, decimals: number) => { const [whole, fraction = ''] = value.split('.'); return fraction ? `${whole}.${fraction.slice(0, decimals)}` : whole; };
 function formatWhen(iso: string) {
   const date = new Date(iso);
-  if (date.toDateString() === new Date().toDateString()) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (date.toDateString() === new Date().toDateString()) return formatClockTime(date);
+  return shortDayTime(date);
 }
 
 /** Not trading yet: the DEX is replaced by the launch card until DHB_SALES_PAUSED is off. */

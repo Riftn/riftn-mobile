@@ -10,7 +10,7 @@ import type { Candle } from '../libs/dex-live-market';
 // Intl formatters are slow to build on Hermes and the cursor label is redrawn
 // on every drag frame, so the hour:minute formatter is made once.
 let hourMinuteFormat: Intl.DateTimeFormat | undefined;
-const hourMinute = (seconds: number) => (hourMinuteFormat ??= new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })).format(new Date(seconds * 1000));
+const hourMinute = (seconds: number) => (hourMinuteFormat ??= new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })).format(new Date(seconds * 1000));
 
 /** `symbol` is set for a community pool; without it the chart reads as the DHB book. */
 export default function DexMarketChart({ candles, bids, asks, depth, symbol }: { candles: Candle[]; bids: BookLevel[]; asks: BookLevel[]; depth: boolean; symbol?: string }) {

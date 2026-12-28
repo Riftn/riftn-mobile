@@ -295,12 +295,20 @@ export function formatEventRange(start: Date, endsAt?: string | null, style: "sh
   return `${label} – ${endDay} · ${formatClockTime(end)}`;
 }
 
+// Making a formatter is slow on Hermes, and a list asks for one per row.
+const shortDates = new Map<string, Intl.DateTimeFormat>();
 const shortDate = (when: string | number | Date | null | undefined, extra: Intl.DateTimeFormatOptions): string => {
   if (when == null) return '';
   const date = new Date(when);
   if (Number.isNaN(date.getTime())) return '';
-  const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const };
-  return date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short', ...year, ...extra });
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  const key = `${appLocale()}|${thisYear}|${!!extra.hour}`;
+  let format = shortDates.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short', ...(thisYear ? {} : { year: 'numeric' as const }), ...extra });
+    shortDates.set(key, format);
+  }
+  return format.format(date);
 };
 
 /** "Dec 28", in the reader's Riftn language. The year only when it is another year. */

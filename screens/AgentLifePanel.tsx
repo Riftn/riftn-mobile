@@ -9,13 +9,14 @@ import { SettingInfoButton } from '../components/Settings/SettingsPrimitives';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { randomUUID } from 'expo-crypto';
 import { errorLine } from '../libs/friendly-error';
+import { formatClockTime } from '../libs/date.util';
 
 type AgentLife = {
   sentient: boolean; has_persona: boolean; status: string | null; next_at: string | null; home: string | null;
   daily?: { posts: number; target: number };
   events: { id?: number; kind: string; content: string | null; target: string | null; post_id?: string | null; unliked?: boolean; edited?: boolean; created_at: string }[];
 };
-const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const clock = (iso: string) => formatClockTime(new Date(iso));
 
 /** The "Alive" switch: the agent keeps its own day and acts on its own. */
 export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: string }) {

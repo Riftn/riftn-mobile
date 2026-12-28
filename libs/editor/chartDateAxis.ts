@@ -24,7 +24,7 @@ export function chartXLabel(value: number, chart: Pick<ChartData, "xAxisMode" | 
   const locale = CHART_NUMBER_LOCALES.includes(chart.xDateLocale ?? "en-US") ? chart.xDateLocale ?? "en-US" : "en-US", format = chart.xDateFormat ?? "short", key = locale + ":" + format;
   let formatter = chartDateFormatters.get(key);
   if (!formatter) {
-    const options: Intl.DateTimeFormatOptions = format === "year" ? { year: "numeric" } : format === "month" ? { year: "numeric", month: "short" } : format === "time" ? { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" } : format === "datetime" ? { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : { year: "numeric", month: "short", day: "numeric" };
+    const options: Intl.DateTimeFormatOptions = format === "year" ? { year: "numeric" } : format === "month" ? { year: "numeric", month: "short" } : format === "time" ? { hour: "numeric", minute: "2-digit", second: "2-digit", hourCycle: "h23" } : format === "datetime" ? { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hourCycle: "h23" } : { year: "numeric", month: "short", day: "numeric" };
     formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
     if (chartDateFormatters.size >= 64) chartDateFormatters.clear(); chartDateFormatters.set(key, formatter);
   }

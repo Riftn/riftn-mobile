@@ -30,6 +30,7 @@ import { GRIP_ROOM } from "./GridDrag";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import BlurSafeImage from "../common/BlurSafeImage";
 import { PlayGlyph, SpotifyEq, SpotifyLogo, SpotifyProgress, useSpotifyControls, useSpotifyItem } from "../common/SpotifyCard";
+import { appLocale, formatEventRange } from "../../libs/date.util";
 
 /**
  * Grid card faces
@@ -92,19 +93,13 @@ const coverImage = (uri: string | null | undefined) =>
 
 function fmtWhen(d: Date): string {
   try {
-    return d.toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleString(appLocale(), { weekday: "short", hour: "numeric", minute: "2-digit" });
   } catch {
     return d.toISOString().slice(0, 16).replace("T", " ");
   }
 }
 
-function fmtDay(d: Date): string {
-  try {
-    return d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  } catch {
-    return d.toISOString().slice(0, 16).replace("T", " ");
-  }
-}
+const fmtDay = (d: Date) => formatEventRange(d);
 
 const StageFace = ({ stageId, shortId, chip, fallback, palette }: FaceProps & { stageId?: string; shortId?: string }) => {
   const { t } = useTranslation();

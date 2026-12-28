@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { formatCount } from '../../libs/format-count';
 import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
+import { clipName } from '../../i18n/motionClipNames';
 import '../../i18n/registerMotionLibrary';
 import PageSafeArea from '../common/PageSafeArea';
 import ThemeSurface from '../ui/ThemeSurface';
@@ -34,7 +35,7 @@ function LookTile({ clip, width, height }: { clip: MotionClip; width: number; he
         <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700' }}>{Math.ceil(clip.seconds)}s</Text>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}>
-        <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{clip.name}</Text>
+        <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{clipName(clip.name)}</Text>
       </View>
     </>}
   </View>;
@@ -90,19 +91,19 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
     </View>{onMaboroshi && <Pressable accessibilityRole="button" onPress={() => { setLibrary(false); setPreview(null); onMaboroshi(clip); }} className={`min-h-11 justify-center rounded-[10px] border px-3 py-2 ${modal ? 'border-white/20' : 'border-theme-neutrals-600'}`}><Text className={`text-center text-sm font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`}>{t('creator.toolMaboroshi')}</Text></Pressable>}
   </View>;
   const card = (clip: MotionClip, size: number, modal = false) => <View style={{ width: size }}>
-    <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)}>
+    <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clipName(clip.name) })} onPress={() => setPreview(clip)}>
       <SkeletonBlock style={{ position: 'absolute', left: 0, top: 0, width: size, height: size * 4 / 3, borderRadius: 14 }} />
       <SmartImage source={{ uri: clip.poster }} recyclingKey={clip.id} contentFit="cover" style={{ width: size, height: size * 4 / 3, borderRadius: 14 }} />
       <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Icon name="Play" color="hsla(0,0%,100%,1)" size={16} fill="hsla(0,0%,100%,1)" /></View>
     </Pressable>
-    <Text className={`mt-3 text-base font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`} numberOfLines={1}>{clip.name}</Text>
+    <Text className={`mt-3 text-base font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`} numberOfLines={1}>{clipName(clip.name)}</Text>
     <Text className={`mt-1 text-xs ${modal ? 'text-white/60' : 'text-theme-neutrals-400'}`}>{t(`motionLibrary.category${clip.category}`)} · {Math.ceil(clip.seconds)}s</Text>{modal ? null : actions(clip)}
   </View>;
   const modal = <>
     <Modal visible={library || !!preview} animationType="slide" onRequestClose={leave}>
       <ThemeSurface page />
       <PageSafeArea above>
-        <View className="flex-row items-center justify-between px-4 py-2"><Text className="flex-1 text-xl font-bold text-white" numberOfLines={2}>{preview?.name ?? t('motionLibrary.title')}</Text><Pressable accessibilityRole="button" accessibilityLabel={t(preview && library ? 'motionLibrary.back' : 'common.close')} onPress={leave} className="h-12 w-12 items-center justify-center"><Icon name={preview && library ? 'ArrowLeft' : 'X'} color="white" size={24} /></Pressable></View>
+        <View className="flex-row items-center justify-between px-4 py-2"><Text className="flex-1 text-xl font-bold text-white" numberOfLines={2}>{preview ? clipName(preview.name) : t('motionLibrary.title')}</Text><Pressable accessibilityRole="button" accessibilityLabel={t(preview && library ? 'motionLibrary.back' : 'common.close')} onPress={leave} className="h-12 w-12 items-center justify-center"><Icon name={preview && library ? 'ArrowLeft' : 'X'} color="white" size={24} /></Pressable></View>
         <StepOver over={preview ? <ScrollView contentContainerStyle={{ padding: 16 }}><MotionClipPlayer key={preview.id} clip={preview} width={width - 32} />{actions(preview, true)}</ScrollView> : null}>{library ? <>
           <TextInput value={query} onChangeText={setQuery} onFocus={searchField.onFocus} onBlur={searchField.onBlur} style={searchField.surface} placeholder={t('motionLibrary.search')} accessibilityLabel={t('motionLibrary.search')} placeholderTextColor="#a1a1aa" className="mx-4 my-2 min-h-12 rounded-[12px] px-4 text-white" />
           <View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 16 }}>{shelves.map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: shelf === item }} onPress={() => setShelf(item)} className={`min-h-11 justify-center rounded-xl px-4 ${item === shelf ? 'bg-white' : 'border border-white/20'}`}><Text style={{ color: shelf === item ? '#09090b' : '#d4d4d8' }}>{t(`motionLibrary.category${item}`)}</Text></Pressable>)}</ScrollView></View>
@@ -130,7 +131,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
     const column = Math.floor((width - inset * 2 - 8) / 2);
     const tile = (clip: MotionClip, index: number) => {
       const height = Math.round(column * (index % 3 === 0 ? 1.45 : 1.15));
-      return <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)} style={{ marginBottom: 8 }}>
+      return <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clipName(clip.name) })} onPress={() => setPreview(clip)} style={{ marginBottom: 8 }}>
         <LookTile clip={clip} width={column} height={height} />
       </Pressable>;
     };
@@ -174,12 +175,12 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {[t('creator.madeOnDehub'), `${t(`motionLibrary.category${pick.category}`)} · ${Math.ceil(pick.seconds)}s`].map(label => <View key={label} style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: 'hsla(0,0%,0%,0.6)' }}><Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700' }}>{label}</Text></View>)}
         </View>
-        <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 30, fontWeight: '800', letterSpacing: -0.6, lineHeight: 33, marginTop: 10 }} numberOfLines={2}>{pick.name}</Text>
+        <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 30, fontWeight: '800', letterSpacing: -0.6, lineHeight: 33, marginTop: 10 }} numberOfLines={2}>{clipName(pick.name)}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
           <Pressable accessibilityRole="button" onPress={() => choose(pick, 'swap')} style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}>
             <View style={{ height: 44, borderRadius: 10, backgroundColor: 'hsla(0,0%,100%,1)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: 'hsla(240,10%,4%,1)', fontSize: 14, fontWeight: '700' }}>{t('creator.useThisLook', { defaultValue: 'Use this look' })}</Text></View>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: pick.name })} onPress={() => setPreview(pick)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clipName(pick.name) })} onPress={() => setPreview(pick)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
             <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'hsla(0,0%,0%,0.35)', borderWidth: 1, borderColor: 'hsla(0,0%,100%,0.3)', alignItems: 'center', justifyContent: 'center' }}><Icon name="Play" color="hsla(0,0%,100%,1)" size={18} fill="hsla(0,0%,100%,1)" /></View>
           </Pressable>
         </View>
@@ -191,10 +192,10 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
         {head(t('creator.trendingLooks', { defaultValue: 'Trending' }))}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 12, paddingBottom: 12 }}>
           {extraChip}
-          {looks.slice(5, 17).map(clip => <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)}>
+          {looks.slice(5, 17).map(clip => <Pressable key={clip.id} accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clipName(clip.name) })} onPress={() => setPreview(clip)}>
             <SmartImage source={{ uri: clip.poster }} recyclingKey={clip.id} contentFit="cover" style={{ width: 104, height: 140, borderRadius: 10 }} />
             <LinearGradient pointerEvents="none" colors={['transparent', 'rgba(0,0,0,0.72)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 70, borderRadius: 10 }} />
-            <Text pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, color: 'hsla(0,0%,100%,1)', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{clip.name}</Text>
+            <Text pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, color: 'hsla(0,0%,100%,1)', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{clipName(clip.name)}</Text>
           </Pressable>)}
         </ScrollView>
       </View>

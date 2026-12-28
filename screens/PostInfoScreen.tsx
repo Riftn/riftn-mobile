@@ -497,7 +497,7 @@ export default function PostInfoScreen() {
               {created && (
                 <View style={styles.divider}>
                   <Text style={styles.label}>{t("postInfo.mintedOn")}</Text>
-                  <Text style={styles.value}>{formatPostDate(created, i18n.language, { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}</Text>
+                  <Text style={styles.value}>{formatPostDate(created, i18n.language, { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}</Text>
                 </View>
               )}
               {!!post.mintTxHash && (

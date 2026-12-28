@@ -102,7 +102,7 @@ const AssetRow: React.FC<{ asset: UnifiedAsset; rank: number; onPress: () => voi
         {asset.name}
       </Text>
       <Text style={styles.symbol} numberOfLines={1}>
-        {asset.symbol.toUpperCase()} · {formatLargeNumber(asset.marketCap)}
+        {asset.symbol.toLowerCase() !== asset.name.toLowerCase() ? `${asset.symbol.toUpperCase()} · ` : ""}{formatLargeNumber(asset.marketCap)}
       </Text>
     </View>
     <View style={{ alignItems: "flex-end", gap: 2 }}>

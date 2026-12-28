@@ -370,7 +370,7 @@
     "replacedToast": "Pirtûka te nivîsa nû heye",
     "leftOut": "Hatin derxistin: {{names}}"
   },
-  "myFiles": {
+  "myFiles": { "filterAll": "Hemû",
     "uploadFiles": "Pelan Bar Bike",
     "newFolder": "Peldanka Nû",
     "folders": "Peldank",
@@ -4010,7 +4010,7 @@
     "newFollowers": "Şopînerên nû",
     "chatMessages": "Peyamên sohbetê",
     "chatters": "Kesên ku sohbet kirin",
-    "reactions": "Bertek",
+    "reactions": "Reaksiyon",
     "shares": "Kesên ku parve kirin",
     "topSupporters": "Piştgirên herî jor",
     "polls": "Rapirsî",
@@ -5140,7 +5140,7 @@
       "telegramRemoved": "Êdî bi Telegramê têketin nabe"
     }
   },
-  "common": {
+  "common": { "all": "Hemû",
     "refresh": "Nû bike",
     "mute": "Bêdeng bike",
     "unmute": "Dengê veke",
@@ -5859,7 +5859,7 @@
     "badgeGenericTier": "nîşan",
     "oneOther": "1 yê din",
     "nOthers": "{{count}} yên din",
-    "reactions": "Bertek",
+    "reactions": "Reaksiyon",
     "payments": "Dravdan",
     "claimBounty": "Xelata xwe bistîne",
     "noneForFilter": "Hîn agahdariyên {{filter}} tune ne.",
@@ -6660,7 +6660,7 @@
     "searchPlaceholder": "Li sermayeyan bigere",
     "noSearchResults": "Tiştek bi lêgerîna te re li hev nake"
   },
-  "ads": {
+  "ads": { "rangeAll": "Hemû",
     "subtitle": "Li gorî asta nîşanê bigihîje xwediyên Riftn",
     "tabs": {
       "overview": "Nêrîna giştî",
@@ -7973,7 +7973,7 @@
       "mutedUntil": "Tu heta {{date}} hatî bêdengkirin",
       "slowMode": "Moda hêdî: her {{interval}} yek peyam",
       "joined": "{{name}} tevlî bû",
-      "reactions": "Bertek",
+      "reactions": "Reaksiyon",
       "photoTooLarge": "Divê wêne ji 10MB kêmtir be",
       "aiAdminFailed": "Rêvebera AI bersiv neda",
       "addToMessages": "Li Peyaman zêde bike",
@@ -9528,7 +9528,7 @@
       "sad": "Xemgîn",
       "poo": "Gû"
     },
-    "title": "Bertek",
+    "title": "Reaksiyon",
     "privateTitle": "Bertek taybet in",
     "empty": "Hîn bertek tune ne",
     "anonymous": "{{count}} ecibandin ji xwediyên nîşanan ên bênav",
@@ -12468,7 +12468,7 @@
       },
       "style": "Şêwaza binnivîsê"
     },
-    "app": {
+    "app": { "newVideo": "Vîdyoya nû",
       "newDesign": "Sêwirana nû",
       "yourDesigns": "Sêwiranên te",
       "dimensions": "{{width}} × {{height}}",
@@ -16190,7 +16190,7 @@
     "skippedScheduleToast": "{{platforms}} hatin derbaskirin: şandiyên demsazkirî hîn li wir nayên piştgirîkirin.",
     "skippedOtherToast": "{{platforms}} hatin derbaskirin: wan nekarî vê şandiyê qebûl bikin."
   },
-  "builder": {
+  "builder": { "category": {"all": "Hemû"},
     "liveChip": "Di nêzîkî deqeyekê de li navête.dhb.gg zindî ye",
     "tierFast": "Bilez",
     "tierBalanced": "Hevseng",
@@ -17942,7 +17942,7 @@
       "nobody": "Tu kes",
       "default": "Xwerûya hesabê ({{value}})"
     },
-    "heading": "Bertek",
+    "heading": "Reaksiyon",
     "more": "Zêdetir nîşan bide",
     "liveNow": "Zindî",
     "untitled": "Bertek",

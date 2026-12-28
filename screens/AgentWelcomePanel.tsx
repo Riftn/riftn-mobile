@@ -7,6 +7,7 @@ import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcom
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import { personHandle, someone } from "../libs/person-name";
 import { errorLine } from "../libs/friendly-error";
+import { shortDayTime } from '../libs/date.util';
 
 export const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -78,7 +79,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
       {log.data?.length === 0 && <Text style={styles.muted}>{t('agents.welcome.empty')}</Text>}
       {log.data?.map(entry => <Pressable key={`${entry.kind}-${entry.target.address}`} accessibilityRole="link" onPress={() => showUserProfile(entry.target.address)}>
         <Text style={styles.text}>
-          <Text style={styles.muted}>{new Date(entry.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · </Text>
+          <Text style={styles.muted}>{shortDayTime(entry.at)} · </Text>
           {t(`agents.welcome.${entry.status === 'done' ? entry.kind === 'follow' ? 'followed' : 'messaged' : entry.status}`)}{' '}
           {personHandle(entry.target, someone())}
           {entry.reason ? <Text style={styles.muted}> · {entry.reason}</Text> : null}

@@ -139,7 +139,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
                         <Text style={styles.sub} numberOfLines={1}>
                           {idx === 0 && baseLanguage(lang.code) === baseLanguage(readerLang)
                             ? t("dmTranslateTo.yours", { defaultValue: "Your language" })
-                            : lang.nativeName}
+                            : lang.nativeName !== lang.name ? lang.nativeName : null}
                         </Text>
                       </View>
                     </View>

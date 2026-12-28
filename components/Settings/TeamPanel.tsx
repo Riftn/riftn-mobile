@@ -47,6 +47,7 @@ import {
   type TeamRole,
 } from '../../services/team.service';
 import { personName } from "../../libs/person-name";
+import { appLocale } from "../../libs/date.util";
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
 const DRAFTS_KEY = ['team-drafts'] as const;
@@ -546,13 +547,13 @@ function ActivitySection() {
   const formatAt = useMemo(() => {
     let format: Intl.DateTimeFormat | null = null;
     if (loaded) {
-      try { format = new Intl.DateTimeFormat(undefined, ACTIVITY_DATE as any); } catch { /* fall back below */ }
+      try { format = new Intl.DateTimeFormat(appLocale(), ACTIVITY_DATE as any); } catch { /* fall back below */ }
     }
     return (at: string | number | Date) => {
       const date = new Date(at);
       return format && !Number.isNaN(date.getTime())
         ? format.format(date)
-        : date.toLocaleString(undefined, ACTIVITY_DATE as any);
+        : date.toLocaleString(appLocale(), ACTIVITY_DATE as any);
     };
   }, [loaded]);
   return (
