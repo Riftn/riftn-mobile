@@ -9,7 +9,7 @@ import { useUser } from "../../context/AuthContext";
 import { miniAddress } from "../../libs/strings.util";
 import PrimaryButton from "../ui/PrimaryButton";
 import Dropdown from "../ui/Dropdown";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import { supportedCurrencies, ChainId } from "../../config/constants";
 import { supportedNetworks } from "../../config/web3.constants";
 import GlassModal from "../ui/GlassModal";
@@ -64,6 +64,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
     | string
     | undefined;
   const { t } = useTranslation();
+  const keyInk = useKeyInk();
   const [amountUsd, setAmountUsd] = useSurfaceDraft<string>("components/Dpay/DpayTopUpForm.tsx:amountUsd", initialUsdAmount);
   const [checkoutSecret, setCheckoutSecret] = React.useState<string | null>(null);
   const [currency, setCurrency] = React.useState<string>("usd");
@@ -494,7 +495,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
         </Text>
       </View>
 
-      <AccentButtonGradient>
+      <AccentButtonGradient inked>
         <TouchableOpacity
           onPress={onBuyNow}
           disabled={
@@ -507,7 +508,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
               : ""
           }`}
         >
-          <Text className="text-white font-semibold">
+          <Text className="font-semibold" style={{ color: keyInk }}>
             {DHB_SALES_PAUSED ? t("stores.soldOut") : loadingCheckout ? t("buyCoins.processing") : t("liveShop.buyNow")}
           </Text>
         </TouchableOpacity>

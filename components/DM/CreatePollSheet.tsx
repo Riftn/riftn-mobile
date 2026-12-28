@@ -160,18 +160,13 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
             <TouchableOpacity
               onPress={handleCreate}
               disabled={!canCreate}
-              className={`px-4 py-1.5 rounded-lg ${
-                canCreate ? "bg-white" : "bg-white/10"
-              }`}
+              className="px-4 py-1.5 rounded-lg bg-white"
+              style={{ opacity: canCreate || loading ? 1 : 0.5 }}
             >
               {loading ? (
-                <ButtonLoader size={16} />
+                <ButtonLoader size={16} color="#000000" />
               ) : (
-                <Text
-                  className={`text-sm font-medium ${
-                    canCreate ? "text-black" : "text-white"
-                  }`}
-                >
+                <Text className="text-sm font-medium text-black">
                   {t("dm.pollCreate")}
                 </Text>
               )}

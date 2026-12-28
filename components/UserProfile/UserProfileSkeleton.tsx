@@ -6,7 +6,8 @@ import { Pressable, Text, View } from 'react-native';
 import Avatar from '../common/Avatar';
 import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE } from '../Profile/useProfileCollapse';
 import BadgeArtwork from '../common/BadgeArtwork';
-import { getProfileBadgeStyle } from '../../libs/misc';
+import { PremiumMark } from '../Premium/PremiumMark';
+import { getProfileBadgeStyle, PROFILE_BADGE_SIZE } from '../../libs/misc';
 import { openBadgeShowcase, tierForBadgeImage } from '../../libs/badgeShowcase';
 import type { ProfileIdentitySeed } from '../../hooks/useUserProfileData';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -94,17 +95,19 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
           {seed?.displayName ? (
             <View className="flex-row items-center gap-1.5" style={{ flexShrink: 1 }}>
               <Text className="text-white font-bold" numberOfLines={1} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>{seed.displayName}</Text>
-              {seed.badgeImage ? (
-                <Pressable
-                  ref={badgeRef}
-                  testID="profile-skeleton-badge"
-                  style={{ height: 30, justifyContent: 'center' }}
-                  hitSlop={8}
-                  onPress={() => openBadgeShowcase(tierForBadgeImage(seed.badgeImage), badgeRef.current)}
-                >
-                  <BadgeArtwork source={seed.badgeImage} style={getProfileBadgeStyle(seed.badgeImage)} contentFit="contain" />
-                </Pressable>
-              ) : null}
+              <PremiumMark address={seed.address} size={PROFILE_BADGE_SIZE} style={{ height: 30 }}>
+                {seed.badgeImage ? (
+                  <Pressable
+                    ref={badgeRef}
+                    testID="profile-skeleton-badge"
+                    style={{ height: 30, justifyContent: 'center' }}
+                    hitSlop={8}
+                    onPress={() => openBadgeShowcase(tierForBadgeImage(seed.badgeImage), badgeRef.current)}
+                  >
+                    <BadgeArtwork source={seed.badgeImage} style={getProfileBadgeStyle(seed.badgeImage)} contentFit="contain" />
+                  </Pressable>
+                ) : null}
+              </PremiumMark>
             </View>
           ) : (
             <SkeletonBlock className="h-6 w-36 rounded animate-pulse" />

@@ -49,7 +49,8 @@ function recentReplays(rows: any[], blocked: (address?: string) => boolean): Rep
       return { id: String(row._id || row.streamId || i), tokenId: row.tokenId, title: row.title || "",
         name: account?.displayName || account?.username || "", thumb,
         avatar: getAvatarUrl(account?.avatarImageUrl || account?.avatarUrl), views: Number(row.postViews ?? row.totalViews) || 0,
-        likes: row.postLikes ?? (resolveLikeCount(row) || undefined), badge: account?.hideBadgeAndBalance ? null : getBadgeUrlFor(account) };
+        likes: row.postLikes ?? (resolveLikeCount(row) || undefined), badge: account?.hideBadgeAndBalance ? null : getBadgeUrlFor(account),
+        address: account?.address || row.address };
     });
 }
 

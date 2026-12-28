@@ -322,7 +322,7 @@ const ShortsGridCardComponent: React.FC<ShortsGridCardProps> = ({ item, index, i
         <View style={styles.topInfo} pointerEvents="none">
           <Avatar uri={avatarUri} size={20} name={displayName} />
           <Text style={[styles.username, label, { flexShrink: 1 }]} numberOfLines={1}>{displayName}</Text>
-          <NameBadge badge={badgeImage} size={10} lineHeight={11} rowGap={4} />
+          <NameBadge address={item.minterUser?.address || item.minter} badge={badgeImage} size={10} lineHeight={11} rowGap={4} />
         </View>
       )}
 

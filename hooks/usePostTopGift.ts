@@ -4,40 +4,29 @@ import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount, type TipTierKey } from "../
 import { subscribePostTipped } from "../libs/tip-events";
 
 /**
- * The biggest gifts a post was given, for everyone who sees it: small pictures
- * beside its tip count. Only the sender used to see which gift a post got.
+ * The biggest gift a post was given, for everyone who sees it. It takes the
+ * place of the diamond on the tip button.
  *
  * Asked for the way the lit gem is: requests within one 50ms tick are merged
  * into a single query, so a feed page costs one read, not one per card, and
  * answers are kept for the session. A gift sent from this phone joins at once.
  */
 
-/** How many gifts a post shows beside its count. */
-export const TOP_GIFTS = 3;
-const NONE: TipTierKey[] = [];
-
-const richestFirst = (a: TipTierKey, b: TipTierKey) =>
-  GIFT_TIERS.findIndex((tier) => tier.key === a) - GIFT_TIERS.findIndex((tier) => tier.key === b);
-
-/** The biggest gifts among these tips, richest first, each one once. A tip under the smallest gift is no gift. */
-export function topGiftsOf(amounts: number[]): TipTierKey[] {
-  const keys: TipTierKey[] = [];
-  for (const amount of [...amounts].sort((a, b) => b - a)) {
-    if (!(amount >= BASE_GIFT_TIER.min) || keys.length === TOP_GIFTS) break;
-    const key = tierFromAmount(amount).key;
-    if (!keys.includes(key)) keys.push(key);
-  }
-  return keys;
+/** The biggest gift among these tips. A tip under the smallest gift is no gift. */
+export function topGiftOf(amounts: number[]): TipTierKey | undefined {
+  const most = Math.max(0, ...amounts);
+  return most >= BASE_GIFT_TIER.min ? tierFromAmount(most).key : undefined;
 }
 
-/** The list with one more gift in it, still the richest few. */
-export function withGift(gifts: TipTierKey[], amount: number): TipTierKey[] {
-  if (!(amount >= BASE_GIFT_TIER.min)) return gifts;
-  const key = tierFromAmount(amount).key;
-  return gifts.includes(key) ? gifts : [...gifts, key].sort(richestFirst).slice(0, TOP_GIFTS);
+const minOf = (key: TipTierKey) => GIFT_TIERS.find((tier) => tier.key === key)?.min ?? 0;
+
+/** The bigger of two gifts, either of which may be missing. */
+export function biggerGift(a?: TipTierKey, b?: TipTierKey): TipTierKey | undefined {
+  if (!a || !b) return a ?? b;
+  return minOf(b) > minOf(a) ? b : a;
 }
 
-const known = new Map<string, TipTierKey[]>();
+const known = new Map<string, TipTierKey | undefined>();
 const asking = new Set<string>();
 const watchers = new Set<() => void>();
 let waiting: string[] = [];
@@ -61,7 +50,7 @@ function flush() {
     .then(({ data, error }) => {
       ids.forEach((id) => asking.delete(id));
       if (error) {
-        console.warn("[PostTopGifts] load failed:", error.message);
+        console.warn("[PostTopGift] load failed:", error.message);
         return;
       }
       const amounts = new Map<string, number[]>();
@@ -73,8 +62,7 @@ function flush() {
       }
       // A gift sent while the answer was on its way stays in.
       for (const id of ids) {
-        const sentMeanwhile = known.get(id) ?? [];
-        known.set(id, [...new Set([...topGiftsOf(amounts.get(id) ?? []), ...sentMeanwhile])].sort(richestFirst).slice(0, TOP_GIFTS));
+        known.set(id, biggerGift(topGiftOf(amounts.get(id) ?? []), known.get(id)));
       }
       tell();
     });
@@ -90,8 +78,8 @@ function ask(id: string) {
 // A gift this phone just sent shows without waiting for the row to be read again.
 subscribePostTipped((id, amount) => {
   if (!amount || id.startsWith("comment:")) return;
-  const now = withGift(known.get(id) ?? NONE, amount);
-  if (now === (known.get(id) ?? NONE)) return;
+  const now = biggerGift(known.get(id), topGiftOf([amount]));
+  if (now === known.get(id)) return;
   known.set(id, now);
   tell();
 });
@@ -99,17 +87,17 @@ subscribePostTipped((id, amount) => {
 /**
  * @param tipped The post has tips at all. One with none is never asked about.
  */
-export function usePostTopGifts(tokenId: number | string | null | undefined, tipped: boolean): TipTierKey[] {
+export function usePostTopGift(tokenId: number | string | null | undefined, tipped: boolean): TipTierKey | undefined {
   const id = tokenId != null ? String(tokenId) : "";
-  const gifts = useSyncExternalStore(subscribe, () => known.get(id) ?? NONE);
+  const gift = useSyncExternalStore(subscribe, () => known.get(id));
   useEffect(() => {
     if (id && tipped) ask(id);
   }, [id, tipped]);
-  return gifts;
+  return gift;
 }
 
 /** For tests: forget every answer. */
-export function forgetPostTopGifts(): void {
+export function forgetPostTopGift(): void {
   known.clear();
   asking.clear();
   waiting = [];

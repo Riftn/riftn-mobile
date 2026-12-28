@@ -28,8 +28,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useAuthState, useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
-import { getAvatarUrl, getBadgeUrlFor, getProfileBadgeStyle } from '../../libs/misc';
+import { getAvatarUrl, getBadgeUrlFor, getProfileBadgeStyle, PROFILE_BADGE_SIZE } from '../../libs/misc';
 import BadgeArtwork from '../common/BadgeArtwork';
+import { PremiumMark } from '../Premium/PremiumMark';
 import { withAlpha } from '../ui/glow';
 import {
   measureInWindowSoon,
@@ -490,14 +491,16 @@ export const isConceptLook = (look: ArrivalLook): look is ConceptLook => isConce
  * after it, no chip. White on the sign-in veil; the theme's text colour once
  * the app shows through.
  */
-const ArrivalName: React.FC<{ name: string; badge?: number; color: string; style?: any }> = ({ name, badge, color, style }) => (
+const ArrivalName: React.FC<{ name: string; badge?: number; address?: string; color: string; style?: any }> = ({ name, badge, address, color, style }) => (
   <Animated.View style={[styles.nameRow, style]} pointerEvents="none">
     <Text numberOfLines={1} style={[styles.name, { color }]}>{name}</Text>
-    {badge ? (
-      <View style={styles.nameBadge}>
-        <BadgeArtwork source={badge} style={getProfileBadgeStyle(badge)} contentFit="contain" />
-      </View>
-    ) : null}
+    <PremiumMark address={address} size={PROFILE_BADGE_SIZE} style={styles.nameBadge}>
+      {badge ? (
+        <View style={styles.nameBadge}>
+          <BadgeArtwork source={badge} style={getProfileBadgeStyle(badge)} contentFit="contain" />
+        </View>
+      ) : null}
+    </PremiumMark>
   </Animated.View>
 );
 
@@ -620,7 +623,7 @@ const SheetWaitVeil: React.FC<{ label?: string }> = ({ label }) => {
       >
         <ArrivalMarks look={look} picture={picture} name={arriving?.name || ''} opened={opened} />
         {nameOn && arriving?.name ? (
-          <ArrivalName name={arriving.name} badge={arriving.badge} color="#ffffff" style={{ top: '50%', marginTop: FRAME / 2 + 12 }} />
+          <ArrivalName name={arriving.name} badge={arriving.badge} address={arriving.address} color="#ffffff" style={{ top: '50%', marginTop: FRAME / 2 + 12 }} />
         ) : null}
       </View>
     </View>
@@ -897,7 +900,7 @@ export const SignInArrival: React.FC = () => {
       </Animated.View>
       {name && opened ? (
         // White on the veil, which is up for as long as the name shows.
-        <ArrivalName name={name} badge={badge} color="#ffffff" style={{ opacity: nameOpacity, top: height / 2 + FRAME / 2 + 12 }} />
+        <ArrivalName name={name} badge={badge} address={account?.address ?? (signedInNow ? user?.address : undefined)} color="#ffffff" style={{ opacity: nameOpacity, top: height / 2 + FRAME / 2 + 12 }} />
       ) : null}
     </View>
   );

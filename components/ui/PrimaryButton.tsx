@@ -1,6 +1,6 @@
 import React from "react";
 import { ActivityIndicator, TouchableOpacity, Text, ViewStyle, StyleSheet } from "react-native";
-import AccentButtonGradient from "./AccentButtonGradient";
+import AccentButtonGradient, { useKeyInk } from "./AccentButtonGradient";
 import Icon from "./Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 
@@ -35,7 +35,10 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   const iconOnly = size === "icon" || size === "iconRegular";
   const scroller = theme === "scroller" && !neutral && !iconOnly;
   const blocked = disabled || loading;
-  const foreground = skin && !neutral ? skin.centreIcon : "#FFFFFF";
+  // A square with only an icon stands beside the main button: it keeps the soft key.
+  const solid = !iconOnly || !!skin;
+  const keyInk = useKeyInk();
+  const foreground = solid && !neutral ? keyInk : "#FFFFFF";
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -49,7 +52,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       style={scroller || (compact && !iconOnly) ? [compact && { flexShrink: 1, minWidth: 0 }, scroller && styles.scroller, style] : style}
     >
       <AccentButtonGradient
-        inked
+        inked={solid}
         style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
         borderRadius={scroller ? 22 : large ? 16 : 12}
         neutral={neutral}

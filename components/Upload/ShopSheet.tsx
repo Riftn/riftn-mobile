@@ -272,9 +272,9 @@ export default function ShopSheet({
           disabled={!canSave}
           activeOpacity={0.7}
           className="mt-4 mb-2 py-3 rounded-xl items-center"
-          style={{ backgroundColor: canSave ? "#fff" : "rgba(255,255,255,0.1)" }}
+          style={{ backgroundColor: "#fff", opacity: canSave ? 1 : 0.5 }}
         >
-          <Text className="text-sm font-semibold" style={{ color: canSave ? "#09090B" : "#808089" }}>
+          <Text className="text-sm font-semibold" style={{ color: "#09090B" }}>
             {t("common.save")}
           </Text>
         </TouchableOpacity>

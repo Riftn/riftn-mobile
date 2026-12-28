@@ -413,7 +413,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
                   {creator}
                 </Text>
               </TouchableOpacity>
-              <NameBadge badge={badgeImage} size={14} lineHeight={20} />
+              <NameBadge address={address} badge={badgeImage} size={14} lineHeight={20} />
             </View>
           )}
 

@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../ui/CustomSwitch";
 import { getMySubscriptions, setSubscriptionRenewal, type Subscription } from "../../services/subscription.service";
 import GlassModal from "../ui/GlassModal";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import { DhbCoin } from "../common/DhbCoin";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { getAvatarUrl } from "../../libs/misc";
@@ -40,6 +40,7 @@ function personName(p?: AppTokenPerson) {
 
 export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   const { t } = useTranslation();
+  const keyInk = useKeyInk();
   const queryClient = useQueryClient();
   const { data } = useAppTokens(open);
   const user = useUser();
@@ -203,12 +204,12 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           )}
         </View>
         {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
-        <AccentButtonGradient>
+        <AccentButtonGradient inked>
           <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !canSend }}
             disabled={!canSend} onPress={() => { Keyboard.dismiss(); setSendError(""); setStep("review"); }}
             className={`min-h-[52px] flex-row items-center justify-center gap-2 ${!canSend ? "opacity-60" : ""}`}>
-            <Text className="font-semibold text-white">{t("appTokens.reviewTransfer", "Review transfer")}</Text>
-            <Ionicons name="arrow-forward" size={18} color="#fff" />
+            <Text className="font-semibold" style={{ color: keyInk }}>{t("appTokens.reviewTransfer", "Review transfer")}</Text>
+            <Ionicons name="arrow-forward" size={18} color={keyInk} />
           </TouchableOpacity>
         </AccentButtonGradient>
         </>}
@@ -224,11 +225,11 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           {!!note.trim() && <Text className="text-sm text-white/65">{note.trim()}</Text>}
           <Text className="text-sm text-white/65"><TokenText text={t("appTokens.balanceAfterSend", { amount: fmt(remaining), symbol: tokenSlot(), defaultValue: "After sending: {{amount}} {{symbol}}" })} /></Text>
           {!!sendError && <Text accessibilityRole="alert" className="text-sm text-red-300">{sendError}</Text>}
-          <AccentButtonGradient>
+          <AccentButtonGradient inked>
             <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: sending, busy: sending }} disabled={sending}
               onPress={() => void send()} className="min-h-[52px] flex-row items-center justify-center gap-2">
-              {sending && <ActivityIndicator color="#fff" />}
-              <Text className="font-semibold text-white">{sending ? t("wallet.sending") : t("appTokens.sendButton")}</Text>
+              {sending && <ActivityIndicator color={keyInk} />}
+              <Text className="font-semibold" style={{ color: keyInk }}>{sending ? t("wallet.sending") : t("appTokens.sendButton")}</Text>
             </TouchableOpacity>
           </AccentButtonGradient>
           <TouchableOpacity accessibilityRole="button" disabled={sending} onPress={() => setStep("details")}
@@ -248,9 +249,9 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
               <Text className="text-center text-sm text-white/65">{t("appTokens.sent", { amount: fmt(receipt.amount), name: personName(receipt.to) })}</Text>
             </View>
             <Text className="text-center text-sm text-white/65">{t("appTokens.available", { amount: fmt(receipt.balance) })}</Text>
-            <AccentButtonGradient>
+            <AccentButtonGradient inked>
               <TouchableOpacity accessibilityRole="button" onPress={close} className="min-h-[52px] items-center justify-center">
-                <Text className="font-semibold text-white">{t("common.done", "Done")}</Text>
+                <Text className="font-semibold" style={{ color: keyInk }}>{t("common.done", "Done")}</Text>
               </TouchableOpacity>
             </AccentButtonGradient>
           </Animated.View>

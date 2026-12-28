@@ -46,6 +46,12 @@ describe("badges beside names", () => {
     expect(wrong).toEqual([]);
   });
 
+  // Without the wallet nobody can tell who wears the blue tick, and the animal badge shows instead.
+  it("know whose badge they are", () => {
+    const wrong = files.filter((name) => [...readFileSync(join(ROOT, name), "utf8").matchAll(/<NameBadge\b[^>]*>/g)].some(([tag]) => !/\b(?:address|user)=/.test(tag)));
+    expect(wrong).toEqual([]);
+  });
+
   it("stand on one line at one height, whatever the badge", () => {
     for (const size of [10, 14, 16, 24]) {
       const height = size * 0.72 * 1.27;

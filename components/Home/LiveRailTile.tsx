@@ -32,6 +32,8 @@ export type LiveRailItem = {
   likes?: number;
   /** The creator's badge picture, when they hold and show one. */
   badge?: number | null;
+  /** The creator's wallet. */
+  address?: string;
 };
 
 export default function LiveRailTile({ item, onPress }: { item: LiveRailItem; onPress: () => void }) {
@@ -44,7 +46,7 @@ export default function LiveRailTile({ item, onPress }: { item: LiveRailItem; on
       <View style={styles.topInfo} pointerEvents="none">
         <Avatar uri={item.avatar} size={20} name={item.name} />
         <Text style={styles.username} numberOfLines={1}>{item.name}</Text>
-        <NameBadge badge={item.badge} size={10} lineHeight={11} rowGap={4} />
+        <NameBadge address={item.address} badge={item.badge} size={10} lineHeight={11} rowGap={4} />
       </View>
       <View style={styles.bottomInfo} pointerEvents="none">
         <View style={styles.badge}>

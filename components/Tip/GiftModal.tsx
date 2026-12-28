@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Gem } from "../ui/cut-icons";
 import { BASE_GIFT_TIER, GIFT_TIERS, type GiftTierSpec } from "../../config/gift-tiers";
@@ -172,6 +172,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
   onGiftSubs,
 }) => {
   const { t } = useTranslation();
+  const keyInk = useKeyInk();
   const user = useUser();
   const { patchUser, requireAuth, refreshUser } = useAuthActions();
   const [buyOpen, setBuyOpen] = useState(false);
@@ -625,6 +626,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
 
             <View className="gap-2 mt-4">
               <AccentButtonGradient
+                inked
                 style={disableSend ? { opacity: 0.5 } : undefined}
               >
                 <TouchableOpacity
@@ -634,17 +636,17 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   className="flex-row items-center justify-center gap-2 px-5 h-11"
                 >
                   {isBusy ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator color={keyInk} />
                   ) : phase === "error" ? (
                     <Ionicons
                       name="alert-circle-outline"
                       size={20}
-                      color="#fff"
+                      color={keyInk}
                     />
                   ) : (
-                    <Ionicons name="gift-outline" size={18} color="#fff" />
+                    <Ionicons name="gift-outline" size={18} color={keyInk} />
                   )}
-                  <Text className="text-white font-semibold">
+                  <Text className="font-semibold" style={{ color: keyInk }}>
                     {phase === "approving" && (t("tip.approving") as string)}
                     {phase === "sending" && (t("tip.sending") as string)}
                     {phase === "idle" && (t("liveGift.sendGift") as string)}

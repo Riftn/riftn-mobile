@@ -260,14 +260,18 @@ function hasDarkLabel(children) {
   const { style, className, color: own } = children.props;
   const color = own ?? flatten(style).color;
   if (typeof color === 'string') return darkInk(color.toLowerCase());
-  return typeof className === 'string' && DARK_LABEL.test(className);
+  const names = typeof className === 'string' ? className : '';
+  if (DARK_LABEL.test(names)) return true;
+  // An icon beside its words sits in a fragment or a row of its own.
+  return (children.type === React.Fragment || names.includes('flex-row') || flatten(style).flexDirection === 'row')
+    && hasDarkLabel(children.props.children);
 }
 
 /**
- * A solid white key with dark words is the one main action. System Light
- * (`material.keepsMain`) gave it the faint wash of the buttons around it, so
- * Continue and Post looked like Cancel. Left alone there, the colour pass
- * turns it into solid ink with white words, like the shared main button.
+ * A solid white key with dark words is the one main action. System, dark and
+ * light (`material.keepsMain`), gave it the look of the buttons around it, so
+ * Continue and Post looked like Cancel. Left alone it stays solid, and the light
+ * colour pass turns it into ink with white words, like the shared main button.
  */
 function isMainKey(props, fill) {
   if (!material.keepsMain || props.accessibilityState?.selected !== undefined || props.accessibilityState?.checked !== undefined) return false;

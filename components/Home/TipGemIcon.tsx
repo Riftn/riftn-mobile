@@ -63,7 +63,8 @@ export function TipGemIcon({ tipped, burstKey, size, color, quiet = false, count
       <Animated.View testID={`tip-gift-${gift}`} style={{ width: size, height: size, alignItems: "center", justifyContent: "center", transform: [{ scale: settle }] }}>
         <Image
           source={{ uri: giftPicture(gift) }}
-          style={{ width: size * 1.3, height: size * 1.3 }}
+          // Gift pictures fill their frame, so a wide one drawn any larger touches the count.
+          style={{ width: size * 1.12, height: size * 1.12 }}
           contentFit="contain"
           accessible={false}
           onError={() => setFailed(true)}

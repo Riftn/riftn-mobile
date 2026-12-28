@@ -110,6 +110,7 @@ import { ShortsAudioStage } from "../components/Post/ShortsAudioStage";
 import { ShortsPhotoPager } from "../components/Post/ShortsPhotoPager";
 import { useAppTheme } from "../context/ThemeContext";
 import { TipGemIcon } from "../components/Home/TipGemIcon";
+import { biggerGift, usePostTopGift } from "../hooks/usePostTopGift";
 import { measureGem, openPostGem, usePostGift } from "../libs/post-gifts";
 import { subscribePostTipped } from "../libs/tip-events";
 import { useSettledVideoSource } from "../hooks/useSettledVideoSource";
@@ -764,8 +765,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const playbackAllowed = feedPlaybackAllowed || ((sheetOpen || menuHold) && surfaceActive);
   const pipPlayer = React.useSyncExternalStore(subscribePictureInPicture, getPictureInPicturePlayer, getPictureInPicturePlayer);
   const tokenId = item.tokenId ?? item.id;
-  // The gift this viewer sent sits in the diamond's place, and the next one lands there.
-  const postGift = usePostGift(tokenId);
+  const sentGift = usePostGift(tokenId);
+  // The biggest gift so far takes the diamond's place, as in the feed.
+  const topGift = usePostTopGift(tokenId, ((item as any).totalTips || (item as any).tips || 0) > 0);
+  const postGift = biggerGift(topGift, sentGift);
   const tipIcon = useRef<View | null>(null);
   const [tipBurst, setTipBurst] = useState(0);
   useEffect(() => {

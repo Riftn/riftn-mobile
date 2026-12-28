@@ -695,12 +695,12 @@ function ConverterSession() {
           disabled={submitting || !url.trim()}
           className="h-11 rounded-xl flex-row items-center justify-center"
           style={{
-            backgroundColor: 'rgba(255,255,255,0.1)',
+            backgroundColor: '#FFFFFF',
             opacity: submitting || !url.trim() ? 0.5 : 1,
           }}
         >
-          {submitting && <ActivityIndicator size="small" color="#ffffff" style={{ marginRight: 8 }} />}
-          <Text className="text-theme-neutrals-50 text-sm font-medium">
+          {submitting && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
+          <Text className="text-black text-sm font-medium">
             {queued > 0 ? t('converter.addToQueue') : t('converter.import')}
           </Text>
         </Pressable>
@@ -840,9 +840,9 @@ function ConverterSession() {
                   }
                 }}
                 className="flex-1 h-11 rounded-xl items-center justify-center"
-                style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}
+                style={{ backgroundColor: '#FFFFFF' }}
               >
-                <Text className="text-theme-neutrals-50 text-sm font-medium">
+                <Text className="text-black text-sm font-medium">
                   {t('converter.reviewConfirm')}
                 </Text>
               </Pressable>

@@ -33,6 +33,7 @@ import { copyToClipboard } from "../../libs";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { getAvatarUrl, getProfileBadgeStyle, PINNED_BADGE_SIZE } from "../../libs/misc";
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import StreamerBadge from "../Live/StreamerBadge";
 import { useMutualFollowers } from "../../hooks/useMutualFollowers";
 import { ShareLinks } from "../../navigation/linking.config";
@@ -419,7 +420,9 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     return {
       showIdentity: !isOwnProfile,
       badges: <>
-        {profileData.badge && profileData.badgeImage && !hideBadge && <BadgeArtwork source={profileData.badgeImage} style={getProfileBadgeStyle(profileData.badgeImage, PINNED_BADGE_SIZE, 17)} />}
+        <PremiumMark address={profileData.address} size={PINNED_BADGE_SIZE} style={{ height: 17 }}>
+          {profileData.badge && profileData.badgeImage && !hideBadge ? <BadgeArtwork source={profileData.badgeImage} style={getProfileBadgeStyle(profileData.badgeImage, PINNED_BADGE_SIZE, 17)} /> : null}
+        </PremiumMark>
         <StreamerBadge address={profileData.address} size={PINNED_BADGE_SIZE} />
       </>,
       name: profileData.displayName,

@@ -1,4 +1,5 @@
 import BadgeArtwork from "../common/BadgeArtwork";
+import { PremiumMark } from "../Premium/PremiumMark";
 import LoadErrorState from "../ui/LoadErrorState";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import { PAGE_LEAD } from "../../libs/pageLead";
@@ -110,7 +111,9 @@ const PersonRow: React.FC<{ item: LikerUser; onPress: (address: string) => void 
         </View>
         {weight > 1 && !item.hideBadgeAndBalance && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginRight: 8 }}>
-            {badge && <BadgeArtwork source={badge} style={{ width: 18, height: 18 }} />}
+            <PremiumMark address={item.address} size={16}>
+              {badge ? <BadgeArtwork source={badge} style={{ width: 18, height: 18 }} /> : null}
+            </PremiumMark>
             <Text style={{ color: "#8B8D90", fontSize: 12 }}>{formatEngagementWeight(weight)}</Text>
           </View>
         )}

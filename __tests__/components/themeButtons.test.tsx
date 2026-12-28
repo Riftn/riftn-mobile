@@ -15,7 +15,7 @@ jest.mock('../../context/ThemeContext', () => ({
     const base = jest.requireActual('../../theme/skins').getThemeSkin(mockTheme);
     const colour = jest.requireActual('../../theme/themeColor');
     const accent = colour.themeAccent(mockTheme, {}, []);
-    return { theme: mockTheme, skin: base && colour.tintSkin(base, accent), isMinimal: mockTheme === 'minimal', accent };
+    return { theme: mockTheme, themeChoice: mockTheme, skin: base && colour.tintSkin(base, accent), isMinimal: mockTheme === 'minimal', accent };
   },
 }));
 jest.mock('react-native', () => ({
@@ -59,8 +59,12 @@ it.each(APP_THEMES)('%s uses its own chrome on primary actions', (theme) => {
   } else if (theme === 'minimal') {
     expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
     expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject({ backgroundColor: '#000', borderRadius: 0 });
-  } else {
+  } else if (theme !== 'system') {
     expect(view.UNSAFE_getByType('LinearGradient' as any)).toBeTruthy();
+  } else {
+    expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
+    expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject({ backgroundColor: '#FFFFFF' });
+    expect(flatten(view.UNSAFE_getByType('Text' as any).props.style).color).toBe('#0B0B0C');
   }
 });
 
@@ -81,4 +85,16 @@ it.each(APP_THEMES.filter(theme => !!getThemeSkin(theme)))('%s has no System gra
   expect(skin.centre.backgroundColor).toBe(theme === 'scroller' || theme === 'scroller-light' ? '#FFFFFF' : skin.card.backgroundColor);
   expect(skin.centre.borderColor).toBe(skin.card.borderColor);
   expect(view.UNSAFE_queryByType('BlurView' as any)).toBeNull();
+});
+
+it('keeps the solid key and dims only its fill while it cannot be pressed', () => {
+  mockTheme = 'system';
+  const Key = 'TouchableOpacity' as any;
+  const at = (disabled: boolean) => {
+    const view = render(<AccentButtonGradient inked><Key disabled={disabled} style={{ opacity: disabled ? 0.4 : 1 }} /></AccentButtonGradient>);
+    return { fill: flatten(view.UNSAFE_getByType('View' as any).props.style), key: flatten(view.UNSAFE_getByType(Key).props.style) };
+  };
+  expect(at(false).fill.backgroundColor).toBe('#FFFFFF');
+  expect(at(true).fill.backgroundColor).toBe('rgba(255,255,255,0.5)');
+  expect(at(true).key.opacity).toBe(1);
 });

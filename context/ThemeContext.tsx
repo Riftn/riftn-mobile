@@ -418,11 +418,12 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       borderTopColor: 'rgba(255,255,255,0.22)',
       borderRadius: 0,
     } : SYSTEM_CONTROL_SURFACE,
+    keepsMain: themeChoice === 'system',
     foreground: '#FFFFFF',
     picked: pickedKey(theme === 'minimal' ? '#262626' : 'rgba(255,255,255,0.28)', '#FFFFFF'),
     ...SOLID_PICKED,
     ownedSurfaces: [],
-  }, [skin, theme, isLight, accentFill]);
+  }, [skin, theme, themeChoice, isLight, accentFill]);
   setControlMaterial(controlMaterial);
 
   setActiveTheme(theme, themeChoice, picked

@@ -186,7 +186,7 @@ export const PostStageCreator = memo(function PostStageCreator({
         <View style={styles.identityText}>
           <View style={styles.nameRow}>
             <Text numberOfLines={1} style={[styles.name, mono]}>{displayName}</Text>
-            <NameBadge badge={badgeImage} size={15.5} lineHeight={20} rowGap={4} />
+            <NameBadge address={address} badge={badgeImage} size={15.5} lineHeight={20} rowGap={4} />
           </View>
           {sub ? <Text numberOfLines={1} style={styles.handle}>{sub}</Text> : null}
         </View>

@@ -215,10 +215,10 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
             onPress={() => finish(rows.map((row) => row.tokenId))}
             disabled={saving || state !== "ready" || rows.length === 0}
             accessibilityRole="button"
-            className="bg-white/15 border border-white/15 rounded-2xl items-center justify-center px-4"
+            className="bg-white rounded-2xl items-center justify-center px-4"
             style={[styles.button, styles.buttonMain, (saving || state !== "ready" || rows.length === 0) && styles.disabled]}
           >
-            <Text className="text-white text-sm font-semibold" numberOfLines={1}>
+            <Text className="text-black text-sm font-semibold" numberOfLines={1}>
               {saving ? t("profile.arrange.saving", "Saving...") : t("profile.arrange.save", "Save order")}
             </Text>
           </Pressable>
