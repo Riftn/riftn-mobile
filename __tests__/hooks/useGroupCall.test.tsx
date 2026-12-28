@@ -129,13 +129,22 @@ it('shows a screen shared from a computer on its own, never as a person, and dro
   expect(result.current.currentCall).not.toBeNull();
 });
 
-it('stops every ringing phone when nobody answers', async () => {
+it('stops the phones when nobody answers and leaves the room open', async () => {
   const { result } = renderHook(useCall);
   await act(async () => { void result.current.startGroupCall({ id: GROUP, name: 'Friends' }, [mockWallet, '0xb', '0xc'], 'video'); await flush(); });
   await act(async () => { jest.advanceTimersByTime(400); await flush(); });
   await act(async () => { jest.advanceTimersByTime(45_000); await flush(); });
-  expect(result.current.currentCall).toBeNull();
+  expect(result.current.currentCall?.status).toBe('connected');
+  expect(result.current.isCallActive).toBe(true);
   expect(mockUpdate).toHaveBeenCalledWith({ status: 'ended' }, ['ring-1', 'ring-2']);
+});
+
+it('keeps an opened video room up when its guest leaves', async () => {
+  const { result } = renderHook(useCall);
+  await join(result, 'video');
+  act(() => { handler.onJoinChannelSuccess({}, 0); handler.onUserJoined({}, 7); });
+  await act(async () => { handler.onUserOffline({}, 7, 0); await flush(); });
+  expect(result.current.currentCall).not.toBeNull();
 });
 
 it('joins without ringing anyone and keeps the room open while you wait', async () => {

@@ -660,7 +660,7 @@ export function useCall(): UseCallReturn {
           syncGroup(media);
           markLive();
         },
-        onUserOffline: (_connection, uid) => {
+        onUserOffline: (_connection, uid, reason) => {
           if (!current() || !media || media.closed) return;
           if (groupScreenUid(uid)) {
             media.screens = (media.screens ?? []).filter(other => (other >>> 0) !== (uid >>> 0));
@@ -670,8 +670,10 @@ export function useCall(): UseCallReturn {
           media.remotes.delete(uid);
           speakingRef.current.delete(uid);
           syncGroup(media);
-          // Last one out: nobody left to talk to.
-          if (!media.remotes.size && startedAtRef.current != null) void endCall();
+          // Last one out: nobody left to talk to. A video room you opened stays up, and so does
+          // any room whose last guest only lost their connection: they come straight back.
+          const stays = (dropIn && call.call_type === "video") || Number(reason) === 1 /* dropped, not quit */;
+          if (!media.remotes.size && startedAtRef.current != null && !stays) void endCall();
         },
         onUserMuteAudio: (_connection, uid, muted) => {
           if (!current() || !media || media.closed) return;
@@ -973,12 +975,32 @@ export function useCall(): UseCallReturn {
     }
   }, [clearTimeouts, publishCall, disposeMedia, endCall, userAddress, syncGroup, restoreBackground, applyBackground, refreshModeration, setIsMuted]);
 
-  /** Nobody answered the ring: a group room you are alone in closes after the ring window. */
-  const armGroupTimeout = useCallback((generation: number, outcome: "no_answer" | "missed") => {
+  /** Nobody answered the ring yet: the phones stop, the room stays open and people can still join from the chat. */
+  const armGroupRingEnd = useCallback((generation: number) => {
+    clearTimeouts();
+    callTimeoutRef.current = setTimeout(() => {
+      const call = currentCallRef.current;
+      if (generationRef.current !== generation || startedAtRef.current != null || !call) return;
+      const ringIds = groupRingIdsRef.current;
+      groupRingIdsRef.current = [];
+      clearTimeouts();
+      startedAtRef.current = Date.now();
+      setCallStartedAt(startedAtRef.current);
+      publishCall({ ...call, status: "connected" });
+      setIsCallActive(true); setIsConnecting(false);
+      if (ringIds.length) {
+        void callClient.from("call_sessions").update({ status: "ended" }).in("id", ringIds).eq("status", "ringing")
+          .then(({ error }: { error: unknown }) => { if (error) log.warn("Group ring stop failed", error); });
+      }
+    }, 45_000);
+  }, [callClient, clearTimeouts, publishCall]);
+
+  /** You answered and nobody is there: do not sit in an empty room. */
+  const armGroupTimeout = useCallback((generation: number) => {
     clearTimeouts();
     callTimeoutRef.current = setTimeout(() => {
       if (generationRef.current !== generation || startedAtRef.current != null) return;
-      void finishCall(outcome);
+      void finishCall("missed");
     }, 45_000);
   }, [clearTimeouts, finishCall]);
 
@@ -1253,11 +1275,11 @@ export function useCall(): UseCallReturn {
       if (!joined) { await endCall(); return; }
       // A rung group stops ringing after the ring window. An open room (Public
       // Chat, or joining a call already going) stays up while you wait.
-      if (rang && startedAtRef.current == null) armGroupTimeout(generation, "no_answer");
+      if (rang && startedAtRef.current == null) armGroupRingEnd(generation);
     } catch (error) {
       if (generationRef.current === generation) { log.error("Group call start failed", error); await endCall(); }
     }
-  }, [userAddress, callClient, publishCall, joinChannel, endCall, dismissCallSummary, armGroupTimeout]);
+  }, [userAddress, callClient, publishCall, joinChannel, endCall, dismissCallSummary, armGroupRingEnd]);
   const startGroupCall = useCallback((group: GroupCallTarget, members: string[], callType: "audio" | "video" = "audio") =>
     openGroupRoom(group, callType, members), [openGroupRoom]);
   const joinGroupCall = useCallback((group: GroupCallTarget, callType: "audio" | "video" = "audio") =>
@@ -1283,7 +1305,7 @@ export function useCall(): UseCallReturn {
       const joined = await joinChannel(call, generation);
       if (generationRef.current === generation && !joined) await endCall();
       // Answered after everyone else had already gone: do not sit in an empty room.
-      else if (joined && call.group_id && startedAtRef.current == null) armGroupTimeout(generation, "missed");
+      else if (joined && call.group_id && startedAtRef.current == null) armGroupTimeout(generation);
     } catch (error) {
       if (generationRef.current === generation) { log.error("Call accept failed", error); await endCall(); }
     } finally { if (generationRef.current === generation) joiningRef.current = false; }

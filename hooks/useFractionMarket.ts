@@ -375,7 +375,7 @@ export function useMyOffers(address: string) {
   return useQuery({
     queryKey: fractionKeys.myOffers(address),
     queryFn: async () => {
-      const [made, received] = await Promise.all([
+      const [made, received, open] = await Promise.all([
         supabase
           .from("fraction_offers")
           .select("*")
@@ -388,12 +388,22 @@ export function useMyOffers(address: string) {
           .ilike("target_seller", address)
           .eq("status", "pending")
           .order("created_at", { ascending: false }),
+        // Offers to any holder. Which of them are yours to answer depends on what you hold.
+        supabase
+          .from("fraction_offers")
+          .select("*")
+          .is("target_seller", null)
+          .eq("status", "pending")
+          .order("created_at", { ascending: false })
+          .limit(500),
       ]);
       if (made.error) throw made.error;
       if (received.error) throw received.error;
+      if (open.error) throw open.error;
       return {
         made: (made.data || []) as FractionOffer[],
         received: (received.data || []) as FractionOffer[],
+        open: (open.data || []) as FractionOffer[],
       };
     },
     enabled: !!address,

@@ -437,6 +437,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           )}
     </>
   );
+  // Always beside the handle: the cinematic and Scroller profiles fold the rest away under "more".
+  const followsYouChip = followsYou ? (
+    <View className="px-2 py-0.5 bg-theme-neutrals-800 rounded">
+      <Text className="text-theme-neutrals-400 text-[11px] font-medium">{t("follow.followsYou")}</Text>
+    </View>
+  ) : null;
   const identityDetails = (
     <>
       {/* Beside the handle, never instead of it: the username is what
@@ -454,11 +460,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             {ensName}
           </Text>
         </TouchableOpacity>
-      )}
-      {followsYou && (
-        <View className="px-2 py-0.5 bg-theme-neutrals-800 rounded">
-          <Text className="text-theme-neutrals-400 text-[11px] font-medium">{t("follow.followsYou")}</Text>
-        </View>
       )}
     </>
   );
@@ -482,6 +483,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               </TouchableOpacity>
             )}
             {!media && identityDetails}
+            {followsYouChip}
           </View>
     </>
   );
