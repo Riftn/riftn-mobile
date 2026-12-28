@@ -21,7 +21,7 @@ const UnfollowSheet: React.FC<UnfollowSheetProps> = memo(
     return (
       <GlassModal visible={visible} onClose={onClose} presentation="bottom">
         <View className="px-4 pb-4 pt-2" style={{ gap: 8 }}>
-          <Text className="text-white text-base font-semibold text-center mb-2">
+          <Text className="text-white text-base font-semibold mb-2">
             {isCancelRequest
               ? t("follow.cancelRequestTo", { username })
               : t("follow.followingUser", { username })}

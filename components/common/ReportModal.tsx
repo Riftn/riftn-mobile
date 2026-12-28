@@ -216,7 +216,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
       >
         <View className="p-6 items-center">
           <View className="mb-4">
-            <Ionicons name="checkmark-circle" size={36} color="#F4F4F5" />
+            <Ionicons name="checkmark-circle" size={32} color="#F4F4F5" />
           </View>
           <Text className="text-white text-lg font-bold text-center mb-2">
             {t("toasts.report_submitted")}

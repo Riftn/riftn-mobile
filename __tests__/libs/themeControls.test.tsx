@@ -34,6 +34,13 @@ it('keeps existing theme cards and selected navigation surfaces intact', () => {
   }
 });
 
+it('leaves a date or list picker looking like the text box beside it', () => {
+  useSkin('winter');
+  const props = { onPress: jest.fn(), accessibilityRole: 'combobox', style: { backgroundColor: 'rgba(255,255,255,0.05)' },
+    children: createElement('Text', { style: { color: '#fff' } }, 'Pick date') };
+  expect(controlProps(props)).toBe(props);
+});
+
 it('keeps tinted cards and their muted metadata intact when buttons share the material', () => {
   const skin = tintSkin(getThemeSkin('island')!, themeAccent('island', {}, []));
   setControlMaterial({ surface: skin.centre, foreground: skin.centreIcon, ownedSurfaces: [skin.card] });

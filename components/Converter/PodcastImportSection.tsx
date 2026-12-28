@@ -1,3 +1,4 @@
+import { shortDay } from '../../libs/date.util';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * The Podcast tab of the converter — mirrors web's `PodcastImportSection`
@@ -45,7 +46,7 @@ const EpisodeRow = memo(function EpisodeRow({ episode, checked, onToggle }: {
 }) {
   const { t } = useTranslation();
   const meta = [
-    episode.publishedAt ? new Date(episode.publishedAt).toLocaleDateString() : null,
+    episode.publishedAt ? shortDay(episode.publishedAt) : null,
     formatDuration(episode.durationSec),
   ]
     .filter(Boolean)

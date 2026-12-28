@@ -1,3 +1,4 @@
+import { shortDayTime } from '../../libs/date.util';
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ export default function ScheduledLivestreams({ address }: { address: string }) {
         <View key={item.streamId} className="flex-row items-center justify-between py-2" style={{ gap: 12 }}>
           <View className="flex-1">
             <Text numberOfLines={1} className="text-white text-xs font-medium">{item.name}</Text>
-            {item.scheduleAt != null && <Text className="text-white/60 text-xs mt-1">{new Date(item.scheduleAt).toLocaleString()}</Text>}
+            {item.scheduleAt != null && <Text className="text-white/60 text-xs mt-1">{shortDayTime(item.scheduleAt)}</Text>}
           </View>
           <TouchableOpacity accessibilityRole="button" disabled={!!starting} onPress={() => void start(item)} className="px-3 py-2 rounded-lg border border-white/20" style={{ opacity: starting ? 0.5 : 1 }}>
             <Text className="text-white text-xs">{t("stages.startNow")}</Text>

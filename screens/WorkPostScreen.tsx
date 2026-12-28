@@ -369,7 +369,7 @@ export default function WorkPostScreen() {
                     );
                   })}
                 </View>
-                <Pressable onPress={() => setShowDatePicker(true)} style={styles.input}>
+                <Pressable accessibilityRole="combobox" onPress={() => setShowDatePicker(true)} style={styles.input}>
                   <Text style={{ color: deadline ? "#FFFFFF" : "#8B8D90", fontSize: 14 }}>
                     {deadline || t("work.fields.pickDate")}
                   </Text>

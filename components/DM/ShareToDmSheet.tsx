@@ -357,9 +357,11 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           <Avatar uri={group.avatar_url || undefined} size={40} name={group.name} />
           <View className="flex-1" style={{ minWidth: 0 }}>
             <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{group.name}</Text>
-            <Text className="text-[12px] text-theme-neutrals-400" numberOfLines={1}>
-              {t(kind === "channel" ? "dm.shareKindChannel" : kind === "group" ? "dm.shareKindGroup" : "dm.shareKindCommunity")}
-            </Text>
+            {kind !== "group" && (
+              <Text className="text-[12px] text-theme-neutrals-400" numberOfLines={1}>
+                {t(kind === "channel" ? "dm.shareKindChannel" : "dm.shareKindCommunity")}
+              </Text>
+            )}
           </View>
           {sendingId === key ? (
             <ActivityIndicator size="small" color="#D4D4D8" />

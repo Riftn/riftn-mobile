@@ -419,7 +419,7 @@ export const isValidDataForMinting = (
     if (!addBountyToken) {
       return {
         isError: true,
-        error: _translateCopy("copy.a92e3fdb9b95", { defaultValue: "Token or Chain is not selected!" }),
+        error: _translateCopy("copy.a92e3fdb9b95", { defaultValue: "Pick a token and a chain" }),
         errorKey: streamInfoKeys.addBountyTokenSymbol,
       };
     }

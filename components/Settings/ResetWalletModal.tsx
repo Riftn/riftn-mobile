@@ -78,7 +78,7 @@ const ResetWalletModal: React.FC<Props> = ({ visible, onClose, currentAddress })
   return (
     <GlassModal visible={visible} onClose={close} presentation="center" maxHeight="85%" blurIntensity={30}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20 }}>
-        <Text style={[authText.title, { textAlign: "center", marginBottom: 12 }]}>
+        <Text style={[authText.title, { marginBottom: 12 }]}>
           {t("resetWallet.title", { defaultValue: "Reset wallet" })}
         </Text>
         {needsLogin ? (

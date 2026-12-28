@@ -314,7 +314,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
           @{username}
         </Text>
         <Text
-          style={[styles.bio, bio ? { color: ink.ink } : [styles.bioEmpty, { color: ink.muted }]]}
+          style={[styles.bio, { color: bio ? ink.ink : ink.muted }]}
           numberOfLines={2}
         >
           {bio || _copy("copy.0c820caf16c0", { defaultValue: "No bio yet" })}
@@ -507,9 +507,6 @@ const styles = StyleSheet.create({
     lineHeight: 17.5,
     marginTop: 6,
     minHeight: 35,
-  },
-  bioEmpty: {
-    fontStyle: "italic",
   },
   reasonRow: {
     flexDirection: "row",

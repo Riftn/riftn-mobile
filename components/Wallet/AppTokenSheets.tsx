@@ -1,3 +1,4 @@
+import { shortDay, shortDayTime } from '../../libs/date.util';
 import { TokenText, TokenWord } from "../common/TokenAmount";
 import { personHandle, someone } from "../../libs/person-name";
 import { tokenSlot, tokensWord } from "../../libs/token-label";
@@ -290,7 +291,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
       <View className="flex-1 min-w-0">
         <Text className="text-sm text-white" numberOfLines={1}>{label}</Text>
         <Text className="text-[11px] text-white/50" numberOfLines={1}>
-          {new Date(entry.at).toLocaleString()}{entry.note ? ` · ${entry.note}` : ""}
+          {shortDayTime(entry.at)}{entry.note ? ` · ${entry.note}` : ""}
         </Text>
         {url && (
           <TouchableOpacity accessibilityRole="link" className="min-h-[44px] justify-center"
@@ -380,7 +381,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
         {renewals.data?.filter(s => s.isActive && s.renewalTokens && s.renewalMonths).map(sub => (
           <View key={sub.id} className="flex-row items-center gap-3">
             <View className="flex-1">
-              <Text className="text-white">{sub.plan?.name} · {new Date(sub.endDate).toLocaleDateString()}</Text>
+              <Text className="text-white">{sub.plan?.name} · {shortDay(sub.endDate)}</Text>
               <Text className="text-white/75">{t("subscriptions.renewEvery", {
                 amount: fmt(sub.renewalTokens!), days: sub.renewalMonths === 12 ? 365 : sub.renewalMonths! * 30,
               })}</Text>

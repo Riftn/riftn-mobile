@@ -1,3 +1,4 @@
+import { shortDayTime } from '../../libs/date.util';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useState } from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
@@ -24,7 +25,7 @@ export default function ApplicationComments({ application, comments, canReply }:
             <View key={comment.id} style={styles.comment}>
               <View style={styles.header}>
                 <WorkUser address={comment.author_address} size={24} />
-                <Text style={styles.time}>{new Date(comment.created_at).toLocaleString()}</Text>
+                <Text style={styles.time}>{shortDayTime(comment.created_at)}</Text>
               </View>
               <Text style={styles.body}>{comment.body}</Text>
             </View>

@@ -76,7 +76,7 @@ function Row({ icon, label, onPress, testID }: { icon: IconName; label: string; 
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      className="flex-row items-center px-5 py-3.5"
+      className="flex-row items-center px-4 py-3.5"
       accessibilityRole="button"
       accessibilityLabel={label}
       testID={testID}
@@ -106,10 +106,10 @@ export default function CatchUpSheet({
   return (
     <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" scrollable maxHeight="60%">
       <View className="pb-4 pt-2">
-        <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "600", textAlign: "center", paddingTop: 12 }}>
+        <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "600", paddingHorizontal: 16, paddingTop: 12 }}>
           {t("communities.catchUp.button", { defaultValue: "Catch me up" })}
         </Text>
-        <Text style={{ color: "#A1A1AA", fontSize: 13, textAlign: "center", paddingTop: 4, paddingBottom: 12 }}>
+        <Text style={{ color: "#A1A1AA", fontSize: 13, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }}>
           {t("communities.catchUp.menuHint", { defaultValue: "A private recap, sent to your DMs" })}
         </Text>
         <Row icon="Clock" label={t("communities.catchUp.last24h", { defaultValue: "Last 24 hours" })} onPress={() => pick("24h")} testID="catch-up-24h" />

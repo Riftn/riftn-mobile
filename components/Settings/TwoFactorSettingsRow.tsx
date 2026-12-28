@@ -6,6 +6,7 @@
  * getting new backup codes or turning it off. Same steps and words as the
  * website's TwoFactorSheet. The server owns the secret and every check.
  */
+import { shortDay } from '../../libs/date.util';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -241,7 +242,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
             <Header
               title={t('twoFactor.manageTitle', 'Two-step sign-in is on')}
               body={status?.enabledAt
-                ? t('twoFactor.onSince', 'On since {{date}}', { date: new Date(status.enabledAt).toLocaleDateString() })
+                ? t('twoFactor.onSince', 'On since {{date}}', { date: shortDay(status.enabledAt) })
                 : t('twoFactor.onShort', 'On')}
             />
             <View style={styles.keyBox}>
