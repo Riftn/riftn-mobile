@@ -24,8 +24,8 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { theme: winter, nav: threebutton, mode: film, plan: r91, part: 0, parts: 1, ours: 1 }
-          - { theme: system, nav: threebutton, mode: film, plan: r91, part: 0, parts: 1, ours: 1 }
+          - { theme: winter, nav: threebutton, mode: film, plan: r92, part: 0, parts: 1, ours: 1 }
+          - { theme: system, nav: threebutton, mode: film, plan: r92, part: 0, parts: 1, ours: 1 }
     steps:
       - uses: actions/checkout@v4
       - name: Use hardware acceleration
