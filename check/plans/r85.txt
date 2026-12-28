@@ -1,0 +1,7 @@
+h01-home | link https://riftn.com/app ; wait 45
+h02-end | wait 50 ; shot home
+h03-down | swipe 360 1150 360 450 400 ; wait 40 ; shot down1
+h04-down | swipe 360 1150 360 450 400 ; wait 40 ; shot down2
+h05-down | swipe 360 1150 360 450 400 ; wait 40 ; shot down3
+h06-videos | link https://riftn.com/app/videos ; wait 50 ; shot videos
+h07-down | swipe 360 1150 360 450 400 ; wait 50 ; shot videos2
