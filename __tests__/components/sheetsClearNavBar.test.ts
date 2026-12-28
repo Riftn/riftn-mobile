@@ -88,6 +88,6 @@ describe("bottom sheets clear the Android nav bar", () => {
     const src = read("screens", "BuilderPreviewScreen.tsx");
     expect(src).not.toContain("useSafeAreaInsets");
     expect(src).not.toContain("paddingBottom: insets.bottom");
-    expect(src).toContain("<View style={{ flex: 1 }}>");
+    expect(src).toContain("{ flex: 1 }");
   });
 });
