@@ -6473,7 +6473,7 @@
     "postJob": "Pane töö üles",
     "types": {
       "all": "Kõik",
-      "shill": "Shill",
+      "shill": "Kommentaarid",
       "clipping": "Klippimine",
       "contract": "Lepingud"
     },
@@ -6489,7 +6489,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentaarid",
         "description": "Maksa iga kinnitatud kommentaari eest X-is, YouTube'is, IG-s või TikTokis."
       },
       "clipping": {

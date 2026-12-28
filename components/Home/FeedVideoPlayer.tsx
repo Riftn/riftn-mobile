@@ -274,7 +274,11 @@ interface FeedVideoPlayerProps {
 // Playback starts on readyToPlay after this fires. Was 1200ms — well past the
 // point where a settled card reads as broken rather than loading. The shorts
 // grid has always used 250ms for the same job.
-const AUTOPLAY_DELAY = 400;
+// The feed has already come to rest and the row has been on screen for 250ms by
+// then. An iPhone starts loading almost at once: on mobile data the clip still
+// has to arrive, and people had scrolled on before the first picture. Android
+// keeps the longer wait, a player costs it more.
+const AUTOPLAY_DELAY = Platform.OS === "ios" ? 120 : 400;
 /** A playing feed clip pauses once less than this share of its picture is on screen... */
 const OFFSCREEN_PAUSE_SHARE = 0.2;
 /** ...and one it paused that way carries on once this much is back. */

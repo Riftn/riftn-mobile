@@ -255,12 +255,13 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
             disabled={!isLive}
             activeOpacity={0.8}
             className={`min-h-12 px-3 rounded-[10px] flex-row items-center ${screenSharing ? "bg-white/20" : "bg-zinc-900/60"}`}
+            style={{ opacity: isLive ? 1 : 0.5 }}
             accessibilityRole="button"
             accessibilityState={{ selected: !!screenSharing, disabled: !isLive }}
           >
             <ScreenShare color="#fff" size={20} />
             <Text className="ml-1.5 text-xs font-semibold text-white">
-              {isLive ? screenShareLabel : t("upload.goLive") + " → " + screenShareLabel}
+              {screenShareLabel}
             </Text>
           </TouchableOpacity>
         ) : null}

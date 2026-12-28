@@ -6599,7 +6599,7 @@
     "postJob": "Vypísať zákazku",
     "types": {
       "all": "Všetko",
-      "shill": "Shill",
+      "shill": "Komentáre",
       "clipping": "Strih klipov",
       "contract": "Zmluvy"
     },
@@ -6615,7 +6615,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentáre",
         "description": "Plať za každý overený komentár na X, YouTube, IG alebo TikToku."
       },
       "clipping": {

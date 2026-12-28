@@ -6491,7 +6491,7 @@
     "postJob": "Tukuna he mahi",
     "types": {
       "all": "Katoa",
-      "shill": "Shill",
+      "shill": "Kōrero",
       "clipping": "Tapahi",
       "contract": "Ngā kirimana"
     },
@@ -6507,7 +6507,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kōrero",
         "description": "Utua ia kōrero kua whakamanatia i X, YouTube, IG, TikTok rānei."
       },
       "clipping": {

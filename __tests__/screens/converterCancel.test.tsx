@@ -21,6 +21,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({ getItem: async (
 jest.mock('expo-clipboard', () => ({}));
 jest.mock('expo-file-system/legacy', () => ({}));
 jest.mock('../../config/env', () => ({}));
+jest.mock('../../config/storefront', () => ({ DIGITAL_PURCHASES_ENABLED: true }));
 jest.mock('../../libs/auth.utils', () => ({}));
 jest.mock('../../libs/api.client', () => ({ apiClient: { get: jest.fn(), post: jest.fn() } }));
 jest.mock('../../libs', () => ({ toastError: jest.fn(), toastSuccess: jest.fn(), toastInfo: jest.fn() }));

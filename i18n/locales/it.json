@@ -6537,7 +6537,7 @@
     "postJob": "Pubblica lavoro",
     "types": {
       "all": "Tutte",
-      "shill": "Shill",
+      "shill": "Commenti",
       "clipping": "Clip",
       "contract": "Contratti"
     },
@@ -6553,7 +6553,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Commenti",
         "description": "Paga per commento verificato su X, YouTube, IG o TikTok."
       },
       "clipping": {

@@ -6538,7 +6538,7 @@
     "postJob": "Mag-post ng Trabaho",
     "types": {
       "all": "Lahat",
-      "shill": "Shill",
+      "shill": "Mga komento",
       "clipping": "Clipping",
       "contract": "Mga kontrata"
     },
@@ -6554,7 +6554,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Mga komento",
         "description": "Magbayad kada na-verify na komento sa X, YouTube, IG o TikTok."
       },
       "clipping": {

@@ -6499,7 +6499,7 @@
     "postJob": "Objavi posao",
     "types": {
       "all": "Sve",
-      "shill": "Shill",
+      "shill": "Komentari",
       "clipping": "Rezanje isječaka",
       "contract": "Ugovori"
     },
@@ -6515,7 +6515,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentari",
         "description": "Plaćaj po provjerenom komentaru na X-u, YouTubeu, IG-u ili TikToku."
       },
       "clipping": {

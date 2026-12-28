@@ -315,9 +315,11 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
               <TouchableOpacity
                 onPress={addBenefit}
                 activeOpacity={0.7}
-                className="bg-white px-4 rounded-[10px] items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t("subscriptions.benefitPlaceholder")}
+                className="w-12 border border-white/10 bg-white/5 rounded-[12px] items-center justify-center"
               >
-                <Icon name="Plus" size={18} color="#000000" />
+                <Icon name="Plus" size={18} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
             {benefits.map((b, idx) => (

@@ -37,10 +37,10 @@ function requestListings(tokenId: string): Promise<FractionListing[]> {
   });
 }
 
-/** The cheapest listing somebody else has open on this post. */
+/** The cheapest listing somebody else has open on this post, or the seller's own so they see it is up. */
 export function cheapestForViewer(listings: readonly FractionListing[], viewer?: string | null): FractionListing | null {
   const me = viewer?.toLowerCase();
-  return listings.find((listing) => listing.seller_address.toLowerCase() !== me) ?? null;
+  return listings.find((listing) => listing.seller_address.toLowerCase() !== me) ?? listings[0] ?? null;
 }
 
 export function usePostForSale(tokenId: string | number | null | undefined): FractionListing | null {

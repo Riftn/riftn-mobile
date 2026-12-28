@@ -6520,7 +6520,7 @@
     "postJob": "Chapisha Kazi",
     "types": {
       "all": "Zote",
-      "shill": "Shill",
+      "shill": "Maoni",
       "clipping": "Kukata klipu",
       "contract": "Mikataba"
     },
@@ -6536,7 +6536,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Maoni",
         "description": "Lipa kwa kila maoni yaliyothibitishwa kwenye X, YouTube, IG au TikTok."
       },
       "clipping": {

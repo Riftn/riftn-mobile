@@ -6469,7 +6469,7 @@
     "postJob": "Wallafa aiki",
     "types": {
       "all": "Duka",
-      "shill": "Shill",
+      "shill": "Sharhi",
       "clipping": "Yankewa",
       "contract": "Kwangiloli"
     },
@@ -6485,7 +6485,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Sharhi",
         "description": "Biya kowane sharhi da aka tabbatar a X, YouTube, IG ko TikTok."
       },
       "clipping": {

@@ -6473,7 +6473,7 @@
     "postJob": "İş paylaş",
     "types": {
       "all": "Hamısı",
-      "shill": "Shill",
+      "shill": "Şərh yazma",
       "clipping": "Klip kəsmə",
       "contract": "Müqavilələr"
     },
@@ -6489,7 +6489,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Şərh yazma",
         "description": "X, YouTube, IG və ya TikTok-da hər təsdiqlənmiş şərhə görə ödə."
       },
       "clipping": {

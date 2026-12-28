@@ -6522,7 +6522,7 @@
     "postJob": "Opublikuj pracę",
     "types": {
       "all": "Wszystkie",
-      "shill": "Shill",
+      "shill": "Komentarze",
       "clipping": "Klipy",
       "contract": "Kontrakty"
     },
@@ -6538,7 +6538,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentarze",
         "description": "Płać za zweryfikowany komentarz na X, YouTubie, IG lub TikToku."
       },
       "clipping": {

@@ -6504,7 +6504,7 @@
     "postJob": "Thumela umsebenzi",
     "types": {
       "all": "Konke",
-      "shill": "Shill",
+      "shill": "Amazwana",
       "clipping": "Ukusika",
       "contract": "Izivumelwano"
     },
@@ -6520,7 +6520,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Amazwana",
         "description": "Khokhela wonke amazwana aqinisekisiwe ku-X, YouTube, IG noma TikTok."
       },
       "clipping": {

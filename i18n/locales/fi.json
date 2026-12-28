@@ -6473,7 +6473,7 @@
     "postJob": "Lisää työ",
     "types": {
       "all": "Kaikki",
-      "shill": "Shill",
+      "shill": "Kommentit",
       "clipping": "Klippaus",
       "contract": "Sopimukset"
     },
@@ -6489,7 +6489,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentit",
         "description": "Maksa jokaisesta vahvistetusta kommentista X:ssä, YouTubessa, IG:ssä tai TikTokissa."
       },
       "clipping": {

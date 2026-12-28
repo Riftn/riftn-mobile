@@ -6491,7 +6491,7 @@
     "postJob": "Fi iṣẹ́ ránṣẹ́",
     "types": {
       "all": "Gbogbo",
-      "shill": "Shill",
+      "shill": "Àsọyé",
       "clipping": "Gígé",
       "contract": "Àwọn àdéhùn"
     },
@@ -6507,7 +6507,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Àsọyé",
         "description": "Sanwó fún gbogbo àsọyé tí a fọwọ́sí lórí X, YouTube, IG tàbí TikTok."
       },
       "clipping": {

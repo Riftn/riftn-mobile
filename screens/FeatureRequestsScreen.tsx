@@ -392,7 +392,7 @@ const ActionButton: React.FC<{
 );
 
 
-const FeatureCard: React.FC<{
+type FeatureCardProps = {
   feature: FeatureRequest;
   authorDisplayName?: string | null;
   /** The name is still on its way: its line waits empty instead of showing the handle first. */
@@ -409,7 +409,9 @@ const FeatureCard: React.FC<{
   onPostedMeasured?: (windowY: number, height: number) => void;
   /** On Options anyone may answer, so every card gets the button. */
   offerPick?: boolean;
-}> = ({ feature, authorDisplayName, nameLoading = false, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, onPostedMeasured, offerPick = false }) => {
+};
+
+const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayName, nameLoading = false, myVote, onVote, isAuthed, defaultCommentsOpen = false, highlightCommentId, onHighlightMeasured, onPostedMeasured, offerPick = false }) => {
   const { t } = useTranslation();
   const { isSaved, toggle: toggleSaved } = useSavedFeatureRequests();
   const saved = isSaved(feature.id);
@@ -937,6 +939,18 @@ const FeatureCard: React.FC<{
     </FrostCard>
   );
 };
+
+/**
+ * Only the cards that changed draw again. A vote, a name or a new request used
+ * to redraw every card on the board. The vote handler is a new function on
+ * every render but does the same thing while the card's own vote is the same.
+ */
+const FeatureCard = React.memo(FeatureCardView, (before, after) => {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)] as (keyof FeatureCardProps)[]);
+  keys.delete("onVote");
+  for (const key of keys) if (before[key] !== after[key]) return false;
+  return true;
+});
 
 // ── Submit sheet ────────────────────────────────────────────────────────────
 
@@ -1967,10 +1981,11 @@ function FeatureRequestsBoard() {
           ref={listRef}
           {...panelEvents}
           // Keep the composer mounted but avoid mounting ten attachment-heavy
-          // cards in a single Android batch while the first swipe is starting.
-          initialNumToRender={Platform.OS === "android" ? 5 : undefined}
-          maxToRenderPerBatch={Platform.OS === "android" ? 3 : undefined}
-          windowSize={Platform.OS === "android" ? 7 : undefined}
+          // cards in a single batch: an iPhone 15 Pro Max stood still for up
+          // to 2.8 seconds here, taps and scrolling included.
+          initialNumToRender={5}
+          maxToRenderPerBatch={3}
+          windowSize={7}
           innerViewRef={listContentRef}
           onLayout={onListLayout}
           // A reply box grows after it is focused (a picked video's preview

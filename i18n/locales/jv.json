@@ -6472,7 +6472,7 @@
     "postJob": "Kirim pakaryan",
     "types": {
       "all": "Kabeh",
-      "shill": "Shill",
+      "shill": "Komentar",
       "clipping": "Kliping",
       "contract": "Kontrak"
     },
@@ -6488,7 +6488,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentar",
         "description": "Bayar saben komentar terverifikasi ing X, YouTube, IG utawa TikTok."
       },
       "clipping": {

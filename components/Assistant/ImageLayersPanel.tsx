@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
+import Icon from '../ui/Icon';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { ScreenNames } from '../../navigation/ScreenNames';
@@ -20,7 +21,7 @@ const request = { kind: 'tool' as const, modelId: 'qwen-image-layered', quantity
 // Declared out here, not inside the panel: a component created during a render
 // is a new type each time, so every button was torn down and rebuilt whenever
 // the panel rendered. `busy` is the panel's own flag, passed in.
-const Button = ({ title, onPress, disabled = false, busy }: { title: string; onPress(): void; disabled?: boolean; busy: boolean }) => <Pressable accessibilityRole="button" disabled={busy || disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 p-2" style={{ opacity: busy || disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{title}</Text></Pressable>;
+const Button = ({ title, icon, onPress, disabled = false, busy }: { title: string; icon?: 'ArrowUp' | 'ArrowDown'; onPress(): void; disabled?: boolean; busy: boolean }) => <Pressable accessibilityRole="button" accessibilityLabel={title} disabled={busy || disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 p-2" style={{ opacity: busy || disabled ? 0.4 : 1 }}>{icon ? <Icon name={icon} size={16} color="#FFFFFF" /> : <Text className="text-theme-neutrals-100">{title}</Text>}</Pressable>;
 export function ImageLayersPanel({ wallet, source, onOpenEditor }: { wallet: string; source: CreatorAsset; onOpenEditor(): void }) {
   const { t } = useTranslation(), navigation = useNavigation<any>();
   const { payForJob } = useJobPayment(DIGITAL_PURCHASES_ENABLED);
@@ -112,7 +113,7 @@ export function ImageLayersPanel({ wallet, source, onOpenEditor }: { wallet: str
       {choices.map((choice, index) => { const layer = set.layers.find(layer => layer.id === choice.id)!; return <View key={choice.id} className="gap-1">
         <View style={{ backgroundColor: '#ddd' }}><Image source={{ uri: layer.url }} resizeMode="contain" style={{ height: 100, opacity: choice.hidden ? 0.35 : 1 }} /></View>
         <Text className="text-theme-neutrals-100">{t('creator.layerNumber', { defaultValue: 'Layer {{number}}', number: layer.index + 1 })}</Text>
-        <View className="flex-row gap-2"><Button busy={busy} title="↑" disabled={index === 0} onPress={() => move(index, -1)} /><Button busy={busy} title="↓" disabled={index === 3} onPress={() => move(index, 1)} />
+        <View className="flex-row gap-2"><Button busy={busy} title={t('chatTabs.moveUp', { defaultValue: 'Move up' })} icon="ArrowUp" disabled={index === 0} onPress={() => move(index, -1)} /><Button busy={busy} title={t('chatTabs.moveDown', { defaultValue: 'Move down' })} icon="ArrowDown" disabled={index === 3} onPress={() => move(index, 1)} />
           <Button busy={busy} title={t(choice.hidden ? 'editor.layers.show' : 'editor.layers.hide', { defaultValue: choice.hidden ? 'Show' : 'Hide' })} onPress={() => setChoices(previous => previous.map(c => c.id === choice.id ? { ...c, hidden: !c.hidden } : c))} /></View>
       </View>; })}
       <Button busy={busy} title={t('creator.layerOpen', { defaultValue: 'Open layers in editor' })} onPress={() => void run(async () => {

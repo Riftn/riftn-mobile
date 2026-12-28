@@ -6504,7 +6504,7 @@
     "postJob": "Hojii maxxansi",
     "types": {
       "all": "Hunda",
-      "shill": "Shill",
+      "shill": "Yaada",
       "clipping": "Kutuu",
       "contract": "Waliigaltee"
     },
@@ -6520,7 +6520,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Yaada",
         "description": "X, YouTube, IG yookaan TikTok irratti yaada mirkanaa'e tokkoon tokkoon isaaniif kaffali."
       },
       "clipping": {

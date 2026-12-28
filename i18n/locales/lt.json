@@ -6516,7 +6516,7 @@
     "postJob": "Paskelbti darbą",
     "types": {
       "all": "Visi",
-      "shill": "Shill",
+      "shill": "Komentarai",
       "clipping": "Klipų karpymas",
       "contract": "Sutartys"
     },
@@ -6532,7 +6532,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentarai",
         "description": "Mokėkite už kiekvieną patvirtintą komentarą X, YouTube, IG ar TikTok."
       },
       "clipping": {

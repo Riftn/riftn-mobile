@@ -6466,7 +6466,7 @@
     "postJob": "Baara bila",
     "types": {
       "all": "Bɛɛ",
-      "shill": "Shill",
+      "shill": "Kumana",
       "clipping": "Tigɛli",
       "contract": "Bɛnw"
     },
@@ -6482,7 +6482,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kumana",
         "description": "Sara kumana dafalen kelen-kelen kan X, YouTube, IG walima TikTok kan."
       },
       "clipping": {

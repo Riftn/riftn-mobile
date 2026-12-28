@@ -47,8 +47,6 @@ const AVATAR = 56;
 const QUIET_FILL = "rgba(255,255,255,0.045)";
 const QUIET_EDGE = "rgba(255,255,255,0.09)";
 
-/** The corner's line on System Light; hsla so the tone pass leaves it dark. */
-const CORNER_LINE_LIGHT = "hsla(240,8%,5%,0.18)";
 /** The corner runs this far past the card, so only its top and left lines show. */
 const CORNER_BLEED = 2;
 
@@ -256,6 +254,10 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
   const quietStyle: StyleProp<ViewStyle> = flat
     ? [styles.quietCard, theme === "minimal" && { borderRadius: 0 }]
     : undefined;
+  // The corner's line is the card's own edge carried on: same colour, same width.
+  const cornerLine: ViewStyle = flat
+    ? { borderColor: QUIET_EDGE, borderWidth: StyleSheet.hairlineWidth }
+    : { borderColor: (skin!.card as ViewStyle).borderColor, borderWidth: (skin!.card as ViewStyle).borderWidth || 1 };
   const coverRadius = 0;
   const pad = 12;
   const textMono = mono ? MONO_TEXT : undefined;
@@ -365,7 +367,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
               <View
                 style={[
                   styles.corner,
-                  { borderColor: isLight ? CORNER_LINE_LIGHT : withAlpha(ink.ink, 0.18) },
+                  cornerLine,
                   (theme === "minimal" || square) && { borderTopLeftRadius: 0 },
                   mono && { paddingLeft: 12, paddingRight: 12 + CORNER_BLEED },
                 ]}
@@ -543,7 +545,6 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: 16 + CORNER_BLEED,
     paddingBottom: CORNER_BLEED,
-    borderWidth: 1,
     borderTopLeftRadius: 22,
     flexDirection: "row",
     alignItems: "center",

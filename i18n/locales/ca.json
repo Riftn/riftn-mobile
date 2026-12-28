@@ -6473,7 +6473,7 @@
     "postJob": "Publica una feina",
     "types": {
       "all": "Totes",
-      "shill": "Shill",
+      "shill": "Comentaris",
       "clipping": "Retalls",
       "contract": "Contractes"
     },
@@ -6489,7 +6489,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Comentaris",
         "description": "Paga per cada comentari verificat a X, YouTube, IG o TikTok."
       },
       "clipping": {

@@ -6509,7 +6509,7 @@
     "postJob": "Ish joylash",
     "types": {
       "all": "Hammasi",
-      "shill": "Shill",
+      "shill": "Izohlar",
       "clipping": "Klip kesish",
       "contract": "Shartnomalar"
     },
@@ -6525,7 +6525,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Izohlar",
         "description": "X, YouTube, IG yoki TikTok'dagi har bir tasdiqlangan izoh uchun to'lang."
       },
       "clipping": {

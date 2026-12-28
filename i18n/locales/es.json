@@ -7059,7 +7059,7 @@
     "postJob": "Publicar trabajo",
     "types": {
       "all": "Todas",
-      "shill": "Shill",
+      "shill": "Comentarios",
       "clipping": "Recortes",
       "contract": "Contratos"
     },
@@ -7075,7 +7075,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Comentarios",
         "description": "Paga por comentario verificado en X, YouTube, IG o TikTok."
       },
       "clipping": {
@@ -20146,10 +20146,10 @@
     "addCold": "Añadir tu billetera fría {{address}}",
     "another": "Vincular otra billetera",
     "first": "Vincular una billetera",
-    "rules": "Una billetera nueva cuenta a los {{days}} días y solo en un perfil. Hasta {{limit}} billeteras.",
+    "rules": "Una billetera nueva cuenta a las {{hours}} horas y solo en un perfil. Hasta {{limit}} billeteras.",
     "intro": "Firma un mensaje para demostrar que la billetera es tuya. Es gratis y tus tokens se quedan donde están.",
     "privacy": "Los demás ven cuántas billeteras vinculaste, nunca cuáles.",
-    "added": "Billetera vinculada. Contará en {{days}} días",
+    "added": "Billetera vinculada. Contará en {{hours}} horas",
     "unlinkBody": "Deja de contar al instante. Para usarla en otro perfil tendrás que esperar {{days}} días.",
     "cooling": "Esa billetera estuvo vinculada a otro perfil hace menos de 30 días.",
     "already": "Esa billetera ya está vinculada aquí.",
