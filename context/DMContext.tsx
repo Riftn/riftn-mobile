@@ -434,5 +434,10 @@ export function useRetryContacts(): (() => Promise<void>) | undefined {
   return ctx?.contactsError ? ctx.refreshContacts : undefined;
 }
 
+/** The inbox is on its way for the first time. For the same sheets. */
+export function useContactsLoading(): boolean {
+  return !!useContext(DMContext)?.contactsLoading;
+}
+
 /** @deprecated — use useDMContext() */
 export const useDM = useDMContext;

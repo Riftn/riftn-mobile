@@ -9063,7 +9063,6 @@
     "imagesTotalTooLarge": "Hình ảnh trong một lần tải lên phải có tổng dung lượng từ 100 MB trở xuống",
     "imagesAdded": "Đã thêm hình ảnh",
     "addImagesFailed": "Không thể thêm những hình ảnh đó",
-    "loadImagesFailed": "Không thể tải hình ảnh bài đăng. Thử lại",
     "imagesHint": "Thêm hoặc thay thế hình ảnh sẽ lưu ngay lập tức. Bài đăng của bạn giữ liên kết, lượt xem và nhận xét.",
     "allowanceUnavailable": "Phụ cấp hình ảnh không khả dụng. Thử lại",
     "addingImages": "Đang thêm hình ảnh…",

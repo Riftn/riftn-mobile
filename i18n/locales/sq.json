@@ -8998,7 +8998,6 @@
     "imagesTotalTooLarge": "Imazhet në një ngarkim duhet të jenë gjithsej 100 MB ose më pak",
     "imagesAdded": "Imazhet u shtuan",
     "addImagesFailed": "Nuk u shtuan dot ato imazhe",
-    "loadImagesFailed": "Nuk u ngarkuan dot imazhet e postimit. Provo përsëri",
     "imagesHint": "Shtimi ose zëvendësimi i imazheve ruhet menjëherë. Postimi juaj ruan lidhjen, pamjet dhe komentet.",
     "allowanceUnavailable": "Leja për imazhe nuk është e disponueshme. Provo përsëri",
     "imagesCount": "{{count}} / {{limit}} imazhe · Bazuar në nivelin tuaj të shenjës",

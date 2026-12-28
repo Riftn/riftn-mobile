@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ArcadeScreen from '../../screens/ArcadeScreen';
 
-const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn();
+const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn(), mockOptions = jest.fn();
 let mockKids = false;
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -17,7 +17,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true
 jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'Animated.View' }, FadeOut: { duration: () => undefined } }));
-jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useNavigation: () => ({ navigate: mockNavigate, goBack: mockBack, canGoBack: () => true }) }));
+jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useNavigation: () => ({ navigate: mockNavigate, setOptions: mockOptions, goBack: mockBack, canGoBack: () => true }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'tr' } }) }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }), useMutation: () => ({}), useQueryClient: () => ({}) }));
@@ -76,6 +76,8 @@ it('opens the games and people the street names on the app\'s own screens', asyn
   say('arcade:game:frostline:https://frostline-tatry.onrender.com/');
   expect(Linking.openURL).toHaveBeenLastCalledWith('https://frostline-tatry.onrender.com/');
   say('arcade:home');
+  expect(mockOptions).toHaveBeenLastCalledWith({ animation: 'fade' });
+  act(() => { jest.advanceTimersByTime(50); });
   expect(mockNavigate).toHaveBeenLastCalledWith('Root', { screen: 'Home' }, { pop: true });
   say('arcade:back');
   expect(mockBack).toHaveBeenCalled();
@@ -89,6 +91,14 @@ it('waits with a way back, and keeps its buttons off the bottom bar', async () =
   expect(mockBack).toHaveBeenCalledTimes(1);
   say('arcade:ready');
   expect(all('ButtonLoader')).toHaveLength(0);
+});
+
+it('steps back once the street lights itself, and keeps the way out', async () => {
+  await open();
+  say('arcade:lights');
+  expect(all('ButtonLoader')).toHaveLength(0);
+  act(() => { all('Pressable').find((node) => node.props.accessibilityLabel === 'common.goBack')!.props.onPress(); });
+  expect(mockBack).toHaveBeenCalledTimes(1);
 });
 
 it('only listens to its own page', async () => {

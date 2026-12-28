@@ -191,6 +191,10 @@ function opensDrawerOverRoot(state: { routes: { name: string }[] }): boolean {
   const above = state.routes[1];
   return !!above && DRAWER_ROUTES.has(above.name);
 }
+/** The Arcade's portal opens straight onto Home, which therefore stays awake behind the street. A game over the street lets it sleep. */
+function arcadeOverRoot(state: { routes: { name: string }[] }): boolean {
+  return state.routes.length === 2 && state.routes[1].name === ScreenNames.Arcade;
+}
 
 /** Opened on a link: when Home starts drawing under that page, and for how long. */
 const HOME_WARM_AFTER_MS = 1500;
@@ -324,7 +328,7 @@ function AppNavigatorContent() {
         name={ScreenNames.Root}
         component={BottomTabNavigator}
         listeners={{ focus: () => { homeShown.current = true; } }}
-        options={({ navigation }) => ({ freezeOnBlur: !homeWarming && !opensDrawerOverRoot(navigation.getState()) })}
+        options={({ navigation }) => ({ freezeOnBlur: !homeWarming && !opensDrawerOverRoot(navigation.getState()) && !arcadeOverRoot(navigation.getState()) })}
       />
 
       <Stack.Group>

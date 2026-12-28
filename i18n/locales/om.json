@@ -8985,7 +8985,6 @@
     "imagesTotalTooLarge": "Fakkileen dirree tokko keessatti walitti qabaan 100 MB ykn isaa gadii ta'uu qabu",
     "imagesAdded": "Fakkileen dabalaman",
     "addImagesFailed": "Fakkilee san dabaluu hin danda'amne",
-    "loadImagesFailed": "Fakkilee barreessaa fe'uu hin danda'amne. Irra deebi'ii yaali",
     "imagesHint": "Fakkilee dabaluu ykn haaromsuun yeroo sanumaan ni ciimfama. Barreessichi link, ilaaltota fi yaada isaa ni qabata.",
     "allowanceUnavailable": "Heeyyamni fakkii hin argamu. Irra deebi'ii yaali",
     "imagesCount": "Fakkilee {{count}} / {{limit}} · Bu'uura tartiiba badji kee irratti",

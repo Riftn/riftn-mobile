@@ -8962,7 +8962,6 @@
     "imagesTotalTooLarge": "Yhden latauksen kuvien on oltava yhteensä 100 Mt tai vähemmän",
     "imagesAdded": "Kuvia lisätty",
     "addImagesFailed": "Niitä kuvia ei voitu lisätä",
-    "loadImagesFailed": "Julkaisukuvia ei voitu ladata. Yritä uudelleen",
     "imagesHint": "Kuvien lisääminen tai korvaaminen tallentuu välittömästi. Julkaisusi säilyttää linkkinsä, katselukertansa ja kommenttinsa.",
     "allowanceUnavailable": "Kuvan sallittu määrä ei ole käytettävissä. Yritä uudelleen",
     "imagesCount": "{{count}} / {{limit}} kuvaa · Merkkisarjasi perusteella",

@@ -8975,7 +8975,6 @@
     "imagesTotalTooLarge": "單次上傳的圖片總大小不得超過 100 MB",
     "imagesAdded": "圖片已新增",
     "addImagesFailed": "無法新增這些圖片",
-    "loadImagesFailed": "無法載入帖子圖片。請重試",
     "imagesHint": "新增或替換圖片將立即儲存。您的帖子將保留其連結、瀏覽量和評論。",
     "allowanceUnavailable": "圖片額度不可用。請重試",
     "imagesCount": "{{count}} / {{limit}} 張圖片 · 基於您的徽章等級",

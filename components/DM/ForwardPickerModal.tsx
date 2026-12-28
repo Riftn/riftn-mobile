@@ -13,6 +13,9 @@ import type { DmConversation, DmUser, ID } from "../../services/dm/dm.types";
 import { getOtherParticipant } from "../../services/dm/dm.types";
 import NameBadge from "../common/NameBadge";
 import SheetEmpty from "../ui/SheetEmpty";
+import LoadErrorState from "../ui/LoadErrorState";
+import PageContentSkeleton from "../common/PageContentSkeleton";
+import { useContactsLoading, useRetryContacts } from "../../context/DMContext";
 
 interface ForwardPickerModalProps {
   onSave?: () => Promise<void>;
@@ -36,6 +39,8 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
   const { t } = useTranslation();
   const [search, setSearch] = useSurfaceDraft("components/DM/ForwardPickerModal.tsx:search", "");
   const [saving, setSaving] = useState(false);
+  const waiting = useContactsLoading();
+  const retry = useRetryContacts();
   const searchMaterial = useSearchFieldMaterial();
 
   const filtered = useMemo(() => {
@@ -135,7 +140,9 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
           renderItem={renderItem}
           style={{ maxHeight: 400 }}
           ListEmptyComponent={
-            <SheetEmpty icon="messages" text={t("dm.noConversations")} />
+            conversations.length === 0 && retry ? <LoadErrorState compact onRetry={retry} />
+              : conversations.length === 0 && waiting ? <PageContentSkeleton section count={4} style={{ paddingVertical: 12 }} />
+                : <SheetEmpty icon="messages" text={t("dm.noConversations")} />
           }
         />
       </View>

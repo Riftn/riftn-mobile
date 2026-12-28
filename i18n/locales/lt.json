@@ -8997,7 +8997,6 @@
     "imagesTotalTooLarge": "Vaizdai viename įkėlime turi sudaryti ne daugiau kaip 100 MB",
     "imagesAdded": "Vaizdai pridėti",
     "addImagesFailed": "Nepavyko pridėti tų vaizdų",
-    "loadImagesFailed": "Nepavyko įkelti įrašo vaizdų. Pabandykite dar kartą",
     "imagesHint": "Vaizdų pridėjimas arba pakeitimas išsaugomas iš karto. Jūsų įrašas išlaiko savo nuorodą, peržiūras ir komentarus.",
     "allowanceUnavailable": "Vaizdo leidimas negalimas. Pabandykite dar kartą",
     "imagesCount": "{{count}} / {{limit}} vaizdai · Remiantis jūsų ženkliuko lygiu",

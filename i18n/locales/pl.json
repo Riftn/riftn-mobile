@@ -9041,7 +9041,6 @@
     "imagesTotalTooLarge": "Obrazy w jednym przesłaniu muszą mieć łączny rozmiar 100 MB lub mniej",
     "imagesAdded": "Dodano obrazy",
     "addImagesFailed": "Nie można dodać tych obrazów",
-    "loadImagesFailed": "Nie można załadować obrazów posta. Spróbuj ponownie",
     "imagesHint": "Dodawanie lub zastępowanie obrazów zapisuje się natychmiast. Twój post zachowuje swój link, wyświetlenia i komentarze.",
     "allowanceUnavailable": "Limit obrazów niedostępny. Spróbuj ponownie",
     "imagesCount": "{{count}} / {{limit}} obrazów · Na podstawie Twojego poziomu odznaki",

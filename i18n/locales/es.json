@@ -10501,7 +10501,6 @@
     "imagesTotalTooLarge": "Las imágenes en una carga deben sumar 100 MB o menos",
     "imagesAdded": "Imágenes añadidas",
     "addImagesFailed": "No se pudieron añadir esas imágenes",
-    "loadImagesFailed": "No se pudieron cargar las imágenes de la publicación. Reintentar",
     "imagesHint": "Se guarda al momento. Enlace, vistas y comentarios se quedan.",
     "allowanceUnavailable": "Límite de imágenes no disponible. Reintentar",
     "imagesCount": "{{count}} / {{limit}} imágenes · Basado en tu nivel de insignia",

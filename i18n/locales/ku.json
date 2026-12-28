@@ -10921,7 +10921,6 @@
     "imagesTotalTooLarge": "Wêneyên di yek barkirinê de divê bi tevahî 100 MB an kêmtir bin",
     "imagesAdded": "Wêne hatin zêdekirin",
     "addImagesFailed": "Ew wêne nehatin lêzêdekirin",
-    "loadImagesFailed": "Wêneyên şandiyê nehatin barkirin. Dîsa biceribîne",
     "imagesHint": "Lêzêdekirin an guhertina wêneyan tavilê tê tomarkirin. Şandiya te girêdan, temaşe û şîroveyên xwe diparêze.",
     "allowanceUnavailable": "Kotaya wêneyan ne berdest e. Dîsa biceribîne",
     "imagesCount": "{{count}} / {{limit}} wêne · Li gorî asta nîşana te",

@@ -8962,7 +8962,6 @@
     "imagesTotalTooLarge": "Les imatges en una càrrega han de sumar 100 MB o menys",
     "imagesAdded": "S'han afegit imatges",
     "addImagesFailed": "No s'han pogut afegir aquestes imatges",
-    "loadImagesFailed": "No s'han pogut carregar les imatges de la publicació. Torna a provar-ho",
     "imagesHint": "Afegir o reemplaçar imatges es desa immediatament. La teva publicació manté el seu enllaç, visualitzacions i comentaris.",
     "allowanceUnavailable": "Límit d'imatges no disponible. Torna a provar-ho",
     "imagesCount": "{{count}} / {{limit}} imatges · Basat en el teu nivell de distintiu",

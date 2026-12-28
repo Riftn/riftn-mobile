@@ -8986,7 +8986,6 @@
     "imagesTotalTooLarge": "Obrázky v jednom nahrání musí mít celkem 100 MB nebo méně",
     "imagesAdded": "Obrázky přidány",
     "addImagesFailed": "Nepodařilo se přidat tyto obrázky",
-    "loadImagesFailed": "Nepodařilo se načíst obrázky příspěvku. Zkuste to znovu",
     "imagesHint": "Přidávání nebo nahrazování obrázků se uloží okamžitě. Váš příspěvek si zachová svůj odkaz, zobrazení a komentáře.",
     "allowanceUnavailable": "Limit obrázků není k dispozici. Zkuste to znovu",
     "imagesCount": "{{count}} / {{limit}} obrázků · Na základě vaší úrovně odznaku",

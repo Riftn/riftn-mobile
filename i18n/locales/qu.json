@@ -9002,7 +9002,6 @@
     "imagesTotalTooLarge": "Huk kargapi siq'ikunaqa llapanpi 100 MB utaq pisi kanan tiyan",
     "imagesAdded": "Imahinakuna yapasqa",
     "addImagesFailed": "Mana chay siq'ikunata yapayta atirqanchu",
-    "loadImagesFailed": "Mana atirqanchu post siq'ikunata kargayta. Wakmanta kallpachakuy",
     "imagesHint": "Siqikunata yapay utaq tikrayqa chaylla waqaychan. Qillqasqaykiqa linkninta, qhawayninkunata, rimayninkunata ima waqaychan.",
     "allowanceUnavailable": "Imahina permiso mana kanchu. Wakmanta kallpachakuy",
     "imagesCount": "{{count}} / {{limit}} imaymanakuna · Insignia pataykipi hapipakuspa",

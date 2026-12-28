@@ -8977,7 +8977,6 @@
     "imagesTotalTooLarge": "Ny sary amin'ny fampidirana iray dia tsy maintsy mahatratra 100 MB na latsaka",
     "imagesAdded": "Nampidirina ny sary",
     "addImagesFailed": "Tsy afaka nampidirina ireo sary ireo",
-    "loadImagesFailed": "Tsy afaka nampidirina ireo sary lahatsoratra. Andramo indray",
     "imagesHint": "Ny fampidirana na fanoloana sary dia voatahiry avy hatrany. Ny lahatsoratrao dia mitazona ny rohy, ny fijery ary ny fanehoan-kevitra.",
     "allowanceUnavailable": "Tsy azo ampiasaina ny fahazoan-dalana amin'ny sary. Andramo indray",
     "imagesCount": "{{count}} / {{limit}} sary · Miorina amin'ny ambaratonganao badge",

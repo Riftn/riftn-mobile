@@ -196,7 +196,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
 
         <View className="mt-3 mb-6">
           {isLoading ? (
-            <PageContentSkeleton section count={3} style={{ paddingVertical: 8 }} />
+            <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
           ) : failed ? (
             <LoadErrorState compact onRetry={refetch} />
           ) : filters.length === 0 ? (

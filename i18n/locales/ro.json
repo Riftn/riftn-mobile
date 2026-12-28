@@ -8992,7 +8992,6 @@
     "imagesTotalTooLarge": "Imaginile dintr-o încărcare trebuie să totalizeze 100 MB sau mai puțin",
     "imagesAdded": "Imagini adăugate",
     "addImagesFailed": "Nu s-au putut adăuga acele imagini",
-    "loadImagesFailed": "Nu s-au putut încărca imaginile postării. Reîncearcă",
     "imagesHint": "Adăugarea sau înlocuirea imaginilor se salvează imediat. Postarea ta își păstrează linkul, vizualizările și comentariile.",
     "allowanceUnavailable": "Alocația de imagini indisponibilă. Reîncearcă",
     "imagesCount": "{{count}} / {{limit}} imagini · Bazat pe nivelul insigniei tale",

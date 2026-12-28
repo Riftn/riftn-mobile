@@ -8992,7 +8992,6 @@
     "imagesTotalTooLarge": "Egy feltöltésen belül a képek együttes mérete legfeljebb 100 MB lehet",
     "imagesAdded": "Képek hozzáadva",
     "addImagesFailed": "Nem sikerült hozzáadni ezeket a képeket",
-    "loadImagesFailed": "Nem sikerült betölteni a bejegyzés képeit. Próbáld újra",
     "imagesHint": "A képek hozzáadása vagy cseréje azonnal mentésre kerül. A bejegyzés megtartja a linkjét, a megtekintéseket és a hozzászólásokat.",
     "allowanceUnavailable": "Képkeret nem elérhető. Próbáld újra",
     "imagesCount": "{{count}} / {{limit}} kép · A jelvényed szintje alapján",

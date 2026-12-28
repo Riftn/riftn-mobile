@@ -8962,7 +8962,6 @@
     "imagesTotalTooLarge": "Ühes üleslaadimises olevate piltide kogumaht peab olema 100 MB või vähem",
     "imagesAdded": "Pildid lisatud",
     "addImagesFailed": "Ei õnnestunud neid pilte lisada",
-    "loadImagesFailed": "Postituse pilte ei õnnestunud laadida. Proovige uuesti",
     "imagesHint": "Piltide lisamine või asendamine salvestatakse kohe. Teie postitus säilitab oma lingi, vaated ja kommentaarid.",
     "allowanceUnavailable": "Piltide lubadus pole saadaval. Proovige uuesti",
     "imagesCount": "{{count}} / {{limit}} pilti · Teie märgi taseme põhjal",

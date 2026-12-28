@@ -8949,7 +8949,6 @@
     "imagesTooLarge": "Images no fit pass 42.069 MB",
     "imagesTotalTooLarge": "Images for one upload must total 100 MB or less",
     "addImagesFailed": "We no fit add those images",
-    "loadImagesFailed": "We no fit load the post images. Try again",
     "imagesHint": "To add or change images dey save sharp sharp. Your post go keep im link, views and comments.",
     "imagesCount": "{{count}} / {{limit}} images · E depend on your badge tier",
     "replaceVideoTitle": "Change this video?",

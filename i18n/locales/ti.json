@@ -8972,7 +8972,6 @@
     "imagesTotalTooLarge": "ኣብ ሓደ ክፋል ዘሎ ስእሊ 100 ሜባ ወይ ካብኡ ንታሕቲ ክኸውን ኣለዎ",
     "imagesAdded": "እተወሰኸ ስእሊ",
     "addImagesFailed": "ነዘን ስእልታት እዚአን ክውስኽ ኣይከኣልኩን ።",
-    "loadImagesFailed": "ናይ ፖስታ ስእልታት ክጭፍልቕ ኣይከኣለን ።",
     "imagesHint": "ምስሊታት ምውሳድ ወይ ምትካኽ ፡ ብኡብኡ ይድሕን እዩ ። እቲ ጽሑፍኩም ርክባት ፡ ርእይቶታትን ርእይቶታትን ይሕዝ ።",
     "allowanceUnavailable": "ናይ ስእሊ ክፍሊት ኣይተረኽበን ።",
     "imagesCount": "{{count}} /{{limit}} images · ኣብ ደረጃ ባጅካ ተመርኲስካ",

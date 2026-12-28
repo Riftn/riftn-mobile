@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, ActivityIndicator, DeviceEventEmitter } from 'react-native';
 import SmartImage from './SmartImage';
+import LoadErrorState from '../ui/LoadErrorState';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { getNFT, replacePostImage, addPostImages, getPostImageAllowance, editPost } from '../../services/nft.service';
@@ -137,7 +138,7 @@ export default function EditPostImages({ tokenId, disabled, onBusyChange }: {
   // Nothing while the post loads: most posts have no images, and a loading
   // line that showed and then vanished shoved every field under it up a row.
   if (loading) return null;
-  if (failed) return <TouchableOpacity onPress={() => setAttempt(value => value + 1)}><Text className="text-zinc-300 mb-4">{t('editPost.loadImagesFailed')}</Text></TouchableOpacity>;
+  if (failed) return <LoadErrorState compact onRetry={() => setAttempt(value => value + 1)} />;
   if (!images.length) return null;
   const previews = buildFeedImageUrls(images, 320);
   return <View className="mb-4">

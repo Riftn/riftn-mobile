@@ -351,7 +351,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               </View>
 
               {loadingPosts ? (
-                <PageContentSkeleton section count={3} style={{ paddingVertical: 12 }} />
+                <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
               ) : null}
 
               {!loadingPosts && postsFailed ? <LoadErrorState compact onRetry={refetchPosts} /> : null}
@@ -429,7 +429,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                 })}
               </Text>
               {loadingComments ? (
-                <PageContentSkeleton section round count={3} style={{ paddingVertical: 12 }} />
+                <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
               ) : null}
               {!loadingComments && commentsFailed ? <LoadErrorState compact onRetry={refetchComments} /> : null}
               {!loadingComments && !commentsFailed && ((replies as any)?.result?.items ?? []).length === 0 ? (
@@ -461,7 +461,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
           {home === "stage" ? (
             <>
               {loadingStages ? (
-                <PageContentSkeleton section count={3} style={{ paddingVertical: 12 }} />
+                <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
               ) : null}
               {!loadingStages && stagesFailed ? <LoadErrorState compact onRetry={refetchStages} /> : null}
               {!loadingStages && !stagesFailed && (stages ?? []).length === 0 ? (

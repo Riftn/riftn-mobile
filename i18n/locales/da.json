@@ -8966,7 +8966,6 @@
     "imagesTotalTooLarge": "Billeder i én upload skal være i alt 100 MB eller mindre",
     "imagesAdded": "Billeder tilføjet",
     "addImagesFailed": "Kunne ikke tilføje de billeder",
-    "loadImagesFailed": "Kunne ikke indlæse opslagsbilleder. Prøv igen",
     "imagesHint": "Tilføjelse eller udskiftning af billeder gemmes med det samme. Dit opslag beholder sit link, visninger og kommentarer.",
     "allowanceUnavailable": "Billedtilladelse utilgængelig. Prøv igen",
     "imagesCount": "{{count}} / {{limit}} billeder · Baseret på dit badge-niveau",

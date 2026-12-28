@@ -31,7 +31,7 @@ interface Props {
 export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, onFailed, onGame, onPerson }: Props) {
   const { i18n } = useTranslation(), focused = useIsFocused();
   const page = useRef<WebView>(null);
-  const [ready, setReady] = useState(false), [attempt, setAttempt] = useState(0);
+  const [ready, setReady] = useState(false), [lit, setLit] = useState(false), [attempt, setAttempt] = useState(0);
   const without = [...WITHHELD_GAMES, ...(kids ? ["square"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
   // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
@@ -53,6 +53,7 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
 
   const said = (message: string) => {
     if (message === "arcade:ready") setReady(true);
+    else if (message === "arcade:lights") setLit(true);
     else if (message === "arcade:list") { if (ready) onList(); else onFailed(); }
     else if (message === "arcade:back") onBack();
     else if (message === "arcade:home") onHome();
@@ -75,8 +76,8 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
         domStorageEnabled
         onError={onFailed}
         onHttpError={onFailed}
-        onContentProcessDidTerminate={() => { setReady(false); page.current?.reload(); }}
-        onRenderProcessGone={() => { setReady(false); setAttempt((n) => n + 1); }}
+        onContentProcessDidTerminate={() => { setReady(false); setLit(false); page.current?.reload(); }}
+        onRenderProcessGone={() => { setReady(false); setLit(false); setAttempt((n) => n + 1); }}
         originWhitelist={["https://riftn.com"]}
         onShouldStartLoadWithRequest={({ url }) => url === address || url === "about:blank"}
         contentInsetAdjustmentBehavior="never"
@@ -90,7 +91,7 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
       />
       {!ready && (
         <Animated.View exiting={FadeOut.duration(220)} style={StyleSheet.absoluteFill}>
-          <StreetWait onBack={onBack} />
+          <StreetWait onBack={onBack} lit={lit} />
         </Animated.View>
       )}
     </View>

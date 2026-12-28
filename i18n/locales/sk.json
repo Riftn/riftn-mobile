@@ -9080,7 +9080,6 @@
     "imagesTotalTooLarge": "Obrázky v jednom nahrávaní musia mať celkovo 100 MB alebo menej",
     "imagesAdded": "Obrázky boli pridané",
     "addImagesFailed": "Tieto obrázky sa nepodarilo pridať",
-    "loadImagesFailed": "Nepodarilo sa načítať obrázky príspevku. Skúste to znova",
     "imagesHint": "Pridanie alebo nahradenie obrázkov sa uloží okamžite. Váš príspevok si zachováva svoj odkaz, zobrazenia a komentáre.",
     "allowanceUnavailable": "Príspevok na obrázok nie je k dispozícii. Skúste to znova",
     "imagesCount": "{{count}} / {{limit}} obrázky · Na základe úrovne odznaku",

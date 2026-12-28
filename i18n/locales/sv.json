@@ -8996,7 +8996,6 @@
     "imagesTotalTooLarge": "Bilder i en uppladdning måste uppgå till 100 MB eller mindre",
     "imagesAdded": "Bilder tillagda",
     "addImagesFailed": "Det gick inte att lägga till dessa bilder",
-    "loadImagesFailed": "Det gick inte att läsa in inläggsbilder. Försök igen",
     "imagesHint": "Att lägga till eller ersätta bilder sparas omedelbart. Ditt inlägg behåller sin länk, sina visningar och kommentarer.",
     "allowanceUnavailable": "Bildtillstånd är inte tillgängligt. Försök igen",
     "imagesCount": "{{count}} / {{limit}} bilder · Baserat på din märkesnivå",

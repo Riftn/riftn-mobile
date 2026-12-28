@@ -9111,7 +9111,6 @@
     "imagesTotalTooLarge": "Gambar dalam satu unggahan harus total 100 MB atau kurang",
     "imagesAdded": "Gambar ditambahkan",
     "addImagesFailed": "Tidak dapat menambahkan gambar-gambar itu",
-    "loadImagesFailed": "Tidak dapat memuat gambar postingan. Coba lagi",
     "imagesHint": "Menambahkan atau mengganti gambar akan langsung tersimpan. Postingan Anda akan tetap memiliki tautan, tayangan, dan komentar.",
     "allowanceUnavailable": "Batas gambar tidak tersedia. Coba lagi",
     "imagesCount": "{{count}} / {{limit}} gambar · Berdasarkan tingkat lencana Anda",

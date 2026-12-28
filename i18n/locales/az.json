@@ -8962,7 +8962,6 @@
     "imagesTotalTooLarge": "Bir yükləmədə şəkillər ümumilikdə 100 MB və ya daha az olmalıdır",
     "imagesAdded": "Şəkillər əlavə olundu",
     "addImagesFailed": "Bu şəkilləri əlavə etmək mümkün olmadı",
-    "loadImagesFailed": "Post şəkillərini yükləmək mümkün olmadı. Yenidən cəhd edin",
     "imagesHint": "Şəkillərin əlavə edilməsi və ya dəyişdirilməsi dərhal qeyd olunur. Postunuz linkini, baxışlarını və şərhlərini saxlayır.",
     "allowanceUnavailable": "Şəkil icazəsi mövcud deyil. Yenidən cəhd edin",
     "imagesCount": "{{count}} / {{limit}} şəkil · Rozet səviyyənizə əsasən",

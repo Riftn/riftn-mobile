@@ -8961,7 +8961,6 @@
     "imagesTotalTooLarge": "Ihe oyiyi dị na otu nbudata ga-ejedebe na 100 MB ma ọ bụ obere",
     "imagesAdded": "Emechara tinye ihe oyiyi",
     "addImagesFailed": "E nweghị ike itinye ihe oyiyi ndị ahụ",
-    "loadImagesFailed": "E nweghị ike ibubata ihe oyiyi post. Nwaa ọzọ",
     "imagesHint": "Ịtinye ma ọ bụ dochie ihe oyiyi na-echekwa ozugbo. Post gị na-edobe njikọ ya, echiche ya na nkọwa ya.",
     "allowanceUnavailable": "E nweghị ike ịnweta ohere ihe oyiyi. Nwaa ọzọ",
     "imagesCount": "{{count}} / {{limit}} ihe oyiyi · Dabere na ọkwa badge gị",
