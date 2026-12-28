@@ -1,0 +1,43 @@
+name: Photo share signing
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect = read only, profile = make the App Store profile, adopt = make it and save all profiles to build credentials'
+        type: choice
+        default: inspect
+        options: [inspect, profile, adopt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recording-profile-adoption
+  cancel-in-progress: false
+
+jobs:
+  signing:
+    name: Photo share signing
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned public signing client
+        run: npm install --prefix "$RUNNER_TEMP/recording-signing-tools" --no-save --no-package-lock --ignore-scripts @expo/apple-utils@2.2.1
+      - name: Set up photo share signing with the team API key
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          RECORDING_SIGNING_TOOLS: ${{ runner.temp }}/recording-signing-tools
+          PHOTO_SIGNING_MODE: ${{ inputs.mode }}
+        run: node scripts/photo-share-signing.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-photo-share-signing
+          path: ios-photo-share-signing.json
+          if-no-files-found: ignore
