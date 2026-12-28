@@ -60,7 +60,7 @@ export default function LiveDuoPicker({ visible, lives, onClose, onPick }: {
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#F4F4F5", fontSize: 16, fontWeight: "700", textAlign: "center", paddingTop: 6, paddingBottom: 12 },
+  title: { color: "#F4F4F5", fontSize: 18, fontWeight: "700", paddingHorizontal: 12, paddingTop: 6, paddingBottom: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 12, paddingBottom: 20 },
   cell: { flexBasis: "47%", flexGrow: 1, maxWidth: "49%" },
   pressed: { opacity: 0.85 },

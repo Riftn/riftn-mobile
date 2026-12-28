@@ -89,7 +89,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
 }
 
 const styles = StyleSheet.create({
-  input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 72, textAlignVertical: 'top' },
+  input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 72, textAlignVertical: 'top' },
   panel: { gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', paddingTop: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },

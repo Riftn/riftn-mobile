@@ -54,7 +54,7 @@ export default function ReplyThreadSettings({
   return (
     <GlassModal visible={!!target && !!address} onClose={close} dismissible={!update.isPending} presentation="center" backdropScope="panel">
       <View className="gap-3 p-5" accessibilityViewIsModal>
-        <Text className="text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
+        <Text className="text-lg font-bold text-theme-neutrals-100" accessibilityRole="header">
           {t("notifications.title")}
         </Text>
         <View className="flex-row items-center justify-between gap-4" style={{ minHeight: 32 }}>

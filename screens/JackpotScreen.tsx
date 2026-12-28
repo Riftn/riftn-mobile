@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   halo: { position: "absolute", top: -3, bottom: -3, right: -3, left: -3, borderRadius: 60, backgroundColor: "#FFFFFF", shadowColor: GOLD, shadowOpacity: 1, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
   ornament: { width: "100%", height: "100%", borderRadius: 60, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "#11233B" },
   sectionBody: { fontSize: 14, lineHeight: 20 },
-  search: { flexDirection: "row", alignItems: "center", gap: 8, height: 42, borderRadius: 10, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginBottom: 8 },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginBottom: 8 },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: 0 },
   personRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   mono: { fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }), fontSize: 12, lineHeight: 17 },

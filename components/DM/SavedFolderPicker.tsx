@@ -66,7 +66,7 @@ export function SavedFolderPickList({ address, folders, current, busy, onPick }:
       ))}
       {naming ? (
         <View testID="saved-folder-name" style={{ gap: 8, paddingTop: 4 }}>
-          <View style={{ height: 44, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 12, justifyContent: 'center' }}>
+          <View style={{ height: 44, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 12, justifyContent: 'center' }}>
             <TextInput
               autoFocus
               value={name}
@@ -123,7 +123,7 @@ export function SaveToFolderSheet({ address, target, onClose }: {
   return (
     <GlassModal visible={!!target} onClose={onClose} presentation="bottom" surface="theme">
       <View testID="save-to-folder" style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
-        <Text style={{ color: INK, fontSize: 17, fontWeight: '600' }}>{t('savedFolders.saveTo', { defaultValue: 'Save to' })}</Text>
+        <Text style={{ color: INK, fontSize: 18, fontWeight: '700' }}>{t('savedFolders.saveTo', { defaultValue: 'Save to' })}</Text>
       </View>
       <SheetScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
         {folders.isLoading

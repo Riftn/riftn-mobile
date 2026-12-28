@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "flex-end" },
   sheet: { overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10 },
   handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)", marginBottom: 12 },
-  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "600", marginBottom: 8 },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", marginBottom: 8 },
   group: { marginBottom: 10 },
   groupHead: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6 },
   count: { color: "#A1A1AA", fontSize: 13 },

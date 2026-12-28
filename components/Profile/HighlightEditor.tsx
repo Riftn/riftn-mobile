@@ -65,7 +65,7 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
         </Text>
         <TextInput value={title} onChangeText={setTitle} maxLength={HIGHLIGHT_NAME_MAX} placeholder={nameLabel} accessibilityLabel={nameLabel}
           placeholderTextColor="#8B8D90" returnKeyType="done"
-          style={{ color: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.05)', height: 44, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 }} />
+          style={{ color: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', height: 44, borderRadius: 12, paddingHorizontal: 12, fontSize: 16 }} />
       </View>
       <SheetScrollView style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}>

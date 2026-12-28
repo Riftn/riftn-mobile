@@ -484,7 +484,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
             streamer's live, and the room goes to the gift tiles. */}
         <View className="flex-row items-center gap-2">
           <Gem size={20} color="#fff" />
-          <Text className="text-white text-2xl font-bold">{t("liveGift.sendAGift") as string}</Text>
+          <Text className="text-white text-lg font-bold">{t("liveGift.sendAGift") as string}</Text>
         </View>
 
         <>
@@ -523,7 +523,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
 
             <View className="mt-4">
               <Text className="text-white text-xs mb-1">{t("tip.amountIn", { currency: t("tip.tokensUnit") }) as string}</Text>
-              <View className="flex-row items-center bg-white/10 rounded-xl px-3 py-2">
+              <View className="flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2">
                 <Ionicons name="cash-outline" size={16} color="#fff" />
                 <TextInput
                   value={amount}
@@ -577,7 +577,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                 <Text className="text-white text-xs mb-1">
                   {t("liveGift.ttsLabel", { defaultValue: "Say something out loud" }) as string}
                 </Text>
-                <View className="flex-row items-center bg-white/10 rounded-xl px-3 py-2">
+                <View className="flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2">
                   <Ionicons name="volume-high-outline" size={16} color="#fff" />
                   <TextInput
                     value={message}

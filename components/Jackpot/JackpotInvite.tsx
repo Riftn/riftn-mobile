@@ -108,7 +108,7 @@ export function JackpotInvite({ onClose }: { onClose: () => void }) {
 const styles = StyleSheet.create({
   body: { fontSize: 14, lineHeight: 20 },
   left: { fontSize: 12, fontWeight: "600", marginTop: 4, marginBottom: 6 },
-  search: { flexDirection: "row", alignItems: "center", gap: 8, height: 42, borderRadius: 10, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginVertical: 6 },
+  search: { flexDirection: "row", alignItems: "center", gap: 8, height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginVertical: 6 },
   searchInput: { flex: 1, fontSize: 15, paddingVertical: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, minHeight: 52 },
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.35)", alignItems: "center", justifyContent: "center" },

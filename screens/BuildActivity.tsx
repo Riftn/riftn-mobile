@@ -82,5 +82,5 @@ const s = StyleSheet.create({
   note: { color: '#A1A1AA', fontSize: 12, lineHeight: 18 },
   grid: { flexDirection: 'column', flexWrap: 'wrap', gap: 3, height: 95, width: 742 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  input: { color: 'white', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  input: { color: 'white', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
 });

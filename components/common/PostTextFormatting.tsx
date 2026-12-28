@@ -161,7 +161,7 @@ export function PostFormatControls({ value, inputRef, selectionRef, hasSelection
           accessibilityLabel={asking === "acronym"
             ? t("postComposer.acronymMeaning", { defaultValue: "What it means" })
             : t("postComposer.linkAddress", { defaultValue: "Paste a link" })}
-          className={`flex-1 h-11 rounded-[12px] px-3 text-theme-neutrals-100 bg-white/10 ${invalid ? "border border-red-500" : ""}`}
+          className={`flex-1 h-11 rounded-[12px] px-3 text-theme-neutrals-100 border bg-white/5 ${invalid ? "border-red-500" : "border-white/10"}`}
         />
         <Pressable accessibilityRole="button" className="h-11 justify-center rounded-lg px-3" onPress={addLink}>
           <Text className="text-theme-neutrals-100 text-sm font-bold">

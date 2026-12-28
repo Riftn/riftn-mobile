@@ -215,7 +215,7 @@ export function StageDubBillSheet() {
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 12 },
-  title: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   text: { color: "#D4D4D8", fontSize: 14, lineHeight: 20 },
   note: { color: "#A1A1AA", fontSize: 13, lineHeight: 18 },
   warning: { color: "#FFFFFF", fontSize: 14, lineHeight: 20, fontWeight: "600" },

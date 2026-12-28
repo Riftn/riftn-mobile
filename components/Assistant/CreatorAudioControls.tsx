@@ -92,7 +92,7 @@ export function CreatorAudioControls({ value, onChange, text, disabled, scopeKey
       {value.task === 'sfx' && <View className="flex-row items-center gap-2">
         <Text className="text-xs text-theme-neutrals-400">{t('creator.audioSeconds')}</Text>
         <TextInput editable={!disabled} value={String(value.durationSeconds ?? 0)} keyboardType="decimal-pad" accessibilityLabel={t('creator.audioSeconds')}
-          onChangeText={duration => onChange({ ...value, durationSeconds: Number(duration) })} className="w-16 rounded-xl bg-theme-neutrals-800 px-3 py-2 text-theme-neutrals-100" />
+          onChangeText={duration => onChange({ ...value, durationSeconds: Number(duration) })} className="w-16 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-theme-neutrals-100" />
         {chip(t('creator.loop'), () => onChange({ ...value, loop: !value.loop }), !!value.loop)}
       </View>}
     </>}

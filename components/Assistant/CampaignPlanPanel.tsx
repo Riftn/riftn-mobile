@@ -8,19 +8,17 @@ import type { GenerationDraft } from '../../libs/editor/generationDraft';
 import { useUser } from '../../context/AuthContext';
 import { campaignReviewedBatch } from '../../libs/reviewedBatchDrafts';
 import { KitButton } from '../page/PageKit';
-import { useThemePanelMaterial } from '../ui/ThemePanel';
 import { ReviewedBatchButton } from '../CreatorFlow/ReviewedBatchButton';
 
 const labels: Record<CampaignVariantField, string> = { title: 'creator.campaignVariantTitle', hook: 'creator.campaignHook', language: 'creator.campaignLanguage', script: 'creator.campaignScript', headline: 'creator.marketing.fields.headline', cta: 'creator.marketing.fields.cta' };
 export function CampaignPlanPanel({ brief, onPrepare }: { brief: MarketingBrief; onPrepare: (draft: GenerationDraft) => void }) {
   const { t } = useTranslation();
-  const fieldFill = useThemePanelMaterial();
   const user = useUser(), owner = (user?.walletAddress || user?.address || '').toLowerCase() || null;
   const [saved, setSaved] = useSurfaceDraft<CampaignPlan>('creator.campaignPlan.v1', EMPTY_CAMPAIGN_PLAN, 'campaign');
   const plan = normalizeCampaignPlan(saved);
   const update = (id: string, patch: Partial<CampaignVariant>) => setSaved({ ...plan, variants: plan.variants.map(item => item.id === id ? { ...item, ...patch } : item) });
   const button = (label: string, onPress: () => void, disabled = false) => <KitButton variant="quiet" disabled={disabled} onPress={onPress} label={label} />;
-  const field = (label: string, value: string, limit: number, change: (value: string) => void, lines = 2) => <View className="mt-3"><Text className="mb-1 text-sm text-theme-neutrals-100">{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={change} multiline maxLength={limit} numberOfLines={lines} textAlignVertical="top" style={fieldFill} className="min-h-[64px] rounded-[12px] border border-theme-neutrals-700 p-3 text-sm text-theme-neutrals-100" /></View>;
+  const field = (label: string, value: string, limit: number, change: (value: string) => void, lines = 2) => <View className="mt-3"><Text className="mb-1 text-sm text-theme-neutrals-100">{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={change} multiline maxLength={limit} numberOfLines={lines} textAlignVertical="top" className="min-h-[64px] rounded-[12px] border border-white/10 bg-white/5 p-3 text-sm text-theme-neutrals-100" /></View>;
   return <View className="mt-6 border-t border-theme-neutrals-700 pt-5">
     <Text className="font-semibold text-theme-neutrals-100">{t('creator.campaignPlanTitle')}</Text>
     <Text className="mt-2 text-xs text-theme-neutrals-400">{t('creator.campaignPlanIntro')}</Text>

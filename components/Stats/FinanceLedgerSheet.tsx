@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   sheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10, overflow: "hidden" },
   handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: 12 },
   head: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 12 },
-  title: { fontSize: 16, fontWeight: "600" },
+  title: { fontSize: 18, fontWeight: "700" },
   body: { fontSize: 14 },
   small: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   tiny: { fontSize: 11, lineHeight: 15 },

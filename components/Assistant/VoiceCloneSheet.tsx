@@ -90,7 +90,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
       <DraggableSheet onPullClose={onClose} enabled={!busy && !recorder.isRecording}>
         <Pressable className="gap-3 overflow-hidden rounded-t-[20px] p-5 pb-10" onPress={() => {}}>
         <DrawerSurface />
-        <Text className="text-base font-semibold text-theme-neutrals-100">{t('editor.voiceClone.title')}</Text>
+        <Text className="text-lg font-bold text-theme-neutrals-100">{t('editor.voiceClone.title')}</Text>
         <Text className="text-xs text-theme-neutrals-400">{t('editor.voiceClone.description')}</Text>
         {!wallet ? <Text className="text-sm text-theme-neutrals-300">{t('creator.signInToGenerate')}</Text>
           : failed ? <LoadErrorState compact onRetry={() => setAsked(times => times + 1)} />
@@ -100,7 +100,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
               ? <Text className="text-sm text-theme-neutrals-300">{t('editor.voiceClone.owned', { name: status.voiceName ?? '' })}</Text>
               : <>
                 <TextInput value={name} onChangeText={setName} maxLength={40} placeholder={t('editor.voiceClone.defaultName')} placeholderTextColor="rgba(255,255,255,0.4)"
-                  className="rounded-[12px] border border-white/15 px-3 py-2.5 text-sm text-theme-neutrals-100" />
+                  className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-theme-neutrals-100" />
                 <Pressable accessibilityRole="button" disabled={busy} className={pill}
                   onPress={() => { void (recorder.isRecording ? recorder.stopRecording() : recorder.startRecording()); }}>
                   <Text className="text-sm text-theme-neutrals-100">{recorder.isRecording ? `${t('editor.voiceClone.stop')} · ${Math.floor(recorder.elapsedMs / 1000)}s` : t('editor.voiceClone.record')}</Text>

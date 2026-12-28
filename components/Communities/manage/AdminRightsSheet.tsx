@@ -304,9 +304,9 @@ const styles = StyleSheet.create({
   titleInput: {
     color: "#ffffff",
     fontSize: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
     paddingHorizontal: 12,
     paddingVertical: 10,

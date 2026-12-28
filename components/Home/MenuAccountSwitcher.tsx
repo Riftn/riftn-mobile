@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     paddingHorizontal: 8,
     marginBottom: 8,

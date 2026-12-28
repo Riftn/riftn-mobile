@@ -190,7 +190,7 @@ export function CommunityManageSheet({
       <View className="flex-1">
         <View style={styles.header}>
           <View className="flex-1 pr-3">
-            <Text className="text-white text-base font-semibold" numberOfLines={1}>
+            <Text className="text-white text-lg font-bold" numberOfLines={1}>
               {community.name}
             </Text>
             <Text className="text-zinc-400 text-xs mt-0.5">

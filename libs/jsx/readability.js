@@ -1,6 +1,9 @@
 /* Text on dark and glass screens needs full contrast. Keep fills, borders,
    semantic colours and disabled opacity independent of the text colour. */
 const WHITE = Object.freeze({ color: "#FFFFFF" });
+// One grey for the hint in an empty box, like on the website: in full white it
+// looked the same as words somebody had already typed.
+const HINT = "rgba(255,255,255,0.6)";
 const cache = new WeakMap();
 // Matches libs/iconFont.ts ICON_FONT_FAMILY and CUT_ICON_FONT_FAMILY (this
 // file loads before TS modules).
@@ -117,7 +120,7 @@ function readableTextProps(type, props) {
   }
   const style = readableStyle(props.style);
   const placeholderTextColor = type === inputType && isMutedNeutral(props.placeholderTextColor)
-    ? "#FFFFFF" : props.placeholderTextColor;
+    ? HINT : props.placeholderTextColor;
   if (style === props.style && className === props.className && placeholderTextColor === props.placeholderTextColor) return props;
   return { ...props, style, className, ...(placeholderTextColor !== props.placeholderTextColor ? { placeholderTextColor } : {}) };
 }

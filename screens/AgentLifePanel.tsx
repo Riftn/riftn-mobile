@@ -101,7 +101,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
 }
 
 const styles = StyleSheet.create({
-  input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 80, textAlignVertical: 'top' },
+  input: { color: '#fff', backgroundColor: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 80, textAlignVertical: 'top' },
   panel: { gap: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', paddingTop: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }, link: { textDecorationLine: 'underline' },
   title: { color: '#fff', fontSize: 15, fontWeight: '600' }, text: { color: '#fff', fontSize: 14 },

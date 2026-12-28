@@ -8,13 +8,11 @@ import { EMPTY_MARKETING_BRIEF, MARKETING_FIELDS, MARKETING_FORMATS, marketingFi
 import { MarketingProductImport } from './MarketingProductImport';
 import { CampaignPlanPanel } from './CampaignPlanPanel';
 import { KitButton, ScenePane } from '../page/PageKit';
-import { useThemePanelMaterial } from '../ui/ThemePanel';
 
 const REQUIRED: MarketingField[] = ['product', 'description'];
 
 export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: GenerationDraft) => void }) {
   const { t } = useTranslation();
-  const fieldFill = useThemePanelMaterial();
   const [saved, setSaved] = useSurfaceDraft<MarketingBrief>('creator.marketingBrief.v1', EMPTY_MARKETING_BRIEF, 'campaign');
   const [showMore, setShowMore] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -24,7 +22,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
   const field = (item: MarketingField) => <View key={item} className="mt-4">
     <Text nativeID={`marketing-${item}`} className="mb-1.5 text-[13px] font-medium text-theme-neutrals-100">{t(`creator.marketing.fields.${item}`)}</Text>
     <TextInput accessibilityLabel={t(`creator.marketing.fields.${item}`)} accessibilityLabelledBy={`marketing-${item}`} value={brief[item]} onChangeText={(value) => update(item, value)} multiline maxLength={marketingFieldLimit(item)}
-      textAlignVertical="top" style={fieldFill} className="min-h-[64px] rounded-[12px] border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
+      textAlignVertical="top" className="min-h-[64px] rounded-[12px] border border-white/10 bg-white/5 p-3 text-[15px] text-theme-neutrals-100" />
   </View>;
   return <ScenePane><View className="px-4 pb-6 pt-3">
     <Text accessibilityRole="header" className="text-[18px] font-bold text-theme-neutrals-100">{t('creator.marketing.title')}</Text>

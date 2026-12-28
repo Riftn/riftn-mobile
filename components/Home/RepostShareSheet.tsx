@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   grabWrap: { alignItems: "center", paddingTop: 10, paddingBottom: 2 },
   grab: { width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
   body: { paddingHorizontal: 14, paddingBottom: 18 },
-  title: { color: TEXT, fontSize: 16, fontWeight: "800", paddingTop: 8, paddingBottom: 12, paddingHorizontal: 2 },
+  title: { color: TEXT, fontSize: 18, fontWeight: "700", paddingTop: 8, paddingBottom: 12, paddingHorizontal: 2 },
   tiles: { flexDirection: "row", gap: 8 },
   bigTile: { flex: 1, padding: 12, backgroundColor: CHIP, borderWidth: 1, borderColor: LINE },
   tileHead: { flexDirection: "row", alignItems: "center", gap: 8 },

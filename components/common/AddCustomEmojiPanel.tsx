@@ -47,7 +47,7 @@ const MAX_PACK = 500;
 
 const PROBLEM_KEY = { invalid: "invalid", standard: "shortcodeStandard", taken: "shortcodeTaken" } as const;
 
-const INPUT_CLASS = "h-9 px-2.5 rounded-lg bg-white/5 border border-white/10 text-white text-[13px]";
+const INPUT_CLASS = "h-9 px-2.5 rounded-[12px] bg-white/5 border border-white/10 text-white text-[13px]";
 
 export default function AddCustomEmojiPanel({ onDone, onLeave }: { onDone: () => void; onLeave?: () => void }) {
   const { t } = useTranslation();

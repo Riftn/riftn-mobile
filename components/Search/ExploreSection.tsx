@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   pane: { padding: 12, marginBottom: 8 },
   hairline: { position: "absolute", top: 0, left: EXPLORE_GUTTER, right: EXPLORE_GUTTER, height: StyleSheet.hairlineWidth },
   header: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 6, minHeight: 24 },
-  title: { flex: 1, fontSize: 17, fontWeight: "700", letterSpacing: -0.2 },
+  title: { flex: 1, fontSize: 18, fontWeight: "700", letterSpacing: -0.2 },
   action: { flexDirection: "row", alignItems: "center", gap: 2 },
   actionText: { fontSize: 13, fontWeight: "500" },
   reverse: { flexDirection: "row-reverse" },

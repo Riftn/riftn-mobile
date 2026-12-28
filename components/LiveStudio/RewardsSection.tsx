@@ -109,7 +109,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
                   accessibilityLabel={t("livePoints.studio.name")}
                   className={`${FIELD} flex-1`}
                 />
-                <View className="flex-row items-center rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 px-2.5 h-10 w-24 gap-1.5">
+                <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-2.5 h-10 w-24 gap-1.5">
                   <PointsIcon size={13} color="#a1a1aa" />
                   <TextInput
                     value={r.cost ? String(r.cost) : ""}

@@ -56,7 +56,6 @@ import { AgentProfilePanel } from './AgentProfilePanel';
 import { AgentLifePanel } from './AgentLifePanel';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AgentWorkspacePanel } from './AgentWorkspacePanel';
-import LiquidGlass from '../components/ui/LiquidGlass';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import AgentFeeRow from '../components/Agents/AgentFeeRow';
 import AgentFeeSheet from '../components/Agents/AgentFeeSheet';
@@ -400,7 +399,7 @@ export default function AgentsScreen() {
             <View style={styles.cardInner}>
               <Text style={styles.formTitle}>{t("agents.newAgent")}</Text>
               <Text style={styles.fieldLabel}>{t("agents.agentUsername")}</Text>
-              <LiquidGlass style={{ borderRadius: 12 }}><TextInput
+              <TextInput
                 value={name}
                 onChangeText={setName}
                 placeholder={t("agents.agentNamePlaceholder")}
@@ -408,25 +407,25 @@ export default function AgentsScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 style={styles.input}
-              /></LiquidGlass>
+              />
               <Text style={styles.fieldLabel}>{t("agents.agentDisplayName")}</Text>
-              <LiquidGlass style={{ borderRadius: 12 }}><TextInput
+              <TextInput
                 value={displayName}
                 onChangeText={setDisplayName}
                 placeholder={t("agents.agentDisplayNamePlaceholder")}
                 placeholderTextColor="#8B8D90"
                 maxLength={100}
                 style={styles.input}
-              /></LiquidGlass>
+              />
               <Text style={styles.fieldLabel}>{t("agents.agentDescription")}</Text>
-              <LiquidGlass style={{ borderRadius: 12 }}><TextInput
+              <TextInput
                 value={description}
                 onChangeText={setDescription}
                 placeholder={t("agents.agentDescriptionPlaceholder")}
                 placeholderTextColor="#8B8D90"
                 multiline
                 style={[styles.input, styles.inputMultiline]}
-              /></LiquidGlass>
+              />
               <View style={styles.formActions}>
                 <Pressable
                   onPress={() => createAgent.mutate()}
@@ -530,7 +529,9 @@ const styles = StyleSheet.create({
   formTitle: { color: "#fff", fontSize: 16, fontWeight: "600" },
   fieldLabel: { color: MUTED, fontSize: 12, marginTop: 4 },
   input: {
-    backgroundColor: "transparent",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,

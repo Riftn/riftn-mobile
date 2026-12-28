@@ -207,9 +207,9 @@ const BadgeDelegationSection: React.FC = () => {
               editable={canGrant && !grant.isPending}
               onSubmitEditing={submit}
               returnKeyType="send"
-              className={`flex-1 mr-2 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm ${
-                canGrant ? '' : 'opacity-40'
-              }`}
+              className={`flex-1 mr-2 px-3 py-2.5 rounded-[12px] border border-white/10 bg-white/5 text-white text-sm ${
+ canGrant ? '' : 'opacity-40'
+ }`}
             />
             <TouchableOpacity
               onPress={submit}

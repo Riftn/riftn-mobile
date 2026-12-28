@@ -80,7 +80,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" scrollable>
       <View className="gap-4 p-5">
-        <Text className="text-xl font-bold text-white">
+        <Text className="text-lg font-bold text-white">
           {target?.name
             ? t("riftTipCredits.tipTo", { defaultValue: "Tip {{name}}", name: target.name })
             : tokensWord()}
@@ -105,7 +105,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
                 onChangeText={setAmount}
                 editable={!busy}
                 maxLength={6}
-                className="rounded-[12px] bg-white/10 p-3 text-white"
+                className="rounded-[12px] border border-white/10 bg-white/5 p-3 text-white"
               />
               <KitButton label={t("riftTipCredits.send", { defaultValue: "Send tip" })} disabled={!canTip || busy} onPress={tip} />
             </>}

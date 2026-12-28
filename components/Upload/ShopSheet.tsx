@@ -135,10 +135,7 @@ export default function ShopSheet({
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" blurIntensity={40}>
       <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
-        <View className="flex-row items-center">
-          <Icon name="Store" size={18} color="#fff" />
-          <Text className="text-white text-base font-semibold ml-2">{t("upload.shop")}</Text>
-        </View>
+        <Text className="flex-1 text-white text-lg font-bold">{t("upload.shop")}</Text>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={10}>
           <Icon name="X" size={18} color="#A1A1AA" />
         </TouchableOpacity>
@@ -225,7 +222,7 @@ export default function ShopSheet({
                 placeholder={t("upload.shopLabelPlaceholder")}
                 placeholderTextColor="#52525B"
                 /* 16px or iOS zooms the whole screen on focus. */
-                className="text-white text-base px-3 py-3 rounded-[12px] bg-white/[0.06] border border-white/10 mb-2"
+                className="text-white text-base px-3 py-3 rounded-[12px] border border-white/10 bg-white/5 mb-2"
               />
               <TextInput
                 value={row.url}
@@ -235,7 +232,7 @@ export default function ShopSheet({
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
-                className="text-white text-base px-3 py-3 rounded-[12px] bg-white/[0.06] border"
+                className="text-white text-base px-3 py-3 rounded-[12px] border border-white/10 bg-white/5"
                 style={{ borderColor: invalid ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.1)" }}
               />
               {invalid ? (

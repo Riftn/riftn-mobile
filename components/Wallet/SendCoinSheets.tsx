@@ -350,13 +350,13 @@ export function SendCoinSheet({ coin, evmAddress, solanaAddress, sendTo, onClose
 }
 
 const s = StyleSheet.create({
-  sheet: { padding: 20, gap: 18 }, title: { color: '#fff', fontSize: 20, fontWeight: '600' }, grow: { flex: 1, minWidth: 0 },
+  sheet: { padding: 20, gap: 18 }, title: { color: '#fff', fontSize: 18, fontWeight: '700' }, grow: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingVertical: 10 }, coin: { width: 36, height: 36, borderRadius: 18 },
   chainBadge: { position: 'absolute', right: -4, bottom: -2, width: 16, height: 16, borderRadius: 5 }, unknown: { backgroundColor: '#303034', alignItems: 'center', justifyContent: 'center' },
   label: { color: '#fff', fontSize: 15, fontWeight: '500' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 }, center: { textAlign: 'center' },
   held: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
   field: { gap: 8 }, fieldLabel: { color: '#9b9ba3', fontSize: 14 }, between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingHorizontal: 14 },
+  input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, paddingHorizontal: 14 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingVertical: 6 }, face: { width: 32, height: 32, borderRadius: 16 },
   link: { color: '#fff', fontSize: 14, fontWeight: '600' }, error: { color: '#fca5a5', fontSize: 13 },
   hero: { alignItems: 'center', gap: 10, paddingVertical: 8 }, amount: { color: '#fff', fontSize: 26, fontWeight: '700', textAlign: 'center' },

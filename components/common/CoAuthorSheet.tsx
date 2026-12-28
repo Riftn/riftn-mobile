@@ -155,7 +155,7 @@ function CoAuthorSheet({ tokenId }: { tokenId: string }) {
 
         {loaded && isCreator && (
           seatsLeft > 0 ? (
-            <View className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-3 h-11 flex-row items-center gap-2" style={{ marginTop: 4 }}>
+            <View className="border border-white/10 bg-white/5 rounded-xl px-3 h-11 flex-row items-center gap-2" style={{ marginTop: 4 }}>
               <Icon name="Search" size={16} color="#A1A1AA" />
               <TextInput
                 value={query}

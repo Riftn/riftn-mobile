@@ -108,14 +108,14 @@ export default function NotificationMuteSheet({
       <View className="gap-2 p-5" accessibilityViewIsModal>
         {view === "times" && keepTarget && keepActions ? (
           <Animated.View key="times" entering={FadeIn.duration(MOTION.quick)} style={{ gap: 8 }}>
-            <Text className="mb-1 text-base font-semibold" style={{ color: "#F4F4F5" }} accessibilityRole="header">
+            <Text className="mb-1 text-lg font-bold" style={{ color: "#F4F4F5" }} accessibilityRole="header">
               {t("notifications.remindMe", "Remind me")}
             </Text>
             <ReminderTimes target={keepTarget} actions={keepActions} onWheel={() => setWheel(true)} onClose={onClose} />
           </Animated.View>
         ) : (
           <View className="gap-2">
-            <Text className="mb-1 text-base font-semibold" style={{ color: "#F4F4F5" }} accessibilityRole="header">
+            <Text className="mb-1 text-lg font-bold" style={{ color: "#F4F4F5" }} accessibilityRole="header">
               {t("notifications.moreOptions", "Notification options")}
             </Text>
             {keepTarget && keepActions && (

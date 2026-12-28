@@ -111,7 +111,7 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
         <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.4)" }} />
       </View>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 }}>
-        <Text style={{ fontSize: 17, fontWeight: "600", color: FG, marginBottom: 12 }}>
+        <Text style={{ fontSize: 18, fontWeight: "700", color: FG, marginBottom: 12 }}>
           {t("notifications.settings")}
         </Text>
 

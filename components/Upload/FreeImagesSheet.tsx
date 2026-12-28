@@ -181,7 +181,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
         <DraggableSheet onPullClose={close} style={[{ overflow: "hidden", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: insets.bottom }, keyed]}>
           <DrawerSurface />
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 }}>
-            <Text style={{ flex: 1, fontSize: 17, fontWeight: "600", color: themeColors.foreground }}>{t("freeImages.title")}</Text>
+            <Text style={{ flex: 1, fontSize: 18, fontWeight: "700", color: themeColors.foreground }}>{t("freeImages.title")}</Text>
             <TouchableOpacity onPress={close} hitSlop={11} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })}>
               <Icon name="X" size={22} color={themeColors.foreground} />
             </TouchableOpacity>

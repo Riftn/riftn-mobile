@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   rowRtl: { flexDirection: "row-reverse", alignItems: "center", gap: 12 },
   head: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-  title: { flex: 1, color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+  title: { flex: 1, color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   pad: { paddingHorizontal: 16, paddingBottom: 16 },
   line: { minHeight: 56 },
   song: { justifyContent: "center" },
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   times: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
   time: { color: "#A1A1AA", fontSize: 13, fontVariant: ["tabular-nums"] },
   toggle: { minHeight: 48 },
-  search: { marginHorizontal: 16, marginBottom: 4, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.07)", gap: 8 },
+  search: { marginHorizontal: 16, marginBottom: 4, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", gap: 8 },
   input: { flex: 1, minHeight: 44, color: "#FFFFFF", fontSize: 15 },
   note: { alignItems: "center", gap: 12, paddingVertical: 24 },
 });

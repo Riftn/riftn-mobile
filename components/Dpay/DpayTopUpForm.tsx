@@ -445,7 +445,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
       <View className="mb-3">
         <Text className="text-gray-400 text-[11px] mb-1">{_copy("copy.f4d5e6f2c7ac", { defaultValue: "Amount [" })}{currency.toUpperCase()}]
         </Text>
-        <View className="h-11 px-3 rounded-lg bg-zinc-900 border border-zinc-800 flex-row items-center">
+        <View className="h-11 px-3 rounded-[12px] border border-white/10 bg-white/5 flex-row items-center">
           <Ionicons name="cash-outline" size={16} color="#A1A1AA" />
           <TextInput
             value={amountUsd}

@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   handleWrap: { alignItems: "center", paddingVertical: 10 },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" },
   content: { paddingHorizontal: 20 },
-  headerTitle: { color: "#F9FBFF", fontSize: 17, fontWeight: "700", marginBottom: 14 },
+  headerTitle: { color: "#F9FBFF", fontSize: 18, fontWeight: "700", marginBottom: 14 },
   half: { flex: 1 },
   whoRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
   thumb: { width: 44, height: 44, borderRadius: 10, overflow: "hidden", backgroundColor: "#27272a" },

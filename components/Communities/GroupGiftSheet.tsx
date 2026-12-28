@@ -147,7 +147,7 @@ export default function GroupGiftSheet({ communityId, walletAddress, post, onClo
 const LINE = "rgba(255,255,255,0.1)";
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-  title: { flexShrink: 1, color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+  title: { flexShrink: 1, color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   balance: { color: "#A1A1AA", fontSize: 14 },
   tile: { alignItems: "center", paddingTop: 4, paddingBottom: 6 },
   tileOn: { backgroundColor: "rgba(255,255,255,0.12)" },

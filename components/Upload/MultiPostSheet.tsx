@@ -87,7 +87,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
       <View className="px-4 pt-2 pb-4">
         <View className="flex-row items-center" style={{ gap: 8 }}>
           <Icon name="Share2" size={18} color={colors.foreground} />
-          <Text className="text-base font-semibold" style={{ color: colors.foreground }}>{t("multiPost.title")}</Text>
+          <Text className="text-lg font-bold" style={{ color: colors.foreground }}>{t("multiPost.title")}</Text>
         </View>
 
         {label(t("multiPost.alsoPostTo"), using > 0 ? t("multiPost.creditsUsed", { count: using, balance }) : undefined)}

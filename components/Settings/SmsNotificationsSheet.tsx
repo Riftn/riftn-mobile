@@ -166,7 +166,7 @@ function SmsNotificationsSheet({
 
   const phoneInput = (
     <TextInput
-      className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-3 text-white"
+      className="flex-1 border border-white/10 bg-white/5 rounded-[12px] px-3 text-white"
       style={{ height: 44, fontSize: 16 }}
       placeholder="+447700900123"
       placeholderTextColor="#6b7280"
@@ -193,7 +193,7 @@ function SmsNotificationsSheet({
       <View className="px-5 pt-5 pb-2">
         <View className="flex-row items-center mb-3">
           <Icon name="MessageSquare" size={18} color="#fff" />
-          <Text className="text-white text-base font-semibold ml-2">
+          <Text className="text-white text-lg font-bold ml-2">
             {t('settings.smsNotifications')}
           </Text>
         </View>
@@ -306,7 +306,7 @@ function SmsNotificationsSheet({
                     </Text>
                     <View className="flex-row gap-2">
                       <TextInput
-                        className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-3 text-white"
+                        className="flex-1 border border-white/10 bg-white/5 rounded-[12px] px-3 text-white"
                         style={{ height: 44, fontSize: 16 }}
                         placeholder="123456"
                         placeholderTextColor="#6b7280"

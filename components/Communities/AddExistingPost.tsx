@@ -34,7 +34,7 @@ export default function AddExistingPost({communityId,wallet}:{communityId:string
     <TextInput value={input} onChangeText={value=>{setInput(value);setErrorKey(null);}} autoCapitalize="none" autoCorrect={false} editable={!busy}
       accessibilityLabel={t('communities.existingPost.add')} placeholder={t('communities.existingPost.placeholder')}
       accessibilityHint={errorKey ? t(`communities.existingPost.${errorKey}`) : undefined}
-      placeholderTextColor="#A1A1AA" className="flex-1 min-w-0 border border-white/15 rounded-xl px-3 text-theme-neutrals-50" style={{height:42,fontSize:14}} />
+      placeholderTextColor="#A1A1AA" className="flex-1 min-w-0 border border-white/10 bg-white/5 rounded-[12px] px-3 text-theme-neutrals-50" style={{height:42,fontSize:14}} />
     <KitButton variant="quiet" label={t('readLanguages.add')} onPress={()=>void add()} disabled={busy || !input.trim()} icon={busy ? <ButtonLoader /> : undefined} />
     </View>
     {errorKey && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-red-400" style={{marginTop:8}}>

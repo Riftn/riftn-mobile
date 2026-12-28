@@ -72,10 +72,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
   return (
     <GlassModal scrollable visible={visible} onClose={onClose} presentation="bottom" maxHeight="85%">
       <View className="px-4 pt-2 pb-6" style={{ gap: 14 }} testID="live-rewards-sheet">
-        <View className="flex-row items-center justify-center py-2" style={{ gap: 8 }}>
-          <PointsIcon size={18} color="#E4E4E7" />
-          <Text className="text-theme-neutrals-100 text-lg font-bold">{t("livePoints.title")}</Text>
-        </View>
+        <Text className="text-theme-neutrals-100 text-lg font-bold py-2">{t("livePoints.title")}</Text>
 
         <View className="flex-row items-center justify-between">
           <Text className="text-theme-neutrals-400 text-sm">{t("livePoints.yourPoints")}</Text>
@@ -126,7 +123,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
               placeholder={t("livePoints.messagePlaceholder")}
               placeholderTextColor="#71717A"
               multiline
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
+              className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
               style={{ minHeight: 64, textAlignVertical: "top" }}
             />
           </View>

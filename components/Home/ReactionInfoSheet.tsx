@@ -293,7 +293,7 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
 
           <Animated.View className="items-center py-2.5">
             <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
-            <Text style={{ color: "#F9FBFF", fontSize: 15, fontWeight: "600", marginTop: 8 }}>
+            <Text style={{ color: "#F9FBFF", fontSize: 18, fontWeight: "700", marginTop: 8, alignSelf: "stretch", paddingHorizontal: 16 }}>
               {t("reactionInfo.title")}
               {totalReactions > 0 && <Text style={{ color: "#8B8D90", fontWeight: "400" }}> · {formatCount(totalReactions)}</Text>}
             </Text>

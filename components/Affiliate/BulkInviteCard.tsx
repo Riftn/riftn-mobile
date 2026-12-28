@@ -236,9 +236,9 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 112,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
+    borderColor: "rgba(255,255,255,0.1)",
     borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     color: "#FFFFFF",
     paddingHorizontal: 12,
     paddingVertical: 10,

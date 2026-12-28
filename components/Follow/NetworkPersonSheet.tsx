@@ -210,7 +210,7 @@ export default function NetworkPersonSheet({
               })}
               {groups.length < MAX_GROUPS ? (
                 <View className="flex-row items-center px-4 pt-2" style={{ gap: 8 }}>
-                  <View className="flex-1 bg-white/[0.06] border border-white/10 rounded-xl px-3 h-[42px] justify-center">
+                  <View className="flex-1 border border-white/10 bg-white/5 rounded-xl px-3 h-[42px] justify-center">
                     <TextInput
                       value={newList}
                       onChangeText={setNewList}

@@ -526,6 +526,6 @@ const styles = StyleSheet.create({
   voteLabel: { fontSize: 14, fontWeight: "600" },
   statusChip: { borderRadius: 8, paddingHorizontal: 10, height: 28, justifyContent: "center", flexShrink: 0 },
   statusLabel: { fontSize: 12, fontWeight: "600" },
-  input: { marginTop: 8, minHeight: 96, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, lineHeight: 20, color: INK, textAlignVertical: "top" },
+  input: { marginTop: 8, minHeight: 96, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, lineHeight: 20, color: INK, textAlignVertical: "top" },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 6 },
 });

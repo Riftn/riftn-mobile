@@ -88,7 +88,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
     >
       <View className="flex-1">
         <View className="flex-row items-center justify-between px-5 pt-4 pb-3">
-          <Text className="flex-1 text-white font-bold text-base" accessibilityRole="header">
+          <Text className="flex-1 text-white font-bold text-lg" accessibilityRole="header">
             {t('screens.freeDmAccessList')}
           </Text>
           <TouchableOpacity
@@ -101,7 +101,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
           </TouchableOpacity>
         </View>
 
-        <View className="mx-5 flex-row items-center gap-2 rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800/60 px-3">
+        <View className="mx-5 flex-row items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3">
           <Icon name="Search" size={18} color="#8B8D90" />
           <TextInput
             className="flex-1 min-h-11 text-white text-sm"

@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   handleWrap: { alignItems: "center", paddingVertical: 10 },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" },
   head: { paddingHorizontal: 20, paddingBottom: 14, gap: 4 },
-  title: { color: "#F9FBFF", fontSize: 17, fontWeight: "700" },
+  title: { color: "#F9FBFF", fontSize: 18, fontWeight: "700" },
   body: { color: "#A6A9AC", fontSize: 13.5, lineHeight: 18 },
   group: { marginHorizontal: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, height: 50 },

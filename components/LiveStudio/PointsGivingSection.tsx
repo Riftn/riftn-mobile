@@ -77,7 +77,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
         </View>
         <View className="flex-row items-center gap-2">
           <Text className="text-theme-neutrals-400 text-xs flex-1">{t("livePoints.give.studio.cap")}</Text>
-          <View className="flex-row items-center rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 px-2.5 h-10 w-28 gap-1.5">
+          <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-2.5 h-10 w-28 gap-1.5">
             <PointsIcon size={13} color="#a1a1aa" />
             <TextInput
               value={draft.dailyCap ? String(draft.dailyCap) : ""}

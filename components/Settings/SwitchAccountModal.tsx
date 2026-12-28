@@ -50,7 +50,7 @@ type SwitchAccountModalProps = {
 const EYE_HIT_SLOP = { top: 10, bottom: 10, left: 4, right: 12 } as const;
 
 const inputWrapClass =
-  "flex-row items-center rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 py-2";
+  "flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2";
 
 /**
  * Self-service recovery for the "linked to more than one wallet" state:
@@ -195,7 +195,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1 }}
       >
-        <Text className="text-white text-2xl font-bold mb-2">{t("settings.switchAccount")}</Text>
+        <Text className="text-white text-lg font-bold mb-2">{t("settings.switchAccount")}</Text>
         <Text className="text-theme-neutrals-400 text-sm mb-5">{t("settings.switchAccountDesc")}</Text>
 
         <View>

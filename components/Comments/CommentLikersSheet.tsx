@@ -318,7 +318,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
 
           <Animated.View className="items-center py-2.5">
             <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
-            <Text style={{ color: "#F9FBFF", fontSize: 15, fontWeight: "600", marginTop: 8 }}>{forChat ? t("reactionInfo.title") : _copy("copy.1aa9573705bf", { defaultValue: "Comment likes" })}{totalCount > 0 && <Text style={{ color: "#8B8D90", fontWeight: "400" }}> · {formatCount(totalCount)}</Text>}
+            <Text style={{ color: "#F9FBFF", fontSize: 18, fontWeight: "700", marginTop: 8, alignSelf: "stretch", paddingHorizontal: 16 }}>{forChat ? t("reactionInfo.title") : _copy("copy.1aa9573705bf", { defaultValue: "Comment likes" })}{totalCount > 0 && <Text style={{ color: "#8B8D90", fontWeight: "400" }}> · {formatCount(totalCount)}</Text>}
             </Text>
           </Animated.View>
 

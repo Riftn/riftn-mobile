@@ -210,11 +210,10 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
     <>
       <GlassModal visible={visible && !moving} onClose={onClose} presentation="bottom" dragFromContent maxHeight="88%">
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={styles.close}>
+          <Text style={styles.title}>{t("dmSchedule.title", { defaultValue: "Scheduled messages" })}</Text>
+          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={[styles.close, { marginRight: -8 }]}>
             <Icon name="X" size={20} color="rgba(255,255,255,0.7)" />
           </Pressable>
-          <Text style={styles.title}>{t("dmSchedule.title", { defaultValue: "Scheduled messages" })}</Text>
-          <View style={styles.close} />
         </View>
 
         <SheetScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
@@ -321,9 +320,9 @@ const styles = StyleSheet.create({
   strip: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 9, borderTopWidth: StyleSheet.hairlineWidth },
   stripText: { flex: 1, color: "#A1A1AA", fontSize: 12 },
   stripStrong: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 14, paddingBottom: 10 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   close: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", flex: 1 },
   body: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
   empty: { alignItems: "center", gap: 10, paddingHorizontal: 24, paddingVertical: 40 },
   emptyTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },

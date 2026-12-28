@@ -19,7 +19,7 @@ interface Props {
   onRect: (rect: OverlayRect) => void;
 }
 
-export const FIELD = "rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 px-3 h-10 text-white text-sm";
+export const FIELD = "rounded-xl border border-white/10 bg-white/5 px-3 h-10 text-white text-sm";
 
 const ACCENTS = ["#ffffff", "#f43f5e", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7"];
 

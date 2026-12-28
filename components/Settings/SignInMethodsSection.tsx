@@ -28,7 +28,7 @@ import {
 } from '../../services/auth/loginMethods.service';
 
 const TELEGRAM_BRAND = 'Telegram';
-const FIELD = 'w-full px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm';
+const FIELD = 'w-full px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white text-sm';
 
 interface ButtonProps {
   label: string;

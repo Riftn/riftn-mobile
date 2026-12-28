@@ -340,7 +340,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
               </View>
               {mode === "custom" && (
                 <>
-                  <View className="flex-row items-center rounded-lg border border-white/10 bg-black/30 mt-3">
+                  <View className="flex-row items-center rounded-[12px] border border-white/10 bg-white/5 mt-3">
                     <Text className="pl-3 text-theme-neutrals-400">$</Text>
                     <TextInput autoFocus keyboardType="decimal-pad" value={price} onChangeText={(v) => { setPrice(decimal(v)); setAiReply(""); }}
                       placeholder={marketRate ? marketRate.toFixed(6) : "0.00"} placeholderTextColor="#52525b"

@@ -140,7 +140,7 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
         {!(settings.mode === 'audio' && settings.audioSettings) && chip(selected?.name ?? settings.model, () => setPicker('model'), false, selected?.name ?? settings.model)}
         {(settings.mode === 'image' || (settings.mode === 'video' && settings.model !== 'pixverse-effects' && (!VIDEO_MODELS[settings.model]?.requiresVideoInput || VIDEO_MODELS[settings.model]?.referenceMode === 'extend'))) && chip(settings.aspect, () => setPicker('aspect'))}
         {settings.mode === 'video' && settings.model !== 'pixverse-effects' && !VIDEO_MODELS[settings.model]?.requiresVideoInput && (
-          <View className="h-8 flex-row items-center rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 px-2">
+          <View className="h-8 flex-row items-center rounded-[12px] border border-white/10 bg-white/5 px-2">
             <SceneGlass radius={8} />
             <TextInput
               value={durationDraft}
@@ -184,11 +184,11 @@ export default function CreatorStudioControls({ settings, onChange, onMode, onPr
         {advanced.supportsSeed && <TextInput value={settings.seed ?? ''} onChangeText={seed => onChange({ ...settings, seed })}
           keyboardType="number-pad" editable={!disabled} placeholder={t('creator.seed', { defaultValue: 'Seed (optional, 0–2147483647)' })}
           accessibilityLabel={t('creator.seed', { defaultValue: 'Seed (optional, 0–2147483647)' })} placeholderTextColor="#71717A"
-          className="rounded-xl bg-theme-neutrals-800 px-3 py-2 text-theme-neutrals-100" />}
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-theme-neutrals-100" />}
         {advanced.supportsNegativePrompt && <TextInput value={settings.negativePrompt ?? ''} onChangeText={negativePrompt => onChange({ ...settings, negativePrompt })}
           editable={!disabled} multiline maxLength={4000} placeholder={t('creator.negativePrompt', { defaultValue: 'Negative prompt (optional)' })}
           accessibilityLabel={t('creator.negativePrompt', { defaultValue: 'Negative prompt (optional)' })} placeholderTextColor="#71717A"
-          className="rounded-xl bg-theme-neutrals-800 px-3 py-2 text-theme-neutrals-100" />}
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-theme-neutrals-100" />}
       </View>}
       {(more || settings.mode === 'audio') && <CinemaDirectionControls value={settings.cinemaDirection ?? {}} onChange={cinemaDirection => onChange({ ...settings, cinemaDirection })} mode={settings.mode} disabled={disabled} />}
       {settings.mode === 'audio' && <CreatorAudioControls value={settings.audioSettings} text={prompt} disabled={disabled} scopeKey={draftScope} onChange={audioSettings => onChange({ ...settings, audioSettings })} />}

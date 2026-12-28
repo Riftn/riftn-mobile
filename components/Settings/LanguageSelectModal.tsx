@@ -89,7 +89,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
       blurIntensity={30}
     >
       <View className="px-5 pt-4 pb-3 border-b border-white/10">
-        <Text className="text-white font-bold text-base">{title ?? t("settings.language")}</Text>
+        <Text className="text-white font-bold text-lg">{title ?? t("settings.language")}</Text>
         {subtitle ? (
           <Text className="text-theme-neutrals-500 text-xs mt-1">
             {subtitle}
@@ -101,7 +101,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
           420pt that overflowed the sheet and clipped the bottom rows. */}
       <View className="px-4 pb-4" style={{ flexShrink: 1 }}>
         {/* Search */}
-        <View className="mt-4 bg-theme-neutrals-800 rounded-xl border border-theme-neutrals-700 flex-row items-center px-3">
+        <View className="mt-4 border border-white/10 bg-white/5 rounded-xl flex-row items-center px-3">
           <Icon name="Search" size={14} color="#6b7280" />
           <TextInput
             className="flex-1 text-white text-sm py-2.5 ml-2"

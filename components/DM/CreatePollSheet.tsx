@@ -156,7 +156,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
             >
               <Icon name="X" size={20} color="#A6A9AC" />
             </TouchableOpacity>
-            <Text className="text-white font-semibold text-base">{t("postOptions.createPoll")}</Text>
+            <Text className="text-white font-bold text-lg">{t("postOptions.createPoll")}</Text>
             <TouchableOpacity
               onPress={handleCreate}
               disabled={!canCreate}
@@ -188,7 +188,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
               placeholder={t("dm.askSomething")}
               placeholderTextColor="#8B8D90"
               maxLength={200}
-              className="border border-white/10 bg-white/[0.06] rounded-[12px] px-3 py-2.5 text-white text-sm mb-4"
+              className="border border-white/10 bg-white/5 rounded-[12px] px-3 py-2.5 text-white text-sm mb-4"
             />
 
             {/* Options */}
@@ -200,7 +200,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
                 key={idx}
                 className="flex-row items-center gap-2 mb-2"
               >
-                <View className="flex-1 flex-row items-center border border-white/10 bg-white/[0.06] rounded-xl px-3 py-2.5 gap-2">
+                <View className="flex-1 flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2.5 gap-2">
                   <Text className="text-zinc-500 text-xs font-medium w-4">
                     {idx + 1}
                   </Text>

@@ -868,7 +868,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", lo
                   submitBehavior="blurAndSubmit"
                   placeholder={t("upload.altPlaceholder", { defaultValue: "Describe this photo" })}
                   placeholderTextColor="rgba(255,255,255,0.4)"
-                  style={{ minHeight: 72, maxHeight: 120, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.06)", color: WHITE, fontSize: 14, paddingHorizontal: 12, paddingVertical: 8, textAlignVertical: "top" }}
+                  style={{ minHeight: 72, maxHeight: 120, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", color: WHITE, fontSize: 14, paddingHorizontal: 12, paddingVertical: 8, textAlignVertical: "top" }}
                   accessibilityLabel={t("upload.altTab", { defaultValue: "Alt text" })}
                 />
                 <Text style={{ color: "rgba(255,255,255,0.45)", fontSize: 11 }}>

@@ -138,7 +138,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name="language-outline" size={20} color="#fff" />
-                <Text style={{ color: "#fff", fontSize: 16, fontWeight: "600" }}>{t("feedCard.imageTranslation")}</Text>
+                <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{t("feedCard.imageTranslation")}</Text>
               </View>
               <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}>
                 <Ionicons name="close" size={22} color="#A6A9AC" />

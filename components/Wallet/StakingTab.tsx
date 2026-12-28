@@ -772,7 +772,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
             : t("staking.unstakeFromBnbDesc")}
         </Text>
 
-        <View className="flex-row items-center bg-white/[0.06] border border-white/10 rounded-xl px-3 mb-3 h-12" style={field}>
+        <View className="flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 mb-3 h-12" style={field}>
           <TextInput
             className="flex-1 text-white text-sm"
             placeholder={t("staking.amount")}

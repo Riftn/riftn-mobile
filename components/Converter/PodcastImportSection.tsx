@@ -171,7 +171,7 @@ const PodcastImportSection: React.FC = () => {
 
   return (
     <PageSection style={{ gap: 16 }}>
-      <View className="flex-row items-center rounded-xl bg-theme-neutrals-900 px-3">
+      <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3">
         <Icon name="Radio" size={16} color="#71717a" />
         <TextInput
           value={feedUrl}

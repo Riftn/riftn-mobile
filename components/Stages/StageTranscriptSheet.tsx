@@ -723,7 +723,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
         {/* Header */}
         <View className="flex-row items-center justify-between border-b border-white/10 pb-3 mb-3">
           <View className="flex-1">
-            <Text style={{ color: "#FFFFFF" }} className="font-bold text-base" numberOfLines={1}>{t("transcript.title")}</Text>
+            <Text style={{ color: "#FFFFFF" }} className="font-bold text-lg" numberOfLines={1}>{t("transcript.title")}</Text>
             {space?.title && (
               <Text style={{ color: "#A6A9AC" }} className="text-xs" numberOfLines={1}>
                 {space.title}

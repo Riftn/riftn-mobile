@@ -320,7 +320,7 @@ export function ChatTabEditor({ visible, initial, candidates, onSave, onDelete, 
         <Text style={{ color: "#71717A", fontSize: 11, fontWeight: "700" }}>{t("chatTabs.chatsInTab", { defaultValue: "Chats in this tab" })}</Text>
         <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("chatTabs.picked", { defaultValue: "{{n}} picked", n: chats.length })}</Text>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 40, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.05)" }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 40, borderRadius: 12, paddingHorizontal: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}>
         <Icon name="Search" size={15} color="#71717A" />
         <TextInput value={q} onChangeText={setQ} placeholder={t("messages.searchConversations")} placeholderTextColor="#71717A" style={{ flex: 1, color: "#fff", fontSize: 14 }} />
       </View>

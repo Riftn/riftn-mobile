@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   muted: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 18, flexShrink: 1 },
   faint: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
   note: { color: "#FFFFFF", fontSize: 14, lineHeight: 20, padding: 12, borderRadius: 10, backgroundColor: "rgba(0,0,0,0.2)" },
-  input: { color: "#FFFFFF", fontSize: 14, minHeight: 72, textAlignVertical: "top", borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.06)", padding: 12 },
+  input: { color: "#FFFFFF", fontSize: 14, minHeight: 72, textAlignVertical: "top", borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", padding: 12 },
   btn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, alignSelf: "flex-start", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, backgroundColor: "#FFFFFF" },
   btnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   fileRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, borderRadius: 10, backgroundColor: "rgba(0,0,0,0.2)" },
