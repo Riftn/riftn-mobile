@@ -6,7 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { AuthButton, AuthErrorNotice, AuthField, authColors, authText } from './AuthControls';
 import { AuthService } from '../../services/auth.service';
 import { getSignInDisplayName } from '../../services/auth/supabaseAuth.service';
-import { isReservedUsername } from '../../libs/reserved-usernames';
+import { useUsernameAvailability } from '../../hooks/useUsernameAvailability';
 import { toastSuccess } from '../../libs';
 import { setAuthUser } from '../../libs/auth.utils';
 import type { User } from '../../context/AuthContext';
@@ -29,11 +29,7 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
   const { t } = useTranslation();
   const [username, setUsername] = useSurfaceDraft("components/auth/UsernameRequiredModal.tsx:username", '');
   const [displayName, setDisplayName] = useSurfaceDraft("components/auth/UsernameRequiredModal.tsx:displayName", '');
-  const [checking, setChecking] = useState(false);
-  const [available, setAvailable] = useState<boolean | null>(null);
-  // Why a name is unavailable: too short, bad characters, taken, or the
-  // lookup failed. It used to say "taken" for all four.
-  const [availabilityMessage, setAvailabilityMessage] = useState<string | null>(null);
+  const { checking, available, failed, message: availabilityMessage, retry } = useUsernameAvailability(visible ? username.trim() : '');
   const [submitting, setSubmitting] = useState(false);
   // Errors render inside the sheet: on Android a toast is drawn under the
   // sheet's Dialog window, so a failed save used to look like nothing.
@@ -43,8 +39,6 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
     if (!visible) {
       setUsername('');
       setDisplayName('');
-      setAvailable(null);
-      setChecking(false);
       setSubmitting(false);
       setError(null);
     }
@@ -65,39 +59,6 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
     });
     return () => { cancelled = true; };
   }, [visible]);
-
-  useEffect(() => {
-    const name = username.trim();
-    setAvailable(null);
-    setChecking(false);
-    setAvailabilityMessage(null);
-    if (!visible || !name) return;
-    if (isReservedUsername(name)) {
-      setAvailable(false);
-      return;
-    }
-
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      setChecking(true);
-      try {
-        const res = await AuthService.checkUsernameAvailability(name);
-        if (cancelled) return;
-        setAvailable(res.available);
-        setAvailabilityMessage(res.available ? null : res.message || null);
-      } catch {
-        if (cancelled) return;
-        setAvailable(false);
-        setAvailabilityMessage(`${t("common.somethingWentWrong")} ${t("common.tryAgain")}`);
-      } finally {
-        if (!cancelled) setChecking(false);
-      }
-    }, 450);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [username, visible, t]);
 
   const handleChange = (raw: string) => {
     // Same sanitising as SetProfileScreen: only letters, digits and underscore
@@ -175,6 +136,11 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
                   : t("auth.usernameTakenHint")}
               </Text>
             </View>
+          )}
+          {!checking && failed && (
+            <Text onPress={retry} accessibilityRole="button" style={[authText.caption, { color: authColors.danger }]}>
+              {`${t("common.somethingWentWrong")}. ${t("common.tryAgain")}`}
+            </Text>
           )}
           {available === null && !checking && username.length === 0 && (
             <Text style={authText.caption}>{t("setProfile.usernameHint")}</Text>

@@ -18,7 +18,7 @@ jest.mock('../../libs/walletSignupGate', () => ({
   reportProfileMoved: (e: { code?: string }) => e?.code === 'PROFILE_MOVED',
 }));
 jest.mock('../../libs/auth.utils', () => ({ getPreferredChainId: async () => 8453 }));
-jest.mock('../../config/reown.config', () => ({ getAppKitInstance: () => mockKit, ensureAppKit: async () => mockKit, useAppKitReady: () => true }));
+jest.mock('../../config/reown.config', () => ({ getAppKitInstance: () => mockKit, disconnectWalletKit: () => mockKit.disconnect(), ensureAppKit: async () => mockKit, useAppKitReady: () => true }));
 jest.mock('../../libs/provider.registry', () => ({ setSigningProvider: jest.fn(), clearSigningProvider: jest.fn(), markExternalSigner: jest.fn() }));
 jest.mock('@reown/appkit-ethers5-react-native', () => ({
   useAppKitAccount: () => ({ address: '0x1111111111111111111111111111111111111111', chainId: 8453 }),

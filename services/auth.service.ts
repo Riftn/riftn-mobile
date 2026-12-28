@@ -283,7 +283,7 @@ export const AuthService = {
    */
   async checkUsernameAvailability(
     rawUsername: string
-  ): Promise<{ available: boolean; message?: string }> {
+  ): Promise<{ available: boolean; message?: string; failed?: boolean }> {
     if (!rawUsername || typeof rawUsername !== "string")
       return { available: false, message: _translateCopy("copy.08086257d7b1", { defaultValue: "Username required" }) };
     const username = rawUsername.trim();
@@ -311,7 +311,7 @@ export const AuthService = {
         "[AuthService] checkUsernameAvailability error",
         e?.message || e
       );
-      return { available: false, message: _translateCopy("copy.a8a25eeb73a1", { defaultValue: "Lookup failed" }) };
+      return { available: false, failed: true, message: _translateCopy("copy.a8a25eeb73a1", { defaultValue: "Lookup failed" }) };
     }
   },
 

@@ -20,7 +20,7 @@ import { useAuthActions } from "../context/AuthContext";
 import { ChainId } from "../config/constants";
 import { getPreferredChainId as getStoredPreferredChainId } from "../libs/auth.utils";
 import { setSigningProvider, clearSigningProvider, markExternalSigner } from "../libs/provider.registry";
-import { ensureAppKit, useAppKitReady, getAppKitInstance } from "../config/reown.config";
+import { disconnectWalletKit, ensureAppKit, useAppKitReady, getAppKitInstance } from "../config/reown.config";
 import { createLogger } from "../libs/logger";
 import { beginAuthTrace } from '../libs/auth-trace';
 import { isWalletRelayPublishError } from '../libs/wallet-relay';
@@ -142,7 +142,7 @@ export const useWalletAuth = (addingProfile = false) => {
       authenticatingRef.current = true;
       setIsWalletLoading(true);
       try {
-        await getAppKitInstance()?.disconnect();
+        await disconnectWalletKit();
         authenticatedKeyRef.current = null;
         reconnectRequiredRef.current = false;
         awaitingUserInitiatedConnectRef.current = true;
