@@ -1,0 +1,11 @@
+i01-home | wait 40 ; shot home
+i02-lead | net off ; wait 3 ; link https://riftn.com/leaderboard ; wait 25 ; shot lead
+i03-stores | link https://riftn.com/stores ; wait 25 ; shot stores
+i04-build | link https://riftn.com/build ; wait 25 ; shot build
+i05-events | link https://riftn.com/events ; wait 25 ; shot events
+i06-comm | link https://riftn.com/communities ; wait 25 ; shot comm
+i07-explore | link https://riftn.com/explore ; wait 25 ; shot explore
+i08-profile | link https://riftn.com/happygolucky ; wait 25 ; shot profile
+i09-back | net on ; wait 20 ; shot online ; tap Retry ; wait 15 ; shot retried
+i10-lead | link https://riftn.com/leaderboard ; wait 25 ; shot lead2
+i11-builder | link https://riftn.com/builder ; wait 25 ; shot builder
