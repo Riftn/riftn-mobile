@@ -156,7 +156,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
       <View>
         <Label>{t("liveStudio.moderation.bannedWords")}</Label>
         <TextInput
-          className="rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-800 px-3 py-2 text-white text-sm"
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-white text-sm"
           multiline
           autoCapitalize="none"
           value={words}

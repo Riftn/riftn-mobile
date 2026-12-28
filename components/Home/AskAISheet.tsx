@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: "#F9FBFF",
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "700",
   },
   headerActions: {

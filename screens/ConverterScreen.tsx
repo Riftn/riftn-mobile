@@ -612,7 +612,7 @@ function ConverterSession() {
         <PodcastImportSection />
       ) : (
       <PageSection style={{ gap: 16 }}>
-        <View className="flex-row items-center rounded-xl bg-theme-neutrals-900 px-3">
+        <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3">
           <Icon name="Link2" size={16} color="#71717a" />
           <TextInput
             value={url}
@@ -783,7 +783,7 @@ function ConverterSession() {
                 placeholder={reviewLoading ? '' : t('converter.reviewNamePlaceholder')}
                 placeholderTextColor="#71717a"
                 editable={!reviewLoading}
-                className="rounded-[12px] border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 h-11 text-theme-neutrals-50 text-sm"
+                className="rounded-[12px] border border-white/10 bg-white/5 px-3 h-11 text-theme-neutrals-50 text-sm"
               />
             </View>
 
@@ -798,7 +798,7 @@ function ConverterSession() {
                 multiline
                 numberOfLines={5}
                 textAlignVertical="top"
-                className="rounded-[12px] border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 py-2 min-h-[96px] text-theme-neutrals-50 text-sm"
+                className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-2 min-h-[96px] text-theme-neutrals-50 text-sm"
               />
             </View>
 

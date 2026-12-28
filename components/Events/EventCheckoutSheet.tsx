@@ -93,14 +93,14 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
   return (
     <GlassModal visible onClose={onClose} presentation="bottom" dragFromContent dismissible={!busy}>
       <View style={{ padding: 20, gap: 14 }}>
-        <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: '700' }}>{event.title}</Text>
+        <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: '700' }}>{event.title}</Text>
         <PaymentBalance wallet={wallet} chainId={ChainId.BASE_MAINNET} network="Base" />
         <Text style={{ color: colors.foreground }}>{`${t('tokenEntry.fee')} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}`}</Text>
         {recovering && <>
           <Text style={{ color: colors.foreground }}>{t('work.integrity.recoverTx')}</Text>
           <TextInput value={hash} onChangeText={setHash} editable={!busy} autoCapitalize="none" autoCorrect={false}
             accessibilityLabel={t('work.integrity.hashPlaceholder')} placeholder="0x…"
-            style={{ color: colors.foreground, borderColor: colors.border, borderWidth: 1, padding: 10 }} />
+            style={{ color: colors.foreground, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderRadius: 12, padding: 10 }} />
         </>}
         {Boolean(error) && <Text accessibilityLiveRegion="polite" style={{ color: colors.foreground }}>{error}</Text>}
         <KitButton label={recovering ? t('work.integrity.checkPayment') : t('events.payToJoin')} onPress={pay} disabled={disabled}

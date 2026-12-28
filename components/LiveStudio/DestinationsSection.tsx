@@ -32,7 +32,7 @@ import {
 } from "../../services/liveDestinations.service";
 
 const QUERY_KEY = ["live-destinations"];
-const FIELD = "rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 h-10 text-white text-sm";
+const FIELD = "rounded-xl border border-white/10 bg-white/5 px-3 h-10 text-white text-sm";
 
 const DOT: Record<DestinationState, string> = {
   off: "bg-theme-neutrals-600",

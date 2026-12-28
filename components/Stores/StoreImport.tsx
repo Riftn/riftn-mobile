@@ -55,7 +55,7 @@ export function StoreImport({ store, listings }: {
         <Text style={{ color: colors.foreground }}>{help}</Text>
         <TextInput accessibilityLabel={`${t('common.paste')} CSV · ${store.name}`} multiline value={csv} onChangeText={change}
           autoCorrect={false} autoCapitalize="none" editable={!importer.isPending}
-          placeholder={template} placeholderTextColor={colors.foreground} style={{ height: 110, textAlignVertical: "top", color: colors.foreground, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 12 }} />
+          placeholder={template} placeholderTextColor={colors.foreground} style={{ height: 110, textAlignVertical: "top", color: colors.foreground, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderRadius: 12, padding: 12 }} />
         {preview.map(row => <Text key={row.title} style={{ color: colors.foreground }}>{row.title} · ${row.price.toFixed(2)} · {row.stock_quantity ?? '∞'}</Text>)}
         {!!message && <Text accessibilityLiveRegion="polite" style={{ color: colors.foreground }}>{message}</Text>}
         <Pressable accessibilityRole="button" onPress={preview.length ? publish : review} disabled={!csv || importer.isPending}>

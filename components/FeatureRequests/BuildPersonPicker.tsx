@@ -33,7 +33,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="80%" panelHeight="80%">
       <View className="flex-1 px-5 pt-5">
-        <Text className="mb-3 text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
+        <Text className="mb-3 text-lg font-bold text-theme-neutrals-100" accessibilityRole="header">
           {t("features.byPerson", "By person")}
         </Text>
         <TextInput
@@ -44,7 +44,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
           accessibilityLabel={t("features.findPerson", "Find a person…")}
           autoCapitalize="none"
           autoCorrect={false}
-          style={{ height: 40, flexShrink: 0, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 8 }}
+          style={{ height: 40, flexShrink: 0, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginBottom: 8 }}
         />
         <FlatList
           renderScrollComponent={(props) => <SheetScrollView {...props} />}

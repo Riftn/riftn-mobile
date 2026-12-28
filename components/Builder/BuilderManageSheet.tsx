@@ -93,7 +93,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" scrollable>
       <View style={{ padding: 20, gap: 22 }}>
-        <Text style={{ color: "#fff", fontSize: 17, fontWeight: "700" }}>
+        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
           {project.emoji} {project.name}
         </Text>
 
@@ -119,7 +119,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
               autoCapitalize="none"
               autoCorrect={false}
               accessibilityLabel={t("builder.manage.address")}
-              style={{ flex: 1, color: "#fff", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 }}
+              style={{ flex: 1, color: "#fff", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 }}
             />
             <Text style={dim}>.{BUILDER_APPS_DOMAIN}</Text>
             <KitButton

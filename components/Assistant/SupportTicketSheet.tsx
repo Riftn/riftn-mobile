@@ -360,7 +360,7 @@ const s = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.1)',
   },
   headerText: { flex: 1 },
-  title: { color: '#F9FBFF', fontSize: 17, fontWeight: '600' },
+  title: { color: '#F9FBFF', fontSize: 18, fontWeight: '700' },
   subtitle: { color: '#6F7174', fontSize: 12, marginTop: 2 },
   body: { maxHeight: 520 },
   bodyContent: { padding: 16, paddingBottom: 24 },

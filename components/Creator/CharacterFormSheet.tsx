@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   title: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   label: { color: '#D4D4D8', fontSize: 13, lineHeight: 18, marginBottom: 6 },
   hint: { color: '#A1A1AA', fontSize: 12, marginTop: 6 },
-  input: { color: '#FFFFFF', fontSize: 15, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.06)' },
+  input: { color: '#FFFFFF', fontSize: 15, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   photo: { width: 88, height: 88, borderRadius: 10 },
   photoPrimary: { borderWidth: 2, borderColor: '#FFFFFF' },

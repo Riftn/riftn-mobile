@@ -3735,7 +3735,7 @@ export default function UploadScreen() {
                 <TextInput accessibilityLabel={t("externalLive.url")} keyboardType="url" autoCapitalize="none" autoCorrect={false}
                   value={liveSettings.externalHls} onChangeText={externalHls => setLiveSettings(prev => ({ ...prev, externalHls }))}
                   placeholder="https://live.example.com" placeholderTextColor="#999"
-                  className="rounded-[12px] bg-white/10 p-3 text-white" />
+                  className="rounded-[12px] border border-white/10 bg-white/5 p-3 text-white" />
                 <Text className="text-xs text-zinc-400">{t("externalLive.hint")}</Text>
               </View>
             )}
@@ -4251,12 +4251,12 @@ export default function UploadScreen() {
                   placeholder={t("upload.pollQuestion")}
                   placeholderTextColor="#6F7174"
                   maxLength={200}
-                  className="dark-surface bg-black/30 rounded-[12px] px-3 py-2.5 text-white text-sm mb-3"
+                  className="border border-white/10 bg-white/5 rounded-[12px] px-3 py-2.5 text-white text-sm mb-3"
                 />
 
                 {pollOptions.map((opt, idx) => (
                   <View key={idx} className="flex-row items-center mb-2">
-                    <View className="flex-1 flex-row items-center dark-surface bg-black/30 rounded-xl px-3 py-2.5">
+                    <View className="flex-1 flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2.5">
                       <Text className="text-theme-neutrals-500 text-xs w-4">{idx + 1}</Text>
                       <TextInput
                         value={opt}

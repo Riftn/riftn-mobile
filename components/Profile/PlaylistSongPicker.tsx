@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   sheet: { flex: 1, paddingHorizontal: 16, paddingTop: 16, gap: 10 },
   heading: { color: "#F9FBFF", fontSize: 18, fontWeight: "600" },
   input: {
-    color: "#F9FBFF", borderColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderRadius: 12,
+    color: "#F9FBFF", borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderRadius: 12,
     paddingHorizontal: 12, height: 42, fontSize: 14,
   },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },

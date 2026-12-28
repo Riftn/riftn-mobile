@@ -81,7 +81,7 @@ export function AdField({ label, error, ...input }: TextInputProps & { label: st
     <View style={{ gap: 6, flexGrow: 1, flexShrink: 1 }}>
       <Text style={adStyles.label}>{label}</Text>
       <TextInput placeholderTextColor="#A1A1AA" accessibilityLabel={label} {...input}
-        style={[styles.input, { borderRadius: c.isMinimal ? 0 : 10, backgroundColor: c.chipBg, borderColor: error ? "#F87171" : c.hairline }]} />
+        style={[styles.input, { borderRadius: c.isMinimal ? 0 : 12, backgroundColor: c.chipBg, borderColor: error ? "#F87171" : c.hairline }]} />
       <AdError text={error} />
     </View>
   );

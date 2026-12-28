@@ -80,7 +80,7 @@ const Dropdown: React.FC<Props> = ({
         <View className={darkMenu ? "dark-surface p-3" : "p-3"} style={darkMenu ? { backgroundColor: "#18181B" } : undefined}>
           {searchable && (
             <View className="mb-2">
-              <View className="h-11 px-3 flex-row items-center" style={{ borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)" }}>
+              <View className="h-11 px-3 flex-row items-center" style={{ borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}>
                 <Ionicons name="search" size={16} color={colors.neutrals[400]} />
                 <TextInput
                   ref={field}

@@ -129,7 +129,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
     ? t("network.broadcast.shareTitle", { name: audience })
     : t("network.broadcast.messageTitle", { name: audience });
 
-  const field = { backgroundColor: kit.chipBg, borderRadius: 12, paddingHorizontal: 12, color: "#fff" } as const;
+  const field = { backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 12, paddingHorizontal: 12, color: "#fff" } as const;
   const primary = (label: string, onPress: () => void, disabled: boolean, busy?: boolean) => (
     <KitButton label={label} onPress={onPress} disabled={disabled} icon={busy ? <ButtonLoader /> : undefined} style={{ flex: 1 }} />
   );
@@ -143,7 +143,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
   return (
     <GlassModal visible={open} onClose={() => { if (stage !== "sending") onClose(); }} presentation="bottom" maxHeight="88%" scrollable>
       <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>
-        <Text style={{ color: "#fff", fontSize: 17, fontWeight: "600", paddingTop: 8 }} numberOfLines={1}>{title}</Text>
+        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", paddingTop: 8 }} numberOfLines={1}>{title}</Text>
         <Text style={{ color: MUTED, fontSize: 13, lineHeight: 19 }}>{t("network.broadcast.privateNote")}</Text>
 
         {(stage === "compose" || stage === "checking") && (

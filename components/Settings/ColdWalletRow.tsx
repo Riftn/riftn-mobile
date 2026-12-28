@@ -567,7 +567,7 @@ const s = StyleSheet.create({
   mono: { color: '#fff', fontFamily: 'monospace', fontSize: 12, lineHeight: 18 },
   box: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   message: { maxHeight: 160, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },
-  input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', borderRadius: 12, paddingHorizontal: 14 },
+  input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, paddingHorizontal: 14 },
   loading: { minHeight: 104, alignItems: 'center', justifyContent: 'center', gap: 12 }, qrSeat: { height: 200, alignItems: 'center', justifyContent: 'center' },
   coinRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }, coin: { width: 32, height: 32, borderRadius: 16 }, unknown: { backgroundColor: '#303034' }, off: { opacity: 0.45 },
   pair: { flexDirection: 'row', gap: 8 }, appButton: { height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)' },

@@ -1599,7 +1599,7 @@ const FollowListScreen: React.FC = () => {
         <>
           {/* Search and Sort Row */}
           <View className="py-3 flex-row items-center gap-3" style={side}>
-            <View className="flex-1 flex-row items-center bg-theme-neutrals-800/60 rounded-xl px-4 h-10" style={searchMaterial.surface}>
+            <View className="flex-1 flex-row items-center border border-white/10 bg-white/5 rounded-xl px-4 h-10" style={searchMaterial.surface}>
               <SceneGlass />
               <Ionicons name="search" size={18} color="#A1A1AA" />
               <TextInput

@@ -128,9 +128,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     color: "#F9FBFF",
     fontSize: 14,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
+    borderColor: "rgba(255,255,255,0.1)",
   },
 });
 

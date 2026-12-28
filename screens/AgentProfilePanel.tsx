@@ -3,7 +3,6 @@ import { View, Text, TextInput, Image, Pressable, StyleSheet } from 'react-nativ
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { KitButton } from '../components/page/PageKit';
-import LiquidGlass from '../components/ui/LiquidGlass';
 import { agentTaskRequest } from '../services/agents.service';
 import { openCroppedImagePicker, resizeAndCompress, createRNImageFile } from '../libs/assets.util';
 import { runWithPermissions } from '../libs/permissions.util';
@@ -70,14 +69,14 @@ function ProfileForm({ wallet, agentId, profile, onClose }: { wallet: string; ag
     </View>
     <Text style={styles.muted}>{t('agents.profile.imageHelp')}</Text>
     <Text style={styles.text}>{t('settings.username')}</Text>
-    <LiquidGlass style={styles.glass}><TextInput accessibilityLabel={t('settings.username')} value={username} editable={!disabled} maxLength={30}
-      autoCapitalize="none" autoCorrect={false} onChangeText={value => { setUsername(value); save.reset(); }} style={styles.input} /></LiquidGlass>
+    <TextInput accessibilityLabel={t('settings.username')} value={username} editable={!disabled} maxLength={30}
+      autoCapitalize="none" autoCorrect={false} onChangeText={value => { setUsername(value); save.reset(); }} style={styles.input} />
     <Text style={styles.text}>{t('settings.displayName')}</Text>
-    <LiquidGlass style={styles.glass}><TextInput accessibilityLabel={t('settings.displayName')} value={name} editable={!disabled} maxLength={100}
-      onChangeText={value => { setName(value); save.reset(); }} style={styles.input} /></LiquidGlass>
+    <TextInput accessibilityLabel={t('settings.displayName')} value={name} editable={!disabled} maxLength={100}
+      onChangeText={value => { setName(value); save.reset(); }} style={styles.input} />
     <Text style={styles.text}>{t('settings.bio')}</Text>
-    <LiquidGlass style={styles.glass}><TextInput accessibilityLabel={t('settings.bio')} value={bio} editable={!disabled} multiline maxLength={2000}
-      onChangeText={value => { setBio(value); save.reset(); }} style={[styles.input, styles.bio]} /></LiquidGlass>
+    <TextInput accessibilityLabel={t('settings.bio')} value={bio} editable={!disabled} multiline maxLength={2000}
+      onChangeText={value => { setBio(value); save.reset(); }} style={[styles.input, styles.bio]} />
     <View style={styles.row}>
       <KitButton label={save.isPending ? t('common.saving') : t('common.save')} disabled={!dirty || disabled || (usernameChanged && !/^[a-z0-9_-]{1,30}$/.test(normalizedUsername)) || (name !== (profile.display_name || '') && !name.trim())} onPress={() => save.mutate()} />
       <KitButton variant="quiet" label={t('common.cancel')} disabled={disabled} onPress={onClose} />
@@ -117,6 +116,6 @@ const styles = StyleSheet.create({
   panel: { gap: 12 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   text: { color: '#fff', fontSize: 14 }, muted: { color: '#A1A1AA', fontSize: 12 }, error: { color: '#fca5a5', fontSize: 13 },
   banner: { width: '100%', aspectRatio: 3, borderRadius: 12 }, avatar: { width: 64, height: 64, borderRadius: 32 },
-  glass: { borderRadius: 12, overflow: 'hidden' }, input: { backgroundColor: 'transparent', color: '#fff', padding: 12, fontSize: 14 },
+  input: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderRadius: 12, color: '#fff', padding: 12, fontSize: 14 },
   bio: { minHeight: 96, textAlignVertical: 'top' },
 });

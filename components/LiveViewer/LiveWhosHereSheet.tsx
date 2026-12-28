@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   body: { paddingBottom: 18 },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
   close: { width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: 0.7 },
-  title: { flex: 1, color: TEXT, fontSize: 16, fontWeight: "800" },
+  title: { flex: 1, color: TEXT, fontSize: 18, fontWeight: "700" },
   watching: { maxWidth: "50%", flexDirection: "row", alignItems: "center", gap: 5 },
   watchingText: { flexShrink: 1, color: MUTED, fontSize: 13, fontWeight: "600" },
   flat: { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.16)" },

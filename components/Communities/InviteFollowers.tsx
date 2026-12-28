@@ -40,7 +40,7 @@ export default function InviteFollowers({open,onClose,communityId,slug,wallet}:{
  return <GlassModal visible={open} onClose={onClose} presentation="bottom" dragFromContent><View style={{padding:16,gap:12}}>
   <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={{color:'white',fontSize:18,fontWeight:'600'}}>{t('communities.followerInvites.title')}</Text><TouchableOpacity onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.close')}><Icon name="X" size={20} color="#a1a1aa" /></TouchableOpacity></View>
   <Text style={{color:'#a1a1aa'}}>{t('communities.followerInvites.detail')}</Text>
-  <View style={{borderRadius:12,borderWidth:1,borderColor:'rgba(255,255,255,0.12)',backgroundColor:'rgba(255,255,255,0.05)',paddingHorizontal:12,paddingTop:10,paddingBottom:18}}>
+  <View style={{borderRadius:12,borderWidth:1,borderColor: 'rgba(255,255,255,0.1)',backgroundColor: 'rgba(255,255,255,0.05)',paddingHorizontal:12,paddingTop:10,paddingBottom:18}}>
    <TextInput value={note} editable={!busy} multiline maxLength={INVITE_NOTE_MAX} onChangeText={value=>setNote(value.slice(0,INVITE_NOTE_MAX))} placeholder={t('communities.followerInvites.note')} placeholderTextColor="#71717a" accessibilityLabel={t('communities.followerInvites.note')} style={{color:'white',fontSize:14,minHeight:44,maxHeight:110,textAlignVertical:'top',padding:0}}/>
    <CharCount style={{position:'absolute',right:10,bottom:4,color:'#71717a',fontSize:11}} length={note.length} max={INVITE_NOTE_MAX}/>
   </View>

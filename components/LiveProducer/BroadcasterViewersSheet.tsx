@@ -118,7 +118,7 @@ export default function BroadcasterViewersSheet({ streamId, visible, onClose, li
   return (
     <GlassModal visible={visible && !!address} onClose={onClose} presentation="bottom" scrollable dragFromContent maxHeight="82%">
       <View className="p-4">
-        <Text accessibilityRole="header" className="text-base font-semibold text-white">
+        <Text accessibilityRole="header" className="text-lg font-bold text-white">
           {live ? t("liveAudience.viewers", "Viewers") : t("liveAudience.wasHere", "Was here")}
         </Text>
         <Text className="pb-3 pt-1 text-sm text-theme-neutrals-400">

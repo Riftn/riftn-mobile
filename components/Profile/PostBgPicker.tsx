@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   topBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, minWidth: 64, alignItems: "center" },
   topText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
-  title: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   done: { backgroundColor: "#FFFFFF" },
   doneText: { color: "#0b0b0f", fontSize: 15, fontWeight: "800" },
   stage: { flex: 1, justifyContent: "center" },

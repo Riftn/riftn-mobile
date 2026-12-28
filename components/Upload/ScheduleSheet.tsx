@@ -213,11 +213,10 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="92%" blurIntensity={40}>
       <View style={styles.header}>
-        <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={styles.close}>
+        <Text style={styles.title}>{title ?? t("whenSheet.title", { defaultValue: "When?" })}</Text>
+        <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={[styles.close, { marginRight: -8 }]}>
           <Icon name="X" size={20} color="rgba(255,255,255,0.7)" />
         </Pressable>
-        <Text style={styles.title}>{title ?? t("whenSheet.title", { defaultValue: "When?" })}</Text>
-        <View style={styles.close} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, kind === "live" && { gap: 10 }]}>
@@ -435,11 +434,11 @@ export default function ScheduleSheet(props: ScheduleSheetProps) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12, paddingTop: 14, paddingBottom: 10 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   close: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", flex: 1 },
   body: { paddingHorizontal: 16, paddingBottom: 20, gap: 14 },
-  typeBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, borderRadius: 10, paddingHorizontal: 12 },
+  typeBox: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, borderRadius: 12, paddingHorizontal: 12 },
   typeInput: { flex: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "500", paddingVertical: 0 },
   parsed: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", marginTop: -6 },
   help: { color: "rgba(255,255,255,0.6)", fontSize: 12, marginTop: -6 },

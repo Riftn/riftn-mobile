@@ -71,7 +71,7 @@ export default function TokenLaunchNotify({ inSheet }: { inSheet?: boolean }) {
   };
 
   const Frame = inSheet ? React.Fragment : PageSection;
-  const radius = c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10;
+  const radius = c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 12;
 
   return (
     <Frame>
@@ -121,7 +121,7 @@ export default function TokenLaunchNotify({ inSheet }: { inSheet?: boolean }) {
                   returnKeyType="send"
                   onSubmitEditing={() => void submit(false)}
                   accessibilityLabel={t("tokenLaunch.emailLabel")}
-                  style={[styles.input, { borderRadius: radius, borderColor: error ? "#F87171" : "rgba(255,255,255,0.12)" }]}
+                  style={[styles.input, { borderRadius: radius, borderColor: error ? "#F87171" : "rgba(255,255,255,0.1)" }]}
                 />
                 <KitButton label={t("tokenLaunch.notifyMe")} onPress={() => void submit(false)} disabled={busy || !email.trim()} />
               </View>
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 19, fontWeight: "700", marginTop: 4, textAlign: "center" },
   body: { fontSize: 13, lineHeight: 19, marginTop: 8, textAlign: "center", maxWidth: 300 },
   form: { alignSelf: "stretch", marginTop: 20, gap: 8, paddingHorizontal: 8 },
-  input: { height: 44, paddingHorizontal: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.06)", color: "#FFFFFF", fontSize: 15 },
+  input: { height: 44, paddingHorizontal: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", color: "#FFFFFF", fontSize: 15 },
   small: { fontSize: 12, color: "rgba(255,255,255,0.5)", textAlign: "center" },
   error: { fontSize: 12.5, color: "#F87171", marginTop: 8, textAlign: "center" },
   joined: { flexDirection: "row", alignItems: "center", gap: 6 },

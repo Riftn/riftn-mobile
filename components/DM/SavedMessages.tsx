@@ -305,7 +305,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
 
   const nameRow = (
     <View testID="saved-folder-name" style={{ gap: 8, paddingVertical: 4 }}>
-      <View style={{ height: 44, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 12, justifyContent: 'center' }}>
+      <View style={{ height: 44, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', paddingHorizontal: 12, justifyContent: 'center' }}>
         <TextInput
           autoFocus
           value={name}

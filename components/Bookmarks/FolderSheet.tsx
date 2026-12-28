@@ -149,12 +149,12 @@ function FolderForm({ folder, nameField, autoFocus, onSaved }: {
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 16 },
   rowText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
   form: { paddingHorizontal: 16, gap: 12 },
   input: {
-    backgroundColor: "rgba(255,255,255,0.06)",
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
     borderRadius: 12,

@@ -87,7 +87,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
       <View className="px-5 pt-4 pb-3 border-b border-white/10">
-        <Text className="text-white font-bold text-base">{t('hiddenAccounts.notInterested')}</Text>
+        <Text className="text-white font-bold text-lg">{t('hiddenAccounts.notInterested')}</Text>
         <Text className="text-theme-neutrals-400 text-xs mt-1">{t('hiddenAccounts.notInterestedHint')}</Text>
       </View>
       <View className="pb-6">

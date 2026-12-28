@@ -138,7 +138,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
   return (
     <GlassModal visible={open} onClose={close} presentation="bottom" scrollable dismissible={!sending}>
       <View className="gap-4 px-5 pb-4 pt-2">
-        <Text accessibilityRole="header" className="text-2xl font-bold text-white">{stepTitle}</Text>
+        <Text accessibilityRole="header" className="text-lg font-bold text-white">{stepTitle}</Text>
         {step === "details" && <>
         <View>
           <Text className="text-white text-base font-semibold mb-2">{t("appTokens.to")}</Text>
@@ -153,7 +153,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             accessibilityLabel={t("appTokens.to")}
             returnKeyType="next"
             onSubmitEditing={() => amountInput.current?.focus()}
-            className="border border-theme-neutrals-700 rounded-[12px] px-3 h-12 text-white text-base"
+            className="border border-white/10 bg-white/5 rounded-[12px] px-3 h-12 text-white text-base"
           />
           {looking ? (
             <Text className="text-xs text-white/60 mt-2">{t("appTokens.looking")}</Text>
@@ -187,7 +187,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             placeholderTextColor="#8B8D90"
             value={amount}
             onChangeText={(v) => setAmount(sanitizeAmountInput(v, 6))}
-            className="border border-theme-neutrals-700 rounded-[12px] px-3 h-12 text-white text-base"
+            className="border border-white/10 bg-white/5 rounded-[12px] px-3 h-12 text-white text-base"
           />
           {tooMuch && <Text className="text-xs text-white/80 mt-1">{t("appTokens.errorInsufficient")}</Text>}
           {value > 0 && value < 1 && <Text className="mt-1 text-xs text-white/60">{t("appTokens.minimumTransfer", "Minimum transfer is 1 token.")}</Text>}
@@ -198,7 +198,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             value={note}
             maxLength={140}
             onChangeText={setNote}
-            className="border border-theme-neutrals-700 rounded-[12px] px-3 h-12 text-white text-base mt-3"
+            className="border border-white/10 bg-white/5 rounded-[12px] px-3 h-12 text-white text-base mt-3"
           /> : (
             <TouchableOpacity accessibilityRole="button" onPress={() => setShowNote(true)} className="min-h-[44px] self-start justify-center">
               <Text className="text-sm text-white/65">{t("appTokens.addNote", "Add a note")}</Text>
@@ -364,7 +364,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="p-5 gap-4">
-        <Text className="text-white font-bold text-xl">{tokensWord()}</Text>
+        <Text className="text-white font-bold text-lg">{tokensWord()}</Text>
         <View>
           <Text className="text-2xl font-bold text-white">{fmt(data?.balance ?? 0)} <TokenWord size={22} /></Text>
           {Number(data?.staked) > 0 && (

@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   handleWrap: { alignItems: "center", paddingVertical: 10 },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" },
   header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
-  title: { flex: 1, color: INK, fontSize: 16, fontWeight: "700" },
+  title: { flex: 1, color: INK, fontSize: 18, fontWeight: "700" },
   list: { paddingHorizontal: 16, paddingBottom: 8, gap: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   thumb: { width: 48, height: 48, borderRadius: 8, flexShrink: 0 },

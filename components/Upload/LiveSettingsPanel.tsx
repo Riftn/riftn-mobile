@@ -363,7 +363,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             placeholder="1000"
             placeholderTextColor="#6F7174"
             keyboardType="number-pad"
-            className="h-11 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+            className="h-11 px-3 rounded-[12px] border border-white/10 bg-white/5 text-white text-sm"
           />
           <View className="flex-row justify-end mt-3 gap-3">
             <TouchableOpacity onPress={cancelTip} className="px-4 py-2">

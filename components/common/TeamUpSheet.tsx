@@ -673,7 +673,7 @@ const styles = StyleSheet.create({
   secondaryButtonText: { color: '#F4F4F5', fontSize: 13 },
   ghostButton: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 10 },
   buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { minHeight: 40, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderRadius: 12, color: '#FFFFFF', paddingHorizontal: 12, fontSize: 14 },
+  input: { minHeight: 40, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, color: '#FFFFFF', paddingHorizontal: 12, fontSize: 14 },
   multiline: { minHeight: 64, paddingTop: 10, paddingBottom: 10, textAlignVertical: 'top' },
   editBlock: { gap: 9, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)', paddingTop: 10 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

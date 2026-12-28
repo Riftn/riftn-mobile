@@ -99,7 +99,7 @@ export default function EnhanceSheet({
           )}
           <View className="flex-row items-center">
             <Icon name={langView ? "Languages" : "Sparkles"} size={20} color="#fff" />
-            <Text className="text-white text-base font-semibold ml-2">
+            <Text className="text-white text-lg font-bold ml-2">
               {suggestView ? t("upload.suggest.menu") : langView ? t("upload.translateTo") : styleView ? t("upload.chooseStyle") : t("upload.enhance")}
             </Text>
           </View>

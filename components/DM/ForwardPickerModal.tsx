@@ -113,7 +113,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
           try { await onSave(); } finally { setSaving(false); }
         }}><Text className="font-medium text-white">{t("dm.savedMessages", { defaultValue: "Saved messages" })}</Text></TouchableOpacity>}
         {/* Search */}
-        <View className="mx-4 mb-3 bg-theme-neutrals-800 rounded-xl px-3 py-2 flex-row items-center gap-2" style={searchMaterial.surface}>
+        <View className="mx-4 mb-3 border border-white/10 bg-white/5 rounded-xl px-3 py-2 flex-row items-center gap-2" style={searchMaterial.surface}>
           <Ionicons name="search" size={16} color="#A1A1AA" />
           <TextInput
             value={search}

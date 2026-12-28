@@ -57,7 +57,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
       >
         <SheetGlass />
         <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-white text-base font-semibold">
+          <Text className="text-white text-lg font-bold">
             {t("videoLooks.title")}
           </Text>
           <TouchableOpacity

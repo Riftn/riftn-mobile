@@ -142,7 +142,7 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
 
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 10 }}>
           {spot ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", paddingHorizontal: 12, height: 44 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, height: 44 }}>
               <Icon name="Search" size={16} color="rgba(255,255,255,0.6)" />
               <TextInput
                 autoFocus

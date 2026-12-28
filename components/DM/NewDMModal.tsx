@@ -252,8 +252,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
     <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} onRise={onRise} presentation="bottom" dragFromContent panelHeight="86%">
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-2 pb-2">
-          <View className="w-8" />
-          <Text className="text-white text-[16px] font-bold">
+          <Text className="flex-1 text-white text-lg font-bold">
             {t("communities.newChat.message", { defaultValue: "New message" })}
           </Text>
           <TouchableOpacity onPress={close} className="w-8 h-8 items-center justify-center" accessibilityRole="button" accessibilityLabel={t("common.close")}>
@@ -261,7 +260,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           </TouchableOpacity>
         </View>
 
-        <View className="mx-4 flex-row items-center rounded-xl px-3 border border-theme-neutrals-600/60 bg-theme-neutrals-800/60" style={{ height: 44 }}>
+        <View className="mx-4 flex-row items-center rounded-xl px-3 border border-white/10 bg-white/5" style={{ height: 44 }}>
           <Text className="text-theme-neutrals-400 text-[15px] font-semibold mr-2">
             {t("dm.newDrawer.to", { defaultValue: "To" })}
           </Text>

@@ -569,7 +569,7 @@ const EditProfileScreen = () => {
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.displayName")}</Text>
               <TextInput
-                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-[12px] border border-theme-neutrals-700"
+                className="border border-white/10 bg-white/5 text-white text-base px-4 py-3 rounded-[12px] "
                 placeholderTextColor="#6b7280"
                 placeholder={t("settings.yourDisplayName")}
                 value={displayName}
@@ -581,7 +581,7 @@ const EditProfileScreen = () => {
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.username")}</Text>
               <TextInput
-                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-[12px] border border-theme-neutrals-700"
+                className="border border-white/10 bg-white/5 text-white text-base px-4 py-3 rounded-[12px] "
                 placeholderTextColor="#6b7280"
                 placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })}
                 value={username}
@@ -623,7 +623,7 @@ const EditProfileScreen = () => {
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.bio")}</Text>
               <TextInput
-                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-[12px] border border-theme-neutrals-700 h-28"
+                className="border border-white/10 bg-white/5 text-white text-base px-4 py-3 rounded-[12px] h-28"
                 placeholderTextColor="#6b7280"
                 placeholder={t("settings.bioPlaceholder")}
                 value={aboutMe}
@@ -709,8 +709,8 @@ const EditProfileScreen = () => {
                       ref={(node) => { socialRowRefs.current[field.key] = node; }}
                     >
                       <View
-                        className={`flex-row items-center bg-theme-neutrals-900 rounded-xl border ${
-                          hasError ? "border-white/20" : "border-theme-neutrals-700"
+                        className={`flex-row items-center bg-white/5 rounded-xl border ${
+                          hasError ? "border-white/40" : "border-white/10"
                         } overflow-hidden`}
                       >
                         <View className="pl-3.5 pr-2.5 py-3">
@@ -736,7 +736,7 @@ const EditProfileScreen = () => {
                       {linked ? (
                         <View className="flex-row items-center mt-2">
                           <TextInput
-                            className="w-36 bg-theme-neutrals-900 text-white text-sm px-3 py-2 rounded-[12px] border border-theme-neutrals-700"
+                            className="w-36 border border-white/10 bg-white/5 text-white text-sm px-3 py-2 rounded-[12px]"
                             placeholderTextColor="#6b7280"
                             placeholder={t("settings.socialFollowersPlaceholder")}
                             value={socialFollowers[field.reach]}

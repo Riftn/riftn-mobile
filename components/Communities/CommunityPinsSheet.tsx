@@ -87,8 +87,8 @@ export function CommunityPinsSheet({ visible, onClose, items, onJump }: {
 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 16, paddingTop: 14, gap: 10 },
-  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-  search: { height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", borderRadius: 12, paddingHorizontal: 12, fontSize: 14, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.06)" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
+  search: { height: 40, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 12, paddingHorizontal: 12, fontSize: 14, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.05)" },
   filters: { flexDirection: "row", gap: 6 },
   chip: { borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 },
   chipOn: { borderColor: "#FFFFFF", backgroundColor: "#FFFFFF" },

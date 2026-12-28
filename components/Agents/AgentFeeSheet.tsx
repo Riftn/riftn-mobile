@@ -199,7 +199,7 @@ export default function AgentFeeSheet({
 const s = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 },
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  title: { flex: 1, color: "#FFFFFF", fontSize: 19, fontWeight: "800" },
+  title: { flex: 1, color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   sub: { color: "rgba(255,255,255,0.68)", fontSize: 13, marginTop: 4, lineHeight: 18 },
   priceRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16 },
   coin: { width: 28, height: 28 },

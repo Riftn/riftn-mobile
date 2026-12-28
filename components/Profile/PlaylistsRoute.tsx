@@ -466,7 +466,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
 const styles = StyleSheet.create({
   createRow: { padding: 12, gap: 10 },
-  nameInput: { color: "#fff", fontSize: 16, padding: 12, borderWidth: 1, borderRadius: 12, borderColor: "rgba(255,255,255,0.3)" },
+  nameInput: { color: "#fff", fontSize: 16, padding: 12, borderWidth: 1, borderRadius: 12, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)" },
   removeRow: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 6, paddingHorizontal: 10, paddingVertical: 6, marginTop: -4, marginBottom: 8 },
   removeText: { color: "#A1A1AA", fontSize: 12, fontWeight: "500" },
   row: { gap: 12, marginBottom: 12 },

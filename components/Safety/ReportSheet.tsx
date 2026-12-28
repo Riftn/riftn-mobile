@@ -48,7 +48,7 @@ export default function ReportSheet({ report, visible, onClose, onShow }: { repo
             const on = reason === id;
             return (
               <Pressable key={id} onPress={() => setReason(id)} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-                <View style={[styles.reason, { borderRadius: c.isMinimal ? 0 : 10, backgroundColor: on ? c.activeBg : c.chipBg, borderColor: on ? c.activeBg : c.hairline }]}>
+                <View style={[styles.reason, { borderRadius: c.isMinimal ? 0 : 12, backgroundColor: on ? c.activeBg : c.chipBg, borderColor: on ? c.activeBg : c.hairline }]}>
                   <Text style={[styles.reasonText, { color: on ? c.activeInk : "#FFFFFF" }]}>{t(key)}</Text>
                 </View>
               </Pressable>
@@ -63,7 +63,7 @@ export default function ReportSheet({ report, visible, onClose, onShow }: { repo
           placeholder={t("safety.tellUsMore")}
           accessibilityLabel={t("safety.tellUsMore")}
           placeholderTextColor="#A1A1AA"
-          style={[styles.input, { backgroundColor: c.chipBg, borderColor: c.hairline, borderRadius: c.isMinimal ? 0 : 10 }]}
+          style={[styles.input, { backgroundColor: c.chipBg, borderColor: c.hairline, borderRadius: c.isMinimal ? 0 : 12 }]}
         />
         <KitButton label={t("safety.reportSend")} disabled={busy} style={{ marginTop: 16 }} onPress={() => void submit()} />
       </View>

@@ -79,7 +79,7 @@ export default function TokenEntrySheet({ visible, onClose, kind, id, name, pric
 
 const s = StyleSheet.create({
   body: { padding: 18, gap: 14 },
-  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", textAlign: "center" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   other: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   otherText: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },
 });

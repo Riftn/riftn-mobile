@@ -677,7 +677,7 @@ const styles = StyleSheet.create({
   title: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", letterSpacing: -0.3, paddingHorizontal: 4, paddingVertical: 0 },
   description: { color: "rgba(255,255,255,0.7)", fontSize: 15, paddingHorizontal: 4, paddingTop: 4, paddingBottom: 0 },
   // Post-sized writing box: room for a few lines, like the post composer.
-  textBox: { minHeight: 160, maxHeight: 320, fontSize: 16, lineHeight: 22, color: "rgba(255,255,255,0.9)", paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.04)" },
+  textBox: { minHeight: 160, maxHeight: 320, fontSize: 16, lineHeight: 22, color: "rgba(255,255,255,0.9)", paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)" },
   textBoxFrame: { marginTop: 10, borderRadius: 12, overflow: "hidden" },
   pictureRow: { flexDirection: "row", marginTop: 10 },
   group: { borderRadius: 18, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", overflow: "hidden" },
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
   addArt: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 24 },
   addArtText: { color: "rgba(255,255,255,0.7)", fontSize: 13 },
   addArtHint: { color: "rgba(255,255,255,0.6)", fontSize: 12, textAlign: "center" },
-  input: { color: "#FFFFFF", fontSize: 15, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
+  input: { color: "#FFFFFF", fontSize: 15, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", paddingHorizontal: 12, paddingVertical: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
   chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
   chainIcon: { width: 24, height: 24, borderRadius: 6 },

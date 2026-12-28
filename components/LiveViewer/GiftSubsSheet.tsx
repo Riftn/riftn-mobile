@@ -157,10 +157,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
     <>
     <GlassModal scrollable visible={visible && !buyOpen} onClose={() => { if (!busy) onClose(); }} presentation="bottom" maxHeight="85%" blurIntensity={30}>
       <View className="px-4 pt-2 pb-6" style={{ gap: 14 }}>
-        <View className="flex-row items-center justify-center py-2" style={{ gap: 8 }}>
-          <Icon name="Gift" size={18} color="#E4E4E7" />
-          <Text className="text-theme-neutrals-100 text-lg font-bold">{t("liveHype.gift.title", { defaultValue: "Gift subscriptions" })}</Text>
-        </View>
+        <Text className="text-theme-neutrals-100 text-lg font-bold py-2">{t("liveHype.gift.title", { defaultValue: "Gift subscriptions" })}</Text>
 
         {isLoading ? (
           <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
@@ -235,7 +232,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
                   placeholderTextColor="#71717A"
                   autoCapitalize="none"
                   autoCorrect={false}
-                  className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
+                  className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
                 />
               </View>
             )}

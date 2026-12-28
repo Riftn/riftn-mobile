@@ -96,7 +96,7 @@ const QuizEditorSheet: React.FC<Props> = ({ visible, tokenId, onClose, onSaved }
                 placeholder={t("quiz.topicPlaceholder")}
                 placeholderTextColor={MUTED}
                 maxLength={120}
-                style={{ flex: 1, minWidth: 0, color: WHITE, fontSize: 15, borderWidth: 1, borderColor: LINE, borderRadius: 10, paddingHorizontal: 12, height: 44 }}
+                style={{ flex: 1, minWidth: 0, color: WHITE, fontSize: 15, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 12, paddingHorizontal: 12, height: 44 }}
               />
               <KitButton
                 label={draft.questions.length ? t("quiz.rewrite") : t("quiz.write")}

@@ -187,7 +187,7 @@ const s = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '800', color: '#fff' }, label: { color: '#fff', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sub: { color: '#c0c2cb', fontSize: 12 }, rank: { fontSize: 11, color: '#c0c2cb', minWidth: 14, fontVariant: ['tabular-nums'] },
   pill: { minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },
-  field: { paddingHorizontal: 12, paddingVertical: 9, color: '#fff', fontSize: 13, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12 },
+  field: { paddingHorizontal: 12, paddingVertical: 9, color: '#fff', fontSize: 13, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderRadius: 12 },
   columns: { gap: 12, paddingHorizontal: 16 }, tile: { marginBottom: 12 }, tilePane: { borderRadius: 12, overflow: 'hidden' },
   tileWords: { gap: 3, paddingTop: 6 }, tileWordsOnPane: { paddingHorizontal: 10, paddingBottom: 10 },
   art: { width: '100%', aspectRatio: 1, borderRadius: 12 }, artOnPane: { borderRadius: 0 },

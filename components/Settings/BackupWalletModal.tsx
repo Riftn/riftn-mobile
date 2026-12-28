@@ -365,7 +365,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                   onChangeText={setConfirmText}
                   placeholder={requiredPhrase}
                   placeholderTextColor="#8B8D90"
-                  className="border border-theme-neutrals-700 rounded-[12px] px-3 py-2 text-white bg-theme-neutrals-800"
+                  className="rounded-[12px] px-3 py-2 text-white border border-white/10 bg-white/5"
                 />
                 {error ? (
                   <Text className="text-white/80 text-xs mt-2">{error}</Text>

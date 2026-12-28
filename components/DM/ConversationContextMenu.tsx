@@ -176,7 +176,7 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
           name={displayName}
         />
         <View className="flex-1 ml-3">
-          <Text className="text-white text-[16px] font-semibold" numberOfLines={1}>
+          <Text className="text-white text-lg font-bold" numberOfLines={1}>
             {displayName}
           </Text>
           {username && username !== displayName && (

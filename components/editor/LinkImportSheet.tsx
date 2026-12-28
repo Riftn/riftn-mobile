@@ -81,10 +81,10 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
         <DraggableSheet onPullClose={close} enabled={!busy}>
         <Pressable className="overflow-hidden rounded-t-[20px] p-4 pb-8" onPress={() => {}}>
           <DrawerSurface />
-          <Text className="mb-3 text-base font-semibold text-white">{t("editor.linkImport.open")}</Text>
+          <Text className="mb-3 text-lg font-bold text-white">{t("editor.linkImport.open")}</Text>
           <TextInput value={url} onChangeText={setUrl} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="url"
             placeholder={t("editor.linkImport.placeholder")} placeholderTextColor="rgba(255,255,255,0.4)" accessibilityLabel={t("editor.linkImport.placeholder")}
-            className="rounded-xl border border-white/15 bg-theme-background/40 px-3 py-3 text-white" onSubmitEditing={() => void start()} />
+            className="rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-white" onSubmitEditing={() => void start()} />
           {check(owned, t("editor.linkImport.rights"), () => setOwned(v => !v))}
           {check(audioOnly, t("editor.linkImport.audioOnly"), () => setAudioOnly(v => !v))}
           <KitButton label={status ?? t("editor.linkImport.go")} onPress={() => void start()} disabled={!url.trim() || !owned || busy}

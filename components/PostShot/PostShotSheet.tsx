@@ -271,7 +271,7 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
 const styles = StyleSheet.create({
   body: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 20, gap: 14 },
   handle: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
-  title: { color: INK, fontSize: 17, fontWeight: "700" },
+  title: { color: INK, fontSize: 18, fontWeight: "700" },
   preview: { flexGrow: 1, justifyContent: "center" },
   notice: { minHeight: 180, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 16 },
   noticeText: { color: INK, fontSize: 15, lineHeight: 21, textAlign: "center", maxWidth: 320 },

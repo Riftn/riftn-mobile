@@ -28,7 +28,7 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
   return (
     <GlassModal surface="theme" visible={open} onClose={close} presentation="center">
       <View className="p-5" style={{ gap: 8 }}>
-        <Text className="text-theme-neutrals-100 text-[17px] font-semibold">{t('dm.preferences')}</Text>
+        <Text className="text-theme-neutrals-100 text-lg font-bold">{t('dm.preferences')}</Text>
         <View>
           <Row title={t('dm.enableDms')}>
             <CustomSwitch accessibilityLabel={t('dm.enableDms')} value={dm.dmsEnabled} onValueChange={dm.setDmsEnabled} />
@@ -51,7 +51,7 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
                 placeholder="0"
                 placeholderTextColor="#A6A9AC"
                 accessibilityLabel={t('dm.messagePrice')}
-                className="flex-1 text-theme-neutrals-100 bg-theme-neutrals-900 border border-theme-neutrals-700 rounded-[12px] px-3 h-11"
+                className="flex-1 text-theme-neutrals-100 border border-white/10 bg-white/5 rounded-[12px] px-3 h-11"
               />
               <KitButton label={t('common.save')} disabled={!dm.canSaveFee} onPress={() => void dm.saveFee()} icon={dm.feeSaving ? <ButtonLoader /> : undefined} />
             </View>

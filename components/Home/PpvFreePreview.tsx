@@ -28,7 +28,7 @@ export function PpvPreviewSheet({ tokenId, signedIn, open, onClose }: {
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom">
       <View className="gap-3 p-4">
-        <Text className="text-theme-neutrals-100 text-base font-semibold" accessibilityRole="header">
+        <Text className="text-theme-neutrals-100 text-lg font-bold" accessibilityRole="header">
           {t('ppvPreview.title', { defaultValue: 'Free video preview' })}
         </Text>
         {open && <PreviewPlayer tokenId={tokenId} signedIn={signedIn} />}

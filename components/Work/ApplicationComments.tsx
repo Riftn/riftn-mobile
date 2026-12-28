@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   reply: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, marginTop: 10, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.10)" },
   replyText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   composer: { marginTop: 12, gap: 8 },
-  input: { minHeight: 84, textAlignVertical: "top", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, color: "#FFFFFF", fontSize: 14 },
+  input: { minHeight: 84, textAlignVertical: "top", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, color: "#FFFFFF", fontSize: 14 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   post: { borderRadius: 10, backgroundColor: "#FFFFFF", paddingHorizontal: 12, paddingVertical: 8 },
   postText: { color: "#000000", fontSize: 12, fontWeight: "700" },

@@ -95,7 +95,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" scrollable>
       <View style={{ padding: 20, gap: 16 }} testID="builder-space-sheet">
-        <Text style={{ color: "#F4F4F5", fontSize: 17, fontWeight: "700" }}>{t("builderSpace.title", "Builder")}</Text>
+        <Text style={{ color: "#F4F4F5", fontSize: 18, fontWeight: "700" }}>{t("builderSpace.title", "Builder")}</Text>
 
         {!wallet ? (
           <Text style={dim}>{t("builderSpace.signIn", "Sign in to see your builds.")}</Text>

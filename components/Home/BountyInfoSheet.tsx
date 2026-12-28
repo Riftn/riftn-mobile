@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: "#F9FBFF",
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "700",
   },
   rewardRow: {

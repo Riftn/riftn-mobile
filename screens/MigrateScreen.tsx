@@ -473,7 +473,7 @@ export default function MigrateScreen() {
 
   const pasteSection = (
     <View className="gap-4">
-      <View className="flex-row items-center rounded-xl bg-theme-neutrals-900 px-3">
+      <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3">
         <Icon name="Link2" size={16} color="#71717a" />
         <TextInput
           value={profileUrl}
@@ -568,7 +568,7 @@ export default function MigrateScreen() {
   const explainers = (
     <ScenePane edge><View className="gap-5 px-4">
       <View className="gap-3">
-        <Text className="text-theme-neutrals-50 text-base font-semibold">{t('migrate.howTitle')}</Text>
+        <Text className="text-theme-neutrals-50 text-[15px] font-semibold">{t('migrate.howTitle')}</Text>
         {[t('migrate.how1'), t('migrate.how2'), t('migrate.how3')].map((line, i) => (
           <View key={i} className="flex-row gap-2.5">
             <Text className="text-theme-neutrals-600 text-sm">{i + 1}.</Text>
@@ -579,7 +579,7 @@ export default function MigrateScreen() {
       </View>
 
       <View className="gap-3 border-t border-white/10 pt-5">
-        <Text className="text-theme-neutrals-50 text-base font-semibold">{t('migrate.costsTitle')}</Text>
+        <Text className="text-theme-neutrals-50 text-[15px] font-semibold">{t('migrate.costsTitle')}</Text>
         <Text className="text-theme-neutrals-400 text-sm">
           {pricing ? t('migrate.flatIntro') : t('migrate.flatIntroShort')}
         </Text>
@@ -727,7 +727,7 @@ export default function MigrateScreen() {
                 onChangeText={setDraftName}
                 placeholder={editing ? titleByKey.get(editing) ?? '' : ''}
                 placeholderTextColor="#71717a"
-                className="rounded-[12px] border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 h-11 text-theme-neutrals-50 text-sm"
+                className="rounded-[12px] border border-white/10 bg-white/5 px-3 h-11 text-theme-neutrals-50 text-sm"
               />
             </View>
             <View className="gap-1.5">
@@ -740,7 +740,7 @@ export default function MigrateScreen() {
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
-                className="rounded-[12px] border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 py-2.5 text-theme-neutrals-50 text-sm"
+                className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5 text-theme-neutrals-50 text-sm"
                 style={{ minHeight: 92 }}
               />
             </View>

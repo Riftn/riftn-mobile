@@ -219,7 +219,7 @@ const CommunitiesScreen: React.FC = () => {
 
   const headerControls = (
     <View>
-      <View className="flex-row items-center bg-theme-neutrals-800 rounded-xl px-3 mb-3" style={searchMaterial.surface}>
+      <View className="flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 mb-3" style={searchMaterial.surface}>
         <SceneGlass />
         <Icon name="Search" size={18} color="#A1A1AA" />
         <TextInput

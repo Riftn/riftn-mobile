@@ -116,7 +116,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
         <DraggableSheet onPullClose={onClose} className="overflow-hidden rounded-t-[20px] px-4 pt-4" style={[{ flexShrink: 1, paddingBottom: kbUp && Platform.OS === "ios" ? 0 : insets.bottom }, keyed]}>
           <DrawerSurface />
           <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
-            <Text className="flex-1 text-white text-base font-semibold">{t("editor.agent.introTitle")}</Text>
+            <Text className="flex-1 text-white text-lg font-bold">{t("editor.agent.introTitle")}</Text>
             {entries.length > 0 && (
               <Pressable onPress={() => { setVisualConsent(null); onClear(); }} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("editor.agent.clear")}>
                 <Icon name="Trash2" size={18} color="#9ca3af" />
@@ -231,7 +231,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
               </View>
             ))}
           </View>}
-          <View className="flex-row items-end rounded-2xl bg-theme-background/40 border border-white/15 px-2 py-2 mb-4 mt-1" style={{ gap: 8 }}>
+          <View className="flex-row items-end rounded-2xl bg-white/5 border border-white/10 px-2 py-2 mb-4 mt-1" style={{ gap: 8 }}>
             <TextInput
               value={draft}
               onChangeText={setDraft}

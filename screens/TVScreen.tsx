@@ -959,10 +959,10 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     height: 40,
-    borderRadius: 10,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.05)",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    borderColor: "rgba(255,255,255,0.1)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   row: {

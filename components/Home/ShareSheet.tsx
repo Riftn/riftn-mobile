@@ -137,7 +137,7 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
         <View className="w-10 h-1 rounded-full bg-white/20" />
       </View>
 
-      <Text className="text-theme-neutrals-100 font-semibold text-base px-5 pt-2 pb-1">
+      <Text className="text-theme-neutrals-100 font-bold text-lg px-5 pt-2 pb-1">
         {t("postOptions.share")}
       </Text>
 

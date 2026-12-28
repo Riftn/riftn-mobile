@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   grab: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.25)" },
   body: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
   head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 4, paddingTop: 4 },
-  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+  title: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   headAside: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   ofTotal: { color: "rgba(255,255,255,0.5)", fontSize: 12, fontWeight: "600" },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 },

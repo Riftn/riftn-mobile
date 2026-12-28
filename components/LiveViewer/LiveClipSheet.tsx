@@ -315,7 +315,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
           placeholder={t("liveClips.titlePlaceholder", { defaultValue: "Give your clip a title" })}
           placeholderTextColor="#71717A"
           accessibilityLabel={t("liveClips.titleLabel", { defaultValue: "Clip title" })}
-          className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
+          className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
         />
         <View className="flex-row">
           {button(t("liveClips.make", { defaultValue: "Make clip" }), make, length < CLIP_MIN_S - CLIP_LENGTH_SLACK || length > CLIP_MAX_S + CLIP_LENGTH_SLACK)}

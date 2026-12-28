@@ -177,7 +177,7 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
     <GlassModal visible={open} onClose={onClose} onRise={focus.onRise} presentation="center" surface="theme" dismissible={!sending}>
       <View testID="chat-bulk-reply-sheet" style={{ padding: 16, gap: 12 }}>
         <View style={{ gap: 4 }}>
-          <Text style={{ fontSize: 17, fontWeight: "700", color: INK }}>
+          <Text style={{ fontSize: 18, fontWeight: "700", color: INK }}>
             {t("chatBulk.replyTitle", { defaultValue: "Reply to {{count}} chats", count })}
           </Text>
           <Text style={{ fontSize: 13, lineHeight: 18, color: MUTED }}>
@@ -196,7 +196,7 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
           placeholderTextColor="#71717A"
           style={[FIELD_TEXT, {
             minHeight: 96, maxHeight: 180, padding: 12, borderRadius: 12,
-            borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.05)",
+            borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)",
             color: INK, fontSize: 15, textAlignVertical: "top",
           }]}
         />

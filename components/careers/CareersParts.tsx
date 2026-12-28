@@ -18,7 +18,7 @@ export const RIFTN_SLUG = "riftn";
 
 export function PersonPicture({ name, avatar, size = 48 }: { name: string; avatar: string | null; size?: number }) {
   const c = useKitColors();
-  const frame = { width: size, height: size, borderRadius: c.isMinimal ? 0 : 10 };
+  const frame = { width: size, height: size, borderRadius: c.isMinimal ? 0 : 12 };
   return avatar ? (
     <Image source={{ uri: getAvatarUrl(avatar, size) }} style={frame} contentFit="cover" cachePolicy="disk" />
   ) : (
@@ -88,7 +88,7 @@ export function Field({ label, hint, style, ...input }: { label: string; hint?: 
         {...input}
         style={[
           styles.input,
-          { backgroundColor: c.chipBg, borderColor: c.hairline, borderRadius: c.isMinimal ? 0 : 10 },
+          { backgroundColor: c.chipBg, borderColor: c.hairline, borderRadius: c.isMinimal ? 0 : 12 },
           input.multiline && styles.multiline,
           style,
         ]}

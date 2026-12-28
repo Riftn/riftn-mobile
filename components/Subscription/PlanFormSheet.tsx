@@ -203,7 +203,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
     >
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-5 pt-4 pb-3 border-b border-white/10">
-          <Text className="text-white font-bold text-base">
+          <Text className="text-white font-bold text-lg">
             {isEditing ? t("subscriptions.editPlan") : t("subscriptions.createPlanTitle")}
           </Text>
           <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -220,7 +220,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <View>
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("subscriptions.planNameLabel")}</Text>
             <TextInput
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-[12px]"
+              className="border border-white/10 bg-white/5 text-white text-sm px-4 py-3 rounded-[12px]"
               placeholderTextColor="#8B8D90"
               placeholder={t("subscriptions.planNamePlaceholder")}
               value={name}
@@ -233,7 +233,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <View>
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("stores.description")}</Text>
             <TextInput
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-[12px]"
+              className="border border-white/10 bg-white/5 text-white text-sm px-4 py-3 rounded-[12px]"
               placeholderTextColor="#8B8D90"
               placeholder={t("subscriptions.descriptionPlaceholder")}
               value={description}
@@ -252,7 +252,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
             </Text>
             <View className="relative">
               <TextInput
-                className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm pl-4 pr-40 py-3 rounded-[12px]"
+                className="border border-white/10 bg-white/5 text-white text-sm pl-4 pr-40 py-3 rounded-[12px]"
                 placeholderTextColor="#8B8D90"
                 placeholder="0.00"
                 value={price}
@@ -303,7 +303,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("subscriptions.benefits")}</Text>
             <View className="flex-row gap-2 mb-2">
               <TextInput
-                className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-[12px]"
+                className="flex-1 border border-white/10 bg-white/5 text-white text-sm px-4 py-3 rounded-[12px]"
                 placeholderTextColor="#8B8D90"
                 placeholder={t("subscriptions.benefitPlaceholder")}
                 value={benefitInput}

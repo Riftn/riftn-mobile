@@ -59,7 +59,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   return (
     <GlassModal visible={visible} onClose={onCancel} dismissible={!loading} presentation="center" backdropScope="panel">
       <View className="px-5 py-5" accessibilityViewIsModal>
-        <Text className="text-theme-neutrals-100 text-base font-semibold" accessibilityRole="header">{title}</Text>
+        <Text className="text-theme-neutrals-100 text-lg font-bold" accessibilityRole="header">{title}</Text>
         {!!description && (
           <Text className="text-theme-neutrals-300 text-sm mt-2">{description}</Text>
         )}

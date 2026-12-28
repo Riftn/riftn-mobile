@@ -12,13 +12,13 @@ it('brightens native metadata while retaining the final style and disabled opaci
   expect(readableTextProps(Text, props).style).toBe(result.style);
 });
 
-it('brightens only complete neutral utility tokens and native placeholders', () => {
+it('brightens only complete neutral utility tokens, and gives empty boxes one readable grey', () => {
   const result = readableTextProps(TextInput, {
     className: 'text-zinc-600 text-xs bg-zinc-600 border-zinc-500 focus:text-red-400',
     placeholderTextColor: '#52525b',
   });
   expect(result.className).toBe('text-white text-xs bg-zinc-600 border-zinc-500 focus:text-red-400');
-  expect(result.placeholderTextColor).toBe('#FFFFFF');
+  expect(result.placeholderTextColor).toBe('rgba(255,255,255,0.6)');
   expect(readableTextProps(Text, { className: 'text-white/50' }).className).toBe('text-white');
   expect(flatten(readableTextProps(Text, { style: { color: '#919CA9' } }).style).color).toBe('#FFFFFF');
 });

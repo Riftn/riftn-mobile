@@ -84,7 +84,7 @@ const s = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { flexGrow: 1, flexBasis: '46%', minHeight: 48, padding: 9, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', justifyContent: 'center', alignItems: 'center' },
   selected: { backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.6)' },
-  input: { height: 88, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 12, fontSize: 16, color: '#fafafa' },
+  input: { height: 88, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', borderRadius: 12, padding: 12, fontSize: 16, color: '#fafafa' },
   send: { padding: 15, backgroundColor: '#fafafa', borderRadius: 12, alignItems: 'center' },
   label: { color: '#181A1E', fontSize: 16, fontWeight: '700' },
 });

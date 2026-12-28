@@ -167,7 +167,7 @@ export function usePackTarget(wallet: string | null | undefined, kind: PackKind)
 
 export type PackTarget = ReturnType<typeof usePackTarget>;
 
-const INPUT_CLASS = "h-9 px-2.5 rounded-lg bg-white/5 border border-white/10 text-white text-[13px]";
+const INPUT_CLASS = "h-9 px-2.5 rounded-[12px] bg-white/5 border border-white/10 text-white text-[13px]";
 
 /** Your packs as chips, plus "+ New pack" while the tier has room for another. */
 export function PackTargetField({ target, kind }: { target: PackTarget; kind: PackKind }) {

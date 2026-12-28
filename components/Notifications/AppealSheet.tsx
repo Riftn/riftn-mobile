@@ -135,7 +135,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Icon name="Scale" size={20} color="#fff" />
-            <Text style={{ color: "#fff", fontSize: 17, fontWeight: "600", flex: 1 }}>
+            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", flex: 1 }}>
               {t("moderation.appealTitle", "Appeal this decision")}
             </Text>
           </View>
@@ -162,10 +162,10 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             style={{
               minHeight: 120,
               maxHeight: 220,
-              backgroundColor: "rgba(255,255,255,0.06)",
+              backgroundColor: "rgba(255,255,255,0.05)",
               borderRadius: 12,
               borderWidth: 1,
-              borderColor: "#27272a",
+              borderColor: "rgba(255,255,255,0.1)",
               color: "#fff",
               padding: 12,
               textAlignVertical: "top",

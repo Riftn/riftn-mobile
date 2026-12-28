@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   panel: { width: '100%', maxWidth: 480, alignSelf: 'center', overflow: 'hidden', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  title: { color: '#fff', fontSize: 18, fontWeight: '700' },
   track: { marginTop: 20 },
   label: { color: '#fff', fontSize: 14 },
   value: { color: '#ddd', fontSize: 14, fontVariant: ['tabular-nums'] },

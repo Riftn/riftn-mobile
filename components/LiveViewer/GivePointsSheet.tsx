@@ -66,12 +66,9 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
   return (
     <GlassModal scrollable visible={visible} onClose={onClose} presentation="bottom" maxHeight="85%">
       <View className="px-4 pt-2 pb-6" style={{ gap: 14 }} testID="give-points-sheet">
-        <View className="flex-row items-center justify-center py-2" style={{ gap: 8 }}>
-          <PointsIcon size={18} color="#E4E4E7" />
-          <Text className="text-theme-neutrals-100 text-lg font-bold" numberOfLines={1}>
-            {target ? t("livePoints.give.titleTo", { name: target.name }) : t("livePoints.give.title")}
-          </Text>
-        </View>
+        <Text className="text-theme-neutrals-100 text-lg font-bold py-2" numberOfLines={1}>
+          {target ? t("livePoints.give.titleTo", { name: target.name }) : t("livePoints.give.title")}
+        </Text>
 
         {balance != null ? (
           <View className="flex-row items-center justify-between">
@@ -93,7 +90,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               autoCorrect={false}
               placeholder="@username"
               placeholderTextColor="#71717A"
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
+              className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
             />
           </View>
         ) : null}
@@ -116,7 +113,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               keyboardType="number-pad"
               maxLength={6}
               accessibilityLabel={t("livePoints.give.howMany")}
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-3 text-[15px]"
+              className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-3 text-[15px]"
               style={{ width: 84, height: 36 }}
             />
           </View>

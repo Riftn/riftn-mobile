@@ -33,7 +33,7 @@ export function PackCurrency({ rates }: { rates: ReturnType<typeof usePackRates>
     </View>
     {open && <View className="mt-3">
       <View className="flex-row items-center gap-3">
-        <View className="min-h-12 flex-1 flex-row items-center gap-2 rounded-xl bg-white/10 px-3">
+        <View className="min-h-12 flex-1 flex-row items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3">
           <Search size={17} color="#a1a1aa" />
           <TextInput autoFocus autoCorrect={false} autoCapitalize="none" maxLength={50} className="min-h-12 flex-1" style={{ color: '#fff' }}
             value={search} onChangeText={setSearch} placeholderTextColor="#a1a1aa" accessibilityLabel={t('packPay.search')}

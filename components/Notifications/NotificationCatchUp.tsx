@@ -97,7 +97,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
           ))}
         </View>
         <View className="flex-row items-center gap-2">
-          <TextInput className="min-w-0 flex-1 rounded-[12px] border border-theme-neutrals-700 px-3 py-2 text-theme-neutrals-100"
+          <TextInput className="min-w-0 flex-1 rounded-[12px] border border-white/10 bg-white/5 px-3 py-2 text-theme-neutrals-100"
             value={state.question} onChangeText={state.setQuestion} maxLength={600}
             placeholder={placeholder} accessibilityLabel={placeholder} placeholderTextColor="#8B8D90"
             returnKeyType="send" onSubmitEditing={() => void state.ask(state.question)} />
@@ -155,7 +155,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                     <TextInput value={draft.text} multiline textAlignVertical="top" editable={!disabled} maxLength={1000}
                       accessibilityLabel={t('notifications.catchUp.editReply', { defaultValue: 'Edit reply to {{name}}', name: state.items[draft.index].sender })}
                       onChangeText={text => state.editDraft(draft.index, text)}
-                      className="min-h-16 rounded-[12px] border border-theme-neutrals-700 p-2 text-sm text-theme-neutrals-100" />
+                      className="min-h-16 rounded-[12px] border border-white/10 bg-white/5 p-2 text-sm text-theme-neutrals-100" />
                   </View>
                 ))}
                 <KitButton variant="quiet" label={t('notifications.catchUp.send', { defaultValue: 'Send {{count}} replies', count: state.drafts.filter(draft => draft.text.trim()).length })}
