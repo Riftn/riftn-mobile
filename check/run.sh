@@ -70,12 +70,13 @@ fi
 if [ "${MODE:-pages}" = film ]; then
   $A am force-stop $PKG
   [ -n "${SEEN:-}" ] && $A "sqlite3 $DB \"INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('has_seen_onboarding','true');\""
-  $A logcat -G 4M; $A logcat -c
+  $A logcat -G 16M; $A logcat -c
   python3 check/film.py "$PLAN" 2>&1
   echo "== did the app stop by itself"
   $A "logcat -d -b events" | grep -aE "am_(proc_died|kill|crash|anr|low_memory|proc_start)" | grep -aE "$PKG|webview|am_low_memory" | cut -c1-240 | tail -30
   $A "logcat -d -b crash" | cut -c1-260 | tail -40
   $A "logcat -d -v time -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-600 > shots/app.log
+  $A "logcat -d -v time" | grep -aE "MediaCodec|CCodec|Codec2|C2 *Soft|ExoPlayer|ReactNativeJS|SurfaceView|BufferQueue|skia|lowmem|Choreographer" | cut -c1-260 | tail -9000 > shots/media.log
   echo "== what the scenery said"; $A "logcat -d" | grep -aiE "chromium|webgl|cr_" | cut -c1-260 | sort -u -k6 | tail -40
   echo "== what the app said"; $A "logcat -d -s ReactNativeJS:V AndroidRuntime:E" | grep -v "translation.service" | cut -c1-420 | tail -260
   exit 0
