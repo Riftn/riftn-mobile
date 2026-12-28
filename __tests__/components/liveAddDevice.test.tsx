@@ -62,7 +62,7 @@ jest.mock('../../modules/media-bridge', () => ({
 jest.mock('../../libs/live-ingest', () => ({
   whipEndpointFor: () => null, edgeWhipEndpointFor: () => null, rtmpPublishUrlFor: () => null, probeIngestReachable: async () => true,
   fetchTurnServers: async () => [], markIngestUnreachable: async () => undefined, clearIngestUnreachable: async () => undefined,
-  hadRecentIngestFailure: async () => false, isNetworkShapedError: () => false, withOpusFec: (sdp: string) => sdp,
+  hadRecentIngestFailure: async () => false, isNetworkShapedError: () => false, withOpusFec: (sdp: string) => sdp, withLineFloor: (sdp: string) => sdp,
 }));
 
 import WebRTCPublisher from '../../components/LiveProducer/WebRTCPublisher';

@@ -6,6 +6,7 @@ import { subscribeToWhep } from '../../libs/whep';
 import { rememberWhepSilent } from '../../libs/whep-memory';
 
 let appStateListener: (state: AppStateStatus) => void;
+jest.mock('../../libs/liveViewerAudio', () => ({ holdViewerAudio: () => () => {} }));
 jest.mock('../../libs/live-ingest', () => ({ whepEndpointFor: () => 'https://example.test/live/whep' }));
 jest.mock('../../libs/whep', () => ({ subscribeToWhep: jest.fn() }));
 jest.mock('../../libs/whep-memory', () => ({

@@ -36,6 +36,10 @@ export function somethingAudible(): boolean {
     if (liveAudioHolders() > 0) return true;
   } catch {}
   try {
+    const { liveViewerAudible } = require("./liveViewerAudio") as typeof import("./liveViewerAudio");
+    if (liveViewerAudible()) return true;
+  } catch {}
+  try {
     const { visualActivity } = require("./visualActivity") as typeof import("./visualActivity");
     if (visualActivity.isCallBusy() || visualActivity.isPublishingLive()) return true;
   } catch {}

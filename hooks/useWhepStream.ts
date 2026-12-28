@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { visualActivity } from '../libs/visualActivity';
+import { holdViewerAudio } from '../libs/liveViewerAudio';
 import { liveViewerFellBack } from '../libs/liveStartClock';
 import { AppState, Platform } from 'react-native';
 import type { MediaStream } from 'react-native-webrtc';
@@ -376,6 +377,10 @@ export function useWhepStream({ enabled, focused: viewerFocused = true, stream, 
       track.enabled = !muted;
     }
   }, [media, muted]);
+
+  // On the picture, not on the connection: by then the sound has started.
+  const sounding = !!media && !muted && pictureAttempt === attempt;
+  useEffect(() => (sounding ? holdViewerAudio() : undefined), [sounding]);
 
   const suspended = !!endpoint && !failed && (!focused || !foreground.active);
   return {

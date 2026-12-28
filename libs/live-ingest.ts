@@ -319,6 +319,39 @@ export function withOpusFec(sdp: string): string {
     .join('');
 }
 
+/** The least a live's line is assumed to carry, in kbit/s. */
+const LINE_FLOOR_KBPS = 400;
+
+/**
+ * Keeps a live's picture up on a line that loses packets.
+ *
+ * The engine reads lost packets as a full line and backs off. On patchy Wi-Fi
+ * that loses about one packet in five it fell under 90 kbit/s within half a
+ * minute and never climbed back, so viewers got a frozen or loading picture for
+ * the whole live. The floor goes in the answer, where the sender reads it.
+ */
+export function withLineFloor(sdp: string): string {
+  const video = new Set<string>();
+  for (const line of sdp.split(/\r?\n/)) {
+    const m = /^a=rtpmap:(\d+) (?:H264|VP8|VP9|AV1|H265)\/90000/i.exec(line);
+    if (m) video.add(m[1]);
+  }
+  const floor = `x-google-min-bitrate=${LINE_FLOOR_KBPS}`;
+  const done = new Set<string>();
+  const out = sdp.split('\r\n').map((line) => {
+    const m = /^a=fmtp:(\d+) /.exec(line);
+    if (!m || !video.has(m[1])) return line;
+    done.add(m[1]);
+    return `${line};${floor}`;
+  });
+  return out
+    .flatMap((line) => {
+      const m = /^a=rtpmap:(\d+) /.exec(line);
+      return m && video.has(m[1]) && !done.has(m[1]) ? [line, `a=fmtp:${m[1]} ${floor}`] : [line];
+    })
+    .join('\r\n');
+}
+
 /**
  * RTMP publish URL for a broadcast, for an encoder that takes one URL (the
  * iPhone screen-share extension). The self-hosted ingest takes RTMP on the

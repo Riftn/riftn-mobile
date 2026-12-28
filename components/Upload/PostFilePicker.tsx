@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import * as DocumentPicker from "expo-document-picker";
+import * as FileSystem from "expo-file-system/legacy";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -12,10 +13,29 @@ import { FileFace } from "../PostFile/FileParts";
 import { queueUploads, subscribeUploads, type UploadJob } from "../../libs/driveUploads";
 import { toastError } from "../../libs/toast";
 import { driveApi, formatBytes, isProgramFile, type DriveFile } from "../../services/drive.service";
-import type { PostFileDraft } from "../../services/post-files.service";
+import { shownAs, type PostFileDraft } from "../../services/post-files.service";
 import SheetEmpty from "../ui/SheetEmpty";
 
-export default function PostFilePicker({ onClose, onPick }: { onClose: () => void; onPick: (file: PostFileDraft) => void }) {
+/** Bigger than this, a picture or video already in My Files stays a file: it would have to come down first. */
+const FETCH_LIMIT = 200_000_000;
+
+export interface PickedFile {
+  uri: string;
+  name: string;
+  size: number;
+  mimeType: string;
+}
+
+interface Props {
+  onClose: () => void;
+  onPick: (file: PostFileDraft) => void;
+  /** Offered every picture and video first. True when the post shows it, false to go on as a file. */
+  onMedia?: (file: PickedFile, asFile?: PostFileDraft) => Promise<boolean>;
+  /** Start by uploading this one as a file. */
+  first?: PickedFile | null;
+}
+
+export default function PostFilePicker({ onClose, onPick, onMedia, first }: Props) {
   const { t } = useTranslation();
   const c = useKitColors();
   const [q, setQ] = useState("");
@@ -36,7 +56,26 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
     staleTime: 0,
   });
 
-  const pick = (f: DriveFile) => onPick({ fileId: f.id, name: f.name, size: f.size, mime: f.mime, kind: f.kind, price: "" });
+  const draftOf = (f: DriveFile): PostFileDraft => ({ fileId: f.id, name: f.name, size: f.size, mime: f.mime, kind: f.kind, price: "" });
+  const pick = (f: DriveFile) => onPick(draftOf(f));
+  const [opening, setOpening] = useState<string | null>(null);
+  const pickSaved = async (f: DriveFile) => {
+    const type = shownAs(f.name, f.mime);
+    if (!onMedia || !type || f.size > FETCH_LIMIT) { pick(f); return; }
+    setOpening(f.id);
+    try {
+      const { url } = await driveApi.download(f.id, true);
+      const ext = f.name.includes(".") ? f.name.split(".").pop() : type.split("/")[1];
+      const got = await FileSystem.downloadAsync(url, `${FileSystem.cacheDirectory}post-${f.id}.${ext}`);
+      if (got.status !== 200) throw new Error(String(got.status));
+      if (await onMedia({ uri: got.uri, name: f.name, size: f.size, mimeType: type }, draftOf(f))) return;
+    } catch {
+      // It can't be opened here, so it goes on as a file.
+    } finally {
+      setOpening(null);
+    }
+    pick(f);
+  };
   const pickRef = useRef(pick);
   pickRef.current = pick;
   useEffect(() => subscribeUploads((jobs) => {
@@ -46,13 +85,27 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
     if (mine.state === "saved" && mine.file) { jobKey.current = null; pickRef.current(mine.file); }
   }), []);
 
+  const send = (file: PickedFile) => {
+    [jobKey.current] = queueUploads([file], here);
+  };
+  const started = useRef(false);
+  useEffect(() => {
+    if (!first || started.current) return;
+    started.current = true;
+    send(first);
+    // Once, for the file it was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [first]);
+
   const upload = async () => {
     try {
       const res = await DocumentPicker.getDocumentAsync({ multiple: false, copyToCacheDirectory: true, type: "*/*" });
       const a = res.canceled ? null : res.assets?.[0];
       if (!a) return;
+      const type = shownAs(a.name, a.mimeType);
+      if (type && await onMedia?.({ uri: a.uri, name: a.name, size: a.size ?? 0, mimeType: type })) return;
       if (isProgramFile(a.name)) { toastError(t("postFile.noPrograms")); return; }
-      [jobKey.current] = queueUploads([{ uri: a.uri, name: a.name, size: a.size ?? 0, mimeType: a.mimeType }], here);
+      send({ uri: a.uri, name: a.name, size: a.size ?? 0, mimeType: a.mimeType ?? "" });
     } catch (err) {
       toastError(errorText(t, err));
     }
@@ -103,11 +156,11 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
           return (
             <Pressable
               key={f.id}
-              disabled={program}
-              onPress={() => pick(f)}
+              disabled={program || !!opening}
+              onPress={() => void pickSaved(f)}
               accessibilityRole="button"
               accessibilityLabel={f.name}
-              style={({ pressed }) => ({ opacity: program ? 0.45 : pressed ? 0.75 : 1 })}
+              style={({ pressed }) => ({ opacity: program || (opening && opening !== f.id) ? 0.45 : pressed ? 0.75 : 1 })}
             >
               <View style={styles.file}><FileFace name={f.name} size={f.size} kind={f.kind} note={program ? t("postFile.noPrograms") : undefined} /></View>
             </Pressable>

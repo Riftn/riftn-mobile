@@ -1,4 +1,4 @@
-import { cleanFilePrice, filePart, MAX_FILE_PRICE, postFileKey } from '../services/post-files.service';
+import { cleanFilePrice, filePart, MAX_FILE_PRICE, postFileKey, shownAs } from '../services/post-files.service';
 
 jest.mock('../libs/api.client', () => ({ apiClient: { fetch: jest.fn() } }));
 jest.mock('../libs/auth.utils', () => ({ getAuthToken: jest.fn(async () => null) }));
@@ -23,4 +23,17 @@ test('only a text or photo post sends the file', () => {
 test('what one account owns stays apart from the next', () => {
   expect(postFileKey('9', '0xAB')).toEqual(postFileKey('9', '0xab'));
   expect(postFileKey('9', '0xab')).not.toEqual(postFileKey('9', null));
+});
+
+describe('shownAs', () => {
+  it('knows pictures and videos by type, or by name when the type is missing', () => {
+    expect(shownAs('a.png', 'image/png')).toBe('image/png');
+    expect(shownAs('clip.MOV', '')).toBe('video/quicktime');
+    expect(shownAs('photo.jpg', 'application/octet-stream')).toBe('image/jpeg');
+  });
+  it('leaves everything else a file', () => {
+    expect(shownAs('book.pdf', 'application/pdf')).toBeNull();
+    expect(shownAs('art.psd', 'image/vnd.adobe.photoshop')).toBeNull();
+    expect(shownAs('noending')).toBeNull();
+  });
 });

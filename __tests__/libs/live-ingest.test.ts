@@ -12,6 +12,7 @@ import {
   clearIngestUnreachable,
   hadRecentIngestFailure,
   isNetworkShapedError,
+  withLineFloor,
   withOpusFec,
   encoderCredentials,
 } from "../../libs/live-ingest";
@@ -416,5 +417,19 @@ describe("rtmpPublishUrlFor", () => {
     expect(rtmpPublishUrlFor({ provider: "mediamtx", playbackId: "abc" })).toBeNull();
     expect(rtmpPublishUrlFor({ provider: "mediamtx", streamKey: "k" })).toBeNull();
     expect(rtmpPublishUrlFor(null)).toBeNull();
+  });
+});
+
+describe("withLineFloor", () => {
+  const sdp = [
+    "m=audio 9 UDP/TLS/RTP/SAVPF 111", "a=rtpmap:111 opus/48000/2", "a=fmtp:111 minptime=10",
+    "m=video 9 UDP/TLS/RTP/SAVPF 96 102", "a=rtpmap:96 VP8/90000", "a=rtpmap:102 H264/90000", "a=fmtp:102 packetization-mode=1", "",
+  ].join("\r\n");
+
+  it("gives every picture codec a floor and leaves sound alone", () => {
+    const lines = withLineFloor(sdp).split("\r\n");
+    expect(lines).toContain("a=fmtp:102 packetization-mode=1;x-google-min-bitrate=400");
+    expect(lines).toContain("a=fmtp:96 x-google-min-bitrate=400");
+    expect(lines).toContain("a=fmtp:111 minptime=10");
   });
 });
