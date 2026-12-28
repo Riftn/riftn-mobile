@@ -584,11 +584,6 @@ function AppNavigatorContent() {
           name={ScreenNames.PostJob}
           getComponent={() => deferredScreen('../screens/PostJobScreen#default', () => require("../screens/PostJobScreen").default)}
         />
-        {/* Public: explains prize draws; reads no live draw state. */}
-        <Stack.Screen
-          name={ScreenNames.Raffle}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/RaffleScreen#default', () => require("../screens/RaffleScreen").default), "/raffle")}
-        />
         {/* Public: browsing is open, reviewing signs in. */}
         <Stack.Screen
           name={ScreenNames.Cinema}

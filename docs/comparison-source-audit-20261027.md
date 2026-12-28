@@ -25,7 +25,7 @@ The 373 added rows identify a source owner in both repositories. Links pin those
 | Account and preferences | Web settings and its owned controls; native account/privacy/notification settings and panels | Export, sessions, app connections, privacy, language, appearance, playback preferences, notification channels and wallet backup |
 | Payments and ownership | Wallet, Dpay, exchange, launchpad, staking, badge, SuperPowers, marketplace, store, work and governance surfaces | Payment families and limits, delegation, reach tools, stores, bounties and proposals |
 | Open web and automation | Federation documentation, mini app tools, assistant/agent panels and MCP surfaces | Open protocols, imports, cross-posting, application tools and configurable automation |
-| Entertainment and reporting | Cinema, TV, music, arcade, stats, events, careers and raffle pages/screens | Discovery, viewing options, channel filters, chat, published figures, events and directories |
+| Entertainment and reporting | Cinema, TV, music, arcade, stats, events, careers pages/screens | Discovery, viewing options, channel filters, chat, published figures, events and directories |
 
 Aliases, redirects, loading/error screens, auth confirmation callbacks, administrative diagnostics and implementation helpers are not counted as independent public features. Marketing descriptions of prospective moderation-mining or guaranteed revenue do not establish a shipped capability and are not promoted into supported feature claims.
 

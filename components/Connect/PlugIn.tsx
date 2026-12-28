@@ -24,6 +24,7 @@ const LABEL: Record<ConnectSwitch["id"], string> = {
   create: "accountConnect.canGenerate",
   messages: "accountConnect.canMessages",
   agents: "accountConnect.canAgents",
+  gpu: "accountConnect.canGpu",
   pay: "accountConnect.canSpend",
 };
 
@@ -117,7 +118,7 @@ export default function PlugIn() {
           <Text accessibilityRole="header" style={styles.title}>{t("plugIn.may", { app: row.name })}</Text>
         </View>
         {CONNECT_SWITCHES.map((item, index) => {
-          const never = chatgpt && item.id === "pay";
+          const never = chatgpt && (item.id === "pay" || item.id === "gpu");
           const note = never ? t("plugIn.notInChatgpt") : item.id === "pay" && pays && limit > 0 ? t("plugIn.spentOf", { spent: formatCount(connection?.spent_today ?? 0), limit: formatCount(limit) }) : "";
           return (
             <View key={item.id} style={[styles.row, index > 0 && styles.line]}>

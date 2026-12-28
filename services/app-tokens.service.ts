@@ -20,6 +20,8 @@ export interface AppTokensConfig {
   markets?: boolean;
   /** Texts and channel moves take a Tokens receipt; the web functions say so themselves. */
   payRiftn?: boolean;
+  /** Contributing to the DAO takes Tokens, and votes count what was given that way. */
+  dao?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -78,6 +80,17 @@ export function getAppTokenStakingStats(): Promise<AppTokenStakingStats> {
 
 export function getAppTokensConfig(): Promise<AppTokensConfig> {
   return apiClient.fetch<AppTokensConfig>("/app-tokens/config", { isAuthRequired: false, quiet: true });
+}
+
+/** What was contributed to the DAO in Tokens. Amounts are decimal strings. */
+export interface DaoTokenContributions {
+  balance: string;
+  contributors: { address: string; amount: string; count: number; lastAt: string }[];
+  recent: { id: string; from: string; amount: string; at: string }[];
+}
+
+export function getDaoTokenContributions(): Promise<DaoTokenContributions> {
+  return apiClient.fetch<DaoTokenContributions>("/app-tokens/dao", { isAuthRequired: false, quiet: true });
 }
 
 export function getMyAppTokens(): Promise<AppTokensAccount> {

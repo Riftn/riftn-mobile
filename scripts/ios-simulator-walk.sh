@@ -235,7 +235,6 @@ PAGES=(
   "app/agents"
   "packs"
   "creators"
-  "raffle"
   "builder"
   "app/launchpad"
   "premium"

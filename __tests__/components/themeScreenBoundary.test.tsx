@@ -92,3 +92,17 @@ it('gives a page opened over a video or sign-in its own swipe back on iPhone', (
   expect(boundary(ScreenNames.Stages).props.children.props.overWindow).toBe(false);
   Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
 });
+
+it('gives a post opened from the notifications its own swipe back on iPhone', () => {
+  const os = Platform.OS;
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+  const boundary = (params: object): any => {
+    const navigation: any = {
+      getState: () => ({ type: 'stack', index: 1, routes: [{ key: 'n', name: ScreenNames.Notifications }, { key: 'k', name: ScreenNames.FeedDetail, params }] }),
+      isFocused: () => true, goBack: jest.fn(),
+    };
+    return withScreenBoundary({ route: { key: 'k', name: ScreenNames.FeedDetail, params }, navigation, options: {}, children: <></> } as any);
+  };
+  expect(boundary({ tokenId: 1, overDrawer: true }).props.allowIOS).toBe(true);
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
+});

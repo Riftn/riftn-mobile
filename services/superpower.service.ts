@@ -2,7 +2,7 @@ import { canonicalTierName } from '../libs/misc';
 /**
  * SuperPowers — spending a badge on reach
  * =======================================
- * A badge buys quiet things: a cheaper DHB rate, a bigger posting allowance,
+ * A badge buys quiet things: a bigger posting allowance,
  * more weight on a reaction. SuperPowers is the loud half. Every holder gets an
  * allowance of boosts each fortnight, and a boost puts one of their posts in
  * the slot at the top of the home feed.

@@ -581,7 +581,7 @@ export default function MigrateScreen() {
       <View className="gap-3 border-t border-white/10 pt-5">
         <Text className="text-theme-neutrals-50 text-base font-semibold">{t('migrate.costsTitle')}</Text>
         <Text className="text-theme-neutrals-400 text-sm">
-          {pricing ? t('migrate.costsIntro') : t('migrate.costsIntroShort')}
+          {pricing ? t('migrate.flatIntro') : t('migrate.flatIntroShort')}
         </Text>
         {pricing && (
           <View>
@@ -593,31 +593,18 @@ export default function MigrateScreen() {
                 <Text className="shrink text-right text-theme-neutrals-50 text-sm">{t('migrate.freeOnce')}</Text>
               </View>
             )}
-            {pricing.tiers.map(tier => {
-              const count = tier.videos ?? tier.maxVideos;
-              return (
-                <View key={count} className="flex-row items-center justify-between gap-3 py-2 border-b border-white/5">
-                  <Text className="flex-1 text-theme-neutrals-400 text-sm">
-                    {t('migrate.videosCount', { videos: formatCount(count) })}
-                  </Text>
-                  {tier.priceUsd === 0 ? (
-                    <Text className="text-theme-neutrals-50 text-sm">{t('migrate.free')}</Text>
-                  ) : (
-                    // A coin inside Text wraps under long amounts; a row keeps
-                    // every coin in one column with the numbers right-aligned.
-                    <View className="flex-row items-center" style={{ gap: 6 }}>
-                      <Text className="text-theme-neutrals-50 text-sm" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
-                        {tier.priceDhb.toLocaleString()}
-                      </Text>
-                      <DhbCoin size={14} />
-                    </View>
-                  )}
-                </View>
-              );
-            })}
+            <View className="flex-row items-center justify-between gap-3 py-2">
+              <Text className="flex-1 text-theme-neutrals-400 text-sm">{t('migrate.eachVideo')}</Text>
+              <View className="flex-row items-center" style={{ gap: 6 }}>
+                <Text className="text-theme-neutrals-50 text-sm" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+                  {(pricing.tiers[0].priceDhb / (pricing.tiers[0].videos ?? pricing.tiers[0].maxVideos)).toLocaleString()}
+                </Text>
+                <DhbCoin size={14} />
+              </View>
+            </View>
           </View>
         )}
-        <Text className="text-theme-neutrals-500 text-xs">{t('migrate.costsNote')}</Text>
+        <Text className="text-theme-neutrals-500 text-xs">{t('migrate.flatNote')}</Text>
       </View>
     </View></ScenePane>
   );

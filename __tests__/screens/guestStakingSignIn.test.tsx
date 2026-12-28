@@ -3,7 +3,6 @@ import { __resetDraftCacheForTests } from '../../libs/draft-cache';
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import PremiumScreen from '../../screens/PremiumScreen';
-import RaffleScreen from '../../screens/RaffleScreen';
 import BuilderScreen from '../../screens/BuilderScreen';
 
 const mockNavigate = jest.fn();
@@ -88,26 +87,6 @@ describe('staking buttons for guests', () => {
       expectSignInThenStake();
       screen.unmount();
     }
-  });
-
-  it('Raffle: the stake card asks a guest to sign in, the public cards do not', () => {
-    const screen = render(<RaffleScreen />);
-    const [stake, arcade, stages] = screen.getAllByText('raffle.open');
-
-    fireEvent.press(stake);
-    expectSignInThenStake();
-
-    jest.clearAllMocks();
-    fireEvent.press(arcade);
-    fireEvent.press(stages);
-    expect(mockRequireAuth).not.toHaveBeenCalled();
-    expect(mockNavigate.mock.calls).toEqual([['Arcade'], ['Stages']]);
-  });
-
-  it('Raffle: going to the feed returns to the existing tabs instead of stacking another copy', () => {
-    const screen = render(<RaffleScreen />);
-    fireEvent.press(screen.getByText('raffle.findLiveDraw'));
-    expect(mockNavigate).toHaveBeenCalledWith('Root', { screen: 'Home' }, { pop: true });
   });
 
   it('Builder: the keyboard offset does not count the header twice', () => {

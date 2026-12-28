@@ -125,7 +125,13 @@ describe('a link that starts the app', () => {
   });
 
   it('does the same for a bare top-level route', () => {
-    expect(appStack(resolve('/raffle'))).toEqual(['Root', 'Raffle']);
+    expect(appStack(resolve('/depin'))).toEqual(['Root', 'DePin']);
+  });
+
+  it('opens the arcade for the retired prize draws link', () => {
+    for (const path of ['/raffle', '/app/raffle']) {
+      expect(appStack(resolve(path))).toEqual(['Root', 'Arcade']);
+    }
   });
 
   it('does not stack a second Home under a link into Home itself', () => {

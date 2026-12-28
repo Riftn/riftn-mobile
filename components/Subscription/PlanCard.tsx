@@ -24,6 +24,7 @@ import {
   buyPlan,
   payPlanWithTokens,
   clearPendingSubscriptionPayment,
+  confirmPlanPublished,
   confirmSubscriptionPurchase,
   formatDuration,
   isPlanPublished,
@@ -160,6 +161,23 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
       toastError(error, t("copy.eabb5c136be4", { defaultValue: "Couldn't update plan" }));
     } finally {
       setPinning(false);
+    }
+  };
+
+  const [publishing, setPublishing] = useState(false);
+  const handlePublish = async () => {
+    const planId = plan.id || plan._id;
+    if (publishing || !planId) return;
+    setPublishing(true);
+    try {
+      await confirmPlanPublished(String(planId), targetChainId);
+      onPlanChange?.({ ...plan, isPublished: true, chains: plan.chains?.map((c) => ({ ...c, isPublished: true })) });
+      await queryClient.invalidateQueries({ queryKey: ["cc-creator-plans"] });
+      toastSuccess(t("subscriptions.planLive"));
+    } catch (error) {
+      toastError(error, t("subscriptions.publishFailed"));
+    } finally {
+      setPublishing(false);
     }
   };
 
@@ -369,10 +387,27 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
               <Text style={s.editBtnText}>{pinned ? t('postOptions.unpinPost') : t('postOptions.pinPost')}</Text>
             </TouchableOpacity>
           )}
+          {isOwner && !published && isBuyable ? (
+            <Text style={s.desc}>{t("subscriptions.draftNoticeOwner")}</Text>
+          ) : null}
           {isOwner ? (
-            <TouchableOpacity onPress={onEdit} activeOpacity={0.7} style={s.editBtn}>
-              <Text style={s.editBtnText}>{t("subscriptions.editPlan")}</Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <TouchableOpacity onPress={onEdit} activeOpacity={0.7} style={[s.editBtn, { flex: 1 }]}>
+                <Text style={s.editBtnText}>{t("subscriptions.editPlan")}</Text>
+              </TouchableOpacity>
+              {!published && isBuyable && DIGITAL_PURCHASES_ENABLED ? (
+                <TouchableOpacity
+                  onPress={handlePublish}
+                  disabled={publishing}
+                  activeOpacity={0.7}
+                  style={[s.editBtn, { flex: 1, opacity: publishing ? 0.5 : 1 }]}
+                  accessibilityRole="button"
+                >
+                  {publishing ? <ActivityIndicator color="#fff" size="small" /> : <Icon name="Upload" size={16} color="#fff" />}
+                  <Text style={s.editBtnText}>{t("subscriptions.publish")}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
           ) : isSubscribed ? (
             <View style={{ gap: 8 }}>
               <View style={[s.editBtn, { opacity: 0.5 }]}>
@@ -393,8 +428,8 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
               <Text style={[s.editBtnText, { color: "#808089" }]}>{t("storefront.unavailable")}</Text>
             </View>
           ) : !published || !isBuyable ? (
-            /* Not listed on chain — nobody can buy it, so say so instead of
-               offering a button that reverts in the buyer's wallet. */
+            /* A draft can't be bought, so say so instead of offering a button
+               that fails. */
             <View style={[s.editBtn, { opacity: 0.6 }]}>
               <Icon name="Clock" size={14} color="#808089" />
               <Text style={[s.editBtnText, { color: "#808089" }]}>{t("subscriptions.notAvailableYet")}</Text>

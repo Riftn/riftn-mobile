@@ -27,16 +27,6 @@ export const STREAM_CONTROLLER_CONTRACT_ADDRESSES = {
 };
 
 /**
- * Creator subscriptions. Deployed and initialised on Base and BNB only — a
- * chain missing here has no subscription contract, so plans cannot be listed
- * or bought on it.
- */
-export const SUBSCRIPTION_CONTRACT_ADDRESSES: Record<number, string> = {
-  [ChainId.BASE_MAINNET]: "0x91Cb5e924285484Ec666fF969D3941414fcE15d1",
-  [ChainId.BSC_MAINNET]: "0x64eD1cEf5ba5655DAe565Ee592b6eb229e8CB05C",
-};
-
-/**
  * DHB per chain, for pricing plans.
  *
  * The plan form used to send the string `"DHB"` as the token, which is not an

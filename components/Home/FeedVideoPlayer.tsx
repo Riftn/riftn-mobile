@@ -85,10 +85,11 @@ import {
 } from "../../libs/feedVideoFocus";
 import { createViewRecorder } from "../../services/view.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { getCachedMuted, setMutedState } from "../../libs/videoMutedState";
+import { getCachedMuted, getFeedSound, setFeedSound, setMutedState, useFeedSound } from "../../libs/videoMutedState";
 import { useVolumeUpUnmute } from "../../libs/volumeKeyUnmute";
 import { useDataSaver } from "../../hooks/useDataSaver";
 import { getAppPrefs, useAppPrefs } from "../../hooks/useAppPrefs";
+import { getAudioPostPlaybackState } from "../../libs/audio-post-playback";
 import { useAutoplayPausePrompt } from "../../hooks/useAutoplayPausePrompt";
 import { registerVideoClock } from "../../libs/video-clock";
 import { useVideoSegments, segmentAt } from "../../hooks/useVideoSegments";
@@ -428,16 +429,16 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const captionsShownRef = useRef(false);
   const [videoDuration, setVideoDuration] = useState(0);
   const [hasStartedAutoplay, setHasStartedAutoplay] = useState(false);
-  // True when the card started itself rather than from a tap. With
-  // "Start autoplay muted" on, those always start silent — the shared mute
-  // flag persists across launches, so otherwise opening the app somewhere
-  // quiet plays whatever sound was left on last time.
+  // True when the card started itself rather than from a tap. Those start
+  // silent until the viewer turns the sound on in the feed, and always with
+  // "Start autoplay muted" on or while a song is playing in the app.
   const autoStartRef = useRef(false);
   const { recordPause, cancelPause } = useAutoplayPausePrompt(tokenId);
   // The post page is a video the viewer opened, so it has sound unless they
   // muted one themselves, even when it started on its own.
   const shouldStartMuted = useCallback(
-    () => (autoStartRef.current && !postPageRef.current) || getCachedMuted(),
+    () => getCachedMuted() || (autoStartRef.current && !postPageRef.current
+      && (!getFeedSound() || getAppPrefs().autoplayMuted || getAudioPostPlaybackState().isPlaying)),
     [],
   );
   const [isBuffering, setIsBuffering] = useState(false);
@@ -457,7 +458,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const [firstFrameRendered, setFirstFrameRendered] = useState(false);
   const isPlayingRef = useRef(false);
   const autoplayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { liteMode } = useDataSaver();
+  const { holdAutoplay } = useDataSaver();
   const { autoplay: autoplayEnabled, skipSegments: skipSegmentsPref } = useAppPrefs();
   const playerRef = useRef<VideoPlayer | null>(null);
   /* "Listening on Riftn": a music video playing with sound. */
@@ -1097,7 +1098,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     if (!isAutoplayActive) return;
     // Data Saver: skip autoplay entirely, same as web's VideoCard lite-mode
     // guard. The card stays tappable — this only suppresses *auto* playback.
-    if (liteMode) return;
+    if (holdAutoplay) return;
     // Settings → Appearance → Auto-play videos, mirroring web's AutoplayContext
     // gate in VideoCard. Same as Data Saver, this only suppresses *auto* play.
     if (!autoplayEnabled) return;
@@ -1119,7 +1120,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       flushPendingPlay();
     }, autoplaySettled ? 0 : AUTOPLAY_DELAY);
     return () => { if (autoplayTimerRef.current) { clearTimeout(autoplayTimerRef.current); autoplayTimerRef.current = null; } };
-  }, [player, videoSession, canPlay, isVisible, leaving, isAutoplayActive, hasStartedAutoplay, liteMode, autoplayEnabled, autoplaySettled, flushPendingPlay, clearHideTimer, startHideTimer, beginStarting, endStarting]);
+  }, [player, videoSession, canPlay, isVisible, leaving, isAutoplayActive, hasStartedAutoplay, holdAutoplay, autoplayEnabled, autoplaySettled, flushPendingPlay, clearHideTimer, startHideTimer, beginStarting, endStarting]);
 
   // Autoplay is exclusive: when the scroll hands it to another card, a card
   // that started ITSELF gives up the screen and its native player. One the
@@ -1349,17 +1350,25 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A feed card that is not playing shows the feed's sound choice, so its
+  // speaker never disagrees with the cards around it.
+  const feedSound = useFeedSound();
+  useEffect(() => {
+    if (!postPage && !isPlayingRef.current && !pendingPlayRef.current) setIsMuted(!feedSound);
+  }, [feedSound, postPage]);
+
   const handleToggleMute = useCallback(() => {
     if (!playerRef.current) return;
     const newMuted = !isMuted;
     playerRef.current.muted = newMuted;
     setIsMuted(newMuted);
-    setMutedState(newMuted);
+    if (postPage) setMutedState(newMuted);
+    else setFeedSound(!newMuted);
     if (!newMuted) requestAudioFocus(stopPlayback);
     else releaseAudioFocus(stopPlayback);
     
     startHideTimer(); // Reset the timer on paused clips too.
-  }, [isMuted, stopPlayback, startHideTimer]);
+  }, [isMuted, postPage, stopPlayback, startHideTimer]);
 
   // The phone's volume-up key unmutes this card if it is the one playing.
   useVolumeUpUnmute(() => {
@@ -1367,6 +1376,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     if (!p || !p.playing || !p.muted) return;
     p.muted = false;
     setIsMuted(false);
+    if (!postPage) setFeedSound(true);
     requestAudioFocus(stopPlayback);
   });
 
@@ -1396,12 +1406,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     const shouldMute = level === 0;
     if (shouldMute !== isMuted) {
       setIsMuted(shouldMute);
-      setMutedState(shouldMute);
+      if (postPage) setMutedState(shouldMute);
+      else setFeedSound(!shouldMute);
       if (playerRef.current) playerRef.current.muted = shouldMute;
       if (shouldMute) releaseAudioFocus(stopPlayback);
       else requestAudioFocus(stopPlayback);
     }
-  }, [isMuted, stopPlayback]);
+  }, [isMuted, postPage, stopPlayback]);
 
   const volumePanResponder = useFeedVolumeResponder({
     onHoldStart: () => {
@@ -1437,7 +1448,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // Whether a clip this view takes over mid-play goes on playing here.
   const carryOnRef = useRef({ allowed: false, start: startPlayback });
   carryOnRef.current = {
-    allowed: canPlay && isVisible && (postPage || userStartedRef.current || (isAutoplayActive && autoplayEnabled && !liteMode)),
+    allowed: canPlay && isVisible && (postPage || userStartedRef.current || (isAutoplayActive && autoplayEnabled && !holdAutoplay)),
     start: startPlayback,
   };
   useLayoutEffect(() => {
@@ -1454,6 +1465,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     if (postPageRef.current && player.muted && !getCachedMuted()) {
       try { player.muted = false; } catch {}
     }
+    // Back from Shorts or the post, which play with sound: a card that started
+    // by itself goes on the way the feed was.
+    if (!postPageRef.current && autoStartRef.current && !player.muted && shouldStartMuted()
+      && !isPictureInPicturePlayer(player)) {
+      try { player.muted = true; } catch {}
+    }
     setIsMuted(player.muted);
     setPlaybackRate(player.playbackRate);
     currentTimeRef.current = player.currentTime;
@@ -1468,7 +1485,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       requestFeedVideoFocus(stopPlayback);
       if (!player.muted) requestAudioFocus(stopPlayback);
     }
-  }, [ownsVideo, player, videoSession, stopPlayback]);
+  }, [ownsVideo, player, videoSession, stopPlayback, shouldStartMuted]);
 
   const handleToggleLoop = useCallback(() => {
     if (!playerRef.current || !ownsPlayerRef.current()) return;
@@ -2595,6 +2612,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     const windowSize = useUprightWindow();
     const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
     const splitControls = !hideControls && !feedPreview;
+    const feedSound = useFeedSound();
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
     const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
@@ -2660,8 +2678,8 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
         {!active && feedPreview && !hideControls && onUnmute && (
           <Pressable onPress={onUnmute} hitSlop={8}
             style={[styles.previewMute, { top: bleed?.controlsTop ?? (bleed?.bottomInset ? bleed.topInset : 6) }]}
-            accessibilityRole="button" accessibilityLabel={t('common.unmute')}>
-            <BareIcon name="VolumeX" plain />
+            accessibilityRole="button" accessibilityLabel={t(feedSound ? 'common.mute' : 'common.unmute')}>
+            <BareIcon name={feedSound ? "Volume2" : "VolumeX"} plain />
           </Pressable>
         )}
         {!active && onBack && !hideControls && (
@@ -2708,7 +2726,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   const surfaceActive = useFeedSurfaceActive();
   const callInProgress = useCallInProgress();
   const { autoplay: autoplayEnabled } = useAppPrefs();
-  const { liteMode } = useDataSaver();
+  const { holdAutoplay } = useDataSaver();
   // Which post this wrapper is showing. A tap and picture-in-picture belong to
   // one post: handed another, the wrapper forgets both in the same render, or
   // the next post would mount a player and start by itself.
@@ -2724,9 +2742,9 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   const needsChrome =
     isContentGated || transcodingStatus === "pending" || transcodingStatus === "on" || transcodingStatus === "failed";
   const visible = (isVisible && playbackAllowed) || (inPictureInPicture && !callInProgress);
-  const autoplayHere = visible && isAutoplayActive && autoplayEnabled && !liteMode;
+  const autoplayHere = visible && isAutoplayActive && autoplayEnabled && !holdAutoplay;
   // No play button over the cover of a clip that is about to play by itself.
-  const startsItself = isAutoplayActive && autoplayEnabled && !liteMode && !callInProgress && !!videoUrl && !isContentGated;
+  const startsItself = isAutoplayActive && autoplayEnabled && !holdAutoplay && !callInProgress && !!videoUrl && !isContentGated;
   // Waiting inside the active component is too late: useVideoPlayer(null)
   // still allocates an ExoPlayer. Keep passing cards as posters for the whole
   // dwell window; taps and picture-in-picture bypass that wait.
@@ -2760,8 +2778,10 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
 
   // Unmuting a poster starts it right there with sound: a tapped start reads
   // the shared mute flag instead of starting silent like autoplay.
+  // With the feed's sound already on, the same button turns it off.
   const onPosterUnmute = useCallback(() => {
-    setMutedState(false);
+    if (getFeedSound()) { setFeedSound(false); return; }
+    setFeedSound(true);
     setWanted(true);
   }, [setWanted]);
 

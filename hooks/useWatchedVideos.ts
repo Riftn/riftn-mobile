@@ -45,8 +45,8 @@ const selectWatchedIds = (ids: string[]): ReadonlySet<string> => {
   return set;
 };
 
-/** Shared per-account cache: card markers and the filter reuse one request. */
-export function useWatchedVideoIds(showMarker = false): { watchedIds: ReadonlySet<string>; hideWatched: boolean } {
+/** Shared per-account cache: every feed's filter reuses one request. */
+export function useWatchedVideoIds(): { watchedIds: ReadonlySet<string>; hideWatched: boolean } {
   const { hideWatched } = useAppPrefs();
   const { isSignedIn } = useAuthState();
   const user = useUser();
@@ -54,7 +54,7 @@ export function useWatchedVideoIds(showMarker = false): { watchedIds: ReadonlySe
   const { data } = useQuery({
     // Version 2 skips the Set-shaped entries already saved by older bundles.
     queryKey: ["watched-video-ids", address, 2],
-    enabled: isSignedIn && !!address && (hideWatched || showMarker),
+    enabled: isSignedIn && !!address && hideWatched,
     queryFn: async () => {
       // Post numbers only, in one call: the markers need nothing else.
       const res = await getWatchHistory({ page: 0, unit: HISTORY_DEPTH, postType: "video", fields: "ids" });
@@ -69,11 +69,6 @@ export function useWatchedVideoIds(showMarker = false): { watchedIds: ReadonlySe
     gcTime: 30 * 60 * 1000,
   });
   return { watchedIds: isSignedIn ? data ?? EMPTY : EMPTY, hideWatched };
-}
-
-export function useIsWatchedVideo(tokenId?: string | number): boolean {
-  const { watchedIds } = useWatchedVideoIds(tokenId != null);
-  return tokenId != null && watchedIds.has(String(tokenId));
 }
 
 /**

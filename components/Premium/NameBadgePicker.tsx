@@ -10,11 +10,12 @@ import { tierForBadgeImage } from "../../libs/badgeShowcase";
 import { getBadgeUrl, getProfileBadgeStyle, resolveBadgeBalance, resolveBadgeLock, resolveBadgeUsername } from "../../libs/misc";
 import { wearBlueTick } from "../../services/premium.service";
 import BadgeArtwork from "../common/BadgeArtwork";
+import CustomSwitch from "../ui/CustomSwitch";
 import { PremiumTick } from "./PremiumMark";
 
 const ART = 26;
 
-/** The animal badge or the blue tick by your name. Only for people who have both. */
+/** The animal badge or the blue tick by your name. Without an animal badge, a switch for the tick alone. */
 export function NameBadgePicker({ style }: { style?: StyleProp<ViewStyle> }) {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
@@ -22,9 +23,9 @@ export function NameBadgePicker({ style }: { style?: StyleProp<ViewStyle> }) {
   const client = useQueryClient();
   const { me, change } = usePremium();
   const tierLabel = useBadgeTierLabel();
-  if (!me?.tick?.canPick) return null;
+  if (!me?.tick) return null;
 
-  const { worn } = me.tick;
+  const { worn, canPick } = me.tick;
   const image = getBadgeUrl(resolveBadgeBalance(user), { lock: resolveBadgeLock(user), username: resolveBadgeUsername(user) }) as number | undefined;
   const tier = image ? tierForBadgeImage(image) : null;
   const address = String(user?.walletAddress || user?.address || "").toLowerCase();
@@ -33,6 +34,15 @@ export function NameBadgePicker({ style }: { style?: StyleProp<ViewStyle> }) {
     if (on === worn || change.isPending) return;
     change.mutate(() => wearBlueTick(on), { onSuccess: () => client.setQueryData(["premium-status", address], on) });
   };
+  if (!canPick) {
+    return (
+      <View testID="name-badge-picker" style={[s.switchRow, style]}>
+        <PremiumTick size={24} />
+        <Text className="text-white" numberOfLines={1} style={s.label}>{t("premium.markLabel")}</Text>
+        <CustomSwitch value={worn} onValueChange={pick} busy={change.isPending} accessibilityLabel={t("premium.markLabel")} />
+      </View>
+    );
+  }
   const option = (on: boolean, art: ReactNode, label: string) => (
     <Pressable
       testID={on ? "name-badge-tick" : "name-badge-animal"}
@@ -63,6 +73,7 @@ export function NameBadgePicker({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const s = StyleSheet.create({
   title: { fontSize: 14, fontWeight: "600", marginBottom: 8 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
   row: { flexDirection: "row", gap: 8 },
   option: { flex: 1, minWidth: 0 },
   fill: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },

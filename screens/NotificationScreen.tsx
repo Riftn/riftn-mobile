@@ -145,7 +145,7 @@ import { wallRows } from "../components/common/RowWall";
 import { errorLine } from "../libs/friendly-error";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
-type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
+type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'nfts' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
 function hideDuplicateReplyMentions(items: NotificationItem[]): NotificationItem[] {
   const replies = new Set(
@@ -171,11 +171,12 @@ const TYPE_TABS: { key: NotificationTypeFilter; icon: string; label: string }[] 
   { key: 'reposts', icon: 'Repeat2', label: "notifications.reposts" },
   { key: 'features', icon: 'Lightbulb', label: "notifications.features" },
   { key: 'communities', icon: 'UsersRound', label: "nav.communities" },
-  { key: 'stores', icon: 'Store', label: "notifications.stores" },
   { key: 'subscriptions', icon: 'Users', label: "notifications.subs" },
   { key: 'tips', icon: 'Gem', label: "notifications.tips" },
   { key: 'payments', icon: 'CreditCard', label: "notifications.payments" },
   { key: 'livestreams', icon: 'Zap', label: "notifications.live" },
+  { key: 'nfts', icon: 'PieChart', label: "nav.nfts" },
+  { key: 'stores', icon: 'Store', label: "notifications.stores" },
 ];
 
 /**
@@ -226,12 +227,16 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
   communities: [
     ...(['community_chat', 'community_join', 'community_mention', 'community_here'] as unknown as NotificationType[]),
   ],
-  stores: [
+  nfts: [
     ...([
-      'store_order',
       'fraction_offer', 'fraction_offer_accepted', 'fraction_offer_rejected',
       'fraction_purchased', 'fraction_gift', 'fraction_sold', 'fraction_delivered', 'fraction_settled',
       'card_trade', 'card_set',
+    ] as unknown as NotificationType[]),
+  ],
+  stores: [
+    ...([
+      'store_order',
       'username_offer', 'username_offer_accepted', 'username_offer_declined',
     ] as unknown as NotificationType[]),
   ],
@@ -325,7 +330,7 @@ const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, coun
   const { skin } = useAppTheme();
   const [tabWidth, setTabWidth] = useState(0);
   const orderedTabKeys = useMemo(
-    () => orderNotificationTabKeys(TYPE_TABS.map(({ key }) => key), activityCounts, 'all'),
+    () => orderNotificationTabKeys(TYPE_TABS.map(({ key }) => key), activityCounts, 'all', 'stores'),
     [activityCounts],
   );
 
@@ -351,7 +356,7 @@ const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, coun
                   <Icon name={tab.icon as any} size={tab.key === 'reposts' ? 22 : 20}
                     color={isActive && !skin ? '#ff697d' : ink} strokeWidth={isActive ? 2 : 1.8} />
                   {isActive ? (
-                    <Text numberOfLines={1} style={{ maxWidth: Math.min(72, Math.max(28, tabWidth - 80)), color: ink, fontSize: 12, fontWeight: '600' }}>
+                    <Text numberOfLines={1} style={{ maxWidth: Math.min(110, Math.max(28, tabWidth - 80)), color: ink, fontSize: 12, fontWeight: '600' }}>
                       {label}
                     </Text>
                   ) : null}
@@ -2203,7 +2208,7 @@ const NotificationScreen = () => {
 
   const tabCounts = useMemo(() => {
     const counts: Record<NotificationTypeFilter, number> = {
-      all: 0, likes: 0, follows: 0, comments: 0, features: 0, communities: 0, stores: 0,
+      all: 0, likes: 0, follows: 0, comments: 0, features: 0, communities: 0, nfts: 0, stores: 0,
       reposts: 0, subscriptions: 0, tips: 0, payments: 0, livestreams: 0,
     };
     const unread = visibleCountsSource.filter((n) => !n.read);
@@ -2222,7 +2227,7 @@ const NotificationScreen = () => {
   // rows must not outrank a category whose visible badge is larger.
   const tabActivityCounts = useMemo(() => {
     const counts: Record<NotificationTypeFilter, number> = {
-      all: tabCounts.all, likes: 0, follows: 0, comments: 0, features: 0, communities: 0, stores: 0,
+      all: tabCounts.all, likes: 0, follows: 0, comments: 0, features: 0, communities: 0, nfts: 0, stores: 0,
       reposts: 0, subscriptions: 0, tips: 0, payments: 0, livestreams: 0,
     };
 

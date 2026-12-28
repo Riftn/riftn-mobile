@@ -61,6 +61,7 @@ export const PERMISSIONS = [
   { scope: "dehub:agents", title: "accountConnect.canAgents" },
   { scope: "dehub:money", title: "accountConnect.canMoney" },
   { scope: "dehub:messages", title: "accountConnect.canMessages" },
+  { scope: "dehub:gpu", title: "accountConnect.canGpu" },
   { scope: "dehub:spend", title: "accountConnect.canSpend" },
   { scope: "dehub:ads", title: "accountConnect.canAds" },
 ] as const;

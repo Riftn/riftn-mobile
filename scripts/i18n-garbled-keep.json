@@ -21,7 +21,7 @@
   "ig": ["liveChat.unban"],
   "jv": ["connect.faq"],
   "mag": ["connect.faq"],
-  "mg": ["guide.sections.profile.steps.7", "raffle.faq5A", "walletSetup.biometricPrompt"],
+  "mg": ["guide.sections.profile.steps.7", "walletSetup.biometricPrompt"],
   "ml": ["stages.sfx.shhh"],
   "mr": ["connect.faq"],
   "my": ["connect.faq", "live.statusLive", "liveChat.unban"],

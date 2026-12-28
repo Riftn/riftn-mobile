@@ -11,10 +11,8 @@ import { formatArticlePostDate, formatPostAge, formatPostDate, parsePostTimestam
 import { useCommentCount } from '../../libs/comment-count-store';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "../../context/VideoDownloadContext";
-import { watchedLabel } from "../../i18n/watched-label";
 import { SessionExpiredError } from "../../libs/api.client";
 import { createLogger } from "../../libs/logger";
-import { useIsWatchedVideo } from "../../hooks/useWatchedVideos";
 import { isStreamLive } from '../../libs/live-status';
 import { canShareToMoment } from '../Stories/post-moment';
 import { openPostMoment } from '../../store/stories.store';
@@ -605,7 +603,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // A video carousel's slide plays its own file; everything else stays the post's.
   const playbackTokenId = (item as any).__playbackTokenId ?? tokenId;
   const videoPlaybackUrl = usePlaybackUrl({ tokenId: playbackTokenId, hlsUrl: item.hlsUrl });
-  const isWatchedVideo = useIsWatchedVideo(contentType === "video" || contentType === "short" ? tokenId : undefined);
   // Which post this card is showing. Everything the card remembers about a
   // post (open sheets, edits, a deletion) is held against this, so none of it
   // can follow the card onto a different post.
@@ -3098,7 +3095,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ShopBoard key={`shop-${postKey}`} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                  <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+                  <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
                   {showTranslate && <TranslateButton isTranslated={isTranslated} isLoading={translating} detectedLanguage={translationSourceLang} onTranslate={handleTranslate} onShowOriginal={handleShowOriginal} inline />}
                 </View>
                 {actionBar}
@@ -3592,7 +3589,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         </View>
         {(
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 8, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-            <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+            <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
             {translateButton}
           </View>
         )}
@@ -3882,7 +3879,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats}
           visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)}
           icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"}
-          count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`}
+          count={formatCompactNumber(views)}
         />
         {isLive && peakAudience > 0 && (
           <Text style={[META_TEXT, { color: metaGrey }]}>{_copy("copy.e22a9a53a007", { defaultValue: "Peak: " })}{formatCompactNumber(peakAudience)}

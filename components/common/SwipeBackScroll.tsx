@@ -1,4 +1,5 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SwipeBackPan } from '../../hooks/useSwipeBack';
 
@@ -17,4 +18,16 @@ export default function SwipeBackScroll({ children }: { children: React.ReactEle
     return gesture;
   }, [backPan]);
   return <GestureDetector gesture={native}>{children}</GestureDetector>;
+}
+
+/**
+ * The same link for a list on a page that is only sometimes given its own
+ * swipe back (a post opened from the notifications, the Build page opened from
+ * one). Everywhere else iPhone's own page swipe does the work and the list is
+ * left alone. Decided once, so the list is never remounted.
+ */
+export function SwipeBackList({ children }: { children: React.ReactElement }) {
+  const backPan = useContext(SwipeBackPan);
+  const [linked] = useState(() => Platform.OS === 'ios' && !!backPan);
+  return linked ? <SwipeBackScroll>{children}</SwipeBackScroll> : children;
 }

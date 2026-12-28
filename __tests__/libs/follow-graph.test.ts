@@ -10,7 +10,7 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: async (k: string) => { delete mockSecure[k]; },
 }));
 
-import { __setFollowSignDelayForTests, keyMessage, proofMessage, signFollow } from '../../libs/follow-graph';
+import { __setFollowSignDelayForTests, keyMessage, proofMessage, signFollow, turnOffFollowSigning, turnOnFollowSigning } from '../../libs/follow-graph';
 
 __setFollowSignDelayForTests(0);
 
@@ -74,3 +74,13 @@ it('signs a big backlog a few at a time, never hundreds in one go', async () => 
     Date.now = now;
   }
 }, 30_000);
+
+it('turning it back on after a restart opens the locked wallet through the session', async () => {
+  await turnOffFollowSigning(W);
+  setSigningProvider(null);
+  setEoaSigningProvider(null);
+  const asked: string[] = [];
+  const locked = { request: async ({ method }: { method: string }) => { asked.push(method); setEoaSigningProvider(provider); return true; } };
+  expect(await turnOnFollowSigning(W, locked)).toBe(true);
+  expect(asked[0]).toBe('dehub_openWallet');
+});

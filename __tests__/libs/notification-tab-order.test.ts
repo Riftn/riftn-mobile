@@ -20,4 +20,12 @@ describe('orderNotificationTabKeys', () => {
       livestreams: 0,
     }, 'all')).toEqual(['all', 'likes', 'comments', 'livestreams']);
   });
+
+  it('keeps the last tab at the end, however much of it is unread', () => {
+    expect(orderNotificationTabKeys(tabs, {
+      likes: 2,
+      comments: 9,
+      livestreams: 0,
+    }, 'all', 'comments')).toEqual(['all', 'likes', 'livestreams', 'comments']);
+  });
 });

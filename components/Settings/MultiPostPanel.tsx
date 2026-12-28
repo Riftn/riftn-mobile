@@ -16,7 +16,7 @@ import { useUser } from "../../context/AuthContext";
 import { toastTokensShort } from "../../libs/riftn-pay";
 import { toastError, toastSuccess } from "../../libs/toast";
 import {
-  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
+  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundlePriceUsd, creditsFor,
 } from "../../libs/social-pricing";
 import {
   MULTIPOST_PLATFORMS, MULTIPOST_REDIRECT, PLATFORM_NAMES,
@@ -137,7 +137,6 @@ const MultiPostPanel: React.FC = () => {
   const { wallet, status, buying, connecting, handleConnect, handleDisconnect, handleBuy: buy } = useMultipostSetup();
 
   const credits = BUNDLE_STOPS[stopIndex];
-  const discount = bundleDiscount(credits);
   const total = bundlePriceUsd(credits);
   const accounts = status.data?.accounts ?? [];
   const connected = new Set(accounts.filter((a) => !a.pending).map((a) => a.platform));
@@ -170,10 +169,7 @@ const MultiPostPanel: React.FC = () => {
         <Divider />
         <View className="px-4 py-4">
           <View className="flex-row justify-between items-baseline mb-2">
-            <Text className="text-white text-base leading-5 font-medium">{t("multiPost.topUpTitle")}</Text>
-            <Text className="text-emerald-400 text-sm">
-              {discount > 0 ? t("multiPost.discount", { percent: Math.round(discount * 100) }) : ""}
-            </Text>
+            <Text className="text-white text-base leading-5 font-medium">{t("multiPost.addCredits")}</Text>
           </View>
           <Slider
             minimumValue={0}
@@ -184,7 +180,7 @@ const MultiPostPanel: React.FC = () => {
             minimumTrackTintColor="#F4F4F5"
             maximumTrackTintColor="rgba(255,255,255,0.18)"
             thumbTintColor="#FFFFFF"
-            accessibilityLabel={t("multiPost.topUpTitle")}
+            accessibilityLabel={t("multiPost.addCredits")}
           />
           <View className="flex-row justify-between">
             {BUNDLE_STOPS.map((s) => (
@@ -195,7 +191,7 @@ const MultiPostPanel: React.FC = () => {
             <View className="flex-1 mr-3">
               <Text className="text-white font-semibold">{t("multiPost.topUpCredits", { count: credits })}</Text>
               <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                {t("multiPost.total", { usd: total.toFixed(2) })} · {t("multiPost.perCredit", { price: (total / credits).toFixed(3) })}
+                {t("multiPost.total", { usd: total.toFixed(2) })} · {t("multiPost.perCredit", { price: CREDIT_PRICE_USD.toFixed(2) })}
               </Text>
             </View>
             <TouchableOpacity

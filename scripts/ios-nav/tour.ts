@@ -154,7 +154,7 @@ const PAGES = [
   "Leaderboard", "Top100", "Stats", "Communities", "Creators", "Events", "Stages", "Cinema", "TV",
   "YourVideos", "LikedVideos", "SavedPosts", "MyLibrary", "Drafts", "UploadQueue", "Earnings", "Affiliate",
   "Premium", "Pricing", "SuperPowers", "Usernames", "Accounts", "Packs", "Fractions", "NftMarket",
-  "Governance", "Dao", "Launchpad", "Raffle", "Dex", "Dpay", "DePin", "Converter",
+  "Governance", "Dao", "Launchpad", "Dex", "Dpay", "DePin", "Converter",
   "Agents", "Builder", "Apps", "Arcade", "Work", "Creator", "CreatorStudio", "CreatorLearning",
   "Connect", "Compare", "Guide", "Glossary", "Careers", "Ads", "CommandCentre", "Migrate",
 ] as const;

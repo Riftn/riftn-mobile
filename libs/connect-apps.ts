@@ -42,6 +42,7 @@ export const CONNECT_SWITCHES = [
   { id: "create", scopes: ["dehub:generate"] },
   { id: "messages", scopes: ["dehub:messages"] },
   { id: "agents", scopes: ["dehub:agents"] },
+  { id: "gpu", scopes: ["dehub:gpu"] },
   { id: "pay", scopes: ["dehub:spend", "dehub:ads"] },
 ] as const;
 export type ConnectSwitch = (typeof CONNECT_SWITCHES)[number];

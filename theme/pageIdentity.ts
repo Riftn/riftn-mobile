@@ -75,7 +75,6 @@ export const PAGE_IDENTITY_ICONS: Partial<Record<ScreenNames, ThemeIconKey>> = {
   [ScreenNames.CompanyCareers]: 'careers',
   [ScreenNames.Job]: 'careers',
   [ScreenNames.PostJob]: 'careers',
-  [ScreenNames.Raffle]: 'trophy',
   [ScreenNames.Cinema]: 'videos',
   [ScreenNames.Creators]: 'profile',
   [ScreenNames.Premium]: 'subscriptions',

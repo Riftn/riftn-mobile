@@ -16,7 +16,7 @@ import { Buffer } from 'buffer';
 import * as SecureStore from 'expo-secure-store';
 import { Wallet } from 'ethers';
 import { apiClient } from './api.client';
-import { getEoaSigningProvider, getSigningProvider, isExternalSigner, onEoaSigningProvider } from './provider.registry';
+import { getEoaSigningProvider, getSigningProvider, isExternalSigner, onEoaSigningProvider, OPEN_WALLET_METHOD } from './provider.registry';
 
 type Action = 'follow' | 'unfollow';
 interface Pending { action: Action; target: string; at: number }
@@ -67,8 +67,8 @@ export async function personalSign(provider: any, message: string, from: string)
 }
 
 /** The wallet's signature over its key OK, or null when we may not ask now. */
-async function walletSignature(wallet: string, message: string, mayAsk: boolean): Promise<string | null> {
-  const session = getSigningProvider();
+async function walletSignature(wallet: string, message: string, mayAsk: boolean, live?: any): Promise<string | null> {
+  const session = getSigningProvider() ?? live;
   if (isExternalSigner()) {
     if (!mayAsk || Date.now() - (await readJson<number>(DECLINED(wallet), 0)) < DECLINE_MS) return null;
     try {
@@ -80,7 +80,12 @@ async function walletSignature(wallet: string, message: string, mayAsk: boolean)
   }
   // Built-in wallet: only while it is open (the EOA signer is registered).
   const eoa = getEoaSigningProvider();
-  if (typeof eoa?.request !== 'function') return null;
+  if (typeof eoa?.request !== 'function') {
+    // A connected wallet app that came back after a restart is only known to
+    // the session: it signs for itself, and only on a tap.
+    if (!mayAsk || typeof live?.request !== 'function') return null;
+    try { return await personalSign(live, message, wallet); } catch { return null; }
+  }
   try {
     // The account is usually the Safe the key owns: sign as the Safe.
     const accounts: string[] = (await session?.request?.({ method: 'eth_accounts' })) ?? [];
@@ -100,7 +105,7 @@ function walletFor(pk: string): Wallet {
   return builtKey;
 }
 
-async function followKey(wallet: string, mayAsk: boolean): Promise<Wallet | null> {
+async function followKey(wallet: string, mayAsk: boolean, live?: any): Promise<Wallet | null> {
   let pk = await SecureStore.getItemAsync(KEY(wallet)).catch(() => null);
   if (pk && (await AsyncStorage.getItem(OK(wallet)).catch(() => null)) === '1') return walletFor(pk);
   if ((await readJson<number>(DECLINED(wallet), 0)) > Date.now()) return null; // turned off
@@ -112,7 +117,7 @@ async function followKey(wallet: string, mayAsk: boolean): Promise<Wallet | null
   // wallet never does), so this must not work the public key out each time.
   const key = walletFor(pk);
   const issuedAt = new Date();
-  const signature = await walletSignature(wallet, keyMessage(wallet, key.address.toLowerCase(), issuedAt), mayAsk);
+  const signature = await walletSignature(wallet, keyMessage(wallet, key.address.toLowerCase(), issuedAt), mayAsk, live);
   if (!signature) return null;
   const res: any = await apiClient.post('/follow_graph/keys', { key: key.address, issuedAt: issuedAt.toISOString(), signature }, { isAuthRequired: true }).catch(() => null);
   if (!(res?.data ?? res)?.status) return null;
@@ -163,8 +168,8 @@ async function upload(wallet: string, key: Wallet, items: Pending[], budget: { l
 
 let flushing: Promise<void> | null = null;
 
-async function flush(wallet: string, mayAsk: boolean) {
-  const key = await followKey(wallet, mayAsk);
+async function flush(wallet: string, mayAsk: boolean, live?: any) {
+  const key = await followKey(wallet, mayAsk, live);
   if (!key) return;
   const budget = { left: SIGNS_PER_RUN };
   const outbox = await readJson<Pending[]>(OUTBOX(wallet), []);
@@ -200,9 +205,9 @@ async function flush(wallet: string, mayAsk: boolean) {
   }
 }
 
-function run(wallet: string, mayAsk: boolean) {
+function run(wallet: string, mayAsk: boolean, live?: any) {
   if (flushing) return flushing;
-  flushing = flush(wallet, mayAsk).catch(() => undefined).finally(() => { flushing = null; });
+  flushing = flush(wallet, mayAsk, live).catch(() => undefined).finally(() => { flushing = null; });
   return flushing;
 }
 
@@ -235,16 +240,22 @@ export async function followSigningOn(wallet: string): Promise<boolean> {
   return (await AsyncStorage.getItem(OK(w)).catch(() => null)) === '1';
 }
 
-/** Settings "Turn on": asks now, even after an earlier no. */
-export async function turnOnFollowSigning(wallet: string): Promise<boolean> {
+/**
+ * Settings "Turn on": asks now, even after an earlier no. `live` is the
+ * session's provider (AuthContext): after the app restarts the registry is
+ * empty until the wallet opens, so it is the only one that can open it.
+ */
+export async function turnOnFollowSigning(wallet: string, live?: any): Promise<boolean> {
   const w = wallet.toLowerCase();
   await AsyncStorage.multiRemove([DECLINED(w), BACKFILLED(w)]).catch(() => {});
   if (!isExternalSigner() && typeof getEoaSigningProvider()?.request !== 'function') {
     // Built-in wallet locked: this tap may open it.
-    const { OPEN_WALLET_METHOD } = await import('./provider.registry');
-    await getSigningProvider()?.request?.({ method: OPEN_WALLET_METHOD }).catch(() => null);
+    try { await (live ?? getSigningProvider())?.request?.({ method: OPEN_WALLET_METHOD }); }
+    catch (e) { if ((e as Error)?.name === 'WalletLockedError') return false; }
   }
-  await run(w, true);
+  // A quiet catch-up already running may not ask, so it can't stand in for this.
+  if (flushing) await flushing;
+  await run(w, true, live);
   return followSigningOn(w);
 }
 

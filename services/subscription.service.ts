@@ -307,7 +307,7 @@ export function setSubscriptionRenewal(sub: Subscription, enabled: boolean) {
   }, { isAuthRequired: true });
 }
 
-/** Tell the API a plan is now listed on chain, so it can verify and publish it. */
+/** Put a plan on sale. The server checks it is the caller's own. */
 export async function confirmPlanPublished(planId: string, chainId: number): Promise<void> {
   await apiClient.post("/plan/webhook/create", { planId, chainId, isSuccess: true });
 }
