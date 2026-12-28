@@ -103,7 +103,6 @@ import TapReactionLayer from "./components/Home/TapReactionLayer";
 
 import UploadRuntimeHost from "./components/Upload/UploadRuntimeHost";
 import PostLandingOverlay from "./components/Upload/PostLandingOverlay";
-import ChristmasIntroOnce from "./components/Christmas/ChristmasIntroOnce";
 import { setUploadCacheKey, hydrateUploadStore, clearUploadStore } from "./store/upload.store";
 import { CallProvider } from "./context/CallContext";
 import CallModalsHost from "./components/Call/CallModalsHost";
@@ -821,8 +820,6 @@ const BootGate: React.FC = () => {
       {coverMounted && (
         <MagneticDockCover reveal={revealStarted} enabled={dockLaunch} early={early} onDrawn={handOffSplash} onComplete={() => { markLaunchMotionStarted(); setCoverMounted(false); }} />
       )}
-      {/* December: a short snowy intro as the preloader lifts (off in Settings). */}
-      <ChristmasIntroOnce />
     </>
   );
 };

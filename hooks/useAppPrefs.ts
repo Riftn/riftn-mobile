@@ -103,8 +103,6 @@ const KEYS = {
   navCentre: 'riftn.nav.centre',
   // Groups switch at the top of Messages, web's key (lib/messages-groups).
   messagesGroups: 'riftn.messages.groups',
-  // December snow intro on open (libs/christmasIntro), web's key.
-  christmasIntro: 'riftn.christmasIntro',
   // Christmas decorations until 6 January (libs/christmasDecor), web's key.
   christmasDecor: 'riftn.christmasDecor',
   // Menu drawer grouping (libs/menuLayout), web's key.
@@ -172,8 +170,6 @@ export interface AppPrefs {
   navCentre: 'theme' | 'plus' | 'camera' | 'riftn';
   /** Group, channel and community chats listed in Messages. On by default. */
   messagesGroups: boolean;
-  /** December snow intro when the app opens (libs/christmasIntro). On by default. */
-  christmasIntro: boolean;
   /** Christmas icons, hats, bow and lights on the nav (libs/christmasDecor). Off by default. */
   christmasDecor: boolean;
 }
@@ -232,7 +228,6 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   navFives: false,
   navCentre: 'theme',
   messagesGroups: true,
-  christmasIntro: true,
   christmasDecor: false,
 };
 
@@ -340,7 +335,6 @@ function init() {
         navFives: parseBool(get('navFives'), DEFAULT_APP_PREFS.navFives),
         navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
-        christmasIntro: parseBool(get('christmasIntro'), DEFAULT_APP_PREFS.christmasIntro),
         christmasDecor: parseBool(get('christmasDecor'), DEFAULT_APP_PREFS.christmasDecor),
         postLanding: (() => {
           const stored = get('postLanding');
