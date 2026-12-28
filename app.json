@@ -1,0 +1,89 @@
+{
+  "expo": {
+    "name": "Riftn TV",
+    "slug": "dehubtv",
+    "owner": "dehubapp",
+    "scheme": "dehubtv",
+    "version": "0.4.8",
+    "runtimeVersion": "tv-0.4.8",
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/37df34cf-656d-40cb-a2b7-80a6dbd3dd97",
+      "requestHeaders": {
+        "expo-channel-name": "tv-production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#010305"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "com.riftn.tv",
+      "versionCode": 12,
+      "icon": "./assets/icon.png",
+      "allowBackup": false,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.riftn.tv",
+      "jsEngine": "hermes"
+    },
+    "plugins": [
+      [
+        "@react-native-tvos/config-tv",
+        {
+          "isTV": true,
+          "androidTVBanner": "./assets/tv-banner.png",
+          "androidTVRequired": true,
+          "tvosDeploymentTarget": "15.1"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 24,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#010305",
+          "image": "./assets/splash.png",
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-video",
+      "expo-font",
+      "expo-image"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "37df34cf-656d-40cb-a2b7-80a6dbd3dd97"
+      }
+    }
+  }
+}

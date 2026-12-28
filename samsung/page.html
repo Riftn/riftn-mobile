@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Riftn TV</title>
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html, body, #root { height: 100%; margin: 0; background: #010305; }
+      body { overflow: hidden; cursor: default; }
+      #root { display: flex; }
+      /* The app draws its own focus. */
+      * { outline: none !important; -webkit-tap-highlight-color: transparent; }
+      ::-webkit-scrollbar { display: none; }
+    </style>
+    <script>
+      // Only the store package may frame this page, never another website.
+      var frames = location.ancestorOrigins;
+      if (frames.length && /^http/.test(frames[0])) location.replace('about:blank');
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="%BUNDLE%" defer></script>
+  </body>
+</html>

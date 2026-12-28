@@ -1,0 +1,54 @@
+schema-version = 1
+
+[package]
+# The same id as the Android app: Amazon keeps both versions on one listing.
+id = "com.riftn.tv"
+title = "Riftn TV"
+version = "1.0.0"
+# Has to go up with every upload.
+build-number = 1
+icon = "@image/icon.png"
+
+[os.version]
+min = "2.0"
+target = "2.0"
+
+[needs]
+[components]
+[[components.interactive]]
+id = "com.riftn.tv.main"
+runtime-module = "/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0"
+launch-type = "singleton"
+categories = ["com.amazon.category.main"]
+
+[wants]
+[[wants.service]]
+id = "com.amazon.webview.renderer_service"
+
+# The on-screen keyboard, for search and signing in.
+[[wants.service]]
+id = "com.amazon.inputmethod.service"
+
+# Video and sound.
+[[wants.service]]
+id = "com.amazon.media.server"
+[[wants.service]]
+id = "com.amazon.mediametrics.service"
+[[wants.service]]
+id = "com.amazon.mediabuffer.service"
+[[wants.service]]
+id = "com.amazon.mediatransform.service"
+[[wants.service]]
+id = "com.amazon.audio.stream"
+[[wants.service]]
+id = "com.amazon.audio.control"
+[[wants.service]]
+id = "com.amazon.gipc.uuid.*"
+
+# Screen reader.
+[[wants.service]]
+id = "com.amazon.kepler.ucc.publisher"
+
+[offers]
+[[offers.service]]
+id = "com.amazon.gipc.uuid.*"

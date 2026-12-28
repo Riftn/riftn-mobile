@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Riftn TV</title>
+    <meta name="viewport" content="width=1920, user-scalable=no" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #010305; color: #fff; }
+      body { display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 34px sans-serif; }
+      img { width: 368px; height: 108px; object-fit: contain; }
+      iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
+      iframe.ready { opacity: 1; }
+      #help { visibility: hidden; margin-top: 64px; text-align: center; }
+      #retry { margin-top: 40px; padding: 20px 44px; border: 0; border-radius: 20px; background: #f4f4f5; color: #09090b; font: 600 32px sans-serif; }
+    </style>
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+  </head>
+  <body>
+    <img src="wordmark.png" alt="Riftn" />
+    <div id="help">
+      <div id="text">Could not reach Riftn. Check the connection.</div>
+      <button id="retry">Try again</button>
+    </div>
+    <script>
+      // The app itself is served from riftn.com, so a fix reaches every TV
+      // without a new store review. This page opens it in a frame, does the few
+      // things only a packaged page may do on a Samsung TV, and is what the
+      // viewer sees when the TV has no connection.
+      var HOME = 'https://riftn.com';
+      var APP = HOME + '/samsung-tv/';
+      var WAIT_MS = 30000;
+      // Keys the TV keeps to itself until an app asks for them.
+      var MEDIA_KEYS = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaRewind', 'MediaFastForward'];
+      var help = document.getElementById('help');
+      var retry = document.getElementById('retry');
+      var frame = null;
+      var ready = false;
+      var timer = 0;
+
+      function exit() {
+        if (window.tizen) tizen.application.getCurrentApplication().exit();
+      }
+
+      function holdScreen(on) {
+        try {
+          var state = webapis.appcommon.AppCommonScreenSaverState;
+          webapis.appcommon.setScreenSaver(on ? state.SCREEN_SAVER_OFF : state.SCREEN_SAVER_ON);
+        } catch (error) {
+          // The picture still plays.
+        }
+      }
+
+      function close() {
+        clearTimeout(timer);
+        if (frame) document.body.removeChild(frame);
+        frame = null;
+      }
+
+      function fail() {
+        close();
+        help.style.visibility = 'visible';
+        retry.focus();
+      }
+
+      function open() {
+        if (frame) return;
+        help.style.visibility = 'hidden';
+        frame = document.createElement('iframe');
+        frame.allow = 'autoplay; encrypted-media; fullscreen';
+        frame.src = APP;
+        document.body.appendChild(frame);
+        // A frame does not say that its page failed to load, so this asks too.
+        var probe = new XMLHttpRequest();
+        probe.open('GET', APP + 'version.json?t=' + Date.now());
+        probe.onerror = function () {
+          if (!ready) fail();
+        };
+        probe.send();
+        timer = setTimeout(fail, WAIT_MS);
+      }
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== HOME || !frame || event.source !== frame.contentWindow || !event.data) return;
+        if (event.data.riftnTv === 'ready') {
+          ready = true;
+          clearTimeout(timer);
+          frame.className = 'ready';
+          frame.focus();
+        } else if (event.data.riftnTv === 'exit') exit();
+        else if (event.data.riftnTv === 'holdScreen') holdScreen(event.data.on === true);
+      });
+      window.addEventListener('focus', function () {
+        if (ready && frame) frame.focus();
+      });
+      window.addEventListener('online', open);
+      retry.addEventListener('click', open);
+      document.addEventListener('keydown', function (event) {
+        if (event.keyCode === 10009) exit();
+      });
+      MEDIA_KEYS.forEach(function (key) {
+        try {
+          tizen.tvinputdevice.registerKey(key);
+        } catch (error) {
+          // A remote without that key refuses it. The rest still register.
+        }
+      });
+      open();
+    </script>
+  </body>
+</html>
