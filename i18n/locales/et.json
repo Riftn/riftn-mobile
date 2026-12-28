@@ -1306,7 +1306,6 @@
     "3e284681b695": "Džäss",
     "3e4443e52275": "tundmatu viga",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Tuletavad lisad ei ole praegu saadaval. Proovi uuesti pea aega pärast.",
     "3e9abebf2d88": "Solana transaktsioon on aegunud. Proovi uuesti.",
     "3eff4d981d60": "Selle kontoga ostmiseks vajalik on {{value1}} märki.",
     "3f64cf58aa44": "Võrguviga on rikkeid ühendust tehtud",
@@ -7092,7 +7091,6 @@
     "endSpaceConfirm": "Kas lõpetada \"{{title}}\"? See läheb kõigi jaoks eetrist maha.",
     "endThisStage": "Lõpeta see helituba",
     "ended": "Lõppenud",
-    "hostedBy": "Korraldaja:",
     "hostingEmptyTitle": "Arhiivis pole veel midagi",
     "live": "OTSEÜLEKANNE",
     "liveCount": "({{count}} otse)",
@@ -7526,25 +7524,6 @@
     "lyricsNone": "Laulusõnu ei leitud"
   },
   "transfer": {
-    "arcTitle": "Saada USDC Arc-võrgus",
-    "recipientAddress": "Saaja aadress",
-    "invalidAddress": "Sisesta kehtiv 0x-aadress",
-    "arcFeeNote": "Arc-võrgu tasud makstakse sellelt saldolt USDC-s.",
-    "unlockToSend": "Saatmiseks ava rahakott.",
-    "arcUnavailable": "Arc pole selle konto jaoks praegu saadaval.",
-    "title": "Kanna tokenid üle",
-    "enterAmount": "Sisesta summa:",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Ebapiisav saldo",
-    "toSelfHint": "Sa ei saa endale üle kanda",
-    "searchUser": "Otsi kasutajat",
-    "searchPlaceholder": "Sisesta kasutajanimi või kleebi aadress",
-    "clearRecipient": "Eemalda saaja",
-    "transferringTo": "Ülekanne aadressile",
-    "transferring": "Ülekanne...",
-    "sent": "Ülekanne saadetud",
-    "toSelf": "Sa ei saa endale tokeneid saata",
-    "insufficientOnChain": "Selle tokeni jaoks ebapiisav ahelasaldo"
   },
   "converter": {
     "title": "Impordi video",
@@ -7620,7 +7599,6 @@
     "tips": "Jootrahad",
     "ppv": "PPV",
     "ppvSales": "PPV müük",
-    "total": "Kokku",
     "tipsReceived": "Saadud jootrahad",
     "recentTransactions": "Hiljutised tehingud",
     "tipReceived": "Jootraha saadud"
@@ -8775,19 +8753,14 @@
     "lyricsFailed": "Sõnade loomine ebaõnnestus"
   },
   "assets": {
-    "arcUsdc": "USDC Arc-võrgus",
     "send": "Saada",
-    "topUp": "Lae üles",
     "bridge": "Sild",
     "comingSoon": "tulekul",
-    "title": "Varad",
     "held": "Hoiul",
     "staked": "Panustatud",
-    "gotIt": "Sain aru",
     "otherBalancesNote": "Sinu ülejäänud saldod on ainult võrgus {{network}} (ahel {{chainId}}). {{gas}} on sinu gaasisaldo. Väärtused võivad paar sekundit hilineda. Kanna varad üle võrku {{network}}, et neid siin kasutada.",
     "tokensAndStocks": "Tokenid ja aktsiad",
-    "dhbPositionNote": "See on teie kogu žetooni positsioon – hoitud pluss panustatud, Base'is ja BNB Chainis. Enamik sellest on tavaliselt panustatud, seega on see suurem kui see, mida saate praegu kulutada.",
-    "stakedIncludesUnstaking": "Panustatud žetoonid hõlmavad kõike, mida olete taotlenud tagasi võtta, kuid mida te pole veel tagasi saanud."
+    "dhbPositionNote": "See on teie kogu žetooni positsioon – hoitud pluss panustatud, Base'is ja BNB Chainis. Enamik sellest on tavaliselt panustatud, seega on see suurem kui see, mida saate praegu kulutada."
   },
   "feedCard": {
     "reactionTip": "Rohkemate reaktsioonide jaoks hoia meeldib-nuppu all",
@@ -13860,7 +13833,6 @@
     "launched": "{{symbol}} käivitatud",
     "launching": "Käivitamine…",
     "liveActivity": "Tegevus reaalajas",
-    "marketCap": "Turukapitalisatsioon",
     "max5mb": "Max 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap lõpetamiseni",
     "mockNote": "Faas 1 mock — ketjusse tehingut ei saadeta.",
@@ -14046,7 +14018,6 @@
     "topUpDone": "{{amount}} lisati sinu tellimustõenditele",
     "topUpFailed": "Tellimusmärke ei saanud lisada",
     "untradableTokens": "Need on kättesaamatud märkimismärgid",
-    "withdraw": "Väljamakse",
     "close": "Sulge",
     "tokenAmount": "{{amount}} märk",
     "subscriptionTokensOnly": "Ainult tehisintellekti loomiseks",

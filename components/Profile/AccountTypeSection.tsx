@@ -168,7 +168,7 @@ export default function AccountTypeSection({ settingsRow }: { settingsRow?: bool
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white text-sm"
+            className="rounded-[12px] border border-white/10 bg-white/5 px-4 py-3 text-white text-sm"
           />
           {!emailOk && <Text style={{ color: "#F87171", fontSize: 12 }}>{t("accountType.badEmail")}</Text>}
         </View>

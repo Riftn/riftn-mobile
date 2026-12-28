@@ -53,10 +53,10 @@ export function ArcadePricing({ slug }: { slug: string }) {
         () => setMode(mode === 'daily' ? 'total' : 'daily'))}
       <Text className="text-theme-neutrals-100">{label}</Text>
       <TextInput accessibilityLabel={label} keyboardType="number-pad" value={free} onChangeText={setFree}
-        className="text-theme-neutrals-100" style={{ borderColor: '#888', borderWidth: 1, borderRadius: 8, padding: 10 }} />
+        className="text-theme-neutrals-100" style={{ borderColor: '#888', borderWidth: 1, borderRadius: 12, padding: 10 }} />
       <Text className="text-theme-neutrals-100">{priceLabel}</Text>
       <TextInput accessibilityLabel={priceLabel} keyboardType="number-pad" value={price} onChangeText={setPrice}
-        className="text-theme-neutrals-100" style={{ borderColor: '#888', borderWidth: 1, borderRadius: 8, padding: 10 }} />
+        className="text-theme-neutrals-100" style={{ borderColor: '#888', borderWidth: 1, borderRadius: 12, padding: 10 }} />
       <Text className="text-theme-neutrals-400">{hint}</Text>
       {button('Save pricing', () => void change(true))}
     </>}

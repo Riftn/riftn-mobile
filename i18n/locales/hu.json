@@ -1332,7 +1332,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "ismeretlen hiba",
     "3e630d2964a0": "November",
-    "3e8ec7933cc7": "Feltöltések jelenleg nem elérhetők. Próbálja újra később.",
     "3e9abebf2d88": "A Solana tranzakció lejárt. Próbálja újra.",
     "3eff4d981d60": "{{value1}} tokenek szükséges, hogy megvegye ezt a fiókot.",
     "3f64cf58aa44": "Hálózati hiba a segítővel való kommunikáció során",
@@ -7122,7 +7121,6 @@
     "endSpaceConfirm": "Befejezed: \"{{title}}\"? A hangszoba mindenki számára lekerül az adásból.",
     "endThisStage": "A hangszoba befejezése",
     "ended": "Befejeződött",
-    "hostedBy": "Házigazda:",
     "hostingEmptyTitle": "Még nincs semmi az archívumban",
     "live": "ÉLŐ",
     "liveCount": "({{count}} élő)",
@@ -7556,25 +7554,6 @@
     "lyricsNone": "Nincs dalszöveg"
   },
   "transfer": {
-    "arcTitle": "USDC küldése Arc hálózaton",
-    "recipientAddress": "Címzett címe",
-    "invalidAddress": "Adj meg egy érvényes 0x-címet",
-    "arcFeeNote": "Az Arc hálózati díjait USDC-ben vonjuk le ebből az egyenlegből.",
-    "unlockToSend": "A küldéshez oldd fel a tárcádat.",
-    "arcUnavailable": "Az Arc jelenleg nem érhető el ehhez a fiókhoz.",
-    "title": "Tokenek átutalása",
-    "enterAmount": "Add meg az összeget:",
-    "balance": "Egyenleg: {{balance}}",
-    "insufficient": "Nincs elég egyenleg",
-    "toSelfHint": "Nem utalhatsz saját magadnak",
-    "searchUser": "Felhasználó keresése",
-    "searchPlaceholder": "Add meg a felhasználónevet vagy illeszd be a címet",
-    "clearRecipient": "Címzett törlése",
-    "transferringTo": "Átutalás ide:",
-    "transferring": "Átutalás...",
-    "sent": "Átutalás elküldve",
-    "toSelf": "Nem küldhetsz tokeneket saját magadnak",
-    "insufficientOnChain": "Nincs elég láncon lévő egyenleg ehhez a tokenhez"
   },
   "converter": {
     "title": "Videó importálása",
@@ -7650,7 +7629,6 @@
     "tips": "Borravalók",
     "ppv": "PPV",
     "ppvSales": "PPV eladások",
-    "total": "Összesen",
     "tipsReceived": "Kapott borravalók",
     "recentTransactions": "Legutóbbi tranzakciók",
     "tipReceived": "Borravaló érkezett"
@@ -8805,19 +8783,14 @@
     "lyricsFailed": "Nem sikerült dalszöveget készíteni"
   },
   "assets": {
-    "arcUsdc": "USDC az Arc hálózaton",
     "send": "Küldés",
-    "topUp": "Feltöltés",
     "bridge": "Híd",
     "comingSoon": "hamarosan",
-    "title": "Eszközök",
     "held": "Birtokolt",
     "staked": "Stakelve",
-    "gotIt": "Értem",
     "otherBalancesNote": "A többi egyenleged csak a(z) {{network}} hálózaton van ({{chainId}} lánc). A {{gas}} a gázegyenleged. Az értékek pár másodpercet késhetnek. Küldd át az eszközöket a(z) {{network}} hálózatra, hogy itt használhasd őket.",
     "tokensAndStocks": "Tokenek és részvények",
-    "dhbPositionNote": "Ez a teljes token pozíciója – tartott és stakelt, Base és BNB Chain között. A legtöbb általában stakelt, így ez nagyobb, mint amit jelenleg el tud költeni.",
-    "stakedIncludesUnstaking": "A stakelt tokenek magukban foglalják mindazt, amit feloldani kért, de még nem kapott vissza."
+    "dhbPositionNote": "Ez a teljes token pozíciója – tartott és stakelt, Base és BNB Chain között. A legtöbb általában stakelt, így ez nagyobb, mint amit jelenleg el tud költeni."
   },
   "feedCard": {
     "reactionTip": "További reakciókért tartsd lenyomva a Tetszik gombot",
@@ -13886,7 +13859,6 @@
     "launched": "{{symbol}} elindult",
     "launching": "Indítás folyamatban…",
     "liveActivity": "Élő tevékenység",
-    "marketCap": "Piaci kapitalizáció",
     "max5mb": "Max. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap a ballagáshoz",
     "mockNote": "1. fázis próba — nem kerül sor láncon belüli tranzakcióra.",
@@ -14075,7 +14047,6 @@
     "topUpDone": "{{amount}} hozzáadva az előfizetési tokenjeidhez",
     "topUpFailed": "Nem sikerült előfizetési tokeneket hozzáadni",
     "untradableTokens": "Ezek nem forgalomképes előfizetési tokenek",
-    "withdraw": "Kifizetés",
     "close": "Bezárás",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Csak MI-generáláshoz",

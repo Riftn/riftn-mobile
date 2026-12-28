@@ -105,7 +105,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
                 onChangeText={setAmount}
                 editable={!busy}
                 maxLength={6}
-                className="rounded-xl bg-white/10 p-3 text-white"
+                className="rounded-[12px] bg-white/10 p-3 text-white"
               />
               <KitButton label={t("riftTipCredits.send", { defaultValue: "Send tip" })} disabled={!canTip || busy} onPress={tip} />
             </>}

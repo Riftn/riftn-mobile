@@ -601,7 +601,6 @@
     "3e284681b695": "Jaas",
     "3e4443e52275": "khalad aan la garanayn",
     "3e630d2964a0": "Nofeembar",
-    "3e8ec7933cc7": "Ku-shubashadu hadda lama heli karo. Isku day mar kale dhowaan.",
     "3e9abebf2d88": "Isgaadhsiinta Solana way dhammaatay. fadlan isku day mar kale.",
     "3eff4d981d60": "Waxaad u baahan tahay {{value1}} calaamado si aad u iibsato koontadan.",
     "3f64cf58aa44": "Cilad shabakadeed markii lala hadlayay caawiyaha",
@@ -7108,7 +7107,6 @@
     "endSpaceConfirm": "Ma dhammaynaysaa “{{title}}”? Baahintu way u joogsan doontaa qof walba.",
     "endThisStage": "Dhammee qolkan codka",
     "ended": "Waa dhammaaday",
-    "hostedBy": "Waxaa martigeliyay",
     "hostingEmptyTitle": "Kaydka wax weli kuma jiraan",
     "live": "TOOS",
     "liveCount": "({{count}} toos ah)",
@@ -7542,25 +7540,6 @@
     "lyricsNone": "Erayo lama helin"
   },
   "transfer": {
-    "arcTitle": "Dir USDC ee Arc",
-    "recipientAddress": "Cinwaanka qaataha",
-    "invalidAddress": "Geli cinwaan 0x sax ah",
-    "arcFeeNote": "Khidmadaha shabakadda Arc waxaa lagu bixiyaa USDC haraagan.",
-    "unlockToSend": "Fur boorsadaada si aad u dirto.",
-    "arcUnavailable": "Arc hadda looma heli karo koontadan.",
-    "title": "Wareeji tokens",
-    "enterAmount": "Geli lacagta",
-    "balance": "Haraaga: {{balance}}",
-    "insufficient": "Haraag aan ku filnayn",
-    "toSelfHint": "Naftaada uma wareejin kartid",
-    "searchUser": "Raadi isticmaale",
-    "searchPlaceholder": "Geli magaca isticmaalaha ama dheji ciwaanka",
-    "clearRecipient": "Tirtir qaataha",
-    "transferringTo": "Waxaa loo wareejinayaa",
-    "transferring": "Waa la wareejinayaa...",
-    "sent": "Wareejinta waa la diray",
-    "toSelf": "Naftaada uma diri kartid tokens",
-    "insufficientOnChain": "Haraaga silsiladda kuma filna tokenkan"
   },
   "converter": {
     "title": "Soo dhig video",
@@ -7636,7 +7615,6 @@
     "tips": "Talooyin",
     "ppv": "PPV",
     "ppvSales": "Iibka PPV",
-    "total": "Wadarta",
     "tipsReceived": "Tips la helay",
     "recentTransactions": "Macaamilada dhawaan",
     "tipReceived": "Tip la helay"
@@ -8783,19 +8761,14 @@
     "lyricsFailed": "Lama abuuri karin erayada"
   },
   "assets": {
-    "arcUsdc": "USDC ee Arc",
     "send": "Dir",
-    "topUp": "Shubo",
     "bridge": "Buundo",
     "comingSoon": "dhawaan",
-    "title": "Hantida",
     "held": "La hayo",
     "staked": "La dhigay",
-    "gotIt": "Waan fahmay",
     "otherBalancesNote": "Hadhaagaaga kale waxay ku jiraan {{network}} (silsilada {{chainId}}) oo keliya. {{gas}} waa hadhaaga gaaska. Qiimayaashu waxay daahi karaan dhowr ilbiriqsi. U wareeji hantida {{network}} si aad halkan uga isticmaasho.",
     "tokensAndStocks": "Calaamadaha & Kaydka",
-    "dhbPositionNote": "Tani waa dhammaan boqolkiiba token-kaaga — la haysto iyo kaydinta, dhammaan Base iyo BNB Chain. Intooda badan waxa la kaydiyaa, markaa tani waa ka weyn tahay waxa aad hadda isticmaali karto.",
-    "stakedIncludesUnstaking": "Token-ka kaydsan waxa ka mid ah wax kasta oo aad codsatay in la furo laakiin aan weli helin."
+    "dhbPositionNote": "Tani waa dhammaan boqolkiiba token-kaaga — la haysto iyo kaydinta, dhammaan Base iyo BNB Chain. Intooda badan waxa la kaydiyaa, markaa tani waa ka weyn tahay waxa aad hadda isticmaali karto."
   },
   "feedCard": {
     "reactionTip": "Falcelin dheeraad ah, ku hay badhanka jeclaysiga",
@@ -13869,7 +13842,6 @@
     "launched": "{{symbol}} bilaabay",
     "launching": "Waa la bilaabayaa…",
     "liveActivity": "Dhaqdhaqaaqa tooska ah",
-    "marketCap": "Suuqa suuqa",
     "max5mb": "Ugu badnaan 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap ilaa qalinjabinta",
@@ -14054,7 +14026,6 @@
     "topUpDone": "{{amount}} lagu daray calaamadahaaga isdiiwaangelinta",
     "topUpFailed": "Ma ku dari karo calaamadaha isdiiwaangelinta",
     "untradableTokens": "Kuwani waa calaamadaha isdiiwaangelinta ee aan la iibsan karin",
-    "withdraw": "Ka noqoshada",
     "close": "Xir",
     "tokenAmount": "{{amount}} calaamado",
     "subscriptionTokensOnly": "Waayo, jiilka AI kaliya",

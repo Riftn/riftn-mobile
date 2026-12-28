@@ -596,7 +596,6 @@
     "3e284681b695": "Jaaz",
     "3e4443e52275": "dogoggora hin beekamne",
     "3e630d2964a0": "Sadaasa",
-    "3e8ec7933cc7": "Top-ups yeroo ammaa hin jiran. Xiqqaachuu booda irra deebi'ii yaali.",
     "3e9abebf2d88": "Gurgurtaa Solanaa xumurameera. Maaloo irra deebi'ii yaali.",
     "3eff4d981d60": "Akkaawuntii kana bituuf {{value1}} tokkenoota si barbaachisa.",
     "3f64cf58aa44": "Dogoggora neetworkii gargaaraa wajjin haasa'uun",
@@ -7123,7 +7122,6 @@
     "endSpaceConfirm": "“{{title}}” xumuruu? Tamsaasni nama hundaaf ni dhaabata.",
     "endThisStage": "Kutaa sagalee kana xumuri",
     "ended": "Xumurame",
-    "hostedBy": "Keessummeessaa",
     "hostingEmptyTitle": "Kuusaa keessa ammatti homaa hin jiru",
     "live": "KALLATTII",
     "liveCount": "({{count}} kallattii)",
@@ -7557,25 +7555,6 @@
     "lyricsNone": "Jechoonni hin argamne"
   },
   "transfer": {
-    "arcTitle": "USDC Arc irratti ergi",
-    "recipientAddress": "Teessoo fudhataa",
-    "invalidAddress": "Teessoo 0x sirrii galchi",
-    "arcFeeNote": "Kaffaltiin networkii Arc herrega kana irraa USDC'n kaffalama.",
-    "unlockToSend": "Erguuf boorsaa kee bani.",
-    "arcUnavailable": "Arc amma herrega kanaaf hin argamu.",
-    "title": "Tokenoota dabarsi",
-    "enterAmount": "Hamma galchi:",
-    "balance": "Hafee: {{balance}}",
-    "insufficient": "Hafeen gahaa miti",
-    "toSelfHint": "Ofii keetiif dabarsuu hin dandeessu",
-    "searchUser": "Fayyadamaa barbaadi",
-    "searchPlaceholder": "Maqaa fayyadamaa galchi ykn teessoo maxxansi",
-    "clearRecipient": "Fudhataa haqi",
-    "transferringTo": "Gara dabarsaa jira",
-    "transferring": "Dabarsaa jira...",
-    "sent": "Dabarsi ergameera",
-    "toSelf": "Ofii keetiif tokenoota erguu hin dandeessu",
-    "insufficientOnChain": "Tokenii kanaaf hafeen chain irraa gahaa miti"
   },
   "converter": {
     "title": "Viidiyoo tokko galchi",
@@ -7651,7 +7630,6 @@
     "tips": "Yaada gorsaa",
     "ppv": "PPV",
     "ppvSales": "Gurgurtaa PPV",
-    "total": "Walii galaa",
     "tipsReceived": "Tips argame",
     "recentTransactions": "Daldala dhiheenyaa",
     "tipReceived": "Tip argame"
@@ -8798,19 +8776,14 @@
     "lyricsFailed": "Jechoota sirbaa uumuun hin dandaʼamne"
   },
   "assets": {
-    "arcUsdc": "USDC Arc irratti",
     "send": "Ergi",
-    "topUp": "Guuti",
     "bridge": "Riqicha",
     "comingSoon": "dhiyootti",
-    "title": "Qabeenya",
     "held": "Qabame",
     "staked": "Staked ta'e",
-    "gotIt": "Hubadheera",
     "otherBalancesNote": "Baankiin kee kan biroo {{network}} (chain {{chainId}}) irra qofa jira. {{gas}} baankii gaazii keeti. Gatiin sekondii muraasaaf duubatti hafuu dandaʼa. Asitti fayyadamuuf qabeenya gara {{network}} dabarsi.",
     "tokensAndStocks": "Tokens & istookii",
-    "dhbPositionNote": "Kun maarkii kee guutuudha — qabamee fi galchaa, Baase fi BNB Chain irratti. Baayyeen isaa galchaa waan ta'eef, amma itti fayyadamuu hin dandeessu.",
-    "stakedIncludesUnstaking": "Maarkii galchaa keessatti, waan galchaa irraa kaasee, garuu hin argatinis argachuuf jira."
+    "dhbPositionNote": "Kun maarkii kee guutuudha — qabamee fi galchaa, Baase fi BNB Chain irratti. Baayyeen isaa galchaa waan ta'eef, amma itti fayyadamuu hin dandeessu."
   },
   "feedCard": {
     "reactionTip": "Deebii dabalataaf qabduu jaalachuu qabadhu",
@@ -13922,7 +13895,6 @@
     "launched": "{{symbol}} eegalameera",
     "launching": "Eebba...",
     "liveActivity": "Sochii kallattiin",
-    "marketCap": "Kaappitaalaa gabaa",
     "max5mb": "Max 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap gara eebbaatti",
@@ -14106,7 +14078,6 @@
     "topUpDone": "{{amount}} mallattoo maallaqa galchuu keessan irratti dabalameera",
     "topUpFailed": "Mallattoo maallaqa galchuu dabaluu hin dandeenye",
     "untradableTokens": "Kunniin mallattoo maallaqa maallaqaan bitamuu kan hin daldalamneedha",
-    "withdraw": "Gidduutti dhaabuu",
     "close": "Cufuu",
     "tokenAmount": "{{amount}} mallattoolee",
     "subscriptionTokensOnly": "Dhaloota AI qofaaf",

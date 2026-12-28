@@ -74,12 +74,12 @@ export default function JobScreen() {
         <ScrollView contentContainerStyle={[careersStyles.content, { paddingTop: 0, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {isLoading && <PageContentSkeleton shape="article" count={4} />}
           {error && !company ? (missing ? (
-            <PageEmpty icon="careers" title={t("careers.noCompany")} action={<KitButton variant="quiet" label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
+            <PageEmpty icon="careers" title={t("careers.noCompany")} action={<KitButton label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (
             <LoadErrorState onRetry={refetch} />
           )) : null}
           {company && !job && (
-            <PageEmpty icon="careers" title={t("careers.jobGone")} body={t("careers.jobGoneBody", { company: company.name })} action={<KitButton variant="quiet" label={t("careers.allJobs")} onPress={openCompany} />} />
+            <PageEmpty icon="careers" title={t("careers.jobGone")} body={t("careers.jobGoneBody", { company: company.name })} action={<KitButton label={t("careers.allJobs")} onPress={openCompany} />} />
           )}
           {company && job && (
             <>

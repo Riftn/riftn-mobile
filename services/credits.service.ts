@@ -31,19 +31,6 @@ export async function getSubscriptionCredits(address?: string | null): Promise<S
   return res?.credits ?? null;
 }
 
-/** Where a subscription-token top-up is sent on `chainId`. */
-export async function getSubscriptionCreditTopUpTarget(
-  chainId: number,
-): Promise<{ chainId: number; dhbToken: string; treasuryAddress: string }> {
-  const res = await apiClient.get<{ topUp?: { chainId: number; dhbToken: string; treasuryAddress: string } }>(
-    `/subscription-credits?chainId=${chainId}`,
-  );
-  if (!res?.topUp?.dhbToken || !res.topUp.treasuryAddress) {
-    throw new Error(_translateCopy("copy.3e8ec7933cc7", { defaultValue: "Top-ups are not available right now. Try again shortly." }));
-  }
-  return res.topUp;
-}
-
 /**
  * Turn a mined DHB transfer into subscription tokens. The API values it at the
  * price when it landed. `pending` means the chain has not caught up; ask again.

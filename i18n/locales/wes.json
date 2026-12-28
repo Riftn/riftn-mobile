@@ -677,7 +677,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "unknown error",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Top-up no go dey now. Try again short while later.",
     "3e9abebf2d88": "Solana transaction don expire. Abeg try again.",
     "3eff4d981d60": "Yu need {{value1}} tokens fo buy dis account.",
     "3f64cf58aa44": "Network error talkin’ wi’ dis assistant",
@@ -7110,7 +7109,6 @@
     "endSpaceConfirm": "You wan end “{{title}}”? Di broadcast go stop fo all man.",
     "endThisStage": "End dis audio room",
     "ended": "E don end",
-    "hostedBy": "Host na",
     "hostingEmptyTitle": "Nothing no dey fo archive yet",
     "live": "LIVE",
     "liveCount": "({{count}} dey live)",
@@ -7528,25 +7526,6 @@
     "newMessage": "{{name}} send you message"
   },
   "transfer": {
-    "arcTitle": "Send USDC fo Arc",
-    "recipientAddress": "Address fo pesin weh i go collect",
-    "invalidAddress": "Put correct 0x address",
-    "arcFeeNote": "Arc network fee go comot fo dis balance fo USDC.",
-    "unlockToSend": "Open ya wallet fo send.",
-    "arcUnavailable": "Arc no dey fo dis account now.",
-    "title": "Transfer token dem",
-    "enterAmount": "Put amount fo",
-    "balance": "Balance: {{balance}}",
-    "insufficient": "Balance no reach",
-    "toSelfHint": "You no fit transfer to yourself",
-    "searchUser": "Search for user",
-    "searchPlaceholder": "Put username or paste adres",
-    "clearRecipient": "Klin recipient",
-    "transferringTo": "Yu di transfer fo",
-    "transferring": "I di transfer...",
-    "sent": "Transfer don send",
-    "toSelf": "You no fit send tokens to yourself",
-    "insufficientOnChain": "On-chain balance no reach for dis token"
   },
   "converter": {
     "title": "Import video",
@@ -7622,7 +7601,6 @@
     "tips": "Tip dem",
     "ppv": "PPV",
     "ppvSales": "PPV weh dem buy",
-    "total": "Total",
     "tipsReceived": "Tips wey you receive",
     "recentTransactions": "Recent transaction dem",
     "tipReceived": "Tip don enta"
@@ -8762,19 +8740,14 @@
     "lyricsFailed": "We no fit generate lyrics"
   },
   "assets": {
-    "arcUsdc": "USDC fo Arc",
     "send": "Send am",
-    "topUp": "Ad moni",
     "bridge": "Bridge",
     "comingSoon": "e di kam",
-    "title": "Asset dem",
     "held": "Wetin you hold",
     "staked": "Wetin you stake",
-    "gotIt": "A don understand",
     "otherBalancesNote": "Yua oda balance dem dey only for {{network}} (chain {{chainId}}). {{gas}} na yua gas balance. Values fit delay small. Bridge or transfer asset go {{network}} mek you fit yus am here.",
     "tokensAndStocks": "Tokens an stocks",
-    "dhbPositionNote": "Dis na your whole tokon posishun — held plus staked, across Base and BNB Chain. Most of am dey staked, so dis one dey big pass wetin you fit spend now.",
-    "stakedIncludesUnstaking": "Tokun tokun we dey stake, na dem wey you ask to unstake but no receive back yet."
+    "dhbPositionNote": "Dis na your whole tokon posishun — held plus staked, across Base and BNB Chain. Most of am dey staked, so dis one dey big pass wetin you fit spend now."
   },
   "feedCard": {
     "quoteHint": "Add yu own word dem",
@@ -13859,7 +13832,6 @@
     "launched": "{{symbol}} launched",
     "launching": "Launching…",
     "liveActivity": "Live activity",
-    "marketCap": "Market cap",
     "max5mb": "Max 5MB",
     "mcap": "Mcap",
     "namePlaceholder": "e.g. Pepe Coin",
@@ -14046,7 +14018,6 @@
     "topUpDone": "We don add {{amount}} for your subscription tokens",
     "topUpFailed": "We no fit add subscription tokens",
     "untradableTokens": "Dis ones na tokens wey you no fit trade",
-    "withdraw": "Comot am",
     "close": "Klos",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Na only for AI generation",

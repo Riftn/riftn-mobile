@@ -81,8 +81,8 @@ const AssetSuggestionsComponent: React.FC<AssetSuggestionsProps> = ({
               <Text className="text-white text-sm font-semibold" numberOfLines={1}>
                 ${item.symbol}
               </Text>
-              <View className="ml-1.5 px-1.5 py-0.5 rounded-md bg-white/10 border border-white/10">
-                <Text className="text-white/50 text-xs font-semibold leading-none">
+              <View className="ml-1.5">
+                <Text className="text-theme-neutrals-400 text-xs">
                   {badge}
                 </Text>
               </View>

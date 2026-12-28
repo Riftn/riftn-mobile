@@ -159,9 +159,9 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
         {(data.currentStreakWeeks > 0 || data.bestStreakWeeks > 0) && (
           <View className="mt-3 flex-row flex-wrap items-center gap-2">
             {data.currentStreakWeeks > 0 && (
-              <View className="flex-row items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-1">
+              <View className="flex-row items-center">
                 <Icon name="Flame" size={12} color="#ffffff" />
-                <Text className="text-white text-[11px] ml-1">
+                <Text className="text-theme-neutrals-400 text-xs ml-1">
                   {t("live.progress.streak", { count: data.currentStreakWeeks })}
                 </Text>
               </View>

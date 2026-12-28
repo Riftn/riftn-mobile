@@ -20,7 +20,7 @@ import Avatar from '../components/common/Avatar';
 import { getAccountSummaries } from '../services/user.service';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageEmpty, usePageTop } from "../components/page/PageKit";
+import { PageEmpty, useGutter, usePageTop } from "../components/page/PageKit";
 import SmartImage from '../components/common/SmartImage';
 import ImageViewerModal from '../components/common/ImageViewerModal';
 import FeedActionBar from '../components/Home/FeedActionBar';
@@ -78,6 +78,7 @@ function MosaicSkeleton() {
 }
 
 export default function CreatorGalleryScreen() {
+  const gutter = useGutter();
   const { t } = useTranslation();
   const nav = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const pageTop = usePageTop(12);
@@ -139,8 +140,8 @@ export default function CreatorGalleryScreen() {
         {iconButton('ChevronRight', t('common.next', { defaultValue: 'Next' }), () => goTo(items[index + 1]?.id), index < 0 || index >= items.length - 1)}</> : undefined} />
     <MenuViewport>
     {id ? <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}>
-      {detail.isLoading ? <View style={{ padding: 12 }}><GalleryCard style={{ height: width * 0.85, opacity: 0.6 }}><View /></GalleryCard></View> : detail.isError ? button(t('common.retry', { defaultValue: 'Retry' }), () => void detail.refetch()) : !item ? <View style={{ padding: 12 }}><GalleryCard><View style={{ padding: 24, alignItems: 'center', gap: 12 }}><Text style={styles.muted}>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</Text>{button(t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}</View></GalleryCard></View> : <>
-        <View style={{ paddingHorizontal: 12, paddingTop: 4 }}><GalleryCard radius={22}>
+      {detail.isLoading ? <View style={{ padding: gutter }}><GalleryCard style={{ height: width * 0.85, opacity: 0.6 }}><View /></GalleryCard></View> : detail.isError ? button(t('common.retry', { defaultValue: 'Retry' }), () => void detail.refetch()) : !item ? <View style={{ padding: gutter }}><GalleryCard><View style={{ padding: 24, alignItems: 'center', gap: 12 }}><Text style={styles.muted}>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</Text>{button(t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}</View></GalleryCard></View> : <>
+        <View style={{ paddingHorizontal: gutter, paddingTop: 4 }}><GalleryCard radius={22}>
         {index >= 0 ? <FlatList ref={pager} data={items} horizontal pagingEnabled initialScrollIndex={index} keyExtractor={row => row.id} showsHorizontalScrollIndicator={false}
           getItemLayout={(_, i) => ({ length: stageWidth, offset: stageWidth * i, index: i })} windowSize={3} initialNumToRender={3}
           onMomentumScrollEnd={event => { const next = items[Math.round(event.nativeEvent.contentOffset.x / stageWidth)]; if (next && next.id !== id) nav.setParams({ id: next.id, commentId: undefined, comment: undefined }); }}
@@ -149,13 +150,13 @@ export default function CreatorGalleryScreen() {
             <View style={styles.stageTool}><Icon name="Maximize2" size={16} color="#fff" /></View></Pressable>} />
           : <MosaicImage item={item} onPress={() => setFullscreen(true)} />}
         </GalleryCard></View>
-        <View style={{ paddingHorizontal: 12, paddingTop: 10 }}><GalleryCard><View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 }}>{item.owner_wallet && <Pressable onPress={() => showUserProfile(author?.username || item.owner_wallet!)} className="flex-row items-center gap-3"><Avatar uri={author?.avatarImageUrl} name={author?.username || item.owner_wallet} size={36} /><Text className="font-bold text-theme-neutrals-100">{author?.displayName || author?.username || item.owner_wallet.slice(0, 6) + '…' + item.owner_wallet.slice(-4)}</Text></Pressable>}<Text className="mt-3 text-lg font-bold text-theme-neutrals-100">{item.title || t('creator.aiGenerationAlt')}</Text><Text style={styles.muted}>{new Date(item.created_at).toLocaleDateString()}</Text>
+        <View style={{ paddingHorizontal: gutter, paddingTop: 10 }}><GalleryCard><View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 }}>{item.owner_wallet && <Pressable onPress={() => showUserProfile(author?.username || item.owner_wallet!)} className="flex-row items-center gap-3"><Avatar uri={author?.avatarImageUrl} name={author?.username || item.owner_wallet} size={36} /><Text className="font-bold text-theme-neutrals-100">{author?.displayName || author?.username || item.owner_wallet.slice(0, 6) + '…' + item.owner_wallet.slice(-4)}</Text></Pressable>}<Text className="mt-3 text-lg font-bold text-theme-neutrals-100">{item.title || t('creator.aiGenerationAlt')}</Text><Text style={styles.muted}>{new Date(item.created_at).toLocaleDateString()}</Text>
           <FeedActionBar liked={!!item.my_reaction && item.my_reaction !== 'dislike'} disliked={item.my_reaction === 'dislike'} saved={item.saved} reposted={false}
             reactionCounts={item.reaction_counts} likeCount={item.likes} dislikeCount={item.dislikes} commentCount={item.comments} repostCount={0} tipCount={0} myReaction={item.my_reaction}
             onLike={() => act('react', { reaction: item.my_reaction ? null : 'like' })} onReact={reaction => act('react', { reaction: item.my_reaction === reaction ? null : reaction })}
             onComment={showComments} onShare={share} onSave={() => act('save', { saved: !item.saved })} onInfo={() => Alert.alert(item.title || t('creator.aiGenerationAlt'), new Date(item.created_at).toLocaleString())} />
         </View></GalleryCard></View>
-        <View onLayout={event => setCommentY(event.nativeEvent.layout.y)} style={{ paddingHorizontal: 12, paddingTop: 10 }}><GalleryCard><View style={{ padding: 10 }}>
+        <View onLayout={event => setCommentY(event.nativeEvent.layout.y)} style={{ paddingHorizontal: gutter, paddingTop: 10 }}><GalleryCard><View style={{ padding: 10 }}>
           {discussion.isLoading && <CommentsSkeleton />}
           {discussion.isError && button(t('common.retry', { defaultValue: 'Retry' }), () => void discussion.refetch())}
           {rows.map((row, i) => {
@@ -180,7 +181,7 @@ export default function CreatorGalleryScreen() {
           }, !draft.trim() || mutation.isPending, true)}
         </View></GalleryCard></View>
       </>}
-    </ScrollView> : <ScrollView contentContainerStyle={{ padding: 12, paddingTop: pageTop, paddingBottom: TAB_BAR_PAGE_END }} scrollEventThrottle={200}
+    </ScrollView> : <ScrollView contentContainerStyle={{ padding: gutter, paddingTop: pageTop, paddingBottom: TAB_BAR_PAGE_END }} scrollEventThrottle={200}
       onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; if (list.hasNextPage && !list.isFetchingNextPage && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) void list.fetchNextPage(); }}>
       {list.isLoading && <MosaicSkeleton />}
       {list.isError && <LoadErrorState gutter={12} onRetry={list.refetch} />}

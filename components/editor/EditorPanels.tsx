@@ -21,6 +21,7 @@ import DuotoneColours from "./DuotoneColours";
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import { CHIP_FADE, FadeEdgeRow } from "../ui/FadeEdgeRow";
 import { EditorRange as Range } from "./EditorRange";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
@@ -142,9 +143,9 @@ export function Chip({ label, active, onPress, icon, disabled }: { label: string
 
 export function ChipRow({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+    <FadeEdgeRow fadeWidth={CHIP_FADE} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
       {children}
-    </ScrollView>
+    </FadeEdgeRow>
   );
 }
 

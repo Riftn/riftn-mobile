@@ -1334,7 +1334,6 @@
     "3e284681b695": "Džiazas",
     "3e4443e52275": "nežinoma klaida",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Papildymai neprieinami dabar. Bandykite vėliau.",
     "3e9abebf2d88": "Solana transakcija išėjo iš laiko. Bandykite dar kartą.",
     "3eff4d981d60": "Šiame parduotuvėje reikia {{value1}} ženklai, kad galėtumėte nusipirkti šį paskyrą.",
     "3f64cf58aa44": "Tinklo klaida ryšiuje su asistentu",
@@ -7135,7 +7134,6 @@
     "endSpaceConfirm": "Baigti „{{title}}“? Transliacija nutrūks visiems.",
     "endThisStage": "Baigti šį garso kambarį",
     "ended": "Baigta",
-    "hostedBy": "Veda",
     "hostingEmptyTitle": "Archyve kol kas nieko nėra",
     "live": "TIESIOGIAI",
     "liveCount": "({{count}} tiesiogiai)",
@@ -7569,25 +7567,6 @@
     "lyricsNone": "Žodžių nerasta"
   },
   "transfer": {
-    "arcTitle": "Siųsti USDC Arc tinkle",
-    "recipientAddress": "Gavėjo adresas",
-    "invalidAddress": "Įveskite galiojantį 0x adresą",
-    "arcFeeNote": "Arc tinklo mokesčiai mokami USDC iš šio likučio.",
-    "unlockToSend": "Atrakinkite piniginę, kad galėtumėte siųsti.",
-    "arcUnavailable": "Arc šiuo metu šiai paskyrai nepasiekiamas.",
-    "title": "Pervesti žetonus",
-    "enterAmount": "Įveskite sumą:",
-    "balance": "Likutis: {{balance}}",
-    "insufficient": "Nepakankamas likutis",
-    "toSelfHint": "Negalite pervesti sau",
-    "searchUser": "Ieškoti naudotojo",
-    "searchPlaceholder": "Įveskite naudotojo vardą arba įklijuokite adresą",
-    "clearRecipient": "Išvalyti gavėją",
-    "transferringTo": "Pervedimas į",
-    "transferring": "Pervedama...",
-    "sent": "Pervedimas išsiųstas",
-    "toSelf": "Negalite siųsti žetonų sau",
-    "insufficientOnChain": "Nepakankamas šio žetono likutis grandinėje"
   },
   "converter": {
     "title": "Importuoti vaizdo įrašą",
@@ -7663,7 +7642,6 @@
     "tips": "Arbatpinigiai",
     "ppv": "PPV",
     "ppvSales": "PPV pardavimai",
-    "total": "Iš viso",
     "tipsReceived": "Gauti arbatpinigiai",
     "recentTransactions": "Naujausios operacijos",
     "tipReceived": "Gauti arbatpinigiai"
@@ -8810,19 +8788,14 @@
     "lyricsFailed": "Nepavyko sukurti žodžių"
   },
   "assets": {
-    "arcUsdc": "USDC Arc tinkle",
     "send": "Siųsti",
-    "topUp": "Papildyti",
     "bridge": "Tiltas",
     "comingSoon": "netrukus",
-    "title": "Turtas",
     "held": "Turima",
     "staked": "Įstatyta",
-    "gotIt": "Supratau",
     "otherBalancesNote": "Kiti jūsų likučiai yra tik {{network}} tinkle (grandinė {{chainId}}). {{gas}} yra jūsų dujų likutis. Reikšmės gali vėluoti kelias sekundes. Perkelkite turtą į {{network}}, kad galėtumėte jį naudoti čia.",
     "tokensAndStocks": "Žetonai ir akcijos",
-    "dhbPositionNote": "Tai visa jūsų žetonų pozicija – laikomi ir statyti, „Base“ ir „BNB Chain“. Dauguma jų paprastai yra statyti, todėl tai yra daugiau nei galite išleisti dabar.",
-    "stakedIncludesUnstaking": "Statyti žetonai apima viską, ką paprašėte atstatyti, bet dar negavote atgal."
+    "dhbPositionNote": "Tai visa jūsų žetonų pozicija – laikomi ir statyti, „Base“ ir „BNB Chain“. Dauguma jų paprastai yra statyti, todėl tai yra daugiau nei galite išleisti dabar."
   },
   "feedCard": {
     "reactionTip": "Daugiau reakcijų – palaikykite paspaudę mygtuką „Patinka“",
@@ -13896,7 +13869,6 @@
     "launched": "{{symbol}} pradėta",
     "launching": "Launching…",
     "liveActivity": "Tiesioginė veikla",
-    "marketCap": "Rinkos kapitalizacija",
     "max5mb": "Maks. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap iki baigimo",
     "mockNote": "1 fazės maketas, nesiunčiama grandininė operacija.",
@@ -14081,7 +14053,6 @@
     "topUpDone": "{{amount}} pridėta prie jūsų prenumeratos žetonų",
     "topUpFailed": "Nepavyko pridėti prenumeratos žetonų",
     "untradableTokens": "Tai yra neprekybiniai prenumeratos žetonai",
-    "withdraw": "Atsiimti",
     "close": "Uždaryti",
     "tokenAmount": "{{amount}} žetonų",
     "subscriptionTokensOnly": "Tik DI generavimui",

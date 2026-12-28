@@ -80,25 +80,6 @@ export function newSavedFolderId() {
   return `f_${Math.random().toString(36).slice(2, 10).padEnd(8, '0')}`;
 }
 
-/** How deep a folder sits (top level = 1). */
-export function savedFolderDepth(folders: SavedFolder[], id: string | null): number {
-  let depth = 0;
-  for (let at = id; at && depth <= MAX_SAVED_FOLDER_DEPTH; depth += 1) at = folders.find(f => f.id === at)?.parent ?? null;
-  return depth;
-}
-
-/** Folders from the top down to `id`, for the breadcrumb. */
-export function savedFolderPath(folders: SavedFolder[], id: string | null): SavedFolder[] {
-  const path: SavedFolder[] = [];
-  for (let at = id; at && path.length <= MAX_SAVED_FOLDER_DEPTH;) {
-    const folder = folders.find(f => f.id === at);
-    if (!folder) break;
-    path.unshift(folder);
-    at = folder.parent;
-  }
-  return path;
-}
-
 /** Every folder in tree order with its depth, for the "Move to folder" list. */
 export function savedFolderTree(folders: SavedFolder[]): { folder: SavedFolder; depth: number }[] {
   const out: { folder: SavedFolder; depth: number }[] = [];

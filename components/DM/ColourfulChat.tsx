@@ -20,7 +20,6 @@ export const CF_CARD_HI = ["rgba(62,44,140,0.94)", "rgba(34,24,88,0.96)"] as con
 export const CF_THEM_BG = "rgba(46,37,108,0.88)";
 export const CF_THEM_LINE = "rgba(167,139,250,0.3)";
 export const CF_INK_2 = "#C9C2F2";
-export const CF_INK_3 = "#A59DE0";
 export const CF_TAB_OFF = "rgba(42,34,100,0.72)";
 export const CF_TAB_LINE = "rgba(167,139,250,0.26)";
 export const CF_CHIP = ["#8B5CFF", "#FF4FA3"] as const;

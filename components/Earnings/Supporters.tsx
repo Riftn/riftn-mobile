@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   empty: { color: MUTED, fontSize: 13, lineHeight: 18, paddingTop: 16 },
   value: { color: INK, fontSize: 15, fontWeight: "700", fontVariant: ["tabular-nums"] },
   total: { color: INK, fontSize: 20, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  card: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "rgba(231,185,74,0.45)", backgroundColor: "rgba(231,185,74,0.13)" },
+  card: { flexDirection: "row", alignItems: "center", gap: 14 },
   under: { overflow: "hidden", backgroundColor: "#0B0B0D" },
   tag: { position: "absolute", bottom: -8, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: GOLD },
   tagText: { color: "#17120a", fontSize: 11, lineHeight: 15, fontWeight: "700" },

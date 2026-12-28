@@ -245,8 +245,8 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
               </Text>
             )}
             {showFollowsYou && relationship?.followsYou && !isSelf && (
-              <View className="bg-theme-neutrals-800 rounded px-1.5 py-0.5 ml-2">
-                <Text className="text-theme-neutrals-300 text-[10px] font-medium">
+              <View className="ml-2">
+                <Text className="text-theme-neutrals-400 text-xs">
                   {t("follow.followsYou")}
                 </Text>
               </View>

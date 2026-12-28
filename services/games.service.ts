@@ -452,6 +452,9 @@ export const playCoinArtUrl = (seedOrPath: number | string) => {
   const origin = (env.API_URL || 'https://api.dehub.io/api').replace(/\/+$/, '').replace(/\/api$/, '');
   return `${origin}${typeof seedOrPath === 'number' ? `/api${PC_API}/art/${seedOrPath}.png` : seedOrPath}`;
 };
+/** "Moon cat (MOON)", or just the name when the short one is the same word. */
+export const playCoinTitle = ({ name, symbol }: { name: string; symbol: string }) =>
+  name.replace(/\s+/g, '').toLowerCase() === symbol.toLowerCase() ? name : `${name} (${symbol})`;
 /** A fresh picture to try: same range the server accepts. */
 export const randomPlayCoinSeed = () => 1 + Math.floor(Math.random() * 2_147_483_646);
 

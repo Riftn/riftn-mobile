@@ -188,7 +188,7 @@ describe('post media presentation', () => {
     expect(video).toContain('screenHeight * INLINE_MAX_SCREEN');
     expect(video).toContain('return fullWidth;');
     expect(video.match(/const posterFit = feedVideoFit/g)).toHaveLength(2);
-    expect(video.match(/contentFit=\{posterFit\}/g)).toHaveLength(3);
+    expect(video.match(/contentFit=\{posterFit\}/g)).toHaveLength(2);
     expect(video).toContain('feedVideoBox(measuredAspect, frameWidth, pictureHeight, videoFit)');
     expect(video).toContain('contentFit={pictureBox ? "fill" : videoFit}');
     expect(video).toContain('const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain)');

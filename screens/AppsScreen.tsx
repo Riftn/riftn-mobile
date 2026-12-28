@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   coverDim: { backgroundColor: "rgba(0,0,0,0.5)" },
   coverIcon: { width: 56, height: 56, borderRadius: 14 },
   coverEdge: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
-  caption: { paddingHorizontal: 4, paddingTop: 10, gap: 2 },
+  caption: { paddingTop: 10, gap: 2 },
   iconFallback: { backgroundColor: "#27272A", alignItems: "center", justifyContent: "center" },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
   nameLine: { flexDirection: "row", alignItems: "center", gap: 4 },

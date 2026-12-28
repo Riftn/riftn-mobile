@@ -1332,7 +1332,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "nepoznata pogreška",
     "3e630d2964a0": "stu",
-    "3e8ec7933cc7": "Nadoplate trenutačno nisu dostupne. Pokušajte ponovno uskoro.",
     "3e9abebf2d88": "Transakcija prema Solani je istekla. Pokušajte ponovno.",
     "3eff4d981d60": "Za kupnju ovog računa potreban vam je {{value1}} tokena.",
     "3f64cf58aa44": "Mrežna pogreška u razgovoru s pomoćnikom",
@@ -7118,7 +7117,6 @@
     "endSpaceConfirm": "Završiti \"{{title}}\"? Prijenos prestaje za sve.",
     "endThisStage": "Završi ovu audio sobu",
     "ended": "Završeno",
-    "hostedBy": "Domaćin",
     "hostingEmptyTitle": "Još ništa u arhivi",
     "live": "UŽIVO",
     "liveCount": "({{count}} uživo)",
@@ -7552,25 +7550,6 @@
     "lyricsNone": "Tekst nije pronađen"
   },
   "transfer": {
-    "arcTitle": "Pošalji USDC na mreži Arc",
-    "recipientAddress": "Adresa primatelja",
-    "invalidAddress": "Unesite valjanu 0x adresu",
-    "arcFeeNote": "Naknade mreže Arc plaćaju se u USDC-u s ovog salda.",
-    "unlockToSend": "Otključajte novčanik za slanje.",
-    "arcUnavailable": "Arc trenutačno nije dostupan za ovaj račun.",
-    "title": "Prijenos tokena",
-    "enterAmount": "Unesi iznos u",
-    "balance": "Stanje: {{balance}}",
-    "insufficient": "Nedovoljno stanje",
-    "toSelfHint": "Ne možeš prenijeti sam sebi",
-    "searchUser": "Pretraži korisnika",
-    "searchPlaceholder": "Unesi korisničko ime ili zalijepi adresu",
-    "clearRecipient": "Ukloni primatelja",
-    "transferringTo": "Prijenos na",
-    "transferring": "Prijenos...",
-    "sent": "Prijenos poslan",
-    "toSelf": "Ne možeš slati tokene samom sebi",
-    "insufficientOnChain": "Nedovoljno stanje na lancu za ovaj token"
   },
   "converter": {
     "title": "Uvezi video",
@@ -7646,7 +7625,6 @@
     "tips": "Napojnice",
     "ppv": "Plaćanje po prijenosu",
     "ppvSales": "PPV prodaja",
-    "total": "Ukupno",
     "tipsReceived": "Primljene napojnice",
     "recentTransactions": "Nedavne transakcije",
     "tipReceived": "Primljena napojnica"
@@ -8801,19 +8779,14 @@
     "lyricsFailed": "Tekst nije moguće generirati"
   },
   "assets": {
-    "arcUsdc": "USDC na mreži Arc",
     "send": "Pošalji",
-    "topUp": "Nadoplati",
     "bridge": "Most",
     "comingSoon": "uskoro",
-    "title": "Imovina",
     "held": "U posjedu",
     "staked": "U stakingu",
-    "gotIt": "Razumijem",
     "otherBalancesNote": "Ostala stanja su samo na {{network}} (lanac {{chainId}}). {{gas}} je vaše stanje za naknade. Vrijednosti mogu kasniti nekoliko sekundi. Prebacite imovinu na {{network}} da biste je koristili ovdje.",
     "tokensAndStocks": "Tokeni i dionice",
-    "dhbPositionNote": "Ovo je vaša cjelokupna pozicija tokena — zadržana plus uložena, na Base i BNB Chainu. Većina je obično uložena, tako da je ovo više nego što možete potrošiti trenutno.",
-    "stakedIncludesUnstaking": "Uloženi tokeni uključuju sve što ste zatražili da se povuče, ali još niste primili natrag."
+    "dhbPositionNote": "Ovo je vaša cjelokupna pozicija tokena — zadržana plus uložena, na Base i BNB Chainu. Većina je obično uložena, tako da je ovo više nego što možete potrošiti trenutno."
   },
   "feedCard": {
     "reactionTip": "Za više reakcija pritisnite i držite gumb Sviđa mi se",
@@ -13885,7 +13858,6 @@
     "launched": "{{symbol}} pokrenuto",
     "launching": "Pokretanje…",
     "liveActivity": "Aktivnost uživo",
-    "marketCap": "Tržišna kapitalizacija",
     "max5mb": "Maks. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap do mature",
     "mockNote": "Faza 1 simulacija — nije poslana nikakva transakcija na blockchainu.",
@@ -14072,7 +14044,6 @@
     "topUpDone": "{{amount}} je dodano u vaše pretplatničke žetone",
     "topUpFailed": "Dodavanje tokena pretplate nije uspjelo",
     "untradableTokens": "To su nemjerljivi pretplatnički tokeni",
-    "withdraw": "Povuci",
     "close": "Zatvori",
     "tokenAmount": "{{amount}} tokena",
     "subscriptionTokensOnly": "Samo za generiranje umjetne inteligencije",

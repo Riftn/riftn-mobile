@@ -390,7 +390,8 @@ const styles = StyleSheet.create({
   pageWrap: { paddingHorizontal: SIDE_INSET },
   pageLeadGap: { width: 8 },
   pageTitle: { fontSize: 24, lineHeight: 30 },
-  pageTabs: { height: PILL_ROW_HEIGHT },
+  // A tab's own 10 of room: this puts its first word under the title.
+  pageTabs: { height: PILL_ROW_HEIGHT, marginStart: -2 },
   lead: { width: LEAD_SLOT_WIDTH, height: PILL_ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
   leadGap: { width: 12 },
   icon: { width: PILL_LEAD_ICON, height: PILL_LEAD_ICON },

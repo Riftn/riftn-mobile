@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   input: {
     flex: 1, minHeight: 42, color: "#fff", fontSize: 14, paddingHorizontal: 12, paddingVertical: 8,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)",
   },
   key: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8,

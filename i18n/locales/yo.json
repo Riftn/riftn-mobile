@@ -653,7 +653,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "àṣìṣe tí a kò mọ̀",
     "3e630d2964a0": "Oṣù Kọkànlá",
-    "3e8ec7933cc7": "Àwọn ìfúnni-kún-ọwọ́ kò sí nílẹ̀ báyìí. Gbìyànjú rẹ̀ lẹ́ẹ̀kan sí i láìpẹ́.",
     "3e9abebf2d88": "Ìṣòwò Solana ti parí. Jọ̀wọ́ gbìyànjú rẹ̀ lẹ́ẹ̀kan sí i.",
     "3eff4d981d60": "O nílò {{value1}} awọn ami-ami láti ra àkántì yìí.",
     "3f64cf58aa44": "Àṣìṣe nẹ́tíwọ́ọ̀kì nígbà tí ó ń bá olùrànlọ́wọ́ sọ̀rọ̀",
@@ -7110,7 +7109,6 @@
     "endSpaceConfirm": "Parí “{{title}}”? Ìtànkálẹ̀ yóò dáwọ́ dúró fún gbogbo ènìyàn.",
     "endThisStage": "Parí yàrá ohùn yìí",
     "ended": "Ó ti parí",
-    "hostedBy": "Olùgbàlejò",
     "hostingEmptyTitle": "Kò sí ohunkóhun nínú ìpamọ́ síbẹ̀",
     "live": "LÁÀYÈ",
     "liveCount": "({{count}} láàyè)",
@@ -7544,25 +7542,6 @@
     "lyricsNone": "A kò rí ọ̀rọ̀ orin"
   },
   "transfer": {
-    "arcTitle": "Fi USDC ránṣẹ́ lórí Arc",
-    "recipientAddress": "Àdírẹ́sì olùgbà",
-    "invalidAddress": "Tẹ àdírẹ́sì 0x tó tọ́ sí i",
-    "arcFeeNote": "A máa ń san owó nẹ́tíwọ̀ọ̀kì Arc ní USDC láti inú ìyókù owó yìí.",
-    "unlockToSend": "Ṣí àpamọ́wọ́ rẹ láti fi ránṣẹ́.",
-    "arcUnavailable": "Arc kò sí fún àkáǹtì yìí báyìí.",
-    "title": "Gbé àwọn tọ́kìn",
-    "enterAmount": "Tẹ iye",
-    "balance": "Ìwọ̀n: {{balance}}",
-    "insufficient": "Ìwọ̀n kò tó",
-    "toSelfHint": "O kò lè gbé sí ara rẹ",
-    "searchUser": "Wá olùmúlò",
-    "searchPlaceholder": "Tẹ orúkọ olùmúlò tàbí lẹ̀ àdírẹ́sì pọ̀",
-    "clearRecipient": "Pa olùgbà rẹ́",
-    "transferringTo": "Ń gbé sí",
-    "transferring": "Ń gbé...",
-    "sent": "A ti fi ìgbé ránṣẹ́",
-    "toSelf": "O kò lè fi tọ́kìn ránṣẹ́ sí ara rẹ",
-    "insufficientOnChain": "Ìwọ̀n orí ẹ̀wọ̀n kò tó fún tọ́kìn yìí"
   },
   "converter": {
     "title": "Wọ́ Video kan",
@@ -7638,7 +7617,6 @@
     "tips": "Àwọn ẹ̀bùn",
     "ppv": "PPV",
     "ppvSales": "Títà PPV",
-    "total": "Àpapọ̀",
     "tipsReceived": "Àwọn ẹ̀bùn tí a gbà",
     "recentTransactions": "Àwọn ìdúnàádúrà tuntun",
     "tipReceived": "A gba ẹ̀bùn"
@@ -8785,19 +8763,14 @@
     "lyricsFailed": "Kò ṣeé ṣe láti kọ ọ̀rọ̀ orin"
   },
   "assets": {
-    "arcUsdc": "USDC lórí Arc",
     "send": "Fi ránṣẹ́",
-    "topUp": "Fikún",
     "bridge": "Afárá",
     "comingSoon": "ń bọ̀",
-    "title": "Àwọn ohun-ìní",
     "held": "Tí a dì mú",
     "staked": "Tí a fi sí staking",
-    "gotIt": "Mo ti gbọ́",
     "otherBalancesNote": "Àwọn ìyókù rẹ wà lórí {{network}} (ẹ̀wọ̀n {{chainId}}) nìkan. {{gas}} ni ìyókù gas rẹ. Àwọn iye lè pẹ́ díẹ̀ ní ìṣẹ́jú-àáyá. Gbé àwọn ohun-ìní lọ sí {{network}} kí o lè lò wọ́n níbí.",
     "tokensAndStocks": "Awọn ami-iṣowo & awọn iṣura",
-    "dhbPositionNote": "Èyí ni gbogbo ipò àmi-òwo rẹ — tí a mú dúró àti tí a fi pamọ́, kárí Base àti BNB Chain. Ọ̀pọ̀lọpọ̀ rẹ̀ ni a máa ń fi pamọ́, nítorí náà èyí tóbi ju ohun tí o lè ná lọ́wọ́lọ́wọ́.",
-    "stakedIncludesUnstaking": "Àwọn àmi-òwo tí a fi pamọ́ ni ohunkóhun tí o ti béèrè láti túmọ̀ sí ṣùgbọ́n tí o kò tíì gbà padà."
+    "dhbPositionNote": "Èyí ni gbogbo ipò àmi-òwo rẹ — tí a mú dúró àti tí a fi pamọ́, kárí Base àti BNB Chain. Ọ̀pọ̀lọpọ̀ rẹ̀ ni a máa ń fi pamọ́, nítorí náà èyí tóbi ju ohun tí o lè ná lọ́wọ́lọ́wọ́."
   },
   "feedCard": {
     "reactionTip": "Di bọ́tìnnì ìfẹ́ mú fún àwọn ìdáhùn míràn",
@@ -13872,7 +13845,6 @@
     "launched": "{{symbol}} ti ṣe ifilọlẹ",
     "launching": "N ṣe ifilọlẹ…",
     "liveActivity": "Iṣẹ ṣiṣe laaye",
-    "marketCap": "Oja fila",
     "max5mb": "Max 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap si ipari",
@@ -14056,7 +14028,6 @@
     "topUpDone": "{{amount}} fi kun si awọn ami ìforúkọsílẹ rẹ",
     "topUpFailed": "Kò lè fi àwọn àmì ìforúkọsílẹ̀ kún un",
     "untradableTokens": "Àwọn wọ̀nyí ni àwọn àmì ìforúkọsílẹ̀ tí a kò lè fà mọ́ra.",
-    "withdraw": "Yiyọ kuro",
     "close": "Pa",
     "tokenAmount": "{{amount}} àmi-ìṣẹ́",
     "subscriptionTokensOnly": "Fún ìran AI nìkan",

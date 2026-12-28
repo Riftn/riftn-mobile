@@ -107,7 +107,7 @@ const DMSettingsSection: React.FC = () => {
               placeholder="0"
               placeholderTextColor="#6b7280"
               accessibilityLabel={t("dm.messagePrice")}
-              className="flex-1 text-white bg-theme-neutrals-900 border border-theme-neutrals-700 rounded-xl px-3.5 h-11 text-sm"
+              className="flex-1 text-white bg-theme-neutrals-900 border border-theme-neutrals-700 rounded-[12px] px-3.5 h-11 text-sm"
             />
             <SettingsButton label={t("common.save")} disabled={!dm.canSaveFee} busy={dm.feeSaving} onPress={() => void dm.saveFee()} />
           </View>

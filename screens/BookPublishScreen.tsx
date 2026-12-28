@@ -25,7 +25,7 @@ import { Buffer } from "buffer";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import CustomSwitch from "../components/ui/CustomSwitch";
-import { KitButton, PageEmpty, ScenePane, useFlatPage } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useFlatPage, useGutter } from "../components/page/PageKit";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
@@ -124,6 +124,7 @@ function postIdOf(v: string): number | null {
 }
 
 export default function BookPublishScreen() {
+  const gutter = useGutter();
   const { params } = useRoute<RouteProp<AppStackParamList, ScreenNames.BookPublish>>();
   const editSlug = params?.edit;
   const tx = useBooksCopy();
@@ -704,7 +705,7 @@ export default function BookPublishScreen() {
       />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

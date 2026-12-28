@@ -51,7 +51,7 @@ import Icon from "../components/ui/Icon";
 import Avatar from "../components/common/Avatar";
 import { getArcadeGame } from "../config/arcade-games";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, ScenePane, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, ScenePane, useGutter, useKitColors } from "../components/page/PageKit";
 import { Image } from "expo-image";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { supabase } from "../services/supabase";
@@ -337,6 +337,7 @@ const ChessLadder = ({ wallet }: { wallet: string | null }) => {
 const BANNER_WAIT_MS = 1500;
 
 const ArcadeChessOnlineScreen = () => {
+  const gutter = useGutter();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
@@ -791,7 +792,7 @@ const ArcadeChessOnlineScreen = () => {
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader title={getArcadeGame('kings-gambit')?.title ?? t("arcade.chessOnline.title")} onBackPress={leaveScreen} />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.content, { paddingHorizontal: gutter, paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
         <ScenePane gutter={12} style={styles.banner}>
@@ -876,7 +877,7 @@ const ArcadeChessOnlineScreen = () => {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: 12, paddingTop: 8, gap: 10 },
+  content: { paddingTop: 8, gap: 10 },
   banner: { gap: 12 },
   bannerImage: { width: "100%", aspectRatio: 3, borderRadius: 10 },
   card: { gap: 12 },

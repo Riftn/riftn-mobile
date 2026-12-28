@@ -57,8 +57,8 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
         <View className="flex-1 min-w-0">
           <View className="flex-row flex-wrap items-center gap-2">
             <Text numberOfLines={1} className="text-white text-base font-semibold">{pet.name}</Text>
-            <View className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5">
-              <Text className="text-white/80 text-[11px]">{t(`streamPet.stage.${pet.stage}`)}</Text>
+            <View>
+              <Text className="text-theme-neutrals-400 text-xs">{t(`streamPet.stage.${pet.stage}`)}</Text>
             </View>
             {onHide ? (
               <TouchableOpacity

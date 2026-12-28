@@ -355,7 +355,7 @@ function CheckoutSheetInner({
                     onChangeText={setNotes}
                     placeholder={t("liveShop.notePlaceholder")}
                     placeholderTextColor="#52525b"
-                    className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm"
+                    className="bg-white/5 border border-white/10 rounded-[12px] px-3 py-2.5 text-white text-sm"
                   />
                 </View>
                 {tokenBalance !== null && Number.isFinite(tokenBalance) ? (

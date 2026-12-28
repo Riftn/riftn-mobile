@@ -15,8 +15,8 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { getAccountProfile } from "../../services/user.service";
-import { useIsPremium } from "../../hooks/usePremiumStatus";
-import { PremiumTick } from "../Premium/PremiumMark";
+import { usePremiumLook } from "../../hooks/usePremiumStatus";
+import { PremiumArt } from "../Premium/PremiumMark";
 import { useAutoSave } from "../../hooks/useAutoSave";
 import { useStreamerProgress } from "../../hooks/useStreamerProgress";
 import { useEarlyAccess, useEarlySupporter } from "../../hooks/useEarlyAccess";
@@ -103,17 +103,17 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
   const early = useEarlySupporter(address, user?.username ?? null, visible && earlyOpen).data;
   const museum = useMilestones(visible ? address : undefined).data;
   const category = categoryBadgeFor(customs);
-  const tick = useIsPremium(address);
+  const mark = usePremiumLook(address);
   const has = useCallback((id: NameBadgeId): boolean => {
     if (preview) return true;
     switch (id) {
-      case "nft": return !!badgeImage || tick;
+      case "nft": return !!badgeImage || !!mark;
       case "streamer": return !!(streamer && streamer.totalStreams > 0 && streamerCard);
       case "early": return earlyOpen && !!early && early.shipped >= 1 && showEarlySupporterBadge(customs, !!museum && !museum.hidden);
       case "category": return !!category;
       default: return false;
     }
-  }, [preview, badgeImage, tick, streamer, streamerCard, earlyOpen, early, customs, museum, category]);
+  }, [preview, badgeImage, mark, streamer, streamerCard, earlyOpen, early, customs, museum, category]);
 
   const ids = useMemo(() => layoutToList(layout, has), [layout, has]);
   const commit = useCallback((next: string[]) => setLayout((prev) => listToLayout(next, prev)), []);
@@ -138,7 +138,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
 
   const art = (id: NameBadgeId): React.ReactNode => {
     switch (id) {
-      case "nft": return tick ? <PremiumTick size={ART} /> : badgeImage ? <BadgeArtwork source={badgeImage as any} contentFit="contain" style={getProfileBadgeStyle(badgeImage as number, ART, ART)} /> : null;
+      case "nft": return mark ? <PremiumArt look={mark} size={ART} /> : badgeImage ? <BadgeArtwork source={badgeImage as any} contentFit="contain" style={getProfileBadgeStyle(badgeImage as number, ART, ART)} /> : null;
       case "streamer": return <StreamerBadge address={address || (preview ? PREVIEW_STREAMER : "")} size={ART} />;
       case "early": return <EarlySupporterBadgeArt size={ART} />;
       case "category": return <CategoryBadge customs={customs} as="badge" />;
@@ -147,7 +147,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
   };
   const label = (id: NameBadgeId): string => {
     switch (id) {
-      case "nft": return tick ? t("premium.markLabel") : t("badgeOrder.nft");
+      case "nft": return mark === "crown" ? t("premium.crownLabel") : mark ? t("premium.markLabel") : t("badgeOrder.nft");
       case "streamer": return streamerCard ? t(`live.progress.card.${streamerCard.id}.name`, { defaultValue: t("badgeOrder.streamer") }) : t("badgeOrder.streamer");
       case "early": return t("badgeOrder.early");
       case "category": return category ? t(category.labelKey) : t("badgeOrder.category");

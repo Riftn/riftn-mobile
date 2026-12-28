@@ -1348,7 +1348,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "kesalahan tidak diketahui",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Top-up tidak tersedia saat ini. Coba lagi segera.",
     "3e9abebf2d88": "Transaksi Solana telah kadaluarsa. Coba lagi.",
     "3eff4d981d60": "Anda membutuhkan {{value1}} token untuk membeli akun ini.",
     "3f64cf58aa44": "Kesalahan jaringan saat berbicara dengan asisten",
@@ -7203,7 +7202,6 @@
     "endSpaceConfirm": "Akhiri \"{{title}}\"? Ruang audio ini berhenti mengudara untuk semua orang.",
     "endThisStage": "Akhiri ruang audio ini",
     "ended": "Berakhir",
-    "hostedBy": "Dipandu oleh",
     "hostingEmptyTitle": "Belum ada apa pun di arsip",
     "live": "LANGSUNG",
     "liveCount": "({{count}} langsung)",
@@ -7637,25 +7635,6 @@
     "lyricsNone": "Lirik tidak ditemukan"
   },
   "transfer": {
-    "arcTitle": "Kirim USDC di Arc",
-    "recipientAddress": "Alamat penerima",
-    "invalidAddress": "Masukkan alamat 0x yang valid",
-    "arcFeeNote": "Biaya jaringan Arc dibayar dalam USDC dari saldo ini.",
-    "unlockToSend": "Buka kunci dompet Anda untuk mengirim.",
-    "arcUnavailable": "Arc tidak tersedia untuk akun ini saat ini.",
-    "title": "Transfer token",
-    "enterAmount": "Masukkan jumlah",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Saldo tidak cukup",
-    "toSelfHint": "Kamu tidak bisa transfer ke diri sendiri",
-    "searchUser": "Cari pengguna",
-    "searchPlaceholder": "Masukkan nama pengguna atau tempel alamat",
-    "clearRecipient": "Hapus penerima",
-    "transferringTo": "Transfer ke",
-    "transferring": "Mentransfer...",
-    "sent": "Transfer terkirim",
-    "toSelf": "Kamu tidak bisa mengirim token ke diri sendiri",
-    "insufficientOnChain": "Saldo on-chain tidak cukup untuk token ini"
   },
   "converter": {
     "title": "Impor video",
@@ -7731,7 +7710,6 @@
     "tips": "Tip",
     "ppv": "PPV",
     "ppvSales": "Penjualan PPV",
-    "total": "Total",
     "tipsReceived": "Tip diterima",
     "recentTransactions": "Transaksi Terbaru",
     "tipReceived": "Tip diterima"
@@ -8924,19 +8902,14 @@
     "lyricsFailed": "Gagal membuat lirik"
   },
   "assets": {
-    "arcUsdc": "USDC di Arc",
     "send": "Kirim",
-    "topUp": "Isi ulang",
     "bridge": "Jembatan",
     "comingSoon": "segera hadir",
-    "title": "Aset",
     "held": "Dipegang",
     "staked": "Di-staking",
-    "gotIt": "Mengerti",
     "otherBalancesNote": "Saldo Anda yang lain hanya ada di {{network}} (chain {{chainId}}). {{gas}} adalah saldo gas Anda. Nilai bisa tertinggal beberapa detik. Bridge atau transfer aset ke {{network}} untuk memakainya di sini.",
     "tokensAndStocks": "Token & saham",
-    "dhbPositionNote": "Ini adalah seluruh posisi token Anda — ditahan ditambah dipertaruhkan, di seluruh Base dan BNB Chain. Sebagian besar biasanya dipertaruhkan, jadi ini lebih besar dari yang dapat Anda belanjakan saat ini.",
-    "stakedIncludesUnstaking": "Token yang dipertaruhkan mencakup apa pun yang telah Anda minta untuk di-unstake tetapi belum diterima kembali."
+    "dhbPositionNote": "Ini adalah seluruh posisi token Anda — ditahan ditambah dipertaruhkan, di seluruh Base dan BNB Chain. Sebagian besar biasanya dipertaruhkan, jadi ini lebih besar dari yang dapat Anda belanjakan saat ini."
   },
   "feedCard": {
     "reactionTip": "Tekan lama tombol suka untuk reaksi lainnya",
@@ -13966,7 +13939,6 @@
     "launched": "{{symbol}} diluncurkan",
     "launching": "Meluncurkan…",
     "liveActivity": "Aktivitas langsung",
-    "marketCap": "Kapitalisasi pasar",
     "max5mb": "Maks 5MB",
     "mcap": "Kap. pasar",
     "mcapToGraduation": "{{current}} / {{target}} kap. pasar menuju kelulusan",
@@ -14152,7 +14124,6 @@
     "topUpDone": "{{amount}} ditambahkan ke token langganan Anda",
     "topUpFailed": "Tidak dapat menambahkan token berlangganan",
     "untradableTokens": "Ini adalah token langganan yang tidak dapat diperdagangkan",
-    "withdraw": "Tarik",
     "close": "Tutup",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Hanya untuk pembuatan AI",

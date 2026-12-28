@@ -1332,7 +1332,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "hitilafu isiyojulikana",
     "3e630d2964a0": "Novemba",
-    "3e8ec7933cc7": "Vidokezo vya ziada havipatikani kwa sasa. Jaribu tena baada ya muda mfupi.",
     "3e9abebf2d88": "Muamala wa Solana umekwisha muda wake. Tafadhali jaribu tena.",
     "3eff4d981d60": "Unahitaji {{value1}} tokeni ili kununua akaunti hii.",
     "3f64cf58aa44": "Hitilafu ya mtandao kuzungumza na msaidizi",
@@ -7139,7 +7138,6 @@
     "endSpaceConfirm": "Maliza \"{{title}}\"? Kitaondoka hewani kwa kila mtu.",
     "endThisStage": "Maliza chumba hiki cha sauti",
     "ended": "Kimeisha",
-    "hostedBy": "Kinaandaliwa na",
     "hostingEmptyTitle": "Hakuna chochote kwenye kumbukumbu bado",
     "live": "MOJA KWA MOJA",
     "liveCount": "({{count}} moja kwa moja)",
@@ -7573,25 +7571,6 @@
     "lyricsNone": "Hakuna maneno yaliyopatikana"
   },
   "transfer": {
-    "arcTitle": "Tuma USDC kwenye Arc",
-    "recipientAddress": "Anwani ya mpokeaji",
-    "invalidAddress": "Weka anwani sahihi ya 0x",
-    "arcFeeNote": "Ada za mtandao wa Arc hulipwa kwa USDC kutoka salio hili.",
-    "unlockToSend": "Fungua pochi yako ili kutuma.",
-    "arcUnavailable": "Arc haipatikani kwa akaunti hii kwa sasa.",
-    "title": "Hamisha tokeni",
-    "enterAmount": "Weka kiasi cha",
-    "balance": "Salio: {{balance}}",
-    "insufficient": "Salio halitoshi",
-    "toSelfHint": "Huwezi kuhamisha kwako mwenyewe",
-    "searchUser": "Tafuta mtumiaji",
-    "searchPlaceholder": "Weka jina la mtumiaji au bandika anwani",
-    "clearRecipient": "Futa mpokeaji",
-    "transferringTo": "Inahamisha kwa",
-    "transferring": "Inahamisha...",
-    "sent": "Uhamisho umetumwa",
-    "toSelf": "Huwezi kujitumia tokeni",
-    "insufficientOnChain": "Salio la kwenye mnyororo halitoshi kwa tokeni hii"
   },
   "converter": {
     "title": "Ingiza video",
@@ -7667,7 +7646,6 @@
     "tips": "Tipu",
     "ppv": "PPV",
     "ppvSales": "Mauzo ya PPV",
-    "total": "Jumla",
     "tipsReceived": "Tipu zilizopokelewa",
     "recentTransactions": "Miamala ya hivi karibuni",
     "tipReceived": "Tipu imepokelewa"
@@ -8814,19 +8792,14 @@
     "lyricsFailed": "Imeshindwa kutunga maneno"
   },
   "assets": {
-    "arcUsdc": "USDC kwenye Arc",
     "send": "Tuma",
-    "topUp": "Ongeza",
     "bridge": "Daraja",
     "comingSoon": "hivi karibuni",
-    "title": "Mali",
     "held": "Kilichoshikiliwa",
     "staked": "Kilichowekwa",
-    "gotIt": "Nimeelewa",
     "otherBalancesNote": "Salio zako nyingine ziko kwenye {{network}} (mnyororo {{chainId}}) pekee. {{gas}} ni salio lako la gesi. Thamani zinaweza kuchelewa sekunde chache. Hamisha mali hadi {{network}} ili uzitumie hapa.",
     "tokensAndStocks": "Tokeni na hisa",
-    "dhbPositionNote": "Hii ndiyo nafasi yako yote ya tokeni — iliyoshikiliwa pamoja na iliyowekwa, kwenye Base na BNB Chain. Nyingi yake huwa imewekwa, kwa hivyo hii ni kubwa kuliko unachoweza kutumia sasa hivi.",
-    "stakedIncludesUnstaking": "Tokeni zilizowekwa zinajumuisha chochote ambacho umeomba kuondoa lakini bado hujapokea tena."
+    "dhbPositionNote": "Hii ndiyo nafasi yako yote ya tokeni — iliyoshikiliwa pamoja na iliyowekwa, kwenye Base na BNB Chain. Nyingi yake huwa imewekwa, kwa hivyo hii ni kubwa kuliko unachoweza kutumia sasa hivi."
   },
   "feedCard": {
     "reactionTip": "Bonyeza na ushikilie kitufe cha kupenda kwa maoni zaidi",
@@ -13889,7 +13862,6 @@
     "imageFilesOnly": "Faili za picha pekee",
     "imageHint": "PNG/JPG/GIF · hadi 5MB",
     "liveActivity": "Shughuli za moja kwa moja",
-    "marketCap": "Kima cha juu cha soko",
     "max5mb": "Kima cha juu cha MB 5",
     "mcapToGraduation": "{{current}} / {{target}} mcap hadi kuhitimu",
     "mockNote": "Awamu ya 1 ya kuiga — hakuna muamala wa mlangoni unayotumwa.",
@@ -14085,7 +14057,6 @@
     "topUpDone": "{{amount}} imeongezwa kwenye ishara zako za usajili",
     "topUpFailed": "Haikuweza kuweka ishara za usajili",
     "untradableTokens": "Hizi ni ishara za usajili zisizoweza kufikishwa",
-    "withdraw": "Ondoa",
     "close": "Funga",
     "tokenAmount": "{{amount}} tokeni",
     "subscriptionTokensOnly": "Kwa kizazi cha AI pekee",

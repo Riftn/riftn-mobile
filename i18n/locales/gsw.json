@@ -619,7 +619,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "unbekannte Fehler",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Kreditopfäder sind momentan nit verfügbar. Versuche es erneut bald.",
     "3e9abebf2d88": "Solana-Transaktion ist abgelaufen. Bitte versuche es erneut.",
     "3eff4d981d60": "Du brauchst {{value1}} Tokens, um dieses Konto zu kaufen.",
     "3f64cf58aa44": "Netzwerkfehler beim Sprechen mit dem Assistenten",
@@ -7121,7 +7120,6 @@
     "endSpaceConfirm": "„{{title}}“ beände? De Audioruum isch dänn für alli nüme uf Sändig.",
     "endThisStage": "Dä Audioruum beände",
     "ended": "Beändet",
-    "hostedBy": "Ghostet vo",
     "hostingEmptyTitle": "Im Archiv isch no nüt",
     "live": "LIVE",
     "liveCount": "({{count}} live)",
@@ -7555,25 +7553,6 @@
     "lyricsNone": "Kei Songtext gfunde"
   },
   "transfer": {
-    "arcTitle": "USDC uf Arc schicke",
-    "recipientAddress": "Empfängeradrässe",
-    "invalidAddress": "Gib e gültigi 0x-Adrässe ii",
-    "arcFeeNote": "D Arc-Netzwärkgebüehre wärde in USDC vo däm Guethabe zahlt.",
-    "unlockToSend": "Entsperr dis Wallet, zum schicke.",
-    "arcUnavailable": "Arc isch für das Konto grad nöd verfüegbar.",
-    "title": "Token überträge",
-    "enterAmount": "Betrag iigäh in",
-    "balance": "Guthabe: {{balance}}",
-    "insufficient": "Z'wenig Guthabe",
-    "toSelfHint": "Du chasch nid a dich sälber überträge",
-    "searchUser": "Benutzer sueche",
-    "searchPlaceholder": "Benutzername iigäh oder Adrässe iifüege",
-    "clearRecipient": "Empfänger entferne",
-    "transferringTo": "Übertragig a",
-    "transferring": "Am überträge...",
-    "sent": "Übertragig gschickt",
-    "toSelf": "Du chasch dir sälber kei Token schicke",
-    "insufficientOnChain": "Z'wenig On-Chain-Guthabe für dä Token"
   },
   "converter": {
     "title": "Importiere e Video",
@@ -7649,7 +7628,6 @@
     "tips": "Trinkgälder",
     "ppv": "PPV",
     "ppvSales": "PPV-Verchäuf",
-    "total": "Gesamt",
     "tipsReceived": "Erhalteni Trinkgälder",
     "recentTransactions": "Letschti Transaktione",
     "tipReceived": "Trinkgäld erhalte"
@@ -8803,19 +8781,14 @@
     "lyricsFailed": "De Liedtext het nöd chöne gmacht werde"
   },
   "assets": {
-    "arcUsdc": "USDC uf Arc",
     "send": "Schicke",
-    "topUp": "Uflade",
     "bridge": "Brücke",
     "comingSoon": "bald",
-    "title": "Vermöge",
     "held": "Ghalte",
     "staked": "Gstaked",
-    "gotIt": "Verstande",
     "otherBalancesNote": "Dini andere Guethabe sind nur uf {{network}} (Chain {{chainId}}). {{gas}} isch dis Gas-Guethabe. Wärt chönd es paar Sekunde hingerherhinke. Bridge oder transferier Assets uf {{network}}, zum si da z bruuche.",
     "tokensAndStocks": "Token & Aktie",
-    "dhbPositionNote": "Das isch din ganzi Token-Bestand — ghaltä plus gestaket, uf Base und BNB Chain. Dä Grossteil isch normalerwiis gestaket, drum isch das grösser als was du grad chasch usgä.",
-    "stakedIncludesUnstaking": "Gestaketi Tokens schliesse alles i, wo du gfrogt hesch zum usstaken, aber no nöd zrugg becho hesch."
+    "dhbPositionNote": "Das isch din ganzi Token-Bestand — ghaltä plus gestaket, uf Base und BNB Chain. Dä Grossteil isch normalerwiis gestaket, drum isch das grösser als was du grad chasch usgä."
   },
   "feedCard": {
     "reactionTip": "Heb dr Gfallt-mr-Chnopf druckt für meh Reaktione",
@@ -13890,7 +13863,6 @@
     "launched": "{{symbol}} isch gstartet",
     "launching": "Starte...",
     "liveActivity": "Live Aktivität",
-    "marketCap": "Marktkapitalisierungs-Gröössi",
     "max5mb": "Max. 5 MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} Mcap zum Absolviere",
@@ -14074,7 +14046,6 @@
     "topUpDone": "{{amount}} sind zu dinne Abo-Tokens dazug'choume",
     "topUpFailed": "Konnt kei Abo-Tokens auflade",
     "untradableTokens": "Das sind nicht handelbare Abonnement-Token",
-    "withdraw": "Abheben",
     "close": "Schliesse",
     "tokenAmount": "{{amount}} Tokens",
     "subscriptionTokensOnly": "Nur für KI-Generierig",

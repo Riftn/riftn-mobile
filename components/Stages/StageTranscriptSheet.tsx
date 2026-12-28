@@ -760,7 +760,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               onChangeText={setRenameText}
               placeholder={t("transcript.speakerPlaceholder")}
               placeholderTextColor="#8B8D90"
-              className="bg-white/5 border border-white/10 rounded-xl h-12 px-3 text-white"
+              className="bg-white/5 border border-white/10 rounded-[12px] h-12 px-3 text-white"
               style={FIELD_TEXT}
               autoCapitalize="none"
               autoFocus

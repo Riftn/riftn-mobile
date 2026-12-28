@@ -314,24 +314,6 @@ export function useMarketListings(sort: MarketSort = "newest", search = "", chai
   return query;
 }
 
-/** The market tape: what actually traded, newest first. */
-export function useRecentTrades(limit = 40) {
-  return useQuery({
-    queryKey: fractionKeys.recentTrades(),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("fraction_trades")
-        .select("*")
-        .neq("status", "declined")
-        .order("created_at", { ascending: false })
-        .limit(limit);
-      if (error) throw error;
-      return dropHiddenPosts((data || []) as FractionTrade[]);
-    },
-    staleTime: 30_000,
-  });
-}
-
 // ── Your side of it ─────────────────────────────────────────────────────────
 
 export function useMyListings(address: string) {

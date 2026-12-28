@@ -126,7 +126,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
               placeholder={t("livePoints.messagePlaceholder")}
               placeholderTextColor="#71717A"
               multiline
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
               style={{ minHeight: 64, textAlignVertical: "top" }}
             />
           </View>

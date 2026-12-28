@@ -305,7 +305,7 @@ export function EnsHandleSection() {
                 editable={!checking && !busy}
                 onSubmitEditing={check}
                 returnKeyType="search"
-                className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+                className="flex-1 mr-2 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm"
               />
               <TouchableOpacity
                 onPress={check}
@@ -422,7 +422,7 @@ export function EnsHandleSection() {
                     autoCorrect={false}
                     spellCheck={false}
                     editable={!busy}
-                    className="flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+                    className="flex-1 mr-2 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm"
                   />
                   <TouchableOpacity
                     onPress={() => submit(signature)}

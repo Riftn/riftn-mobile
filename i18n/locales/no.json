@@ -1309,7 +1309,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "Ukjent feil",
     "3e630d2964a0": "November",
-    "3e8ec7933cc7": "Påfylling er ikke tilgjengelig akkurat nå. Prøv igjen snart.",
     "3e9abebf2d88": "Solana-transaksjonen er utløpt. Prøv på nytt.",
     "3eff4d981d60": "Du trenger {{value1}} tokens for å kjøpe denne kontoen.",
     "3f64cf58aa44": "Nettverksfeil under samtale med assistenten",
@@ -7110,7 +7109,6 @@
     "endSpaceConfirm": "Avslutte «{{title}}»? Lydrommet går av lufta for alle.",
     "endThisStage": "Avslutt dette lydrommet",
     "ended": "Avsluttet",
-    "hostedBy": "Vert",
     "hostingEmptyTitle": "Ingenting i arkivet ennå",
     "live": "DIREKTE",
     "liveCount": "({{count}} direkte)",
@@ -7544,25 +7542,6 @@
     "lyricsNone": "Fant ingen sangtekst"
   },
   "transfer": {
-    "arcTitle": "Send USDC på Arc",
-    "recipientAddress": "Mottakers adresse",
-    "invalidAddress": "Skriv inn en gyldig 0x-adresse",
-    "arcFeeNote": "Nettverksgebyrer på Arc betales i USDC fra denne saldoen.",
-    "unlockToSend": "Lås opp lommeboken for å sende.",
-    "arcUnavailable": "Arc er ikke tilgjengelig for denne kontoen akkurat nå.",
-    "title": "Overfør tokens",
-    "enterAmount": "Skriv inn beløp i",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Utilstrekkelig saldo",
-    "toSelfHint": "Du kan ikke overføre til deg selv",
-    "searchUser": "Søk etter en bruker",
-    "searchPlaceholder": "Skriv inn brukernavn eller lim inn adresse",
-    "clearRecipient": "Fjern mottaker",
-    "transferringTo": "Overfører til",
-    "transferring": "Overfører...",
-    "sent": "Overføring sendt",
-    "toSelf": "Du kan ikke sende tokens til deg selv",
-    "insufficientOnChain": "Utilstrekkelig on-chain saldo for denne tokenen"
   },
   "converter": {
     "title": "Importer en video",
@@ -7638,7 +7617,6 @@
     "tips": "Type",
     "ppv": "Pay-per-view",
     "ppvSales": "PPV-salg",
-    "total": "Totalt",
     "tipsReceived": "Mottatte tips",
     "recentTransactions": "Nylige transaksjoner",
     "tipReceived": "Tips mottatt"
@@ -8785,19 +8763,14 @@
     "lyricsFailed": "Klarte ikke å lage teksten"
   },
   "assets": {
-    "arcUsdc": "USDC på Arc",
     "send": "Sende",
-    "topUp": "Fyll på",
     "bridge": "Bro",
     "comingSoon": "kommer snart",
-    "title": "Eiendeler",
     "held": "Holdt",
     "staked": "Staket",
-    "gotIt": "Forstått",
     "otherBalancesNote": "De andre saldoene dine er kun på {{network}} (kjede {{chainId}}). {{gas}} er gassbalansen din. Verdier kan henge etter noen sekunder. Overfør eiendeler til {{network}} for å bruke dem her.",
     "tokensAndStocks": "Tokens og aksjer",
-    "dhbPositionNote": "Dette er hele tokenposisjonen din – holdt pluss staket, på tvers av Base og BNB Chain. Mesteparten er vanligvis staket, så dette er større enn det du kan bruke akkurat nå.",
-    "stakedIncludesUnstaking": "Stakede tokens inkluderer alt du har bedt om å avstakere, men ennå ikke mottatt tilbake."
+    "dhbPositionNote": "Dette er hele tokenposisjonen din – holdt pluss staket, på tvers av Base og BNB Chain. Mesteparten er vanligvis staket, så dette er større enn det du kan bruke akkurat nå."
   },
   "feedCard": {
     "reactionTip": "Hold inne liker-knappen for flere reaksjoner",
@@ -13872,7 +13845,6 @@
     "launched": "{{symbol}} lansert",
     "launching": "Lanserer…",
     "liveActivity": "Direkte aktivitet",
-    "marketCap": "Markedsverdi",
     "max5mb": "Maks 5 MB",
     "mcap": "Mkap",
     "mcapToGraduation": "{{current}} / {{target}} mcap til uteksaminering",
@@ -14056,7 +14028,6 @@
     "topUpDone": "{{amount}} lagt til i abonnementstokenene dine",
     "topUpFailed": "Kunne ikke legge til abonnementstokener",
     "untradableTokens": "Dette er ikke-omsettelige abonnementstokener",
-    "withdraw": "Uttak",
     "close": "Lukk",
     "tokenAmount": "{{amount}} tokens",
     "subscriptionTokensOnly": "Kun for AI-generering",

@@ -1309,7 +1309,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "eroare necunoscută",
     "3e630d2964a0": "Nov.",
-    "3e8ec7933cc7": "Reîncărcările nu sunt disponibile momentan. Încearcă din nou în scurt timp.",
     "3e9abebf2d88": "Tranzacția Solana a expirat. Vă rugăm să încercați din nou.",
     "3eff4d981d60": "Ai nevoie de {{value1}} tokenuri pentru a cumpăra acest cont.",
     "3f64cf58aa44": "Eroare de rețea vorbind cu asistentul",
@@ -7130,7 +7129,6 @@
     "endSpaceConfirm": "Închei \"{{title}}\"? Se oprește pentru toată lumea.",
     "endThisStage": "Încheie această cameră audio",
     "ended": "S-a încheiat",
-    "hostedBy": "Găzduită de",
     "hostingEmptyTitle": "Nimic în arhivă încă",
     "live": "ÎN DIRECT",
     "liveCount": "({{count}} în direct)",
@@ -7564,25 +7562,6 @@
     "lyricsNone": "Nu am găsit versuri"
   },
   "transfer": {
-    "arcTitle": "Trimite USDC pe Arc",
-    "recipientAddress": "Adresa destinatarului",
-    "invalidAddress": "Introdu o adresă 0x validă",
-    "arcFeeNote": "Comisioanele rețelei Arc se plătesc în USDC din acest sold.",
-    "unlockToSend": "Deblochează portofelul pentru a trimite.",
-    "arcUnavailable": "Arc nu este disponibil momentan pentru acest cont.",
-    "title": "Transferă tokenuri",
-    "enterAmount": "Introdu suma în",
-    "balance": "Sold: {{balance}}",
-    "insufficient": "Sold insuficient",
-    "toSelfHint": "Nu poți transfera către tine",
-    "searchUser": "Caută un utilizator",
-    "searchPlaceholder": "Introdu numele de utilizator sau lipește adresa",
-    "clearRecipient": "Șterge destinatarul",
-    "transferringTo": "Transfer către",
-    "transferring": "Se transferă...",
-    "sent": "Transfer trimis",
-    "toSelf": "Nu poți trimite tokenuri către tine",
-    "insufficientOnChain": "Sold on-chain insuficient pentru acest token"
   },
   "converter": {
     "title": "Importă un videoclip",
@@ -7658,7 +7637,6 @@
     "tips": "Bacșișuri",
     "ppv": "PPV",
     "ppvSales": "Vânzări PPV",
-    "total": "Total",
     "tipsReceived": "Bacșișuri primite",
     "recentTransactions": "Tranzacții recente",
     "tipReceived": "Bacșiș primit"
@@ -8805,19 +8783,14 @@
     "lyricsFailed": "Nu s-au putut genera versurile"
   },
   "assets": {
-    "arcUsdc": "USDC pe Arc",
     "send": "Trimite",
-    "topUp": "Alimentează",
     "bridge": "Punte",
     "comingSoon": "în curând",
-    "title": "Active",
     "held": "Deținut",
     "staked": "În staking",
-    "gotIt": "Am înțeles",
     "otherBalancesNote": "Celelalte solduri sunt doar pe {{network}} (lanțul {{chainId}}). {{gas}} este soldul tău de gas. Valorile pot întârzia câteva secunde. Transferă activele pe {{network}} ca să le folosești aici.",
     "tokensAndStocks": "Tokenuri și acțiuni",
-    "dhbPositionNote": "Aceasta este întreaga ta poziție de tokeni — deținuți plus mizați, pe Base și BNB Chain. Majoritatea sunt de obicei mizați, deci aceasta este mai mare decât ceea ce poți cheltui acum.",
-    "stakedIncludesUnstaking": "Tokenii mizați includ orice ai cerut să fie retras, dar nu ai primit încă înapoi."
+    "dhbPositionNote": "Aceasta este întreaga ta poziție de tokeni — deținuți plus mizați, pe Base și BNB Chain. Majoritatea sunt de obicei mizați, deci aceasta este mai mare decât ceea ce poți cheltui acum."
   },
   "feedCard": {
     "reactionTip": "Țineți apăsat butonul Îmi place pentru mai multe reacții",
@@ -13908,7 +13881,6 @@
     "launched": "{{symbol}} lansat",
     "launching": "Se lansează…",
     "liveActivity": "Activitate live",
-    "marketCap": "Plafon de piață",
     "mcapToGraduation": "{{current}} / {{target}}mcap până la absolvire",
     "mockNote": "Faza 1 mock — nu se trimite nicio tranzacție on-chain.",
     "mockTradeNote": "Tranzacție simulată",
@@ -14095,7 +14067,6 @@
     "topUpDone": "{{amount}} adăugat la jetoanele de abonament",
     "topUpFailed": "Nu s-au putut adăuga jetoane de abonament",
     "untradableTokens": "Acestea sunt jetoane de abonament netranzacționabile",
-    "withdraw": "Retragere",
     "close": "Închidere",
     "tokenAmount": "{{amount}} token-uri",
     "subscriptionTokensOnly": "Numai pentru generarea AI",

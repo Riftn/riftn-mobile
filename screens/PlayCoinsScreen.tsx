@@ -31,7 +31,7 @@ import { toastError, toastSuccess } from '../libs/toast';
 import { formatCount } from '../libs/format-count';
 import { WEBSITE_LINK } from '../config/links';
 import {
-  playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
+  playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, playCoinTitle, randomPlayCoinSeed,
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
@@ -353,7 +353,7 @@ const PlayCoinsScreen = () => {
                   <CoinRow
                     key={c.symbol}
                     art={playCoinArtUrl(c.art)}
-                    title={`${c.name} (${c.symbol})`}
+                    title={playCoinTitle(c)}
                     sub={c.mine ? t('games.playcoins.yourCoin') : undefined}
                     value={num(grown(c.balance, c.perSecond))}
                     valueSub={perSecondLine(c.perSecond)}
@@ -375,7 +375,7 @@ const PlayCoinsScreen = () => {
                   <CoinRow
                     key={c.symbol}
                     art={playCoinArtUrl(c.art)}
-                    title={`${c.rank ?? ''}. ${c.name} (${c.symbol})`}
+                    title={`${c.rank ?? ''}. ${playCoinTitle(c)}`}
                     sub={t('games.playcoins.madeBy', { name: nameOf(c.creator) })}
                     value={num(c.holders)}
                     valueSub={t('games.playcoins.holdersShort')}

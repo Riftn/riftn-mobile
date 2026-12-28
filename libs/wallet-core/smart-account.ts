@@ -73,8 +73,8 @@ const AA_CHAIN_CONFIGS: Record<number, AAChainInfo> = {
     tickerName: "BNB",
   },
   // Arc. Safe 1.4.1, its 4337 module, factory and EntryPoint 0.7 are at the
-  // canonical addresses, so the Safe is the same account as on Base. Only
-  // libs/arc-wallet.ts builds a provider here, and it pays gas in USDC.
+  // canonical addresses, so the Safe is the same account as on Base. It pays
+  // gas in USDC.
   5042: {
     chainId: "0x13b2",
     rpcTarget: "https://rpc.mainnet.arc.io",

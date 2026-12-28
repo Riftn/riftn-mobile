@@ -460,40 +460,6 @@ export function useAllCampaignStats(campaignIds: string[]) {
   });
 }
 
-/** Cross-campaign KPI rollup — same maths as web's AdsOverviewTab. */
-export function rollupStats(stats: AdDailyStat[] | undefined) {
-  let impressions = 0;
-  let clicks = 0;
-  let spend = 0;
-  for (const s of stats ?? []) {
-    impressions += s.impressions;
-    clicks += s.clicks;
-    spend += Number(s.spend_usd);
-  }
-  return {
-    impressions,
-    clicks,
-    spend,
-    ctr: impressions > 0 ? (clicks / impressions) * 100 : 0,
-    ecpm: impressions > 0 ? (spend / impressions) * 1000 : 0,
-  };
-}
-
-/** Daily series for the performance chart, ascending by day. */
-export function statsByDay(stats: AdDailyStat[] | undefined) {
-  const byDay = new Map<string, { day: string; impressions: number; clicks: number }>();
-  for (const s of stats ?? []) {
-    const e = byDay.get(s.day);
-    if (e) {
-      e.impressions += s.impressions;
-      e.clicks += s.clicks;
-    } else {
-      byDay.set(s.day, { day: s.day, impressions: s.impressions, clicks: s.clicks });
-    }
-  }
-  return Array.from(byDay.values()).sort((a, b) => a.day.localeCompare(b.day));
-}
-
 // ── Payments / top-up ───────────────────────────────────────────────────────
 
 export function useAdPayments() {

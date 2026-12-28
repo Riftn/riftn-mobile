@@ -507,7 +507,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "erro desconhecido",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Os reabastecimentos não estão disponíveis no momento. Tente novamente em breve.",
     "3e9abebf2d88": "Transação Solana expirada. Por favor, tente novamente.",
     "3eff4d981d60": "Você precisa de {{value1}} tokens para comprar essa conta.",
     "3f64cf58aa44": "Erro na rede ao conversar com o assistente",
@@ -7108,7 +7107,6 @@
     "endSpaceConfirm": "Encerrar \"{{title}}\"? Ela sairá do ar para todos.",
     "endThisStage": "Encerrar esta sala de áudio",
     "ended": "Encerrado",
-    "hostedBy": "Apresentada por",
     "hostingEmptyTitle": "Nada no arquivo ainda",
     "live": "AO VIVO",
     "liveCount": "({{count}} ao vivo)",
@@ -7542,25 +7540,6 @@
     "lyricsNone": "Nenhuma letra encontrada"
   },
   "transfer": {
-    "arcTitle": "Enviar USDC na Arc",
-    "recipientAddress": "Endereço do destinatário",
-    "invalidAddress": "Insira um endereço 0x válido",
-    "arcFeeNote": "As taxas da rede Arc são pagas em USDC deste saldo.",
-    "unlockToSend": "Desbloqueie sua carteira para enviar.",
-    "arcUnavailable": "A Arc não está disponível para esta conta no momento.",
-    "title": "Transferir tokens",
-    "enterAmount": "Digite a quantidade de",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Saldo insuficiente",
-    "toSelfHint": "Você não pode transferir para si mesmo",
-    "searchUser": "Buscar um usuário",
-    "searchPlaceholder": "Digite o usuário ou cole o endereço",
-    "clearRecipient": "Limpar destinatário",
-    "transferringTo": "Transferindo para",
-    "transferring": "Transferindo...",
-    "sent": "Transferência enviada",
-    "toSelf": "Você não pode enviar tokens para si mesmo",
-    "insufficientOnChain": "Saldo on-chain insuficiente para este token"
   },
   "converter": {
     "title": "Importar um vídeo",
@@ -7636,7 +7615,6 @@
     "tips": "Gorjetas",
     "ppv": "PPV",
     "ppvSales": "Vendas PPV",
-    "total": "Total",
     "tipsReceived": "Gorjetas recebidas",
     "recentTransactions": "Transações recentes",
     "tipReceived": "Gorjeta recebida"
@@ -8823,19 +8801,14 @@
     "lyricsFailed": "Não foi possível gerar a letra"
   },
   "assets": {
-    "arcUsdc": "USDC na Arc",
     "send": "Enviar",
-    "topUp": "Carregar",
     "bridge": "Ponte",
     "comingSoon": "em breve",
-    "title": "Ativos",
     "held": "Detido",
     "staked": "Em staking",
-    "gotIt": "Entendi",
     "otherBalancesNote": "Os seus outros saldos estão apenas na {{network}} (cadeia {{chainId}}). {{gas}} é o seu saldo de gás. Os valores podem atrasar alguns segundos. Faça bridge ou transfira ativos para a {{network}} para os usar aqui.",
     "tokensAndStocks": "Tokens e ações",
-    "dhbPositionNote": "Esta é toda a sua posição de tokens — detidos mais em stake, em Base e BNB Chain. A maior parte geralmente está em stake, então este valor é maior do que o que você pode gastar no momento.",
-    "stakedIncludesUnstaking": "Tokens em stake incluem qualquer coisa que você solicitou para retirar do stake, mas ainda não recebeu de volta."
+    "dhbPositionNote": "Esta é toda a sua posição de tokens — detidos mais em stake, em Base e BNB Chain. A maior parte geralmente está em stake, então este valor é maior do que o que você pode gastar no momento."
   },
   "feedCard": {
     "reactionTip": "Mantenha pressionado o botão de curtir para mais reações",
@@ -13863,7 +13836,6 @@
     "launched": "{{symbol}} lançado",
     "launching": "Lançando…",
     "liveActivity": "Atividade ao vivo",
-    "marketCap": "Capitalização de mercado",
     "max5mb": "Máx. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}} mcap para graduação",
     "mockNote": "Fase 1 simulação — nenhuma transação on-chain é enviada.",
@@ -14051,7 +14023,6 @@
     "topUpDone": "{{amount}} adicionado aos seus tokens de subscrição",
     "topUpFailed": "Não foi possível adicionar tokens de subscrição",
     "untradableTokens": "Estes são tokens de assinatura não negociáveis",
-    "withdraw": "Levantar",
     "close": "Fechar",
     "tokenAmount": "Tokens {{amount}}",
     "subscriptionTokensOnly": "Apenas para geração de IA",

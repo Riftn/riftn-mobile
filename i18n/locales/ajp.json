@@ -730,7 +730,6 @@
     "3e284681b695": "الجاز",
     "3e4443e52275": "خطأ غير معروف",
     "3e630d2964a0": "نوفمبر",
-    "3e8ec7933cc7": "شحنات مشغولة حاليا. حاول بعد كده.",
     "3e9abebf2d88": "المعاملة على شبكة Solana انتهت. حاول مرة أخرى.",
     "3eff4d981d60": "تحتاج {{value1}} رموز لشراء هذا الحساب.",
     "3f64cf58aa44": "لا يوجد اتصال بالشبكة مع المساعد",
@@ -7092,7 +7091,6 @@
     "endSpaceConfirm": "بدك تنهي “{{title}}”؟ البث بينقطع عن الكل.",
     "endThisStage": "إنهاء هالغرفة الصوتية",
     "ended": "خلص",
-    "hostedBy": "بيقدمه",
     "hostingEmptyTitle": "لسا ما في إشي بالأرشيف",
     "live": "مباشر",
     "liveCount": "({{count}} مباشر)",
@@ -7526,25 +7524,6 @@
     "lyricsNone": "لا توجد كلمات"
   },
   "transfer": {
-    "arcTitle": "إرسال USDC على Arc",
-    "recipientAddress": "عنوان المستلم",
-    "invalidAddress": "اكتب عنوان 0x صحيح",
-    "arcFeeNote": "رسوم شبكة Arc بتندفع بـ USDC من هالرصيد.",
-    "unlockToSend": "افتح محفظتك لتبعت.",
-    "arcUnavailable": "Arc مش متاح لهالحساب هلّق.",
-    "title": "تحويل التوكنات",
-    "enterAmount": "أدخل مبلغ",
-    "balance": "الرصيد: {{balance}}",
-    "insufficient": "الرصيد ما بيكفي",
-    "toSelfHint": "ما فيك تحول لنفسك",
-    "searchUser": "دوّر على مستخدم",
-    "searchPlaceholder": "أدخل اسم المستخدم أو الصق العنوان",
-    "clearRecipient": "امسح المستلم",
-    "transferringTo": "تحويل لـ",
-    "transferring": "عم يحوّل...",
-    "sent": "انبعت التحويل",
-    "toSelf": "ما فيك تبعت توكنات لنفسك",
-    "insufficientOnChain": "الرصيد على الشبكة ما بيكفي لهالتوكن"
   },
   "converter": {
     "tileSourceKind": "{{source}} · {{kind}}",
@@ -7620,7 +7599,6 @@
     "noData": "ما في بيانات",
     "tips": "إكراميات",
     "ppvSales": "مبيعات PPV",
-    "total": "المجموع",
     "tipsReceived": "إكراميات واصلة",
     "recentTransactions": "آخر المعاملات",
     "tipReceived": "إكرامية واصلة"
@@ -8775,19 +8753,14 @@
     "lyricsFailed": "ما قدرنا نكتب الكلمات"
   },
   "assets": {
-    "arcUsdc": "USDC على Arc",
     "send": "إرسال",
-    "topUp": "شحن",
     "bridge": "جسر",
     "comingSoon": "قريباً",
-    "title": "الأصول",
     "held": "محتفظ فيه",
     "staked": "مركون",
-    "gotIt": "فهمت",
     "otherBalancesNote": "باقي أرصدتك على {{network}} (تشين {{chainId}}) بس. {{gas}} هو رصيد الغاز تبعك. القيم بتتأخر كم ثانية. اعمل جسر أو حوّل الأصول لـ {{network}} لتستخدمها هون.",
     "tokensAndStocks": "رموز وأسهم",
-    "dhbPositionNote": "هذا هو وضع التوكن الكامل الخاص بك - محتفظ به بالإضافة إلى مخزن، عبر سلاسل Base و BNB. معظمه مخزن عادةً، لذا هذا أكبر مما يمكنك إنفاقه حالياً.",
-    "stakedIncludesUnstaking": "التوكنات المخزنة تشمل أي شيء طلبته إلغاء تخزينه ولكن لم تستلمه بعد."
+    "dhbPositionNote": "هذا هو وضع التوكن الكامل الخاص بك - محتفظ به بالإضافة إلى مخزن، عبر سلاسل Base و BNB. معظمه مخزن عادةً، لذا هذا أكبر مما يمكنك إنفاقه حالياً."
   },
   "feedCard": {
     "reactionTip": "اضغط مطوّل على زر الإعجاب لتشوف تفاعلات أكتر",
@@ -13862,7 +13835,6 @@
     "launched": "تم إطلاق {{symbol}}",
     "launching": "جارٍ الإطلاق…",
     "liveActivity": "نشاط مباشر",
-    "marketCap": "القيمة السوقية",
     "max5mb": "بحد أقصى 5 ميجابايت",
     "mcap": "القيمة السوقية",
     "mcapToGraduation": "{{current}} / {{target}} قيمة سوقية حتى التخرج",
@@ -14046,7 +14018,6 @@
     "topUpDone": "تمت إضافة {{amount}} إلى رموز اشتراكك",
     "topUpFailed": "تعذر إضافة رموز الاشتراك",
     "untradableTokens": "هذول توكنات اشتراك ما بينباعوا",
-    "withdraw": "اسحب",
     "close": "إغلاق",
     "tokenAmount": "{{amount}} توكن",
     "subscriptionTokensOnly": "بس لتوليد الذكاء الاصطناعي",

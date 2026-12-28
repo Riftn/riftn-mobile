@@ -608,7 +608,6 @@
     "3e284681b695": "Jaz",
     "3e4443e52275": "näbelli ýalňyşlyk",
     "3e630d2964a0": "Täze",
-    "3e8ec7933cc7": "Top-ups şu wagt ýok. Gaýtalaň",
     "3e9abebf2d88": "Solana işlemi tamamlandy. Lütfen ýene synanyň.",
     "3eff4d981d60": "Bu hasabaty satyn almak üçin {{value1}} tokenlar gerek.",
     "3f64cf58aa44": "Kömekçi bilen gepleşmekde ýalňyşlyk",
@@ -7106,7 +7105,6 @@
     "endSpaceConfirm": "“{{title}}” gutarylsynmy? Ýaýlym hemmeler üçin kesiler.",
     "endThisStage": "Bu ses otagyny gutar",
     "ended": "Gutardy",
-    "hostedBy": "Alyp baryjy",
     "hostingEmptyTitle": "Arhiwde häzirlikçe hiç zat ýok",
     "live": "GÖNI",
     "liveCount": "({{count}} göni)",
@@ -7540,25 +7538,6 @@
     "lyricsNone": "Söz tapylmady"
   },
   "transfer": {
-    "arcTitle": "Arc-da USDC iber",
-    "recipientAddress": "Alyjynyň salgysy",
-    "invalidAddress": "Dogry 0x salgysyny giriziň",
-    "arcFeeNote": "Arc ulgamynyň tölegleri bu balansdan USDC bilen tölenýär.",
-    "unlockToSend": "Ibermek üçin gapjygyňyzy açyň.",
-    "arcUnavailable": "Arc häzirki wagtda bu hasap üçin elýeterli däl.",
-    "title": "Tokenleri geçir",
-    "enterAmount": "Mukdary giriziň:",
-    "balance": "Balans: {{balance}}",
-    "insufficient": "Balans ýeterlik däl",
-    "toSelfHint": "Özüňize geçirip bilmersiňiz",
-    "searchUser": "Ulanyjy gözle",
-    "searchPlaceholder": "Ulanyjy adyny giriziň ýa-da salgyny goýuň",
-    "clearRecipient": "Alyjyny arassala",
-    "transferringTo": "Geçirilýär:",
-    "transferring": "Geçirilýär...",
-    "sent": "Geçirim iberildi",
-    "toSelf": "Özüňize token iberip bilmersiňiz",
-    "insufficientOnChain": "Bu token üçin zynjyrdaky balans ýeterlik däl"
   },
   "converter": {
     "title": "Video import et",
@@ -7634,7 +7613,6 @@
     "tips": "Tipler",
     "ppv": "PPV",
     "ppvSales": "PPV satuwy",
-    "total": "Jemi",
     "tipsReceived": "Alnan tipler",
     "recentTransactions": "Soňky amallar",
     "tipReceived": "Tip alyndy"
@@ -8781,19 +8759,14 @@
     "lyricsFailed": "Sözleri döredip bolmady"
   },
   "assets": {
-    "arcUsdc": "Arc-daky USDC",
     "send": "Iber",
-    "topUp": "Doldur",
     "bridge": "Köpri",
     "comingSoon": "tiz wagtda",
-    "title": "Aktiwler",
     "held": "Saklanýan",
     "staked": "Steýkde",
-    "gotIt": "Düşündim",
     "otherBalancesNote": "Beýleki galyndylaryňyz diňe {{network}} (zynjyr {{chainId}}) tor bar. {{gas}} siziň gaz galyndyňyzdyr. Bahalar birnäçe sekunt gijä galyp biler. Bu ýerde ulanmak üçin aktiwleri {{network}} tora geçiriň.",
     "tokensAndStocks": "Tokenler we aksiýalar",
-    "dhbPositionNote": "Bu siziň ähli token pozisiýaňyz — saklanan we goýlan, Base we BNB zynjyrlary boýunça. Köpüsi adatça goýlan, şonuň üçin bu häzir ulanyp bilýän zadyňyzdan köpdür.",
-    "stakedIncludesUnstaking": "Goýlan tokenler, size täzeden berilmegi soralan, ýöne heniz alyp bolmadyk islendik zady öz içine alýar."
+    "dhbPositionNote": "Bu siziň ähli token pozisiýaňyz — saklanan we goýlan, Base we BNB zynjyrlary boýunça. Köpüsi adatça goýlan, şonuň üçin bu häzir ulanyp bilýän zadyňyzdan köpdür."
   },
   "feedCard": {
     "reactionTip": "Has köp reaksiýa üçin halamak düwmesini basyp saklaň",
@@ -13869,7 +13842,6 @@
     "launched": "{{symbol}} goýberildi",
     "launching": "Goýberilýär…",
     "liveActivity": "Göni işjeňlik",
-    "marketCap": "Bazaryň kapitallaşmagy",
     "max5mb": "Iň ýokary 5MB",
     "mcap": "Makap",
     "mcapToGraduation": "Mezunlyga çenli {{current}} / {{target}} mcap",
@@ -14052,7 +14024,6 @@
     "topUpDone": "{{amount}} abuna tokenleriňize goşuldy",
     "topUpFailed": "Subskripsiýa tokenlerini goşup bolmady",
     "untradableTokens": "Bular äsgermezlik edilmeýän ýazylan tokenler",
-    "withdraw": "Çykyş",
     "close": "Ýap",
     "tokenAmount": "{{amount}} sanly wagt",
     "subscriptionTokensOnly": "Diňe nesilden-nesle",

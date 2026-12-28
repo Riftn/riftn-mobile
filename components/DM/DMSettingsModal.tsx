@@ -51,7 +51,7 @@ const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange })
                 placeholder="0"
                 placeholderTextColor="#A6A9AC"
                 accessibilityLabel={t('dm.messagePrice')}
-                className="flex-1 text-theme-neutrals-100 bg-theme-neutrals-900 border border-theme-neutrals-700 rounded-xl px-3 h-11"
+                className="flex-1 text-theme-neutrals-100 bg-theme-neutrals-900 border border-theme-neutrals-700 rounded-[12px] px-3 h-11"
               />
               <KitButton label={t('common.save')} disabled={!dm.canSaveFee} onPress={() => void dm.saveFee()} icon={dm.feeSaving ? <ButtonLoader /> : undefined} />
             </View>

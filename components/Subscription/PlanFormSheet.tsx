@@ -220,7 +220,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <View>
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("subscriptions.planNameLabel")}</Text>
             <TextInput
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-xl"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-[12px]"
               placeholderTextColor="#8B8D90"
               placeholder={t("subscriptions.planNamePlaceholder")}
               value={name}
@@ -233,7 +233,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <View>
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("stores.description")}</Text>
             <TextInput
-              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-xl"
+              className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-[12px]"
               placeholderTextColor="#8B8D90"
               placeholder={t("subscriptions.descriptionPlaceholder")}
               value={description}
@@ -252,7 +252,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
             </Text>
             <View className="relative">
               <TextInput
-                className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm pl-4 pr-40 py-3 rounded-xl"
+                className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm pl-4 pr-40 py-3 rounded-[12px]"
                 placeholderTextColor="#8B8D90"
                 placeholder="0.00"
                 value={price}
@@ -303,7 +303,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
             <Text className="text-theme-neutrals-400 text-xs font-medium mb-1.5">{t("subscriptions.benefits")}</Text>
             <View className="flex-row gap-2 mb-2">
               <TextInput
-                className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-xl"
+                className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 text-white text-sm px-4 py-3 rounded-[12px]"
                 placeholderTextColor="#8B8D90"
                 placeholder={t("subscriptions.benefitPlaceholder")}
                 value={benefitInput}

@@ -17,7 +17,7 @@ export function MarketingProductImport({ onUse }: { onUse: (product: ImportedPro
   const importer = useProductImporter(owner, async () => (await dehubAuthHeaders(owner))['x-dehub-token'] || '');
   return <View className="mt-4">
     <Text className="text-[13px] font-medium text-theme-neutrals-100">{t('creator.marketing.import.url')}</Text>
-    <TextInput accessibilityLabel={t('creator.marketing.import.url')} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={4096} value={url} onChangeText={setUrl} style={fieldFill} className="mb-3 mt-1.5 rounded-xl border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
+    <TextInput accessibilityLabel={t('creator.marketing.import.url')} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={4096} value={url} onChangeText={setUrl} style={fieldFill} className="mb-3 mt-1.5 rounded-[12px] border border-theme-neutrals-700 p-3 text-[15px] text-theme-neutrals-100" />
     <KitButton style={{ alignSelf: 'flex-start' }} variant="quiet" disabled={!url.trim() || importer.loading} onPress={() => void importer.run(url)} label={t(importer.loading ? 'creator.marketing.import.loading' : 'creator.marketing.import.action')} />
     <Text className="mt-2 text-xs text-theme-neutrals-400">{t('creator.marketing.import.hint')}</Text>
     {importer.issue && <Text accessibilityRole="alert" className="mt-3 text-sm text-theme-neutrals-100">{t(`creator.marketing.import.errors.${importer.issue}`)}</Text>}

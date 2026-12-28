@@ -235,7 +235,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
                   placeholderTextColor="#71717A"
                   autoCapitalize="none"
                   autoCorrect={false}
-                  className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-xl px-4 py-3 text-[15px]"
+                  className="bg-theme-neutrals-800 border border-theme-neutrals-700 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
                 />
               </View>
             )}

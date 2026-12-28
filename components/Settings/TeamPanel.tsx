@@ -409,7 +409,7 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
           onSubmitEditing={() => void send()}
           returnKeyType="send"
           accessibilityLabel={t('teamAccess.invitePlaceholder', 'Their username')}
-          className={`flex-1 mr-2 px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm ${full ? 'opacity-40' : ''}`}
+          className={`flex-1 mr-2 px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm ${full ? 'opacity-40' : ''}`}
         />
         <Pill label={t('teamAccess.invite', 'Invite')} onPress={() => void send()} primary loading={saving} disabled={!username.trim() || full} />
       </View>
@@ -477,7 +477,7 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
               multiline
               maxLength={5000}
               textAlignVertical="top"
-              className="min-h-[88px] px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+              className="min-h-[88px] px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm"
             />
             <View className="flex-row justify-end mt-2">
               <Pill

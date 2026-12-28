@@ -202,7 +202,7 @@ export function StreamKeySection() {
             'What your encoder streams are called',
           )}
           placeholderTextColor="#71717a"
-          className="px-3 py-2.5 rounded-xl bg-theme-neutrals-700/50 text-white text-sm"
+          className="px-3 py-2.5 rounded-[12px] bg-theme-neutrals-700/50 text-white text-sm"
         />
       </View>
 

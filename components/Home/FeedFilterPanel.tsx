@@ -545,7 +545,7 @@ const panelStyles = StyleSheet.create({
   },
   searchInput: {
     backgroundColor: "#27272a",
-    borderRadius: 8,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 6,
     fontSize: 12,

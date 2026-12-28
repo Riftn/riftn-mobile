@@ -445,9 +445,7 @@ const AudienceStep: React.FC<{ value: OnboardingAudience; onChange: (v: Onboardi
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text style={styles.audienceTitle}>{t(`onboarding.setup.audience.${option}.title`)}</Text>
                     {option === "everyone" ? (
-                      <View style={styles.tag}>
-                        <Text style={styles.tagText}>{t("onboarding.setup.audience.recommended")}</Text>
-                      </View>
+                      <Text style={styles.tagText}>{t("onboarding.setup.audience.recommended")}</Text>
                     ) : null}
                   </View>
                   <Text style={styles.audienceBody}>{t(`onboarding.setup.audience.${option}.body`)}</Text>
@@ -562,8 +560,7 @@ const styles = StyleSheet.create({
   },
   audienceTitle: { color: INK, fontSize: 18, fontWeight: "700" },
   audienceBody: { color: MUTED, fontSize: 14, lineHeight: 20 },
-  tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.16)" },
-  tagText: { color: INK, fontSize: 11, fontWeight: "700" },
+  tagText: { color: MUTED, fontSize: 12, fontWeight: "600" },
   radio: {
     width: 22,
     height: 22,

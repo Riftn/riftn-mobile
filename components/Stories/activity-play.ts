@@ -85,8 +85,6 @@ export function activityItem(author: StoryAuthor, key: string, at: string | null
 /** The key a page is remembered by once viewed, the same one the row hides it by. */
 export const viewedKey = (item: StoryItem): string => (item.activity ? item.id.slice(ACTIVITY_ID.length) : "story:" + item.id);
 
-export const isActivityItem = (item: StoryItem | undefined): boolean => !!item?.activity;
-
 /** "Hide live", "Hide game"... the menu word follows what is on screen. */
 export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow): string {
   if (show?.type === 'lobby' && show.enter) return t('notes.hide');

@@ -1306,7 +1306,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "tuntematon virhe",
     "3e630d2964a0": "Lokakuu",
-    "3e8ec7933cc7": "Lisäyksiä ei ole saatavilla tällä hetkellä. Yritä myöhemmin.",
     "3e9abebf2d88": "Solanan liiketoiminta on vanhentunut. Yritä uudelleen.",
     "3eff4d981d60": "Tarvitset {{value1}} tokenia ostamaan tämän tilin.",
     "3f64cf58aa44": "Verkkoyhteys asentajaan epäonnistui",
@@ -7092,7 +7091,6 @@
     "endSpaceConfirm": "Lopetetaanko \"{{title}}\"? Lähetys päättyy kaikilta.",
     "endThisStage": "Lopeta tämä äänihuone",
     "ended": "Päättyi",
-    "hostedBy": "Isäntänä",
     "hostingEmptyTitle": "Arkistossa ei ole mitään vielä",
     "live": "LIVENÄ",
     "liveCount": "({{count}} livenä)",
@@ -7526,25 +7524,6 @@
     "lyricsNone": "Sanoja ei löytynyt"
   },
   "transfer": {
-    "arcTitle": "Lähetä USDC Arc-verkossa",
-    "recipientAddress": "Vastaanottajan osoite",
-    "invalidAddress": "Anna kelvollinen 0x-osoite",
-    "arcFeeNote": "Arc-verkon maksut maksetaan USDC:nä tästä saldosta.",
-    "unlockToSend": "Avaa lompakko lähettääksesi.",
-    "arcUnavailable": "Arc ei ole juuri nyt käytettävissä tälle tilille.",
-    "title": "Siirrä tokeneita",
-    "enterAmount": "Syötä määrä:",
-    "balance": "Saldo: {{balance}}",
-    "insufficient": "Saldo ei riitä",
-    "toSelfHint": "Et voi siirtää itsellesi",
-    "searchUser": "Etsi käyttäjää",
-    "searchPlaceholder": "Syötä käyttäjänimi tai liitä osoite",
-    "clearRecipient": "Tyhjennä vastaanottaja",
-    "transferringTo": "Siirretään osoitteeseen",
-    "transferring": "Siirretään...",
-    "sent": "Siirto lähetetty",
-    "toSelf": "Et voi lähettää tokeneita itsellesi",
-    "insufficientOnChain": "Riittämätön saldo ketjussa tälle tokenille"
   },
   "converter": {
     "title": "Tuo video",
@@ -7620,7 +7599,6 @@
     "tips": "Tipit",
     "ppv": "PPV",
     "ppvSales": "PPV-myynti",
-    "total": "Yhteensä",
     "tipsReceived": "Saadut tipit",
     "recentTransactions": "Viimeisimmät tapahtumat",
     "tipReceived": "Tippi saatu"
@@ -8775,19 +8753,14 @@
     "lyricsFailed": "Sanoituksen luonti epäonnistui"
   },
   "assets": {
-    "arcUsdc": "USDC Arc-verkossa",
     "send": "Lähetä",
-    "topUp": "Lataa",
     "bridge": "Silta",
     "comingSoon": "pian",
-    "title": "Varat",
     "held": "Hallussa",
     "staked": "Panostettu",
-    "gotIt": "Selvä",
     "otherBalancesNote": "Muut saldosi ovat vain verkossa {{network}} (ketju {{chainId}}). {{gas}} on kaasusaldosi. Arvot voivat laahata muutaman sekunnin. Siirrä varat verkkoon {{network}}, jotta voit käyttää niitä täällä.",
     "tokensAndStocks": "Tokenit ja osakkeet",
-    "dhbPositionNote": "Tämä on koko token-asemasi – pidetyt ja panostetut, Base- ja BNB-ketjussa. Suurin osa siitä on yleensä panostettuna, joten tämä on suurempi kuin mitä voit käyttää tällä hetkellä.",
-    "stakedIncludesUnstaking": "Panostetut tokenit sisältävät kaiken, mitä olet pyytänyt nostamaan, mutta et ole vielä saanut takaisin."
+    "dhbPositionNote": "Tämä on koko token-asemasi – pidetyt ja panostetut, Base- ja BNB-ketjussa. Suurin osa siitä on yleensä panostettuna, joten tämä on suurempi kuin mitä voit käyttää tällä hetkellä."
   },
   "feedCard": {
     "reactionTip": "Pidä tykkää-painiketta painettuna nähdäksesi lisää reaktioita",
@@ -13860,7 +13833,6 @@
     "launched": "{{symbol}} käynnistetty",
     "launching": "Käynnistetään…",
     "liveActivity": "Live-aktiviteetti",
-    "marketCap": "Markkina-arvo",
     "max5mb": "Enintään 5 Mt",
     "mcapToGraduation": "{{current}} / {{target}} mcap valmistumiseen",
     "mockNote": "Vaihe 1 mock — ketjussa olevaa tapahtumaa ei lähetetä.",
@@ -14046,7 +14018,6 @@
     "topUpDone": "{{amount}} lisättiin tilaustunnuksiisi",
     "topUpFailed": "Tilaustunnuksia ei voitu lisätä",
     "untradableTokens": "Näitä tilaustunnuksia ei voi vaihtaa",
-    "withdraw": "Nosta",
     "close": "Sulje",
     "tokenAmount": "{{amount}} tokenia",
     "subscriptionTokensOnly": "Vain tekoälyn tuottamiseen",

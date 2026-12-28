@@ -599,14 +599,21 @@ export function useCall(): UseCallReturn {
       const token = await tokenRequest;
       if (!current()) return false;
       if (!token?.appId) throw new Error("Call credentials unavailable");
-      const publishCamera = call.call_type === "video" && !(groupId && startCameraOffRef.current);
+      let publishCamera = call.call_type === "video" && !(groupId && startCameraOffRef.current);
       if (Platform.OS === "android") {
         const permissions = [PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
           ...(publishCamera ? [PermissionsAndroid.PERMISSIONS.CAMERA] : [])];
         const granted = await PermissionsAndroid.requestMultiple(permissions);
         if (!current()) return false;
-        if (permissions.some(permission => granted[permission] !== PermissionsAndroid.RESULTS.GRANTED)) {
+        if (granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] !== PermissionsAndroid.RESULTS.GRANTED) {
           throw new Error("Call media permission denied");
+        }
+        // No camera never ends the call: you join with it off and can turn it on later.
+        if (publishCamera && granted[PermissionsAndroid.PERMISSIONS.CAMERA] !== PermissionsAndroid.RESULTS.GRANTED) {
+          publishCamera = false;
+          startCameraOffRef.current = true;
+          setIsCameraOff(true);
+          toastInfo(i18n.t("dm.videoNoteNoCamera", "Couldn't use your camera"));
         }
       }
       if (!current()) return false;
@@ -1434,7 +1441,11 @@ export function useCall(): UseCallReturn {
     if (upgrading && Platform.OS === "android") {
       // Joining without a camera did not require camera permission.
       const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA).catch(() => null);
-      if (granted !== PermissionsAndroid.RESULTS.GRANTED || mediaRef.current !== media || media.closed) return;
+      if (mediaRef.current !== media || media.closed) return;
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        toastInfo(i18n.t("dm.videoNoteNoCamera", "Couldn't use your camera"));
+        return;
+      }
       if (presence && camerasFullRef.current) return;
     }
     try {

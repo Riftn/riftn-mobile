@@ -9,7 +9,7 @@ jest.mock("../../components/common/BadgeArtwork", () => ({
 
 jest.mock("react-native", () => ({ View: "View", Text: "Text", Pressable: "Pressable", Platform: { OS: "ios", select: (o: any) => o.ios }, StyleSheet: { flatten: (style: unknown) => style } }));
 jest.mock("react-native-svg", () => ({ __esModule: true, default: "Svg", Path: "Path" }));
-jest.mock("../../hooks/usePremiumStatus", () => ({ useIsPremium: (address?: string | null) => address === "0xpaid" }));
+jest.mock("../../hooks/usePremiumStatus", () => ({ usePremiumLook: (address?: string | null) => (address === "0xpaid" ? "tick" : null) }));
 
 import NameBadge from "../../components/common/NameBadge";
 

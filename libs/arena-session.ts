@@ -79,9 +79,6 @@ export function onlineLink(kind: 'arena' | 'coop' | undefined): OnlineLink {
   return kind === 'coop' ? BRAWL_LINK : ARENA_LINK;
 }
 
-/** Sources this screen posts into a game page, which the page must not echo back. */
-export const HOST_SOURCES = [ARENA_LINK.hostSource, BRAWL_LINK.hostSource];
-
 const API_ORIGIN = (env.WEBSOCKET_URL || 'https://api.dehub.io').replace(/\/socket\.io\/?$/i, '').replace(/\/api\/?$/i, '');
 const GONE = { reason: 'Leave and rejoin to get back in' };
 

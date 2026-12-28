@@ -270,9 +270,7 @@ export default function AgentsScreen() {
               {agent.description ? <Text style={styles.agentDesc}>{agent.description}</Text> : null}
             </View>
             {agent.is_active ? null : (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{t("agents.inactive")}</Text>
-              </View>
+              <Text style={styles.badgeText}>{t("agents.inactive")}</Text>
             )}
           </Pressable>
 
@@ -514,8 +512,7 @@ const styles = StyleSheet.create({
   agentText: { flex: 1, minWidth: 0, gap: 2 },
   agentName: { color: "#fff", fontSize: 15, fontWeight: "600" },
   agentDesc: { color: "#D4D4D8", fontSize: 14, lineHeight: 21 },
-  badge: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: "rgba(255,255,255,0.08)" },
-  badgeText: { color: MUTED, fontSize: 11, fontWeight: "600" },
+  badgeText: { color: MUTED, fontSize: 12 },
 
   block: { backgroundColor: "rgba(0,0,0,0.3)", borderRadius: 10, padding: 12, gap: 4 },
   blockHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -537,7 +534,7 @@ const styles = StyleSheet.create({
   fieldLabel: { color: MUTED, fontSize: 12, marginTop: 4 },
   input: {
     backgroundColor: "transparent",
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     color: "#fff",

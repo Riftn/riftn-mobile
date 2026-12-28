@@ -569,7 +569,7 @@ const EditProfileScreen = () => {
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.displayName")}</Text>
               <TextInput
-                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-xl border border-theme-neutrals-700"
+                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-[12px] border border-theme-neutrals-700"
                 placeholderTextColor="#6b7280"
                 placeholder={t("settings.yourDisplayName")}
                 value={displayName}
@@ -581,7 +581,7 @@ const EditProfileScreen = () => {
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.username")}</Text>
               <TextInput
-                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-xl border border-theme-neutrals-700"
+                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-[12px] border border-theme-neutrals-700"
                 placeholderTextColor="#6b7280"
                 placeholder={_copy("copy.93100fc44c0a", { defaultValue: "@username" })}
                 value={username}
@@ -623,7 +623,7 @@ const EditProfileScreen = () => {
             <View>
               <Text className="text-neutral-400 text-xs font-medium mb-1.5">{t("settings.bio")}</Text>
               <TextInput
-                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-xl border border-theme-neutrals-700 h-28"
+                className="bg-theme-neutrals-900 text-white text-base px-4 py-3 rounded-[12px] border border-theme-neutrals-700 h-28"
                 placeholderTextColor="#6b7280"
                 placeholder={t("settings.bioPlaceholder")}
                 value={aboutMe}
@@ -736,7 +736,7 @@ const EditProfileScreen = () => {
                       {linked ? (
                         <View className="flex-row items-center mt-2">
                           <TextInput
-                            className="w-36 bg-theme-neutrals-900 text-white text-sm px-3 py-2 rounded-xl border border-theme-neutrals-700"
+                            className="w-36 bg-theme-neutrals-900 text-white text-sm px-3 py-2 rounded-[12px] border border-theme-neutrals-700"
                             placeholderTextColor="#6b7280"
                             placeholder={t("settings.socialFollowersPlaceholder")}
                             value={socialFollowers[field.reach]}

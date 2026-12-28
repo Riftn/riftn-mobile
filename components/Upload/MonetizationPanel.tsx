@@ -533,7 +533,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             placeholder="10"
             placeholderTextColor="#6F7174"
             keyboardType="decimal-pad"
-            className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+            className="h-11 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
           />
           {!riftOnlyPpv && (
           <Text className="text-theme-neutrals-500 text-xs mt-1.5">
@@ -559,7 +559,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 accessibilityHint={t('ppvPreview.secondsHint', { defaultValue: 'Choose 1–30 seconds. Enter 0 to skip the preview.' })}
                 placeholder="0"
                 placeholderTextColor="#6F7174"
-                className={`h-11 rounded-xl border bg-theme-neutrals-900 px-3 text-sm text-theme-neutrals-100 ${previewFocused ? "border-theme-neutrals-300" : "border-theme-neutrals-700"}`}
+                className={`h-11 rounded-[12px] border bg-theme-neutrals-900 px-3 text-sm text-theme-neutrals-100 ${previewFocused ? "border-theme-neutrals-300" : "border-theme-neutrals-700"}`}
                 style={FIELD_TEXT}
               />
               <Text className="text-theme-neutrals-300 text-sm leading-5">
@@ -611,7 +611,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 placeholder="0"
                 placeholderTextColor="#6F7174"
                 keyboardType="number-pad"
-                className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+                className="h-10 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
                 style={FIELD_TEXT}
               />
             </View>
@@ -627,7 +627,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 placeholder="0"
                 placeholderTextColor="#6F7174"
                 keyboardType="number-pad"
-                className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+                className="h-10 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
                 style={FIELD_TEXT}
               />
             </View>
@@ -647,7 +647,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                   placeholderTextColor="#6F7174"
                   keyboardType="number-pad"
                   accessibilityLabel={t("appTokens.bountyNumberOfLikes")}
-                  className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+                  className="h-10 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
                   style={FIELD_TEXT}
                 />
               </View>
@@ -664,7 +664,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                   placeholderTextColor="#6F7174"
                   keyboardType="number-pad"
                   accessibilityLabel={t("appTokens.bountyNumberOfFollows")}
-                  className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+                  className="h-10 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
                   style={FIELD_TEXT}
                 />
               </View>
@@ -681,7 +681,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             placeholder={t("drawers.amountPerPerson")}
             placeholderTextColor="#6F7174"
             keyboardType="decimal-pad"
-            className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+            className="h-10 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
             style={FIELD_TEXT}
           />
           {!isSolana && expandedSection === "bounty" && (appBounty ? (
@@ -817,7 +817,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     autoCapitalize="none"
                     autoCorrect={false}
                     keyboardType="url"
-                    className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm mb-2"
+                    className="h-11 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm mb-2"
                     style={FIELD_TEXT}
                   />
                   {!!nftId && (
@@ -848,7 +848,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     placeholderTextColor="#6F7174"
                     autoCapitalize="none"
                     autoCorrect={false}
-                    className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-xs mb-2"
+                    className="h-11 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-xs mb-2"
                     style={FIELD_TEXT}
                   />
                   <TextInput
@@ -858,7 +858,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     placeholderTextColor="#6F7174"
                     autoCapitalize="characters"
                     autoCorrect={false}
-                    className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm mb-2"
+                    className="h-11 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm mb-2"
                     style={FIELD_TEXT}
                   />
                 </>
@@ -876,7 +876,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             placeholder="10"
             placeholderTextColor="#6F7174"
             keyboardType="decimal-pad"
-            className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
+            className="h-11 px-3 rounded-[12px] bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
           />
           {gateError && <Text className="text-white/80 text-xs mt-1.5">{gateError}</Text>}
           <View className="flex-row justify-end mt-3 gap-3">

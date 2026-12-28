@@ -1365,7 +1365,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                 accessibilityLabel={t("dm.sendMessage")}
                 accessibilityState={{ disabled: !showSendButton || sending || enhancing || insufficientBalance || tipBelowFee }}
                 style={{ height: 30, maxWidth: 88, flexShrink: 1 }}
-                className={`flex-row items-center justify-center rounded-lg px-2.5 ${
+                className={`flex-row items-center justify-center rounded-[12px] px-2.5 ${
                   insufficientBalance || tipBelowFee
                     ? "bg-theme-neutrals-700"
                     : "bg-white/10 border border-white/20"

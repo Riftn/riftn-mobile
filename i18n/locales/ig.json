@@ -609,7 +609,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "njehie a na-amaghị ama",
     "3e630d2964a0": "Nọvemba",
-    "3e8ec7933cc7": "Top-ups adịghị ugbu a. Nwaa ọzọ n'oge na-adịghị anya.",
     "3e9abebf2d88": "Azụmahịa Solana agwụla oge. Biko nwaa ọzọ.",
     "3eff4d981d60": "Ị chọrọ {{value1}} akara iji zụta akaụntụ a.",
     "3f64cf58aa44": "Njehie netwọkụ mgbe gị na onye enyemaka na-akparịta ụka",
@@ -7091,7 +7090,6 @@
     "endSpaceConfirm": "Kwụsị “{{title}}”? Mgbasa ozi ga-akwụsị maka onye ọ bụla.",
     "endThisStage": "Kwụsị ọnụ ụlọ olu a",
     "ended": "Akwụsịla",
-    "hostedBy": "Onye nnabata",
     "hostingEmptyTitle": "Ọ dịbeghị ihe dị na nchekwa",
     "live": "NDỤ",
     "liveCount": "({{count}} na-ebi ndụ)",
@@ -7525,25 +7523,6 @@
     "lyricsNone": "Ahụghị okwu abụ"
   },
   "transfer": {
-    "arcTitle": "Zipu USDC na Arc",
-    "recipientAddress": "Adreesị onye nnata",
-    "invalidAddress": "Tinye adreesị 0x ziri ezi",
-    "arcFeeNote": "A na-akwụ ụgwọ netwọk Arc na USDC site na ego a.",
-    "unlockToSend": "Mepee obere akpa gị ka i zipu.",
-    "arcUnavailable": "Arc adịghị maka akaụntụ a ugbu a.",
-    "title": "Nyefee tokens",
-    "enterAmount": "Tinye ego nke",
-    "balance": "Ego fọdụrụ: {{balance}}",
-    "insufficient": "Ego ezughị",
-    "toSelfHint": "Ị nweghị ike inyefe onwe gị",
-    "searchUser": "Chọọ onye ọrụ",
-    "searchPlaceholder": "Tinye aha njirimara ma ọ bụ mado adreesị",
-    "clearRecipient": "Kpochapụ onye nnata",
-    "transferringTo": "Na-enyefe na",
-    "transferring": "Na-enyefe...",
-    "sent": "Ezigala nnyefe",
-    "toSelf": "Ị nweghị ike izigara onwe gị tokens",
-    "insufficientOnChain": "Ego dị na chain ezughị maka token a"
   },
   "converter": {
     "title": "Budata vidio",
@@ -7619,7 +7598,6 @@
     "tips": "Atụmatụ",
     "ppv": "Pay-per-view",
     "ppvSales": "Ahịa PPV",
-    "total": "Ngụkọta",
     "tipsReceived": "Tips enwetara",
     "recentTransactions": "Azụmahịa ndị na-adịbeghị anya",
     "tipReceived": "Tip enwetara"
@@ -8774,19 +8752,14 @@
     "lyricsFailed": "Enweghị ike ịmepụta okwu abụ"
   },
   "assets": {
-    "arcUsdc": "USDC na Arc",
     "send": "Zipu",
-    "topUp": "Tinye ego",
     "bridge": "Àkwà",
     "comingSoon": "na-abịa",
-    "title": "Akụ",
     "held": "Ejide",
     "staked": "Etinyere",
-    "gotIt": "Aghọtara m",
     "otherBalancesNote": "Ego ndị ọzọ gị dị naanị na {{network}} (chain {{chainId}}). {{gas}} bụ ego gas gị. Ụkpụrụ nwere ike ịla azụ sekọnd ole na ole. Bufee akụ gaa {{network}} iji jiri ha ebe a.",
     "tokensAndStocks": "Tokens & ngwaahịa",
-    "dhbPositionNote": "Nke a bụ ọnụ ọgụgụ akara gị niile — ejidere yana etinyere, na Base na BNB Chain. Ọtụtụ n'ime ya na-etinye ya, yabụ nke a buru ibu karịa ihe ị nwere ike imefu ugbu a.",
-    "stakedIncludesUnstaking": "Akara etinyere gụnyere ihe ọ bụla ị rịọrọ ka ewepụ ya mana ị nweteghị azụ."
+    "dhbPositionNote": "Nke a bụ ọnụ ọgụgụ akara gị niile — ejidere yana etinyere, na Base na BNB Chain. Ọtụtụ n'ime ya na-etinye ya, yabụ nke a buru ibu karịa ihe ị nwere ike imefu ugbu a."
   },
   "feedCard": {
     "reactionTip": "Jide bọtịnụ amasịrị m maka mmeghachi omume ndị ọzọ",
@@ -13860,7 +13833,6 @@
     "launched": "{{symbol}} malitere",
     "launching": "Na-amalite…",
     "liveActivity": "Ọrụ dị ndụ",
-    "marketCap": "Ahịa ahịa",
     "max5mb": "Max 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap ruo mgbe ịga akwụkwọ",
@@ -14045,7 +14017,6 @@
     "topUpDone": "{{amount}} agbakwunyere gị na ndenye aha tokens",
     "topUpFailed": "Enweghị ike ịgbakwunye tokens ndenye aha",
     "untradableTokens": "Ndị a bụ untradable ndenye aha tokens",
-    "withdraw": "Wepụ",
     "close": "Mechie",
     "tokenAmount": "{{amount}} tokenịị",
     "subscriptionTokensOnly": "N 'ihi na AI ọgbọ naanị",

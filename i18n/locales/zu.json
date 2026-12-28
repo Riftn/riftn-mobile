@@ -605,7 +605,6 @@
     "3e284681b695": "I-jazz",
     "3e4443e52275": "iphutha elingaziwa",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Izinkokhelo ezengeziwe azitholakali okwamanje. Zama futhi maduze.",
     "3e9abebf2d88": "Ukuthengiselana kwe-Solana kuphelelwe yisikhathi. Sicela uzame futhi.",
     "3eff4d981d60": "Udinga {{value1}} amathokheni ukuze uthenge le akhawunti.",
     "3f64cf58aa44": "Iphutha lenethiwekhi ekukhulumeni nomsizi",
@@ -7123,7 +7122,6 @@
     "endSpaceConfirm": "Qeda u-“{{title}}”? Ukusakaza kuzoma kuwo wonke umuntu.",
     "endThisStage": "Qeda leli gumbi lomsindo",
     "ended": "Liphelile",
-    "hostedBy": "Kubanjwe ngu",
     "hostingEmptyTitle": "Ayikho into esengqolathini okwamanje",
     "live": "BUKHOMA",
     "liveCount": "({{count}} bukhoma)",
@@ -7557,25 +7555,6 @@
     "lyricsNone": "Awekho amazwi atholakele"
   },
   "transfer": {
-    "arcTitle": "Thumela i-USDC ku-Arc",
-    "recipientAddress": "Ikheli lomamukeli",
-    "invalidAddress": "Faka ikheli le-0x elivumelekile",
-    "arcFeeNote": "Izimali zenethiwekhi ye-Arc zikhokhelwa nge-USDC kule bhalansi.",
-    "unlockToSend": "Vula isikhwama sakho ukuze uthumele.",
-    "arcUnavailable": "I-Arc ayitholakali kule akhawunti okwamanje.",
-    "title": "Dlulisela amathokheni",
-    "enterAmount": "Faka inani le-",
-    "balance": "Ibhalansi: {{balance}}",
-    "insufficient": "Ibhalansi ayanele",
-    "toSelfHint": "Awukwazi ukudlulisela kuwe",
-    "searchUser": "Sesha umsebenzisi",
-    "searchPlaceholder": "Faka igama lomsebenzisi noma unamathisele ikheli",
-    "clearRecipient": "Sula umamukeli",
-    "transferringTo": "Idluliselwa ku-",
-    "transferring": "Iyadlulisela...",
-    "sent": "Ukudlulisela kuthunyelwe",
-    "toSelf": "Awukwazi ukuthumela amathokheni kuwe",
-    "insufficientOnChain": "Ibhalansi ku-chain ayanele kuleli thokheni"
   },
   "converter": {
     "title": "Ngena ividiyo",
@@ -7651,7 +7630,6 @@
     "tips": "Amathiphu",
     "ppv": "PPV",
     "ppvSales": "Ukuthengiswa kwe-PPV",
-    "total": "Isamba",
     "tipsReceived": "Amathiphu atholiwe",
     "recentTransactions": "Ukuthengiselana kwakamuva",
     "tipReceived": "Ithiphu itholiwe"
@@ -8798,19 +8776,14 @@
     "lyricsFailed": "Ayikwazanga ukwakha amagama engoma"
   },
   "assets": {
-    "arcUsdc": "USDC ku-Arc",
     "send": "Thumela",
-    "topUp": "Faka imali",
     "bridge": "Ibhuloho",
     "comingSoon": "kuyeza",
-    "title": "Impahla",
     "held": "Okuphethwe",
     "staked": "Okufakiwe",
-    "gotIt": "Ngiyaqonda",
     "otherBalancesNote": "Amanye amabhalansi akho ase-{{network}} (uchungechunge {{chainId}}) kuphela. I-{{gas}} yibhalansi yakho yegesi. Amanani angase ephuze ngemizuzwana embalwa. Dlulisela impahla ku-{{network}} ukuze uyisebenzise lapha.",
     "tokensAndStocks": "Amathokheni & izitoko",
-    "dhbPositionNote": "Lena yindawo yakho yonke yamathokheni — agciniwe kanye nabekwe, ku-Base naku-BNB Chain. Iningi lawo ngokuvamile libekwe, ngakho-ke leli likhulu kunalokho ongakuchitha njengamanje.",
-    "stakedIncludesUnstaking": "Amathokheni abekwe afaka noma yini oyicela ukuthi ikhishwe kodwa ongakayitholi."
+    "dhbPositionNote": "Lena yindawo yakho yonke yamathokheni — agciniwe kanye nabekwe, ku-Base naku-BNB Chain. Iningi lawo ngokuvamile libekwe, ngakho-ke leli likhulu kunalokho ongakuchitha njengamanje."
   },
   "feedCard": {
     "reactionTip": "Bamba inkinobho yokuthanda ukuze uthole okunye ukusabela",
@@ -13885,7 +13858,6 @@
     "launched": "{{symbol}} yethulwe",
     "launching": "Iyaqala…",
     "liveActivity": "Umsebenzi obukhoma",
-    "marketCap": "Umkhawulo wemakethe",
     "max5mb": "Ubukhulu obungu-5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap ukuya ekuqeqeshweni",
@@ -14069,7 +14041,6 @@
     "topUpDone": "{{amount}} kufakwe kumathokheni akho okubhalisa",
     "topUpFailed": "Ayikwazanga ukufaka amathokheni okubhalisa",
     "untradableTokens": "Lawa amathokheni okubhalisa angenakudluliswa",
-    "withdraw": "Hoxisa",
     "close": "Vala",
     "tokenAmount": "{{amount}} amathuluzi",
     "subscriptionTokensOnly": "Okwesizukulwane se-AI kuphela",

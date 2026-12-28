@@ -339,7 +339,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
       <TextInput value={query} accessibilityLabel={copy.search} placeholder={copy.search}
         autoCapitalize="none" autoCorrect={false} autoComplete="off" maxLength={120}
         returnKeyType="search" placeholderTextColor="#a1a1aa"
-        className="text-white text-sm rounded-xl border border-white/10 bg-white/5 px-3 py-3 mb-2"
+        className="text-white text-sm rounded-[12px] border border-white/10 bg-white/5 px-3 py-3 mb-2"
         onChangeText={value => { setQuery(value); setLimit(INITIAL_CAP); }} />
       <View className="flex-row flex-wrap items-center gap-2 mb-2">
         {periods.map(value => (

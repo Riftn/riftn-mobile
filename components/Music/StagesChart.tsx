@@ -54,7 +54,7 @@ function useMostListenedStages(enabled: boolean) {
 }
 
 /** A finished stage in the chart: its poster, and a tap opens the recording. */
-const RecordedPanel: React.FC<{ space: RankedStage }> = ({ space }) => {
+export const RecordedPanel: React.FC<{ space: RankedStage }> = ({ space }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   return (

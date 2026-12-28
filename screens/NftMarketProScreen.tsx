@@ -21,7 +21,7 @@ import Slider from "@react-native-community/slider";
 import Icon from "../components/ui/Icon";
 import ThemeSurface from "../components/ui/ThemeSurface";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs, useKitColors, PaneRow, ScenePane, useTileGlass } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, useKitColors, PaneRow, ScenePane, useGutter, useTileGlass } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
@@ -216,10 +216,11 @@ function Rankings({
   const insets = useSafeAreaInsets();
   const c = useInk();
   const kit = useKitColors();
+  const gutter = useGutter();
   const periods: ProPeriod[] = board === "volume" ? ["24h", "7d", "30d"] : ["1h", "24h", "7d", "30d"];
   const header = (
     <View style={{ gap: 2, paddingBottom: 6 }}>
-      <View style={styles.searchWrap}>
+      <View style={[styles.searchWrap, { paddingHorizontal: gutter }]}>
         <TextInput
           value={search}
           onChangeText={setSearch}
@@ -307,8 +308,9 @@ function Row({ rank, name, image, riftn, verified, sub, price, change, onPress, 
 }) {
   const { t } = useTranslation();
   const c = useInk();
+  const gutter = useGutter();
   return (
-    <View style={[styles.row, { borderTopColor: c.hairline }]}>
+    <View style={[styles.row, { borderTopColor: c.hairline, paddingLeft: gutter }]}>
       <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.85 : 1 }]}>
         <Text style={[styles.rank, { color: c.muted2 }]}>{rank}</Text>
         {riftn ? <RiftnArt size={36} radius={7} /> : <NftArt uri={image} width={36} style={styles.thumb} />}
@@ -349,6 +351,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
   const qc = useQueryClient();
   const c = useInk();
   const kit = useKitColors();
+  const gutter = useGutter();
   const openSignIn = useOpenSignIn();
   const linkOut = useWebPurchaseLinkAllowed();
   const canTrade = DIGITAL_PURCHASES_ENABLED;
@@ -370,7 +373,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
   const total = chosen.reduce((s, l) => s + (l.price || 0), 0);
   const bands = useMemo(() => depth(desk.lots), [desk.lots]);
   const bandMax = Math.max(1, ...bands.map((b) => b.count));
-  const tile = Math.floor((width - 24 - 16) / 3);
+  const tile = Math.floor((width - 2 * gutter - 16) / 3);
   // The list it was tapped in already showed these.
   const s = desk.stats ?? (fallback?.floor != null
     ? { floor: fallback.floor, unit: unitText(fallback.unit), volume: fallback.volume ?? null, volumeUnit: unitText(fallback.volumeUnit), owners: fallback.owners ?? null, change: fallback.change ?? null }
@@ -422,7 +425,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
     </View>
   );
   const header = (
-    <ScenePane edge style={kit.flat ? undefined : styles.paneTop}><View style={[{ paddingHorizontal: 12, gap: 10 }, kit.flat && { paddingBottom: 10 }]}>
+    <ScenePane edge style={kit.flat ? undefined : styles.paneTop}><View style={[{ paddingHorizontal: gutter, gap: 10 }, kit.flat && { paddingBottom: 10 }]}>
       <View style={styles.headLine}>
         {riftn ? <RiftnArt size={48} radius={10} /> : <NftArt uri={head.image} width={48} style={styles.headArt} />}
         <View style={styles.flex}>
@@ -472,7 +475,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
           numColumns={3}
           keyExtractor={(l) => l.key}
           ListHeaderComponent={header}
-          columnWrapperStyle={{ gap: 8, paddingHorizontal: 12 }}
+          columnWrapperStyle={{ gap: 8, paddingHorizontal: gutter }}
           contentContainerStyle={{ gap: 8, paddingBottom: bottomPad }}
           initialNumToRender={12}
           windowSize={7}
@@ -480,7 +483,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
             return <LotTile lot={l} width={tile} on={picked.includes(l.key)} onPress={() => toggle(l)} onLongPress={() => open(l)} />;
           }}
           ListEmptyComponent={desk.loading ? (
-            <View style={styles.skelGrid}>{Array.from({ length: 9 }, (_, i) => <TileWaiting key={i} width={tile} />)}</View>
+            <View style={[styles.skelGrid, { paddingHorizontal: gutter }]}>{Array.from({ length: 9 }, (_, i) => <TileWaiting key={i} width={tile} />)}</View>
           ) : desk.error ? (
             <LoadErrorState onRetry={desk.refetch} />
           ) : (
@@ -490,7 +493,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: bottomPad }}>
           {header}
-          <ScenePane edge><View style={{ paddingHorizontal: 12, gap: 18 }}>
+          <ScenePane edge><View style={{ paddingHorizontal: gutter, gap: 18 }}>
             <View style={{ gap: 6 }}>
               <Text style={[styles.section, { color: c.ink }]}>{t("nftPro.forSaleByPrice", { defaultValue: "For sale by price" })}</Text>
               {bands.length ? bands.map((b) => (
@@ -608,6 +611,7 @@ function Tape({ active }: { active: boolean }) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const c = useInk();
+  const gutter = useGutter();
   const tape = useTape(active);
   const [kind, setKind] = useState<TapeKind>("all");
   const label: Record<Exclude<TapeKind, "all">, string> = {
@@ -646,7 +650,7 @@ function Tape({ active }: { active: boolean }) {
         <PaneRow first={index === 0} last={index === rows.length - 1}><Pressable
           accessibilityRole="button"
           onPress={() => e.item.postId && navigation.navigate("PostInfo", { postId: e.item.postId })}
-          style={({ pressed }) => [styles.tapeRow, { borderTopColor: c.hairline, opacity: pressed ? 0.85 : 1 }]}
+          style={({ pressed }) => [styles.tapeRow, { paddingHorizontal: gutter, borderTopColor: c.hairline, opacity: pressed ? 0.85 : 1 }]}
         >
           <NftArt uri={e.item.image} width={32} style={styles.tapeArt} />
           <View style={styles.flex}>
@@ -673,9 +677,9 @@ function Tape({ active }: { active: boolean }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1, minWidth: 0 },
-  searchWrap: { paddingHorizontal: 12, paddingTop: 4 },
-  search: { height: 40, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, fontSize: 15 },
-  row: { height: ROW_H, flexDirection: "row", alignItems: "center", borderTopWidth: StyleSheet.hairlineWidth, paddingLeft: 12, paddingRight: 4, gap: 10 },
+  searchWrap: { paddingTop: 4 },
+  search: { height: 40, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, fontSize: 15 },
+  row: { height: ROW_H, flexDirection: "row", alignItems: "center", borderTopWidth: StyleSheet.hairlineWidth, paddingRight: 4, gap: 10 },
   rowMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10, height: "100%" },
   rank: { width: 16, fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   thumb: { width: 36, height: 36, borderRadius: 7 },
@@ -704,7 +708,7 @@ const styles = StyleSheet.create({
   tilePrice: { fontSize: 13, fontWeight: "800", marginTop: 1, fontVariant: ["tabular-nums"] },
   check: { position: "absolute", top: 6, left: 6, width: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   under: { opacity: 0 },
-  skelGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 12 },
+  skelGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   section: { fontSize: 13, fontWeight: "800" },
   band: { flexDirection: "row", alignItems: "center", gap: 8 },
   bandPrice: { width: 60, textAlign: "right", fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
@@ -721,6 +725,6 @@ const styles = StyleSheet.create({
   sweepTitle: { fontSize: 13, fontWeight: "800" },
   sweepTotal: { fontSize: 14, fontWeight: "800", fontVariant: ["tabular-nums"] },
   sweepBottom: { flexDirection: "row", alignItems: "center", gap: 10 },
-  tapeRow: { height: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  tapeRow: { height: 56, flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: StyleSheet.hairlineWidth },
   tapeArt: { width: 32, height: 32, borderRadius: 6 },
 });

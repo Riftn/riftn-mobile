@@ -1306,7 +1306,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "onbekende fout",
     "3e630d2964a0": "Nov",
-    "3e8ec7933cc7": "Top-ups is nie beskikbaar nou nie. Probeer weer later.",
     "3e9abebf2d88": "Solana transaksie is verstryk. Probeer weer.",
     "3eff4d981d60": "Jy het {{value1}} tokens nodig om hierdie rekening te koop.",
     "3f64cf58aa44": "Netwerkfout by die assistent",
@@ -7124,7 +7123,6 @@
     "endSpaceConfirm": "Beëindig \"{{title}}\"? Die oudiokamer gaan vir almal van die lug af.",
     "endThisStage": "Beëindig hierdie oudiokamer",
     "ended": "Geëindig",
-    "hostedBy": "Aangebied deur",
     "hostingEmptyTitle": "Niks nog in die argief nie",
     "live": "REGSTREEKS",
     "liveCount": "({{count}} regstreeks)",
@@ -7558,25 +7556,6 @@
     "lyricsNone": "Geen lirieke gevind nie"
   },
   "transfer": {
-    "arcTitle": "Stuur USDC op Arc",
-    "recipientAddress": "Ontvanger se adres",
-    "invalidAddress": "Voer 'n geldige 0x-adres in",
-    "arcFeeNote": "Arc-netwerkfooie word in USDC uit hierdie saldo betaal.",
-    "unlockToSend": "Ontsluit jou beursie om te stuur.",
-    "arcUnavailable": "Arc is nie tans vir hierdie rekening beskikbaar nie.",
-    "title": "Dra tokens oor",
-    "enterAmount": "Voer bedrag in van",
-    "balance": "Balans: {{balance}}",
-    "insufficient": "Onvoldoende balans",
-    "toSelfHint": "Jy kan nie na jouself oordra nie",
-    "searchUser": "Soek 'n gebruiker",
-    "searchPlaceholder": "Voer gebruikersnaam in of plak adres",
-    "clearRecipient": "Verwyder ontvanger",
-    "transferringTo": "Oordrag na",
-    "transferring": "Dra oor...",
-    "sent": "Oordrag gestuur",
-    "toSelf": "Jy kan nie tokens na jouself stuur nie",
-    "insufficientOnChain": "Onvoldoende on-chain balans vir hierdie token"
   },
   "converter": {
     "title": "Voer 'n video in",
@@ -7652,7 +7631,6 @@
     "tips": "Fooitjies",
     "ppv": "PPV",
     "ppvSales": "PPV-verkope",
-    "total": "Totaal",
     "tipsReceived": "Fooitjies ontvang",
     "recentTransactions": "Onlangse transaksies",
     "tipReceived": "Fooitjie ontvang"
@@ -8807,19 +8785,14 @@
     "lyricsFailed": "Kon nie lirieke skryf nie"
   },
   "assets": {
-    "arcUsdc": "USDC op Arc",
     "send": "Stuur",
-    "topUp": "Laai op",
     "bridge": "Brug",
     "comingSoon": "binnekort",
-    "title": "Bates",
     "held": "Gehou",
     "staked": "Gestaak",
-    "gotIt": "Ek verstaan",
     "otherBalancesNote": "Jou ander saldo's is net op {{network}} (ketting {{chainId}}). {{gas}} is jou gasbalans. Waardes kan 'n paar sekondes agterloop. Brug of dra bates oor na {{network}} om hulle hier te gebruik.",
     "tokensAndStocks": "Tokens & aandele",
-    "dhbPositionNote": "Dit is jou hele token posisie — gehou plus gestake, oor Basis en BNB Chain. Die meeste daarvan is gewoonlik gestake, so dit is groter as wat jy nou kan spandeer.",
-    "stakedIncludesUnstaking": "Gestake tokens sluit enigiets in wat jy gevra het om te onstake maar nog nie terug ontvang het nie."
+    "dhbPositionNote": "Dit is jou hele token posisie — gehou plus gestake, oor Basis en BNB Chain. Die meeste daarvan is gewoonlik gestake, so dit is groter as wat jy nou kan spandeer."
   },
   "feedCard": {
     "reactionTip": "Hou die hou-van-knoppie in vir meer reaksies",
@@ -13980,7 +13953,6 @@
     "launched": "{{symbol}} gelanseer",
     "launching": "Lanseer tans…",
     "liveActivity": "Regstreekse aktiwiteit",
-    "marketCap": "Markkapitalisasie",
     "max5mb": "Maksimum 5mb",
     "mockNote": "Fase 1 mock — geen on-chain transaksie word gestuur.",
     "mockTradeNote": "Mock handel",
@@ -14170,7 +14142,6 @@
     "topUpDone": "{{amount}} Voeg by jou inskrywing tekens",
     "topUpFailed": "Kon nie intekeningtekens byvoeg nie",
     "untradableTokens": "Dit is onuitwisbare subskripsie-tokens",
-    "withdraw": "Onttrek",
     "close": "Sluit",
     "tokenAmount": "{{amount}} tokens",
     "subscriptionTokensOnly": "Uitsluitend voor generasies",

@@ -496,7 +496,6 @@
     "3e284681b695": "爵士乐",
     "3e4443e52275": "未知错误",
     "3e630d2964a0": "11月",
-    "3e8ec7933cc7": "暂时无法进行充值。稍后再试。",
     "3e9abebf2d88": "Solana交易已过期。请再试一次。",
     "3eff4d981d60": "购买此账户需要{{value1}} 代币。",
     "3f64cf58aa44": "与助手通信时出现网络错误",
@@ -7074,7 +7073,6 @@
     "endSpaceConfirm": "结束「{{title}}」？所有人都会下播。",
     "endThisStage": "结束这个语音房",
     "ended": "已结束",
-    "hostedBy": "主持人",
     "hostingEmptyTitle": "存档里还没有内容",
     "live": "直播中",
     "liveCount": "（{{count}} 个直播中）",
@@ -7508,25 +7506,6 @@
     "lyricsNone": "未找到歌词"
   },
   "transfer": {
-    "arcTitle": "在 Arc 上发送 USDC",
-    "recipientAddress": "收款地址",
-    "invalidAddress": "请输入有效的 0x 地址",
-    "arcFeeNote": "Arc 网络费用将以 USDC 从此余额中支付。",
-    "unlockToSend": "解锁钱包以发送。",
-    "arcUnavailable": "Arc 目前不适用于此账户。",
-    "title": "转账代币",
-    "enterAmount": "输入金额",
-    "balance": "余额：{{balance}}",
-    "insufficient": "余额不足",
-    "toSelfHint": "不能转给自己",
-    "searchUser": "搜索用户",
-    "searchPlaceholder": "输入用户名或粘贴地址",
-    "clearRecipient": "清除收款人",
-    "transferringTo": "转账至",
-    "transferring": "转账中...",
-    "sent": "转账已发送",
-    "toSelf": "不能向自己发送代币",
-    "insufficientOnChain": "此代币的链上余额不足"
   },
   "converter": {
     "previousAttempt": "上一次尝试",
@@ -7604,7 +7583,6 @@
     "tips": "打赏",
     "ppv": "付费观看",
     "ppvSales": "付费观看销售",
-    "total": "总计",
     "tipsReceived": "收到的打赏",
     "recentTransactions": "最近交易",
     "tipReceived": "收到打赏"
@@ -8789,19 +8767,14 @@
     "lyricsFailed": "无法生成歌词"
   },
   "assets": {
-    "arcUsdc": "Arc 上的 USDC",
     "send": "发送",
-    "topUp": "充值",
     "bridge": "跨链",
     "comingSoon": "即将推出",
-    "title": "资产",
     "held": "持有",
     "staked": "质押",
-    "gotIt": "知道了",
     "otherBalancesNote": "你的其他余额只在 {{network}}（链 {{chainId}}）上。{{gas}} 是你的 gas 余额。数值可能延迟几秒。把资产跨链或转账到 {{network}} 才能在这里使用。",
     "tokensAndStocks": "代币和股票",
-    "dhbPositionNote": "这是您的全部代币头寸 — 持有加上质押，分布在 Base 和 BNB Chain 上。大部分通常是质押的，所以这比您现在可以花费的数量要多。",
-    "stakedIncludesUnstaking": "已质押的代币包括您已要求取消质押但尚未收回的任何代币。"
+    "dhbPositionNote": "这是您的全部代币头寸 — 持有加上质押，分布在 Base 和 BNB Chain 上。大部分通常是质押的，所以这比您现在可以花费的数量要多。"
   },
   "feedCard": {
     "reactionTip": "长按点赞按钮，即可选择更多表情",
@@ -13839,7 +13812,6 @@
     "launched": "{{symbol}} 已发行",
     "launching": "发行中…",
     "liveActivity": "实时动态",
-    "marketCap": "市值",
     "max5mb": "最大 5MB",
     "mcap": "市值",
     "mcapToGraduation": "毕业进度 {{current}} / {{target}} 市值",
@@ -14023,7 +13995,6 @@
     "topUpDone": "{{amount}}已添加到您的订阅代币",
     "topUpFailed": "无法添加订阅令牌",
     "untradableTokens": "这些是不可交易的订阅代币",
-    "withdraw": "提款",
     "close": "关闭",
     "tokenAmount": "{{amount}} 个代币",
     "subscriptionTokensOnly": "仅适用于AI生成",

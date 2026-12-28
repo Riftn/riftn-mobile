@@ -188,7 +188,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
               placeholder={t("dm.askSomething")}
               placeholderTextColor="#8B8D90"
               maxLength={200}
-              className="border border-white/10 bg-white/[0.06] rounded-xl px-3 py-2.5 text-white text-sm mb-4"
+              className="border border-white/10 bg-white/[0.06] rounded-[12px] px-3 py-2.5 text-white text-sm mb-4"
             />
 
             {/* Options */}

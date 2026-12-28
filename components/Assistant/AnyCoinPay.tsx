@@ -386,7 +386,7 @@ const s = StyleSheet.create({
   empty: { color: "#A6A9AC", fontSize: 13, textAlign: "center", paddingVertical: 16 },
   warn: { color: "#FDE68A", fontSize: 12 },
   error: { color: "#FCA5A5", fontSize: 12 },
-  input: { height: 44, borderRadius: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.06)", color: "#F9FBFF", fontSize: 13 },
+  input: { height: 44, borderRadius: 12, paddingHorizontal: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.06)", color: "#F9FBFF", fontSize: 13 },
   sendCard: { flexDirection: "row", gap: 12, padding: 12, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)" },
   qr: { width: 124, height: 124, borderRadius: 14, backgroundColor: LIGHT_PAGE_FILL, alignItems: "center", justifyContent: "center" },
   amountRow: { flexDirection: "row", alignItems: "center", gap: 6 },

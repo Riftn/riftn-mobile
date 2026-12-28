@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
+import { KitButton } from '../page/PageKit';
 import Icon from '../ui/Icon';
 import { useAppTheme } from '../../context/ThemeContext';
 import { supabase } from '../../services/supabase';
@@ -21,15 +22,6 @@ type Props = {
   onOpenNotification: (item: NotificationItem) => void;
   onRefresh: () => void;
 };
-
-function Action({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} onPress={onPress} disabled={disabled}
-      className={`self-start rounded-xl border border-theme-neutrals-700 px-3 py-2 ${disabled ? 'opacity-50' : ''}`}>
-      <Text className="text-sm font-semibold text-theme-neutrals-100">{label}</Text>
-    </Pressable>
-  );
-}
 
 export default function NotificationCatchUp({ wallet, open, onOpenChange, dismissedIds, onOpenNotification, onRefresh }: Props) {
   const { t, i18n } = useTranslation();
@@ -100,16 +92,16 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
         </Text>
         <View className="flex-row flex-wrap gap-2">
           {catchUpPrompts.map(prompt => (
-            <Action key={prompt.key} label={t('notifications.catchUp.prompt.' + prompt.key, { defaultValue: prompt.label })}
+            <KitButton variant="quiet" key={prompt.key} label={t('notifications.catchUp.prompt.' + prompt.key, { defaultValue: prompt.label })}
               disabled={disabled} onPress={() => void state.ask(prompt.question, prompt.key === 'cleanup')} />
           ))}
         </View>
         <View className="flex-row items-center gap-2">
-          <TextInput className="min-w-0 flex-1 rounded-xl border border-theme-neutrals-700 px-3 py-2 text-theme-neutrals-100"
+          <TextInput className="min-w-0 flex-1 rounded-[12px] border border-theme-neutrals-700 px-3 py-2 text-theme-neutrals-100"
             value={state.question} onChangeText={state.setQuestion} maxLength={600}
             placeholder={placeholder} accessibilityLabel={placeholder} placeholderTextColor="#8B8D90"
             returnKeyType="send" onSubmitEditing={() => void state.ask(state.question)} />
-          <Action label={t('notifications.catchUp.ask', { defaultValue: 'Ask' })} disabled={disabled || !state.question.trim()}
+          <KitButton variant="quiet" label={t('notifications.catchUp.ask', { defaultValue: 'Ask' })} disabled={disabled || !state.question.trim()}
             onPress={() => void state.ask(state.question)} />
         </View>
         {state.pending > 0 && (
@@ -117,7 +109,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
             <Text accessibilityLiveRegion="polite" className="flex-1 text-sm text-theme-neutrals-100">
               {t('notifications.catchUp.pending', { defaultValue: 'Marking {{count}} as read in 8 seconds.', count: state.pending })}
             </Text>
-            <Action label={t('notifications.catchUp.undo', { defaultValue: 'Undo' })} onPress={state.undo} />
+            <KitButton variant="quiet" label={t('notifications.catchUp.undo', { defaultValue: 'Undo' })} onPress={state.undo} />
           </View>
         )}
         {(statusText || state.busy) && (
@@ -156,17 +148,17 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                   <View key={draft.index} className="gap-2 py-1">
                     <View className="flex-row items-center justify-between gap-2">
                       <Text className="flex-1 text-sm text-theme-neutrals-100">{state.items[draft.index].sender}</Text>
-                      <Action label={t('notifications.catchUp.remove', { defaultValue: 'Remove' })} disabled={disabled}
+                      <KitButton variant="quiet" label={t('notifications.catchUp.remove', { defaultValue: 'Remove' })} disabled={disabled}
                         onPress={() => state.removeDraft(draft.index)} />
                     </View>
                     <Text className="text-sm text-theme-neutrals-400">{state.items[draft.index].preview}</Text>
                     <TextInput value={draft.text} multiline textAlignVertical="top" editable={!disabled} maxLength={1000}
                       accessibilityLabel={t('notifications.catchUp.editReply', { defaultValue: 'Edit reply to {{name}}', name: state.items[draft.index].sender })}
                       onChangeText={text => state.editDraft(draft.index, text)}
-                      className="min-h-16 rounded-lg border border-theme-neutrals-700 p-2 text-sm text-theme-neutrals-100" />
+                      className="min-h-16 rounded-[12px] border border-theme-neutrals-700 p-2 text-sm text-theme-neutrals-100" />
                   </View>
                 ))}
-                <Action label={t('notifications.catchUp.send', { defaultValue: 'Send {{count}} replies', count: state.drafts.filter(draft => draft.text.trim()).length })}
+                <KitButton variant="quiet" label={t('notifications.catchUp.send', { defaultValue: 'Send {{count}} replies', count: state.drafts.filter(draft => draft.text.trim()).length })}
                   disabled={disabled || !state.drafts.some(draft => draft.text.trim())} onPress={() => void state.sendDrafts()} />
               </View>
             )}
@@ -193,12 +185,12 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                   {t('notifications.catchUp.noCleanup', { defaultValue: 'No low-priority notifications to clear.' })}
                 </Text>}
                 {state.result.cleanup.length > 0 && (
-                  <Action label={t('notifications.catchUp.markRead', { defaultValue: 'Mark {{count}} as read', count: state.checked.length })}
+                  <KitButton variant="quiet" label={t('notifications.catchUp.markRead', { defaultValue: 'Mark {{count}} as read', count: state.checked.length })}
                     disabled={disabled || !state.checked.length} onPress={state.clear} />
                 )}
               </View>
             ) : state.result.cleanup.length > 0 && (
-              <Action label={t('notifications.catchUp.preview', { defaultValue: 'Cleanup preview' })} disabled={disabled}
+              <KitButton variant="quiet" label={t('notifications.catchUp.preview', { defaultValue: 'Cleanup preview' })} disabled={disabled}
                 onPress={() => state.setPreview(true)} />
             )}
           </>

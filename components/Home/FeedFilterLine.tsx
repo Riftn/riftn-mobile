@@ -147,7 +147,7 @@ export default function FeedFilterLine({
                 accessibilityLabel={t("feedFilters.presetName", "Preset name")}
                 returnKeyType="done"
                 onSubmitEditing={commit}
-                style={{ flex: 1, height: 36, borderRadius: 8, borderWidth: 1, borderColor: c.openBorder, paddingHorizontal: 10, color: c.text, fontSize: 15 }}
+                style={{ flex: 1, height: 36, borderRadius: 12, borderWidth: 1, borderColor: c.openBorder, paddingHorizontal: 10, color: c.text, fontSize: 15 }}
               />
               <TouchableOpacity onPress={commit} disabled={!name.trim()} accessibilityRole="button" style={{ height: 36, paddingHorizontal: 14, borderRadius: 8, backgroundColor: c.btnBg, justifyContent: "center", opacity: name.trim() ? 1 : 0.5 }}>
                 <Text style={{ fontSize: 13, fontWeight: "700", color: c.btnText }}>{t("feedFilters.save", "Save")}</Text>

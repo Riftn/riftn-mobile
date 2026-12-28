@@ -88,17 +88,6 @@ export function articleReadingMinutes(markdown: string): number {
   return Math.max(1, Math.round(articleWordCount(markdown) / 230));
 }
 
-export function articleSummaryFromBody(markdown: string): string {
-  const para = markdown
-    .split(/\n\s*\n/)
-    .map(p => p.trim())
-    .find(p => p && !/^(#{1,6}\s|>|[-*+]\s|\d+\.\s|!\[)/.test(p));
-  const text = articlePlainText(para ?? '');
-  if (text.length <= ARTICLE_SUMMARY_MAX) return text;
-  const cut = text.slice(0, ARTICLE_SUMMARY_MAX - 1);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 200))}…`;
-}
-
 export interface ArticleLook {
   accent: string;
   onAccent: string;

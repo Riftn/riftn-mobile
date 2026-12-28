@@ -96,7 +96,7 @@ function LockPriceRowInner({ value, onChange, kind }: Props) {
             placeholderTextColor={c.mutedForeground}
             accessibilityLabel={t("dmPaidLock.lockCustomUsdLabel", "Custom price in dollars")}
             style={[idle, { color: c.foreground }, custom ? { borderColor: c.foreground } : null]}
-            className="rounded-lg px-3 py-1 text-[12px] min-w-[64px]"
+            className="rounded-[12px] px-3 py-1 text-[12px] min-w-[64px]"
           />
         ) : null}
       </View>

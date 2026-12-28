@@ -74,10 +74,6 @@ export function subscribeUploads(listener: Listener): () => void {
   return () => { listeners.delete(listener); };
 }
 
-export function getUploads(): UploadJob[] {
-  return jobs.map((j) => ({ ...j }));
-}
-
 /** Called once per saved file, so a screen can refresh its list. */
 export function onUploadSaved(cb: (job: UploadJob) => void): () => void {
   savedListeners.add(cb);

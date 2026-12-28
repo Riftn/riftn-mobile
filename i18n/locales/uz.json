@@ -1309,7 +1309,6 @@
     "3e284681b695": "Jaz",
     "3e4443e52275": "noma'lum xatolik",
     "3e630d2964a0": "Noyabr",
-    "3e8ec7933cc7": "Hozirda hisobni to'ldirish imkoni yo'q. Tez orada qayta urinib ko'ring.",
     "3e9abebf2d88": "Solana tranzaksiyasining muddati tugadi. Iltimos, qaytadan urinib ko'ring.",
     "3eff4d981d60": "Ushbu hisobni sotib olish uchun sizga {{value1}} tokenlar kerak.",
     "3f64cf58aa44": "Yordamchi bilan aloqa o'rnatishda tarmoq xatosi",
@@ -7128,7 +7127,6 @@
     "endSpaceConfirm": "“{{title}}” yakunlansinmi? Eshittirish hamma uchun to'xtaydi.",
     "endThisStage": "Bu audio xonani yakunlash",
     "ended": "Yakunlandi",
-    "hostedBy": "Boshlovchi",
     "hostingEmptyTitle": "Arxivda hozircha hech narsa yo'q",
     "live": "JONLI",
     "liveCount": "({{count}} jonli)",
@@ -7562,25 +7560,6 @@
     "lyricsNone": "Matn topilmadi"
   },
   "transfer": {
-    "arcTitle": "Arc tarmog‘ida USDC yuborish",
-    "recipientAddress": "Qabul qiluvchi manzili",
-    "invalidAddress": "To‘g‘ri 0x manzilini kiriting",
-    "arcFeeNote": "Arc tarmog‘i to‘lovlari shu balansdan USDC bilan to‘lanadi.",
-    "unlockToSend": "Yuborish uchun hamyoningizni oching.",
-    "arcUnavailable": "Arc hozircha bu hisob uchun mavjud emas.",
-    "title": "Tokenlarni o‘tkazish",
-    "enterAmount": "Miqdorni kiriting:",
-    "balance": "Balans: {{balance}}",
-    "insufficient": "Balans yetarli emas",
-    "toSelfHint": "O‘zingizga o‘tkaza olmaysiz",
-    "searchUser": "Foydalanuvchi qidirish",
-    "searchPlaceholder": "Foydalanuvchi nomini kiriting yoki manzilni joylashtiring",
-    "clearRecipient": "Qabul qiluvchini tozalash",
-    "transferringTo": "O‘tkazilmoqda:",
-    "transferring": "O‘tkazilmoqda...",
-    "sent": "O‘tkazma yuborildi",
-    "toSelf": "O‘zingizga token yubora olmaysiz",
-    "insufficientOnChain": "Bu token uchun zanjirdagi balans yetarli emas"
   },
   "converter": {
     "title": "Videoni import qilish",
@@ -7656,7 +7635,6 @@
     "tips": "Choychaqalar",
     "ppv": "PPV",
     "ppvSales": "PPV savdosi",
-    "total": "Jami",
     "tipsReceived": "Olingan choychaqalar",
     "recentTransactions": "So‘nggi tranzaksiyalar",
     "tipReceived": "Choychaqa olindi"
@@ -8803,19 +8781,14 @@
     "lyricsFailed": "Matn yaratib bo'lmadi"
   },
   "assets": {
-    "arcUsdc": "Arc tarmog‘idagi USDC",
     "send": "Yuborish",
-    "topUp": "To'ldirish",
     "bridge": "Ko'prik",
     "comingSoon": "tez orada",
-    "title": "Aktivlar",
     "held": "Saqlanayotgan",
     "staked": "Steykingda",
-    "gotIt": "Tushundim",
     "otherBalancesNote": "Boshqa balanslaringiz faqat {{network}} tarmog'ida ({{chainId}} zanjiri). {{gas}} — bu gaz balansingiz. Qiymatlar bir necha soniya kechikishi mumkin. Bu yerda ishlatish uchun aktivlarni {{network}} ga o'tkazing.",
     "tokensAndStocks": "Tokenlar va aktsiyalar",
-    "dhbPositionNote": "Bu sizning barcha token pozitsiyangiz — Base va BNB Chain boʻylab saqlangan va stavka qilingan. Koʻp qismi odatda stavka qilingan, shuning uchun bu hozirda sarflashingiz mumkin boʻlganidan kattaroqdir.",
-    "stakedIncludesUnstaking": "Stavka qilingan tokenlar siz olib qoʻyishni soʻragan, lekin hali qaytarib olmagan har qanday narsani oʻz ichiga oladi."
+    "dhbPositionNote": "Bu sizning barcha token pozitsiyangiz — Base va BNB Chain boʻylab saqlangan va stavka qilingan. Koʻp qismi odatda stavka qilingan, shuning uchun bu hozirda sarflashingiz mumkin boʻlganidan kattaroqdir."
   },
   "feedCard": {
     "reactionTip": "Ko‘proq reaksiyalar uchun yoqdi tugmasini bosib turing",
@@ -13927,7 +13900,6 @@
     "launched": "{{symbol}} ishga tushirildi",
     "launching": "Ishga tushirilmoqda…",
     "liveActivity": "Jonli faoliyat",
-    "marketCap": "Bozor kapitallashuvi",
     "max5mb": "Maksimal 5MB",
     "mcap": "Makap",
     "mcapToGraduation": "{{current}} / {{target}} mcap bitiruvgacha",
@@ -14111,7 +14083,6 @@
     "topUpDone": "Obuna tokenlaringizga {{amount}} qo'shildi",
     "topUpFailed": "Obuna tokenlarini qo'shib bo'lmadi",
     "untradableTokens": "Bular savdo qilib bo'lmaydigan obuna tokenlari",
-    "withdraw": "Yechib olish",
     "close": "Yopish",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Faqat AI yaratish uchun",

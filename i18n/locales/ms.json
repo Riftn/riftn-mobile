@@ -1306,7 +1306,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "kesalahan tidak diketahui",
     "3e630d2964a0": "November",
-    "3e8ec7933cc7": "Top-up tidak tersedia sekarang. Coba lagi segera.",
     "3e9abebf2d88": "Transaksi Solana telah tamat. Coba lagi.",
     "3eff4d981d60": "Anda memerlukan {{value1}} token untuk membeli akaun ini.",
     "3f64cf58aa44": "Kesalahan jaringan berbicara dengan asisten",
@@ -7368,7 +7367,6 @@
     "endSpaceConfirm": "Tamatkan \"{{title}}\"? Siarannya akan dihentikan untuk semua orang.",
     "endThisStage": "Tamatkan bilik audio ini",
     "ended": "Tamat",
-    "hostedBy": "Dihoskan oleh",
     "hostingEmptyTitle": "Tiada dalam arkib lagi",
     "live": "SECARA LANGSUNG",
     "liveCount": "({{count}} secara langsung)",
@@ -7802,25 +7800,6 @@
     "lyricsNone": "Tiada lirik ditemui"
   },
   "transfer": {
-    "arcTitle": "Hantar USDC di Arc",
-    "recipientAddress": "Alamat penerima",
-    "invalidAddress": "Masukkan alamat 0x yang sah",
-    "arcFeeNote": "Yuran rangkaian Arc dibayar dalam USDC daripada baki ini.",
-    "unlockToSend": "Buka kunci dompet anda untuk menghantar.",
-    "arcUnavailable": "Arc tidak tersedia untuk akaun ini buat masa ini.",
-    "title": "Pindahkan token",
-    "enterAmount": "Masukkan jumlah",
-    "balance": "Baki: {{balance}}",
-    "insufficient": "Baki tidak mencukupi",
-    "toSelfHint": "Anda tidak boleh pindah kepada diri sendiri",
-    "searchUser": "Cari pengguna",
-    "searchPlaceholder": "Masukkan nama pengguna atau tampal alamat",
-    "clearRecipient": "Kosongkan penerima",
-    "transferringTo": "Memindahkan kepada",
-    "transferring": "Memindahkan...",
-    "sent": "Pemindahan dihantar",
-    "toSelf": "Anda tidak boleh hantar token kepada diri sendiri",
-    "insufficientOnChain": "Baki on-chain tidak mencukupi untuk token ini"
   },
   "converter": {
     "title": "Mengimport video",
@@ -7896,7 +7875,6 @@
     "tips": "Tip",
     "ppv": "PPV",
     "ppvSales": "Jualan PPV",
-    "total": "Jumlah",
     "tipsReceived": "Tip diterima",
     "recentTransactions": "Transaksi Terkini",
     "tipReceived": "Tip diterima"
@@ -9043,19 +9021,14 @@
     "lyricsFailed": "Gagal menjana lirik"
   },
   "assets": {
-    "arcUsdc": "USDC di Arc",
     "send": "Hantar",
-    "topUp": "Tambah nilai",
     "bridge": "Jambatan",
     "comingSoon": "akan datang",
-    "title": "Aset",
     "held": "Dipegang",
     "staked": "Distaking",
-    "gotIt": "Faham",
     "otherBalancesNote": "Baki anda yang lain hanya ada di {{network}} (rantaian {{chainId}}). {{gas}} ialah baki gas anda. Nilai mungkin lewat beberapa saat. Bridge atau pindahkan aset ke {{network}} untuk menggunakannya di sini.",
     "tokensAndStocks": "Token & saham",
-    "dhbPositionNote": "Ini adalah keseluruhan kedudukan token anda — dipegang ditambah ditanam, merentasi Base dan BNB Chain. Kebanyakannya biasanya ditanam, jadi ini lebih besar daripada apa yang anda boleh belanjakan sekarang.",
-    "stakedIncludesUnstaking": "Token yang ditanam termasuk apa sahaja yang anda minta untuk dinyah-tanam tetapi belum terima semula."
+    "dhbPositionNote": "Ini adalah keseluruhan kedudukan token anda — dipegang ditambah ditanam, merentasi Base dan BNB Chain. Kebanyakannya biasanya ditanam, jadi ini lebih besar daripada apa yang anda boleh belanjakan sekarang."
   },
   "feedCard": {
     "reactionTip": "Tekan lama butang suka untuk lebih banyak reaksi",
@@ -14123,7 +14096,6 @@
     "launched": "{{symbol}} diluncurkan",
     "launching": "Sedang melancarkan…",
     "liveActivity": "Aktiviti langsung",
-    "marketCap": "Permodalan pasaran",
     "max5mb": "Maks 5MB",
     "mcapToGraduation": "{{current}} / {{target}}mcap untuk tamat pengajian",
     "mockNote": "Fasa 1 simulasi — tiada transaksi dalam rantai dihantar.",
@@ -14314,7 +14286,6 @@
     "topUpDone": "{{amount}} ditambah kepada token langganan anda",
     "topUpFailed": "Tidak dapat menambah token langganan",
     "untradableTokens": "Ini adalah token langganan yang tidak boleh didagangkan",
-    "withdraw": "Tarik balik",
     "close": "Tutup",
     "tokenAmount": "{{amount}} token",
     "subscriptionTokensOnly": "Untuk penjanaan AI sahaja",

@@ -59,7 +59,3 @@ function subscribe(listener: () => void) {
 export function useLiveLikes(streamId: string | null | undefined): number {
   return useSyncExternalStore(subscribe, () => liveLikes(streamId), () => 0);
 }
-
-export function useLikeCounterPoint(streamId: string | null | undefined): { x: number; y: number } | null {
-  return useSyncExternalStore(subscribe, () => (streamId && points.get(streamId)) || null, () => null);
-}

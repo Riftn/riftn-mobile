@@ -641,7 +641,6 @@
     "3e284681b695": "Waƙar Jaz",
     "3e4443e52275": "kuskuren da ba a sani ba",
     "3e630d2964a0": "Nuwamba",
-    "3e8ec7933cc7": "Top-ups ba su samuwa a yanzu. Ka sake gwadawa ba da daɗewa ba.",
     "3e9abebf2d88": "Solana ma'amala ya ƙare. Da fatan za a sake gwadawa.",
     "3eff4d981d60": "Kuna buƙatar {{value1}} isassun don siyan wannan asusun.",
     "3f64cf58aa44": "Kuskuren hanyar sadarwa yana magana da mataimaki",
@@ -7088,7 +7087,6 @@
     "endSpaceConfirm": "A ƙare “{{title}}”? Watsa shirin zai tsaya ga kowa.",
     "endThisStage": "Ƙare wannan ɗakin sauti",
     "ended": "An ƙare",
-    "hostedBy": "Mai masaukin",
     "hostingEmptyTitle": "Babu komai a ma'ajiya tukuna",
     "live": "KAI TSAYE",
     "liveCount": "({{count}} kai tsaye)",
@@ -7522,25 +7520,6 @@
     "lyricsNone": "Ba a sami kalmomi ba"
   },
   "transfer": {
-    "arcTitle": "Aika USDC a kan Arc",
-    "recipientAddress": "Adireshin mai karɓa",
-    "invalidAddress": "Shigar da ingantaccen adireshin 0x",
-    "arcFeeNote": "Ana biyan kuɗin hanyar sadarwar Arc da USDC daga wannan ma'auni.",
-    "unlockToSend": "Buɗe walat ɗinka don aikawa.",
-    "arcUnavailable": "Arc ba ya samuwa ga wannan asusu a yanzu.",
-    "title": "Tura tokens",
-    "enterAmount": "Shigar da adadin",
-    "balance": "Ma'auni: {{balance}}",
-    "insufficient": "Ma'auni bai isa ba",
-    "toSelfHint": "Ba za ka iya tura wa kanka ba",
-    "searchUser": "Nemo mai amfani",
-    "searchPlaceholder": "Shigar da sunan mai amfani ko manna adireshi",
-    "clearRecipient": "Share mai karɓa",
-    "transferringTo": "Ana turawa zuwa",
-    "transferring": "Ana turawa...",
-    "sent": "An aika tura",
-    "toSelf": "Ba za ka iya tura wa kanka tokens ba",
-    "insufficientOnChain": "Ma'auni a kan chain bai isa ba ga wannan token"
   },
   "converter": {
     "title": "Shigo da bidiyo",
@@ -7616,7 +7595,6 @@
     "tips": "Nasihu",
     "ppv": "PPV",
     "ppvSales": "Sayar da PPV",
-    "total": "Jimla",
     "tipsReceived": "Tips da aka karɓa",
     "recentTransactions": "Ma'amaloli na kwanan nan",
     "tipReceived": "An karɓi tip"
@@ -8771,19 +8749,14 @@
     "lyricsFailed": "An kasa ƙirƙirar kalmomin waƙa"
   },
   "assets": {
-    "arcUsdc": "USDC a kan Arc",
     "send": "Aika",
-    "topUp": "Ƙara kuɗi",
     "bridge": "Gada",
     "comingSoon": "nan ba da jimawa ba",
-    "title": "Kadarori",
     "held": "Riƙe",
     "staked": "An yi staking",
-    "gotIt": "Na gane",
     "otherBalancesNote": "Sauran ma'aunanka suna kan {{network}} (sarƙa {{chainId}}) kawai. {{gas}} shine ma'aunin gas ɗinka. Ƙimomi na iya jinkirta 'yan daƙiƙu. Ka canja kadarori zuwa {{network}} don amfani da su a nan.",
     "tokensAndStocks": "Bayanan kula & hannun jari",
-    "dhbPositionNote": "Wannan shine cikakken matsayin token ɗinka — ana riƙe da kuma saka, a duk faɗin Base da BNB Chain. Yawancin lokaci ana saka shi, don haka wannan ya fi girma fiye da abin da za ku iya kashewa a yanzu.",
-    "stakedIncludesUnstaking": "Token da aka saka sun haɗa da duk abin da kuka buƙaci a cire amma ba ku karɓa ba tukuna."
+    "dhbPositionNote": "Wannan shine cikakken matsayin token ɗinka — ana riƙe da kuma saka, a duk faɗin Base da BNB Chain. Yawancin lokaci ana saka shi, don haka wannan ya fi girma fiye da abin da za ku iya kashewa a yanzu."
   },
   "feedCard": {
     "reactionTip": "Ka riƙe maɓallin so don ƙarin martani",
@@ -13854,7 +13827,6 @@
     "launched": "{{symbol}} ya fara",
     "launching": "Yana farawa…",
     "liveActivity": "Ayyukan kai tsaye",
-    "marketCap": "Kasuwar jari",
     "max5mb": "Mafi girman 5MB",
     "mcap": "Mcap",
     "mcapToGraduation": "{{current}} / {{target}} mcap zuwa kammalawa",
@@ -14042,7 +14014,6 @@
     "topUpDone": "{{amount}} kara zuwa alamomin biyan ku",
     "topUpFailed": "Ba za a iya ƙara alamun biyan kuɗi ba",
     "untradableTokens": "Waɗannan alamun biyan kuɗi ne waɗanda ba za a iya amfana ba",
-    "withdraw": "Janyewa",
     "close": "Rufe",
     "tokenAmount": "{{amount}} isassun",
     "subscriptionTokensOnly": "Domin AI tsara kawai",

@@ -276,7 +276,7 @@ function MyFilesSignedIn() {
   const title = selectMode ? t("myFiles.selected", { n: formatCount(selected.size) }) : path.length ? path[path.length - 1].name : t("myFiles.title");
 
   const spaceBlock = quota ? (
-    <ScenePane edge openStyle={{ paddingTop: 4 }}><View style={styles.block}>
+    <ScenePane edge openStyle={{ paddingTop: 4, paddingBottom: 8, paddingHorizontal: 4 }}><View style={styles.block}>
       <View style={styles.spaceHead}>
         <Text style={styles.spaceUsed}>{t("myFiles.usedOf", { used: formatBytes(quota.usedBytes), limit: formatBytes(quota.limitBytes) })}</Text>
         <Pressable onPress={() => setSpaceOpen(true)} hitSlop={12} accessibilityRole="button" style={styles.textButton}>

@@ -51,14 +51,14 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 const seatName = (s: OkeySeatView | undefined, empty: string) =>
   !s ? empty : s.bot ? `${s.name ?? 'Bot'}` : s.name || personHandle(s, empty);
 
-function Btn({ label, onPress, disabled, icon, tone = 'dark', small }: { label: string; onPress: () => void; disabled?: boolean; icon?: string; tone?: 'white' | 'dark' | 'amber' | 'felt'; small?: boolean }) {
-  const bg = tone === 'white' ? WHITE : tone === 'amber' ? 'hsla(45, 96%, 64%, 1)' : tone === 'felt' ? 'hsla(0, 0%, 0%, 0.3)' : 'hsla(240, 4%, 16%, 1)';
-  const ink = tone === 'white' || tone === 'amber' ? 'hsla(0, 0%, 0%, 1)' : tone === 'felt' ? 'hsla(48, 100%, 96%, 1)' : 'hsla(240, 5%, 90%, 1)';
+/** A key on the wooden rack: part of the table, not of the page. */
+function RackKey({ label, onPress, disabled, icon, tone = 'felt' }: { label: string; onPress: () => void; disabled?: boolean; icon?: string; tone?: 'amber' | 'felt' }) {
+  const ink = tone === 'amber' ? 'hsla(0, 0%, 0%, 1)' : 'hsla(48, 100%, 96%, 1)';
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => ({ opacity: disabled ? 0.4 : pressed ? 0.85 : 1 })}>
-      <View style={[styles.btn, small && styles.btnSmall, { backgroundColor: bg }]}>
-        {icon ? <Icon name={icon as never} size={small ? 12 : 15} color={ink} /> : null}
-        <Text style={[styles.btnLabel, small && { fontSize: 11 }, { color: ink }]}>{label}</Text>
+      <View style={[styles.rackKey, { backgroundColor: tone === 'amber' ? 'hsla(45, 96%, 64%, 1)' : 'hsla(0, 0%, 0%, 0.3)' }]}>
+        {icon ? <Icon name={icon as never} size={12} color={ink} /> : null}
+        <Text style={[styles.rackKeyLabel, { color: ink }]}>{label}</Text>
       </View>
     </Pressable>
   );
@@ -76,6 +76,12 @@ function SeatBadge({ seat, active, endsAt, offset, compact }: { seat: OkeySeatVi
   }, [active, endsAt]);
   const left = active && endsAt ? Math.max(0, Math.ceil((endsAt - (now + offset)) / 1000)) : null;
   const name = seatName(seat, t('games.okey.emptySeat'));
+  // Before the game starts nobody holds a tile: just the name then.
+  const meta = [
+    !compact && seat.tiles > 0 ? t('games.okey.tilesLeft', { n: seat.tiles }) : null,
+    !compact && seat.opened ? (seat.opened === 'pairs' ? t('games.okey.openedPairs') : t('games.okey.openedPoints', { p: formatCount(seat.openedPoints) })) : null,
+    left !== null ? `${left}s` : null,
+  ].filter(Boolean).join(' · ');
   return (
     <View style={[styles.seat, active && styles.seatActive]}>
       {seat.bot && !seat.avatarImageUrl ? (
@@ -87,11 +93,7 @@ function SeatBadge({ seat, active, endsAt, offset, compact }: { seat: OkeySeatVi
         <Text style={styles.seatName} numberOfLines={1}>
           {name}{seat.bot ? <Text style={styles.seatBot}> {t('games.okey.bot')}</Text> : null}
         </Text>
-        <Text style={styles.seatMeta} numberOfLines={1}>
-          {compact ? '' : t('games.okey.tilesLeft', { n: seat.tiles })}
-          {!compact && seat.opened ? ` · ${seat.opened === 'pairs' ? t('games.okey.openedPairs') : t('games.okey.openedPoints', { p: formatCount(seat.openedPoints) })}` : ''}
-          {left !== null ? `${compact ? '' : ' · '}${left}s` : ''}
-        </Text>
+        {meta ? <Text style={styles.seatMeta} numberOfLines={1}>{meta}</Text> : null}
       </View>
     </View>
   );
@@ -198,24 +200,23 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   }
 
   return (
-    <View style={{ gap: 10, paddingHorizontal: 8 }}>
+    <View style={{ gap: 10 }}>
       {/* top strip */}
-      <View style={styles.strip}>
-        <View style={styles.tag}>
-          {table.locked ? <Icon name="Lock" size={11} color={AMBER} /> : null}
-          <Text style={styles.tagText} numberOfLines={1}>{table.name}</Text>
-        </View>
-        {round ? (
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>{t('games.okey.roundN', { n: round.number })} · {t('games.okey.pileN', { n: formatCount(round.deckCount) })}</Text>
+      <PageSection>
+        <View style={styles.strip}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={styles.tableName}>
+              {table.locked ? <Icon name="Lock" size={12} color={AMBER} /> : null}
+              <Text style={styles.rowTitle} className="text-theme-neutrals-100" numberOfLines={1}>{table.name}</Text>
+            </View>
+            {round ? <Text style={styles.rowSub} numberOfLines={1}>{t('games.okey.roundN', { n: round.number })} · {t('games.okey.pileN', { n: formatCount(round.deckCount) })}</Text> : null}
           </View>
-        ) : null}
-        <View style={{ flex: 1 }} />
-        <Btn small icon="Share2" label={t('games.okey.invite')} onPress={() => void shareWithRef({ url: `${PAGE_URL}?table=${id}`, message: `${table.name} ${PAGE_URL}?table=${id}` }).catch(() => undefined)} />
-        {seated ? (
-          <Btn small icon="LogOut" label={t('games.okey.leave')} disabled={busy} onPress={() => void okeyLeave(id).then(() => navigation.goBack()).catch((e) => toastError(errorText(e)))} />
-        ) : null}
-      </View>
+          <KitButton variant="quiet" label={t('games.okey.invite')} onPress={() => void shareWithRef({ url: `${PAGE_URL}?table=${id}`, message: `${table.name} ${PAGE_URL}?table=${id}` }).catch(() => undefined)} />
+          {seated ? (
+            <KitButton variant="quiet" label={t('games.okey.leave')} disabled={busy} onPress={() => void okeyLeave(id).then(() => navigation.goBack()).catch((e) => toastError(errorText(e)))} />
+          ) : null}
+        </View>
+      </PageSection>
 
       {/* felt */}
       <LinearGradient colors={['hsla(155, 55%, 27%, 1)', 'hsla(155, 59%, 18%, 1)', 'hsla(155, 61%, 13%, 1)']} style={styles.felt}>
@@ -311,72 +312,73 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
       {/* waiting room */}
       {table.status === 'waiting' ? (
-        <View style={styles.panel}>
-          <Text style={styles.panelMuted}>{t('games.okey.seatsTaken', { n: table.seats.filter((s) => s.address).length })}</Text>
-          {table.youHost ? (
-            <Btn tone="white" icon="Play" label={t('games.okey.start')} disabled={busy} onPress={() => void run(() => okeyStart(id))} />
-          ) : seated ? (
-            <Text style={styles.panelMuted}>{t('games.okey.hostStarts')}</Text>
-          ) : null}
-        </View>
+        <PageSection>
+          <View style={styles.panel}>
+            <Text style={styles.panelMuted}>{t('games.okey.seatsTaken', { n: table.seats.filter((s) => s.address).length })}</Text>
+            {table.youHost ? (
+              <KitButton icon={<Icon name="Play" size={16} color="#FFFFFF" />} label={t('games.okey.start')} disabled={busy} onPress={() => void run(() => okeyStart(id))} />
+            ) : seated ? (
+              <Text style={styles.panelMuted}>{t('games.okey.hostStarts')}</Text>
+            ) : null}
+          </View>
+        </PageSection>
       ) : null}
 
       {/* sit down */}
       {!seated && table.status !== 'closed' && table.seats.some((s) => !s.address) ? (
-        <View style={styles.panel}>
-          {table.locked ? (
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              placeholder={t('games.okey.password')}
-              placeholderTextColor={MUTED}
-              secureTextEntry
-              style={styles.input}
+        <PageSection>
+          <View style={styles.panel}>
+            {table.locked ? (
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder={t('games.okey.password')}
+                placeholderTextColor={MUTED}
+                secureTextEntry
+                style={styles.input}
+              />
+            ) : null}
+            <KitButton icon={<Icon name="Users" size={16} color="#FFFFFF" />}
+              label={table.status === 'playing' ? t('games.okey.takeBotSeat') : t('games.okey.sitDown')}
+              disabled={busy}
+              onPress={() => (wallet ? void run(() => okeyJoin(id, { password })) : navigation.navigate(ScreenNames.SignIn))}
             />
-          ) : null}
-          <Btn
-            tone="white"
-            icon="Users"
-            label={table.status === 'playing' ? t('games.okey.takeBotSeat') : t('games.okey.sitDown')}
-            disabled={busy}
-            onPress={() => (wallet ? void run(() => okeyJoin(id, { password })) : navigation.navigate(ScreenNames.SignIn))}
-          />
-        </View>
+          </View>
+        </PageSection>
       ) : null}
 
       {/* staged groups */}
       {seated && round && !round.over && groups.length ? (
-        <View style={styles.panel}>
-          <View style={styles.melds}>
-            {groups.map((g, i) => (
-              <Pressable key={i} onPress={() => setGroups((prev) => prev.filter((_, j) => j !== i))} accessibilityLabel={t('games.okey.removeGroup')}>
-                <View style={[styles.meld, { borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.1)' }]}>
-                  {g.map((tile) => <OkeyTileNative key={tile} tile={tile} indicator={indicator} size="xs" />)}
-                  <Text style={[styles.panelMuted, { paddingHorizontal: 3 }]}>
-                    {g.length === 2 ? (isPairTiles(g, indicator ?? 0) ? '✓' : '✕') : meldPoints(g, indicator ?? 0) ?? '✕'}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
+        <PageSection>
+          <View style={styles.panel}>
+            <View style={styles.melds}>
+              {groups.map((g, i) => (
+                <Pressable key={i} onPress={() => setGroups((prev) => prev.filter((_, j) => j !== i))} accessibilityLabel={t('games.okey.removeGroup')}>
+                  <View style={[styles.meld, { borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.1)' }]}>
+                    {g.map((tile) => <OkeyTileNative key={tile} tile={tile} indicator={indicator} size="xs" />)}
+                    <Text style={[styles.panelMuted, { paddingHorizontal: 3 }]}>
+                      {g.length === 2 ? (isPairTiles(g, indicator ?? 0) ? '✓' : '✕') : meldPoints(g, indicator ?? 0) ?? '✕'}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+            <View style={styles.stagedFoot}>
+              <Text style={[styles.panelMuted, { flex: 1 }]}>
+                {allPairs
+                  ? t('games.okey.pairsCount', { n: groups.length })
+                  : mySeat?.opened
+                    ? t('games.okey.stagedPoints', { p: formatCount(stagedPoints) })
+                    : t('games.okey.stagedToOpen', { p: formatCount(stagedPoints) })}
+              </Text>
+              <KitButton icon={<Icon name="Layers" size={16} color="#FFFFFF" />}
+                label={mySeat?.opened ? t('games.okey.lay') : t('games.okey.open')}
+                disabled={!canLay || busy}
+                onPress={() => void act({ type: 'lay', groups }, () => setGroups([]))}
+              />
+            </View>
           </View>
-          <View style={styles.stagedFoot}>
-            <Text style={[styles.panelMuted, { flex: 1 }]}>
-              {allPairs
-                ? t('games.okey.pairsCount', { n: groups.length })
-                : mySeat?.opened
-                  ? t('games.okey.stagedPoints', { p: formatCount(stagedPoints) })
-                  : t('games.okey.stagedToOpen', { p: formatCount(stagedPoints) })}
-            </Text>
-            <Btn
-              tone="white"
-              small
-              icon="Layers"
-              label={mySeat?.opened ? t('games.okey.lay') : t('games.okey.open')}
-              disabled={!canLay || busy}
-              onPress={() => void act({ type: 'lay', groups }, () => setGroups([]))}
-            />
-          </View>
-        </View>
+        </PageSection>
       ) : null}
 
       {/* rack */}
@@ -388,11 +390,11 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
             ))}
           </View>
           <View style={styles.rackButtons}>
-            <Btn tone="felt" small label={t('games.okey.sortRuns')} onPress={() => sortBy('runs')} />
-            <Btn tone="felt" small label={t('games.okey.sortSets')} onPress={() => sortBy('sets')} />
-            <Btn tone="amber" small icon="Plus" label={t('games.okey.makeGroup')} disabled={selected.length < 2} onPress={() => { setGroups((prev) => [...prev, selected]); setSelected([]); }} />
+            <RackKey label={t('games.okey.sortRuns')} onPress={() => sortBy('runs')} />
+            <RackKey label={t('games.okey.sortSets')} onPress={() => sortBy('sets')} />
+            <RackKey tone="amber" icon="Plus" label={t('games.okey.makeGroup')} disabled={selected.length < 2} onPress={() => { setGroups((prev) => [...prev, selected]); setSelected([]); }} />
             {myTurn && round.takenDiscard !== null ? (
-              <Btn tone="felt" small label={t('games.okey.putBack')} disabled={busy} onPress={() => void act({ type: 'putback' })} />
+              <RackKey label={t('games.okey.putBack')} disabled={busy} onPress={() => void act({ type: 'putback' })} />
             ) : null}
           </View>
           {canLayOff ? <Text style={styles.rackHint}>{t('games.okey.tapToAdd')}</Text> : null}
@@ -401,24 +403,26 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
       {/* round over */}
       {round?.over ? (
-        <View style={styles.panel}>
-          <Text style={styles.panelTitle}>
-            {round.winner !== null ? t('games.okey.roundWon', { name: seatName(table.seats[round.winner], '') }) : t('games.okey.roundEmpty')}
-          </Text>
-          {table.seats.map((s, i) => {
-            const score = round.scores?.[i] ?? 0;
-            return (
-              <View key={i} style={styles.scoreRow}>
-                <Text style={[styles.panelText, { flex: 1 }]} numberOfLines={1}>{seatName(s, '')}</Text>
-                <Text style={[styles.panelText, { fontFamily: 'monospace' }]}>
-                  {score > 0 ? '+' : ''}{score} · {t('games.okey.totalShort')} {s.total + score}
-                </Text>
-              </View>
-            );
-          })}
-          <Text style={[styles.panelMuted, { fontSize: 11 }]}>{t('games.okey.scoreHelp')}</Text>
-          {seated ? <Btn tone="white" label={t('games.okey.nextRound')} disabled={busy} onPress={() => void run(() => okeyNext(id))} /> : null}
-        </View>
+        <PageSection>
+          <View style={styles.panel}>
+            <Text style={styles.panelTitle}>
+              {round.winner !== null ? t('games.okey.roundWon', { name: seatName(table.seats[round.winner], '') }) : t('games.okey.roundEmpty')}
+            </Text>
+            {table.seats.map((s, i) => {
+              const score = round.scores?.[i] ?? 0;
+              return (
+                <View key={i} style={styles.scoreRow}>
+                  <Text style={[styles.panelText, { flex: 1 }]} numberOfLines={1}>{seatName(s, '')}</Text>
+                  <Text style={[styles.panelText, { fontFamily: 'monospace' }]}>
+                    {score > 0 ? '+' : ''}{score} · {t('games.okey.totalShort')} {s.total + score}
+                  </Text>
+                </View>
+              );
+            })}
+            <Text style={[styles.panelMuted, { fontSize: 11 }]}>{t('games.okey.scoreHelp')}</Text>
+            {seated ? <KitButton label={t('games.okey.nextRound')} disabled={busy} onPress={() => void run(() => okeyNext(id))} /> : null}
+          </View>
+        </PageSection>
       ) : null}
     </View>
   );
@@ -428,7 +432,6 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
 function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyRow) => void }) {
   const { t } = useTranslation();
-  const pillBg = row.mine ? 'hsla(240, 5%, 26%, 1)' : row.openSeats ? 'hsla(161, 94%, 30%, 1)' : 'hsla(240, 4%, 16%, 1)';
   return (
     <Pressable onPress={() => onOpen(row)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={styles.lobbyRow}>
@@ -442,24 +445,22 @@ function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyR
             {' · '}{t('games.okey.rowPeople', { n: row.players })}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row' }}>
-          {row.seats.map((s, i) => (
-            <View key={s.seat} style={[styles.miniSeat, i > 0 && { marginLeft: -6 }, s.empty && styles.miniSeatEmpty]}>
+        <View style={{ flexDirection: 'row', gap: 3 }}>
+          {row.seats.map((s) => (
+            <View key={s.seat} style={[styles.miniSeat, s.empty && styles.miniSeatEmpty]}>
               {s.avatarImageUrl ? (
                 <Avatar uri={s.avatarImageUrl} size={24} />
               ) : s.bot ? (
-                <Icon name="Bot" size={12} color="hsla(240, 5%, 84%, 1)" />
+                <Icon name="Bot" size={12} color="#D4D4D8" />
               ) : s.empty ? null : (
-                <Text style={{ color: WHITE, fontSize: 10 }}>{(s.name ?? '?').charAt(0).toUpperCase()}</Text>
+                <Text style={{ color: '#FFFFFF', fontSize: 10 }}>{(s.name ?? '?').charAt(0).toUpperCase()}</Text>
               )}
             </View>
           ))}
         </View>
-        <View style={[styles.pill, { backgroundColor: pillBg }]}>
-          <Text style={[styles.pillText, { color: row.openSeats || row.mine ? WHITE : SOFT }]}>
-            {row.mine ? t('games.okey.rejoin') : row.openSeats ? t('games.okey.join') : t('games.okey.watch')}
-          </Text>
-        </View>
+        <Text style={[styles.rowAct, { color: row.openSeats || row.mine ? '#FFFFFF' : SOFT }]}>
+          {row.mine ? t('games.okey.rejoin') : row.openSeats ? t('games.okey.join') : t('games.okey.watch')}
+        </Text>
       </View>
     </Pressable>
   );
@@ -554,13 +555,11 @@ const OkeyScreen = () => {
 
 const styles = StyleSheet.create({
   intro: { color: SOFT, fontSize: 12, lineHeight: 18, paddingHorizontal: 16 },
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  btnSmall: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, gap: 4 },
-  btnLabel: { fontSize: 13, fontWeight: '600' },
-  strip: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: 'hsla(240, 6%, 10%, 1)', maxWidth: 180 },
-  tagText: { color: WHITE, fontSize: 11, fontWeight: '600' },
-  felt: { borderRadius: 22, padding: 10, gap: 8 },
+  rackKey: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  rackKeyLabel: { fontSize: 11, fontWeight: '600' },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  tableName: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  felt: { borderRadius: 16, padding: 10, gap: 8, marginHorizontal: 8 },
   feltTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   feltSides: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
   feltSmall: { color: FELT_INK, fontSize: 9 },
@@ -581,25 +580,24 @@ const styles = StyleSheet.create({
   pileText: { color: 'hsla(150, 60%, 90%, 1)', fontSize: 11, fontWeight: '700' },
   throwSlot: { borderRadius: 6 },
   statusLine: { color: WHITE, fontSize: 12, fontWeight: '500', textAlign: 'center' },
-  panel: { gap: 8, borderRadius: 16, padding: 12, backgroundColor: 'hsla(240, 6%, 10%, 1)', borderWidth: 1, borderColor: 'hsla(0, 0%, 100%, 0.06)' },
-  panelTitle: { color: WHITE, fontSize: 14, fontWeight: '600' },
-  panelText: { color: 'hsla(240, 5%, 84%, 1)', fontSize: 12 },
-  panelMuted: { color: 'hsla(240, 5%, 78%, 1)', fontSize: 12 },
+  panel: { gap: 8 },
+  panelTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  panelText: { color: '#D4D4D8', fontSize: 12 },
+  panelMuted: { color: '#A1A1AA', fontSize: 12 },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stagedFoot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  field: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
-  input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: WHITE, backgroundColor: 'hsla(240, 4%, 16%, 1)' },
-  rack: { borderRadius: 16, padding: 8, paddingTop: 12 },
+  field: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  input: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.08)' },
+  rack: { borderRadius: 16, padding: 8, paddingTop: 12, marginHorizontal: 8 },
   rackTiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },
   rackButtons: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 10 },
   rackHint: { color: 'hsla(48, 96%, 89%, 1)', fontSize: 11, textAlign: 'center', marginTop: 6 },
   lobbyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   rowTitle: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
   rowSub: { color: MUTED, fontSize: 12 },
-  miniSeat: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: 'hsla(240, 5%, 26%, 1)', borderWidth: 2, borderColor: 'hsla(240, 6%, 10%, 1)' },
-  miniSeatEmpty: { backgroundColor: 'hsla(240, 6%, 10%, 1)', borderStyle: 'dashed', borderColor: 'hsla(240, 5%, 34%, 1)', borderWidth: 1 },
-  pill: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { fontSize: 11, fontWeight: '600' },
+  miniSeat: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.16)' },
+  miniSeatEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)', borderWidth: 1 },
+  rowAct: { fontSize: 12, fontWeight: '600' },
   quick: { borderRadius: 16, padding: 16, gap: 4 },
   quickTitle: { color: WHITE, fontSize: 15, fontWeight: '600' },
   quickSub: { color: FELT_INK, fontSize: 12 },

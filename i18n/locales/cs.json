@@ -1306,7 +1306,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "neznámá chyba",
     "3e630d2964a0": "Listopad",
-    "3e8ec7933cc7": "Dobíjení momentálně není k dispozici. Zkus to znovu za chvíli.",
     "3e9abebf2d88": "Platnost transakce Solana vypršela. Zkuste to prosím znovu.",
     "3eff4d981d60": "K nákupu tohoto účtu potřebujete {{value1}} tokeny.",
     "3f64cf58aa44": "Chyba sítě při komunikaci s asistentem",
@@ -7116,7 +7115,6 @@
     "endSpaceConfirm": "Ukončit \"{{title}}\"? Vysílání skončí pro všechny.",
     "endThisStage": "Ukončit tuto audio místnost",
     "ended": "Skončeno",
-    "hostedBy": "Hostitel",
     "hostingEmptyTitle": "V archivu zatím nic",
     "live": "ŽIVĚ",
     "liveCount": "({{count}} živě)",
@@ -7550,25 +7548,6 @@
     "lyricsNone": "Text nenalezen"
   },
   "transfer": {
-    "arcTitle": "Odeslat USDC na Arc",
-    "recipientAddress": "Adresa příjemce",
-    "invalidAddress": "Zadejte platnou adresu 0x",
-    "arcFeeNote": "Poplatky sítě Arc se platí v USDC z tohoto zůstatku.",
-    "unlockToSend": "Pro odeslání odemkněte peněženku.",
-    "arcUnavailable": "Arc teď pro tento účet není dostupný.",
-    "title": "Převést tokeny",
-    "enterAmount": "Zadejte částku v",
-    "balance": "Zůstatek: {{balance}}",
-    "insufficient": "Nedostatečný zůstatek",
-    "toSelfHint": "Nelze převést sám sobě",
-    "searchUser": "Vyhledat uživatele",
-    "searchPlaceholder": "Zadejte uživatelské jméno nebo vložte adresu",
-    "clearRecipient": "Vymazat příjemce",
-    "transferringTo": "Převod na",
-    "transferring": "Převádí se...",
-    "sent": "Převod odeslán",
-    "toSelf": "Nelze poslat tokeny sám sobě",
-    "insufficientOnChain": "Nedostatečný on-chain zůstatek pro tento token"
   },
   "converter": {
     "title": "Importovat video",
@@ -7644,7 +7623,6 @@
     "tips": "Spropitné",
     "ppv": "PPV",
     "ppvSales": "Prodeje PPV",
-    "total": "Celkem",
     "tipsReceived": "Přijaté spropitné",
     "recentTransactions": "Nedávné transakce",
     "tipReceived": "Přijaté spropitné"
@@ -8799,19 +8777,14 @@
     "lyricsFailed": "Text se nepodařilo vytvořit"
   },
   "assets": {
-    "arcUsdc": "USDC na Arc",
     "send": "Odeslat",
-    "topUp": "Dobít",
     "bridge": "Most",
     "comingSoon": "již brzy",
-    "title": "Aktiva",
     "held": "Drženo",
     "staked": "Ve stakingu",
-    "gotIt": "Rozumím",
     "otherBalancesNote": "Vaše ostatní zůstatky jsou jen na {{network}} (řetězec {{chainId}}). {{gas}} je váš zůstatek na poplatky. Hodnoty se mohou o pár sekund zpožďovat. Aktiva převeďte na {{network}}, abyste je tu mohli použít.",
     "tokensAndStocks": "Tokeny a akcie",
-    "dhbPositionNote": "Toto je vaše celá pozice tokenů – držené plus vsazené, napříč Base a BNB Chain. Většina z nich je obvykle vsazená, takže je to více, než můžete právě teď utratit.",
-    "stakedIncludesUnstaking": "Vsazené tokeny zahrnují cokoli, co jste požádali o zrušení sázky, ale ještě jste neobdrželi zpět."
+    "dhbPositionNote": "Toto je vaše celá pozice tokenů – držené plus vsazené, napříč Base a BNB Chain. Většina z nich je obvykle vsazená, takže je to více, než můžete právě teď utratit."
   },
   "feedCard": {
     "reactionTip": "Pro další reakce podržte tlačítko To se mi líbí",
@@ -13882,7 +13855,6 @@
     "launched": "{{symbol}} spuštěno",
     "launching": "Spouštění…",
     "liveActivity": "Aktivita naživo",
-    "marketCap": "Tržní kapitalizace",
     "mcapToGraduation": "{{current}} @ / {{target}} mcap na promoci",
     "mockNote": "Fáze 1 simulace — není odeslána žádná transakce v řetězci.",
     "mockTradeNote": "Falešný obchod",
@@ -14070,7 +14042,6 @@
     "topUpDone": "{{amount}} přidáno k vašim předplatným",
     "topUpFailed": "Nelze přidat tokeny předplatného",
     "untradableTokens": "Jedná se o neobchodovatelné tokeny předplatného",
-    "withdraw": "Vybrat",
     "close": "Zavřít",
     "tokenAmount": "{{amount}} tokenů",
     "subscriptionTokensOnly": "Pouze pro generaci AI",

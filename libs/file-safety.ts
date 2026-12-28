@@ -30,5 +30,3 @@ export function saveWithCare(file: FileToSave): void {
   if ((file.check?.state === 'clean' && !file.check.reason && isPlainFile(file.name)) || !host) file.save();
   else host({ file });
 }
-
-export const openSafetyReport = (report: SafetyReportTarget): void => { host?.({ report }); };

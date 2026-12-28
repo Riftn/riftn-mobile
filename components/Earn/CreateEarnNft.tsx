@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   block: { paddingHorizontal: 16, paddingVertical: 12 },
   rowLabel: { color: "#FFFFFF", fontSize: 15, marginBottom: 4 },
   chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
-  input: { color: "#FFFFFF", fontSize: 16, borderRadius: 10, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10, marginTop: 8 },
+  input: { color: "#FFFFFF", fontSize: 16, borderRadius: 12, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10, marginTop: 8 },
   targetRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
   targetArt: { width: 32, height: 32, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.10)" },
   targetName: { flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },

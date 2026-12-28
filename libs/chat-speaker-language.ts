@@ -35,11 +35,6 @@ export function speakerLanguage(speaker: string | null | undefined): string | nu
   return speaker ? languages.get(speaker.toLowerCase()) ?? null : null;
 }
 
-/** For useSyncExternalStore: changes whenever any sender's language is learned. */
-export function speakerLanguagesVersion(): number {
-  return version;
-}
-
 export function subscribeSpeakerLanguages(fn: () => void): () => void {
   listeners.add(fn);
   return () => { listeners.delete(fn); };

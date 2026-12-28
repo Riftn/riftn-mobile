@@ -9,6 +9,7 @@ import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
 import { BOOK_COVER_URL, BOOK_PAGE_URL, type FeedChapter } from "../../libs/books-api";
 import { holdPage } from "../../libs/item-menu";
+import { useGutter } from "../page/PageKit";
 import {
   BOOK_INK, BOOK_MUTED, BookCover, PersonDot, SERIF, authorName, useAgo, useAhead, useBookColors, useBooksCopy,
 } from "./BookParts";
@@ -18,6 +19,8 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
   const ago = useAgo();
   const ahead = useAhead();
   const c = useBookColors();
+  const gutter = useGutter();
+  const side = { paddingHorizontal: gutter };
   const { book, chapter } = item;
   const locked = chapter.access === "early" || chapter.access === "locked";
   const name = book.byline || authorName(book.author);
@@ -25,7 +28,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
   const hold = () => holdPage({ title: chapter.title, sub: book.title, image: BOOK_COVER_URL(book.slug), url: BOOK_PAGE_URL(book.slug, chapter.no), open });
   return (
     <View style={[styles.card, { borderBottomColor: c.hairline }]}>
-      <View style={styles.head}>
+      <View style={[styles.head, side]}>
         <PersonDot person={book.author} size={32} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={styles.name}>{name}</Text>
@@ -34,7 +37,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
           </Text>
         </View>
       </View>
-      <Pressable onPress={open} onLongPress={hold} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, pressed && { opacity: 0.85 }]}>
+      <Pressable onPress={open} onLongPress={hold} accessibilityRole="button" style={({ pressed }) => [styles.bookRow, side, pressed && { opacity: 0.85 }]}>
         <BookCover book={book} width={58} rounded={6} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={styles.meta}>{tx("chapterLabel", { book: book.title, n: chapter.no })}</Text>
@@ -47,11 +50,11 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
       </Pressable>
       {chapter.firstLines ? (
         <Pressable onPress={open} onLongPress={hold}>
-          <Text numberOfLines={3} style={styles.lines}>{chapter.firstLines}</Text>
+          <Text numberOfLines={3} style={[styles.lines, side]}>{chapter.firstLines}</Text>
         </Pressable>
       ) : null}
       {locked ? (
-        <View style={[styles.early, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
+        <View style={[styles.early, { marginHorizontal: gutter, backgroundColor: c.chipBg, borderColor: c.hairline }]}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.name}>{tx(book.mode === "book" ? "chapterForSale" : "earlyAccess")}</Text>
             <Text style={[styles.meta, { marginTop: 2 }]}>
@@ -67,7 +70,7 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
         </View>
       ) : null}
       {item.holders > 0 ? (
-        <View style={[styles.inline, { justifyContent: "flex-end", paddingHorizontal: 12, marginTop: 10 }]}>
+        <View style={[styles.inline, { justifyContent: "flex-end", marginTop: 10 }, side]}>
           <Icon name="ChartPie" size={13} color={BOOK_MUTED} />
           <Text style={styles.meta}>{tx("holdersEarn", { n: formatCount(item.holders) })}</Text>
         </View>
@@ -78,14 +81,14 @@ export default function ChapterCard({ item, onOpen, onUnlock }: { item: FeedChap
 
 const styles = StyleSheet.create({
   card: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12 },
+  head: { flexDirection: "row", alignItems: "center", gap: 10 },
   name: { color: BOOK_INK, fontSize: 14, fontWeight: "600" },
   meta: { color: BOOK_MUTED, fontSize: 12, lineHeight: 17 },
-  bookRow: { flexDirection: "row", gap: 12, paddingHorizontal: 12, marginTop: 12 },
+  bookRow: { flexDirection: "row", gap: 12, marginTop: 12 },
   title: { color: BOOK_INK, fontSize: 16, fontWeight: "600", lineHeight: 21, marginTop: 2 },
   inline: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
-  lines: { color: "#E4E4E7", fontFamily: SERIF, fontSize: 15, lineHeight: 23, paddingHorizontal: 12, marginTop: 12, opacity: 0.85 },
-  early: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 12, marginTop: 12, padding: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  lines: { color: "#E4E4E7", fontFamily: SERIF, fontSize: 15, lineHeight: 23, marginTop: 12, opacity: 0.85 },
+  early: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12, padding: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
   price: { height: 36, borderRadius: 10, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6 },
   priceLabel: { fontSize: 13, fontWeight: "600" },
 });

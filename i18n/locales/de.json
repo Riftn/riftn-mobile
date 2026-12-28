@@ -504,7 +504,6 @@
     "3e284681b695": "Jazz",
     "3e4443e52275": "Unbekannter Fehler",
     "3e630d2964a0": "Nov.",
-    "3e8ec7933cc7": "Aufladungen sind derzeit nicht verfügbar. Versuchen Sie es in Kürze erneut.",
     "3e9abebf2d88": "Solana-Transaktion abgelaufen. Bitte versuchen Sie es erneut.",
     "3eff4d981d60": "Sie benötigen {{value1}} Tokens, um dieses Konto zu kaufen.",
     "3f64cf58aa44": "Netzwerkfehler beim Sprechen mit dem Assistenten",
@@ -7147,7 +7146,6 @@
     "endSpaceConfirm": "\"{{title}}\" beenden? Der Audioraum geht für alle offline.",
     "endThisStage": "Diesen Audioraum beenden",
     "ended": "Beendet",
-    "hostedBy": "Gehostet von",
     "hostingEmptyTitle": "Noch nichts im Archiv",
     "live": "LIVE",
     "liveCount": "({{count}} live)",
@@ -7581,25 +7579,6 @@
     "lyricsNone": "Kein Songtext gefunden"
   },
   "transfer": {
-    "arcTitle": "USDC auf Arc senden",
-    "recipientAddress": "Empfängeradresse",
-    "invalidAddress": "Gib eine gültige 0x-Adresse ein",
-    "arcFeeNote": "Arc-Netzwerkgebühren werden in USDC von diesem Guthaben bezahlt.",
-    "unlockToSend": "Entsperre deine Wallet, um zu senden.",
-    "arcUnavailable": "Arc ist für dieses Konto gerade nicht verfügbar.",
-    "title": "Token übertragen",
-    "enterAmount": "Betrag eingeben in",
-    "balance": "Guthaben: {{balance}}",
-    "insufficient": "Guthaben reicht nicht",
-    "toSelfHint": "Du kannst nicht an dich selbst übertragen",
-    "searchUser": "Nutzer suchen",
-    "searchPlaceholder": "Nutzernamen eingeben oder Adresse einfügen",
-    "clearRecipient": "Empfänger entfernen",
-    "transferringTo": "Übertragung an",
-    "transferring": "Wird übertragen...",
-    "sent": "Übertragung gesendet",
-    "toSelf": "Du kannst keine Token an dich selbst senden",
-    "insufficientOnChain": "On-Chain-Guthaben für diesen Token reicht nicht"
   },
   "converter": {
     "title": "Ein Video importieren",
@@ -7675,7 +7654,6 @@
     "tips": "Trinkgelder",
     "ppv": "Pay-per-View",
     "ppvSales": "PPV-Verkäufe",
-    "total": "Gesamt",
     "tipsReceived": "Erhaltene Trinkgelder",
     "recentTransactions": "Letzte Transaktionen",
     "tipReceived": "Trinkgeld erhalten"
@@ -8870,19 +8848,14 @@
     "lyricsFailed": "Songtext konnte nicht erstellt werden"
   },
   "assets": {
-    "arcUsdc": "USDC auf Arc",
     "send": "Senden",
-    "topUp": "Aufladen",
     "bridge": "Brücke",
     "comingSoon": "bald",
-    "title": "Vermögenswerte",
     "held": "Gehalten",
     "staked": "Gestaked",
-    "gotIt": "Verstanden",
     "otherBalancesNote": "Deine übrigen Guthaben liegen nur auf {{network}} (Chain {{chainId}}). {{gas}} ist dein Gas-Guthaben. Werte können ein paar Sekunden hinterherhinken. Bridge oder transferiere Assets nach {{network}}, um sie hier zu nutzen.",
     "tokensAndStocks": "Token & Aktien",
-    "dhbPositionNote": "Dies ist Ihre gesamte Token-Position – gehalten und gestaket, auf Base und BNB Chain. Die meisten davon sind normalerweise gestaket, daher ist dies mehr, als Sie derzeit ausgeben können.",
-    "stakedIncludesUnstaking": "Gestakete Token umfassen alles, dessen Entnahme Sie beantragt haben, aber noch nicht zurückerhalten haben."
+    "dhbPositionNote": "Dies ist Ihre gesamte Token-Position – gehalten und gestaket, auf Base und BNB Chain. Die meisten davon sind normalerweise gestaket, daher ist dies mehr, als Sie derzeit ausgeben können."
   },
   "feedCard": {
     "reactionTip": "Halte den Gefällt-mir-Button gedrückt für weitere Reaktionen",
@@ -13896,7 +13869,6 @@
     "imageFilesOnly": "Nur Bilddateien",
     "imageHint": "PNG/JPG/GIF · bis zu 5 MB",
     "liveActivity": "Live-Aktivität",
-    "marketCap": "Marktkapitalisierung",
     "max5mb": "Max. 5 MB",
     "mcapToGraduation": "{{current}} / {{target}}mcap bis zum Abschluss",
     "mockNote": "Phase 1 Mock — es wird keine On-Chain-Transaktion gesendet.",
@@ -14098,7 +14070,6 @@
     "topUpDone": "{{amount}} zu Ihren Abonnement-Token hinzugefügt",
     "topUpFailed": "Abonnement-Token konnten nicht hinzugefügt werden",
     "untradableTokens": "Dies sind nicht handelbare Abonnement-Token",
-    "withdraw": "Zurückziehen",
     "close": "Schließen",
     "tokenAmount": "{{amount}} Token",
     "subscriptionTokensOnly": "Nur für die KI-Generierung",

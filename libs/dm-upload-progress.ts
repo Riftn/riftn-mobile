@@ -43,10 +43,6 @@ export function cancelDmUpload(key: string): void {
   if (ref) ref.current = true;
 }
 
-export function isDmUploadCancelled(key: string): boolean {
-  return !!aborts.get(key)?.current;
-}
-
 export function isUploadAbort(error: unknown): boolean {
   return (error as { name?: string } | null)?.name === "AbortError";
 }

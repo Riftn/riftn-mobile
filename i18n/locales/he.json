@@ -637,7 +637,6 @@
     "3e284681b695": "ג'אז",
     "3e4443e52275": "שגיאה לא ידועה",
     "3e630d2964a0": "נוב '",
-    "3e8ec7933cc7": "טופ - אפים אינם זמינים כרגע. יש לנסות שוב בקרוב.",
     "3e9abebf2d88": "עסקת סולאנה כבר לא בתוקף. יש לנסות שוב.",
     "3eff4d981d60": "אתם צריכים {{value1}} אסימונים כדי לקנות את החשבון הזה.",
     "3f64cf58aa44": "שגיאת רשת בשיחה עם המסייע",
@@ -7142,7 +7141,6 @@
     "endSpaceConfirm": "סיים את \"{{title}}\"? זה יוצא מהשידור לכולם.",
     "endThisStage": "סיים את חדר האודיו הזה",
     "ended": "הסתיים",
-    "hostedBy": "בהנחיית",
     "hostingEmptyTitle": "אין עדיין כלום בארכיון",
     "live": "בשידור חי",
     "liveCount": "({{count}} בשידור חי)",
@@ -7576,25 +7574,6 @@
     "lyricsNone": "לא נמצאו מילים"
   },
   "transfer": {
-    "arcTitle": "שליחת USDC ברשת Arc",
-    "recipientAddress": "כתובת הנמען",
-    "invalidAddress": "יש להזין כתובת 0x תקינה",
-    "arcFeeNote": "עמלות רשת Arc משולמות ב-USDC מהיתרה הזו.",
-    "unlockToSend": "יש לפתוח את הארנק כדי לשלוח.",
-    "arcUnavailable": "Arc אינו זמין לחשבון זה כרגע.",
-    "title": "העברת טוקנים",
-    "enterAmount": "הזן סכום של",
-    "balance": "יתרה: {{balance}}",
-    "insufficient": "יתרה לא מספיקה",
-    "toSelfHint": "אי אפשר להעביר לעצמך",
-    "searchUser": "חפש משתמש",
-    "searchPlaceholder": "הזן שם משתמש או הדבק כתובת",
-    "clearRecipient": "נקה נמען",
-    "transferringTo": "מעביר אל",
-    "transferring": "מעביר...",
-    "sent": "ההעברה נשלחה",
-    "toSelf": "אי אפשר לשלוח טוקנים לעצמך",
-    "insufficientOnChain": "יתרה לא מספיקה בשרשרת עבור טוקן זה"
   },
   "converter": {
     "tileSourceKind": "{{source}} · {{kind}}",
@@ -7670,7 +7649,6 @@
     "noData": "אין נתונים",
     "tips": "טיפים",
     "ppvSales": "מכירות PPV",
-    "total": "סה\"כ",
     "tipsReceived": "טיפים שהתקבלו",
     "recentTransactions": "עסקאות אחרונות",
     "tipReceived": "טיפ התקבל"
@@ -8825,19 +8803,14 @@
     "lyricsFailed": "יצירת המילים נכשלה"
   },
   "assets": {
-    "arcUsdc": "USDC ברשת Arc",
     "send": "שליחה",
-    "topUp": "טעינה",
     "bridge": "גשר",
     "comingSoon": "בקרוב",
-    "title": "נכסים",
     "held": "מוחזק",
     "staked": "בהפקדה",
-    "gotIt": "הבנתי",
     "otherBalancesNote": "היתרות האחרות שלך נמצאות רק ב-{{network}} (רשת {{chainId}}). {{gas}} היא יתרת העמלות שלך. הערכים עשויים להתעדכן בפיגור של כמה שניות. העבירו נכסים אל {{network}} כדי להשתמש בהם כאן.",
     "tokensAndStocks": "אסימונים ומניות",
-    "dhbPositionNote": "זהו כל מצב האסימונים שלך — מוחזק בתוספת מושקע, על פני Base ו-BNB Chain. רובם מושקעים בדרך כלל, כך שזה גדול ממה שאתה יכול להוציא כרגע.",
-    "stakedIncludesUnstaking": "אסימונים מושקעים כוללים כל דבר שביקשת להוציא אך עדיין לא קיבלת בחזרה."
+    "dhbPositionNote": "זהו כל מצב האסימונים שלך — מוחזק בתוספת מושקע, על פני Base ו-BNB Chain. רובם מושקעים בדרך כלל, כך שזה גדול ממה שאתה יכול להוציא כרגע."
   },
   "feedCard": {
     "reactionTip": "לחצו לחיצה ארוכה על כפתור הלייק לתגובות נוספות",
@@ -13897,7 +13870,6 @@
     "imageFilesOnly": "קובצי תמונה בלבד",
     "imageHint": "PNG/JPG/GIF · עד 5MB",
     "liveActivity": "פעילות חיה",
-    "marketCap": "שווי שוק",
     "max5mb": "מקסימום 5MB",
     "mockTradeNote": "סחר מדומה",
     "namePlaceholder": "לדוגמה, Pepe Coin",
@@ -14096,7 +14068,6 @@
     "topUpDone": "{{amount}} נוספו לאסימוני המינוי שלך",
     "topUpFailed": "לא ניתן להוסיף אסימוני מנוי",
     "untradableTokens": "אלה אסימוני מנוי בלתי סחירים",
-    "withdraw": "משיכה",
     "close": "סגור",
     "tokenAmount": "{{amount}} אסימונים",
     "subscriptionTokensOnly": "לדור הבינה המלאכותית בלבד",

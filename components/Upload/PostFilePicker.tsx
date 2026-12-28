@@ -123,7 +123,7 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
 
 const styles = StyleSheet.create({
   line: { marginTop: 8, color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 16 },
-  search: { marginTop: 12, height: 44, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 15 },
+  search: { marginTop: 12, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 15 },
   file: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   empty: { paddingVertical: 40, textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: 13 },
 });
