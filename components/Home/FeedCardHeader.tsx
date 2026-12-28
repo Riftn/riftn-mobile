@@ -5,6 +5,7 @@ import { useAmbientMotion } from "../../hooks/useAmbientMotion";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 import { useSocialAvatar } from "../../hooks/useSocialAvatar";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useSceneText } from "../../theme/sceneText";
 import { View, Text, Pressable } from "react-native";
 import Avatar from "../common/Avatar";
 import NewMemberChip from "../common/NewMemberChip";
@@ -20,7 +21,9 @@ import { avatarRadius } from "../../libs/avatar-shape";
 import NameBadge from "../common/NameBadge";
 import { PostShopButton } from "./PostShopButton";
 
-const ICON_MUTED = "#6F7174";
+const ICON_GREY = "#6F7174";
+/** Grey sinks into a theme's picture, so there the corner icons are drawn as light as the row below. */
+const ICON_ON_SCENE = "hsla(0, 0%, 100%, 0.85)";
 // Cancel the buttons' padding so their artwork starts at the card's inset.
 const HEADER_ICON_SIZE = 20;
 const HEADER_ICON_PAD = 4;
@@ -130,6 +133,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   usePerfProbe("CardHeader");
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
+  const iconColor = useSceneText() ? ICON_ON_SCENE : ICON_GREY;
   const litColor = isLight ? LIT_LIGHT : LIT_DARK;
   const boltPress = onBoostPress ?? (boosted ? onBoostedPress : undefined);
   // In the feed the face can open a live or Moment. On the post page it
@@ -239,7 +243,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
           marginRight: -HEADER_ICON_PAD,
         }}
       >
-        {isHidden && <Icon name="EyeOff" size={16} color={ICON_MUTED} />}
+        {isHidden && <Icon name="EyeOff" size={16} color={iconColor} />}
         {shopTokenId != null && (
           <PostShopButton tokenId={shopTokenId}>
             {(open) => (
@@ -252,7 +256,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
                 style={{ padding: HEADER_ICON_PAD, marginRight: onBoostPress || boosted ? 14 - 8 - 2 * HEADER_ICON_PAD : BOOST_END_SPACE }}
               >
                 <View style={{ top: CORNER_ICON_DROP }}>
-                  <Icon name="ShoppingCart" size={HEADER_ICON_SIZE} color={ICON_MUTED} />
+                  <Icon name="ShoppingCart" size={HEADER_ICON_SIZE} color={iconColor} />
                 </View>
               </Pressable>
             )}
@@ -271,7 +275,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
               {boosted ? (
                 <LitBolt color={litColor} glow={isLight ? "#18181b" : "#ffffff"} />
               ) : (
-                <Icon name="Zap" size={HEADER_ICON_SIZE} color={ICON_MUTED} />
+                <Icon name="Zap" size={HEADER_ICON_SIZE} color={iconColor} />
               )}
             </View>
           </Pressable>
@@ -285,7 +289,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
             style={{ padding: HEADER_ICON_PAD }}
           >
             <View style={{ left: MENU_ICON_END_SPACE, top: CORNER_ICON_DROP }}>
-              <Icon name="EllipsisVertical" size={HEADER_ICON_SIZE} color={ICON_MUTED} />
+              <Icon name="EllipsisVertical" size={HEADER_ICON_SIZE} color={iconColor} />
             </View>
           </Pressable>
         )}

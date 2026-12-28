@@ -47,7 +47,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs, useFlatPage } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs, useFlatPage, usePickedChip, useSideGap } from "../components/page/PageKit";
 import Icon, { type IconName } from "../components/ui/Icon";
 import type { ThemeIconKey } from "../theme/icons";
 import {
@@ -91,6 +91,8 @@ const HOSTING_TAB: TabDef = { key: "hosting", icon: "Mic", labelKey: "stages.tab
 
 /** How many recordings the Live tab offers when there is nothing live. */
 const LIVE_TAB_PAST_PREVIEW = 6;
+/** Up to this many live rooms the list has no search and no topics above it. */
+const FEW_ROOMS = 5;
 
 type Row =
   | { key: string; kind: "live"; space: AudioSpace; isCurrent: boolean; canEnd: boolean }
@@ -149,6 +151,8 @@ export default function StagesScreen() {
 
   const [roomFilter, setRoomFilter] = useState<StageTopic | null>(null);
   const [roomSearch, setRoomSearch] = useState("");
+  const picked = usePickedChip();
+  const sideGap = useSideGap();
   const [activeTab, setActiveTab] = useState<StagesTab>("live");
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -581,6 +585,9 @@ export default function StagesScreen() {
   const firstLoadFailed =
     activeTab === "hosting" ? mineFailed : stagesFailed && nothingLoadedYet && !currentSpace;
 
+  // A handful of rooms is read in one look: no tools for it.
+  const showTools = !!roomSearch || !!roomFilter || FEW_ROOMS < liveSpaces.length;
+
   return (
     <View className="bg-theme-neutrals-900" style={styles.root}>
       <ScreenHeader
@@ -644,16 +651,16 @@ export default function StagesScreen() {
           ListHeaderComponent={activeTab === "live" ? (
             <>
               <SquareDoor />
-              {liveSpaces.length > 0 && (
-                <View style={styles.filters}>
+              {showTools && (
+                <View style={[styles.filters, { marginHorizontal: sideGap }]}>
                   <TextInput value={roomSearch} onChangeText={setRoomSearch} placeholder={stageRoomLabel(t, 'searchRooms')}
                     placeholderTextColor="#A1A1AA" accessibilityLabel={stageRoomLabel(t, 'searchRooms')} style={styles.filterInput} />
                   <View style={styles.topicFilters}>
                     {([null, ...STAGE_TOPICS] as const).map((topic) => (
                       <TouchableOpacity key={topic ?? "all"} onPress={() => setRoomFilter(topic)}
                         accessibilityRole="button" accessibilityState={{ selected: roomFilter === topic }}
-                        style={[styles.topicFilter, roomFilter === topic && styles.selectedTopic]}>
-                        <Text style={styles.topicLabel}>{topic ? stageTopicLabel(t, topic) : stageRoomLabel(t, 'topicAll')}</Text>
+                        style={[styles.topicFilter, roomFilter === topic && [styles.selectedTopic, picked?.box]]}>
+                        <Text style={[styles.topicLabel, roomFilter === topic && [styles.selectedLabel, picked?.word]]}>{topic ? stageTopicLabel(t, topic) : stageRoomLabel(t, 'topicAll')}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -698,11 +705,12 @@ export default function StagesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  filters: { gap: 8, marginHorizontal: 12, marginBottom: 8 },
+  filters: { gap: 8, marginBottom: 8 },
   filterInput: { borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 12, color: "#fff", padding: 10 },
   topicFilters: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  topicFilter: { borderColor: "rgba(255,255,255,0.15)", borderWidth: 1, borderRadius: 8, padding: 7 },
-  selectedTopic: { backgroundColor: "rgba(255,255,255,0.22)" },
+  topicFilter: { borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
+  selectedTopic: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
+  selectedLabel: { color: "#000000" },
   topicLabel: { color: "#fff", fontSize: 12, fontWeight: "600" },
   createBtn: {
     width: 36,

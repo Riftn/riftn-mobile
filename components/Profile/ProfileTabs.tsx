@@ -33,6 +33,8 @@ import PlaylistsRoute from "./PlaylistsRoute";
 import DislikesRoute from "./DislikesRoute";
 import FractionsRoute from "./FractionsRoute";
 import CollectedRoute from "./CollectedRoute";
+import { useCollectedNfts } from "../../hooks/useCollectedNfts";
+import { isSpamNft } from "../../services/nft-market.service";
 import OwnerDraftsRoute from "./OwnerDraftsRoute";
 import OwnerScheduledRoute from "./OwnerScheduledRoute";
 import { useQuery } from "@tanstack/react-query";
@@ -113,6 +115,9 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const expandedHeaderStyle = useAnimatedStyle(() => ({ opacity: tabsStuck.value ? 0 : 1 }));
   const ownDefaultTab = theme === "scroller" ? "home" : getDefaultProfileTab(user);
   const [activeKey, setActiveKey] = useState<string>(ownDefaultTab);
+  // Read when the tab is opened, like the grid it fills; until then no number, never a wrong 0.
+  const collected = useCollectedNfts(address, activeKey === "collected");
+  const collectedCount = collected.data ? collected.items.filter((item) => !isSpamNft(item)).length : undefined;
   const railSelection = useRef<{ key: string; x: number } | null>(null);
   // Your own profile opens on the tab you picked for visitors, so you see it
   // the way they do. Re-applied only when the account or the choice changes,
@@ -236,9 +241,9 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         key: route.key,
         label: route.title,
         icon: route.icon,
-        count: route.key === "drafts" ? draftsCount : route.key === "scheduled" ? scheduledCount : route.key === "dislikes" ? dislikesCount : route.key === "likes" ? likesReceivedOf(user) ?? likesCount : (counts as Record<string, number | undefined>)[route.key] ?? (route.key === "fractions" || !counts.loaded ? undefined : 0),
+        count: route.key === "collected" ? collectedCount : route.key === "drafts" ? draftsCount : route.key === "scheduled" ? scheduledCount : route.key === "dislikes" ? dislikesCount : route.key === "likes" ? likesReceivedOf(user) ?? likesCount : (counts as Record<string, number | undefined>)[route.key] ?? (route.key === "fractions" || !counts.loaded ? undefined : 0),
       })),
-    [counts, routes, dislikesCount, likesCount, user, draftsCount, scheduledCount],
+    [counts, routes, collectedCount, dislikesCount, likesCount, user, draftsCount, scheduledCount],
   );
   const settling = !counts.settled;
   const tabItems = useSteadyTabs(orderedItems, !settling, address);

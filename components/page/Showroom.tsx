@@ -28,6 +28,8 @@ export const SHOW_GAP = 12;
 export const SHOW_TILE = 158;
 export const SHOW_TILE_WIDE = 250;
 
+/** Room around a product card. */
+const CARD_ROOM = 28;
 const SLIDE_MS = 6000;
 /** The words wait this long for a slow first picture, then come in without it. */
 const PICTURE_WAIT_MS = 2500;
@@ -48,7 +50,8 @@ const useBannerWash = () => {
   return skeletonFill({ isLight, isMinimal, skin, accent }, "panel");
 };
 
-export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; label: string; onBroken?: (id: string) => void }) {
+/** `framed`: product photos, mostly on white, stand whole on a card on tablets instead of being cut by the wide picture. */
+export function ShowHero({ slides, label, framed, onBroken }: { slides: ShowSlide[]; label: string; framed?: boolean; onBroken?: (id: string) => void }) {
   const c = useKitColors();
   const { width: screen, height: tall } = useWindowDimensions();
   const still = useReducedMotion();
@@ -60,6 +63,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   const inset = c.scroller || c.immersive ? SHOW_GAP : 0;
   const width = screen - inset * 2;
   const height = heroHeight(tall);
+  const card = framed && width >= 700 ? height - CARD_ROOM * 2 : 0;
   const total = slides.length;
   const index = Math.min(at, total - 1);
   // The words come in with the first picture: one that turns out broken is
@@ -107,17 +111,23 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
             <View key={slide.id} style={{ width, height }}>
               {slide.cover ? <View style={StyleSheet.absoluteFill}>{slide.cover}</View> : null}
               {slide.picture ? (
-                <Image source={slide.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "50%", top: "35%" }} transition={200} onLoad={spot ? undefined : () => setShown(true)} onError={() => onBroken?.(slide.id)} />
+                <Image source={slide.picture} style={StyleSheet.absoluteFill} blurRadius={card ? 40 : 0} contentFit="cover" contentPosition={{ left: "50%", top: "35%" }} transition={200} onLoad={spot ? undefined : () => setShown(true)} onError={() => onBroken?.(slide.id)} />
               ) : null}
               <Animated.View needsOffscreenAlphaCompositing pointerEvents={shown ? "box-none" : "none"} style={[StyleSheet.absoluteFill, wordsStyle]}>
-                <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
-                <View style={styles.words}>{slide.content}</View>
+                {card ? (
+                  <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.6)" }]}>
+                    <Image source={slide.picture} style={[styles.card, { width: card, height: card }]} contentFit="cover" />
+                  </View>
+                ) : (
+                  <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.55)", "rgba(0,0,0,0.86)"]} locations={[0.3, 0.62, 1]} style={StyleSheet.absoluteFill} />
+                )}
+                <View style={[styles.words, card ? { right: card + CARD_ROOM + SHOW_GUTTER } : null]}>{slide.content}</View>
               </Animated.View>
             </View>
           ))}
         </ScrollView>
         {total > 1 && shown ? (
-          <View pointerEvents="none" style={styles.dots}>
+          <View pointerEvents="none" style={[styles.dots, card ? { right: CARD_ROOM, bottom: (CARD_ROOM - 6) / 2 } : null]}>
             {slides.map((slide, spot) => <View key={slide.id} style={[styles.dot, spot === index && styles.dotOn]} />)}
           </View>
         ) : null}
@@ -275,6 +285,7 @@ const styles = StyleSheet.create({
   heroButton: { minHeight: 44, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, overflow: "hidden", backgroundColor: "#FFFFFF" },
   heroButtonQuiet: { backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   heroButtonLabel: { color: "#111114", fontSize: 14, fontWeight: "600" },
+  card: { position: "absolute", right: CARD_ROOM, top: CARD_ROOM, borderRadius: 12 },
   dots: { position: "absolute", right: SHOW_GUTTER, bottom: 16, flexDirection: "row", gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" },
   dotOn: { width: 20, backgroundColor: "#FFFFFF" },

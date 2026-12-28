@@ -13,7 +13,6 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * with expo-image-picker and uploaded via `uploadStoreMedia` (fetch → Blob),
  * since React Native has no File object.
  */
-import { appLocale } from "../../libs/date.util";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { POD_PROVIDERS, detectPodProvider, parsePodUrl, type PodProvider } from "../../libs/pod-providers";
 import {
@@ -66,7 +65,7 @@ import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { DrawerSurface, GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import WhenOpened from "../ui/WhenOpened";
 import ListingOptionsEditor from "./ListingOptionsEditor";
-import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, type VariantDraft } from "../../libs/store-variants";
+import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, usdText, type VariantDraft } from "../../libs/store-variants";
 import { shareWithRef } from "../../libs/shareRef";
 import { ShareLinks } from "../../navigation/linking.config";
 import SheetModal from "../ui/SheetModal";
@@ -79,20 +78,6 @@ const LISTING_CATEGORIES = ["digital", "merch", "art", "service", "other"];
 const CONDITIONS = ["new", "used", "refurbished"];
 const MAX_IMAGES = MAX_LISTING_PHOTOS;
 
-// One formatter per language: toLocaleString builds a new one on every call,
-// which is slow on Hermes, and every listing and order row prints a price.
-let moneyFormat: { locale: string | undefined; format: Intl.NumberFormat } | null = null;
-function money(n: number): string {
-  const v = Number(n) || 0;
-  const locale = appLocale();
-  if (!moneyFormat || moneyFormat.locale !== locale) {
-    moneyFormat = {
-      locale,
-      format: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    };
-  }
-  return `$${moneyFormat.format.format(v)}`;
-}
 
 async function pickImage(): Promise<string | null> {
   let uri: string | null = null;
@@ -1059,7 +1044,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
                     {l.title}
                   </Text>
                   <Text style={styles.rowMeta}>
-                    {money(l.price)} · {t(`stores.status.${l.status}`, { defaultValue: l.status })}
+                    {usdText(l.price)} · {t(`stores.status.${l.status}`, { defaultValue: l.status })}
                   </Text>
                 </View>
                 <Pressable
@@ -1100,7 +1085,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
                   {o.store_listings?.title ?? t("stores.listingRemoved")}
                 </Text>
                 <Text style={styles.rowMeta}>
-                  {money(o.amount)} · {t(`stores.status.${o.status}`, { defaultValue: o.status })}
+                  {usdText(o.amount)} · {t(`stores.status.${o.status}`, { defaultValue: o.status })}
                 </Text>
               </View>
               {canAdvance && <Icon name="ChevronRight" size={16} color="#52525B" />}

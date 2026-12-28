@@ -1,3 +1,5 @@
+import { appLocale } from "./date.util";
+
 /**
  * Product options (size, colour, ...) on a store listing. Each option can set
  * its own price and stock; null means "same as the listing" / "unlimited".
@@ -55,4 +57,22 @@ export function fromPrice(listingPrice: number, variants: ListingVariant[]): num
   const prices = variants.map(v => variantPrice(listingPrice, v));
   const min = Math.min(...prices);
   return prices.some(p => p !== min) ? min : null;
+}
+
+// One pair of formatters per language: toLocaleString builds a new one on every
+// call, which is slow on Hermes, and every product row prints a price.
+let usdFormat: { locale: string | undefined; whole: Intl.NumberFormat; cents: Intl.NumberFormat } | null = null;
+
+/** "$24", and "$24.50" only when there are cents, as on web. */
+export function usdText(value: number | string): string {
+  const usd = Number(value) || 0;
+  const locale = appLocale();
+  if (!usdFormat || usdFormat.locale !== locale) {
+    usdFormat = {
+      locale,
+      whole: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+      cents: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    };
+  }
+  return `$${(Number.isInteger(usd) ? usdFormat.whole : usdFormat.cents).format(usd)}`;
 }

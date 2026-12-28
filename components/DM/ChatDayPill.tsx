@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { useTranslation as _useCopy } from "react-i18next";
 import { useColourful } from "./ColourfulChat";
 import { shortDay } from "../../libs/date.util";
+import { useFlatPage } from "../page/openPage";
 
 export const chatDayKey = (iso?: string) => {
   if (!iso) return "";
@@ -14,6 +15,7 @@ export const chatDayKey = (iso?: string) => {
 function ChatDayPill({ iso }: { iso: string }) {
   const { t: _copy } = _useCopy();
   const colourful = useColourful();
+  const flat = useFlatPage() && !colourful;
   const d = new Date(iso);
   const now = new Date();
   const y = new Date(now);
@@ -25,9 +27,17 @@ function ChatDayPill({ iso }: { iso: string }) {
       : key === chatDayKey(y.toISOString())
         ? _copy("common.yesterday", { defaultValue: "Yesterday" })
         : shortDay(d);
+  // Only a picture behind the chat needs a ground under the words.
+  if (flat) {
+    return (
+      <View className="items-center py-3" pointerEvents="none">
+        <Text className="text-[12px] font-medium text-white/70">{label}</Text>
+      </View>
+    );
+  }
   return (
     <View className="items-center py-2" pointerEvents="none">
-      <View className="dark-surface rounded-full bg-black/55 px-3 py-1" style={colourful ? CF_PILL : undefined}>
+      <View className="dark-surface rounded-[8px] bg-black/55 px-3 py-1" style={colourful ? CF_PILL : undefined}>
         <Text className="text-[12px] font-medium text-white/85">{label}</Text>
       </View>
     </View>

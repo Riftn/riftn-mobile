@@ -1375,7 +1375,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       <View className="mr-2.5">
                         <Icon name="FileText" size={20} color={isMine ? "#fff" : "#F4F4F5"} />
                       </View>
-                      <View className="flex-1">
+                      <View className="mr-3" style={{ flexShrink: 1 }}>
                         <Text
                           className={`text-[14px] font-medium ${
                             isMine ? "text-white" : "text-theme-neutrals-100"

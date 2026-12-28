@@ -3,12 +3,11 @@ import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { appLocale } from "../../libs/date.util";
 import { storageImageSource } from "../../libs/cdnImage";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { podProviderLabel } from "../../libs/pod-providers";
 import { listingPhoto } from "../../libs/store-front";
-import { fromPrice, readVariants } from "../../libs/store-variants";
+import { fromPrice, readVariants, usdText } from "../../libs/store-variants";
 import type { StoreListing } from "../../hooks/useStores";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { ThemeIcon } from "../page/PageKit";
@@ -17,12 +16,9 @@ import { TileBadge, tileStyles } from "../page/TileCard";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 
-const money = (value: number) =>
-  `$${(Number(value) || 0).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
 export function listingPrice(listing: StoreListing, fromLabel: string): string {
   const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
-  return lowest != null ? `${fromLabel} ${money(lowest)}` : money(listing.price);
+  return lowest != null ? `${fromLabel} ${usdText(lowest)}` : usdText(listing.price);
 }
 
 export function ListingTile({ listing, width, onPress, showStore }: { listing: StoreListing; width: number; onPress: () => void; showStore?: boolean }) {

@@ -25,6 +25,17 @@ describe('public chat unread counts', () => {
     expect(store.count('0xme')).toBe(1);
   });
 
+  it('drops a line that was taken down, and only on that account', () => {
+    const { store } = fixture();
+    store.record('0xme', message('one'));
+    store.record('0xme', message('two', 2));
+    store.record('0xyou', message('one'));
+    store.forget('0xME', 'one');
+    store.forget('0xme', 'never-seen');
+    expect(store.count('0xme')).toBe(1);
+    expect(store.count('0xyou')).toBe(1);
+  });
+
   it('clears on opening chat and ignores replayed history after a reload', () => {
     const { store, storage } = fixture();
     store.record('0xme', message('old'));
