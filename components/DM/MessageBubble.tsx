@@ -69,7 +69,7 @@ import {
 } from "../common/AssetRefCard";
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
 import { haptic } from "../../libs/haptics";
-import { TipGemIcon } from "../Home/TipGemIcon";
+import { DmTipGift } from "./DmTipGift";
 import DmOpenTimerMedia from "./DmOpenTimerMedia";
 import OpenedMarker from "./OpenedMarker";
 import { OpenedNoteLine, PlayOnceMark } from "./PlayOnce";
@@ -1030,7 +1030,16 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     return (
       <View className="items-center py-2 px-4">
         <View className="flex-row items-center bg-theme-neutrals-800/60 rounded-full px-3 py-1.5 gap-1.5">
-          <TipGemIcon tipped burstKey={Date.now() - new Date(message.createdAt).getTime() < 15_000 ? 1 : 0} size={14} color="#F4F4F5" />
+          <DmTipGift
+            messageId={String((message as { _clientKey?: string })._clientKey ?? message._id)}
+            conversationId={String(message.conversation)}
+            amount={Number(message.tipAmount) || 0}
+            symbol={message.tipSymbol}
+            createdAt={message.createdAt}
+            mine={isMine}
+            pending={isPending}
+            size={22}
+          />
           <Text className="text-theme-neutrals-300 text-[12px] font-medium">
             {label}
           </Text>

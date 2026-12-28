@@ -39,6 +39,7 @@ import { ExploreSection } from "../Search/ExploreSection";
 /** Rows shown before See all in Explore's clean list. */
 const ROWS_COLLAPSED = 4;
 import type { FollowState } from "../Search/SearchAccountChip";
+import { queryClient } from "../../config/queryClient";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET } from "../../theme/minimal";
 import { followUser } from "../../services/user.service";
@@ -206,6 +207,26 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
     });
   }, []);
 
+  // Read through a ref, so a new page of suggestions does not hand every card
+  // a new callback and redraw them all while the row is being scrolled.
+  const accountsRef = useRef(accounts);
+  accountsRef.current = accounts;
+
+  // Followed somewhere else, like their profile: the suggestion goes too.
+  // A card followed here says Following first and leaves by its own timer.
+  const viewer = user?.address?.toLowerCase();
+  useEffect(() => {
+    if (!viewer) return;
+    return queryClient.getQueryCache().subscribe((event) => {
+      const [name, by, target] = event.query.queryKey as unknown[];
+      if (name !== "user-follow-status" || by !== viewer || typeof target !== "string" || event.type !== "updated") return;
+      const state = event.query.state.data as FollowState | undefined;
+      if (!state?.isFollowing && !state?.isFollowRequestPending) return;
+      if (lingerTimers.current.has(target) || !accountsRef.current.some((a) => a.address?.toLowerCase() === target)) return;
+      setHiddenAddresses((prev) => (prev.has(target) ? prev : new Set(prev).add(target)));
+    });
+  }, [viewer]);
+
   const handleDismissCard = useCallback(
     (address: string) => {
       hide(address);
@@ -218,11 +239,6 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
   }, []);
 
   const retryFollowRef = useRef<(address: string, name: string) => void>(() => {});
-  // The list is only read for the failure notice. Through a ref, so a new page
-  // of suggestions does not hand every card a new callback and redraw them all
-  // while the row is being scrolled.
-  const accountsRef = useRef(accounts);
-  accountsRef.current = accounts;
 
   const handleFollowChange = useCallback(
     (address: string, newState: FollowState, failed?: unknown) => {

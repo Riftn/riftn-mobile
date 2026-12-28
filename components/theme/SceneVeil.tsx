@@ -3,6 +3,9 @@ import { StyleSheet } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { MOTION } from "../../theme/motion";
 
+/** How far the scenery is turned down behind a page that writes straight on it. */
+export const SCENE_SHADE = "rgba(0,0,0,0.35)";
+
 let pages = 0;
 const listeners = new Set<() => void>();
 const change = (by: number) => {
@@ -37,5 +40,5 @@ export function SceneVeil() {
     shown.value = withTiming(veiled ? 1 : 0, { duration: veiled ? MOTION.open : MOTION.close });
   }, [veiled, shown]);
   const style = useAnimatedStyle(() => ({ opacity: shown.value }));
-  return <Animated.View pointerEvents="none" testID="scene-veil" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }, style]} />;
+  return <Animated.View pointerEvents="none" testID="scene-veil" style={[StyleSheet.absoluteFill, { backgroundColor: SCENE_SHADE }, style]} />;
 }
