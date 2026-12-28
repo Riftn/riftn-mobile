@@ -72,6 +72,10 @@ it('opens the games and people the street names on the app\'s own screens', asyn
   expect(Linking.openURL).toHaveBeenCalledWith('https://github.com/alexngdev99');
   say('arcade:game:square:/square');
   expect(all('SquareWorld')).toHaveLength(1);
+  say('arcade:game:frostline:https://frostline-tatry.onrender.com/');
+  expect(Linking.openURL).toHaveBeenLastCalledWith('https://frostline-tatry.onrender.com/');
+  say('arcade:home');
+  expect(mockNavigate).toHaveBeenLastCalledWith('Root', { screen: 'Home' }, { pop: true });
   say('arcade:back');
   expect(mockBack).toHaveBeenCalled();
 });
