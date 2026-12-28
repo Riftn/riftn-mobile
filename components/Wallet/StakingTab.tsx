@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { ethers } from "ethers";
 import { useUser, useProvider, useAuthActions } from "../../context/AuthContext";
 import { useFocusedInterval } from "../../hooks/useFocusedInterval";
@@ -699,7 +699,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
               {isRefreshing ? (
                 <ActivityIndicator size="small" color="#ffffff99" />
               ) : (
-                <Ionicons name="refresh" size={14} color="#ffffff99" />
+                <Icon name="RefreshCw" size={14} color="#ffffff99" />
               )}
             </TouchableOpacity>
           </View>
@@ -819,8 +819,8 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
           {isBusy ? (
             <ActivityIndicator size="small" color="#000000" />
           ) : (
-            <Ionicons
-              name={mode === "stake" ? "lock-closed-outline" : "lock-open-outline"}
+            <Icon
+              name={mode === "stake" ? "Lock" : "LockOpen"}
               size={16}
               color="#000000"
             />
@@ -857,7 +857,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
           <Text className="flex-1 text-white/60 text-[11px] font-mono">
             {STAKING_ADDRESS.slice(0, 10)}…{STAKING_ADDRESS.slice(-6)}
           </Text>
-          <Ionicons name="copy-outline" size={14} color="rgba(255,255,255,0.4)" />
+          <Icon name="Copy" size={14} color="rgba(255,255,255,0.4)" />
         </TouchableOpacity>
       </View>}
 
@@ -867,7 +867,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
         onPress={fetchData}
         className="mt-4 items-center flex-row justify-center gap-2"
       >
-        <Ionicons name="refresh-outline" size={14} color="rgba(255,255,255,0.6)" />
+        <Icon name="RefreshCw" size={14} color="rgba(255,255,255,0.6)" />
         <Text className="text-white/60 text-xs">{t("staking.refreshBalances")}</Text>
       </TouchableOpacity>
     </View>

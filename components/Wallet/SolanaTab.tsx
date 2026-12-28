@@ -19,7 +19,7 @@ import {
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import {
   getLegacySolanaAddress,
   getSolanaAddress,
@@ -160,8 +160,8 @@ const SolanaTab: React.FC = () => {
             {refreshing ? (
               <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" />
             ) : (
-              <Ionicons
-                name="refresh-outline"
+              <Icon
+                name="RefreshCw"
                 size={16}
                 color="rgba(255,255,255,0.6)"
               />
@@ -190,7 +190,7 @@ const SolanaTab: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel={t("solana.copyAddressA11y")}
           >
-            <Ionicons name="copy-outline" size={16} color="#fff" />
+            <Icon name="Copy" size={16} color="#fff" />
             <Text className="text-white text-sm font-semibold">{t("common.copy")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -200,7 +200,7 @@ const SolanaTab: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel={t("postInfo.viewOnExplorer", { explorer: "Solscan" })}
           >
-            <Ionicons name="open-outline" size={16} color="rgba(255,255,255,0.7)" />
+            <Icon name="ExternalLink" size={16} color="rgba(255,255,255,0.7)" />
             <Text className="text-white/70 text-sm font-semibold">{_copy("copy.94a6a84d8cbc", { defaultValue: "Solscan" })}</Text>
           </TouchableOpacity>
         </View>
@@ -243,7 +243,7 @@ const SolanaTab: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel={t("solana.legacyViewA11y")}
           >
-            <Ionicons name="open-outline" size={16} color="rgba(255,255,255,0.7)" />
+            <Icon name="ExternalLink" size={16} color="rgba(255,255,255,0.7)" />
             <Text className="text-white/70 text-sm font-semibold">
               {t("postInfo.viewOnExplorer", { explorer: "Solscan" })}
             </Text>

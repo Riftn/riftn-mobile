@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import SmartImage from '../common/SmartImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { PackGrid, PackStrip, StickerPanel, useGifPacks } from '../packs/PackPickerParts';
 import SavedGifsPanel from './SavedGifsPanel';
@@ -188,7 +188,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
               accessibilityLabel={t('common.close')}
               className="ml-2 w-10 h-10 items-center justify-center active:opacity-80"
             >
-              <Ionicons name="close" size={20} color="#A6A9AC" />
+              <Icon name="X" size={20} color="#A6A9AC" />
             </TouchableOpacity>
           </View>
           {tab === 'sticker' && !kids ? (

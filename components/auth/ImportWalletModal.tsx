@@ -240,7 +240,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
             autoComplete="off"
             trailing={
               <AuthIconButton
-                icon={showPk ? "eye-off-outline" : "eye-outline"}
+                icon={showPk ? "EyeOff" : "Eye"}
                 onPress={() => setShowPk((s) => !s)}
                 accessibilityLabel={showPk ? t("auth.hidePrivateKey") : t("auth.showPrivateKey")}
               />
@@ -268,7 +268,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
           <AuthErrorNotice message={error} style={{ marginBottom: 12 }} />
           <AuthButton
             variant="primary"
-            icon="key"
+            icon="KeyRound"
             label={t("wallet.import")}
             onPress={handleImport}
             disabled={!secretInput.trim()}
@@ -302,7 +302,7 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
                       accessibilityLabel={t("auth.useAccount", { name: item.username || miniAddress(item.address) })}
                     />
                     <AuthIconButton
-                      icon="trash-outline"
+                      icon="Trash2"
                       onPress={() => Alert.alert(
                         t("auth.removeAccount", { name: item.username || miniAddress(item.address) }),
                         t("auth.removeAccountWarning"),

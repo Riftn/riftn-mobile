@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -127,17 +127,17 @@ function Tile({ item, width, on, date, onPress }: { item: StoryItem; width: numb
       <View style={{ width, height: width * 1.5, borderRadius: 12, overflow: 'hidden', backgroundColor: 'hsla(240,5%,10%,1)' }}>
         {still
           ? <Image source={{ uri: still }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: on ? 1 : 0.8 }} contentFit="cover" />
-          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="film-outline" size={22} color="hsla(0,0%,100%,0.7)" /></View>}
+          : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="Film" size={22} color="hsla(0,0%,100%,0.7)" /></View>}
         <View style={{ position: 'absolute', left: 6, bottom: 6, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, backgroundColor: shade }}>
           <Text style={{ color: WHITE, fontSize: 11, fontWeight: '600' }}>{date}</Text>
         </View>
         {limited && (
           <View style={{ position: 'absolute', right: 6, bottom: 6, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: shade }}>
-            <Ionicons name={close ? 'star-outline' : 'people-outline'} size={12} color={WHITE} />
+            <Icon name={close ? 'Star' : 'Users'} size={12} color={WHITE} />
           </View>
         )}
         <View style={{ position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: WHITE, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? WHITE : 'hsla(0,0%,0%,0.3)' }}>
-          {on && <Ionicons name="checkmark" size={14} color="hsla(0,0%,0%,1)" />}
+          {on && <Icon name="Check" size={14} color="hsla(0,0%,0%,1)" />}
         </View>
       </View>
     </Pressable>

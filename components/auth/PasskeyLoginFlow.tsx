@@ -46,7 +46,7 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
   if (!open) {
     return (
       <AuthButton
-        icon="finger-print"
+        icon="Fingerprint"
         label={t("loginModal.continuePasskey", "Continue with bio")}
         onPress={() => setOpen(true)}
         disabled={disabled}
@@ -62,7 +62,7 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
       </Text>}
       <AuthButton
         variant={suggestCreate ? "secondary" : "primary"}
-        icon="finger-print"
+        icon="Fingerprint"
         label={t("loginModal.passkeySignIn", "Sign in with bio")}
         onPress={onSignIn}
         disabled={disabled}
@@ -70,7 +70,7 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
       />
       <AuthButton
         variant={suggestCreate ? "primary" : "secondary"}
-        icon="finger-print"
+        icon="Fingerprint"
         label={t("loginModal.passkeyCreate", "Create a new account")}
         onPress={onSignUp}
         disabled={disabled}

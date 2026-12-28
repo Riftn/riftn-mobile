@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { copySecretToClipboard } from "../../libs/clipboard.utils";
 import { AUTH_RADIUS, AuthButton, AuthErrorNotice, AuthTextButton, authColors, authText } from "./AuthControls";
@@ -106,7 +106,7 @@ export const RecoveryPhraseGrid: React.FC<{
           {!revealed && (
             <View style={styles.revealOverlay} pointerEvents="none">
               <View style={styles.revealPill}>
-                <Ionicons name="eye-outline" size={18} color="#fff" />
+                <Icon name="Eye" size={18} color="#fff" />
                 <Text style={styles.revealLabel}>{t("walletBackup.tapToReveal")}</Text>
               </View>
             </View>
@@ -114,7 +114,7 @@ export const RecoveryPhraseGrid: React.FC<{
         </TouchableOpacity>
 
         <AuthButton
-          icon={copied ? "checkmark" : "copy-outline"}
+          icon={copied ? "Check" : "Copy"}
           label={copied ? t("walletBackup.copied") : t("walletSetup.copyPhrase")}
           onPress={handleCopy}
           disabled={disabled}
@@ -134,7 +134,7 @@ export const RecoveryPhraseWarnings: React.FC = memo(() => {
     <View style={{ marginTop: 16, gap: 6 }}>
       {(["warnOwns", "warnNeverAsk", "warnPaper"] as const).map((key) => (
         <View key={key} style={styles.warningRow}>
-          <Ionicons name="alert-circle-outline" size={14} color={authColors.muted} style={{ marginTop: 2 }} />
+          <View style={{ marginTop: 2 }}><Icon name="CircleAlert" size={14} color={authColors.muted} /></View>
           <Text style={[authText.caption, { flex: 1 }]}>{t(`walletBackup.${key}`)}</Text>
         </View>
       ))}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, TextInput, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
@@ -168,7 +168,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
   const solid = ready || phase === "done" || busy;
   const label = phase === "done" ? (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-      <Ionicons name="checkmark" size={20} color="#FFFFFF" />
+      <Icon name="Check" size={20} color="#FFFFFF" />
       <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "700" }}>{doneLabel}</Text>
     </View>
   ) : (

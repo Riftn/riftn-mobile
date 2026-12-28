@@ -6,7 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import PrimaryButton from "../ui/PrimaryButton";
@@ -214,7 +214,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
               className="flex-1 text-white text-sm"
             />
             <TouchableOpacity onPress={() => setShowPk((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
-              <Ionicons name={showPk ? "eye-off-outline" : "eye-outline"} size={18} color="#9CA3AF" />
+              <Icon name={showPk ? "EyeOff" : "Eye"} size={18} color="#9CA3AF" />
             </TouchableOpacity>
           </View>
           {derivedAddress && !isSameAsCurrent && (
@@ -240,7 +240,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
             className="flex-1 text-white text-sm"
           />
           <TouchableOpacity onPress={() => setShowPw((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
-            <Ionicons name={showPw ? "eye-off-outline" : "eye-outline"} size={18} color="#9CA3AF" />
+            <Icon name={showPw ? "EyeOff" : "Eye"} size={18} color="#9CA3AF" />
           </TouchableOpacity>
         </View>
         <PasswordStrengthMeter assessment={liveAssessment} />

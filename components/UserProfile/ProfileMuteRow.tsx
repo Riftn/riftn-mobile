@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMuteStatus, muteUser, unmuteUser } from "../../services/mute.service";
@@ -45,7 +45,7 @@ export function ProfileMuteRow({ address, viewerAddress }: { address: string; vi
       className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
     >
       <View className="w-5 h-5 items-center justify-center mr-3">
-        <Ionicons name={muted ? "volume-high-outline" : "volume-mute-outline"} size={18} color="#F4F4F5" />
+        <Icon name={muted ? "Volume2" : "VolumeX"} size={18} color="#F4F4F5" />
       </View>
       <Text className="text-white text-[15px] font-medium">
         {status.isError ? t("common.tryAgain") : muted ? t("keywordFilters.remove") : t("keywordFilters.add")}

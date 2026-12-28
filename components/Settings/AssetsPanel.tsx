@@ -82,7 +82,7 @@ const BackupReminderBanner: React.FC<{ onBackUp: () => void; onDismiss: () => vo
     <View className="mx-4 mt-4">
       <Text style={authText.body}>{t('walletBackup.backupDescription')}</Text>
       <View className="flex-row items-center mt-3" style={{ gap: 12 }}>
-        <AuthButton variant="primary" size="compact" icon="shield-checkmark-outline" label={t('walletBackup.backUp')} onPress={onBackUp} />
+        <AuthButton variant="primary" size="compact" icon="ShieldCheck" label={t('walletBackup.backUp')} onPress={onBackUp} />
         <AuthTextButton label={t('walletBackup.notNow')} onPress={onDismiss} />
       </View>
     </View>

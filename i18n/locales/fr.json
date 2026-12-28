@@ -19387,7 +19387,7 @@
     "getPremium": "Passer à Premium pour renouveler",
     "short": "Il vous faut {{amount}} tokens pour renouveler.",
     "failed": "Renouvellement impossible. Réessayez.",
-    "terms": "Après 1 an, il faut Premium et des frais de stockage annuels pour continuer à publier.",
+    "terms": "Couvre 1 an. Ensuite, il te faut Premium et un nouveau paiement chaque année pour continuer à publier.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens pour 1 an",
     "year": "Stockage pour 1 an",

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { getThumbnailAsync } from 'expo-video-thumbnails';
 import SmartImage from '../common/SmartImage';
 import type { CreatorAsset } from '../../services/creator.service';
@@ -35,9 +35,9 @@ export default function CreatorMediaPreview({ kind, url, posterUrl, width, heigh
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.04)', overflow: 'hidden' }}>
       {picture && failed !== uri
         ? <SmartImage source={picture} recyclingKey={picture.cacheKey} transition={140} style={{ width, height }} contentFit="cover" onError={() => setFailed(uri)} />
-        : <Ionicons name={kind === 'video' ? 'film-outline' : kind === 'audio' ? 'musical-notes-outline' : kind === 'model3d' ? 'cube-outline' : 'image-outline'} size={28} color="rgba(255,255,255,0.5)" />}
+        : <Icon name={kind === 'video' ? 'Film' : kind === 'audio' ? 'Music' : kind === 'model3d' ? 'Package' : 'Image'} size={28} color="rgba(255,255,255,0.5)" />}
       {(kind === 'model3d' || kind === 'video') && <View style={{ position: 'absolute', right: 6, bottom: 6, padding: 5, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.6)' }}>
-        <Ionicons name={kind === 'model3d' ? 'cube-outline' : 'play'} size={14} color="white" />
+        <Icon name={kind === 'model3d' ? 'Package' : 'Play'} size={14} color="#fff" fill={kind === 'model3d' ? undefined : '#fff'} />
       </View>}
     </View>
   );

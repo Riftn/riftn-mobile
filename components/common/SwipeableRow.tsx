@@ -8,14 +8,14 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { haptic } from "../../libs/haptics";
 
 export interface SwipeAction {
   key: string;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   /** Solid colour for the panel behind the row. */
   color: string;
   onPress: () => void;
@@ -329,7 +329,7 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
                       borderRadius: ACTION_RADIUS,
                     }}
                   >
-                    <Ionicons name={action.icon} size={21} color="#FFFFFF" />
+                    <Icon name={action.icon} size={21} color="#FFFFFF" />
                     <Text
                       numberOfLines={1}
                       style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "600", marginTop: 4, paddingHorizontal: 4 }}

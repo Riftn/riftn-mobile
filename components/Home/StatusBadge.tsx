@@ -2,7 +2,7 @@ import { LiveDot } from "../common/LiveDot";
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import React from "react";
 import { View, Text } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 
 export type StreamStatus = "OFFLINE" | "LIVE" | "ENDED" | "SCHEDULED" | string;
 
@@ -37,7 +37,7 @@ const StatusBadge: React.FC<BadgeProps> = ({ status, className }) => {
       {isLive ? (
         <LiveDot />
       ) : (
-        <Ionicons name="radio-outline" size={10} color="white" />
+        <Icon name="Radio" size={10} color="white" />
       )}
       <Text className={`text-white ${isLive ? "text-[11px]" : "text-[10px]"} font-semibold uppercase tracking-wide`}>
         {style.label}

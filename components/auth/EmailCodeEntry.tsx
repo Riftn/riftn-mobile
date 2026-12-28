@@ -98,7 +98,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
       <View ref={onFieldExpand} collapsable={false}>
         <AuthField
           ref={inputRef}
-          icon="key"
+          icon="KeyRound"
           value={code}
           onChangeText={handleChange}
           placeholder={t("auth.sixDigitCode")}

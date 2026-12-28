@@ -13,7 +13,7 @@ import {
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { tabBarPillTop } from "../../navigation/tabBarLayout";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { localizeDmCallPreview } from "../../libs/callNote";
 import Avatar from "../common/Avatar";
@@ -56,7 +56,7 @@ interface ConversationContextMenuProps {
 
 
 interface ActionRowProps {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   label: string;
   onPress: () => void;
   destructive?: boolean;
@@ -74,7 +74,7 @@ const ActionRow: React.FC<ActionRowProps> = ({
     className="flex-row items-center px-4 py-3"
   >
     <View className="w-8 items-center">
-      <Ionicons
+      <Icon
         name={icon}
         size={20}
         color={destructive ? "#F4F4F5" : "#F9FBFF"}
@@ -202,41 +202,41 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
       <View className="h-[1px] bg-theme-neutrals-700/60" />
 
       {/* Actions */}
-      <ActionRow icon="chatbubble-outline" label={t("dm.openChat")} onPress={handleOpen} />
+      <ActionRow icon="MessageCircle" label={t("dm.openChat")} onPress={handleOpen} />
       {onSelectMany && (
-        <ActionRow icon="checkmark-circle-outline" label={t("chatBulk.select", { defaultValue: "Select" })} onPress={handleSelectMany} />
+        <ActionRow icon="CircleCheck" label={t("chatBulk.select", { defaultValue: "Select" })} onPress={handleSelectMany} />
       )}
       {onAddToTab && (
-        <ActionRow icon="folder-open-outline" label={t("chatTabs.addToTab", { defaultValue: "Add to tab" })} onPress={handleAddToTab} />
+        <ActionRow icon="Folder" label={t("chatTabs.addToTab", { defaultValue: "Add to tab" })} onPress={handleAddToTab} />
       )}
       {onTogglePin && (
-        <ActionRow icon="pin-outline"
+        <ActionRow icon="Pin"
           label={pinned ? t("communities.unpin", { defaultValue: "Unpin" }) : t("communities.pin", { defaultValue: "Pin" })}
           onPress={() => { onClose(); onTogglePin(); }}
         />
       )}
       {onToggleArchive && (
-        <ActionRow icon="archive-outline"
+        <ActionRow icon="Archive"
           label={archived ? t("editor.cloud.restore", { defaultValue: "Restore" }) : t("stores.archive", { defaultValue: "Archive" })}
           onPress={() => { onClose(); onToggleArchive(); }}
         />
       )}
       {onToggleMute && (
         <ActionRow
-          icon={muted ? "notifications-outline" : "notifications-off-outline"}
+          icon={muted ? "Bell" : "BellOff"}
           label={muted ? t("common.unmute", { defaultValue: "Unmute" }) : t("common.mute", { defaultValue: "Mute" })}
           onPress={handleToggleMute}
         />
       )}
       {isCreator && onToggleFreeAccess && (
         <ActionRow
-          icon={peerHasFreeAccess ? "remove-circle-outline" : "shield-checkmark-outline"}
+          icon={peerHasFreeAccess ? "CircleMinus" : "ShieldCheck"}
           label={peerHasFreeAccess ? t("dm.removeFreeAccess") : t("dm.grantFreeAccess")}
           onPress={handleToggleFreeAccess}
         />
       )}
-      <ActionRow icon="ban-outline" label={t("dm.blockUser")} onPress={handleBlock} destructive />
-      <ActionRow icon="trash-outline" label={t("dm.deleteConversation")} onPress={handleDelete} destructive />
+      <ActionRow icon="Ban" label={t("dm.blockUser")} onPress={handleBlock} destructive />
+      <ActionRow icon="Trash2" label={t("dm.deleteConversation")} onPress={handleDelete} destructive />
     </>
   );
   if (Platform.OS === "android") {

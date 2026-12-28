@@ -1295,7 +1295,7 @@ const SearchScreen: React.FC = () => {
                 actions={[{
                   key: "delete",
                   label: t("common.delete"),
-                  icon: "trash-outline",
+                  icon: "Trash2",
                   color: "#DC2626",
                   destructive: true,
                   onPress: () => handleRemoveHistory(item),

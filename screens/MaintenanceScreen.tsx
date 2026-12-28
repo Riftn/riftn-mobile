@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import PrimaryButton from '../components/ui/PrimaryButton';
+import { KeepDarkScope } from '../libs/jsx/tone';
 import { useMaintenanceStatus } from '../hooks/useMaintenanceStatus';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,8 +14,9 @@ type Props = { checking?: boolean; failed?: boolean; onRetry: () => void };
 
 export function MaintenanceScreen({ checking = false, failed = false, onRetry }: Props) {
   const { t } = useTranslation();
-  return <ImageBackground source={require('../assets/maintenance/background.jpg')} style={styles.page} resizeMode="cover">
+  return <ImageBackground source={require('../assets/maintenance/background.jpg')} style={styles.page} imageStyle={styles.fill} resizeMode="cover">
     <StatusBar barStyle="light-content" backgroundColor="#050505" />
+    <KeepDarkScope>
     <SafeAreaView style={styles.shade}>
       <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
         <View style={styles.header}>
@@ -29,6 +31,7 @@ export function MaintenanceScreen({ checking = false, failed = false, onRetry }:
         </View>
       </ScrollView>
     </SafeAreaView>
+    </KeepDarkScope>
   </ImageBackground>;
 }
 
@@ -43,6 +46,7 @@ export default function MaintenancePreviewScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#050505' },
+  fill: { width: '100%', height: '100%' },
   shade: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)' },
   content: { flexGrow: 1, padding: 24, width: '100%', maxWidth: 700, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 18 },

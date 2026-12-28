@@ -13,7 +13,7 @@ import {
   ListRenderItem,
   Platform,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../components/ui/Icon";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
@@ -181,12 +181,13 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
             className="flex-row items-center"
             accessibilityRole="button"
           >
-            <Ionicons
-              name={sortDirection === "desc" ? "arrow-down" : "arrow-up"}
-              size={14}
-              color={theme.colors.neutrals[400]}
-              style={{ marginRight: 4 }}
-            />
+            <View style={{ marginRight: 4 }}>
+              <Icon
+                name={sortDirection === "desc" ? "ArrowDown" : "ArrowUp"}
+                size={14}
+                color={theme.colors.neutrals[400]}
+              />
+            </View>
             <Text className="text-theme-neutrals-400 text-xs">
               {sortDirection === "desc" ? t("leaderboard.highestFirst") : t("leaderboard.lowestFirst")}
             </Text>
@@ -205,12 +206,7 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
               {refreshMeBusy ? (
                 <ActivityIndicator size="small" color={theme.colors.neutrals[400]} style={{ marginRight: 6 }} />
               ) : (
-                <Ionicons
-                  name="refresh-outline"
-                  size={14}
-                  color={theme.colors.neutrals[400]}
-                  style={{ marginRight: 6 }}
-                />
+                <View style={{ marginRight: 6 }}><Icon name="RefreshCw" size={14} color={theme.colors.neutrals[400]} /></View>
               )}
               <Text className="text-theme-neutrals-300 text-xs font-medium">
                 {refreshMeCooldown ? t("leaderboard.cooldownActive") : t("leaderboard.refreshPosition")}

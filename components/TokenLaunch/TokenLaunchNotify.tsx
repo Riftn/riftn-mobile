@@ -2,10 +2,10 @@ import React from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Ionicons } from "@expo/vector-icons";
 import { KitButton, PageSection, ThemeIcon, useKitColors } from "../page/PageKit";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import { getTokenLaunchStatus, isValidLaunchEmail, joinTokenLaunch } from "../../services/token-launch.service";
+import Icon from "../ui/Icon";
 
 /** Remembered on the device too, so a slow network never asks twice. */
 const JOINED_KEY = "dehub.tokenLaunch.joined";
@@ -86,7 +86,7 @@ export default function TokenLaunchNotify({ inSheet }: { inSheet?: boolean }) {
         {joined ? (
           <View style={{ alignItems: "center", marginTop: 16 }} accessibilityLiveRegion="polite">
             <View style={styles.joined}>
-              <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+              <Icon name="Check" size={16} color="#FFFFFF" />
               <Text style={styles.joinedText}>{t("tokenLaunch.joinedTitle")}</Text>
             </View>
             <Text className="text-theme-neutrals-400" style={styles.body}>

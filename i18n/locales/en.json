@@ -6444,7 +6444,7 @@
     "getPremium": "Get Premium to renew",
     "short": "You need {{amount}} tokens to renew.",
     "failed": "Couldn't renew. Try again.",
-    "terms": "After 1 year, you need Premium and a yearly storage fee to keep posting.",
+    "terms": "Pays for 1 year. After that, you need Premium and a new payment each year to keep posting.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens for 1 year",
     "year": "Storage for 1 year",

@@ -15,7 +15,6 @@ import {
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -73,7 +72,7 @@ import { useAppTheme } from "../context/ThemeContext";
 import { useFlatStyles } from "../components/page/openPage";
 import { MINIMAL_HAIRLINE, MINIMAL_WASH } from "../theme/minimal";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import Icon from "../components/ui/Icon";
+import Icon, { type IconName } from "../components/ui/Icon";
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from "../components/Follow/FollowBackAllSheet";
 import { playFollowBackChime, preloadFollowBackChime } from "../libs/follow-back-chime";
 import { haptic } from "../libs/haptics";
@@ -110,12 +109,12 @@ type ListFilter = "all" | "notFollowingBack" | "notFollowedBack";
 /** @riftn: every member follows it, so its followers open on the earliest members. */
 const OFFICIAL_ACCOUNT_ADDRESS = "0x06da979225262715ed57449d0573329a1e685140";
 
-const SORT_OPTIONS: { key: SortOption; labelKey: string; icon: string }[] = [
-  { key: "recent", labelKey: "network.sortRecent", icon: "time-outline" },
-  { key: "oldest", labelKey: "network.sortOldest", icon: "hourglass-outline" },
-  { key: "joined", labelKey: "network.sortJoined", icon: "calendar-outline" },
-  { key: "az", labelKey: "network.sortAz", icon: "text-outline" },
-  { key: "za", labelKey: "network.sortZa", icon: "text-outline" },
+const SORT_OPTIONS: { key: SortOption; labelKey: string; icon: IconName }[] = [
+  { key: "recent", labelKey: "network.sortRecent", icon: "Clock" },
+  { key: "oldest", labelKey: "network.sortOldest", icon: "Hourglass" },
+  { key: "joined", labelKey: "network.sortJoined", icon: "Calendar" },
+  { key: "az", labelKey: "network.sortAz", icon: "Type" },
+  { key: "za", labelKey: "network.sortZa", icon: "Type" },
 ];
 
 const PAGE_LIMIT = 20;
@@ -184,7 +183,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
           {
             key: "remove",
             label: t("follow.remove"),
-            icon: "person-remove-outline",
+            icon: "UserMinus",
             color: "#DC2626",
             onPress: () => onLongPress(user.address),
           },
@@ -195,7 +194,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
           {
             key: "unfollow",
             label: t("profileOptions.unfollow"),
-            icon: "person-remove-outline",
+            icon: "UserMinus",
             color: "#DC2626",
             onPress: () => onToggleFollow(item),
           },
@@ -263,7 +262,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
             style={{ minWidth: 88 }}
           />
         ) : !onMore ? (
-          <Ionicons name="chevron-forward" size={20} color="#A1A1AA" />
+          <Icon name="ChevronRight" size={20} color="#A1A1AA" />
         ) : null}
         {onMore && !isSelf ? (
           <TouchableOpacity
@@ -273,7 +272,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
             hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
             style={{ width: 36, height: 44, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
           >
-            <Ionicons name="ellipsis-vertical" size={18} color="#A1A1AA" />
+            <Icon name="EllipsisVertical" size={18} color="#A1A1AA" />
           </TouchableOpacity>
         ) : null}
       </TouchableOpacity>
@@ -1323,7 +1322,7 @@ const FollowListScreen: React.FC = () => {
           <View className="py-3 flex-row items-center gap-3" style={side}>
             <View className="flex-1 flex-row items-center border border-white/10 bg-white/5 rounded-xl px-4 h-10" style={searchMaterial.surface}>
               <SceneGlass />
-              <Ionicons name="search" size={18} color="#A1A1AA" />
+              <Icon name="Search" size={18} color="#A1A1AA" />
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -1343,7 +1342,7 @@ const FollowListScreen: React.FC = () => {
                   onPress={() => setSearchQuery.complete(searchQuery, "")}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Ionicons name="close-circle" size={18} color="#A1A1AA" />
+                  <Icon name="CircleX" size={18} color="#A1A1AA" />
                 </TouchableOpacity>
               )}
             </View>
@@ -1355,8 +1354,8 @@ const FollowListScreen: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel={t("network.sort")}
             >
-              <Ionicons
-                name="options-outline"
+              <Icon
+                name="SlidersHorizontal"
                 size={20}
                 color={showSortPicker ? kit.activeInk : "#fff"}
               />
@@ -1401,8 +1400,8 @@ const FollowListScreen: React.FC = () => {
                     }`}
                     activeOpacity={0.6}
                   >
-                    <Ionicons
-                      name={option.icon as any}
+                    <Icon
+                      name={option.icon}
                       size={20}
                       color={sortOption === option.key ? "#fff" : "#A1A1AA"}
                     />
@@ -1414,7 +1413,7 @@ const FollowListScreen: React.FC = () => {
                       {t(option.labelKey)}
                     </Text>
                     {sortOption === option.key && (
-                      <Ionicons name="checkmark-circle" size={20} color="#F4F4F5" />
+                      <Icon name="CircleCheck" size={20} color="#F4F4F5" />
                     )}
                   </TouchableOpacity>
                 ))}

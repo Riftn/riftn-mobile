@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "./ui/Icon";
 import GlassModal from "./ui/GlassModal";
 import { KitButton } from "./page/PageKit";
 import { theme } from "../theme";
@@ -39,8 +39,8 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
       <View className="rounded-xl p-6 mx-6">
         {/* Icon */}
         <View className="items-center mb-4">
-          <Ionicons
-            name="notifications-outline"
+          <Icon
+            name="Bell"
             size={48}
             color={theme.colors.accent}
           />
@@ -53,9 +53,9 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
 
         {/* What they get */}
         <View className="mb-5 gap-3">
-          <PromptRow icon="cash-outline" label={t("notifPrompt.rowTips")} />
-          <PromptRow icon="chatbubble-outline" label={t("notifPrompt.rowReplies")} />
-          <PromptRow icon="radio-outline" label={t("notifPrompt.rowLive")} />
+          <PromptRow icon="Banknote" label={t("notifPrompt.rowTips")} />
+          <PromptRow icon="MessageCircle" label={t("notifPrompt.rowReplies")} />
+          <PromptRow icon="Radio" label={t("notifPrompt.rowLive")} />
         </View>
 
         <Text className="text-theme-neutrals-300 text-sm text-center mb-6">
@@ -73,11 +73,11 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
 };
 
 const PromptRow: React.FC<{
-  icon: React.ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   label: string;
 }> = ({ icon, label }) => (
   <View className="flex-row items-center gap-3">
-    <Ionicons name={icon} size={18} color={theme.colors.accentSecondary} />
+    <Icon name={icon} size={18} color={theme.colors.accentSecondary} />
     <Text className="text-theme-neutrals-100 text-sm flex-1 leading-5">{label}</Text>
   </View>
 );

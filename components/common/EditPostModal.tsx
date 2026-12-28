@@ -25,7 +25,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { featureInputScrollOffset } from "../../libs/feature-prompt";
 import { SheetScrollView } from "../ui/DraggableSheet";
@@ -734,7 +734,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       <LinkRow
         title={shopCount ? t("editPost.onShopBoard", { count: shopCount }) : t("editPost.addToShopBoard")}
         hint={t("editPost.shopBoardHint", { allowance: shopAllowance.allowance })}
-        icon="bag-outline"
+        icon="ShoppingBag"
         onPress={() => setShopSheetVisible(true)}
       />
       {/* Replace the file behind the post. Same link, views and comments. */}
@@ -742,7 +742,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         <LinkRow
           title={replacing ? t("editPost.uploadingPercent", { percent: replaceProgress }) : t("editPost.replaceVideoFile")}
           hint={t("editPost.replaceVideoHint")}
-          icon="cloud-upload-outline"
+          icon="CloudUpload"
           busy={replacing}
           onPress={handleReplaceVideo}
           disabled={busy}
@@ -775,7 +775,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
             accessibilityLabel={t("common.close", { defaultValue: "Close" })}
             style={({ pressed }) => [sheetStyles.closeKey, { opacity: pressed ? 0.6 : 1 }]}
           >
-            <Ionicons name="close" size={20} color="#A6A9AC" />
+            <Icon name="X" size={20} color="#A6A9AC" />
           </Pressable>
         </View>
         <Segments
@@ -932,7 +932,7 @@ function Chip({ label, active, onPress, trailing }: { label: string; active?: bo
         ]}
       >
         <Text style={[sheetStyles.chipLabel, active ? { color: on.ink } : null]}>{label}</Text>
-        {trailing ? <Ionicons name="close" size={12} color="#A6A9AC" style={{ marginLeft: 4 }} /> : null}
+        {trailing ? <View style={{ marginLeft: 4 }}><Icon name="X" size={12} color="#A6A9AC" /></View> : null}
       </View>
     </Pressable>
   );
@@ -1027,7 +1027,7 @@ function LinkRow({
 }: {
   title: string;
   hint?: string;
-  icon: React.ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   onPress: () => void;
   disabled?: boolean;
   busy?: boolean;
@@ -1040,12 +1040,12 @@ function LinkRow({
         accessibilityRole="button"
         style={({ pressed }) => [sheetStyles.row, { opacity: disabled && !busy ? 0.45 : 1 }, pressed && sheetStyles.pressed]}
       >
-        <Ionicons name={icon} size={18} color="#8B8D90" style={{ marginRight: 12 }} />
+        <View style={{ marginRight: 12 }}><Icon name={icon} size={18} color="#8B8D90" /></View>
         <View style={{ flex: 1, marginRight: 12 }}>
           <Text style={sheetStyles.rowTitle} numberOfLines={2}>{title}</Text>
           {hint ? <Text className="text-theme-neutrals-400" style={sheetStyles.hint}>{hint}</Text> : null}
         </View>
-        {busy ? <ActivityIndicator size="small" color="#a1a1aa" /> : <Ionicons name="chevron-forward" size={16} color="#8B8D90" />}
+        {busy ? <ActivityIndicator size="small" color="#a1a1aa" /> : <Icon name="ChevronRight" size={16} color="#8B8D90" />}
       </Pressable>
       <Hairline />
     </>

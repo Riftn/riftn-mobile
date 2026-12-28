@@ -8,7 +8,7 @@
  */
 import React, { memo } from "react";
 import { View, Text } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { staffImpersonated } from "../../libs/impersonation";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -45,7 +45,7 @@ const DmSafetyBannerComponent: React.FC<Props> = ({ peer }) => {
       }}
     >
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: tone.bg }} />
-      <Ionicons name="shield-half-outline" size={16} color={tone.icon} style={{ marginTop: 1 }} />
+      <View style={{ marginTop: 1 }}><Icon name="Shield" size={16} color={tone.icon} /></View>
       <Text style={{ flex: 1, marginLeft: 8, fontSize: 12, lineHeight: 16, color: tone.text }}>
         <Text style={{ fontWeight: "700" }}>
           {t("dmSafety.notReal", { defaultValue: "This is not the real {{name}}.", name: impersonated })}

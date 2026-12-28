@@ -240,7 +240,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
       list.push({
         key: "block",
         label: t("common.block"),
-        icon: "ban-outline",
+        icon: "Ban",
         color: "#3F3F46",
         onPress: () => onBlock(conversation, other),
       });
@@ -249,7 +249,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
       list.push({
         key: "delete",
         label: t("common.delete"),
-        icon: "trash-outline",
+        icon: "Trash2",
         color: "#DC2626",
         onPress: () => onDelete(conversation, other),
         destructive: true,

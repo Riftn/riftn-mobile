@@ -3,7 +3,7 @@ import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearc
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, TextInput} from "react-native";
 import SmartImage from "../common/SmartImage";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import GlassModal from "../ui/GlassModal";
@@ -90,7 +90,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
             </Text>
             <NameBadge address={other?.address} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
           </View>
-          <Ionicons name="arrow-redo" size={18} color="#A6A9AC" />
+          <Icon name="Forward" size={18} color="#A6A9AC" />
         </TouchableOpacity>
       );
     },
@@ -109,7 +109,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}
           >
-            <Ionicons name="close" size={22} color="#A6A9AC" />
+            <Icon name="X" size={22} color="#A6A9AC" />
           </TouchableOpacity>
         </View>
 
@@ -119,7 +119,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
         }}><Text className="font-medium text-white">{t("dm.savedMessages", { defaultValue: "Saved messages" })}</Text></TouchableOpacity>}
         {/* Search */}
         <View className="mx-4 mb-3 border border-white/10 bg-white/5 rounded-xl px-3 py-2 flex-row items-center gap-2" style={searchMaterial.surface}>
-          <Ionicons name="search" size={16} color="#A1A1AA" />
+          <Icon name="Search" size={16} color="#A1A1AA" />
           <TextInput
             value={search}
             onChangeText={setSearch}

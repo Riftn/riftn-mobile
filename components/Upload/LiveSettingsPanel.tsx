@@ -11,7 +11,6 @@ import { DhbCoin } from "../common/DhbCoin";
 import { useTranslation } from "react-i18next";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, View, Text, TextInput, TouchableOpacity } from "react-native";
-import MediaActionIcon from "../ui/MediaActionIcon";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -214,7 +213,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
       {state.externalHls === undefined && (
         <View className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 pr-3">
-            <MediaActionIcon name="lock-closed-outline" size={20} color="#fff" />
+            <Icon name="Lock" size={20} color="#fff" />
             <View className="ml-3 flex-1">
               <Text className="text-white text-sm">{t("privateLive.switch", { defaultValue: "Private live" })}</Text>
               <Text className="text-theme-neutrals-400 text-xs mt-0.5">
@@ -232,7 +231,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
       {state.externalHls === undefined && state.isPrivate && (
         <View className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 pr-3">
-            <MediaActionIcon name="chatbubble-ellipses-outline" size={20} color="#fff" />
+            <Icon name="MessageCircle" size={20} color="#fff" />
             <Text className="text-white text-sm ml-3 flex-1">{t("privateLive.noteSwitch", { defaultValue: "Ask for a short note" })}</Text>
           </View>
           <CustomSwitch
@@ -245,7 +244,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
-          <MediaActionIcon name="chatbubble-outline" size={20} color="#fff" />
+          <Icon name="MessageCircle" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("live.liveChat")}</Text>
         </View>
         <CustomSwitch
@@ -257,7 +256,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center flex-1 pr-3">
-          <MediaActionIcon name="people-outline" size={20} color="#fff" />
+          <Icon name="Users" size={20} color="#fff" />
           <View className="ml-3 flex-1">
             <Text className="text-white text-sm">{t("live.bigEvent")}</Text>
             <Text className="text-theme-neutrals-400 text-xs mt-0.5">
@@ -274,7 +273,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
-          <MediaActionIcon name="videocam-off-outline" size={20} color="#fff" />
+          <Icon name="VideoOff" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("liveStudio.controls.recordingOff")}</Text>
         </View>
         <RecordingOffSwitch />
@@ -282,7 +281,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
       <View className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
-          <MediaActionIcon name="calendar-outline" size={20} color="#fff" />
+          <Icon name="Calendar" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("upload.schedule")}</Text>
         </View>
         <CustomSwitch
@@ -308,9 +307,9 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             accessibilityRole="combobox"
             className="flex-row items-center mb-3 h-11 px-3 rounded-xl bg-white/5 border border-white/10"
           >
-            <MediaActionIcon name="calendar" size={16} color="#fff" />
+            <Icon name="Calendar" size={16} color="#fff" />
             <Text className="text-white text-sm ml-2 flex-1">{formattedDate}</Text>
-            <MediaActionIcon name="chevron-forward" size={16} color="#fff" />
+            <Icon name="ChevronRight" size={16} color="#fff" />
           </TouchableOpacity>
           <ScheduleSheet
             visible={showDatePicker}
@@ -338,7 +337,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
         className="flex-row items-center justify-between py-3"
       >
         <View className="flex-row items-center">
-          <MediaActionIcon name="diamond-outline" size={20} color="#fff" />
+          <Icon name="Gem" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("live.minTip")}</Text>
         </View>
         <Text className="text-theme-neutrals-400 text-sm">

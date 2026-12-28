@@ -2,7 +2,7 @@ import GrowingInput from "../ui/GrowingInput";
 import type { ProfileAsk } from "./useProfileChat";
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import AssistantNavIcon from '../ui/AssistantNavIcon';
 import { formatCount } from '../../libs/format-count';
@@ -40,28 +40,28 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
   const actions = [
     !isFollowing && {
       key: 'followLikeAll',
-      icon: <Ionicons name="add" size={18} color="#fff" />,
+      icon: <Icon name="Plus" size={18} color="#fff" />,
       title: t('profileAskAi.followLikeAll', { defaultValue: 'Follow and like everything' }),
       prompt: t('profileAskAi.promptFollowLikeAll', { handle, defaultValue: 'Follow {{handle}} and react to all of their posts' }),
       count,
     },
     {
       key: 'likeAll',
-      icon: <Ionicons name="heart-outline" size={17} color="#fff" />,
+      icon: <Icon name="Heart" size={17} color="#fff" />,
       title: t('profileAskAi.likeAll', { defaultValue: 'Like all their posts' }),
       prompt: t('profileAskAi.promptLikeAll', { handle, defaultValue: 'React to all of the posts by {{handle}}' }),
       count,
     },
     {
       key: 'catchUp',
-      icon: <Ionicons name="flash" size={16} color="#fff" />,
+      icon: <Icon name="Zap" size={16} color="#fff" />,
       title: t('profileAskAi.catchUp', { defaultValue: 'Catch me up' }),
       prompt: t('profileAskAi.promptCatchUp', { handle, defaultValue: 'Catch me up on what {{handle}} has posted lately' }),
       count: null,
     },
     {
       key: 'message',
-      icon: <Ionicons name="create-outline" size={16} color="#fff" />,
+      icon: <Icon name="SquarePen" size={16} color="#fff" />,
       title: t('profileAskAi.message', { defaultValue: 'Write them a message' }),
       prompt: t('profileAskAi.promptMessage', { handle, defaultValue: 'Help me write a message to {{handle}}' }),
       count: null,
@@ -77,7 +77,7 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
   return (
     <View className="px-3" testID="profile-ask-ai-rows">
       <TouchableOpacity onPress={onBack} activeOpacity={0.7} className="flex-row items-center py-2 px-1 self-start">
-        <Ionicons name="chevron-back" size={16} color="rgba(255,255,255,0.6)" />
+        <Icon name="ChevronLeft" size={16} color="rgba(255,255,255,0.6)" />
         <Text className="text-white/60 text-sm font-medium ml-1">{t('profileAskAi.back', { defaultValue: 'Back' })}</Text>
       </TouchableOpacity>
 
@@ -133,7 +133,7 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
           className="w-9 h-9 rounded-full bg-white items-center justify-center"
           style={{ opacity: question.trim() ? 1 : 0.4 }}
         >
-          <Ionicons name="arrow-up" size={18} color="#000" />
+          <Icon name="ArrowUp" size={18} color="#000" />
         </TouchableOpacity>
       </View>
     </View>

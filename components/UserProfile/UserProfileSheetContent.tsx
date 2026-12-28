@@ -6,7 +6,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, View, Text, TouchableOpacity, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import UserProfileSkeleton from "./UserProfileSkeleton";
 import type { ProfileIdentitySeed } from "../../hooks/useUserProfileData";
@@ -348,7 +347,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         <View className="px-5 mt-2">
           {!isOwnProfile && youBlocked && (
             <View className="mt-3 flex-row items-center">
-              <Ionicons name="ban-outline" size={18} color="#F4F4F5" />
+              <Icon name="Ban" size={18} color="#F4F4F5" />
               <View className="flex-1 ml-3">
                 <Text className="text-white/80 text-sm font-medium">{t("profileOptions.youBlocked")}</Text>
                 <Text className="text-white/80 text-xs mt-0.5">{t("profileOptions.youBlockedHint")}</Text>
@@ -367,7 +366,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
           )}
           {!isOwnProfile && blockedYou && !youBlocked && (
             <View className="mt-3 flex-row items-center">
-              <Ionicons name="information-circle-outline" size={18} color="#F4F4F5" />
+              <Icon name="Info" size={18} color="#F4F4F5" />
               <View className="flex-1 ml-3">
                 <Text className="text-white text-sm font-medium">{t("profileOptions.blockedByThem")}</Text>
                 <Text className="text-white/80 text-xs mt-0.5">{t("profileOptions.blockedByThemHint")}</Text>
@@ -633,7 +632,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
               >
                 <View className="w-5 h-5 items-center justify-center mr-3">
-                  <Ionicons name="logo-rss" size={18} color="#fff" />
+                  <Icon name="Link" size={18} color="#fff" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-white text-[15px] font-medium">{t("profileOptions.copyRssFeed")}</Text>
@@ -650,7 +649,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
               >
                 <View className="w-5 h-5 items-center justify-center mr-3">
-                  <Ionicons name="person-remove-outline" size={18} color="#fff" />
+                  <Icon name="UserMinus" size={18} color="#fff" />
                 </View>
                 <View className="flex-1">
                   <Text className="text-white text-[15px] font-medium">
@@ -679,8 +678,8 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
             >
               <View className="w-5 h-5 items-center justify-center mr-3">
-                <Ionicons
-                  name={youBlocked ? "lock-open-outline" : "ban-outline"}
+                <Icon
+                  name={youBlocked ? "LockOpen" : "Ban"}
                   size={18}
                   color="#F4F4F5"
                 />
@@ -698,7 +697,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
               className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
             >
               <View className="w-5 h-5 items-center justify-center mr-3">
-                <Ionicons name="flag-outline" size={18} color="#D4D4D8" />
+                <Icon name="Flag" size={18} color="#D4D4D8" />
               </View>
               <View className="flex-1">
                 <Text style={{ color: "#D4D4D8" }} className="text-[15px] font-medium">{t("postOptions.report")}

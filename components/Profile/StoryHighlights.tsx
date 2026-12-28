@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/AuthContext';
@@ -88,10 +88,10 @@ export default function StoryHighlights({ address: profileAddress }: { address?:
                 <View style={{ flex: 1, borderRadius: SIZE / 2, borderWidth: 2, borderColor: isLight ? 'hsla(0,0%,100%,1)' : '#0a0a0d', overflow: 'hidden', backgroundColor: 'hsla(240,5%,16%,1)', alignItems: 'center', justifyContent: 'center' }}>
                   {still
                     ? <Image source={{ uri: still }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-                    : <Ionicons name="film-outline" size={20} color="hsla(0,0%,100%,1)" />}
+                    : <Icon name="Film" size={20} color="hsla(0,0%,100%,1)" />}
                   {(editing || opening === highlight.id) && (
                     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(0,0%,0%,0.5)' }}>
-                      {editing ? <Ionicons name="pencil" size={18} color="hsla(0,0%,100%,1)" /> : <ActivityIndicator color="hsla(0,0%,100%,1)" />}
+                      {editing ? <Icon name="Pencil" size={18} color="hsla(0,0%,100%,1)" /> : <ActivityIndicator color="hsla(0,0%,100%,1)" />}
                     </View>
                   )}
                 </View>
@@ -101,12 +101,12 @@ export default function StoryHighlights({ address: profileAddress }: { address?:
         })}
         {canAdd && (
           <Circle label={t('stories.highlightNew', { defaultValue: 'New' })} aria={t('stories.highlightNewTitle', { defaultValue: 'New highlight' })} ink={ink} onPress={() => setSheet('new')}>
-            <View style={outline}><Ionicons name="add" size={24} color={ink} /></View>
+            <View style={outline}><Icon name="Plus" size={24} color={ink} /></View>
           </Circle>
         )}
         {own && highlights.length > 0 && (
           <Circle label={editing ? t('common.done', { defaultValue: 'Done' }) : t('common.edit', { defaultValue: 'Edit' })} selected={editing} ink={ink} onPress={() => setEditing(!editing)}>
-            <View style={outline}><Ionicons name={editing ? 'checkmark' : 'pencil'} size={18} color={ink} /></View>
+            <View style={outline}><Icon name={editing ? 'Check' : 'Pencil'} size={18} color={ink} /></View>
           </Circle>
         )}
       </ScrollView>

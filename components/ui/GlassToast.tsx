@@ -7,7 +7,7 @@ import {
   Image,
 } from "react-native";
 import type { ImageSourcePropType } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "./Icon";
 import { ButtonLoader } from "../DeHubLoader";
 import ThemePanel from "./ThemePanel";
 
@@ -59,7 +59,7 @@ const GlassToast: React.FC<GlassToastProps> = ({
             hitSlop={{ top: 10, bottom: 6, left: 8, right: 8 }}
             onPress={onClose}
           >
-            <Ionicons name="close" size={20} color="rgba(255,255,255,0.6)" />
+            <Icon name="X" size={20} color="rgba(255,255,255,0.6)" />
           </TouchableOpacity>
         )}
       </View>

@@ -1,7 +1,7 @@
 import { CharCount } from "../ui/CharCount";
 import React from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useAdResponse } from '../../hooks/useAdResponse';
@@ -26,12 +26,12 @@ export function AdResponse({ serve, advertiser, pause }: {
   }
   return <View style={s.actions}>
     <Pressable accessibilityRole="button" disabled={f.done.report} onPress={() => open('report')} style={s.link}>
-      <Ionicons name="flag-outline" color={colors.foreground} size={15}/>
+      <Icon name="Flag" color={colors.foreground} size={15}/>
       <Text style={{ color: colors.foreground }}>{f.done.report ? copy.reported : copy.report}</Text>
     </Pressable>
     <Pressable accessibilityRole="button" disabled={f.done.feedback} onPress={() => open('feedback')}
       style={[s.link, s.pill, { borderColor: colors.border }]}>
-      <Ionicons name={f.done.feedback ? 'checkmark' : 'chatbubble-outline'} size={15} color={colors.foreground}/>
+      <Icon name={f.done.feedback ? 'Check' : 'MessageCircle'} size={15} color={colors.foreground}/>
       <Text style={{ color: colors.foreground, fontWeight: '600' }}>{f.done.feedback ? copy.sent : copy.give}</Text>
     </Pressable>
     <SheetModal visible={!!f.form} onRequestClose={() => { if (!f.sending) f.close(); }}>
@@ -43,7 +43,7 @@ export function AdResponse({ serve, advertiser, pause }: {
             <View style={s.row}>
               <Text style={s.title}>{f.report ? copy.report : copy.give}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} hitSlop={10} disabled={f.sending} onPress={f.close}>
-                <Ionicons name="close" size={25} color="#fafafa"/>
+                <Icon name="X" size={25} color="#fafafa"/>
               </Pressable>
             </View>
             <Text style={s.muted}>{f.report ? copy.private

@@ -13,7 +13,7 @@
 import React, { memo } from "react";
 import { View, Text } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import PersonAvatar from "../common/PersonAvatar";
 
@@ -38,14 +38,14 @@ interface NewChatIntroProps {
 }
 
 const InfoRow: React.FC<{
-  icon: string;
+  icon: IconName;
   iconColor: string;
   text: string;
   subtext?: string;
 }> = ({ icon, iconColor, text, subtext }) => (
   <View className="flex-row items-center py-1.5">
     <View className="w-7 items-center">
-      <Ionicons name={icon as any} size={16} color={iconColor} />
+      <Icon name={icon} size={16} color={iconColor} />
     </View>
     <View className="flex-1 ml-1">
       <Text className="text-[13px] text-theme-neutrals-200">{text}</Text>
@@ -88,7 +88,7 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
       <View className="w-full max-w-[300px]">
         {policy.dmEnabled ? null : (
           <InfoRow
-            icon="chatbubble-ellipses-outline"
+            icon="MessageCircle"
             iconColor="#F4F4F5"
             text={t("dm.dmsClosed")}
             subtext={policy.dmDisabledReason || t("dm.notAccepting")}
@@ -100,14 +100,14 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
           <>
             {policy.hasFreeAccess ? (
               <InfoRow
-                icon="shield-checkmark"
+                icon="ShieldCheck"
                 iconColor="#F4F4F5"
                 text={t("dm.freeAccessGranted")}
                 subtext={t("dm.normallyFee", { fee: policy.perMessageFee })}
               />
             ) : (
               <InfoRow
-                icon="diamond"
+                icon="Gem"
                 iconColor="#F4F4F5"
                 text={t("dm.feePerMessage", { fee: policy.perMessageFee })}
                 subtext={t("dm.eachMessagePaid")}
@@ -119,7 +119,7 @@ const NewChatIntroComponent: React.FC<NewChatIntroProps> = ({
         {/* Block status */}
         {policy.isBlocked && (
           <InfoRow
-            icon="ban-outline"
+            icon="Ban"
             iconColor="#F4F4F5"
             text={t("dm.youBlocked")}
             subtext={t("dm.unblockToSend")}

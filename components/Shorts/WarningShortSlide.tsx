@@ -10,7 +10,7 @@ import React, { memo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 
 interface Props {
   text: string;
@@ -28,7 +28,7 @@ function WarningShortSlide({ text, thumbnail, height, onReveal }: Props) {
       ) : null}
       <View style={[StyleSheet.absoluteFill, styles.dim]} pointerEvents="none" />
       <View style={styles.card} accessibilityRole="summary" accessibilityLabel={`${t("contentWarning.label")}: ${text}`}>
-        <Ionicons name="warning-outline" size={28} color="#FCD34D" />
+        <Icon name="TriangleAlert" size={28} color="#FCD34D" />
         <Text style={styles.label}>{t("contentWarning.label")}</Text>
         <Text style={styles.text}>{text}</Text>
         <Pressable onPress={onReveal} hitSlop={10} accessibilityRole="button" style={styles.button}>

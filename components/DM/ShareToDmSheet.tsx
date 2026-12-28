@@ -1,4 +1,4 @@
-import Icon from "../ui/Icon";
+import Icon, { type IconName } from "../ui/Icon";
 import LoadErrorState from "../ui/LoadErrorState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
@@ -13,7 +13,6 @@ import {
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useNavigation } from "@react-navigation/native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { usersSearch } from "../../services/user.service";
 import { useDebounceCallback } from "../../hooks/useDebounceCallback";
@@ -62,11 +61,11 @@ export type SharePick =
   | { to: "chat"; conversationId: string }
   | { to: "person"; address: string; person: Person };
 
-const KIND_ICON: Record<SharedInKind, React.ComponentProps<typeof Ionicons>["name"]> = {
-  image: "image-outline",
-  video: "videocam-outline",
-  audio: "musical-notes-outline",
-  file: "document-outline",
+const KIND_ICON: Record<SharedInKind, IconName> = {
+  image: "Image",
+  video: "Video",
+  audio: "Music",
+  file: "File",
 };
 
 type Row =
@@ -111,7 +110,7 @@ function IncomingPreview({ share }: { share: SharedIn }) {
       {pictures.map((f) => (
         <SmartImage key={f.uri} source={{ uri: f.uri }} style={{ width: 48, height: 48, borderRadius: 8 }} contentFit="cover" />
       ))}
-      {!pictures.length ? <Ionicons name={file ? KIND_ICON[file.kind] : "link-outline"} size={20} color="#D4D4D8" /> : null}
+      {!pictures.length ? <Icon name={file ? KIND_ICON[file.kind] : "Link"} size={20} color="#D4D4D8" /> : null}
       {label ? (
         <Text className="flex-1 text-theme-neutrals-100 text-sm" numberOfLines={2} style={{ minWidth: 0 }}>{label}</Text>
       ) : null}
@@ -140,7 +139,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [sentIds, setSentIds] = useState<Set<string>>(() => new Set());
   // A paper plane promises a message went; picking a place only opens it.
-  const rowIcon = incoming ? "chevron-forward" : "send-outline";
+  const rowIcon = incoming ? "ChevronRight" : "Send";
   const [captionOpen, setCaptionOpen] = useState(false);
   useEffect(() => {
     if (visible) {
@@ -366,7 +365,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           {sendingId === key ? (
             <ActivityIndicator size="small" color="#D4D4D8" />
           ) : (
-            <Ionicons name={sentIds.has(key) ? "checkmark" : rowIcon} size={18} color="#D4D4D8" />
+            <Icon name={sentIds.has(key) ? "Check" : rowIcon} size={18} color="#D4D4D8" />
           )}
         </TouchableOpacity>
       );
@@ -429,7 +428,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               <Text className="text-theme-neutrals-500 text-[12px]" numberOfLines={1}>@{person.username}</Text>
             ) : null}
           </View>
-          <Ionicons name={rowIcon} size={18} color="#D4D4D8" />
+          <Icon name={rowIcon} size={18} color="#D4D4D8" />
         </TouchableOpacity>
       );
     },
@@ -469,7 +468,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           {sendingId === item._id ? (
             <ActivityIndicator size="small" color="#D4D4D8" />
           ) : (
-            <Ionicons name={sentIds.has(item._id) ? "checkmark" : rowIcon} size={18} color="#D4D4D8" />
+            <Icon name={sentIds.has(item._id) ? "Check" : rowIcon} size={18} color="#D4D4D8" />
           )}
         </TouchableOpacity>
       );
@@ -504,12 +503,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             testID="share-in-new-post"
           >
             <View className="w-10 h-10 items-center justify-center">
-              <Ionicons name="create-outline" size={20} color="#D4D4D8" />
+              <Icon name="SquarePen" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
               <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{newPostName}</Text>
             </View>
-            <Ionicons name={rowIcon} size={18} color="#D4D4D8" />
+            <Icon name={rowIcon} size={18} color="#D4D4D8" />
           </TouchableOpacity>
         );
       }
@@ -525,12 +524,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             testID="share-dm-public-chat"
           >
             <View className="w-10 h-10 items-center justify-center">
-              <Ionicons name="globe-outline" size={20} color="#D4D4D8" />
+              <Icon name="Globe" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
               <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{publicChatName}</Text>
             </View>
-            <Ionicons name="chatbubbles-outline" size={18} color="#D4D4D8" />
+            <Icon name="MessagesSquare" size={18} color="#D4D4D8" />
           </TouchableOpacity>
         );
       }
@@ -552,7 +551,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}
           >
-            <Ionicons name="close" size={22} color="#A6A9AC" />
+            <Icon name="X" size={22} color="#A6A9AC" />
           </TouchableOpacity>
         </View>
 
@@ -571,7 +570,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           hitSlop={{ top: 10, bottom: 10 }}
           className="mx-4 mb-3 flex-row items-center gap-2 min-h-6"
         >
-          <Ionicons name={captionOpen ? "chevron-up" : "chevron-down"} size={16} color="#A6A9AC" />
+          <Icon name={captionOpen ? "ChevronUp" : "ChevronDown"} size={16} color="#A6A9AC" />
           <Text numberOfLines={1} className="flex-1 text-theme-neutrals-100 text-sm">
             {captionOpen ? t("dm.addCaption") : caption.trim() || t("dm.addCaption")}
           </Text>
@@ -593,7 +592,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           </View>
         )}
         <View className="mx-4 mb-3 border border-white/10 bg-white/5 rounded-xl px-3 py-2 flex-row items-center gap-2" style={searchMaterial.surface}>
-          <Ionicons name="search" size={16} color="#A1A1AA" />
+          <Icon name="Search" size={16} color="#A1A1AA" />
           <TextInput
             value={search}
             onChangeText={setSearch}

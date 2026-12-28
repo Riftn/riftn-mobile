@@ -19633,7 +19633,7 @@
     "getPremium": "Neem Premium om te verlengen",
     "short": "Je hebt {{amount}} tokens nodig om te verlengen.",
     "failed": "Verlengen lukte niet. Probeer het opnieuw.",
-    "terms": "Na 1 jaar heb je Premium en jaarlijkse opslagkosten nodig om te blijven posten.",
+    "terms": "Geldt voor 1 jaar. Daarna heb je Premium en elk jaar een nieuwe betaling nodig om te blijven posten.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens voor 1 jaar",
     "year": "Opslag voor 1 jaar",

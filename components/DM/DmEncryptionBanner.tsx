@@ -12,7 +12,7 @@
 import React, { memo } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import type { DmEncryptionStatus } from "../../libs/dm-e2ee/setup";
 
@@ -39,7 +39,7 @@ const DmEncryptionBannerComponent: React.FC<DmEncryptionBannerProps> = ({
       exiting={FadeOut.duration(150)}
       className="flex-row items-center px-4 py-2 bg-white/10 border-b border-theme-neutrals-800/50"
     >
-      <Ionicons name="lock-open-outline" size={14} color="#F4F4F5" />
+      <Icon name="LockOpen" size={14} color="#F4F4F5" />
       <Text accessibilityLiveRegion="polite" className="flex-1 text-[12px] text-theme-neutrals-100 ml-1.5">
         {busy
           ? t("messages.encryptionTurningOn", { defaultValue: "Waiting for your wallet to turn on encryption…" })

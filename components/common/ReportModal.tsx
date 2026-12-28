@@ -15,7 +15,7 @@ import {
   ActivityIndicator,
   ScrollView,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
@@ -27,43 +27,43 @@ import { useTranslation } from "react-i18next";
 interface ReportReason {
   id: string;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
 }
 
 const CONTENT_REASONS: ReportReason[] = [
-  { id: "sexual_content", get label() { return _translateCopy("copy.cedfe045ae82", { defaultValue: "Sexual content" }); }, icon: "eye-off-outline" },
-  { id: "violent_content", get label() { return _translateCopy("copy.a256fa7383a6", { defaultValue: "Violent or graphic content" }); }, icon: "warning-outline" },
-  { id: "hateful_content", get label() { return _translateCopy("copy.e826deeabf0f", { defaultValue: "Hateful content" }); }, icon: "ban-outline" },
-  { id: "harassment_bullying", get label() { return _translateCopy("copy.56dc2b3bb2e5", { defaultValue: "Harassment or bullying" }); }, icon: "hand-left-outline" },
-  { id: "harmful_dangerous", get label() { return _translateCopy("copy.d739e32abeff", { defaultValue: "Harmful or dangerous acts" }); }, icon: "flame-outline" },
-  { id: "misinformation", get label() { return _translateCopy("copy.34d52e35bd31", { defaultValue: "Misinformation" }); }, icon: "megaphone-outline" },
-  { id: "child_abuse", get label() { return _translateCopy("copy.f8378f4395ce", { defaultValue: "Child abuse" }); }, icon: "shield-outline" },
-  { id: "spam_misleading", get label() { return _translateCopy("copy.97ab5d0657d3", { defaultValue: "Spam or misleading" }); }, icon: "alert-circle-outline" },
-  { id: "scam_fraud", get label() { return _translateCopy("copy.5f0f908b54ed", { defaultValue: "Scam or fraud" }); }, icon: "card-outline" },
-  { id: "infringes_rights", get label() { return _translateCopy("copy.052ec74b513d", { defaultValue: "Infringes my rights" }); }, icon: "document-text-outline" },
-  { id: "other", get label() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); }, icon: "ellipsis-horizontal-outline" },
+  { id: "sexual_content", get label() { return _translateCopy("copy.cedfe045ae82", { defaultValue: "Sexual content" }); }, icon: "EyeOff" },
+  { id: "violent_content", get label() { return _translateCopy("copy.a256fa7383a6", { defaultValue: "Violent or graphic content" }); }, icon: "TriangleAlert" },
+  { id: "hateful_content", get label() { return _translateCopy("copy.e826deeabf0f", { defaultValue: "Hateful content" }); }, icon: "Ban" },
+  { id: "harassment_bullying", get label() { return _translateCopy("copy.56dc2b3bb2e5", { defaultValue: "Harassment or bullying" }); }, icon: "Hand" },
+  { id: "harmful_dangerous", get label() { return _translateCopy("copy.d739e32abeff", { defaultValue: "Harmful or dangerous acts" }); }, icon: "Flame" },
+  { id: "misinformation", get label() { return _translateCopy("copy.34d52e35bd31", { defaultValue: "Misinformation" }); }, icon: "Megaphone" },
+  { id: "child_abuse", get label() { return _translateCopy("copy.f8378f4395ce", { defaultValue: "Child abuse" }); }, icon: "Shield" },
+  { id: "spam_misleading", get label() { return _translateCopy("copy.97ab5d0657d3", { defaultValue: "Spam or misleading" }); }, icon: "CircleAlert" },
+  { id: "scam_fraud", get label() { return _translateCopy("copy.5f0f908b54ed", { defaultValue: "Scam or fraud" }); }, icon: "CreditCard" },
+  { id: "infringes_rights", get label() { return _translateCopy("copy.052ec74b513d", { defaultValue: "Infringes my rights" }); }, icon: "FileText" },
+  { id: "other", get label() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); }, icon: "Ellipsis" },
 ];
 
 const USER_REASONS: ReportReason[] = [
-  { id: "impersonation", get label() { return _translateCopy("copy.059551570001", { defaultValue: "Impersonation" }); }, icon: "person-outline" },
-  { id: "harassment_bullying", get label() { return _translateCopy("copy.56dc2b3bb2e5", { defaultValue: "Harassment or bullying" }); }, icon: "hand-left-outline" },
-  { id: "hateful_behavior", get label() { return _translateCopy("copy.da4e2f35bc9d", { defaultValue: "Hateful behavior" }); }, icon: "ban-outline" },
-  { id: "spam", get label() { return _translateCopy("copy.94a9eac404c8", { defaultValue: "Spam" }); }, icon: "alert-circle-outline" },
-  { id: "scam_fraud", get label() { return _translateCopy("copy.5f0f908b54ed", { defaultValue: "Scam or fraud" }); }, icon: "card-outline" },
-  { id: "underage", get label() { return _translateCopy("copy.eb4b1b7d76ea", { defaultValue: "Underage user" }); }, icon: "shield-outline" },
-  { id: "inappropriate_profile", get label() { return _translateCopy("copy.de6f2ae9f71d", { defaultValue: "Inappropriate profile" }); }, icon: "eye-off-outline" },
-  { id: "other", get label() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); }, icon: "ellipsis-horizontal-outline" },
+  { id: "impersonation", get label() { return _translateCopy("copy.059551570001", { defaultValue: "Impersonation" }); }, icon: "User" },
+  { id: "harassment_bullying", get label() { return _translateCopy("copy.56dc2b3bb2e5", { defaultValue: "Harassment or bullying" }); }, icon: "Hand" },
+  { id: "hateful_behavior", get label() { return _translateCopy("copy.da4e2f35bc9d", { defaultValue: "Hateful behavior" }); }, icon: "Ban" },
+  { id: "spam", get label() { return _translateCopy("copy.94a9eac404c8", { defaultValue: "Spam" }); }, icon: "CircleAlert" },
+  { id: "scam_fraud", get label() { return _translateCopy("copy.5f0f908b54ed", { defaultValue: "Scam or fraud" }); }, icon: "CreditCard" },
+  { id: "underage", get label() { return _translateCopy("copy.eb4b1b7d76ea", { defaultValue: "Underage user" }); }, icon: "Shield" },
+  { id: "inappropriate_profile", get label() { return _translateCopy("copy.de6f2ae9f71d", { defaultValue: "Inappropriate profile" }); }, icon: "EyeOff" },
+  { id: "other", get label() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); }, icon: "Ellipsis" },
 ];
 
 const COMMENT_REASONS: ReportReason[] = [
-  { id: "spam", get label() { return _translateCopy("copy.94a9eac404c8", { defaultValue: "Spam" }); }, icon: "alert-circle-outline" },
-  { id: "harassment", get label() { return _translateCopy("copy.98a7655d026a", { defaultValue: "Harassment" }); }, icon: "hand-left-outline" },
-  { id: "hate_speech", get label() { return _translateCopy("copy.5b1a77cb0894", { defaultValue: "Hate speech" }); }, icon: "ban-outline" },
-  { id: "sexual_content", get label() { return _translateCopy("copy.cedfe045ae82", { defaultValue: "Sexual content" }); }, icon: "eye-off-outline" },
-  { id: "violence", get label() { return _translateCopy("copy.16d186a18037", { defaultValue: "Violence" }); }, icon: "warning-outline" },
-  { id: "scam_or_fraud", get label() { return _translateCopy("copy.5f0f908b54ed", { defaultValue: "Scam or fraud" }); }, icon: "card-outline" },
-  { id: "misinformation", get label() { return _translateCopy("copy.34d52e35bd31", { defaultValue: "Misinformation" }); }, icon: "megaphone-outline" },
-  { id: "other", get label() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); }, icon: "ellipsis-horizontal-outline" },
+  { id: "spam", get label() { return _translateCopy("copy.94a9eac404c8", { defaultValue: "Spam" }); }, icon: "CircleAlert" },
+  { id: "harassment", get label() { return _translateCopy("copy.98a7655d026a", { defaultValue: "Harassment" }); }, icon: "Hand" },
+  { id: "hate_speech", get label() { return _translateCopy("copy.5b1a77cb0894", { defaultValue: "Hate speech" }); }, icon: "Ban" },
+  { id: "sexual_content", get label() { return _translateCopy("copy.cedfe045ae82", { defaultValue: "Sexual content" }); }, icon: "EyeOff" },
+  { id: "violence", get label() { return _translateCopy("copy.16d186a18037", { defaultValue: "Violence" }); }, icon: "TriangleAlert" },
+  { id: "scam_or_fraud", get label() { return _translateCopy("copy.5f0f908b54ed", { defaultValue: "Scam or fraud" }); }, icon: "CreditCard" },
+  { id: "misinformation", get label() { return _translateCopy("copy.34d52e35bd31", { defaultValue: "Misinformation" }); }, icon: "Megaphone" },
+  { id: "other", get label() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); }, icon: "Ellipsis" },
 ];
 
 export type ReportType = "content" | "user" | "comment";
@@ -216,7 +216,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
       >
         <View className="p-6 items-center">
           <View className="mb-4">
-            <Ionicons name="checkmark-circle" size={32} color="#F4F4F5" />
+            <Icon name="CircleCheck" size={32} color="#F4F4F5" />
           </View>
           <Text className="text-white text-lg font-bold text-center mb-2">
             {t("toasts.report_submitted")}
@@ -281,7 +281,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
             accessibilityLabel={t("common.close")}
             activeOpacity={0.8}
           >
-            <Ionicons name="close" size={20} color="#A6A9AC" />
+            <Icon name="X" size={20} color="#A6A9AC" />
           </TouchableOpacity>
         </View>
 
@@ -296,7 +296,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
                 activeOpacity={0.7}
                 className={`flex-row items-center px-3 py-3 rounded-lg ${isSelected ? "bg-white/10" : ""}`}
               >
-                <Ionicons
+                <Icon
                   name={reason.icon}
                   size={18}
                   color={isSelected ? accentColor : "#A6A9AC"}
@@ -311,8 +311,8 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
                   {t(`report.reasons.${reason.id}`)}
                 </Text>
                 {isSelected && (
-                  <Ionicons
-                    name="checkmark-circle"
+                  <Icon
+                    name="CircleCheck"
                     size={18}
                     color={accentColor}
                   />

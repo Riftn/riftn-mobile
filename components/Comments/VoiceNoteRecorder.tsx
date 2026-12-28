@@ -21,7 +21,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -178,7 +178,7 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
           backgroundColor: "rgba(255,255,255,0.1)",
         }}
       >
-        <Ionicons name="trash-outline" size={17} color={"#F4F4F5"} />
+        <Icon name="Trash2" size={17} color={"#F4F4F5"} />
       </TouchableOpacity>
 
       {onTogglePlayOnce ? (
@@ -200,7 +200,7 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
         {isStopping ? (
           <ActivityIndicator size="small" color={"#000000"} />
         ) : (
-          <Ionicons name="checkmark" size={19} color={"#000000"} />
+          <Icon name="Check" size={19} color={"#000000"} />
         )}
       </TouchableOpacity>
       </View>

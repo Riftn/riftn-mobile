@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Platform, Keyboard, I18nManager, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from './ui/Icon';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../theme/colors';
@@ -198,12 +198,9 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         accessibilityRole="button"
         accessibilityLabel={t("common.goBack")}
       >
-        <Ionicons
-          name="arrow-back"
-          size={20}
-          color="#FFFFFF"
-          style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
-        />
+        <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
+          <Icon name="ArrowLeft" size={20} color="#FFFFFF" />
+        </View>
       </TouchableOpacity>
       ) : null}
       {rightContent ? (
@@ -234,12 +231,9 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel={t("common.goBack")}
             >
-              <Ionicons
-                name="chevron-back"
-                size={24}
-                color={colors.neutrals[100]}
-                style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
-              />
+              <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
+                <Icon name="ChevronLeft" size={24} color={colors.neutrals[100]} />
+              </View>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -315,12 +309,9 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
                 accessibilityLabel={t("common.goBack")}
               >
                 {/* Icons are not mirrored by the layout; back points right in RTL. */}
-                <Ionicons
-                  name="arrow-back"
-                  size={19}
-                  color={colors.neutrals[100]}
-                  style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
-                />
+                <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
+                  <Icon name="ArrowLeft" size={19} color={colors.neutrals[100]} />
+                </View>
               </TouchableOpacity>
             )}
             {iconUrl ? (

@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useSceneText } from "../../theme/sceneText";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAudioPlayer } from "expo-audio";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import Svg, { Rect } from "react-native-svg";
 import Avatar from "../common/Avatar";
 import SmartImage from "../common/SmartImage";
@@ -87,7 +87,7 @@ function NoteBubble({ note, placeholder, own }: { note: Note | null; placeholder
   if (!note) {
     return (
       <View style={{ backgroundColor: c.field, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, maxWidth: 84, flexDirection: "row", alignItems: "center", gap: 2 }}>
-        <Ionicons name="add" size={12} color={c.ink2} />
+        <Icon name="Plus" size={12} color={c.ink2} />
         <Text className="text-theme-neutrals-400 text-[11px]" numberOfLines={1}>{placeholder}</Text>
       </View>
     );
@@ -98,13 +98,13 @@ function NoteBubble({ note, placeholder, own }: { note: Note | null; placeholder
       {!!note.text && <Text className="text-white text-[11px] text-center" numberOfLines={2}><BoldText text={words} /></Text>}
       {!note.text && !!note.song && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          <Ionicons name="musical-notes" size={11} color={c.ink} />
+          <Icon name="Music" size={11} color={c.ink} />
           <Text className="text-white text-[11px]" numberOfLines={1} style={{ maxWidth: 62 }}>{note.song.title}</Text>
         </View>
       )}
       {!note.text && !note.song && !!note.location && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          <Ionicons name="location" size={11} color={c.ink} />
+          <Icon name="MapPin" size={11} color={c.ink} />
           <Text className="text-white text-[11px]" numberOfLines={1} style={{ maxWidth: 62 }}>{note.location}</Text>
         </View>
       )}
@@ -289,7 +289,7 @@ function StageHead({ author, title, sub, onClose }: { author: StoryAuthor; title
         <Text numberOfLines={1} style={{ color: WHITE_DIM, fontSize: 12.5 }}>{sub}</Text>
       </View>
       <Pressable testID="note-close" onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={[{ width: 36, height: 36, alignItems: "center", justifyContent: "center", marginRight: -6 }, NO_OUTLINE]}>
-        <Ionicons name="close" size={26} color={WHITE} />
+        <Icon name="X" size={26} color={WHITE} />
       </Pressable>
     </View>
   );
@@ -321,9 +321,9 @@ function StatusSong({ song, autoPlay }: { song: StorySong; autoPlay?: boolean })
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4, paddingLeft: 4, paddingRight: 12, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.16)" }}>
         {song.artworkUrl
           ? <SmartImage source={{ uri: song.artworkUrl }} style={{ width: 28, height: 28, borderRadius: 8 }} contentFit="cover" />
-          : <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" }}><Ionicons name="musical-notes" size={15} color={WHITE} /></View>}
+          : <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" }}><Icon name="Music" size={15} color={WHITE} /></View>}
         <Text numberOfLines={1} style={{ flexShrink: 1, color: WHITE, fontSize: 13, fontWeight: "700" }}>{song.title}{song.artist ? ` · ${song.artist}` : ""}</Text>
-        <Ionicons name={playing ? "pause" : "play"} size={12} color={WHITE} />
+        <Icon name={playing ? "Pause" : "Play"} size={12} color={WHITE} fill={WHITE} />
       </View>
     </Pressable>
   );
@@ -339,7 +339,7 @@ function StatusWords({ note, words, autoPlay, footer }: { note: Note; words: str
       {!!note.song && <StatusSong song={note.song} autoPlay={autoPlay} />}
       {!!note.location && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <Ionicons name="location-outline" size={15} color={WHITE} />
+          <Icon name="MapPin" size={15} color={WHITE} />
           <Text style={[{ color: "rgba(255,255,255,0.86)", fontSize: 14, fontWeight: "600" }, WORD_SHADOW]}>{note.location}</Text>
         </View>
       )}
@@ -415,7 +415,7 @@ function NotePage({ entry, onSend, onTyping, gestures }: { entry: NoteEntry; onS
           footer={!!note.text && words.offer ? (
             <Pressable testID="note-translate" onPress={words.isTranslated ? words.showOriginal : () => void words.translate()} disabled={words.isLoading} hitSlop={8} accessibilityRole="button" accessibilityLabel={chipLabel}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                {words.isLoading ? <ActivityIndicator size="small" color={WHITE} style={{ transform: [{ scale: 0.7 }] }} /> : <Ionicons name="language" size={14} color={WHITE_DIM} />}
+                {words.isLoading ? <ActivityIndicator size="small" color={WHITE} style={{ transform: [{ scale: 0.7 }] }} /> : <Icon name="Languages" size={14} color={WHITE_DIM} />}
                 <Text style={[{ color: WHITE_DIM, fontSize: 12.5, fontWeight: "600" }, WORD_SHADOW]}>{chipLabel}</Text>
               </View>
             </Pressable>
@@ -443,14 +443,14 @@ function NotePage({ entry, onSend, onTyping, gestures }: { entry: NoteEntry; onS
         {text.trim() ? (
           <Pressable onPress={send} accessibilityRole="button" accessibilityLabel={t("notes.send", { defaultValue: "Send" })}>
             <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: WHITE, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name="send" size={18} color={INK} />
+              <Icon name="Send" size={18} color={INK} />
             </View>
           </Pressable>
         ) : (
           <Pressable testID="note-like" onPress={toggleLike} accessibilityRole="button" accessibilityLabel={liked ? t("notes.unlike", { defaultValue: "Unlike" }) : t("notes.like", { defaultValue: "Like" })}>
             <View style={[{ width: 48, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center" }, GLASS]}>
               <Animated.View style={{ transform: [{ scale: pop }] }}>
-                <Ionicons name={liked ? "heart" : "heart-outline"} size={22} color={liked ? "#ff3b5c" : WHITE} />
+                <Icon name="Heart" size={22} color={liked ? "#ff3b5c" : WHITE} fill={liked ? "#ff3b5c" : "none"} />
               </Animated.View>
             </View>
           </Pressable>
@@ -528,7 +528,7 @@ function MyNoteStage({ entry, onEdit, onClose }: { entry: NoteEntry; onEdit: () 
       <View style={{ borderRadius: 18, padding: 10, backgroundColor: "rgba(0,0,0,0.38)", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)" }}>
         {count > 0 ? (
           <View testID="note-likers" style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6, paddingTop: 4, marginBottom: 10 }}>
-            <Ionicons name="heart" size={20} color="#ff3b5c" />
+            <Icon name="Heart" size={20} color="#ff3b5c" fill="#ff3b5c" />
             <View style={{ flexDirection: "row" }}>
               {likers.slice(0, 3).map((a, i) => {
                 const uri = getAvatarUrl(a.avatarImageUrl, 26);
@@ -630,7 +630,7 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
             <View>
               <SmartImage source={{ uri: gifUrl }} style={{ width: 190, height: 140, borderRadius: 16 }} contentFit="contain" />
               <TouchableOpacity onPress={() => setGifUrl(null)} accessibilityLabel={t("notes.removeGif", { defaultValue: "Remove GIF" })} style={{ position: "absolute", right: 6, top: 6, backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 8, padding: 4 }}>
-                <Ionicons name="close" size={14} color={WHITE} />
+                <Icon name="X" size={14} color={WHITE} />
               </TouchableOpacity>
             </View>
           )}
@@ -654,13 +654,13 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, maxWidth: "100%" }}>
               <View style={{ flexShrink: 1 }}><StatusSong song={song} /></View>
               <TouchableOpacity onPress={() => setSong(null)} accessibilityLabel={t("notes.removeSong", { defaultValue: "Remove song" })} style={{ padding: 4 }}>
-                <Ionicons name="close" size={16} color={WHITE} />
+                <Icon name="X" size={16} color={WHITE} />
               </TouchableOpacity>
             </View>
           )}
           {showPlace && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <Ionicons name="location-outline" size={15} color={WHITE} />
+              <Icon name="MapPin" size={15} color={WHITE} />
               <TextInput
                 value={location}
                 onChangeText={setLocation}
@@ -670,20 +670,20 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
                 style={[{ minWidth: 130, padding: 0, borderWidth: 0, color: WHITE, fontSize: 14, fontWeight: "600", textAlign: "center" }, NO_OUTLINE]}
               />
               <TouchableOpacity onPress={() => { setLocation(""); setShowPlace(false); }} accessibilityLabel={t("notes.removePlace", { defaultValue: "Remove place" })}>
-                <Ionicons name="close" size={15} color={WHITE} />
+                <Icon name="X" size={15} color={WHITE} />
               </TouchableOpacity>
             </View>
           )}
         </View>
         <View style={{ position: "absolute", right: 0, gap: 8 }}>
           <ToolButton testID="note-add-song" active={!!song} label={t("notes.song", { defaultValue: "Song" })} onPress={() => setSoundOpen(true)}>
-            {(color) => <Ionicons name="musical-notes-outline" size={20} color={color} />}
+            {(color) => <Icon name="Music" size={20} color={color} />}
           </ToolButton>
           <ToolButton testID="note-add-gif" active={!!gifUrl} label="GIF" onPress={() => setGifOpen(true)}>
             {(color) => <Text style={{ color, fontSize: 12, fontWeight: "800" }}>GIF</Text>}
           </ToolButton>
           <ToolButton testID="note-add-place" active={showPlace} label={t("notes.place", { defaultValue: "Place" })} onPress={() => setShowPlace(true)}>
-            {(color) => <Ionicons name="location-outline" size={20} color={color} />}
+            {(color) => <Icon name="MapPin" size={20} color={color} />}
           </ToolButton>
         </View>
       </View>
@@ -743,7 +743,7 @@ function cloudText(note: Note | null): string {
 }
 
 /** What a status without words is about: a song or a place. */
-const cloudIcon = (note: Note | null) => !note || note.text ? null : note.song ? "musical-notes" as const : note.location ? "location" as const : null;
+const cloudIcon = (note: Note | null) => !note || note.text ? null : note.song ? "Music" as const : note.location ? "MapPin" as const : null;
 
 const CLOUD = { shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 } as const;
 
@@ -771,7 +771,7 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
         {words ? (
           <>
             <View style={[cloud, hair, { maxWidth: 84, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, flexDirection: "row", alignItems: "center", gap: 4 }]}>
-              {cue ? <Ionicons name={cue} size={12} color={pageColors.background} /> : null}
+              {cue ? <Icon name={cue} size={12} color={pageColors.background} /> : null}
               <Text numberOfLines={2} style={{ flexShrink: 1, fontSize: 11.5, lineHeight: 14, fontWeight: "600", textAlign: "center", color: pageColors.background }}><BoldText text={words} heavy /></Text>
             </View>
             <View style={{ width: "100%", paddingLeft: 26 }}>
@@ -788,7 +788,7 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
         {note ? <NoteRing left={left} size={66} /> : null}
         {own && !gif ? (
           <View style={{ position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 6, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "#000" }}>
-            <Ionicons name="add" size={14} color="#0b0b0c" />
+            <Icon name="Plus" size={14} color="#0b0b0c" />
           </View>
         ) : null}
       </View>
@@ -879,8 +879,8 @@ export function NoteTag({ entry, onPress }: { entry: NoteEntry; onPress: () => v
       testID="note-tag"
       style={{ flexDirection: "row", alignItems: "center", gap: 3, maxWidth: "60%", height: 20, paddingHorizontal: 6, borderRadius: 6, backgroundColor: c.bubble, borderWidth: 1, borderColor: c.hairline }}
     >
-      {!entry.note.text && !!entry.note.song && <Ionicons name="musical-notes" size={11} color={c.ink} />}
-      {!entry.note.text && !entry.note.song && !!entry.note.location && <Ionicons name="location" size={11} color={c.ink} />}
+      {!entry.note.text && !!entry.note.song && <Icon name="Music" size={11} color={c.ink} />}
+      {!entry.note.text && !entry.note.song && !!entry.note.location && <Icon name="MapPin" size={11} color={c.ink} />}
       <Text style={{ color: c.ink, fontSize: 12, fontWeight: "600", flexShrink: 1 }} numberOfLines={1}>{line}</Text>
     </Pressable>
   );
@@ -930,7 +930,7 @@ export function GroupCardNotes({ notes, onOpen }: { notes: NoteEntry[]; onOpen: 
           <Text style={{ color: open ? c.primaryInk : c.ink, fontSize: 12, fontWeight: "600" }}>
             {open ? t("notes.hide", { defaultValue: "Hide" }) : t("notes.count", { defaultValue: "Notes {{count}}", count: notes.length })}
           </Text>
-          <Ionicons name={open ? "chevron-up" : "chevron-down"} size={13} color={open ? c.primaryInk : c.ink} />
+          <Icon name={open ? "ChevronUp" : "ChevronDown"} size={13} color={open ? c.primaryInk : c.ink} />
         </Pressable>
       </View>
       {open && (

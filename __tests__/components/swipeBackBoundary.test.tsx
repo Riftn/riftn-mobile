@@ -4,7 +4,7 @@ jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('reac
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'android' }, I18nManager: { isRTL: false }, Keyboard: { dismiss: jest.fn() }, Dimensions: { get: () => ({ width: 400, height: 800 }) }, StyleSheet: { create: (s: object) => s } }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'Animated.View' }, useSharedValue: (value: unknown) => jest.requireActual('react').useRef({ value }).current, useAnimatedStyle: () => ({}), withTiming: (value: number) => value, withSpring: (value: number, _config: unknown, done?: (finished: boolean) => void) => { done?.(true); return value; }, makeMutable: (value: unknown) => ({ value }), Easing: { out: (f: unknown) => f, cubic: (x: number) => x }, runOnJS: (fn: (...args: unknown[]) => unknown) => fn }));
-jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
+jest.mock('../../components/ui/Icon', () => 'Icon');
 const mockGesture = {
   withRef: jest.fn().mockReturnThis(),
   enabled: jest.fn().mockReturnThis(), hitSlop: jest.fn().mockReturnThis(), activeOffsetX: jest.fn().mockReturnThis(),

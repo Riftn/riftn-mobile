@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, FlatList, Keyboard, type TextInputProps } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
@@ -174,7 +174,7 @@ function NetworkLists({
         style={{ gap: 12, backgroundColor: on ? "rgba(255,255,255,0.07)" : undefined }}
       >
         <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center", borderColor: on ? kit.activeBg : "rgba(255,255,255,0.3)", backgroundColor: on ? kit.activeBg : "transparent" }}>
-          {on ? <Ionicons name="checkmark" size={14} color={kit.activeInk} /> : null}
+          {on ? <Icon name="Check" size={14} color={kit.activeInk} /> : null}
         </View>
         <Avatar uri={getAvatarUrl(item.user.avatarImageUrl)} size={40} name={name} />
         <View className="flex-1">
@@ -188,7 +188,7 @@ function NetworkLists({
     );
   }, [renderPerson, selectMode, selected, shown.length, toggleSelected, kit.activeBg, kit.activeInk]);
 
-  const actionChip = (key: string, icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void, active?: boolean) => (
+  const actionChip = (key: string, icon: IconName, label: string, onPress: () => void, active?: boolean) => (
     <TouchableOpacity accessibilityState={{ selected: active }}
       key={key}
       onPress={onPress}
@@ -197,7 +197,7 @@ function NetworkLists({
       className="flex-1 flex-row items-center justify-center rounded-[10px]"
       style={{ height: 36, gap: 6, backgroundColor: active ? "rgba(255,255,255,0.14)" : kit.chipBg, borderWidth: 1, borderColor: kit.hairline }}
     >
-      <Ionicons name={icon} size={16} color="#fff" />
+      <Icon name={icon} size={16} color="#fff" />
       <Text className="text-white text-[13px] font-semibold" numberOfLines={1}>{label}</Text>
     </TouchableOpacity>
   );
@@ -214,7 +214,7 @@ function NetworkLists({
               accessibilityRole="button"
               hitSlop={{ top: 10, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="chevron-back" size={18} color={MUTED} />
+              <Icon name="ChevronLeft" size={18} color={MUTED} />
               <Text className="text-theme-neutrals-400 text-[13px] font-medium ml-1">{t("network.allLists")}</Text>
             </TouchableOpacity>
             <View className="flex-row items-center">
@@ -232,15 +232,15 @@ function NetworkLists({
                 accessibilityRole="button"
                 accessibilityLabel={t("network.listOptions", { name: labelOf(open) })}
               >
-                <Ionicons name="ellipsis-horizontal" size={20} color="#fff" />
+                <Icon name="Ellipsis" size={20} color="#fff" />
               </TouchableOpacity>
             </View>
             {open.members.length > 0 ? (
               <>
                 <View className="flex-row" style={{ gap: 8 }} accessibilityRole="toolbar">
-                  {actionChip("message", "chatbubble-outline", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: open.members, audience: labelOf(open) }))}
-                  {actionChip("share", "share-outline", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: open.members, audience: labelOf(open) }))}
-                  {actionChip("select", "checkmark-done-outline", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode)}
+                  {actionChip("message", "MessageCircle", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: open.members, audience: labelOf(open) }))}
+                  {actionChip("share", "Share", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: open.members, audience: labelOf(open) }))}
+                  {actionChip("select", "CheckCheck", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode)}
                 </View>
                 <Field icon value={search} onChangeText={setSearch} placeholder={t("network.searchList")} autoCorrect={false} autoCapitalize="none" />
               </>
@@ -278,10 +278,10 @@ function NetworkLists({
               </TouchableOpacity>
               <View className="flex-1" />
               {([
-                ["message", "chatbubble-outline", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
-                ["share", "share-outline", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
-                ["add", "bookmark-outline", t("network.addToList"), () => setAddOpen(true)],
-                ["remove", "remove-circle-outline", t("network.removeSelected"), () => {
+                ["message", "MessageCircle", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
+                ["share", "Share", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
+                ["add", "Bookmark", t("network.addToList"), () => setAddOpen(true)],
+                ["remove", "CircleMinus", t("network.removeSelected"), () => {
                   const picked = [...selected];
                   onRemoveMembers(open.id, picked);
                   setSelected([]);
@@ -297,7 +297,7 @@ function NetworkLists({
                   className="items-center justify-center rounded-xl"
                   style={{ width: 40, height: 40, opacity: selected.length === 0 ? 0.35 : 1 }}
                 >
-                  <Ionicons name={icon} size={19} color="#fff" />
+                  <Icon name={icon} size={19} color="#fff" />
                 </TouchableOpacity>
               ))}
             </View>
@@ -360,7 +360,7 @@ function NetworkLists({
               style={{ minHeight: 56 }}
               accessibilityRole="button"
             >
-              <Ionicons name={group.id === FAVORITES_GROUP_ID ? "heart" : "list-outline"} size={20} color="#fff" />
+              <Icon name={group.id === FAVORITES_GROUP_ID ? "Heart" : "List"} size={20} color="#fff" fill={group.id === FAVORITES_GROUP_ID ? "#fff" : "none"} />
               <View className="flex-1 ml-3">
                 <Text className="text-white text-[15px] font-semibold" numberOfLines={1}>{labelOf(group)}</Text>
                 {group.members.length > 0 ? (
@@ -376,7 +376,7 @@ function NetworkLists({
                 accessibilityLabel={t("network.listOptions", { name: labelOf(group) })}
                 style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
               >
-                <Ionicons name="ellipsis-vertical" size={18} color={MUTED} />
+                <Icon name="EllipsisVertical" size={18} color={MUTED} />
               </TouchableOpacity>
             </TouchableOpacity></PaneRow>
           )}
@@ -403,12 +403,12 @@ function NetworkLists({
                   </View>
                 ) : null}
                 {optionsIndex > 0 ? (
-                  <OptionRow icon="arrow-up" label={t("network.moveUp")} onPress={() => onMove(optionsFor.id, -1)} />
+                  <OptionRow icon="ArrowUp" label={t("network.moveUp")} onPress={() => onMove(optionsFor.id, -1)} />
                 ) : null}
                 {optionsIndex >= 0 && optionsIndex < groups.length - 1 ? (
-                  <OptionRow icon="arrow-down" label={t("network.moveDown")} onPress={() => onMove(optionsFor.id, 1)} />
+                  <OptionRow icon="ArrowDown" label={t("network.moveDown")} onPress={() => onMove(optionsFor.id, 1)} />
                 ) : null}
-                <OptionRow icon="trash-outline" label={t("network.deleteList")} danger onPress={() => setOptionsView("delete")} />
+                <OptionRow icon="Trash2" label={t("network.deleteList")} danger onPress={() => setOptionsView("delete")} />
               </>
             ) : (
               <View className="px-4">
@@ -464,7 +464,7 @@ function Field({ icon, ...input }: TextInputProps & { icon?: boolean }) {
   const { surface, onFocus, onBlur } = useSearchFieldMaterial();
   return (
     <View className={icon ? "flex-row items-center rounded-xl px-3" : "flex-1 flex-row items-center rounded-xl px-3"} style={[surface, { height: 42 }]}>
-      {icon ? <Ionicons name="search" size={18} color={MUTED} style={{ marginRight: 8 }} /> : null}
+      {icon ? <View style={{ marginRight: 8 }}><Icon name="Search" size={18} color={MUTED} /></View> : null}
       <TextInput {...input} placeholderTextColor={MUTED} className="flex-1 text-white text-[15px]" style={[FIELD_TEXT, SEARCH_INPUT_CLEAR]} onFocus={onFocus} onBlur={onBlur} />
     </View>
   );
@@ -476,14 +476,14 @@ function OptionRow({
   onPress,
   danger,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   label: string;
   onPress: () => void;
   danger?: boolean;
 }) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.6} className="flex-row items-center px-4" style={{ minHeight: 48 }} accessibilityRole="button">
-      <Ionicons name={icon} size={20} color={danger ? DANGER : "#fff"} />
+      <Icon name={icon} size={20} color={danger ? DANGER : "#fff"} />
       <Text
         className={danger ? "flex-1 ml-3 text-[15px] font-medium" : "flex-1 ml-3 text-white text-[15px] font-medium"}
         style={danger ? { color: DANGER } : undefined}

@@ -20247,7 +20247,7 @@
     "getPremium": "Yenilemek için Premium al",
     "short": "Yenilemek için {{amount}} token gerekiyor.",
     "failed": "Yenilenemedi. Tekrar dene.",
-    "terms": "1 yıl sonra paylaşım yapmaya devam etmek için Premium ve yıllık saklama ücreti gerekir.",
+    "terms": "1 yılı karşılar. Sonra paylaşıma devam etmek için Premium ve her yıl yeni bir ödeme gerekir.",
     "tokens": "{{amount}} token",
     "forYear": "1 yıl için {{amount}} token",
     "year": "1 yıllık saklama",

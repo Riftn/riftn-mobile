@@ -10,7 +10,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 
 /**
  * Shared chrome for every sign-in / wallet-setup surface.
@@ -85,7 +85,7 @@ export interface AuthButtonProps {
   onPress: () => void;
   variant?: AuthButtonVariant;
   /** Ionicon name, tinted with the variant's foreground colour. */
-  icon?: React.ComponentProps<typeof Ionicons>["name"];
+  icon?: IconName;
   /** Escape hatch for SVG glyphs (Google, Apple); receives the tint to use. */
   renderIcon?: (color: string, size: number) => React.ReactNode;
   /** Rendered at the trailing edge, e.g. a matched-account badge. */
@@ -167,7 +167,7 @@ export const AuthButton: React.FC<AuthButtonProps> = memo(
           <>
             {renderIcon
               ? renderIcon(foreground, 20)
-              : icon && <Ionicons name={icon} size={20} color={foreground} />}
+              : icon && <Icon name={icon} size={20} color={foreground} />}
             <Text
               style={[
                 styles.label,
@@ -237,7 +237,7 @@ AuthTextButton.displayName = "AuthTextButton";
 
 export interface AuthFieldProps extends TextInputProps {
   /** Leading Ionicon. */
-  icon?: React.ComponentProps<typeof Ionicons>["name"];
+  icon?: IconName;
   /**
    * Fixed, unselectable text between the icon and the caret — the phone
    * field's "+". Distinct from a placeholder or an initial value: it is never
@@ -258,7 +258,7 @@ export const AuthField = React.forwardRef<TextInput, AuthFieldProps>(
       {!!label && <Text style={styles.fieldLabel}>{label}</Text>}
       <View style={styles.field}>
         {icon && (
-          <Ionicons name={icon} size={20} color={authColors.label} style={styles.fieldIcon} />
+          <View style={styles.fieldIcon}><Icon name={icon} size={20} color={authColors.label} /></View>
         )}
         {prefix}
         <TextInput
@@ -276,7 +276,7 @@ export const AuthField = React.forwardRef<TextInput, AuthFieldProps>(
 AuthField.displayName = "AuthField";
 
 export interface AuthIconButtonProps {
-  icon: React.ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   onPress: () => void;
   accessibilityLabel: string;
   disabled?: boolean;
@@ -300,7 +300,7 @@ export const AuthIconButton: React.FC<AuthIconButtonProps> = memo(
       hitSlop={AUTH_HIT_SLOP}
       style={[styles.iconButton, disabled && { opacity: 0.6 }]}
     >
-      <Ionicons name={icon} size={size} color={color} />
+      <Icon name={icon} size={size} color={color} />
     </TouchableOpacity>
   )
 );
@@ -323,7 +323,7 @@ export const AuthErrorNotice: React.FC<{ message?: string | null; style?: StyleP
   memo(({ message, style }) =>
     message ? (
       <View style={[styles.errorNotice, style]} accessibilityLiveRegion="polite">
-        <Ionicons name="alert-circle-outline" size={16} color={authColors.danger} />
+        <Icon name="CircleAlert" size={16} color={authColors.danger} />
         <Text style={styles.errorText}>{message}</Text>
       </View>
     ) : null

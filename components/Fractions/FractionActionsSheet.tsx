@@ -59,7 +59,6 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
   const title = p.title?.trim() || t("fractions.postNumber", { id: p.tokenId });
   return (
     <FractionSheet visible={!!p} onClose={onClose} title={title}>
-      <FractionPostNumber title={p.title} tokenId={p.tokenId} />
       <View style={styles.head}>
         <View style={styles.thumb}>
           {p.imageUrl ? (
@@ -68,9 +67,12 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
             <Icon name="ChartPie" size={22} color="#A1A1AA" />
           )}
         </View>
-        <Text style={styles.owned}>
-          {t("fractions.giftYouOwn", { count: p.balance, total: formatCount(TOTAL_FRACTIONS), defaultValue: "You own {{count}} of {{total}}" })}
-        </Text>
+        <View style={styles.rowText}>
+          <FractionPostNumber title={p.title} tokenId={p.tokenId} />
+          <Text style={styles.owned}>
+            {t("fractions.giftYouOwn", { count: p.balance, total: formatCount(TOTAL_FRACTIONS), defaultValue: "You own {{count}} of {{total}}" })}
+          </Text>
+        </View>
       </View>
       <View style={styles.actions}>
         {onList && (

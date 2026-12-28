@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { TouchableOpacity, StyleSheet, Text, View, ActivityIndicator, Keyboard } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { SvgXml } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import EmailLoginFlow from "./EmailLoginFlow";
@@ -143,7 +143,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
       label={names.email}
       onPress={() => { Keyboard.dismiss(); setOpenFlow(null); }}
       disabled={disabled}
-      renderIcon={(c, sz) => <Ionicons name="mail" color={c} size={sz - 2} />}
+      renderIcon={(c, sz) => <Icon name="Mail" color={c} size={sz - 2} />}
     />
   );
   return (
@@ -164,9 +164,9 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
       {openFlow === "wallet" && (
         <View style={{ gap: 10 }}>
           {onConnectWallet && isWalletConnectAvailable && (
-            <AuthButton icon="wallet" label={t("loginModal.connectWallet", "Connect wallet")} onPress={onConnectWallet} disabled={disabled} loading={busyProvider === "wallet"} />
+            <AuthButton icon="Wallet" label={t("loginModal.connectWallet", "Connect wallet")} onPress={onConnectWallet} disabled={disabled} loading={busyProvider === "Wallet"} />
           )}
-          <AuthButton icon="key" label={t("auth.importWallet", "Import wallet")} onPress={() => setImportVisible(true)} disabled={disabled} />
+          <AuthButton icon="KeyRound" label={t("auth.importWallet", "Import wallet")} onPress={() => setImportVisible(true)} disabled={disabled} />
         </View>
       )}
       {openFlow === "passkey" && passkeyReady && (
@@ -204,7 +204,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
             onPress={() => toggleFlow("phone")}
             disabled={disabled}
             loading={busyProvider === "phone"}
-            renderIcon={(c, sz) => <Ionicons name="call" color={c} size={sz - 2} />}
+            renderIcon={(c, sz) => <Icon name="Phone" color={c} size={sz - 2} />}
           />
         )}
         {passkeyReady && (openFlow === "passkey" ? emailDisc : (
@@ -214,7 +214,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
             onPress={() => toggleFlow("passkey")}
             disabled={disabled}
             loading={busyProvider === "passkey-signin" || busyProvider === "passkey-signup"}
-            renderIcon={(c, sz) => <Ionicons name="finger-print" color={c} size={sz} />}
+            renderIcon={(c, sz) => <Icon name="Fingerprint" color={c} size={sz} />}
           />
         ))}
         {onTelegram && (
@@ -236,7 +236,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
             onPress={() => toggleFlow("wallet")}
             disabled={disabled}
             loading={busyProvider === "wallet"}
-            renderIcon={(c, sz) => <Ionicons name="wallet" color={c} size={sz - 2} />}
+            renderIcon={(c, sz) => <Icon name="Wallet" color={c} size={sz - 2} />}
           />
         )}
       </View>

@@ -77,7 +77,7 @@ const PhoneLoginFlow: React.FC<PhoneLoginFlowProps> = ({
   if (!showInput) {
     return (
       <AuthButton
-        icon="call"
+        icon="Phone"
         label={t("auth.continueWithPhone")}
         onPress={() => setShowInput(true)}
         disabled={disabled}
@@ -90,7 +90,7 @@ const PhoneLoginFlow: React.FC<PhoneLoginFlowProps> = ({
     <View ref={containerRef} style={{ gap: 12 }}>
       <AuthField
         ref={inputRef}
-        icon="call"
+        icon="Phone"
         onFocus={handleFocus}
         value={digits}
         onChangeText={handleChange}

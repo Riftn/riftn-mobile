@@ -16,7 +16,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import type { Community } from "../../types/community";
@@ -82,7 +82,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
               className="items-center justify-center bg-white/10"
               style={{ width: 34, height: 34, borderRadius: 5 }}
             >
-              <Ionicons name="people" size={16} color="#9CA3AF" />
+              <Icon name="Users" size={16} color="#9CA3AF" />
             </View>
           )}
           <View className="flex-1 ml-3">
@@ -94,7 +94,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
             </Text>
           </View>
           {isSelected && (
-            <Ionicons name="checkmark-circle" size={20} color="#F4F4F5" />
+            <Icon name="CircleCheck" size={20} color="#F4F4F5" />
           )}
         </TouchableOpacity>
       );
@@ -116,7 +116,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
         <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
           <Text className="text-white text-lg font-bold">{t("upload.community")}</Text>
           <TouchableOpacity onPress={onClose} hitSlop={14}>
-            <Ionicons name="close" size={22} color="#9CA3AF" />
+            <Icon name="X" size={22} color="#9CA3AF" />
           </TouchableOpacity>
         </View>
 

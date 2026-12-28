@@ -28,6 +28,8 @@ import {
 import { useTokenPrices } from "../../hooks/useStores";
 import { PersonName } from "../../components/common/PersonName";
 import { errorLine } from "../../libs/friendly-error";
+import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
 
 interface Props {
   listing: FractionListing | null;
@@ -48,7 +50,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
-  const { available, checking, quote, setQuote, canSubmit, submit } =
+  const { available, book, unsure, checking, quote, setQuote, canSubmit, submit } =
     useFractionPurchaseGuard(listing, wallet, quantity);
   const busy = checking || buy.isPending || claim.isPending;
   const isMine = !!wallet && wallet === listing?.seller_address.toLowerCase();
@@ -127,47 +129,43 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
       visible={!!listing}
       onClose={onClose}
       busy={busy}
-      title={listing.post_title?.trim() || t("fractions.postNumber", { id: listing.token_id })}
+      title={free ? t("fractions.claim", "Claim") : t("wallet.buy")}
     >
-      {!onOpenPost && postNumber && <Text style={styles.postNumber}>{postNumber}</Text>}
-      {onOpenPost && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onOpenPost(listing)}
-          style={({ pressed }) => [styles.postRow, pressed && { opacity: 0.8 }]}
-        >
-          <View style={styles.postInner}>
-            {listing.post_image_url ? (
-              <Image source={{ uri: cdnImage(listing.post_image_url, { width: 56 }) }} style={styles.postThumb} contentFit="cover" />
-            ) : (
-              <View style={styles.postThumb} />
-            )}
-            <View style={styles.postLabel}>
-              {postNumber && (
-                <>
-                  <Text style={styles.postTitle} numberOfLines={1}>{listing.post_title?.trim()}</Text>
-                  <Text style={styles.postNumber}>{postNumber}</Text>
-                </>
-              )}
-            </View>
-            <View style={styles.viewPill}>
-              <Text style={styles.viewPillText}>{t("converter.viewPost")}</Text>
-            </View>
-          </View>
-        </Pressable>
-      )}
+      <Pressable
+        accessibilityRole={onOpenPost ? "button" : undefined}
+        disabled={!onOpenPost}
+        onPress={() => onOpenPost?.(listing)}
+        style={({ pressed }) => [styles.postRow, pressed && { opacity: 0.8 }]}
+      >
+        {listing.post_image_url ? (
+          <Image source={{ uri: cdnImage(listing.post_image_url, { width: 56 }) }} style={styles.postThumb} contentFit="cover" />
+        ) : (
+          <View style={styles.postThumb} />
+        )}
+        <View style={styles.postLabel}>
+          <Text style={styles.postTitle} numberOfLines={1}>
+            {listing.post_title?.trim() || t("fractions.postNumber", { id: listing.token_id })}
+          </Text>
+          {postNumber && <Text style={styles.postNumber}>{postNumber}</Text>}
+        </View>
+        {onOpenPost && <Icon name="ChevronRight" size={16} color="#71717A" />}
+      </Pressable>
 
-      <QuantityPicker
-        label={t("fractions.howMany")}
-        hint={t("fractions.availableCount", { count: available })}
-        value={quantity}
-        max={available}
-        onChange={(n) => {
-          setQuote(null);
-          setQuantity(n);
-        }}
-        disabled={isMine || busy || !available}
-      />
+      {unsure ? (
+        <LoadErrorState compact onRetry={() => book.refetch()} />
+      ) : available !== 1 && (
+        <QuantityPicker
+          label={t("fractions.howMany")}
+          hint={book.data ? t("fractions.availableCount", { count: available }) : ""}
+          value={quantity}
+          max={available}
+          onChange={(n) => {
+            setQuote(null);
+            setQuantity(n);
+          }}
+          disabled={isMine || busy || !available}
+        />
+      )}
 
       <Panel>
         <PanelRow label={t("fractions.seller")}>
@@ -234,23 +232,11 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
 };
 
 const styles = StyleSheet.create({
-  postRow: { borderRadius: 16 },
-  postInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 8,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
+  postRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   postThumb: { width: 56, height: 56, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.10)" },
   postLabel: { flex: 1, minWidth: 0 },
   postTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   postNumber: { color: "#A1A1AA", fontSize: 12 },
-  viewPill: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
-  viewPillText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 });
 
 export default BuyFractionSheet;

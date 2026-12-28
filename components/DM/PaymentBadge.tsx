@@ -1,6 +1,6 @@
 import React, { memo } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 
 interface PaymentBadgeProps {
@@ -71,11 +71,11 @@ const PaymentBadgeComponent: React.FC<PaymentBadgeProps> = ({
       }`}
     >
       {failed ? (
-        <Ionicons name="alert-circle" size={11} color="#F4F4F5" />
+        <Icon name="CircleAlert" size={11} color="#F4F4F5" />
       ) : isPending ? (
         <ActivityIndicator size={10} color="#D4D4D8" />
       ) : (
-        <Ionicons name="diamond" size={11} color={iconColor} />
+        <Icon name="Gem" size={11} color={iconColor} />
       )}
       <Text
         className={`text-[11px] font-medium ${

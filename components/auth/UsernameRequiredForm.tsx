@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, ActivityIndicator, type ViewStyle } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { AuthButton, AuthErrorNotice, AuthField, authColors, authText } from './AuthControls';
 import { AuthService } from '../../services/auth.service';
 import { getSignInDisplayName } from '../../services/auth/supabaseAuth.service';
@@ -121,7 +121,7 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
           )}
           {!checking && available === true && username.length > 0 && (
             <View style={statusRow}>
-              <Ionicons name="checkmark-circle" size={14} color={authColors.label} />
+              <Icon name="CircleCheck" size={14} color={authColors.label} />
               <Text style={[authText.caption, { color: authColors.label }]}>
                 {t("profile.usernameAvailable")}
               </Text>
@@ -129,7 +129,7 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
           )}
           {!checking && available === false && username.length > 0 && (
             <View style={statusRow}>
-              <Ionicons name="close-circle" size={14} color={authColors.danger} />
+              <Icon name="CircleX" size={14} color={authColors.danger} />
               <Text style={[authText.caption, { color: authColors.danger }]}>
                 {availabilityMessage && availabilityMessage !== 'Username taken'
                   ? availabilityMessage

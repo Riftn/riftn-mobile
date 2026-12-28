@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   FlatList,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
@@ -126,7 +125,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
                 {categories.length}/{max}
               </Text>
               <TouchableOpacity onPress={onClose} hitSlop={14}>
-                <Ionicons name="close" size={22} color="#9CA3AF" />
+                <Icon name="X" size={22} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
           </View>
@@ -145,12 +144,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
                     {cap(c)}
                   </Text>
                   {categories.length > min && (
-                    <Ionicons
-                      name="close"
-                      size={12}
-                      color="#F4F4F5"
-                      style={{ marginLeft: 4 }}
-                    />
+                    <View style={{ marginLeft: 4 }}><Icon name="X" size={12} color="#F4F4F5" /></View>
                   )}
                 </TouchableOpacity>
               ))}
@@ -158,7 +152,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
           )}
 
           <View className="mx-4 mb-2 flex-row items-center bg-white/5 border border-white/10 rounded-xl px-3" style={{ height: 44 }}>
-            <Ionicons name="search" size={16} color="#6F7174" />
+            <Icon name="Search" size={16} color="#6F7174" />
             <TextInput
               value={query}
               onChangeText={setQuery}
@@ -174,7 +168,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
             />
             {query.length > 0 && (
               <TouchableOpacity onPress={() => setQuery.complete(query, "")} hitSlop={14}>
-                <Ionicons name="close-circle" size={16} color="#6F7174" />
+                <Icon name="CircleX" size={16} color="#6F7174" />
               </TouchableOpacity>
             )}
           </View>

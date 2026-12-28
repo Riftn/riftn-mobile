@@ -1,6 +1,6 @@
 import React from "react";
 import { View, TextInput } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { theme } from "../../theme";
 import { useTranslation } from "react-i18next";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
@@ -21,7 +21,7 @@ const LeaderboardSearchBar: React.FC<Props> = ({ value, onChangeText, onFocus })
   return (
     <View className="mx-4 mt-3 mb-2 flex-row items-center rounded-xl px-3 py-2.5" style={searchField.surface}>
       <SceneGlass />
-      <Ionicons name="search" size={16} color={theme.colors.neutrals[400]} style={{ marginRight: 8 }} />
+      <View style={{ marginRight: 8 }}><Icon name="Search" size={16} color={theme.colors.neutrals[400]} /></View>
       <TextInput
         value={value}
         onChangeText={onChangeText}

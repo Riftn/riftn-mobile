@@ -18,8 +18,8 @@ import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import Animated from "react-native-reanimated";
 import { Image } from "expo-image";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import Icon from "../components/ui/Icon";
+import { MediaControlIcon } from "../components/common/MediaControlGlyph";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useIsFocused } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
@@ -130,7 +130,7 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress }) => {
       />
       {hasMultiple && (
         <View style={styles.multipleImagesIcon}>
-          <Ionicons name="copy" size={16} color="#FFFFFF" style={styles.iconShadow} />
+          <MediaControlIcon name="Copy" size={16} />
         </View>
       )}
     </TouchableOpacity>
@@ -738,7 +738,7 @@ const FeedScreen = () => {
           <TouchableOpacity activeOpacity={0.8} onPress={toggleViewMode} style={styles.floatingButton}>
             <View style={[styles.floatingButtonFill, styles.floatingButtonSurface]}>
               <View style={styles.glassOverlay} />
-              <MaterialIcons name="grid-on" size={18} color="#FFFFFF" />
+              <Icon name="LayoutGrid" size={18} color="#FFFFFF" />
             </View>
           </TouchableOpacity>
         </View>
@@ -794,11 +794,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 8,
     right: 8,
-  },
-  iconShadow: {
-    textShadowColor: "rgba(0, 0, 0, 0.75)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
   },
   patternRow: {
     flexDirection: "row",

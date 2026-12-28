@@ -13,7 +13,6 @@ import SmartImage from "../common/SmartImage";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
 import ProfileImageMenu, { useProfileImageMenu, type ProfileImageKind } from "./ProfileImageMenu";
-import MediaActionIcon from "../ui/MediaActionIcon";
 import LiquidGlass from "../ui/LiquidGlass";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useOwnAvatarTarget } from "../../libs/signInHandoff";
@@ -420,7 +419,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               accessibilityLabel={t("profile.changeAvatar")}
               activeOpacity={0.85}
             >
-              <MediaActionIcon name="camera" size={13} color="#fff" />
+              <Icon name="Camera" size={13} color="#fff" />
             </TouchableOpacity>
             {uploadingAvatar && (
               <View className="absolute inset-0 items-center justify-center">
@@ -460,7 +459,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               >
                 {immersive && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#fff" }]} />}
                 <View className="flex-row items-center" style={{ gap: 6 }}>
-                  <MediaActionIcon name="pencil" size={14} color={immersive ? "#0f0f0f" : "#fff"} />
+                  <Icon name="Pencil" size={14} color={immersive ? "#0f0f0f" : "#fff"} />
                   {!wrapUp && <Text className="font-semibold text-[13px]" style={{ color: immersive ? "#0f0f0f" : "#fff" }}>{t("screens.editProfile")}</Text>}
                 </View>
               </TouchableOpacity>
@@ -472,7 +471,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 style={[immersive ? ROUND_BUTTON : media ? { height: 40, backgroundColor: "#252528", borderRadius: 20 } : MINIMAL_OUTLINE_BUTTON, { width: immersive ? 40 : 44 }]}
               >
                 {immersive && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#27272a" }]} />}
-                <View><MediaActionIcon name="share-social" size={16} color="#fff" /></View>
+                <View><Icon name="Share" size={16} color="#fff" /></View>
               </TouchableOpacity>
             </View>
           ) : (
@@ -499,7 +498,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 className={wrapUp ? "items-center justify-center" : "px-4 flex-row items-center"}
                 style={wrapUp ? { height: 36, width: 36 } : { height: 36, gap: 6 }}
               >
-                <MediaActionIcon name="pencil" size={wrapUp ? 16 : 14} color="#fff" />
+                <Icon name="Pencil" size={wrapUp ? 16 : 14} color="#fff" />
                 {!wrapUp && <Text className="text-white font-semibold text-[13px]">{t("screens.editProfile")}</Text>}
               </TouchableOpacity>
             </LiquidGlass>
@@ -510,7 +509,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             >
               <LiquidGlass className="rounded-xl" intensity={40} noBlur>
                 <View className="items-center justify-center" style={{ width: 36, height: 36 }}>
-                  <MediaActionIcon name="share-social" size={16} color="#fff" />
+                  <Icon name="Share" size={16} color="#fff" />
                 </View>
               </LiquidGlass>
             </TouchableOpacity>
@@ -522,12 +521,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     <>
       {!!address && (
         <View className="flex-row items-center">
-          <MediaActionIcon
-            name="wallet-outline"
-            size={13}
-            color="#808089"
-            style={{ marginRight: 4 }}
-          />
+          <View style={{ marginRight: 4 }}><Icon name="Wallet" size={13} color="#808089" /></View>
           <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
             {shortAddr}
           </Text>
@@ -536,7 +530,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             accessibilityLabel={t("wallet.copyAddress")}
             hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
           >
-            <MediaActionIcon name="copy-outline" size={13} color="#808089" />
+            <Icon name="Copy" size={13} color="#808089" />
           </TouchableOpacity>
         </View>
       )}
@@ -553,7 +547,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           accessibilityLabel={t("profile.verifiedEnsName", { name: ensName })}
           className="px-2 py-0.5 bg-theme-neutrals-800 rounded-md flex-row items-center"
         >
-          <MediaActionIcon name="globe-outline" size={11} color="#A1A1AA" />
+          <Icon name="Globe" size={11} color="#A1A1AA" />
           <Text className="text-theme-neutrals-300 text-[11px] font-medium ml-1">
             {ensName}
           </Text>
@@ -652,7 +646,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             accessibilityLabel={t("profile.changeCoverImage")}
             activeOpacity={0.85}
           >
-            <MediaActionIcon name="camera" size={16} color="#fff" />
+            <Icon name="Camera" size={16} color="#fff" />
           </TouchableOpacity>
           {uploadingCover && (
             <View className="absolute inset-0 items-center justify-center">

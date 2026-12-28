@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import GrowingInput from '../ui/GrowingInput';
@@ -25,7 +25,7 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
           <DrawerSurface />
           <View className="flex-row items-center px-4 py-3 border-b border-white/10">
             <Text numberOfLines={1} className="flex-1 text-white font-semibold">{t('profileAskAi.row')} · {ask.handle}</Text>
-            <Pressable onPress={close} accessibilityLabel={t('common.close')} hitSlop={10} className="p-2"><Ionicons name="close" color="white" size={20} /></Pressable>
+            <Pressable onPress={close} accessibilityLabel={t('common.close')} hitSlop={10} className="p-2"><Icon name="X" color="white" size={20} /></Pressable>
           </View>
           <ScrollView ref={log} style={{ flex: 1 }} contentContainerStyle={{ padding: 14, gap: 14 }} keyboardShouldPersistTaps="handled"
             onContentSizeChange={() => log.current?.scrollToEnd({ animated: false })}>
@@ -43,7 +43,7 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
               style={{ flex: 1, color: "#fff", fontSize: 14, paddingHorizontal: 8 }} placeholderTextColor="#999" placeholder={t('profileAskAi.placeholder', { handle: ask.handle })} />
             <Pressable onPress={chat.submit} accessibilityLabel={t('profileAskAi.send')} disabled={chat.busy || !chat.draft.trim()}
               style={{ opacity: chat.busy || !chat.draft.trim() ? 0.4 : 1 }} className="rounded-full bg-white p-2">
-              <Ionicons name="arrow-up" size={18} color="black" />
+              <Icon name="ArrowUp" size={18} color="black" />
             </Pressable>
           </View>
         </View>

@@ -8,7 +8,7 @@ import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } fr
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import { QueryClientContext } from '@tanstack/react-query';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { getAvatarUrl } from '../../libs/misc';
 import { openInApp } from '../../libs/links.utils';
 import { POST_REACTIONS, reactionMeta, type PostReaction } from '../../libs/reactions';
@@ -304,7 +304,7 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
       )}
       {status === 'done' && kind === 'request_post' && postedRequestId && (
         <View style={s.doneRow}>
-          <Ionicons name="checkmark" size={14} color="rgba(255,255,255,0.85)" />
+          <Icon name="Check" size={14} color="rgba(255,255,255,0.85)" />
           <Text accessibilityRole="link" style={s.link}
             onPress={() => void openInApp(`https://riftn.com/build?request=${encodeURIComponent(postedRequestId)}`)}>
             {t('assistantCards.viewPostedRequest', { defaultValue: 'View posted request' })}
@@ -313,7 +313,7 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
       )}
       {status === 'done' && kind === 'schedule_posts' && (
         <View style={s.doneRow}>
-          <Ionicons name="checkmark" size={14} color="rgba(255,255,255,0.85)" />
+          <Icon name="Check" size={14} color="rgba(255,255,255,0.85)" />
           <Text accessibilityRole="link" style={s.link} onPress={openPlanned}>
             {result?.failed
               ? t('assistantCards.donePlanSome', { count: result?.ok ?? 0, failed: result.failed, defaultValue: 'Planned {{count}}, {{failed}} could not be made. See Planned' })
@@ -323,7 +323,7 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
       )}
       {status === 'done' && kind !== 'request_post' && kind !== 'schedule_posts' && (
         <View style={s.doneRow}>
-          <Ionicons name="checkmark" size={14} color="rgba(255,255,255,0.85)" />
+          <Icon name="Check" size={14} color="rgba(255,255,255,0.85)" />
           <Text style={s.body}>
             {kind === 'react'
               ? t('assistantCards.doneReact', { count: result?.added ?? 0, defaultValue: 'Reacted to {{count}} posts' })

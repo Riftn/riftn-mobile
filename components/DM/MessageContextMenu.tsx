@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { PrimeTile } from "../ui/PrimeTile";
 import { buildCdnPath } from "../../libs/misc";
 import { canLinkMessage, copyLinkLabel } from "../../libs/chatMessageLink";
 import { copyToClipboard } from "../../libs/clipboard.utils";
@@ -499,10 +500,9 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
           </TouchableOpacity>
         )}
         {reply && (
-          <TouchableOpacity onPress={handleReply} accessibilityRole="button"
-            className="bg-theme-neutrals-100 rounded-2xl items-center justify-center mt-3" style={{ minHeight: 48 }}>
-            <Text className="text-theme-neutrals-900 font-semibold">{reply.label}</Text>
-          </TouchableOpacity>
+          <View style={{ marginTop: 12 }}>
+            <PrimeTile icon="Reply" label={reply.label} onPress={handleReply} />
+          </View>
         )}
         {reply && remaining.length ? <MoreActions key={message._id}>{remaining}</MoreActions> : remaining}
       </View>

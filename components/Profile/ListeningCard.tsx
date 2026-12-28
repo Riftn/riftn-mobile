@@ -9,7 +9,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useKitColors } from "../page/PageKit";
 import { KeepDark } from "../../libs/jsx/tone";
@@ -152,7 +152,7 @@ export function ListeningCardView({ view, isOwn, hiddenFromOthers = false }: { v
   return (
     <View testID="listening-card" style={{ marginTop: 10, maxWidth: 420, alignSelf: "stretch", borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 16 }}>
-        {!view.paused ? <Ionicons name="stats-chart" size={11} color={c.accent} /> : null}
+        {!view.paused ? <Icon name="ChartColumn" size={11} color={c.accent} /> : null}
         <Text style={{ color: c.ink2, fontSize: 12, fontWeight: "600" }}>{status}</Text>
         {isRadio && !view.paused ? (
           <Text style={{ marginLeft: "auto", color: c.ink2, fontSize: 12, fontWeight: "600" }}>{t("listening.live", { defaultValue: "Live radio" })}</Text>
@@ -169,7 +169,7 @@ export function ListeningCardView({ view, isOwn, hiddenFromOthers = false }: { v
           <View style={{ width: 48, height: 48, borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: c.square }}>
             {view.cover && !coverFailed
               ? <Image source={{ uri: view.cover }} style={{ width: 48, height: 48 }} onError={() => setCoverFailed(true)} />
-              : <Ionicons name={isRadio ? "radio-outline" : "musical-notes"} size={20} color={c.ink} />}
+              : <Icon name={isRadio ? "Radio" : "Music"} size={20} color={c.ink} />}
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text numberOfLines={1} style={{ color: c.ink, fontSize: 14, fontWeight: "600" }}>{view.title}</Text>

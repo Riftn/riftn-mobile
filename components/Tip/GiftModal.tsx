@@ -20,7 +20,7 @@ import {
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { Gem } from "../ui/cut-icons";
 import { BASE_GIFT_TIER, GIFT_TIERS, type GiftTierSpec } from "../../config/gift-tiers";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -524,7 +524,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
             <View className="mt-4">
               <Text className="text-white text-xs mb-1">{t("tip.amountIn", { currency: t("tip.tokensUnit") }) as string}</Text>
               <View className="flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2">
-                <Ionicons name="cash-outline" size={16} color="#fff" />
+                <Icon name="Banknote" size={16} color="#fff" />
                 <TextInput
                   value={amount}
                   onChangeText={(v) => setAmount(sanitizeAmountInput(v))}
@@ -578,7 +578,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   {t("liveGift.ttsLabel", { defaultValue: "Say something out loud" }) as string}
                 </Text>
                 <View className="flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2">
-                  <Ionicons name="volume-high-outline" size={16} color="#fff" />
+                  <Icon name="Volume2" size={16} color="#fff" />
                   <TextInput
                     value={message}
                     onChangeText={(v) => setMessage(v.slice(0, MAX_TTS_CHARS))}
@@ -638,13 +638,13 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   {isBusy ? (
                     <ActivityIndicator color={keyInk} />
                   ) : phase === "error" ? (
-                    <Ionicons
-                      name="alert-circle-outline"
+                    <Icon
+                      name="CircleAlert"
                       size={20}
                       color={keyInk}
                     />
                   ) : (
-                    <Ionicons name="gift-outline" size={18} color={keyInk} />
+                    <Icon name="Gift" size={18} color={keyInk} />
                   )}
                   <Text className="font-semibold" style={{ color: keyInk }}>
                     {phase === "approving" && (t("tip.approving") as string)}
@@ -662,7 +662,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   className="h-11 rounded-xl bg-white/10 flex-row items-center justify-center"
                   style={{ gap: 8 }}
                 >
-                  <Ionicons name="gift-outline" size={16} color="#fff" />
+                  <Icon name="Gift" size={16} color="#fff" />
                   <Text className="text-white font-semibold">{t("liveHype.gift.open", { defaultValue: "Gift subscriptions" })}</Text>
                 </TouchableOpacity>
               ) : null}

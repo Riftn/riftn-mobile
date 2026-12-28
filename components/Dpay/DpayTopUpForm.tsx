@@ -4,7 +4,8 @@ import { DhbCoin } from "../common/DhbCoin";
 import { Trans, useTranslation } from "react-i18next";
 import React, { useEffect, useCallback, useMemo } from "react";
 import { View, Text, TextInput, TouchableOpacity, Linking } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
+import { Tick } from "../ui/TickRow";
 import { useUser } from "../../context/AuthContext";
 import { miniAddress } from "../../libs/strings.util";
 import PrimaryButton from "../ui/PrimaryButton";
@@ -446,7 +447,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
         <Text className="text-gray-400 text-[11px] mb-1">{_copy("copy.f4d5e6f2c7ac", { defaultValue: "Amount [" })}{currency.toUpperCase()}]
         </Text>
         <View className="h-11 px-3 rounded-[12px] border border-white/10 bg-white/5 flex-row items-center">
-          <Ionicons name="cash-outline" size={16} color="#A1A1AA" />
+          <Icon name="Banknote" size={16} color="#A1A1AA" />
           <TextInput
             value={amountUsd}
             onChangeText={onChangeAmount}
@@ -467,7 +468,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
       <View className="mb-3">
         <Text className="text-gray-400 text-[11px] mb-1">{t("dpay.walletAddress")}</Text>
         <View className="h-11 px-3 rounded-lg bg-zinc-900 border border-zinc-800 flex-row items-center">
-          <Ionicons name="wallet-outline" size={16} color="#A1A1AA" />
+          <Icon name="Wallet" size={16} color="#A1A1AA" />
           <Text className="text-white text-sm ml-2">
             {miniAddress(
               address || "0x0000000000000000000000000000000000000000"
@@ -487,7 +488,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
       </View>
 
       <View className="flex-row items-center mb-4">
-        <Ionicons name="receipt-outline" size={14} color="#A1A1AA" />
+        <Icon name="Receipt" size={14} color="#A1A1AA" />
         <Text className="text-gray-300 text-[11px] ml-2">{_copy("copy.bffcf3708842", { defaultValue: "You’ll receive approximately" })}{" "}
           <Text className="text-white font-semibold">
             {approxReceive} <DhbCoin />
@@ -559,11 +560,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
                 activeOpacity={0.9}
                 className="flex-row items-center mt-4"
               >
-                <Ionicons
-                  name={termsAccepted ? "checkbox" : "square-outline"}
-                  size={18}
-                  color={termsAccepted ? theme.colors.accent : "#9CA3AF"}
-                />
+                <Tick checked={termsAccepted} />
                 <Text className="text-gray-300 text-xs ml-2">
                   <Trans
                     i18nKey="dpay.acceptTerms"
