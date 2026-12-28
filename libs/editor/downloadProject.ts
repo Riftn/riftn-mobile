@@ -4,7 +4,7 @@ export interface VideoDownloadRequest { url: string; title?: string; username?: 
 export function downloadProject(mediaId: string, info: { duration?: number; width?: number; height?: number }, title = "video", contentDuration = info.duration): ProjectSnapshot {
   const { width = 0, height = 0, duration = 0 } = info;
   if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(contentDuration) || !contentDuration || contentDuration <= 0 || contentDuration > duration
-    || !Number.isFinite(width) || !Number.isFinite(height) || width < 2 || height < 2) throw new Error("Invalid video metadata");
+    || !Number.isFinite(width) || !Number.isFinite(height) || width < 2 || height < 2) throw new Error("This video can't be read");
   // A video track has a single frame size. Fit smaller sources into Full HD,
   // preserving larger originals and the tiny metadata probe used on mobile.
   const short = Math.min(width, height);

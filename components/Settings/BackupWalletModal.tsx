@@ -248,7 +248,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
         live = providerRef.current;
       }
       const ready = live.status === "ready" && live.provider;
-      if (!ready) throw new Error(t("copy.3081fecf5518", { defaultValue: "Wallet provider is not ready" }));
+      if (!ready) throw new Error(t("copy.3081fecf5518", { defaultValue: "The wallet isn't ready yet" }));
       const pk = await readPrivateKeyForExport(
         () => (live.provider as any)?.request?.({ method: "private_key" }),
         t("walletBackup.showWords"),

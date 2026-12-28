@@ -15,7 +15,7 @@ it("parses a shared response against the original owner's private paths",async()
   mockRpc.mockResolvedValue({data:{projectId:id,revision:2,headRevision:2,savedAt:"2026-10-08",document},error:null});
   expect((await cloudProjectApi(actor).editing.load(owner,id)).document).toEqual(document);
   mockRpc.mockResolvedValue({data:{projectId:id,revision:2,document:{...document,media:[{...document.media[0],storagePath:`${actor}/${source}/source.mp4`}]}},error:null});
-  await expect(cloudProjectApi(actor).editing.load(owner,id)).rejects.toThrow("Invalid or incomplete");
+  await expect(cloudProjectApi(actor).editing.load(owner,id)).rejects.toThrow("can't be opened");
 });
 it("reserves shared storage before issuing an immutable upload URL",async()=>{
   const path=`${owner}/${source}/source.mp4`;mockRpc.mockResolvedValue({data:{path},error:null});mockSigned.mockResolvedValue({data:{path,signedUrl:"https://storage.example/upload"},error:null});
@@ -40,12 +40,12 @@ it("sends saved and mutable draft baselines through the guarded save route",asyn
 });
 it("rejects invalid counters before attempting a guarded save",()=>{
   for(const [saved,draft] of [[0,0],[1,-1],[1,0.5],[2147483646,0],[1,2147483646]])
-    expect(()=>cloudProjectApi(actor).checkpointSave(owner,id,document,saved,draft,source)).toThrow("Invalid saved or live draft baseline");
+    expect(()=>cloudProjectApi(actor).checkpointSave(owner,id,document,saved,draft,source)).toThrow("This draft can't be read");
   expect(mockRpc).not.toHaveBeenCalled();
 });
 it("validates private source ownership before a guarded save",()=>{
   const invalid={...document,media:[{...document.media[0],storagePath:`${actor}/${source}/source.mp4`}]};
-  expect(()=>cloudProjectApi(actor).checkpointSave(owner,id,invalid,1,0,source)).toThrow("Invalid or incomplete");expect(mockRpc).not.toHaveBeenCalled();
+  expect(()=>cloudProjectApi(actor).checkpointSave(owner,id,invalid,1,0,source)).toThrow("can't be opened");expect(mockRpc).not.toHaveBeenCalled();
 });
 it("returns a guarded conflict promptly and preserves permission errors",async()=>{
   mockRpc.mockResolvedValue({data:null,error:{code:"PT409",message:"Newer live edits"}});

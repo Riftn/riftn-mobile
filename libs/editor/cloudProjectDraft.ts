@@ -22,7 +22,7 @@ const integer = (value: unknown, min: number): value is number => typeof value =
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const date = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
 const id = (value: unknown): value is string => typeof value === "string" && uuid.test(value);
-function fail(): never { throw new Error(_translateCopy("copy.c7b51fecb62d", { defaultValue: "Invalid live draft response or request" })); }
+function fail(): never { throw new Error(_translateCopy("copy.c7b51fecb62d", { defaultValue: "The shared draft couldn't be loaded. Try again." })); }
 function scope(owner: string, projectId: string) { const wallet = projectReviewWallet(owner); if (!id(projectId)) fail(); return wallet; }
 
 export function parseCloudDraftCheckpoint(value: unknown, owner: string, projectId: string): CloudDraftCheckpoint {

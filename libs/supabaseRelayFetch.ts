@@ -101,7 +101,10 @@ function deadlineFor(path: string, init?: RequestInit): number | null {
   return path.startsWith('/functions/') ? FUNCTION_DEADLINE_MS : REQUEST_DEADLINE_MS;
 }
 
-class RequestTimedOut extends TypeError {}
+/** Named, because its text is translated: isNetworkFailure knows it by name. */
+class RequestTimedOut extends TypeError {
+  override name = 'RequestTimeoutError';
+}
 
 /** fetch that gives up after `ms`. A caller's own cancel still comes through as theirs. */
 async function boundedFetch(
@@ -126,7 +129,7 @@ async function boundedFetch(
   } catch (err) {
     // Our deadline reads as an AbortError, which callers treat as their own
     // cancel. Surface it as the network failure it is.
-    if (timedOut) throw new RequestTimedOut(_translateCopy('copy.5d9780ca6b35', { defaultValue: 'Network request timed out' }));
+    if (timedOut) throw new RequestTimedOut(_translateCopy('copy.5d9780ca6b35', { defaultValue: 'This took too long. Try again.' }));
     throw err;
   } finally {
     clearTimeout(timer);

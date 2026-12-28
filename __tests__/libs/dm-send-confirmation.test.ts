@@ -76,7 +76,7 @@ describe('persisted DM confirmation', () => {
 
   it('rejects a silent server once, without retrying or leaking listeners', async () => {
     const transport = new ChatTransport();
-    const assertion = expect(confirmDmSend(transport, payload)).rejects.toThrow(/did not confirm/);
+    const assertion = expect(confirmDmSend(transport, payload)).rejects.toThrow(/if this message was sent/);
     await jest.advanceTimersByTimeAsync(15_001);
     await assertion;
     expect(transport.emitted).toHaveLength(1);

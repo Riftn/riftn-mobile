@@ -214,7 +214,7 @@ export default function DataVisualPanel({ project, selectedId, current, commit, 
       if (("chart" in value && !value.chart.rows.length) || ("table" in value && !value.table.rows.length)) throw new Error("Enter at least one row");
       const result = putDataVisual(latest, time, value, () => newId(10), selectedId);
       if (result) { commit(result.project); select(result.id); }
-    } catch (e) { setError(e instanceof Error ? e.message : "Invalid data"); }
+    } catch (e) { setError(e instanceof Error ? e.message : "This can't be read"); }
   };
   const chip = (label: string, active: boolean, onPress: () => void) => <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} className={`min-h-[40px] justify-center rounded-lg border px-3 ${active ? "border-white bg-white" : "border-white/20"}`}><Text className={`text-xs ${active ? "text-black" : "text-white"}`}>{label}</Text></Pressable>;
   return <View style={{ maxHeight: Math.max(160, Math.min(540, windowHeight * 0.52)), gap: 8 }}>

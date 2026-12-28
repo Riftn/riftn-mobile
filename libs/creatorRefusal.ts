@@ -37,7 +37,7 @@ export function failedJobText(job: { reason?: string; error?: string; paymentRes
   if (job.paymentRestored) {
     return why
       ? i18n.t('creator.failedTokensBack', { why, defaultValue: '{{why}}. Your tokens are back.', interpolation: { escapeValue: false } })
-      : i18n.t('creator.renderFailedTokensBack', { defaultValue: 'The render failed. Your tokens are back.' });
+      : i18n.t('creator.renderFailedTokensBack', { defaultValue: "That didn't work. Your tokens are back." });
   }
   return why ? `${why}.` : i18n.t('creator.studioGenerationFailed', { defaultValue: 'Generation failed.' });
 }

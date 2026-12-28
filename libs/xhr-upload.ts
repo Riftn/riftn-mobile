@@ -34,7 +34,7 @@ export function unwrapUploadResponse<T = any>(res: unknown, unwrapResult = true)
 
 /** What an upstream Solana RPC 429 is reported as. Also recognised by `isRateLimitUploadError`. */
 const solanaRateLimitMessage = () =>
-  _translateCopy("copy.f69016ffb3fc", { defaultValue: "Solana posting is temporarily unavailable. Riftn's server hit an RPC rate limit. Wait a few minutes and retry, or switch to Base/BNB to post now." });
+  _translateCopy("copy.f69016ffb3fc", { defaultValue: "Posting to Solana is busy right now. Try again in a few minutes, or pick Base or BNB to post now." });
 
 /** True when a thrown/rejected upload error looks like an upstream Solana RPC 429. */
 export function isRateLimitUploadError(message?: string): boolean {
@@ -149,7 +149,7 @@ export async function xhrUploadFormData<T = any>(
     };
 
     xhr.ontimeout = () => {
-      settle(() => reject(new Error(_translateCopy("copy.4415167f2cdc", { defaultValue: "Upload timed out" }))));
+      settle(() => reject(new Error(_translateCopy("copy.4415167f2cdc", { defaultValue: "The upload took too long" }))));
     };
 
     // Periodically check if abort was requested

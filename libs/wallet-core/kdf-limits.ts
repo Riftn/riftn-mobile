@@ -6,12 +6,12 @@ export function validateArgon2Parameters(params: { m: number; t: number; p: numb
   const { m, t, p } = params;
   if (!Number.isSafeInteger(m) || !Number.isSafeInteger(t) || !Number.isSafeInteger(p)
     || p < 1 || p > 16 || m < 8 * p || m > 262_144 || t < 1 || t > 10) {
-    throw new Error(_translateCopy('copy.55938514ff76', { defaultValue: 'Unsupported wallet encryption parameters. Your saved wallet has not been changed.' }));
+    throw new Error(_translateCopy('copy.55938514ff76', { defaultValue: "This wallet backup can't be opened here. Your saved wallet hasn't changed." }));
   }
 }
 
 export function validatePbkdf2Iterations(iterations: number): void {
   if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 10_000_000) {
-    throw new Error(_translateCopy('copy.55938514ff76', { defaultValue: 'Unsupported wallet encryption parameters. Your saved wallet has not been changed.' }));
+    throw new Error(_translateCopy('copy.55938514ff76', { defaultValue: "This wallet backup can't be opened here. Your saved wallet hasn't changed." }));
   }
 }

@@ -17,7 +17,7 @@ export function buildQrContent(kind: QrContentKind, value: QrContentDetails, wif
     if (!first && !last) throw new Error("Enter a first or last name for this contact");
     if (address && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new Error("Enter a valid contact email address");
     if (phone && !/^\+?\d{3,20}$/.test(phone)) throw new Error("Use digits and an optional leading plus sign for the contact phone");
-    if (website) { let url: URL; try { url = new URL(website); } catch { throw new Error("Use a complete contact website URL beginning with https:// or http://"); } if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) throw new Error("Use an http or https contact website without login details"); }
+    if (website) { let url: URL; try { url = new URL(website); } catch { throw new Error("Use a full website address, starting with https://"); } if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) throw new Error("Use an http or https contact website without login details"); }
     const escape = (text: string) => text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
     const lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + escape(last) + ";" + escape(first) + ";;;", "FN:" + escape([first, last].filter(Boolean).join(" ")), ...(value.company.trim() ? ["ORG:" + escape(value.company.trim())] : []), ...(value.jobTitle.trim() ? ["TITLE:" + escape(value.jobTitle.trim())] : []), ...(address ? ["EMAIL;TYPE=INTERNET:" + escape(address)] : []), ...(phone ? ["TEL;TYPE=CELL:" + phone] : []), ...(website ? ["URL:" + website] : []), "END:VCARD"];
     // Fold by UTF-8 octets without splitting a Unicode code point.

@@ -56,7 +56,7 @@ it('continues a successful sign-in when saving the first Apple name fails', asyn
 
 it('rejects an exchange without a session even when no error is supplied', async () => {
   exchange.mockResolvedValue({ data: { session: null }, error: null });
-  await expect(signInWithApple()).rejects.toThrow('Could not establish Apple sign-in session');
+  await expect(signInWithApple()).rejects.toThrow("Couldn't sign in with Apple");
 });
 
 it('does not continue provisioning after cancellation', async () => {

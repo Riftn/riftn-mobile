@@ -43,12 +43,12 @@ export function parseBulkConnectionProfile(source: string): BulkConnectionProfil
   if (profile.kind !== "dehub-bulk-connections" || profile.version !== 1 || !boundedName(profile.name, 80) || !Array.isArray(profile.bindings) || profile.bindings.length > 600 || !profile.pageFields || typeof profile.pageFields !== "object" || Array.isArray(profile.pageFields)) throw new Error("Choose a supported bulk connection setup");
   const seen = new Set<string>();
   const bindings = profile.bindings.map(binding => {
-    if (!binding || !["text", "image", "link"].includes(binding.target) || !boundedName(binding.name, 200) || !boundedName(binding.column, 100)) throw new Error("This setup contains invalid layer or column names");
+    if (!binding || !["text", "image", "link"].includes(binding.target) || !boundedName(binding.name, 200) || !boundedName(binding.column, 100)) throw new Error("This setup has layer or column names that can't be used");
     const key = binding.target + ":" + normalize(binding.name); if (seen.has(key)) throw new Error("This setup contains duplicate layer bindings"); seen.add(key);
     return { target: binding.target, name: binding.name, column: binding.column };
   });
   const pageFields: BulkPageFields = {};
-  for (const key of ["titleColumn", "notesColumn", "sectionColumn"] as const) { const column = profile.pageFields[key]; if (column !== undefined) { if (!boundedName(column, 100)) throw new Error("This setup contains an invalid page-field column"); pageFields[key] = column; } }
+  for (const key of ["titleColumn", "notesColumn", "sectionColumn"] as const) { const column = profile.pageFields[key]; if (column !== undefined) { if (!boundedName(column, 100)) throw new Error("This setup has a column that can't be used for the page name"); pageFields[key] = column; } }
   return { kind: "dehub-bulk-connections", version: 1, name: profile.name, bindings, pageFields };
 }
 export function planBulkConnectionProfile(profile: BulkConnectionProfile, context: BulkConnectionContext) {

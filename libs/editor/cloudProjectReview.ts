@@ -25,8 +25,8 @@ export function projectReviewDraft(draft: ProjectReviewDraft): ProjectReviewDraf
   const body = draft.body.trim();
   if (!body || Array.from(body).length > 2000) throw new Error(_translateCopy("copy.6cdd42ac8398", { defaultValue: "Comments must contain 1 to 2000 characters" }));
   if (!Number.isSafeInteger(draft.revision) || draft.revision <= 0 || !Number.isFinite(draft.atSeconds) || draft.atSeconds < 0 || draft.atSeconds > 86400) throw new Error(_translateCopy("copy.a00bf54595b2", { defaultValue: "Choose a valid saved version and comment time" }));
-  if (draft.parentId && !uuidPattern.test(draft.parentId)) throw new Error(_translateCopy("copy.528aff65bd19", { defaultValue: "Invalid comment thread" }));
-  if (draft.clipId != null && (!draft.clipId || draft.clipId.length > 200)) throw new Error(_translateCopy("copy.1a1c8125e8b9", { defaultValue: "Invalid comment clip" }));
+  if (draft.parentId && !uuidPattern.test(draft.parentId)) throw new Error(_translateCopy("copy.528aff65bd19", { defaultValue: "These comments can't be read" }));
+  if (draft.clipId != null && (!draft.clipId || draft.clipId.length > 200)) throw new Error(_translateCopy("copy.1a1c8125e8b9", { defaultValue: "This comment's clip can't be found" }));
   return { ...draft, body, clipId: draft.clipId ?? null, parentId: draft.parentId ?? null,
     assigneeWallet: draft.assigneeWallet ? projectReviewWallet(draft.assigneeWallet) : null };
 }

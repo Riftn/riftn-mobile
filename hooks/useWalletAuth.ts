@@ -124,7 +124,7 @@ export const useWalletAuth = (addingProfile = false) => {
           // Signing with this wallet again lands in the same refusal.
           reconnectRequiredRef.current = true;
         } else {
-          toastError(error, _copy("copy.0ac2773360a1", { defaultValue: "Wallet authentication failed. Try again." }));
+          toastError(error, _copy("copy.0ac2773360a1", { defaultValue: "The wallet couldn't sign you in. Try again." }));
         }
       } finally {
         authenticatingRef.current = false;

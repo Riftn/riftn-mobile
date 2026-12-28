@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import BuilderComposer from "./BuilderComposer";
+import { ScenePane, useGutter } from "../page/PageKit";
 import { useBuilderAsk } from "../../hooks/useBuilderAsk";
 import { useSurfaceDraft } from "../../hooks/useSurfaceDraft";
 import { BUILDER_BUSY, builderApi, readBuilderAnswer, type BuilderProject } from "../../services/builder.service";
@@ -29,6 +30,7 @@ export default function BuilderWorkshop({ project }: { project: BuilderProject }
   const [text, setText] = useSurfaceDraft(`builder-workshop:${project.id}`, "");
   const { ask, sending, topUpSheet } = useBuilderAsk();
   const talk = useRef<ScrollView>(null);
+  const gutter = useGutter();
   const busy = BUILDER_BUSY.has(project.status);
   const messages = (data?.messages ?? []).filter((m) => m.role !== "log");
 
@@ -48,11 +50,12 @@ export default function BuilderWorkshop({ project }: { project: BuilderProject }
       <ScrollView
         ref={talk}
         style={{ flex: 1 }}
-        contentContainerStyle={styles.talk}
+        contentContainerStyle={[styles.talk, { paddingHorizontal: gutter }]}
         keyboardShouldPersistTaps="handled"
         // The newest line stays in view.
         onContentSizeChange={() => talk.current?.scrollToEnd({ animated: false })}
       >
+        <ScenePane style={styles.lines} gutter={12}>
         {messages.map((m) => {
           if (m.role === "user") return <View key={m.id} style={styles.mine}><Text style={styles.words}>{m.content}</Text></View>;
           const answer = readBuilderAnswer(m.content);
@@ -64,6 +67,7 @@ export default function BuilderWorkshop({ project }: { project: BuilderProject }
           );
         })}
         {busy && <Text accessibilityLiveRegion="polite" style={styles.waiting}>{t(project.version > 0 ? "builder.updating" : "builder.building")}</Text>}
+        </ScenePane>
       </ScrollView>
       <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
         <BuilderComposer
@@ -82,7 +86,8 @@ export default function BuilderWorkshop({ project }: { project: BuilderProject }
 }
 
 const styles = StyleSheet.create({
-  talk: { paddingHorizontal: 16, paddingVertical: 14, gap: 12 },
+  talk: { paddingVertical: 14 },
+  lines: { gap: 12 },
   mine: { alignSelf: "flex-end", maxWidth: "85%", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "rgba(255,255,255,0.1)" },
   theirs: { maxWidth: "92%" },
   words: { color: "#fff", fontSize: 14, lineHeight: 20 },

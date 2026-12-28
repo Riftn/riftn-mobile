@@ -39,7 +39,7 @@ const h = { color: "#fff", fontSize: 14, fontWeight: "600" as const, marginBotto
 const dim = { color: "#949499", fontSize: 12 };
 
 export default function BuilderManageSheet({ visible, onClose, project, listing, onChanged }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [slug, setSlug] = useState(project.slug ?? "");
   const [versions, setVersions] = useState<BuilderVersion[] | null>(null);
@@ -83,8 +83,8 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
   // Formatting a date is slow on Hermes, and this sheet renders on every
   // character typed into the address field. Format each version's date once.
   const versionDates = useMemo(
-    () => (versions ?? []).map((v) => new Date(v.created_at).toLocaleString()),
-    [versions],
+    () => (versions ?? []).map((v) => new Date(v.created_at).toLocaleString(i18n.language, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })),
+    [versions, i18n.language],
   );
 
   const url = project.slug ? builderAppUrl(project.slug) : null;
@@ -148,7 +148,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
           <Text style={[dim, { marginBottom: 8 }]}>
             {onArcade
               ? t("builderSpace.arcadeOn", "Anyone can find and play it on the Arcade.")
-              : t("builderSpace.arcadeHint", "Happy with it? Put it on the Arcade so anyone can play. This makes it public.")}
+              : t("builderSpace.arcadeHint", "Anyone can play it. This makes it public.")}
           </Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
             {onArcade ? (

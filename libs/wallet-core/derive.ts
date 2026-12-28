@@ -78,7 +78,7 @@ export function deriveFromSecret(rawSecret: string): DerivedWallet {
     const root = seed ? ethers.utils.HDNode.fromSeed(seed) : ethers.utils.HDNode.fromMnemonic(mnemonic);
     node = root.derivePath(ETH_PATH);
   } catch {
-    throw new Error(_translateCopy("copy.7be954e729be", { defaultValue: "Invalid recovery phrase" }));
+    throw new Error(_translateCopy("copy.7be954e729be", { defaultValue: "That recovery phrase doesn't look right" }));
   }
   return { secret: mnemonic, ethAddress: node.address, ethPrivateKey: node.privateKey };
 }
@@ -117,5 +117,5 @@ export function privateKeyFromImportSecret(input: string): string {
       // Falls through to the one error this function reports.
     }
   }
-  throw new Error(_translateCopy("copy.9a9a17963756", { defaultValue: "Invalid recovery phrase or private key" }));
+  throw new Error(_translateCopy("copy.9a9a17963756", { defaultValue: "That recovery phrase or private key doesn't look right" }));
 }

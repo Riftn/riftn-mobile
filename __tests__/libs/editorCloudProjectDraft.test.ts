@@ -53,24 +53,24 @@ it.each([
   { ownerWallet: actor }, { projectId: clientId }, { draftRevision: -1 }, { draftRevision: 1.5 },
   { anchorRevision: 0 }, { anchorRevision: 4 }, { headRevision: 2147483647 }, { storedAt: "invalid" },
 ])("rejects a mismatched or invalid checkpoint %j", patch => {
-  expect(() => parseCloudDraftCheckpoint({ ...checkpoint(), ...patch }, owner, projectId)).toThrow("Invalid live draft");
+  expect(() => parseCloudDraftCheckpoint({ ...checkpoint(), ...patch }, owner, projectId)).toThrow("draft couldn't be loaded");
 });
 it("rejects another project's document despite a matching envelope", () => {
-  expect(() => parseCloudDraftCheckpoint({ ...checkpoint(), document: { ...document, snapshot: { ...document.snapshot, id: clientId } } }, owner, projectId)).toThrow("Invalid live draft");
+  expect(() => parseCloudDraftCheckpoint({ ...checkpoint(), document: { ...document, snapshot: { ...document.snapshot, id: clientId } } }, owner, projectId)).toThrow("draft couldn't be loaded");
 });
 it("rejects private sources under another account before a write", async () => {
   const bad = { ...request(), document: { ...document, media: [{ ...document.media[0], storagePath: `${actor}/${sourceId}/source.mp4` }] } };
-  await expect(api().save(owner, projectId, bad)).rejects.toThrow("Invalid or incomplete"); expect(mockRpc).not.toHaveBeenCalled();
+  await expect(api().save(owner, projectId, bad)).rejects.toThrow("can't be opened"); expect(mockRpc).not.toHaveBeenCalled();
 });
 it.each([
   { sequence: 0 }, { sequence: 1.2 }, { sequence: 2147483647 }, { expectedRevision: -1 },
   { anchorRevision: 0 }, { writerId: "wrong" }, { requestId: "wrong" },
 ])("rejects malformed writes before contacting storage %j", async patch => {
-  await expect(api().save(owner, projectId, { ...request(), ...patch })).rejects.toThrow("Invalid live draft"); expect(mockRpc).not.toHaveBeenCalled();
+  await expect(api().save(owner, projectId, { ...request(), ...patch })).rejects.toThrow("draft couldn't be loaded"); expect(mockRpc).not.toHaveBeenCalled();
 });
 it.each([{ projectId: clientId }, { ownerWallet: actor }, { draftRevision: 6 }, { sequence: 1 }, { requestId: clientId }, { anchorRevision: 2 }])("rejects an unrelated receipt %j", async patch => {
   mockRpc.mockResolvedValue({ data: { ...receipt(), ...patch }, error: null });
-  await expect(api().save(owner, projectId, request())).rejects.toThrow("Invalid live draft");
+  await expect(api().save(owner, projectId, request())).rejects.toThrow("draft couldn't be loaded");
 });
 it("accepts a saved baseline before the first draft", () => {
   const result = parseCloudDraftCheckpoint({ ...checkpoint(), draftRevision: 0, anchorRevision: 3 }, owner, projectId);
@@ -78,5 +78,5 @@ it("accepts a saved baseline before the first draft", () => {
 });
 it("does not silently register again when an open response is malformed", async () => {
   mockRpc.mockResolvedValue({ data: { writerId: "wrong", nextSequence: 1, expiresAt: at, checkpoint: checkpoint() }, error: null });
-  await expect(api().open(owner, projectId, clientId)).rejects.toThrow("Invalid live draft"); expect(mockRpc).toHaveBeenCalledTimes(1);
+  await expect(api().open(owner, projectId, clientId)).rejects.toThrow("draft couldn't be loaded"); expect(mockRpc).toHaveBeenCalledTimes(1);
 });

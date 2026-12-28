@@ -54,7 +54,7 @@ export function confirmDmSend<T extends DmSendEcho>(
       else resolve(message!);
     };
     const timer = setTimeout(() => finish(undefined, new DmSendUnconfirmedError(
-      'The server did not confirm this message. Refresh the conversation before trying again.',
+      "We can't tell if this message was sent. Refresh the chat before trying again.",
     )), timeoutMs);
 
     try {

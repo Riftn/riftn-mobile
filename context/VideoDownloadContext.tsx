@@ -247,7 +247,7 @@ export function VideoDownloadProvider({ children }: { children: React.ReactNode 
       mediaId = meta.id;
       stage = "metadata";
       const info = await new Promise<SourceInfo>((resolve, reject) => {
-        const timer = setTimeout(() => finish(new Error("Video metadata did not load")), 300000);
+        const timer = setTimeout(() => finish(new Error("This video can't be read")), 300000);
         const abort = () => finish(abortError());
         const finish = (error?: Error, value?: SourceInfo) => {
           clearTimeout(timer); signal.removeEventListener("abort", abort);

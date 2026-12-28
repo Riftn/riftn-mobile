@@ -314,7 +314,7 @@ export function useUpdateJob() {
       deadline?: string | null;
       budget?: { currency: WorkCurrency; price_per_unit: number; max_units: number };
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const current=await workRow('work_jobs',params.id);
       const patch: Record<string, unknown> = {
@@ -392,7 +392,7 @@ export function useCreateJob() {
       max_units: number;
       deadline?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const total = params.price_per_unit * params.max_units;
 
@@ -468,7 +468,7 @@ export function useApplyToJob() {
       cover_letter: string;
       proposed_amount?: number;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { data, error } = await withWalletHeader(
         supabase
@@ -509,7 +509,7 @@ export function useAwardApplicant() {
       application_id: string;
       worker_address: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await escrow.action(params.job_id,'award',params.application_id,undefined,params.worker_address);
     },
     onSuccess: (_d, v) => {
@@ -561,7 +561,7 @@ export function useSubmitProof() {
       proof_text?: string;
       platform?: WorkPlatform;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       await escrow.register(params.job_id,params.proof_url);
       const { data, error } = await withWalletHeader(
@@ -625,7 +625,7 @@ function useSettleWorkPayment() {
       return () => writeContractAA(contract, 'transfer', [intent.worker_address, amount], { context: 'bounty-payout' });
      });
       const sent = await send();
-      if(!sent.hash) throw new Error(_copy("copy.641982031959", { defaultValue: "Signing returned no transaction hash. Recover the transaction before retrying." }));
+      if(!sent.hash) throw new Error(_copy("copy.641982031959", { defaultValue: "The wallet didn't confirm the payment. Check your wallet's activity before trying again." }));
       return { hash: sent.hash, wait: (confirmations: number) => sent.wait(confirmations) };
     },
     receipt: (intent, hash) => workReceipt(intent.id, hash, intent.chain_id),
@@ -651,7 +651,7 @@ export function useApproveSubmission() {
       evidence_url?: string;
       pay: boolean;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await workRpc(wallet, 'work_approve', {
         p_submission: params.submission_id, p_views: params.views ?? null, p_evidence: params.evidence_url ?? null,
       });
@@ -689,7 +689,7 @@ export function usePaySubmission() {
       payout_amount: number;
       recovery_hash?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       return settlePayment(wallet, params.submission_id, params.recovery_hash);
     },
     onSuccess: (_d, v) => {
@@ -715,7 +715,7 @@ export function useRejectSubmission() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (params: { submission_id: string; job_id: string; reason: string }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const sub=await workRow('work_submissions',params.submission_id);
       await escrow.action(params.job_id,'reject',params.submission_id,params.reason,undefined,sub.proof_url);
     },
@@ -764,7 +764,7 @@ export function useLeaveReview() {
       rating: number;
       comment?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       if (params.rating < 1 || params.rating > 5) throw new Error(_copy("copy.169deb4a3965", { defaultValue: "Rating must be 1-5" }));
       const addr = wallet.toLowerCase();
       const { error } = await withWalletHeader(
@@ -806,7 +806,7 @@ export function useOpenDispute() {
       reason: string;
       evidence_url?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await escrow.action(params.job_id,'dispute',params.job_id,params.reason);
     },
     onSuccess: () => {
@@ -868,7 +868,7 @@ export function useAdminResolveDispute() {
       resolution_notes?: string;
       pay_worker?: boolean;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const {data:subs,error}=await supabase.from(TBL_SUBS).select('*').eq('job_id',params.job_id).in('approval_status',['pending','approved']).order('created_at');
       if(error) throw error;
       const selected=(subs as any[])?.find(s=>s.worker_address===params.worker_address.toLowerCase());
@@ -897,7 +897,7 @@ export function useMarkComplete() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (jobId: string) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await escrow.action(jobId,'complete',jobId,undefined);
     },
     onSuccess: () => {
@@ -916,7 +916,7 @@ export function usePublishJob() {
  const { t: _copy } = _useCopy();
  const wallet=useWallet(); const qc=useQueryClient();
  return useMutation({mutationFn:async(jobId:string)=>{
-  if(!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+  if(!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
   await workRpc(wallet,'work_publish',{p_job:jobId});
  },onSuccess:()=>{qc.invalidateQueries({queryKey:['work-job']});qc.invalidateQueries({queryKey:['work-my-posted']});qc.invalidateQueries({queryKey:['work-jobs-browse']});toastSuccess(i18n.t('work.integrity.posted'));},onError:(e:any)=>toastError(e,i18n.t('toasts.failed_to_create_post'))});
 }
@@ -924,7 +924,7 @@ export function useReleasePayment() {
  const { t: _copy } = _useCopy();
  const wallet=useWallet(); const qc=useQueryClient();
  return useMutation({mutationFn:async(submission:string)=>{
-  if(!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+  if(!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
   const {data,error}=await supabase.from('work_payment_intents' as any).select('id').eq('submission_id',submission).eq('state','signing').single();
   if(error) throw error;
   const id=(data as any).id;

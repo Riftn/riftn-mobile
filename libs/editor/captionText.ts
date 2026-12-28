@@ -38,7 +38,7 @@ function applyCheckedCaptionText<T extends CaptionTextProject>(project: T, plan:
   const allowed = new Set(captions.map(clip => clip.id));
   const texts = new Map(plan.updates.map(update => [update.id, update.text]));
   if (new Set(project.clips.map(clip => clip.id)).size !== project.clips.length || allowed.size !== captions.length || texts.size !== plan.updates.length || plan.updates.some(update => !allowed.has(update.id) || typeof update.text !== "string" || update.text.length > 20_000)) {
-    throw new Error("Caption correction is invalid");
+    throw new Error("The captions couldn't be corrected. Try again.");
   }
   let changed = false;
   const clips = project.clips.map(clip => {

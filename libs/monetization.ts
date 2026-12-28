@@ -50,7 +50,7 @@ export function validateMonetization(
     const validCount = (value: string) => /^\d*$/.test(value.trim()) && Number(value) <= 0xffffffff;
     const counts = [viewers, commenters, likes, follows];
     if (!counts.every(validCount) || counts.reduce((sum, n) => sum + Number(n || 0), 0) === 0) {
-      return _translateCopy("copy.038a8e5ff421", { defaultValue: "Invalid bounty terms. Funding cannot be skipped." });
+      return _translateCopy("copy.038a8e5ff421", { defaultValue: "This bounty can't be posted without paying it in first." });
     }
     if (!parsePositiveNumber(m.bountyData.rewardPerPerson)) {
       return _translateCopy("copy.5780d87b77f8", { defaultValue: "Bounty: reward per person must be a valid positive number." });
@@ -62,11 +62,11 @@ export function validateMonetization(
     }
   } else if (m.tokenGatedEnabled) {
     if (!parsePositiveNumber(m.tokenGateData.minAmount)) {
-      return _translateCopy("copy.55863f701a6d", { defaultValue: "Token Gated: minimum token amount must be a valid positive number." });
+      return _translateCopy("copy.55863f701a6d", { defaultValue: "Holders only: enter how many tokens people must hold." });
     }
     const addr = m.tokenGateData.contractAddress?.trim();
     if (addr && !isSolanaChain(postChainId) && !/^0x[0-9a-fA-F]{40}$/.test(addr)) {
-      return _translateCopy("copy.fc971a2ae350", { defaultValue: "Token Gated: enter a valid token contract address." });
+      return _translateCopy("copy.fc971a2ae350", { defaultValue: "Holders only: the token address doesn't look right." });
     }
   }
   return null;

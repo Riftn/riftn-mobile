@@ -52,7 +52,7 @@ export function cloudProjectApi(address: string) {
     checkpointSave(owner: string, id: string, document: CloudProjectDocument, expectedRevision: number, expectedDraftRevision: number, requestId: string) {
       if (!Number.isInteger(expectedRevision) || expectedRevision < 1 || expectedRevision >= 2147483646
         || !Number.isInteger(expectedDraftRevision) || expectedDraftRevision < 0 || expectedDraftRevision >= 2147483646)
-        throw new Error(_translateCopy("copy.3673ae44940d", { defaultValue: "Invalid saved or live draft baseline" }));
+        throw new Error(_translateCopy("copy.3673ae44940d", { defaultValue: "This draft can't be read" }));
       const sourceOwner = projectReviewWallet(owner);
       return rpc<CloudProjectSaved>("editor_cloud_checkpoint_save", { p_owner: sourceOwner, p_id: id,
         p_document: parseCloudProjectDocument(document, sourceOwner), p_expected_revision: expectedRevision,
@@ -69,7 +69,7 @@ export function cloudProjectApi(address: string) {
     },
     async sourceUrl(path: string, sourceOwner = wallet) {
       const owner = projectReviewWallet(sourceOwner);
-      if (!path.startsWith(`${owner}/`) || path.includes("..")) throw new Error(_translateCopy("copy.452631936343", { defaultValue: "Invalid cloud media path" }));
+      if (!path.startsWith(`${owner}/`) || path.includes("..")) throw new Error(_translateCopy("copy.452631936343", { defaultValue: "This file can't be found in your cloud projects" }));
       const { data, error } = await client.storage.from(CLOUD_PROJECT_BUCKET).createSignedUrl(path, 3600);
       if (error || !data?.signedUrl) throw new Error(error?.message || _translateCopy("copy.3fc8c42589ae", { defaultValue: "Cloud media is unavailable" }));
       return data.signedUrl;

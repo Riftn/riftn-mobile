@@ -7,7 +7,7 @@ export interface ReusableElementSource extends DesignClipboard { canvas?: { widt
 export interface ReusableDesignElement { id: string; name: string; source: ReusableElementSource; updatedAt: number }
 const EMPTY: ReusableDesignElement[] = [];
 function validateSource(value: unknown): ReusableElementSource {
-  if (!value || typeof value !== "object") throw new Error("Invalid saved element");
+  if (!value || typeof value !== "object") throw new Error("This saved element can't be used");
   const input = value as ReusableElementSource;
   if (!Array.isArray(input.layers) || !input.layers.length || input.layers.length > 100 || JSON.stringify(input).length > 200000) throw new Error("Save up to 100 text and vector layers per element, within 200 KB");
   if (input.layers.some(layer => !layer || !layer.clip || !["text", "shape"].includes(layer.clip.kind) || !layer.track || typeof layer.offset !== "number" || !Number.isFinite(layer.offset) || layer.offset < 0 || layer.offset > 86400 || typeof layer.fillPage !== "boolean")) throw new Error("Saved elements support text and vector artwork");

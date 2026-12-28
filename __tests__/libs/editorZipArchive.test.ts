@@ -39,7 +39,7 @@ describe("clip download archive", () => {
     await expect(zip([{ name: "broken.mp4", size: 10, read: async () => new Uint8Array(9) }])).rejects.toThrow("Incomplete");
   });
   it("refuses duplicates, excessive sizes and cancellation", async () => {
-    await expect(zip([entry("same", "one"), entry("same", "two")])).rejects.toThrow("Invalid");
+    await expect(zip([entry("same", "one"), entry("same", "two")])).rejects.toThrow("can't be read");
     await expect(zip([{ name: "large", size: ZIP_DOWNLOAD_LIMIT, read: async () => new Uint8Array() }])).rejects.toThrow("512");
     const controller = new AbortController(); controller.abort();
     await expect(zip([entry("one", "data")], controller.signal)).rejects.toMatchObject({ name: "AbortError" });

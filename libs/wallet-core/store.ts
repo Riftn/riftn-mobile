@@ -74,7 +74,7 @@ export async function fetchWallet(userId: string): Promise<StoredWallet | null> 
   if (sessionUid !== userId) {
     // RLS returns zero rows for another identity, not an error. That must
     // remain a failed lookup, never evidence that this wallet does not exist.
-    throw new Error(_translateCopy("copy.eb291c2b778e", { defaultValue: "Wallet session does not match this account. Sign in with your original login method." }));
+    throw new Error(_translateCopy("copy.eb291c2b778e", { defaultValue: "This wallet doesn't belong to this account. Sign in the way you first did." }));
   }
 
   const { data, error } = await db()

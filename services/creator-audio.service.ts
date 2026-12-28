@@ -45,7 +45,7 @@ export async function runCreatorAudio(text: string, settings: CreatorAudioSettin
     if (declaredBytes > MAX_AUDIO_RESULT_BYTES) throw new Error(translateCopy('creator.audioResultTooLarge', { defaultValue: 'The audio result is empty or exceeds 50 MB.' }));
     const blob = await response.blob();
     const issue = audioResultIssue(response.headers.get('Content-Type'), blob.size);
-    if (issue) throw new Error(translateCopy(issue, { defaultValue: 'The audio service returned an invalid result.' }));
+    if (issue) throw new Error(translateCopy(issue, { defaultValue: "The audio didn't come back right. Try again." }));
     const audioUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error(translateCopy('creator.audioFailed', { defaultValue: 'Could not process that audio.' })));
@@ -57,10 +57,10 @@ export async function runCreatorAudio(text: string, settings: CreatorAudioSettin
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const container = audioContainer(buffer);
     const waveType = /^audio\/(wav|x-wav)(;|$)/i.test(response.headers.get('Content-Type') ?? '');
-    if (!container || (container === 'wav') !== waveType) throw new Error(translateCopy('creator.audioInvalidResponse', { defaultValue: 'The audio service returned an invalid result.' }));
+    if (!container || (container === 'wav') !== waveType) throw new Error(translateCopy('creator.audioInvalidResponse', { defaultValue: "The audio didn't come back right. Try again." }));
     if (settings.task === 'speech' && settings.outputFormat === 'wav_24000') {
       try { pcmSpeechSamples(buffer, 24000); }
-      catch { throw new Error(translateCopy('creator.audioInvalidResponse', { defaultValue: 'The audio service returned an invalid result.' })); }
+      catch { throw new Error(translateCopy('creator.audioInvalidResponse', { defaultValue: "The audio didn't come back right. Try again." })); }
     }
     if (!FileSystem.documentDirectory) throw new Error(translateCopy('creator.audioFailed', { defaultValue: 'Could not process that audio.' }));
     const directory = `${FileSystem.documentDirectory}creator-audio/`;

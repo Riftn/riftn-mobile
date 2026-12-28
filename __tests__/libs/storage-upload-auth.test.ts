@@ -23,6 +23,6 @@ it('scopes native store uploads to the verified account and carries its signatur
 });
 it('never starts a native upload if wallet verification fails', async () => {
   (ensureWalletSession as jest.Mock).mockResolvedValue(null);
-  await expect(uploadLocalFileToBucket({ bucket: 'community-media', path: 'a.png', uri: 'file:///a.png' })).rejects.toThrow('Session verification');
+  await expect(uploadLocalFileToBucket({ bucket: 'community-media', path: 'a.png', uri: 'file:///a.png' })).rejects.toThrow('check your sign-in');
   expect(uploadAsync).not.toHaveBeenCalled();
 });

@@ -12,7 +12,7 @@ export async function sendSolanaPurchase(receipt: Purchase): Promise<string> {
   if (receipt.expiresAt * 1000 <= Date.now()) throw new Error(_translateCopy("copy.d85407c02446", { defaultValue: "This payment quote expired." }));
   const build = await apiClient.post<{ transaction: string }>('/dpay/crypto/direct/transaction', { id: receipt.id }, { isAuthRequired: true });
   const tx = Transaction.from(Buffer.from(build.transaction, 'base64'));
-  if (tx.feePayer?.toBase58() !== receipt.refundTo) throw new Error(_translateCopy("copy.3c171ed76bc5", { defaultValue: "Invalid payment wallet." }));
+  if (tx.feePayer?.toBase58() !== receipt.refundTo) throw new Error(_translateCopy("copy.3c171ed76bc5", { defaultValue: "This wallet can't be used for the payment." }));
   tx.partialSign(keypair);
   return new Connection(getSolanaRpcUrl(), 'confirmed').sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: 'confirmed' });
 }

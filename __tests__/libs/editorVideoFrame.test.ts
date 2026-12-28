@@ -181,7 +181,7 @@ for (const [name, wait] of [["web helper", waitForVideoFrame], ["canvas helper",
       const source = new Decoder(); source.clock = 38.999;
       await wait(source, 500); expect(source.assignments).toBe(0); clean(source);
       source.clock = 0; await wait(source, -2); clean(source);
-      await expect(wait(source, NaN)).rejects.toThrow("Invalid video frame time"); clean(source);
+      await expect(wait(source, NaN)).rejects.toThrow("That moment isn't in the video"); clean(source);
     });
     it("fails promptly for a media error or rejected seek and releases listeners", async () => {
       const source = new Decoder(); source.error = { code: 3 };

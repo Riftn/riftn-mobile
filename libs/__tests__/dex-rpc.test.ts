@@ -22,6 +22,6 @@ it('uses the configured RPC and reads through a backup after rate limiting', asy
   expect(calls[1]).not.toHaveBeenCalled();
 });
 it('explains rate limits without declaring whether a transaction was submitted', () => {
-  expect(dexActionError(new Error('exceeded maximum retry limit (429)'))).toContain('check your wallet activity');
+  expect(dexActionError(new Error('exceeded maximum retry limit (429)'))).toContain("check your wallet's activity");
   expect(dexActionError(new Error('Insufficient DHB'))).toBe('Insufficient tokens');
 });

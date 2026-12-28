@@ -9,7 +9,8 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * without ever paying for anything. Taking the deposit first means the
  * verification text is bought and paid for before it is sent, and the code
  * doubles as proof that the route works before the reader is promised messages
- * on it.
+ * on it. The number is typed first all the same, so its price, or that its
+ * country can't get texts, is known before the payment.
  *
  * The deposit comes out of the Tokens balance. The server reads the amount off
  * its own receipt, never from the client, and crediting is safe to repeat.
@@ -163,6 +164,29 @@ function SmsNotificationsSheet({
 
   const working = busy !== null;
 
+  const phoneInput = (
+    <TextInput
+      className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-3 text-white"
+      style={{ height: 44, fontSize: 16 }}
+      placeholder="+447700900123"
+      placeholderTextColor="#6b7280"
+      keyboardType="phone-pad"
+      value={phone}
+      onChangeText={setPhone}
+    />
+  );
+  const phoneNote = quote?.blocked ? (
+    <StatusNote style={{ marginTop: 8 }}>{t('settings.smsCountryBlocked')}</StatusNote>
+  ) : quote ? (
+    <Text className="text-theme-neutrals-500 text-xs mt-2">
+      {t('settings.smsPricesHeading')}{': '}
+      {t('settings.smsPricePerMessage', {
+        dhb: nf(quote.priceDhb),
+        usd: quote.priceUsd.toFixed(2),
+      })}
+    </Text>
+  ) : null;
+
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom"
       scrollable dismissible={!working}>
@@ -192,11 +216,17 @@ function SmsNotificationsSheet({
               </Text>
             </View>
 
-            <PriceList status={status} />
+            {/* Asked before the payment: some countries can't get texts at all. */}
+            <Text className="text-theme-neutrals-500 text-xs mb-1.5">
+              {t('settings.smsNumberLabel')}
+            </Text>
+            <View className="flex-row">{phoneInput}</View>
+            {phoneNote}
 
             <TouchableOpacity
               className="bg-white rounded-xl py-3.5 items-center mt-4"
-              disabled={working}
+              style={{ opacity: !quote || quote.blocked ? 0.45 : 1 }}
+              disabled={working || !quote || quote.blocked}
               onPress={deposit}
             >
               {working ? (
@@ -255,15 +285,7 @@ function SmsNotificationsSheet({
                   {t('settings.smsNumberLabel')}
                 </Text>
                 <View className="flex-row gap-2">
-                  <TextInput
-                    className="flex-1 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-[12px] px-3 text-white"
-                    style={{ height: 44, fontSize: 16 }}
-                    placeholder="+447700900123"
-                    placeholderTextColor="#6b7280"
-                    keyboardType="phone-pad"
-                    value={phone}
-                    onChangeText={setPhone}
-                  />
+                  {phoneInput}
                   <TouchableOpacity
                     className="bg-white rounded-xl px-4 items-center justify-center"
                     disabled={working || !phone.trim() || !!quote?.blocked}
@@ -275,16 +297,7 @@ function SmsNotificationsSheet({
                   </TouchableOpacity>
                 </View>
 
-                {quote?.blocked ? (
-                  <StatusNote style={{ marginTop: 8 }}>{t('settings.smsCountryBlocked')}</StatusNote>
-                ) : quote ? (
-                  <Text className="text-theme-neutrals-500 text-xs mt-2">
-                    {t('settings.smsPricePerMessage', {
-                      dhb: nf(quote.priceDhb),
-                      usd: quote.priceUsd.toFixed(2),
-                    })}
-                  </Text>
-                ) : null}
+                {phoneNote}
 
                 {!!status.pendingPhone && (
                   <View className="mt-4">
@@ -322,39 +335,6 @@ function SmsNotificationsSheet({
         )}
       </View>
     </GlassModal>
-  );
-}
-
-/**
- * What a message costs, by where it is going.
- *
- * Shown before the deposit rather than after: a reader outside the cheap band
- * is buying a third as many messages for the same money and should know that
- * before they pay.
- */
-function PriceList({ status }: { status: SmsNotificationStatus }) {
-  const { t } = useTranslation();
-  if (!status.prices?.length) return null;
-
-  return (
-    <View>
-      <Text className="text-theme-neutrals-500 text-xs font-semibold mb-2">
-        {t('settings.smsPricesHeading')}
-      </Text>
-      {status.prices.map(band => (
-        <View key={band.band} className="flex-row items-center justify-between py-1">
-          <Text className="text-theme-neutrals-300 text-sm">
-            {t(`settings.smsBand.${band.band}`, band.band)}
-          </Text>
-          <Text className="text-theme-neutrals-500 text-sm">
-            {t('settings.smsPricePerMessage', {
-              dhb: nf(band.priceDhb),
-              usd: band.priceUsd.toFixed(2),
-            })}
-          </Text>
-        </View>
-      ))}
-    </View>
   );
 }
 

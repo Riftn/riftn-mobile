@@ -54,7 +54,7 @@ export function cloudProjectMediaIds(snapshot: ProjectSnapshot): string[] {
 
 function captureLiveSnapshot(snapshot: ProjectSnapshot): ProjectSnapshot {
   return JSON.parse(JSON.stringify(snapshot,(_key,value)=>{
-    if(typeof value==="number"&&!Number.isFinite(value))throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "Invalid project value" }));
+    if(typeof value==="number"&&!Number.isFinite(value))throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "This project can't be read" }));
     return value;
   })) as ProjectSnapshot;
 }
@@ -220,7 +220,7 @@ export function cloudProjectSession(deps: CloudProjectSessionDeps) {
     async saveLiveProjectCopy(snapshot: ProjectSnapshot, guard: () => void): Promise<CloudProjectSaveResult & { snapshot: ProjectSnapshot }> {
       check();guard();
       const copied=JSON.parse(JSON.stringify(snapshot,(_key,value)=>{
-        if(typeof value==="number"&&!Number.isFinite(value))throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "Invalid project value" }));
+        if(typeof value==="number"&&!Number.isFinite(value))throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "This project can't be read" }));
         return value;
       })) as ProjectSnapshot;
       copied.id=deps.uuid();
@@ -303,7 +303,7 @@ export function cloudProjectSession(deps: CloudProjectSessionDeps) {
     sendLiveDraft(localId: string, document: CloudProjectDocument) {
       // Capture before reading device storage, so later edits cannot alter the request.
       const captured = JSON.parse(JSON.stringify(document, (_key, value) => {
-        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "Invalid project value" }));
+        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "This project can't be read" }));
         return value;
       })) as CloudProjectDocument;
       return liveDraft(localId).then(outbox => outbox.stage(captured));
@@ -311,7 +311,7 @@ export function cloudProjectSession(deps: CloudProjectSessionDeps) {
     save(snapshot: ProjectSnapshot, separateCopy = false): Promise<CloudProjectSaveResult> {
       // Capture before awaiting: edits made during transfer stay in the editor.
       const captured = JSON.parse(JSON.stringify(snapshot, (_key, value) => {
-        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "Invalid project value" }));
+        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "This project can't be read" }));
         return value;
       })) as ProjectSnapshot;
       return exclusive(async () => {
@@ -350,7 +350,7 @@ export function cloudProjectSession(deps: CloudProjectSessionDeps) {
     },
     receiveSaved(snapshot: ProjectSnapshot, accept: (snapshot: ProjectSnapshot) => void, guard: () => void = check) {
       const captured = JSON.parse(JSON.stringify(snapshot, (_key, value) => {
-        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "Invalid project value" }));
+        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "This project can't be read" }));
         return value;
       })) as ProjectSnapshot;
       return exclusive(async () => {

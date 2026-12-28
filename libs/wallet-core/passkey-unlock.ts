@@ -36,7 +36,7 @@ export async function unlockWithSavedPasskey(userId: string): Promise<string> {
     ? Uint8Array.from(Buffer.from(first, 'base64'))
     : first instanceof ArrayBuffer ? new Uint8Array(first) : Uint8Array.from(first);
   try {
-    if (material.length !== 32) throw new Error(_translateCopy('copy.04b0d21874d5', { defaultValue: 'The passkey returned an invalid wallet key.' }));
+    if (material.length !== 32) throw new Error(_translateCopy('copy.04b0d21874d5', { defaultValue: "The passkey didn't work. Try again." }));
     return await decryptStringWithKeyMaterial({
       ciphertext: wrap.encrypted_seed, salt: wrap.salt, iv: wrap.iv,
       iterations: wrap.kdf_iterations ?? 0,

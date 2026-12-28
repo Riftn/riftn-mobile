@@ -28,7 +28,7 @@ const object = (value: unknown): value is Record<string, unknown> => !!value && 
 const id = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
 const integer = (value: unknown, minimum: number, maximum = MAX_SEQUENCE - 1): value is number => typeof value === "number" && Number.isInteger(value) && value >= minimum && value <= maximum;
 const date = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
-function fail(): never { throw new Error(_translateCopy("copy.6a097773ac13", { defaultValue: "Invalid or mismatched live draft outbox" })); }
+function fail(): never { throw new Error(_translateCopy("copy.6a097773ac13", { defaultValue: "Your last changes couldn't be sent. Try again." })); }
 function copy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value, (_key, part) => {
     if (typeof part === "number" && !Number.isFinite(part)) fail();

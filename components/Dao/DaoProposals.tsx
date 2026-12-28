@@ -374,7 +374,7 @@ export function ProposeSheet({ visible, onClose }: { visible: boolean; onClose: 
               <Text style={styles.label}>{t("copy.454d03911271", { defaultValue: "Recipient address" })}</Text>
               {field(recipient, setRecipient, t("copy.9e6d88cbe11c", { defaultValue: "0x… or Solana address" }), { mono: true })}
               <Text style={styles.faint}>
-                {t("copy.b8cfe281c012", { defaultValue: "An accepted spend is queued for manual DAO or multisig execution. This proposal never moves funds itself." })}
+                {t("copy.b8cfe281c012", { defaultValue: "If people vote yes, the team pays it out from the DAO wallet by hand. The vote never moves money itself." })}
               </Text>
             </>
           )}

@@ -1091,7 +1091,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           const prompt = asked[1].trim();
           if (prompt) {
             void askAiAdmin(community.id, prompt).catch(() =>
-              toastError(t("communities.chatPanel.aiAdminFailed", { defaultValue: "AI Admin failed to respond" })),
+              toastError(t("communities.chatPanel.aiAdminFailed", { defaultValue: "AI Admin didn't answer" })),
             );
           }
         }

@@ -41,7 +41,7 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   }), 'Solana RPC', 15000);
   const json = await res.json();
-  if (json.error) throw new Error(json.error.message || _translateCopy('copy.31e502c18552', { defaultValue: 'Solana RPC error' }));
+  if (json.error) throw new Error(json.error.message || _translateCopy('copy.31e502c18552', { defaultValue: "Solana isn't answering. Try again." }));
   return json.result as T;
 }
 

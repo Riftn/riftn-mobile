@@ -398,7 +398,7 @@ export async function writeExport(dataUrl: string, format: "png" | "jpeg", title
 
 /** Remove only a newly generated mask page after an abandoned operation. */
 export async function discardVideoMattePage(id: string): Promise<void> {
-  if (!/^[a-z0-9]{1,100}$/i.test(id)) throw new Error("Invalid background page ID");
+  if (!/^[a-z0-9]{1,100}$/i.test(id)) throw new Error("This page can't be found");
   const meta = await getMedia(id);
   if (!meta || meta.kind !== "image" || !meta.name.startsWith(".dehub-video-matte-") || meta.file !== `${id}.png`) return;
   await FileSystem.deleteAsync(`${mediaDir()}${meta.file}`, { idempotent: true });

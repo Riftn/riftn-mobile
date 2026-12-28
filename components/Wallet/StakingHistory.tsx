@@ -99,7 +99,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
                 onPress={sync}
                 disabled={syncing}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityLabel={t("copy.5b5a9671e539", { defaultValue: "Scan on-chain for missing deposits" })}
+                accessibilityLabel={t("copy.5b5a9671e539", { defaultValue: "Look for missing deposits" })}
               >
                 {syncing ? (
                   <ActivityIndicator size="small" color="#ffffff99" />

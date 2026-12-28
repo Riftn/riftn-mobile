@@ -135,7 +135,7 @@ export async function signInWithEmailPassword(
   });
   if (error) {
     log.warn("signInWithEmailPassword:error", error.message);
-    throw new Error(serverAuthText(error.message, _translateCopy("copy.4d4ff2e3b9f6", { defaultValue: "Invalid email or password" })));
+    throw new Error(serverAuthText(error.message, _translateCopy("copy.4d4ff2e3b9f6", { defaultValue: "Wrong email or password" })));
   }
   const userId = data?.user?.id;
   if (!userId) throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." }));
@@ -152,7 +152,7 @@ export async function verifyEmailOtp(email: string, token: string): Promise<stri
   });
   if (error) {
     log.warn("verifyEmailOtp:error", error.message);
-    throw new Error(serverAuthText(error.message, _translateCopy("copy.b7873bf19d98", { defaultValue: "Invalid or expired code" })));
+    throw new Error(serverAuthText(error.message, _translateCopy("copy.b7873bf19d98", { defaultValue: "That code is wrong or too old" })));
   }
   const userId = data?.user?.id;
   if (!userId) throw new Error(_translateCopy("copy.d067d2d39ef1", { defaultValue: "Sign-in failed. Try again." }));
@@ -219,11 +219,11 @@ export async function verifyPhoneOtp(phone: string, token: string,
   });
   if (error) {
     log.warn("verifyPhoneOtp:invoke:error", error.message);
-    throw new Error(serverAuthText(error.message, _translateCopy("copy.b7873bf19d98", { defaultValue: "Invalid or expired code" })));
+    throw new Error(serverAuthText(error.message, _translateCopy("copy.b7873bf19d98", { defaultValue: "That code is wrong or too old" })));
   }
   if (data?.error) {
     log.warn("verifyPhoneOtp:error", data.error);
-    throw new Error(serverAuthText(data.error, _translateCopy("copy.b7873bf19d98", { defaultValue: "Invalid or expired code" })));
+    throw new Error(serverAuthText(data.error, _translateCopy("copy.b7873bf19d98", { defaultValue: "That code is wrong or too old" })));
   }
 
   const session = data?.session;
@@ -290,7 +290,7 @@ async function sessionFromRedirect(url: string, provider: string, onReturned?: (
     // e.g. when the provider refused or the account could not be saved.
     const reason = params.get("error_description") ?? params.get("error");
     log.warn(`signInWith:${provider}:no-session`, reason);
-    throw new Error(serverAuthText(reason, _translateCopy("copy.062a0fdcee55", { defaultValue: "Could not establish session" })));
+    throw new Error(serverAuthText(reason, _translateCopy("copy.062a0fdcee55", { defaultValue: "Couldn't sign you in" })));
   }
 
   onReturned?.();
@@ -300,7 +300,7 @@ async function sessionFromRedirect(url: string, provider: string, onReturned?: (
   });
   if (sessionError || !sessionData?.user?.id) {
     log.warn(`signInWith:${provider}:setSession:error`, sessionError?.message);
-    throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.062a0fdcee55", { defaultValue: "Could not establish session" })));
+    throw new Error(serverAuthText(sessionError?.message, _translateCopy("copy.062a0fdcee55", { defaultValue: "Couldn't sign you in" })));
   }
   advanceAuthTrace('identity-established', sessionData.user.id);
   log.trace?.('identity-established');
@@ -337,7 +337,7 @@ export async function signInWithApple(): Promise<string> {
       nonce,
     });
     if (error || !data.session?.user.id) {
-      throw new Error(serverAuthText(error?.message, _translateCopy("copy.e9087037ce05", { defaultValue: "Could not establish Apple sign-in session" })));
+      throw new Error(serverAuthText(error?.message, _translateCopy("copy.e9087037ce05", { defaultValue: "Couldn't sign in with Apple" })));
     }
     // Apple supplies the name only on the first authorization.
     const fullName = [credential.fullName?.givenName, credential.fullName?.familyName]
@@ -409,7 +409,7 @@ export async function isTelegramLoginAvailable(): Promise<boolean> {
 async function telegramPageUrl(): Promise<string> {
   const config = await fetchTelegramConfig();
   if (!config.enabled || !config.botId) {
-    throw new Error(_translateCopy("copy.433f0fdee240", { defaultValue: "Telegram login is not available right now." }));
+    throw new Error(_translateCopy("copy.433f0fdee240", { defaultValue: "Telegram sign-in isn't available right now." }));
   }
 
   const returnTo = `${TELEGRAM_WEB_ORIGIN}/auth/telegram?app=1`;

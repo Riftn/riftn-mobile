@@ -6,17 +6,17 @@ export interface RebasedProjectHistory extends ProjectHistory { protectedPaths: 
 
 function copy(snapshot: ProjectSnapshot): ProjectSnapshot {
   const value = JSON.parse(JSON.stringify(snapshot, (_key, part) => {
-    if (typeof part === "number" && !Number.isFinite(part)) throw new Error("Invalid project history value");
+    if (typeof part === "number" && !Number.isFinite(part)) throw new Error("The history of this project can't be read");
     return part;
   })) as ProjectSnapshot;
-  if (!value.id || !Array.isArray(value.clips) || !Array.isArray(value.tracks) || !value.settings) throw new Error("Invalid project history");
+  if (!value.id || !Array.isArray(value.clips) || !Array.isArray(value.tracks) || !value.settings) throw new Error("The history of this project can't be read");
   const ids = new Set(value.tracks.map(track => track.id));
   if (ids.size !== value.tracks.length || value.tracks.some(track => !track.id)
     || new Set(value.clips.map(clip => clip.id)).size !== value.clips.length
-    || value.clips.some(clip => !clip.id || !ids.has(clip.trackId))) throw new Error("Invalid project history references");
+    || value.clips.some(clip => !clip.id || !ids.has(clip.trackId))) throw new Error("The history of this project can't be read");
   if (value.settings.fps <= 0 || value.settings.width <= 0 || value.settings.height <= 0
     || value.clips.some(clip => clip.duration <= 0 || clip.start < 0 || clip.trimIn < 0
-      || ((clip.kind === "video" || clip.kind === "audio") && (clip.speed ?? 1) <= 0))) throw new Error("Invalid project history timing");
+      || ((clip.kind === "video" || clip.kind === "audio") && (clip.speed ?? 1) <= 0))) throw new Error("The history of this project can't be read");
   return value;
 }
 

@@ -137,7 +137,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
         </View>
         <View className="flex-row items-center bg-white/5 rounded-xl px-3 py-2">
           <Text className="text-white/50 text-[11px] mr-2 w-20">
-            {t('goLive.ingestUrl', 'Server URL')}
+            {t('goLive.ingestUrl', 'Server address')}
           </Text>
           <TouchableOpacity
             onPress={serverUrl ? onCopy(serverUrl) : undefined}

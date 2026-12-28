@@ -46,8 +46,8 @@ const PERMISSION_COPY: Record<PermissionKind, PermissionCopyEntry> = {
       get title() { return _translateCopy("copy.367fab14d80e", { defaultValue: "Photo access required" }); },
       get message() {
         return Platform.OS === "ios"
-          ? _translateCopy("copy.330a0c47b974", { defaultValue: "You've previously denied photo access. To share photos and videos, please enable it in Settings → Riftn → Photos." })
-          : _translateCopy("copy.726841a807ad", { defaultValue: "You've previously denied photo access. To share photos and videos, please enable it in Settings → Apps → Riftn → Permissions." });
+          ? _translateCopy("copy.330a0c47b974", { defaultValue: "Riftn isn't allowed to see your photos. Turn it on in Settings → Riftn → Photos." })
+          : _translateCopy("copy.726841a807ad", { defaultValue: "Riftn isn't allowed to see your photos. Turn it on in Settings → Apps → Riftn → Permissions." });
       },
     },
   },

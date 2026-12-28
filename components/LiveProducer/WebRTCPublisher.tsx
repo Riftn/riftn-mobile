@@ -979,7 +979,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
               return;
             }
             setReconnecting(false);
-            void failOrFallBack(new Error(_translateCopy("copy.4961dc04f31c", { defaultValue: "Negotiation timeout" })));
+            void failOrFallBack(new Error(_translateCopy("copy.4961dc04f31c", { defaultValue: "Connecting took too long" })));
           }
         }, dropDeadlineRef.current != null ? WHIP_POST_TIMEOUT_MS : graceMs);
 

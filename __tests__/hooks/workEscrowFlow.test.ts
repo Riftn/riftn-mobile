@@ -34,6 +34,6 @@ describe('funded bounty recovery',()=>{
  });
  it('an ambiguous reservation blocks another funding signature',async()=>{
   const {rpc,write,flow}=setup();rpc.mockImplementation(async()=>({created:false}));
-  await expect(flow.fund('job')).rejects.toThrow('reserved');expect(write).not.toHaveBeenCalled();
+  await expect(flow.fund('job')).rejects.toThrow('already started');expect(write).not.toHaveBeenCalled();
  });
 });

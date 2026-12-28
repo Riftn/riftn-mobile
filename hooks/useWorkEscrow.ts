@@ -44,7 +44,7 @@ export function useWorkEscrow(wallet:string|null) {
    return ready;
   });
   const sent=await writeContractAA(c,name,args,{context:'bounty-'+name});
-  if(!sent.hash) throw new Error(_copy("copy.641982031959", { defaultValue: "Signing returned no transaction hash. Recover the transaction before retrying." }));
+  if(!sent.hash) throw new Error(_copy("copy.641982031959", { defaultValue: "The wallet didn't confirm the payment. Check your wallet's activity before trying again." }));
   return {hash:sent.hash,wait:(count:number)=>sent.wait(count)};
  };
  return {write,...createWorkEscrow({wallet:wallet || '',job:id=>workRow('work_jobs',id),config:getWorkConfig,

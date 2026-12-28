@@ -97,7 +97,7 @@ export async function payPostQuota(
 ): Promise<QuotaPaymentResult> {
   const amount = Math.ceil(amountDhb);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error(_translateCopy("copy.99c7a77baaf9", { defaultValue: "Nothing to pay." }));
-  if (!treasury) throw new Error(_translateCopy("copy.7d5825cf909d", { defaultValue: "No payment address configured." }));
+  if (!treasury) throw new Error(_translateCopy("copy.7d5825cf909d", { defaultValue: "There's no wallet to pay to." }));
 
   const { address } = await getAuthMethod();
   if (!address) throw new Error(_translateCopy("copy.8b6d7b59cd4a", { defaultValue: "Sign in to pay for this post." }));
@@ -169,7 +169,7 @@ export async function payPostQuota(
 
   const txHash: string | undefined = receipt?.transactionHash || receipt?.hash || tx.hash;
   if (!txHash) {
-    throw new Error(_translateCopy("copy.19193d550a1f", { defaultValue: "The transfer went through but its hash is unknown. Contact support." }));
+    throw new Error(_translateCopy("copy.19193d550a1f", { defaultValue: "The transfer went through but isn't showing. Contact support." }));
   }
 
   if (txHash !== tx.hash) onBroadcast?.({ txHash, chainId: payable.chainId });

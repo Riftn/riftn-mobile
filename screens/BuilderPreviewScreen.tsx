@@ -110,7 +110,7 @@ export default function BuilderPreviewScreen() {
       {/* No insets.bottom here: the root SafeAreaView in App.tsx already pays it. */}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={!!owned} keyboardVerticalOffset={keyboardOffset}>
       <View style={!project || full ? { flex: 1 } : styles.app}>
-        {!ready ? <PageContentSkeleton section shape="article" count={2} /> : failed ? <LoadErrorState art="features" onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
+        {!ready ? <PageContentSkeleton section shape="article" count={2} /> : failed ? <LoadErrorState art="features" onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} frame={!project || full ? undefined : styles.frame} />}
       </View>
       {project && !full && <BuilderWorkshop project={project} />}
       </KeyboardAvoidingView>
@@ -128,5 +128,6 @@ export default function BuilderPreviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  app: { height: "46%", marginHorizontal: 12, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
+  app: { height: "46%" },
+  frame: { marginHorizontal: 12, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
 });

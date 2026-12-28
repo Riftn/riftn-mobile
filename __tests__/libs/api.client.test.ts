@@ -312,7 +312,7 @@ describe('libs/api.client', () => {
         json: () => Promise.resolve({ message: 'Unauthorized' }),
       });
 
-      await expect(apiClient.get('/protected')).rejects.toThrow('Authentication required');
+      await expect(apiClient.get('/protected')).rejects.toThrow('Sign in first');
     });
   });
 

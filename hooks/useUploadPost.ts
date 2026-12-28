@@ -256,7 +256,7 @@ export function useUploadPost() {
         if (!isChainAASupported(activeChainId)) {
           return {
             valid: false,
-            error: _copy("copy.5ee0b51d0cb7", { defaultValue: "Gas sponsorship isn't available on this network. Deposit ETH for gas and try again." }),
+            error: _copy("copy.5ee0b51d0cb7", { defaultValue: "Free posting isn't available on this network. Add a little ETH for the network fee and try again." }),
           };
         }
 
@@ -270,7 +270,7 @@ export function useUploadPost() {
             valid: false,
             error: _copy("copy.6fe360de349d", {
               defaultValue:
-                "Gas sponsorship is unavailable right now, so this post can't be sent for free. Sign out and back in to retry, or deposit ETH for gas.",
+                "Free posting isn't available right now. Sign out and back in, or add a little ETH for the network fee.",
             }),
           };
         }
@@ -483,7 +483,7 @@ export function useUploadPost() {
     if (!jobs.length) return false;
     const queued = jobs.length === 1 ? uploadActions.enqueue(jobs[0]) : uploadActions.enqueueBatch(jobs);
     if (!queued) {
-      toastError(_copy("copy.bba244c3bd5d", { defaultValue: "Queue full (max {{value1}}). Wait for current uploads to finish.", value1: MAX_QUEUE_SIZE }));
+      toastError(_copy("copy.bba244c3bd5d", { defaultValue: "Only {{value1}} uploads at a time. Wait for one to finish.", value1: MAX_QUEUE_SIZE }));
       return false;
     }
     // Reuse uploads started when the composer attached a video.

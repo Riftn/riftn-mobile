@@ -584,12 +584,12 @@ const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas
         const request = videoMatteReqs.current.get(msg.reqId); if (!request) break;
         request.reset();
         if (!request.storePage || request.storing || msg.pageIndex !== request.pages.length || msg.plan?.fps !== request.fps || !validVideoMattePageOutput(request.clip, msg.plan, msg.page, msg.pageIndex) || (request.planKey !== undefined && request.planKey !== JSON.stringify(msg.plan))) {
-          request.cleanup(); videoMatteReqs.current.delete(msg.reqId); post({ type: "videoMatteCancel", reqId: msg.reqId }); request.reject(new Error(t("copy.4634d733bfa1", { defaultValue: "Invalid background page" }))); break;
+          request.cleanup(); videoMatteReqs.current.delete(msg.reqId); post({ type: "videoMatteCancel", reqId: msg.reqId }); request.reject(new Error(t("copy.4634d733bfa1", { defaultValue: "This page can't be read" }))); break;
         }
         request.storing = true; request.planKey = JSON.stringify(msg.plan);
         void request.storePage(msg.page, msg.plan, msg.pageIndex).then(id => {
           if (videoMatteReqs.current.get(msg.reqId) !== request) return;
-          if (typeof id !== "string" || !id.length || request.pages.some(page => page.mediaId === id)) throw new Error(t("copy.412ea6e94353", { defaultValue: "Invalid background page ID" }));
+          if (typeof id !== "string" || !id.length || request.pages.some(page => page.mediaId === id)) throw new Error(t("copy.412ea6e94353", { defaultValue: "This page can't be found" }));
           const { dataUrl: _dataUrl, ...page } = msg.page;
           request.pages.push({ ...page, mediaId: id }); request.storing = false; request.reset();
           post({ type: "videoMattePageSaved", reqId: msg.reqId, pageIndex: msg.pageIndex, mediaId: id });

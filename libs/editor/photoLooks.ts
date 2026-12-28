@@ -8,17 +8,17 @@ export function normalisePhotoLook(value: unknown): ClipEffects {
   for (const key of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
     const amount = input[key]; if (amount === undefined) continue;
     const [min, max] = LIMITS[key];
-    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < min || amount > max) throw new Error("This photo look contains an invalid adjustment");
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount < min || amount > max) throw new Error("This photo look can't be used");
     result[key] = amount;
   }
   const duo = input.duotone;
   if (duo !== undefined && duo !== null) {
-    if (typeof duo !== "object" || Array.isArray(duo)) throw new Error("This photo look contains invalid duotone colours");
+    if (typeof duo !== "object" || Array.isArray(duo)) throw new Error("The two colours of this photo look can't be used");
     const tone = duo as Record<string, unknown>;
-    if (typeof tone.dark !== "string" || typeof tone.light !== "string" || typeof tone.amount !== "number") throw new Error("This photo look contains invalid duotone colours");
+    if (typeof tone.dark !== "string" || typeof tone.light !== "string" || typeof tone.amount !== "number") throw new Error("The two colours of this photo look can't be used");
     result.duotone = { dark: tone.dark, light: tone.light, amount: tone.amount };
   }
-  if (!validPhotoTone(result)) throw new Error("This photo look contains invalid tone adjustments");
+  if (!validPhotoTone(result)) throw new Error("This photo look can't be used");
   return result;
 }
 export function photoLookAtStrength(effects: ClipEffects, strength: number): ClipEffects {
