@@ -33,7 +33,7 @@ const WEB_LADDER: Array<[string, number, string]> = [
   ["heart", 1_000, "Love Heart"],
   ["rocket", 900, "Rockets"],
   ["posy", 800, "Butterfly"],
-  ["clover", 700, "Clovers"],
+  ["applause", 700, "Applause"],
   ["planet", 600, "Planets"],
   ["earth", 500, "Earth"],
   ["maple", 400, "Maple Leaves"],
@@ -45,6 +45,10 @@ const WEB_LADDER: Array<[string, number, string]> = [
 describe("gift tiers", () => {
   it("matches the web ladder key for key, amount for amount, name for name", () => {
     expect(GIFT_TIERS.map((t) => [t.key, t.min, t.name])).toEqual(WEB_LADDER);
+  });
+
+  it("still knows a clover sent before applause took its place", () => {
+    expect(tierFromGift({ amount: 700, selectedTier: "Clovers" }).key).toBe("applause");
   });
 
   it("puts an amount on the rung it bought", () => {

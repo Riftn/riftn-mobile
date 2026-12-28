@@ -32,6 +32,7 @@ import {
   clearIngestUnreachable,
   hadRecentIngestFailure,
   isNetworkShapedError,
+  withLineFloor,
   withOpusFec,
 } from "../../libs/live-ingest";
 import { videoEffectChain, type StudioChain, type VideoLookId } from "./videoLooks";
@@ -962,7 +963,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         }
         const answer = await resp.text();
         // FEC and stereo only switch on when the REMOTE fmtp carries them.
-        await pc.setRemoteDescription({ type: "answer", sdp: withOpusFec(answer) });
+        await pc.setRemoteDescription({ type: "answer", sdp: withLineFloor(withOpusFec(answer)) });
         // The publish is accepted from here on, so anything that goes wrong
         // next is the media leg. Stamped after the answer rather than before
         // the POST so a slow exchange does not eat the window.

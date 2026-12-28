@@ -149,7 +149,7 @@ import { startDraftVideo, cancelDraftVideo } from "../services/draftVideo";
 import { startDraftImage } from "../services/draftImage";
 import ChoiceRow from "../components/Upload/ChoiceRow";
 import PostFileField from "../components/Upload/PostFileField";
-import PostFilePicker from "../components/Upload/PostFilePicker";
+import PostFilePicker, { type PickedFile } from "../components/Upload/PostFilePicker";
 import type { PostFileDraft } from "../services/post-files.service";
 import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import { getDefaultVisibility, type PostVisibility } from "../libs/post-visibility";
@@ -752,6 +752,7 @@ export default function UploadScreen() {
   /** A file from My Files the post hands out, free or for tokens. */
   const [postFile, setPostFile] = useDraftState<PostFileDraft | null>(draftScope + ":postFile", null);
   const [filePickerOpen, setFilePickerOpen] = useState(false);
+  const [sellFile, setSellFile] = useState<PickedFile | null>(null);
   const [pollEnabled, setPollEnabled] = useDraftState(draftScope + ":pollEnabled", false);
   const [pollQuestion, setPollQuestion] = useDraftState(draftScope + ":pollQuestion", "");
   const [pollOptions, setPollOptions] = useDraftState(draftScope + ":pollOptions", ["", ""]);
@@ -2486,6 +2487,31 @@ export default function UploadScreen() {
       setPickedImages((prev) => [...prev, ...validAssets].slice(0, imageLimit));
     }
   }, [pickedImages, imageLimit, imageLimitBytes, imageLimitMb, postQuota?.tier, t]);
+
+  /** A picture or video picked as a file. False when the post can't show it, so it can stay a file. */
+  const addFileAsMedia = useCallback(async (file: PickedFile, asFile?: PostFileDraft): Promise<boolean> => {
+    if (postFile) return false;
+    const video = file.mimeType.startsWith("video/");
+    if (video) {
+      if (pickedImages.length || file.size > mediaUploadLimitBytes) return false;
+      if (!(await adoptVideoAsset({ uri: file.uri, type: "video", mimeType: file.mimeType, fileName: file.name, fileSize: file.size, width: 0, height: 0 }))) return false;
+    } else {
+      if (pickedImages.length >= imageLimit || file.size > imageLimitBytes) return false;
+      const box = await new Promise<{ width: number; height: number } | null>((resolve) =>
+        Image.getSize(file.uri, (width, height) => resolve({ width, height }), () => resolve(null)));
+      if (!box) return false;
+      await adoptImageAssets([{ uri: file.uri, type: "image", mimeType: file.mimeType, fileName: file.name, fileSize: file.size, ...box }]);
+    }
+    setFilePickerOpen(false);
+    toastWithAction("success", t(video ? "postFile.asVideo" : "postFile.asPhoto"), t("postFile.sellInstead"), () => {
+      // A photo stays on as the cover of its own file.
+      if (video) setPickedVideo(null);
+      if (asFile) { setPostFile(asFile); return; }
+      setSellFile(file);
+      setFilePickerOpen(true);
+    });
+    return true;
+  }, [adoptImageAssets, adoptVideoAsset, imageLimit, imageLimitBytes, mediaUploadLimitBytes, pickedImages.length, postFile, setPostFile, t]);
 
   const adoptedSharedPhoto = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -4768,9 +4794,12 @@ export default function UploadScreen() {
 
       {filePickerOpen ? (
         <PostFilePicker
-          onClose={() => setFilePickerOpen(false)}
+          first={sellFile}
+          onClose={() => { setFilePickerOpen(false); setSellFile(null); }}
+          onMedia={addFileAsMedia}
           onPick={(file) => {
             setFilePickerOpen(false);
+            setSellFile(null);
             // Another file keeps the price already typed.
             setPostFile((was) => ({ ...file, price: was?.price ?? "" }));
           }}
