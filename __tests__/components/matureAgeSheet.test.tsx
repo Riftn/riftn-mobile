@@ -13,7 +13,6 @@ jest.mock('react-native', () => ({
 const mockRead = jest.fn();
 const mockSave = jest.fn();
 const mockOn = jest.fn();
-const mockOff = jest.fn();
 const mockPick: { onChange?: (event: { type: string }, date?: Date) => void } = {};
 jest.mock('../../libs/feed-interests', () => ({
   readAccountPrefs: (...args: unknown[]) => mockRead(...args),
@@ -25,7 +24,7 @@ jest.mock('../../components/AgeCheck/AgeCheckSteps', () => {
 });
 jest.mock('../../hooks/useMatureContent', () => ({
   needsAgeCheck: (error: { code?: string }) => error?.code === 'MATURE_AGE_CHECK_NEEDED',
-  useMatureContent: () => ({ turnOnMatureContent: mockOn, turnOffMatureContent: mockOff }),
+  useMatureContent: () => ({ turnOnMatureContent: mockOn }),
 }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xABC' }) }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'scroller' }) }));
@@ -112,15 +111,6 @@ it('keeps it off when the date cannot be saved', async () => {
   fireEvent.press(screen.getByText('Show mature content'));
   await waitFor(() => expect(mockSave).toHaveBeenCalled());
   expect(mockOn).not.toHaveBeenCalled();
-});
-
-it('lets someone who had it on keep it off', async () => {
-  const onAnswered = jest.fn();
-  render(<MatureAgeSheet visible returning onAnswered={onAnswered} onClose={jest.fn()} />);
-  await act(async () => {});
-  fireEvent.press(screen.getByText('Keep it off'));
-  expect(mockOff).toHaveBeenCalled();
-  expect(onAnswered).toHaveBeenCalled();
 });
 
 it('reads dates strictly', () => {

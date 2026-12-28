@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthActions, useAuthState, useUser } from '../../context/AuthContext';
 import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
+import { useMatureContent } from '../../hooks/useMatureContent';
+import { ADULT_AGE, ageOn, BIRTH_DATE_PREF, birthFromIso } from '../../libs/birth-date';
+import { readAccountPrefs } from '../../libs/feed-interests';
 import { hasPendingMature, onboardingChoicesReady, setPendingMature } from '../../libs/onboarding-choices';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { navigationRef } from '../../App';
@@ -14,22 +17,47 @@ const ASK_SCREENS = new Set<string>([ScreenNames.Home, ScreenNames.Explore]);
 let askedThisOpen = false;
 
 /**
- * Asks for a date of birth on Home or Explore, for two people:
- *  - who picked "Mature 18+" in the first-run setup, before there was an
- *    account to save it on (libs/onboarding-choices);
- *  - who had mature content on before a date of birth was needed. The server
- *    switched it off for them and marked the account `matureAgeAsk`.
- * An answer ends it; closing the sheet asks again next open.
+ * People who had mature content on before a date of birth was needed keep it
+ * and are not asked. The one exception: an account whose own saved birthday is
+ * under 18, which goes off without a word. Only the client can read that date.
+ */
+export function useMatureAgeGuard() {
+  const user = useUser() as any;
+  const { isSignedIn } = useAuthState();
+  const { patchUser } = useAuthActions() as any;
+  const { turnOffMatureContent } = useMatureContent();
+  const wallet = String(user?.walletAddress || user?.address || '').toLowerCase();
+  const due = isSignedIn && !!wallet && (user?.showMatureContent === true || user?.matureAgeAsk === true);
+
+  useEffect(() => {
+    if (!due) return;
+    let live = true;
+    readAccountPrefs(wallet)
+      .then(async (prefs) => {
+        const saved = birthFromIso(prefs[BIRTH_DATE_PREF]);
+        if (!live || !saved || ageOn(saved) >= ADULT_AGE) return;
+        await turnOffMatureContent();
+        await patchUser({ matureAgeAsk: false });
+      })
+      .catch(() => { /* checked again on the next open */ });
+    return () => { live = false; };
+    // The setters change with every profile patch; the account and its setting are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [due, wallet]);
+}
+
+/**
+ * Asks for a date of birth on Home or Explore from people who picked
+ * "Mature 18+" in the first-run setup, before there was an account to save it
+ * on (libs/onboarding-choices). Closing the sheet asks again next open.
  */
 export default function MatureAgeHost() {
   const user = useUser() as any;
   const { isSignedIn, needsUsername } = useAuthState();
-  const { patchUser } = useAuthActions() as any;
   const [visible, setVisible] = useState(false);
-  const [returning, setReturning] = useState(false);
   const ready = MATURE_CONTENT_ENABLED && isSignedIn && !needsUsername && !!user?.username;
-  const asked = user?.matureAgeAsk === true;
   const alreadyOn = user?.showMatureContent === true;
+  useMatureAgeGuard();
 
   useEffect(() => {
     if (!ready || askedThisOpen) return;
@@ -39,28 +67,17 @@ export default function MatureAgeHost() {
       await onboardingChoicesReady;
       if (cancelled || askedThisOpen) return;
       if (alreadyOn && hasPendingMature()) await setPendingMature(false);
-      if (!asked && !hasPendingMature()) return;
+      if (!hasPendingMature()) return;
       const route = navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined;
       if (cancelled) return;
       if (!route || !ASK_SCREENS.has(route)) { timer = setTimeout(attempt, DWELL_MS); return; }
       askedThisOpen = true;
-      setReturning(asked);
       setVisible(true);
     };
     timer = setTimeout(attempt, DWELL_MS);
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
-  }, [ready, asked, alreadyOn]);
+  }, [ready, alreadyOn]);
 
   if (!ready) return null;
-  return (
-    <MatureAgeSheet
-      visible={visible}
-      returning={returning}
-      onClose={() => setVisible(false)}
-      onAnswered={() => {
-        void setPendingMature(false);
-        void patchUser({ matureAgeAsk: false });
-      }}
-    />
-  );
+  return <MatureAgeSheet visible={visible} onClose={() => setVisible(false)} onAnswered={() => void setPendingMature(false)} />;
 }

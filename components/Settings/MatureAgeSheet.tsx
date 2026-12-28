@@ -29,18 +29,16 @@ import { toastError } from '../../libs/toast';
 interface MatureAgeSheetProps {
   visible: boolean;
   onClose: () => void;
-  /** They had mature content on before this was asked for. */
-  returning?: boolean;
   /** The question was answered, whichever way. */
   onAnswered?: () => void;
 }
 
-const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, returning = false, onAnswered }) => {
+const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, onAnswered }) => {
   const { t, i18n } = useTranslation();
   const { isLight } = useAppTheme();
   const user = useUser() as any;
   const wallet = String(user?.walletAddress || user?.address || '').toLowerCase();
-  const { turnOnMatureContent, turnOffMatureContent } = useMatureContent();
+  const { turnOnMatureContent } = useMatureContent();
   const [saved, setSaved] = useState<Date | null>(null);
   const [picked, setPicked] = useState<Date | null>(null);
   const [picking, setPicking] = useState(false);
@@ -108,7 +106,6 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
   };
 
   const keepOff = () => {
-    if (returning) void turnOffMatureContent();
     onAnswered?.();
     onClose();
   };
@@ -120,9 +117,7 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, retur
     : t('matureAge.title', 'When were you born?');
   const body = underAge
     ? t('matureAge.tooYoung', { defaultValue: 'You need to be {{age}} or older to see mature content.', age: ADULT_AGE })
-    : returning
-      ? t('matureAge.returning', { defaultValue: 'Mature content is only for people {{age}} and over. Confirm your age to keep seeing it.', age: ADULT_AGE })
-      : t('matureAge.body', { defaultValue: 'Mature content is only for people {{age}} and over. Your birthday stays private.', age: ADULT_AGE });
+    : t('matureAge.body', { defaultValue: 'Mature content is only for people {{age}} and over. Your birthday stays private.', age: ADULT_AGE });
   const dateText = birth?.toLocaleDateString(i18n.language?.replace('_', '-') || undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
