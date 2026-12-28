@@ -43,6 +43,7 @@ jest.mock('../../libs/deeplink.events', () => ({
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
 
 import { openBrowserAsync } from 'expo-web-browser';
+import { takeShareLink } from '../../libs/shared-in';
 import { getStateFromPath as defaultGetStateFromPath } from '@react-navigation/native';
 import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../../libs/deeplink.events';
 import linkingConfig, { ShareLinks, parseDeepLink } from '../../navigation/linking.config';
@@ -226,6 +227,17 @@ describe('shared desktop destinations', () => {
     resolve(url);
     expect(fallback).toHaveBeenCalledWith(expected, {});
     expect(emitProfile).not.toHaveBeenCalled();
+  });
+});
+
+describe('Share to Riftn links', () => {
+  it('opens the picker over Home, or the page with the button when there is nothing to share', async () => {
+    expect(resolve('/share?url=https%3A%2F%2Fa.b%2Fc&title=Page')).toMatchObject({ routes: [{ name: 'App' }] });
+    expect(takeShareLink()?.text).toBe('Page\nhttps://a.b/c');
+    resolve('/share');
+    expect(takeShareLink()).toBeNull();
+    await new Promise((done) => setTimeout(done, 0));
+    expect(openBrowserAsync).toHaveBeenLastCalledWith('https://riftn.com/share', expect.anything());
   });
 });
 

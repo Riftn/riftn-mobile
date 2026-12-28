@@ -19,14 +19,15 @@ import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import ScreenHeader from "../components/ScreenHeader";
 import ArcadeStreet from "../components/Arcade/ArcadeStreet";
+import ArcadeFilterSheet, { badgeUser, Ways, type ArcadeMaker } from "../components/Arcade/ArcadeFilterSheet";
+import NameBadge from "../components/common/NameBadge";
 import StreetWait from "../components/Arcade/StreetWait";
 import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageEmpty, PageSection, SceneGlass } from "../components/page/PageKit";
-import { ChipRow, MarketChip } from "../components/NftMarket/MarketChips";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { ARCADE_GAMES, type ArcadeGame } from "../config/arcade-games";
-import { ANY, factsOf, findGames, GENRES, SORTS, WAYS, type Look } from "../config/arcade-finder";
+import { ANY, factsOf, findGames, GENRES, type Look } from "../config/arcade-finder";
 import { COCHRANIZ3R, groupArcadeGames } from "../config/arcade-creators";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useUser } from "../context/AuthContext";
@@ -216,7 +217,7 @@ function arcadeListingSlug(game: { slug: string } | { screen: ScreenNames }): st
 const PRICED = ["okey", "gratitude", "spend", "chestard"];
 
 const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
-const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
+const CREATOR_USERNAMES = ["riftn", ...CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : [])];
 
 const LIST_KEY = "riftn.arcade.list";
 
@@ -285,6 +286,9 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
   const wallet = useUser()?.walletAddress?.toLowerCase() ?? null;
   const [manageGames, setManageGames] = React.useState(false);
   const [look, setLook] = React.useState<Look>(ANY);
+  const [filtering, setFiltering] = React.useState(false);
+  const change = (next: Partial<Look>) => setLook((now) => ({ ...now, ...next }));
+  const clear = () => setLook((now) => ({ ...ANY, sort: now.sort }));
   const searchMaterial = useSearchFieldMaterial(true);
   const metaGrey = useMetaGrey();
   const wayWords = { single: t("arcade.waySingle"), multi: t("arcade.wayMulti"), online: t("arcade.wayOnline") };
@@ -374,7 +378,11 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
       const slug = arcadeListingSlug(game);
       return !slug || (listings.data && (!listings.data.hidden.includes(slug) || listings.data.editable.includes(slug)));
     }).map((game) => ({ game, by: name }));
-    return { group, profile, name, games };
+    const avatar = profile?.avatarImageUrl ? getAvatarUrl(profile.avatarImageUrl, 32) : group.avatarUrl;
+    const handle = group.username ?? group.profileUrl?.split("/").pop() ?? (group.id === "riftn" ? "riftn" : undefined);
+    const wearer = profile ?? (group.id === "riftn" ? profiles.find((entry) => entry.username === "riftn") : undefined);
+    const maker: ArcadeMaker = { name, profile: wearer, handle, avatar: avatar === "default-avatar" ? undefined : avatar };
+    return { group, maker, profile, name, games };
   });
   type Shown = (typeof shelves)[number]["games"][number];
   const about = ({ game, by }: Shown) => {
@@ -387,8 +395,13 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
   const found = findGames(all, about, look);
   const genres = GENRES.filter((genre) => all.some((one) => factsOf(about(one).id).genre === genre));
   const typed = look.query.trim().toLowerCase();
+  const makers = shelves.filter(({ games }) => games.length).sort((a, b) => b.games.length - a.games.length).map(({ maker }) => maker);
+  const picked: { key: string; label: string; drop: Partial<Look> }[] = [];
+  if (look.way) picked.push({ key: "way", label: wayWords[look.way], drop: { way: null } });
+  if (look.genre) picked.push({ key: "genre", label: genreWords[look.genre], drop: { genre: null } });
+  if (look.creator) picked.push({ key: "creator", label: look.creator, drop: { creator: null } });
   // Builder games have no kind of their own, so only a search finds them.
-  const foundBuilds = look.way || look.genre ? [] : builds.filter((build) => build.name.toLowerCase().includes(typed));
+  const foundBuilds = picked.length ? [] : builds.filter((build) => build.name.toLowerCase().includes(typed));
 
   /** `named` says who made it, where the shelf does not. */
   const gameCard = ({ game, by }: Shown, width: number, named = false) => {
@@ -430,6 +443,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
             </View>
           </Pressable>
         )}
+        <View style={styles.cardWays}><Ways id={about({ game, by }).id} words={wayWords} ink={onScene} /></View>
         {named && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={1}>{`${t("arcade.createdBy")} ${by}`}</Text>}
         {price && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={2}>{price}</Text>}
         {canEdit && slug && <ArcadePricing slug={slug} />}
@@ -461,9 +475,10 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
           <Text className="text-theme-neutrals-400" style={styles.listingHint}>{t("arcade.listingsLoadError")}</Text>
         )}
         <View style={styles.finder}>
+          <View style={styles.findRow}>
           <View style={[styles.searchWrap, searchMaterial.surface]}>
             <SceneGlass />
-            <Icon name="Search" size={16} color={metaGrey} />
+            <View style={styles.searchIcon}><Icon name="Search" size={16} color={metaGrey} /></View>
             <TextInput
               value={look.query}
               onChangeText={(query) => setLook((now) => ({ ...now, query }))}
@@ -484,46 +499,60 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
               </Pressable>
             )}
           </View>
-          <ChipRow inset={12}>
-            {WAYS.map((way) => (
-              <MarketChip key={way} label={wayWords[way]} on={look.way === way} onPress={() => setLook((now) => ({ ...now, way: now.way === way ? null : way }))} />
-            ))}
-            {genres.map((genre) => (
-              <MarketChip key={genre} label={genreWords[genre]} on={look.genre === genre} onPress={() => setLook((now) => ({ ...now, genre: now.genre === genre ? null : genre }))} />
-            ))}
-          </ChipRow>
-          <ChipRow inset={12}>
-            {SORTS.map((sort) => (
-              <MarketChip key={sort} label={sortWords[sort]} on={look.sort === sort} onPress={() => setLook((now) => ({ ...now, sort }))} />
-            ))}
-          </ChipRow>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("arcade.filters")} onPress={() => setFiltering(true)} style={({ pressed }) => pressed && styles.cardPressed}>
+            <View style={styles.filterButton}>
+              <SceneGlass />
+              <Icon name="Filter" size={17} color="#FFFFFF" />
+              <Text style={styles.filterLabel}>{t("arcade.filters")}</Text>
+              {picked.length > 0 && <View style={styles.filterTotal}><Text style={styles.filterTotalLabel}>{formatCount(picked.length)}</Text></View>}
+            </View>
+          </Pressable>
+          </View>
+          {picked.length > 0 && (
+            <View style={styles.picked}>
+              {picked.map(({ key, label, drop }) => (
+                <Pressable key={key} accessibilityRole="button" accessibilityLabel={t("arcade.removeFilter", { name: label })} hitSlop={6} onPress={() => change(drop)} style={({ pressed }) => pressed && styles.cardPressed}>
+                  <View style={styles.pick}>
+                    <SceneGlass />
+                    <Text style={styles.pickLabel} numberOfLines={1}>{label}</Text>
+                    <Icon name="X" size={14} color="#FFFFFF" />
+                  </View>
+                </Pressable>
+              ))}
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={clear} style={({ pressed }) => pressed && styles.cardPressed}>
+                <Text className="text-theme-neutrals-100" style={[styles.pickLabel, onScene]}>{t("arcade.clearFilters")}</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
         {listings.data && !found.length && !foundBuilds.length && (
-          <PageEmpty title={t("arcade.noGames")} action={<PrimaryButton size="sm" neutral title={t("arcade.clearFilters")} onPress={() => setLook((now) => ({ ...ANY, sort: now.sort }))} />} />
+          <PageEmpty title={t("arcade.noGames")} action={<PrimaryButton size="sm" neutral title={t("arcade.clearFilters")} onPress={clear} />} />
         )}
         {look.sort !== "street" && (
           <View style={styles.column}>
             {found.map((one) => gameCard(one, width - 24, true))}
           </View>
         )}
-        {look.sort === "street" && shelves.map(({ group, profile, name, games }) => {
+        {look.sort === "street" && shelves.map(({ group, maker, profile, name, games }) => {
           const shown = games.filter((one) => found.includes(one));
           if (!shown.length) return null;
           const editable = shown.some(({ game }) => {
             const slug = arcadeListingSlug(game);
             return slug !== null && listings.data?.editable.includes(slug);
           });
-          const avatarUrl = profile?.avatarImageUrl ? getAvatarUrl(profile.avatarImageUrl, 32) : group.avatarUrl;
           const { username, profileUrl } = group;
           const openProfile = username
             ? () => showUserProfile(profile?.address || username)
             : profileUrl ? () => Linking.openURL(profileUrl) : undefined;
           const identity = (
             <>
-              <Avatar uri={avatarUrl === "default-avatar" ? undefined : avatarUrl} name={name.replace(/^@/, "")} size={32} />
+              <Avatar uri={maker.avatar} name={name.replace(/^@/, "")} size={32} />
               <View style={styles.creatorWords}>
                 <Text className="text-theme-neutrals-400" style={[styles.createdBy, onScene]} numberOfLines={1}>{t("arcade.createdBy")}</Text>
-                <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>{name}</Text>
+                <View style={styles.nameRow}>
+                  <Text className="text-theme-neutrals-100" style={[styles.creatorName, onScene]} numberOfLines={1}>{name}</Text>
+                  <NameBadge address={maker.profile?.address} user={badgeUser(maker)} size={14} lineHeight={20} />
+                </View>
               </View>
             </>
           );
@@ -618,6 +647,9 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
           </Pressable>
         </PageSection>
       </ScrollView>
+      <ArcadeFilterSheet visible={filtering} onClose={() => setFiltering(false)} look={look} onChange={change} onClear={clear}
+        left={(next) => findGames(all, about, { ...look, ...next }).length} found={found.length} genres={genres} makers={makers}
+        words={{ way: wayWords, genre: genreWords, sort: sortWords }} />
       {wallet && manageGames && <BuilderSpaceSheet key={wallet} visible onClose={() => setManageGames(false)} />}
     </View>
   );
@@ -684,7 +716,18 @@ const styles = StyleSheet.create({
   },
   onlineLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   finder: { gap: 10, marginBottom: 16, paddingHorizontal: 12 },
-  searchWrap: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
+  searchIcon: { flexShrink: 0 },
+  findRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  filterButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
+  filterLabel: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  filterTotal: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  filterTotalLabel: { color: "#0B0B0C", fontSize: 12, lineHeight: 16, fontWeight: "600" },
+  picked: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  pick: { minHeight: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.07)" },
+  pickLabel: { flexShrink: 1, color: "#FFFFFF", fontSize: 13, lineHeight: 17, fontWeight: "600" },
+  cardWays: { paddingHorizontal: 12 },
+  nameRow: { flexDirection: "row", alignItems: "center" },
+  searchWrap: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
   searchInput: { flex: 1, minHeight: 42, color: "#FFFFFF", fontSize: 15, padding: 0 },
   column: { paddingHorizontal: 12, gap: 20, marginBottom: 18 },
   creatorShelf: { marginBottom: 18 },

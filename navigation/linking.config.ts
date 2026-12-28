@@ -16,7 +16,7 @@ import { DIGITAL_PURCHASES_ENABLED, iosWebPurchaseLinkAllowed } from '../config/
 import { handlePerfTraceLink } from '../libs/perfTrace';
 import { handleScrollTuneLink } from '../libs/scrollTuneLink';
 import { handleEarlyDockLink } from '../libs/earlyDock';
-import { isSharedInLink } from '../libs/shared-in';
+import { isSharedInLink, leaveShareLink, readShareLink } from '../libs/shared-in';
 import { isWrapUpPath } from '../libs/year-wrap';
 import type { PostTypeOption } from '../components/Home/FeedFilterPanel';
 
@@ -957,6 +957,14 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     }
     if (appSegs[0] === 'filters' && appSegs.length === 1) {
       openOnWeb('https://riftn.com/filters');
+      return homeState();
+    }
+    // A "Share to Riftn" button on a website: the chat picker opens over
+    // Home (SharedInHost). With nothing to share it is the page with the button.
+    if (appSegs[0] === 'share' && appSegs.length === 1) {
+      const share = readShareLink(parts.slice(1).join('?'));
+      if (share) leaveShareLink(share);
+      else openOnWeb('https://riftn.com/share');
       return homeState();
     }
     // The token bridge is gone; its old links open Buy, as on web.

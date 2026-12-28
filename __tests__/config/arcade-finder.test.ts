@@ -14,6 +14,7 @@ it("finds, filters and orders", () => {
   expect(ids({ query: "cagla" })).toEqual(["okey"]);
   expect(ids({ way: "multi" })).toEqual(["tide-crown", "okey"]);
   expect(ids({ way: "multi", genre: "table" })).toEqual(["okey"]);
+  expect(ids({ creator: "Jesse" })).toEqual(["faultline"]);
   expect(ids({ sort: "name" })).toEqual(["faultline", "okey", "tide-crown"]);
   expect(ids({ sort: "newest" })).toEqual(["tide-crown", "faultline", "okey"]);
 });

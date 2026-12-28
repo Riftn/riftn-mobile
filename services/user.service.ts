@@ -8,6 +8,7 @@ import { breakFollowRun, noteFollow } from '../libs/follow-all-streak';
 import { User } from '../context/AuthContext';
 import { getNFTs, GetNFTsResponse, SearchParams } from './nft.service';
 import type { PostReaction } from '../libs/reactions';
+import type { BadgeLock } from '../libs/misc';
 
 // Generic API response wrapper type (adjust if project has a central type)
 export interface ApiResponse<T> {
@@ -308,6 +309,7 @@ export interface AccountSummary {
   displayName?: string | null;
   avatarImageUrl?: string | null;
   badgeBalance?: number | null;
+  badgeLock?: BadgeLock | null;
   followerCountVisible?: boolean;
   isBanned?: boolean;
 }

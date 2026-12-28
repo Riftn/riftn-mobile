@@ -1,4 +1,18 @@
-import { groupCanTake, handOverShare, isSharedInLink, parseShareTarget, postCanTake, readSharedIn, shareTargetId, sharedText, takeShare } from '../../libs/shared-in';
+import {
+  addShareLinkListener,
+  groupCanTake,
+  handOverShare,
+  isSharedInLink,
+  leaveShareLink,
+  parseShareTarget,
+  postCanTake,
+  readSharedIn,
+  readShareLink,
+  sharedText,
+  shareTargetId,
+  takeShare,
+  takeShareLink,
+} from '../../libs/shared-in';
 
 const file = (mimeType: string, name: string) => ({ uri: `file:///cache/${name}`, name, mimeType });
 
@@ -49,4 +63,20 @@ it('hands a share over once, to the screen that has its id', () => {
 it('spots the link the iPhone share menu opens the app with', () => {
   expect(isSharedInLink('dehub://shared-in')).toBe(true);
   expect(isSharedInLink('dehub://shared-in-club')).toBe(false);
+});
+
+it("reads a website's Share to Riftn link and keeps it for the picker", () => {
+  expect(readShareLink("url=https%3A%2F%2Fa.b%2Fc%3Fd%3D1&title=Big+news")).toMatchObject({ text: "Big news\nhttps://a.b/c?d=1", files: [] });
+  expect(readShareLink("url=https://a.b/c&text=Look&title=Big")?.text).toBe("Look\nhttps://a.b/c");
+  expect(readShareLink("url=javascript:alert(1)")).toBeNull();
+  expect(readShareLink("title=Only")).toBeNull();
+  expect(readShareLink("")).toBeNull();
+  const share = readShareLink("text=hi")!;
+  const told = jest.fn();
+  const sub = addShareLinkListener(told);
+  leaveShareLink(share);
+  expect(told).toHaveBeenCalledTimes(1);
+  expect(takeShareLink()).toBe(share);
+  expect(takeShareLink()).toBeNull();
+  sub.remove();
 });

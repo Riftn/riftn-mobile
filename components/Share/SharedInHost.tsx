@@ -1,6 +1,6 @@
 /**
- * Receives what another app shared into Riftn (the phone's share menu) and
- * asks where it should go: a private chat, a group, Public Chat or a new post.
+ * Receives what another app shared into Riftn (the phone's share menu, or a
+ * "Share to Riftn" button on a website) and asks where it should go: a private chat, a group, Public Chat or a new post.
  * Nothing is sent from here. The chosen screen opens with everything waiting
  * in its box, so the person can look it over, add words, and press Send.
  */
@@ -14,7 +14,7 @@ import { useAuthState, useUser } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import { personName } from "../../libs/person-name";
-import { groupCanTake, handOverShare, readSharedIn, type SharedIn } from "../../libs/shared-in";
+import { addShareLinkListener, groupCanTake, handOverShare, readSharedIn, takeShareLink, type SharedIn } from "../../libs/shared-in";
 import { toastError, toastInfo } from "../../libs/toast";
 import {
   addSharedListener,
@@ -28,6 +28,8 @@ import {
 
 /** Whatever this build can receive, or "error" when the phone could not hand the file over. */
 function receive(): SharedIn | "error" | null {
+  const link = takeShareLink();
+  if (link) return link;
   const shared = takeShared();
   if (shared) return shared.error ? "error" : readSharedIn(shared);
   const photo = takeSharedPhoto();
@@ -101,6 +103,7 @@ export default function SharedInHost({ navigationRef }: { navigationRef: Navigat
       }
     };
     const subs = [
+      addShareLinkListener(look),
       addSharedListener(look),
       addSharedPhotoListener(look),
       addSharedVideoListener(look),
