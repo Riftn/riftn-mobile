@@ -3,7 +3,7 @@ import { DHB_SALES_PAUSED } from '../libs/dhb-sales';
 import TokenComingSoonScreen from '../components/TokenLaunch/TokenComingSoonScreen';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { tokenLabel } from '../libs/token-label';
-import { appLocale } from '../libs/date.util';
+import { appLocale, formatClockTime, shortDayTime } from '../libs/date.util';
 import { dexActionError } from '../libs/dex-action-error';
 import { minuteCache, parseDehubMarket, isDehubPool, CANDLE_INTERVALS, type SharedMarket, type CandleInterval } from '../libs/dex-live-market';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -60,8 +60,8 @@ function formatWhen(item: VerifiedPosition) {
   if (!at) return '—';
   const date = new Date(at);
   return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    ? formatClockTime(date)
+    : shortDayTime(date);
 }
 const explorer = (id: number) => id === ChainId.BASE_MAINNET ? 'https://basescan.org' : 'https://bscscan.com';
 

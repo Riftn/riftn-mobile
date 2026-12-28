@@ -71,7 +71,7 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
             <StatusWord>{t("communities.owner")}</StatusWord>
           )}
         </View>
-        {community.description ? (
+        {community.description && community.description.trim() !== community.name.trim() ? (
           <CommunityDescription text={community.description} style={styles.desc} singleLine />
         ) : null}
         {theme === "immersive" && role && !isOwner && (

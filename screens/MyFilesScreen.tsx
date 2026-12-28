@@ -893,7 +893,7 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: 12, marginTop: 12 },
   block: { paddingHorizontal: 12 },
   headerButton: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  search: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 16 },
+  search: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 0, textAlignVertical: "center", includeFontPadding: false, color: "#FFFFFF", fontSize: 16 },
   spaceHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   spaceUsed: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
   textButton: { minHeight: 28, justifyContent: "center" },
@@ -926,7 +926,8 @@ const styles = StyleSheet.create({
   selBar: { position: "absolute", left: 12, right: 12, flexDirection: "row", justifyContent: "space-around", alignItems: "center", borderRadius: 14, borderWidth: 1, padding: 6, overflow: "hidden" },
   barButton: { flex: 1, minHeight: 52, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 10 },
   barLabel: { color: "#FFFFFF", fontSize: 12, fontWeight: "500" },
-  input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 16 },
+  // Android adds its own padding above and below the words; at this height that cut them off.
+  input: { height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 0, textAlignVertical: "center", includeFontPadding: false, color: "#FFFFFF", fontSize: 16 },
   uploadRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   retry: { minHeight: 36, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
   retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },

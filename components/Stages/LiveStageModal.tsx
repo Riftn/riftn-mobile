@@ -445,6 +445,7 @@ const LiveStageModal: React.FC = () => {
     generateTts,
     closeModal,
     joinSpace,
+    screenShareUid,
   } = useStages();
   const menuBack = useMenuBack(closeModal);
   const { requireAuth } = useAuthActions();
@@ -769,7 +770,8 @@ const LiveStageModal: React.FC = () => {
           style={{
             flexGrow: 0,
             flexShrink: 1,
-            maxHeight: Math.round(windowHeight * (canSpeak || showPeople ? (isHostRole && handRequests.length > 0 ? 0.34 : 0.42) : 0.5)),
+            // The reactions strip takes its room from the stage, never from the chat.
+            maxHeight: Math.round(windowHeight * Math.min(showReactions ? 0.35 : 0.5, canSpeak || showPeople ? (isHostRole && handRequests.length > 0 ? 0.34 : 0.42) : 0.5)),
           }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 8 }}
@@ -789,28 +791,31 @@ const LiveStageModal: React.FC = () => {
           {/* The stage: whoever holds it, wrapped in lines that move with the voice. */}
           {featured && (
             <View style={{ alignItems: "center" }}>
-              <TouchableOpacity
-                onPress={() => openProfile(featured.username || featured.wallet_address)}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={t("liveViewer.openProfileOf", { name: featured.username || featured.wallet_address })}
-                style={{ width: HERO_W, height: HERO_H, alignItems: "center", justifyContent: "center" }}
-              >
-                <StageSynthLoops avatarSize={HERO_AVATAR} width={HERO_W} height={HERO_H} theme={theme} />
-                <View style={{ borderRadius: HERO_AVATAR / 2, overflow: "hidden" }}>
-                  <Avatar
-                    {...storedAvatarSources(featured.avatar, featured.wallet_address, HERO_AVATAR)}
-                    size={HERO_AVATAR} radius={HERO_AVATAR / 2}
-                    name={featured.username || featured.wallet_address}
-                  />
-                </View>
-                {featured.is_muted && (
-                  <View style={{ position: "absolute", bottom: HERO_H / 2 - HERO_AVATAR / 2 - 6, right: HERO_W / 2 - HERO_AVATAR / 2 - 6, width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(0,0,0,0.75)", alignItems: "center", justifyContent: "center" }}>
-                    <Icon name="MicOff" size={13} color="#D4D4D8" />
+              {/* A shared screen takes this place and names who shares it: with both, the chat had one line left. */}
+              {screenShareUid == null && (
+                <TouchableOpacity
+                  onPress={() => openProfile(featured.username || featured.wallet_address)}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("liveViewer.openProfileOf", { name: featured.username || featured.wallet_address })}
+                  style={{ width: HERO_W, height: HERO_H, alignItems: "center", justifyContent: "center" }}
+                >
+                  <StageSynthLoops avatarSize={HERO_AVATAR} width={HERO_W} height={HERO_H} theme={theme} />
+                  <View style={{ borderRadius: HERO_AVATAR / 2, overflow: "hidden" }}>
+                    <Avatar
+                      {...storedAvatarSources(featured.avatar, featured.wallet_address, HERO_AVATAR)}
+                      size={HERO_AVATAR} radius={HERO_AVATAR / 2}
+                      name={featured.username || featured.wallet_address}
+                    />
                   </View>
-                )}
-                <AvatarReaction emoji={avatarReactions[featured.wallet_address.toLowerCase()]} size={28} />
-              </TouchableOpacity>
+                  {featured.is_muted && (
+                    <View style={{ position: "absolute", bottom: HERO_H / 2 - HERO_AVATAR / 2 - 6, right: HERO_W / 2 - HERO_AVATAR / 2 - 6, width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(0,0,0,0.75)", alignItems: "center", justifyContent: "center" }}>
+                      <Icon name="MicOff" size={13} color="#D4D4D8" />
+                    </View>
+                  )}
+                  <AvatarReaction emoji={avatarReactions[featured.wallet_address.toLowerCase()]} size={28} />
+                </TouchableOpacity>
+              )}
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 22, textAlign: "center", paddingHorizontal: 24 }} numberOfLines={2}>
                 {currentSpace.title}
               </Text>

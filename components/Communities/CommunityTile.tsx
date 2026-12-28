@@ -42,7 +42,7 @@ export const CommunityTile = memo(function CommunityTile({ community, role, onPr
             <Text style={styles.name} numberOfLines={1}>{community.name}</Text>
             {community.is_private ? <Icon name="Lock" size={12} color="#A7A7AE" /> : null}
           </View>
-          {community.description
+          {community.description && community.description.trim() !== community.name.trim()
             ? <CommunityDescription text={community.description} style={styles.about} singleLine />
             : null}
           <Text style={styles.about} numberOfLines={1}>

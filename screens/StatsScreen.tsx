@@ -26,7 +26,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
-import { appLocale } from "../libs/date.util";
+import { appLocale, shortDayTime } from "../libs/date.util";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DayStepper } from "../components/Post/stats/ReachSources";
 import { TrendChart } from "../components/charts/TrendChart";
@@ -264,7 +264,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
   const { missions, finished } = missionBoard(stats, agents);
   const when = new Date(stats.fetchedAt);
   const time = Number.isNaN(when.getTime()) ? stats.fetchedAt
-    : when.toLocaleString(appLocale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    : shortDayTime(when);
   const share = () => {
     const lines = missions
       .filter(mission => mission.value != null)

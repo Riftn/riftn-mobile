@@ -61,7 +61,7 @@ export function localSuggestions(text: string, language: string) {
     if (!match || Number(match[1][0]) !== i + 1) return null;
     const time = readUTC(match[2] + ':00');
     if (!time) return null;
-    const format = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' } as const;
+    const format = { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' } as const;
     const locale = /^[a-z]{2,3}(-[a-z]{2})?$/i.test(language) ? language : 'en';
     result.push(match[1] + ' ' + time.toLocaleString(locale, format));
   }

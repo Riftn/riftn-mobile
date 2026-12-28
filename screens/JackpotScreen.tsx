@@ -309,7 +309,7 @@ export default function JackpotScreen() {
   const enough = balance >= Number(data?.entry ?? 1000);
   const open = data?.status === "open" && clock.left > 0;
   const drawDate = data
-    ? new Date(data.drawAt).toLocaleString(lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+    ? new Date(data.drawAt).toLocaleString(lang, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })
     : "";
 
   const share = () =>

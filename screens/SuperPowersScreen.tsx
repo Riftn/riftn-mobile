@@ -60,7 +60,7 @@ import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import SheetEmpty from "../components/ui/SheetEmpty";
-import { shortDay } from "../libs/date.util";
+import { shortDay, shortDayTime } from "../libs/date.util";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -388,12 +388,7 @@ export default function SuperPowersScreen() {
                     <View style={styles.historySubject}>
                       <Text numberOfLines={1} style={styles.historySubjectText}>{subject}</Text>
                       <Text style={styles.historyDate}>
-                        {new Date(booking.startsAt).toLocaleString(i18n.language?.replace('_', '-'), {
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {shortDayTime(booking.startsAt)}
                       </Text>
                     </View>
                     <View style={styles.historyResult}>

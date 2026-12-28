@@ -178,7 +178,9 @@ function useTopBuilders(period: BuilderPeriod) {
       return p ? { ...b, username: p.username || null, displayName: p.displayName || null, avatar: b.avatar || p.avatarImageUrl || null } : b;
     });
   }, [ranked, names.data]);
-  return { builders, isLoading: q.isLoading, failed: q.isLoadingError, refetch: q.refetch };
+  // The rows wait for a name on its way: the board opened on "Someone" and then changed.
+  const naming = names.isLoading && ranked.slice(0, SHOWN).some((b) => !b.username && !b.displayName);
+  return { builders, isLoading: q.isLoading || naming, failed: q.isLoadingError, refetch: q.refetch };
 }
 
 function useShippedColor() {

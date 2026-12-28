@@ -20,6 +20,7 @@ import ScheduleSheet from "./ScheduleSheet";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import CustomSwitch from "../ui/CustomSwitch";
+import { shortDayTime } from "../../libs/date.util";
 
 
 export type LiveSettingsState = {
@@ -169,12 +170,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
   const formattedDate = useMemo(() => {
     if (!state.scheduledDate) return t("live.notSet");
-    return state.scheduledDate.toLocaleString(i18n.language?.replace('_', '-') || undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return shortDayTime(state.scheduledDate);
   }, [state.scheduledDate, t, i18n.language]);
 
   const confirmSchedule = useCallback(() => {

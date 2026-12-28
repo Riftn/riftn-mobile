@@ -166,8 +166,9 @@ export default function StoresScreen() {
   const plain = category === "all" && sort === "newest" && !search.trim();
   const front = plain && listings.length > 0;
   const shelves = front && rows.shops.length > 0;
-  const tile = (listing: StoreListing) => (
-    <ListingTile key={listing.id} showStore listing={listing} width={SHOW_TILE} onPress={() => openListing(listing)} />
+  // Under a shop's own name the products don't say that name again.
+  const tile = (listing: StoreListing, showStore = true) => (
+    <ListingTile key={listing.id} showStore={showStore} listing={listing} width={SHOW_TILE} onPress={() => openListing(listing)} />
   );
   const toggleSearch = () => {
     if (searching && search) setSearch.complete(search, "");
@@ -232,10 +233,10 @@ export default function StoresScreen() {
       </View>
       {shelves ? (
         <>
-          <View style={styles.bleed}><ShowShelf title={t("stores.justDropped")}>{rows.fresh.map(tile)}</ShowShelf></View>
+          <View style={styles.bleed}><ShowShelf title={t("stores.justDropped")}>{rows.fresh.map((listing) => tile(listing))}</ShowShelf></View>
           {rows.shops.map((shop) => (
             <View key={shop.id} style={styles.bleed}>
-              <ShowShelf title={shop.name} onAll={browseOnly ? undefined : () => openStore(shop.id)}>{shop.listings.map(tile)}</ShowShelf>
+              <ShowShelf title={shop.name} onAll={browseOnly ? undefined : () => openStore(shop.id)}>{shop.listings.map((listing) => tile(listing, false))}</ShowShelf>
             </View>
           ))}
           {rows.rest.length > 0 ? <ShowHeading>{t("stores.moreToSee")}</ShowHeading> : null}

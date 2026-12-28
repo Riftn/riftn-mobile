@@ -32,7 +32,7 @@ import { getMyAudience } from "../services/post-stats.service";
 import { useAuthState } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
-import { appLocale } from "../libs/date.util";
+import { appLocale, shortDayTime } from "../libs/date.util";
 import { onwardChevron, useRtlRows } from "../libs/rtl-rows";
 import { theme } from "../theme";
 import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from "../components/Earnings/EarningsHighlights";
@@ -487,10 +487,7 @@ function TxRow({ tx, first, onOpen }: { tx: EarningsTx; first: boolean; onOpen: 
   const what = aff
     ? [affiliateMove(t, aff), aff.post?.name].filter(Boolean).join(" · ")
     : [tx.post?.name || tx.note, who].filter(Boolean).join(" · ");
-  let when = tx.at;
-  try {
-    when = new Date(tx.at).toLocaleString(appLocale() || "en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  } catch { /* keep ISO */ }
+  const when = shortDayTime(tx.at) || tx.at;
   const line = (label: string, value: string, strong = false) => (
     <View style={styles.detailLine}>
       <Text style={styles.rowMeta}>{label}</Text>

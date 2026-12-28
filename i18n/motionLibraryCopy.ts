@@ -148,5 +148,30 @@ export const MOTION_LIBRARY_COPY = {
     "categoryTravel": "Seyahat",
     "categoryReactions": "Tepkiler",
     "categoryOther": "Diğer"
+  },
+  "ku": {
+    "title": "Klîpekê hilbijêre",
+    "intro": "Klîpeke çavkanî hilbijêre. Karakterê xwe lê zêde bike; performans, kamera û deng biparêze.",
+    "browse": "Hemû {{count}} klîpan bibîne",
+    "original": "Orîjînal",
+    "remake": "Mînaka ji nû ve çêkirî",
+    "compare": "Bide ber hev",
+    "versions": "Guherto",
+    "version": "Guhertoya {{count}}",
+    "recast": "Vê klîpê biguherîne",
+    "copyMotion": "Tevgerê kopî bike",
+    "preview": "Pêşdîtina {{name}}",
+    "back": "Vegere klîpan",
+    "search": "Li rep, dans, dîmen û afirîneran bigere",
+    "results": "{{count}} klîpên çavkanî",
+    "categoryAll": "Hemû",
+    "categoryRap": "Rep",
+    "categoryDance": "Dans",
+    "categoryFilm": "Fîlm",
+    "categorySports": "Werzîş",
+    "categoryFashion": "Moda",
+    "categoryTravel": "Rêwîtî",
+    "categoryReactions": "Reaksiyon",
+    "categoryOther": "Zêdetir"
   }
 } as const;

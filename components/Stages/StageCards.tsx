@@ -47,7 +47,7 @@ import { useStageReminder, useStageReminderFaces } from "../../hooks/useStageRem
 import { addStageToCalendar } from "../../libs/stage-calendar";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import type { AudioSpace } from "../../hooks/useStages";
-import { appLocale } from "../../libs/date.util";
+import { appLocale, shortDayTime } from "../../libs/date.util";
 import { useAppTheme } from "../../context/ThemeContext";
 import { LIVE_RED } from "../common/LiveDot";
 import { ColourfulRoomFrame } from "./ColourfulRoomFrame";
@@ -86,17 +86,7 @@ export function stageDuration(space: AudioSpace, clock = false): string | null {
  * a hand-built one would need a new key per shape in all 110 of them.
  */
 export function formatStageDate(dateStr?: string | null): string {
-  if (!dateStr) return "";
-  try {
-    return new Date(dateStr).toLocaleDateString(appLocale(), {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
+  return shortDayTime(dateStr);
 }
 
 function formatScheduledFor(dateStr?: string | null): string {

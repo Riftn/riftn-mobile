@@ -55,7 +55,7 @@ export function localRange(event: EventTime, language: string) {
   const locale = /^[a-z]{2,3}(-[a-z]{2})?$/i.test(language) ? language : 'en';
   const start = new Date(event.starts_at);
   const end = new Date(event.ends_at ?? start.getTime() + 3600000);
-  const fmt = { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' } as const;
+  const fmt = { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' } as const;
   const full = { ...fmt, month: 'short', day: 'numeric', year: 'numeric' } as const;
   return start.toLocaleString(locale, full) + ' – ' +
     end.toLocaleString(locale, start.toDateString() === end.toDateString() ? fmt : full);

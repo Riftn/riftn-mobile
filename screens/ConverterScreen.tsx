@@ -817,14 +817,14 @@ function ConverterSession() {
               </View>
             )}
             {mediaKind === 'video' && (
-              <View className="flex-row items-center gap-2">
-                {([false, true] as const).map(muted => (
-                  <Pressable key={String(muted)} onPress={() => setReviewMuted(muted)} accessibilityRole="button" accessibilityState={{ selected: reviewMuted === muted }} className="flex-1 min-h-11 px-2 flex-row gap-2 rounded-[10px] items-center justify-center" style={{ backgroundColor: reviewMuted === muted ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
-                    <Icon name={muted ? "VolumeX" : "Volume2"} size={18} color="#a1a1aa" />
-                    <Text className="text-theme-neutrals-50 text-sm flex-shrink">{muted ? t('converter.removeSound') : t('converter.keepSound')}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Pressable
+                onPress={() => setReviewMuted(!reviewMuted)}
+                accessibilityRole="button"
+                accessibilityLabel={reviewMuted ? t('converter.keepSound') : t('converter.removeSound')}
+                className="w-11 h-11 rounded-[10px] items-center justify-center"
+              >
+                <Icon name={reviewMuted ? "VolumeX" : "Volume2"} size={20} color="#a1a1aa" />
+              </Pressable>
             )}
             {reviewIsLive && (
               <StatusNote>{t('converter.reviewLiveWarning')}</StatusNote>
