@@ -1,0 +1,12 @@
+i01-home | wait 40 ; shot home
+i02-music | link https://riftn.com/music ; wait 22 ; shot music ; tap Talks ; wait 8 ; shot talks ; tap Tracks ; wait 8 ; shot tracks ; swipe 540 1700 540 700 500 ; wait 3 ; shot tracks2
+i03-radio | tap Radio ; wait 10 ; shot radio ; tap Stages ; wait 8 ; shot stages
+i04-notif | link https://riftn.com/notifications ; wait 20 ; shot notif
+i05-books | link https://riftn.com/books ; wait 20 ; shot books ; swipe 540 1700 540 700 500 ; wait 3 ; shot books2
+i06-fractions | link https://riftn.com/fractions ; wait 22 ; shot fractions
+i07-chat | link https://riftn.com/chat ; wait 20 ; shot chat
+i08-stage | link https://riftn.com/stages ; wait 20 ; shot stagelist ; swipe 540 1700 540 700 500 ; wait 3 ; shot stagelist2
+i09-packs | link https://riftn.com/packs ; wait 20 ; shot packs
+i10-video | link https://riftn.com/app/video/10361 ; wait 22 ; shot video ; back ; wait 5 ; shot videoback
+i11-apps | link https://riftn.com/apps ; wait 20 ; shot apps
+i12-store | link https://riftn.com/stores ; wait 20 ; shot stores
