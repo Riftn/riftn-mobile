@@ -21756,6 +21756,8 @@
     "pickMonth": "Choisis un mois"
   },
   "cards": {
+    "sortRarest": "Les plus rares",
+    "sortNewest": "Les plus récentes",
     "hiddenListFull": "Votre liste masquée est pleine. Rétablissez d’abord des publications.",
     "tab": "Cartes",
     "rarityNew": "Pas encore en circulation",
@@ -22283,7 +22285,7 @@
     "descriptionPlaceholder": "De quoi parle-t-il ?",
     "draft": "Brouillon",
     "draftToast": "Enregistré en brouillon",
-    "dropHint": "EPUB, DOCX, Markdown ou texte",
+    "dropHint": "EPUB, DOCX, Markdown ou texte. Commencez chaque chapitre par « Chapitre 1 » ou un titre.",
     "dropLine": "Le chapitre {{n}} perd {{pct}} % des lecteurs.",
     "dropManuscript": "Choisissez votre manuscrit",
     "earlyAccess": "Accès anticipé",

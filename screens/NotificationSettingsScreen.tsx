@@ -195,7 +195,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
     { key: 'newFollowers', label: t('settings.newFollowers'), icon: 'UserPlus', iconColor: '#9ca3af', category: 'social' },
     { key: 'livestreamStart', label: t('settings.notifLiveStreams'), icon: 'Radio', iconColor: '#9ca3af', category: 'social' },
     { key: 'tips', label: t('settings.notifTips'), icon: 'Banknote', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'subscriptions', label: t('settings.notifSubscriptions'), icon: 'CircleCheck', iconColor: '#9ca3af', category: 'monetization' },
+    { key: 'subscriptions', label: t('settings.notifSubscriptions'), icon: 'Star', iconColor: '#9ca3af', category: 'monetization' },
     { key: 'ppvPurchases', label: t('settings.notifPurchases'), icon: 'LockOpen', iconColor: '#9ca3af', category: 'monetization' },
     { key: 'milestones', label: t('settings.notifMilestones'), icon: 'Trophy', iconColor: '#9ca3af', category: 'content' },
     { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), icon: 'ShieldCheck', iconColor: '#9ca3af', category: 'content' },

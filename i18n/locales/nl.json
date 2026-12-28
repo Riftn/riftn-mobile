@@ -22003,6 +22003,8 @@
     "pickMonth": "Kies een maand"
   },
   "cards": {
+    "sortRarest": "Zeldzaamst",
+    "sortNewest": "Nieuwste",
     "hiddenListFull": "Je verborgen lijst is vol. Zet eerst wat posts terug.",
     "tab": "Kaarten",
     "rarityNew": "Nog niet in omloop",
@@ -22530,7 +22532,7 @@
     "descriptionPlaceholder": "Waar gaat het over?",
     "draft": "Concept",
     "draftToast": "Opgeslagen als concept",
-    "dropHint": "EPUB, DOCX, Markdown of tekst",
+    "dropHint": "EPUB, DOCX, Markdown of tekst. Begin elk hoofdstuk met “Hoofdstuk 1” of een kop.",
     "dropLine": "Hoofdstuk {{n}} verliest {{pct}}% van de lezers.",
     "dropManuscript": "Kies je manuscript",
     "earlyAccess": "Vroege toegang",

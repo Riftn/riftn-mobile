@@ -21809,6 +21809,8 @@
     "pickMonth": "اختر شهرًا"
   },
   "cards": {
+    "sortRarest": "الأندر",
+    "sortNewest": "الأحدث",
     "hiddenListFull": "قائمتك المخفية ممتلئة. أعد بعض المنشورات أولًا.",
     "tab": "البطاقات",
     "rarityNew": "لم تُتداول بعد",
@@ -22356,7 +22358,7 @@
     "descriptionPlaceholder": "عمّ يتحدث؟",
     "draft": "مسودة",
     "draftToast": "تم الحفظ كمسودة",
-    "dropHint": "EPUB أو DOCX أو Markdown أو نص",
+    "dropHint": "EPUB أو DOCX أو Markdown أو نص. ابدأ كل فصل بعبارة “Chapter 1” أو بعنوان.",
     "dropLine": "يفقد الفصل {{n}} نسبة {{pct}}% من القرّاء.",
     "dropManuscript": "اختر مخطوطتك",
     "earlyAccess": "وصول مبكر",

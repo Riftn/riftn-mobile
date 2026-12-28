@@ -215,7 +215,7 @@ export const BOOKS_COPY = {
   next: 'Next',
   back: 'Back',
   dropManuscript: 'Choose your manuscript',
-  dropHint: 'EPUB, DOCX, Markdown or text',
+  dropHint: 'EPUB, DOCX, Markdown or text. Start each chapter with “Chapter 1” or a heading.',
   readingFile: 'Reading your file…',
   pickFile: 'Pick a file',
   orPaste: 'Or paste your text',

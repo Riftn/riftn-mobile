@@ -21744,6 +21744,8 @@
     "pickMonth": "Pick a month"
   },
   "cards": {
+    "sortRarest": "Rarest",
+    "sortNewest": "Newest",
     "hiddenListFull": "Your hidden list is full. Bring some posts back first.",
     "tab": "Cards",
     "rarityNew": "Not out yet",
@@ -22270,7 +22272,7 @@
     "descriptionPlaceholder": "What is it about?",
     "draft": "Draft",
     "draftToast": "Saved as a draft",
-    "dropHint": "EPUB, DOCX, Markdown or text",
+    "dropHint": "EPUB, DOCX, Markdown or text. Start each chapter with “Chapter 1” or a heading.",
     "dropLine": "Chapter {{n}} loses {{pct}}% of readers.",
     "dropManuscript": "Choose your manuscript",
     "earlyAccess": "Early access",
