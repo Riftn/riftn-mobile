@@ -217,6 +217,7 @@ import { CloudProjects } from "../components/editor/CloudProjects";
 import KeyboardSpace from "../components/ui/KeyboardSpace";
 import { readableTableInk } from "../libs/editor/tableColourScale";
 import { KeepDarkScope } from "../libs/jsx/tone";
+import StatusNote from '../components/ui/StatusNote';
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 type Route = RouteProp<AppStackParamList, typeof ScreenNames.MediaEditor>;
@@ -2035,7 +2036,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         }
       />
       {missing && (
-        <Text className="text-amber-300 text-xs px-4 pb-2">{t("editor.app.missingMedia")}</Text>
+        <StatusNote style={{ paddingHorizontal: 16, paddingBottom: 8 }}>{t("editor.app.missingMedia")}</StatusNote>
       )}
       <CloudProjects visible={cloudOpen} onClose={() => setCloudOpen(false)} current={h.latest} onReceive={(snapshot,expectedKey) => {
         const protectedUndo = h.receive(snapshot,expectedKey); setPlaying(false); setTime(value => Math.min(value,projectDuration(snapshot)));

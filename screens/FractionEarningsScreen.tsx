@@ -74,7 +74,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
   // Only what is still owed is marked. Light themes need the deep shade.
-  const owedInk = isLight ? "hsla(23, 83%, 31%, 1)" : "#FCD34D";
+  const owedInk = isLight ? "#111114" : "#FFFFFF";
   const title = item.post?.deleted
     ? t("fractionEarnings.removedPost", { defaultValue: "Removed post" })
     : item.post?.name?.trim() || t("fractions.postNumber", { id: item.tokenId });

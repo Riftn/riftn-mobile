@@ -91,7 +91,6 @@ import {
   AppState,
   Keyboard,
 } from "react-native";
-import useKeyboard from "../hooks/useKeyboard";
 import { storedVideoAspect, storedVideoSizeShown } from "../libs/video-aspect";
 import { isOpenFrom, openingFrame, releaseOpeningVideo, type OpenFrom, type Rect } from "../libs/videoOpening";
 import TappedPicture from "../components/Home/TappedPicture";
@@ -223,6 +222,7 @@ import { postWarmKey, seedPostDetail, warmRequest } from "../libs/navPrefetch";
 import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWarningSeen";
 import MatureContentGate from "../components/Home/MatureContentGate";
 import { TAB_BAR_PILL_HEIGHT } from "../navigation/tabBarLayout";
+import { topGestureGap } from "../libs/system-edges";
 import StandaloneTabBar from "../navigation/StandaloneTabBar";
 import { useKeyedState } from "../hooks/useItemState";
 import { usePostSaveCount } from "../hooks/usePostSaveCount";
@@ -615,7 +615,6 @@ interface ShortItemProps {
   warmPicture: boolean;
   activeVideoRef: React.RefObject<VideoView | null>;
   itemHeight: number;
-  viewportHeight: number;
   miniReveal: SharedValue<number>;
   /** How far the whole viewer is pulled right by the edge back, in points. */
   backDrag: SharedValue<number>;
@@ -736,7 +735,7 @@ function isLoadingMore(player: VideoPlayer): boolean {
   try { return player.status === "loading"; } catch { return false; }
 }
 
-const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, overBar = false, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, preferSide, scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, onToggleSound, volume, playbackRate, onCycleSpeed, onVolume, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onSave, toolsVisible, onRevealTools, onFeedMenu, overBar = false, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -1107,13 +1106,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   }, [activeItem, closeTray]);
   const [showReactionInfo, setShowReactionInfo] = useState(false);
   const [showComments, setShowComments] = useState(false);
-  const { height: keyboardHeight } = useKeyboard();
-  // Android resizes the screen; iOS overlays the keyboard.
-  const keyboardOffset = showComments
-    ? Math.max(0, itemHeight - viewportHeight) + (Platform.OS === "ios" ? keyboardHeight : 0)
-    : 0;
   // Comments take 75%: at half height the sheet held barely two comments.
-  const splitHeight = Math.max(0, itemHeight - keyboardOffset) * (scroller ? 0.59 : 0.75);
+  const splitHeight = itemHeight * (scroller ? 0.59 : 0.75);
   // The comments sheet's slide offset, shared so the player shrinks and grows
   // in the same frames the sheet moves — opening, closing and following a
   // drag — instead of snapping to half height before the sheet has arrived
@@ -1121,8 +1115,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const commentsSlide = useSharedValue(itemHeight);
   const playerStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
-    return { height: Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown) };
-  }, [itemHeight, splitHeight, keyboardOffset]);
+    return { height: Math.max(0, itemHeight - shown) };
+  }, [itemHeight, splitHeight]);
   // A wide clip leaves the screen above and below it empty. What goes there
   // follows the theme: a plain stage with the video as a rounded card on
   // System, the picture's reflection on Osaka and Glass, and the picture's
@@ -1175,7 +1169,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const growing = !!opening && !opening.done;
   const pictureStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
-    const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
+    const frameHeight = Math.max(0, itemHeight - shown);
     const drag = minimizeDrag(miniDragY.value, SCREEN_WIDTH, itemHeight);
     const picture = viewerPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
     const boxed = (drag.translateY > 0 || miniHandingOff.value) && intrinsicSize.width > 0 && picture.width > 0;
@@ -1197,18 +1191,18 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       opacity: miniHandoffFade.value,
       transform: [{ translateX: move.translateX }, { translateY: move.translateY }, { scale: drag.scale }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture, growing]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, intrinsicSize, viewerPicture, growing]);
   /** The full frame inside the picture box, so the video stays where it was. */
   const pictureContentStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
-    const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
+    const frameHeight = Math.max(0, itemHeight - shown);
     const picture = viewerPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
     const boxed = (miniDragY.value > 0 || miniHandingOff.value) && intrinsicSize.width > 0 && picture.width > 0;
     return {
       position: 'absolute', width: SCREEN_WIDTH, height: frameHeight,
       left: boxed ? -picture.left : 0, top: boxed ? -picture.top : 0,
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, viewerPicture]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, intrinsicSize, viewerPicture]);
   /**
    * The video view sits in the picture rect, not the whole frame. A clip
    * stored sideways with a rotate flag reports its stored wide size to the
@@ -1219,7 +1213,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
    */
   const videoBoxStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
-    const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
+    const frameHeight = Math.max(0, itemHeight - shown);
     // At rest an upright clip fills the whole screen edge to edge (cropped,
     // never letterboxed) unless Settings asks for the whole video; wide clips keep their stage, and the comments split
     // and the mini player drag show the whole picture again.
@@ -1240,7 +1234,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       borderRadius: card ? CLEAN_STAGE_RADIUS / fit : 0,
       transform: [{ translateX: pinchX.value }, { translateY: pinchY.value }, { scale: fit * pinchScale.value }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller, viewerPicture, watch, shortsWhole]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, intrinsicSize, cleanStage, scroller, viewerPicture, watch, shortsWhole]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
   /** Where videoBoxStyle rests, for the clip to grow into. */
   const restClip = useMemo(() => {
@@ -3824,7 +3818,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         <CommentBottomSheet
           visible={showComments}
           inlineHeight={splitHeight}
-          bottomOffset={keyboardOffset}
+          inlineMost={itemHeight - insets.top - topGestureGap(insets.top)}
+          inlineUnder={onFeedMenu || overBar ? TAB_BAR_PILL_HEIGHT : 0}
           slideOffset={commentsSlide}
           onClose={() => setShowComments(false)}
           tokenId={tokenId}
@@ -4607,8 +4602,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     if (e.nativeEvent.layout.width > h) return;
     setHasMeasuredViewport(true);
     setViewportHeight(h);
-    // Keep pager offsets stable while Android resizes for the reply keyboard.
-    // Only the active short's split area should shrink, not every list item.
+    // Pager offsets hold still while someone types under a short.
     if (!commentsVisible) setContainerHeight(h);
   }, [commentsVisible]);
 
@@ -5404,7 +5398,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         warmPicture={Platform.OS !== "ios" || index >= activeIndex}
         activeVideoRef={activeVideoRef}
         itemHeight={containerHeight}
-        viewportHeight={viewportHeight}
         miniReveal={miniReveal}
         backDrag={backDrag}
         backLeaving={backLeaving}
@@ -5441,7 +5434,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
       />
       );
     },
-    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, overBar, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, opening, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [handleCycleSpeed, applyVolume, leaveInlineRoom, toggleSound, preferSide, viewerPlaybackAllowed, home, overBar, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, neighbourBase, showOptionsMenu, containerHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, opening, feedParams.reelBgId, canOpenMature, isMatureCovered, revealMature, openLocked, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   // Nothing under the first clip until it fills the screen: the next one showed

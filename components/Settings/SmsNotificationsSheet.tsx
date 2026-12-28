@@ -34,6 +34,7 @@ import {
   type SmsQuote,
 } from '../../services/sms-notifications.service';
 import { tokenSheet } from "../common/StorefrontGate";
+import StatusNote from '../ui/StatusNote';
 
 interface SmsNotificationsSheetProps {
   visible: boolean;
@@ -275,9 +276,7 @@ function SmsNotificationsSheet({
                 </View>
 
                 {quote?.blocked ? (
-                  <Text className="text-amber-400 text-xs mt-2">
-                    {t('settings.smsCountryBlocked')}
-                  </Text>
+                  <StatusNote style={{ marginTop: 8 }}>{t('settings.smsCountryBlocked')}</StatusNote>
                 ) : quote ? (
                   <Text className="text-theme-neutrals-500 text-xs mt-2">
                     {t('settings.smsPricePerMessage', {

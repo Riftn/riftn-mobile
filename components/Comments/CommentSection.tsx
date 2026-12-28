@@ -514,8 +514,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   // (a voice note keeps its own player row with Send).
   const attachedVisual = !!mediaAttachment && mediaAttachment.type !== "audio" && mediaAttachment.type !== "audiofile";
   const composerOpen = inputText.length > 0 || !!replyingTo || !!editingComment || attachedVisual;
-  // The Shorts split lifts this sheet itself; keep the screen pan off it.
-  useSelfLiftingComposer(composerKeyboard.ref, keyboardHandled);
+  // The Shorts sheet follows the keys itself, on both phones. The pan only
+  // cleared the field: Send and the tools stayed under the keys.
+  useSelfLiftingComposer(composerKeyboard.ref, keyboardHandled, true);
 
   // Build flat list with replies inline after their parent using recursive depth tracking.
   // If highlightCommentId is a reply, its root ancestor chain is emitted first.

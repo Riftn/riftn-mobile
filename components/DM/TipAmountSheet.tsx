@@ -26,6 +26,7 @@ import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
+import PrimaryButton from "../ui/PrimaryButton";
 import { formatCompactNumber } from "../../libs";
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
@@ -44,9 +45,6 @@ interface TipAmountSheetProps {
 }
 
 const PRESETS = [500, 1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 1_000_000] as const;
-
-const SELECTED_BG = "rgba(245,158,11,0.3)";
-const SELECTED_BORDER = "rgba(245,158,11,0.5)";
 
 const SHEET_HEIGHT = 420;
 
@@ -209,17 +207,10 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
                       onPress={() => handlePreset(amount)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      style={[
-                        styles.presetChip,
-                        isSelected && styles.presetChipActive,
-                      ]}
+                      className={isSelected ? "bg-white/20 border-white/30" : "bg-white/5 border-white/10"}
+                      style={styles.presetChip}
                     >
-                      <Text
-                        style={[
-                          styles.presetText,
-                          isSelected && styles.presetTextActive,
-                        ]}
-                      >
+                      <Text style={styles.presetText}>
                         {formatPreset(amount)}
                       </Text>
                       <Image
@@ -270,40 +261,23 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
 
               <View style={styles.buttonRow}>
                 {currentAmount > 0 && (
-                  <TouchableOpacity
-                    onPress={handleRemoveTip}
-                    style={styles.removeBtn}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.removeBtnText}>
-                      {t("tip.removeTip", "Remove tip")}
-                    </Text>
-                  </TouchableOpacity>
+                  <View style={styles.removeBtn}>
+                    <PrimaryButton neutral title={t("tip.removeTip", "Remove tip")} onPress={handleRemoveTip} />
+                  </View>
                 )}
-                <TouchableOpacity
-                  onPress={handleConfirm}
-                  disabled={!canConfirm}
-                  activeOpacity={0.7}
-                  style={[
-                    styles.confirmBtn,
-                    !canConfirm && styles.confirmBtnDisabled,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.confirmBtnText,
-                      !canConfirm && styles.confirmBtnTextDisabled,
-                    ]}
-                  >
-                    {exceedsBalance
+                <View style={styles.confirmBtn}>
+                  <PrimaryButton
+                    onPress={handleConfirm}
+                    disabled={!canConfirm}
+                    title={exceedsBalance
                       ? t("tip.insufficientDhb", "Insufficient tokens")
                       : isValid
                         ? t("tip.attachAmount", "Attach {{amount}} tokens", {
                             amount: numericValue.toLocaleString(),
                           })
                         : t("tip.enterAmount", "Enter amount")}
-                  </Text>
-                </TouchableOpacity>
+                  />
+                </View>
               </View>
             </View>
             <KeyboardSpace />
@@ -381,20 +355,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-  },
-  presetChipActive: {
-    borderColor: SELECTED_BORDER,
-    backgroundColor: SELECTED_BG,
   },
   presetText: {
     color: "#F9FBFF",
     fontSize: 14,
     fontWeight: "600",
-  },
-  presetTextActive: {
-    color: "#FBBF24",
   },
   coinIcon: {
     width: 16,
@@ -440,41 +405,8 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 16,
   },
-  removeBtn: {
-    flex: 0.7,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  removeBtnText: {
-    color: "#F9FBFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  confirmBtn: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: "rgba(234,179,8,0.25)",
-    borderWidth: 1,
-    borderColor: "rgba(234,179,8,0.4)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  confirmBtnDisabled: {
-    backgroundColor: "rgba(255,255,255,0.08)",
-    opacity: 0.4,
-  },
-  confirmBtnText: {
-    color: "#FCD34D",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  confirmBtnTextDisabled: {
-    color: "#6F7174",
-  },
+  removeBtn: { flex: 0.7 },
+  confirmBtn: { flex: 1 },
 });
 
 export default memo(TipAmountSheetComponent);

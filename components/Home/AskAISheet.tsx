@@ -1,3 +1,4 @@
+import GrowingInput from '../ui/GrowingInput';
 import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -15,7 +16,6 @@ import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   Modal,
   useWindowDimensions,
@@ -542,7 +542,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     style={styles.headerBtn}
                   >
-                    <Icon name="X" size={14} color="#A6A9AC" />
+                    <Icon name="X" size={20} color="#A6A9AC" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -574,7 +574,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
               )}
 
               <View style={styles.inputRow}>
-                <TextInput
+                <GrowingInput
                   style={styles.textInput}
                   placeholder={t("aiChat.askAboutPost")}
                   placeholderTextColor="#6F7174"
@@ -582,7 +582,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
                   onChangeText={setInputText}
                   onSubmitEditing={handleSend}
                   returnKeyType="send"
-                  multiline={false}
+                  submitBehavior="submit"
                   editable={!isLoading}
                 />
                 <TouchableOpacity
@@ -665,8 +665,6 @@ const styles = StyleSheet.create({
   headerBtn: {
     width: 28,
     height: 28,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.08)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -759,13 +757,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
     paddingHorizontal: 4,
-    height: 48,
+    paddingVertical: 5,
+    minHeight: 48,
   },
   textInput: {
     flex: 1,
     color: "#F9FBFF",
     fontSize: 14,
-    paddingVertical: 0,
     paddingHorizontal: 8,
   },
   sendBtn: {

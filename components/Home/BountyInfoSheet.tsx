@@ -18,6 +18,7 @@ import { formatCompactNumber, toastError, toastSuccess } from "../../libs";
 import { getClaimBountySignature, type BountySignature } from "../../services/nft.service";
 import { getAppBountyStatus, type AppBountyStatus } from "../../services/app-tokens.service";
 import { formatCount } from "../../libs/format-count";
+import { errorLine } from "../../libs/friendly-error";
 import { useStreamControllerContract, useWeb3Provider } from "../../hooks/use-web3";
 import { isV3Chain } from "../../config/constants";
 import { ethers } from "ethers";
@@ -126,7 +127,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       setClaimState((prev) => ({
         ...prev,
         loading: false,
-        error: e?.message || t("bounty.eligibilityFailed"),
+        error: errorLine(e, t("bounty.eligibilityFailed")),
         viewerSignature: undefined,
         commentorSignature: undefined,
       }));
@@ -316,7 +317,6 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
                 <Text style={styles.rewardTitle}>
                   {t("drawers.firstViews", { count: firstXViewers })}
                 </Text>
-                <Text style={styles.rewardSubtitle}>{t("drawers.rewardedWatching")}</Text>
               </View>
               {isSignedIn && !isMinter && renderClaimButton("viewer")}
             </View>
@@ -331,7 +331,6 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
                 <Text style={styles.rewardTitle}>
                   {t("drawers.firstComments", { count: firstXComments })}
                 </Text>
-                <Text style={styles.rewardSubtitle}>{t("drawers.rewardedEngaging")}</Text>
               </View>
               {isSignedIn && !isMinter && renderClaimButton("commentor")}
             </View>
@@ -536,12 +535,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   rewardIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    width: 24,
     alignItems: "center",
-    justifyContent: "center",
   },
   rewardTextWrap: {
     flex: 1,
@@ -550,11 +545,11 @@ const styles = StyleSheet.create({
     color: "#F9FBFF",
     fontSize: 14,
     fontWeight: "600",
-    marginBottom: 2,
   },
   rewardSubtitle: {
     color: "#6F7174",
     fontSize: 12,
+    marginTop: 2,
   },
   claimBtn: {
     backgroundColor: "rgba(255,255,255,0.1)",

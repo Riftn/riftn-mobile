@@ -195,7 +195,8 @@ export default function WorkDisputesScreen() {
             value={v.notes}
             onChangeText={(x) => set({ notes: x })}
             placeholderTextColor="#8B8D90"
-            style={styles.input}
+            multiline
+            style={[styles.input, { minHeight: 60, textAlignVertical: "top" }]}
           />
         </Field>
 

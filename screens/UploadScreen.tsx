@@ -41,6 +41,7 @@ import SmartImage from "../components/common/SmartImage";
 import { useNavigation, useRoute, CommonActions, useFocusEffect } from "@react-navigation/native";
 import type { RouteProp } from "@react-navigation/native";
 import Icon, { type IconName } from "../components/ui/Icon";
+import PrimaryButton from "../components/ui/PrimaryButton";
 import PollDurationChips from "../components/Post/PollDurationChips";
 import Animated, {
   useSharedValue,
@@ -3575,7 +3576,6 @@ export default function UploadScreen() {
                   className="flex-1 flex-row items-center justify-center rounded-lg"
                   style={{ gap: 6, backgroundColor: !composerSchedule ? "rgba(255,255,255,0.14)" : "transparent" }}
                 >
-                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#ef4444" }} />
                   <Text className={`text-xs font-medium ${!composerSchedule ? "text-white" : "text-white/60"}`} numberOfLines={1}>{t("stages.goLiveNow")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -3585,10 +3585,10 @@ export default function UploadScreen() {
                   onPress={() => setShowScheduleSheet(true)}
                   activeOpacity={0.8}
                   className="flex-1 flex-row items-center justify-center rounded-lg"
-                  style={{ gap: 6, backgroundColor: composerSchedule ? "rgba(245,158,11,0.18)" : "transparent" }}
+                  style={{ gap: 6, backgroundColor: composerSchedule ? "rgba(255,255,255,0.14)" : "transparent" }}
                 >
-                  <Icon name="Calendar" size={14} color={composerSchedule ? "#FBBF24" : "rgba(255,255,255,0.6)"} />
-                  <Text className={`text-xs font-medium ${composerSchedule ? "text-amber-400" : "text-white/60"}`} numberOfLines={1}>
+                  <Icon name="Calendar" size={14} color={composerSchedule ? "#FFFFFF" : "rgba(255,255,255,0.6)"} />
+                  <Text className={`text-xs font-medium ${composerSchedule ? "text-white" : "text-white/60"}`} numberOfLines={1}>
                     {composerSchedule
                       ? composerSchedule.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
                       : t("upload.liveTiming.later", { defaultValue: "Schedule for later" })}
@@ -4313,7 +4313,7 @@ export default function UploadScreen() {
               accessibilityRole="button"
               accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
             >
-              <Icon name="Calendar" size={18} color={composerSchedule ? "#fbbf24" : "rgba(255,255,255,0.7)"} />
+              <Icon name="Calendar" size={18} color={composerSchedule ? "#FFFFFF" : "rgba(255,255,255,0.7)"} />
             </TouchableOpacity>
           )}
         </View>
@@ -4666,34 +4666,38 @@ export default function UploadScreen() {
         <View className="px-4 pb-2">
           {/* Stays tappable while something is missing, so the tap can say what
               (handleGoLive); it looks dimmed until ready. */}
-          <TouchableOpacity
-            onPress={handlePost}
-            disabled={postInFlight}
-            activeOpacity={0.8}
-            className="rounded-xl items-center justify-center"
-            accessibilityRole="button"
-            accessibilityLabel={composerSchedule ? t("upload.schedule") : t("upload.goLive")}
-            style={{
-              height: 44,
-              borderRadius: 12,
-              flexDirection: "row",
-              gap: 8,
-              backgroundColor: composerSchedule ? '#F59E0B' : '#DC2626',
-              opacity: (isLiveMode ? canGoLive : canPost) ? 1 : 0.7,
-            }}
-          >
-            {/* White on red in every theme: the light pass would turn the words to ink. */}
-            <KeepDarkScope>
-              {postInFlight ? (
-                <ActivityIndicator size="small" color={composerSchedule ? '#000' : '#fff'} />
-              ) : (
-                <Icon name={composerSchedule ? "Calendar" : "Radio"} size={18} color={composerSchedule ? '#000' : '#fff'} />
-              )}
-              <Text className="font-semibold text-sm" style={{ color: composerSchedule ? '#000' : '#fff' }} numberOfLines={1}>
-                {composerSchedule ? t("upload.schedule") : t("upload.goLive")}
-              </Text>
-            </KeepDarkScope>
-          </TouchableOpacity>
+          {composerSchedule ? (
+            <PrimaryButton
+              title={t("upload.schedule")}
+              icon="Calendar"
+              onPress={handlePost}
+              loading={postInFlight}
+              style={{ opacity: (isLiveMode ? canGoLive : canPost) ? 1 : 0.7 }}
+            />
+          ) : (
+            <TouchableOpacity
+              onPress={handlePost}
+              disabled={postInFlight}
+              activeOpacity={0.8}
+              className="rounded-xl items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={t("upload.goLive")}
+              style={{
+                height: 44,
+                borderRadius: 12,
+                flexDirection: "row",
+                gap: 8,
+                backgroundColor: '#DC2626',
+                opacity: (isLiveMode ? canGoLive : canPost) ? 1 : 0.7,
+              }}
+            >
+              {/* White on red in every theme: the light pass would turn the words to ink. */}
+              <KeepDarkScope>
+                {postInFlight ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="Radio" size={18} color="#fff" />}
+                <Text className="font-semibold text-sm" style={{ color: '#fff' }} numberOfLines={1}>{t("upload.goLive")}</Text>
+              </KeepDarkScope>
+            </TouchableOpacity>
+          )}
         </View>
       )}
       </Animated.View>

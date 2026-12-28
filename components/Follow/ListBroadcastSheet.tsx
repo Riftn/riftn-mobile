@@ -17,6 +17,7 @@ import { FIELD_TEXT } from "../../theme/inputs";
 import { useWebSocketApi } from "../../context/WebSocketContext";
 import { getMyPosts } from "../../services/user.service";
 import { parseDehubLink, SHARE_ORIGIN } from "../../libs/dehub-links";
+import StatusNote from '../ui/StatusNote';
 import {
   BroadcastRefused,
   broadcastText,
@@ -31,7 +32,6 @@ import {
 
 type Stage = "compose" | "checking" | "preview" | "sending" | "done";
 const MUTED = "#A1A1AA";
-const WARN = "#FCD34D";
 
 interface Props {
   kind: BroadcastKind | null;
@@ -214,8 +214,8 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
               {t("network.broadcast.peopleSelected", { count: people.length })}
               {duplicates > 0 ? ` · ${t("network.broadcast.duplicates", { count: duplicates })}` : ""}
             </Text>
-            {tooMany ? <Text style={{ color: WARN, fontSize: 13 }}>{t("network.broadcast.tooMany", { count: LIST_PER_SEND })}</Text> : null}
-            {refusal ? <Text style={{ color: WARN, fontSize: 13 }}>{refusal}</Text> : null}
+            {tooMany ? <StatusNote alert>{t("network.broadcast.tooMany", { count: LIST_PER_SEND })}</StatusNote> : null}
+            {refusal ? <StatusNote alert>{refusal}</StatusNote> : null}
             <View style={{ flexDirection: "row" }}>
               {primary(t("network.broadcast.review"), () => void check(), !ready || stage === "checking", stage === "checking")}
             </View>
@@ -250,7 +250,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
                 {failed > 0 ? ` · ${t("network.broadcast.doneFailed", { count: failed })}` : ""}
               </Text>
             ) : null}
-            {refusal ? <Text style={{ color: WARN, fontSize: 13 }}>{refusal}</Text> : null}
+            {refusal ? <StatusNote alert>{refusal}</StatusNote> : null}
             <View style={{ flexDirection: "row", gap: 8 }}>
               {stage === "preview" ? (
                 <KitButton variant="quiet" label={t("network.broadcast.edit")} onPress={() => { setStage("compose"); setRefusal(null); }} style={{ flex: 1 }} />

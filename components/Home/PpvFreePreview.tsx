@@ -7,6 +7,7 @@ import { apiClient } from '../../libs/api.client';
 import GlassModal from '../ui/GlassModal';
 import { KitButton } from '../page/PageKit';
 import SkeletonBlock from '../Feed/SkeletonBlock';
+import LoadErrorState from '../ui/LoadErrorState';
 
 export function PpvPreviewButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
@@ -31,14 +32,13 @@ export function PpvPreviewSheet({ tokenId, signedIn, open, onClose }: {
           {t('ppvPreview.title', { defaultValue: 'Free video preview' })}
         </Text>
         {open && <PreviewPlayer tokenId={tokenId} signedIn={signedIn} />}
-        <KitButton label={t('common.close')} onPress={onClose} />
+        <KitButton variant="quiet" label={t('common.close')} onPress={onClose} />
       </View>
     </GlassModal>
   );
 }
 
 function PreviewPlayer({ tokenId, signedIn }: { tokenId: string; signedIn: boolean }) {
-  const { t } = useTranslation();
   const [url, setUrl] = useState('');
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -57,15 +57,7 @@ function PreviewPlayer({ tokenId, signedIn }: { tokenId: string; signedIn: boole
   return (
     <View className="items-center justify-center overflow-hidden rounded-xl bg-theme-neutrals-900" style={{ aspectRatio: 16 / 9 }}>
       {failed ? (
-        <View className="gap-2 px-3">
-          <Text accessibilityLiveRegion="polite" className="text-center text-sm text-theme-neutrals-100">
-            {t('ppvPreview.unavailable', { defaultValue: 'Preview unavailable' })}
-          </Text>
-          <KitButton
-            label={t('ppvPreview.retry', { defaultValue: 'Try again' })}
-            onPress={() => { setFailed(false); setUrl(''); setAttempt(value => value + 1); }}
-          />
-        </View>
+        <LoadErrorState compact onRetry={() => { setFailed(false); setUrl(''); setAttempt(value => value + 1); }} />
       ) : url ? (
         <Clip url={url} onError={onError} />
       ) : (

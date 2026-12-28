@@ -1,3 +1,4 @@
+import GrowingInput from "../components/ui/GrowingInput";
 import { CharCount } from "../components/ui/CharCount";
 import { Modal as NightOfficeModal } from "react-native";
 import type * as DeskSpeechModule from "expo-speech";
@@ -1663,9 +1664,11 @@ function FeatureRequestsBoard() {
               }} />
             {!!recipient && <View style={{padding:14, gap:10}}>
               <Text style={{color:"#aff"}}>{recipient}</Text>
-              <TextInput value={officeText} onChangeText={setOfficeText} maxLength={DESC_MAX}
-                placeholder={t("hq.prompt","Describe a change for the team…")} placeholderTextColor="#adbcca"
-                style={{color:"#fff", fontSize:16, padding:10, backgroundColor:"#142636",borderRadius:12}} />
+              <View style={{padding:10, backgroundColor:"#142636",borderRadius:12}}>
+                <GrowingInput value={officeText} onChangeText={setOfficeText} maxLength={DESC_MAX} line={22}
+                  placeholder={t("hq.prompt","Describe a change for the team…")} placeholderTextColor="#adbcca"
+                  style={{color:"#fff", fontSize:16}} />
+              </View>
               <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center"}}>
                 <HoldToTalkButton wallet={user ? (user.walletAddress || user.address)?.toLowerCase() : undefined}
                   beforeStart={() => { stopReading(); if (isAuthed) return false; closeOffice(); openSignIn(); return true; }}

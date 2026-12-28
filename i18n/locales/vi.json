@@ -860,9 +860,7 @@
     "c9a9639463c2": "Video",
     "ca01201adaea": "Apple Keynote",
     "ca3f58203ed3": "Video và âm thanh từ văn bản, hình ảnh, hoặc khung bắt đầu và kết thúc",
-    "ca7842e53ac8": "riftn.com",
     "caac88c81c38": "Đã có trong ngôn ngữ của bạn",
-    "cc4b56f61014": "Tìm hiểu thêm tại",
     "cc54b50c5162": "Chỉnh sửa bài đăng",
     "cc65f4a45ebf": "Tính cách phù hợp với âm thanh được đồng bộ hóa",
     "cca21847e6f7": "Cộng sản",
@@ -4000,9 +3998,7 @@
     "unlockFor": "Mở khoá với giá",
     "bountyTitle": "Phần thưởng bounty",
     "firstViews": "{{count}} lượt xem đầu tiên",
-    "rewardedWatching": "Được thưởng khi xem",
     "firstComments": "{{count}} bình luận đầu tiên",
-    "rewardedEngaging": "Được thưởng khi tương tác",
     "rewardPerUser": "Thưởng cho mỗi người dùng",
     "totalBountyPool": "Tổng quỹ bounty",
     "gatedTitle": "Nội dung giới hạn",
@@ -4625,7 +4621,6 @@
     "sixDigitCode": "Mã 6 chữ số",
     "verify": "Xác minh",
     "resendCode": "Gửi lại mã",
-    "noImportedAccounts": "Chưa có tài khoản nào được nhập.",
     "importedAccount": "Tài khoản đã nhập",
     "useAccount": "Dùng tài khoản {{name}}",
     "removeAccount": "Xóa tài khoản {{name}}",
@@ -5781,7 +5776,6 @@
     "attachUploadFailed": "Không thể đính kèm tệp đó. Hãy kiểm tra kết nối và thử lại.",
     "reportComment": "Báo cáo bình luận",
     "reportCommentTitle": "Báo cáo nhận xét này",
-    "reportCommentDescription": "Hãy cho chúng tôi biết nhận xét này có vấn đề gì và người kiểm duyệt của chúng tôi sẽ xem xét.",
     "reportCommentAlready": "Bạn đã báo cáo nhận xét này.",
     "reportReasonPlaceholder": "Thêm bất kỳ thông tin nào giúp chúng tôi xem xét (không bắt buộc)",
     "discardTitle": "Bỏ bình luận của bạn?",
@@ -13160,8 +13154,6 @@
     "requestVotes_other": "{{compact}} phiếu"
   },
   "report": {
-    "whyVideo": "Tại sao bạn báo cáo video này?",
-    "whyUser": "Tại sao bạn báo cáo quảng cáo này?",
     "submitFailed": "Không thể gửi báo cáo",
     "alreadyReported": "Bạn đã báo cáo điều này. Chúng tôi đang xem xét.",
     "additionalDetails": "Thông tin bổ sung (không bắt buộc)",
@@ -13188,8 +13180,7 @@
       "hate_speech": "Ngôn từ kích động thù địch",
       "violence": "Bạo lực",
       "scam_or_fraud": "Lừa đảo hoặc gian lận"
-    },
-    "whyName": "Tại sao bạn báo cáo {{name}}?"
+    }
   },
   "affiliateLanding": {
     "title": "Tùy chỉnh trang mời của bạn",

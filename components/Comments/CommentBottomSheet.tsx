@@ -1,10 +1,11 @@
 import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
-import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Alert, View, Text, Modal, Pressable, useWindowDimensions, StyleSheet, Keyboard, Platform } from "react-native";
 import { useBackPress } from "../../hooks/useBackPress";
 import { useTranslation } from "react-i18next";
 import Animated, {
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -26,6 +27,7 @@ import RepostTab from "./RepostTab";
 import QuoteTab from "./QuoteTab";
 import useKeyboard from "../../hooks/useKeyboard";
 import { ScreenSpaceWindowContext } from "../../hooks/useComposerKeyboard";
+import { useKeyboardRide } from "../../hooks/useKeyboardRide";
 import type { PostCreator } from "../../libs/impersonation";
 import { useAppTheme } from "../../context/ThemeContext";
 import { SheetFrost } from "../theme/CardFrost";
@@ -56,7 +58,12 @@ const ListContextResetter = require('@react-native/virtualized-lists').default
 interface CommentBottomSheetProps {
   /** Render within a shorts split view instead of covering the player. */
   inlineHeight?: number;
-  bottomOffset?: number;
+  /** Inline only: how tall the sheet may get while someone types in it. */
+  inlineMost?: number;
+  /** Inline only: what the page keeps under itself (the app's bottom bar). */
+  inlineUnder?: number;
+  /** Inline only: the page it is on, whose fit to the keys is remembered. */
+  inlinePlace?: string;
   /** The sheet's slide offset (0 = fully open, the sheet height = gone). Pass
    *  one in to move something else in lockstep with the sheet, e.g. the shorts
    *  player resizing as the split opens, closes and follows a drag. */
@@ -85,6 +92,19 @@ interface CommentBottomSheetProps {
   /** Split only: window y where the post above ends. The sheet grows up to
    *  meet it (up to the full sheet height), so nothing shows in between. */
   splitTopY?: number;
+}
+
+/**
+ * The keys under the inline sheet. Shorts is a page, not a Modal, so its
+ * sheet has the page's window and can follow the keys frame by frame, the way
+ * a chat does. The line it draws is the composer's lower edge: once the keys
+ * settle, that is measured and any gap left is eased out.
+ */
+function InlineKeys({ keys, under, place }: { keys: SharedValue<number>; under: number; place: string }) {
+  const { ref, lift } = useKeyboardRide(`comments:${place}:${under}`, under);
+  useAnimatedReaction(() => lift.value, (now) => { keys.value = now; });
+  useLayoutEffect(() => () => { keys.value = 0; }, [keys]);
+  return <View ref={ref} collapsable={false} pointerEvents="none" style={glassStyles.keysEdge} />;
 }
 
 /** A busy phone can take seconds to reach the list: its shape stands in then,
@@ -140,7 +160,9 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   forKids = false,
   postCreator,
   inlineHeight,
-  bottomOffset = 0,
+  inlineMost = 0,
+  inlineUnder = 0,
+  inlinePlace = "shorts",
   slideOffset,
   split = false,
   splitTopY,
@@ -189,13 +211,15 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   // the comments above the box stay in view. On Android it does that with the
   // keys, off the JS thread: lifted by a render, the box stood under them for a
   // moment and then jumped, and hung in the air when they left.
-  const rides = Platform.OS === "android" && !inline;
-  const keys = useKeyboardSpace();
+  const rides = Platform.OS === "android" || inline;
+  const sheetKeys = useKeyboardSpace();
+  const inlineKeys = useSharedValue(0);
+  const keys = inline ? inlineKeys : sheetKeys;
   const { isVisible: kbVisible } = useKeyboard();
   const expandForKeyboard = !inline && !rides && kbVisible;
-  const sheetMost = Math.max(SHEET_HEIGHT, screenHeight - insets.top - topGestureGap(insets.top));
-  const grown = useAnimatedStyle(() => ({ height: Math.min(sheetMost, SHEET_HEIGHT + keys.value) }), [sheetMost, SHEET_HEIGHT]);
-  const keysRoom = useAnimatedStyle(() => ({ height: keys.value }));
+  const sheetMost = Math.max(SHEET_HEIGHT, inline ? inlineMost : screenHeight - insets.top - topGestureGap(insets.top));
+  const grown = useAnimatedStyle(() => ({ height: Math.min(sheetMost, SHEET_HEIGHT + keys.value) }), [sheetMost, SHEET_HEIGHT, keys]);
+  const keysRoom = useAnimatedStyle(() => ({ height: keys.value }), [keys]);
 
   useOnOpen(visible, () => {
     setActiveTab("comments");
@@ -236,6 +260,8 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   }, [onClose]);
 
   const closeSheet = useCallback(() => {
+    // The keys leave with the sheet, which is taller while they are up.
+    Keyboard.dismiss();
     translateY.value = withTiming(SHEET_HEIGHT, {
       duration: 220,
       easing: Easing.in(Easing.cubic),
@@ -400,15 +426,16 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
           {activeTab === "reposts" && (
             <RepostTab tokenId={tokenId} />
           )}
+          {inline && <InlineKeys keys={inlineKeys} under={inlineUnder} place={inlinePlace} />}
           {rides && <Animated.View pointerEvents="none" style={[glassStyles.keysRoom, keysRoom]} />}
         </DraggableSheet>
       </GestureHandlerRootView>
   );
 
   if (inline) {
-    return <View style={{ position: "absolute", left: 0, right: 0, bottom: bottomOffset, height: SHEET_HEIGHT, overflow: "hidden" }}>
+    return <Animated.View style={[glassStyles.inline, { height: SHEET_HEIGHT }, grown]}>
       <ListContextResetter>{content}</ListContextResetter>
-    </View>;
+    </Animated.View>;
   }
   // navigationBarTranslucent: without it the Modal's window first opened short
   // of the navigation bar, painted that bar light grey and then grew to the
@@ -435,7 +462,9 @@ const glassStyles = StyleSheet.create({
     borderTopRightRadius: 20,
     overflow: "hidden",
   },
+  inline: { position: "absolute", left: 0, right: 0, bottom: 0, overflow: "hidden" },
   keysRoom: { flexShrink: 0 },
+  keysEdge: { height: 1, marginTop: -1 },
   overlay: {
     // The composer bar's colour (CommentSection), so the two never differ.
     backgroundColor: "#0C0C0E",

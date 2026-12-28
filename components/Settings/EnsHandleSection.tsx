@@ -62,6 +62,7 @@ import {
   type EnsPreview,
 } from '../../services/ens.service';
 import { errorLine } from '../../libs/friendly-error';
+import StatusNote from '../ui/StatusNote';
 
 const shortAddress = (address: string) =>
   address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -337,12 +338,12 @@ export function EnsHandleSection() {
                   })}
                 </Text>
                 {preview.held ? (
-                  <Text className="text-amber-400 text-xs leading-5 mt-1">
+                  <StatusNote style={{ marginTop: 6 }}>
                     {t(
                       'settings.ensHeld',
                       'Another Riftn account already wears this name. If it has changed hands on-chain since, proving it now takes it back.',
                     )}
-                  </Text>
+                  </StatusNote>
                 ) : null}
                 <TouchableOpacity
                   onPress={startChallenge}

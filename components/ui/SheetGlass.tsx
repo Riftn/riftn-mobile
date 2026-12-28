@@ -113,7 +113,12 @@ export default function SheetGlass({ blur = true, backdropBlurred = false, every
   /** Glass in the themes whose drawers are otherwise solid, pale where the theme is light. */
   everyTheme?: boolean;
 }) {
-  const { theme, colors, isLight } = useAppTheme();
+  const { theme, colors, isLight, skin } = useAppTheme();
+  // Over scenery every drawer wears the theme's glass, a player's or a live's too.
+  if (skin && !everyTheme) {
+    const ThemeSurface = require("./ThemeSurface").default;
+    return <ThemeSurface />;
+  }
   if (everyTheme && isLight) {
     return (
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>

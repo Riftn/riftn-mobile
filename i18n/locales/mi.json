@@ -2168,9 +2168,7 @@
     "c9a9639463c2": "Ngā ataata",
     "ca01201adaea": "Apple Keynote",
     "ca3f58203ed3": "Ataata me te oro mai i te kuputuhi, ngā whakaahua, ngā anga tīmata me te anga mutunga rānei",
-    "ca7842e53ac8": "riftn.com",
     "caac88c81c38": "Kei tō reo kē",
-    "cc4b56f61014": "Ako atu i roto i",
     "cc54b50c5162": "Whakatika Pou",
     "cc65f4a45ebf": "Ngā āhuatanga e hāngai ana ki te ororongo synced",
     "cca21847e6f7": "Ko te Communist",
@@ -3941,9 +3939,7 @@
     "unlockFor": "Wetewete mō",
     "bountyTitle": "Utu whakapai",
     "firstViews": "{{count}} tirohanga tuatahi",
-    "rewardedWatching": "Whiwhi utu mō te mātakitaki",
     "firstComments": "{{count}} tākupu tuatahi",
-    "rewardedEngaging": "Whiwhi utu mō te whai wāhi",
     "rewardPerUser": "Utu ia kaiwhakamahi",
     "totalBountyPool": "Pūtea utu katoa",
     "gatedTitle": "Ihirangi raka",
@@ -4567,7 +4563,6 @@
     "sixDigitCode": "Waehere mati 6",
     "verify": "Whakaū",
     "resendCode": "Tukuna anō te waehere",
-    "noImportedAccounts": "Kāore anō he pūkete kua kawemai.",
     "importedAccount": "Pūkete kawemai",
     "useAccount": "Whakamahia te pūkete {{name}}",
     "removeAccount": "Tangohia te pūkete {{name}}",
@@ -5727,7 +5722,6 @@
     "attachUploadFailed": "Kāore i taea te tāpiri i taua kōnae. Tirohia tō hononga, ka ngana anō.",
     "reportComment": "Ngā kōrero pūrongo",
     "reportCommentTitle": "Whakapuaki i tenei korero",
-    "reportCommentDescription": "Korero mai ki a matou he aha te he ki tenei korero, a ka arotakehia e o maatau kaiwhakawhanake.",
     "reportCommentAlready": "Kua korerotia e koe tenei kōrero.",
     "reportReasonPlaceholder": "Tāpirihia he taipitopito e āwhina ana i a mātou ki te arotake i a ia (kōwhiringa)",
     "discardTitle": "Whakakorea tō kōrero?",
@@ -12988,8 +12982,6 @@
     "requestVotes_other": "{{compact}} pōti"
   },
   "report": {
-    "whyVideo": "He aha koe i whakaatu ai i tenei ataata?",
-    "whyUser": "He aha koe i whakaatu ai i tenei kaiwhakamahi?",
     "submitFailed": "Kaore i taea te tuku i te ripoata",
     "alreadyReported": "Kua korerotia e koe tenei. Ka arotakehia e matou.",
     "additionalDetails": "Ētahi atu taipitopito (kōwhiringa)",
@@ -13016,8 +13008,7 @@
       "hate_speech": "Kōrero kino",
       "violence": "Te tūkino",
       "scam_or_fraud": "Te tinihanga, te tinihanga rānei"
-    },
-    "whyName": "He aha koe e pūrongo ana mō te {{name}}?"
+    }
   },
   "affiliateLanding": {
     "title": "Whakaritea tō whārangi pōwhiri",

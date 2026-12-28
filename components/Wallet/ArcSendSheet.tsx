@@ -1,11 +1,11 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { View, Text, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ethers } from "ethers";
 import GlassModal from "../ui/GlassModal";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
+import { ButtonLoader } from "../DeHubLoader";
+import { KitButton } from "../page/PageKit";
 import AddressInputTools from "../common/AddressInputTools";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -62,8 +62,8 @@ const ArcSendSheet: React.FC<ArcSendSheetProps> = ({ open, onClose, address, bal
   };
 
   return (
-    <GlassModal visible={open} onClose={close} presentation="center" blurIntensity={40}>
-      <View className="p-6 gap-5">
+    <GlassModal visible={open} onClose={close} presentation="bottom" scrollable dismissible={!sending}>
+      <View className="p-5 gap-5">
         <Text className="text-white font-bold text-xl">{t("transfer.arcTitle")}</Text>
         <View>
           <Text className="text-base text-white mb-2">
@@ -101,26 +101,15 @@ const ArcSendSheet: React.FC<ArcSendSheetProps> = ({ open, onClose, address, bal
           )}
           {toSelf && <Text className="text-xs text-white/80 mt-1">{t("transfer.toSelfHint")}</Text>}
         </View>
-        <View className="flex-row items-center justify-center gap-3">
-          <AccentButtonGradient>
-            <TouchableOpacity
-              disabled={!canSend}
-              onPress={handleSend}
-              className={`flex-row items-center gap-2 px-5 h-11 rounded-xl bg-transparent ${!canSend ? "opacity-60" : ""}`}
-            >
-              {sending ? <ActivityIndicator color="#fff" /> : <Ionicons name="arrow-up" size={18} color="#fff" />}
-              <Text className="text-white font-semibold">
-                {sending ? t("transfer.transferring") : t("assets.send")}
-              </Text>
-            </TouchableOpacity>
-          </AccentButtonGradient>
-          <TouchableOpacity
-            disabled={sending}
-            onPress={close}
-            className={`px-5 h-11 rounded-xl bg-theme-neutrals-700 items-center justify-center ${sending ? "opacity-60" : ""}`}
-          >
-            <Text className="text-white font-semibold">{t("common.cancel")}</Text>
-          </TouchableOpacity>
+        <View className="flex-row gap-3">
+          <KitButton variant="quiet" label={t("common.cancel")} onPress={close} disabled={sending} style={{ flex: 1 }} />
+          <KitButton
+            label={sending ? t("transfer.transferring") : t("assets.send")}
+            icon={sending ? <ButtonLoader /> : undefined}
+            onPress={handleSend}
+            disabled={!canSend}
+            style={{ flex: 1 }}
+          />
         </View>
       </View>
     </GlassModal>

@@ -34,6 +34,7 @@ import {
 } from "../../libs/live-overlay/rules";
 import { Chips, FIELD, Label } from "./WidgetSettingsForm";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import StatusNote from '../ui/StatusNote';
 
 export const myRulesKey = ["my-overlay-rules"] as const;
 
@@ -152,7 +153,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
         </TouchableOpacity>
       )}
 
-      {needsAlertWidget ? <Text className="text-amber-300 text-xs">{t("liveStudio.rules.needsAlertWidget")}</Text> : null}
+      {needsAlertWidget ? <StatusNote>{t("liveStudio.rules.needsAlertWidget")}</StatusNote> : null}
 
       <View className="flex-row items-center justify-end gap-3">
         {dirty ? <Text className="text-theme-neutrals-400 text-xs">{t("liveStudio.unsaved")}</Text> : null}

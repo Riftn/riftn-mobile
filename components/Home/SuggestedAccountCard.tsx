@@ -10,8 +10,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *   • the avatar over the banner's lower edge, name + badge, @handle
  *   • two lines of bio, or "No bio yet"
  *   • the faces and names of people you follow who follow them, when any do
- *   • follower count and a solid Follow button in the theme's accent, reading
- *     Follow back when they already follow you
+ *   • follower count and Follow, drawn into the card's bottom right corner
+ *     with one hairline, reading Follow back when they already follow you
  *
  * Skinned themes draw the card in their own surface (skin.card). System,
  * System Light and Minimal give each card a quiet bento: a faint fill and a
@@ -46,6 +46,11 @@ const AVATAR = 56;
 /** The quiet bento System, System Light and Minimal give each card. */
 const QUIET_FILL = "rgba(255,255,255,0.045)";
 const QUIET_EDGE = "rgba(255,255,255,0.09)";
+
+/** The corner's line on System Light; hsla so the tone pass leaves it dark. */
+const CORNER_LINE_LIGHT = "hsla(240,8%,5%,0.18)";
+/** The corner runs this far past the card, so only its top and left lines show. */
+const CORNER_BLEED = 2;
 
 /** Follow button, avatar ring and text per theme: the theme's one accent. */
 interface CardInk {
@@ -350,12 +355,25 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
             {showCount ? _copy("follow.followerCount", { defaultValue: "{{compact}} followers", compact: formatCompactNumber(followers) }) : ""}
           </Text>
           {isOwnAccount ? null : (
-            <ChromeFollowButton
-              label={followLabel}
-              done={done}
-              pending={isPending}
+            <TouchableOpacity
+              testID="suggestion-follow"
+              accessibilityRole="button"
+              activeOpacity={0.6}
               onPress={handleFollowToggle}
-            />
+              disabled={done}
+            >
+              <View
+                style={[
+                  styles.corner,
+                  { borderColor: isLight ? CORNER_LINE_LIGHT : withAlpha(ink.ink, 0.18) },
+                  (theme === "minimal" || square) && { borderTopLeftRadius: 0 },
+                  mono && { paddingLeft: 12, paddingRight: 12 + CORNER_BLEED },
+                ]}
+              >
+                {done ? <View style={isPending ? undefined : styles.followTick}><Icon name={isPending ? "Clock" : "Check"} size={13} color={ink.muted} /></View> : null}
+                <Text style={[styles.cornerLabel, { color: done ? ink.muted : ink.ink }, textMono]}>{followLabel}</Text>
+              </View>
+            </TouchableOpacity>
           )}
         </View>
       </View>
@@ -366,8 +384,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
 
 
 /**
- * The Follow button the cover cards carry, on its own so Explore's one-line
- * rows can use the same one: Riftn's chrome glass in the theme's accent,
+ * The Follow button on Explore's one-line rows: Riftn's chrome glass in the theme's accent,
  * squared on the square themes, a quiet fill with a tick once done.
  */
 export function ChromeFollowButton({
@@ -521,6 +538,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginTop: 10,
+    marginRight: -12 - CORNER_BLEED,
+    marginBottom: -12 - CORNER_BLEED,
+  },
+  corner: {
+    height: 42 + CORNER_BLEED,
+    paddingLeft: 18,
+    paddingRight: 16 + CORNER_BLEED,
+    paddingBottom: CORNER_BLEED,
+    borderWidth: 1,
+    borderTopLeftRadius: 22,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
+  cornerLabel: {
+    fontSize: 13,
+    fontWeight: "600",
   },
   count: {
     fontSize: 12,

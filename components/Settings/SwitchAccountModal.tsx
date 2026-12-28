@@ -221,9 +221,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
             <Text className="text-theme-neutrals-500 text-xs mt-2">{t("switchAccount.resolvesTo", { address: derivedAddress })}</Text>
           )}
           {isSameAsCurrent && (
-            <Text className="text-amber-400 text-xs mt-2">
-              {t("switchAccount.alreadyActive")}
-            </Text>
+            <StatusNote style={{ marginTop: 8 }}>{t("switchAccount.alreadyActive")}</StatusNote>
           )}
         </View>
 

@@ -160,7 +160,7 @@ export default function NotificationCatchUp({ wallet, open, onOpenChange, dismis
                         onPress={() => state.removeDraft(draft.index)} />
                     </View>
                     <Text className="text-sm text-theme-neutrals-400">{state.items[draft.index].preview}</Text>
-                    <TextInput value={draft.text} multiline editable={!disabled} maxLength={1000}
+                    <TextInput value={draft.text} multiline textAlignVertical="top" editable={!disabled} maxLength={1000}
                       accessibilityLabel={t('notifications.catchUp.editReply', { defaultValue: 'Edit reply to {{name}}', name: state.items[draft.index].sender })}
                       onChangeText={text => state.editDraft(draft.index, text)}
                       className="min-h-16 rounded-lg border border-theme-neutrals-700 p-2 text-sm text-theme-neutrals-100" />

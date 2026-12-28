@@ -233,5 +233,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: SEARCH_INSET,
   },
   searchInput: { flex: 1, minHeight: 44, paddingHorizontal: 0, fontSize: 15 },
-  searchNote: { paddingStart: SEARCH_INSET + SEARCH_ICON_SIZE + SEARCH_GAP, fontSize: 13, lineHeight: 18 },
+  searchNote: { fontSize: 13, lineHeight: 18 },
 });

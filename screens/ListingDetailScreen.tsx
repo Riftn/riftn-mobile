@@ -428,7 +428,7 @@ export default function ListingDetailScreen() {
                 onChangeText={setReviewText}
                 placeholder={t("stores.detail.reviewPlaceholder")}
                 placeholderTextColor="#8B8D90"
-                style={[styles.input, { marginTop: 10 }]}
+                style={[styles.input, { marginTop: 10, minHeight: 64, textAlignVertical: "top" }]}
                 multiline
               />
               <Pressable
