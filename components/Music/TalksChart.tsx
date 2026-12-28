@@ -32,7 +32,9 @@ const POSTS = 100;
 const TalksChart: React.FC<{
   /** Draws the player for a posted talk: the pages keep track of what is on screen in their own way. */
   renderPost: (post: GetNFTsResult, folded: boolean) => React.ReactNode;
-}> = ({ renderPost }) => {
+  full?: boolean;
+  onPick?: () => void;
+}> = ({ renderPost, full, onPick }) => {
   const { t } = useTranslation();
   const user = useUser();
   const address = user?.walletAddress || user?.address || undefined;
@@ -104,6 +106,8 @@ const TalksChart: React.FC<{
   return (
     <ChartShelf<TalkKind>
       compact
+      full={full}
+      onPick={onPick}
       icon="Mic"
       title={t("music.talks", { defaultValue: "Talks" })}
       sorts={sorts}

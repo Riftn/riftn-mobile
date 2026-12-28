@@ -461,6 +461,7 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
     listRef.current?.scrollToOffset({ offset: 0, animated });
     setDeckInView(true);
   }, []);
+  const openAtTop = useCallback(() => toTop(true), [toTop]);
   useEffect(() => {
     if (!feedRef) return;
     feedRef.current = { scrollToTop: () => toTop(true) };
@@ -512,11 +513,11 @@ const ImmersiveMusic: React.FC<ImmersiveMusicProps> = ({ active = true, scrollHa
       {tab === "radio" && (
         <View style={styles.chartTab}>
           <RadioFavoritesRow style={{ paddingBottom: 12 }} inset={SIDE} />
-          <View style={styles.chart}><RadioChart curated={stations} onRetryPicks={stationsFailed ? refetchStations : undefined} /></View>
+          <View style={styles.chart}><RadioChart full onPick={openAtTop} curated={stations} onRetryPicks={stationsFailed ? refetchStations : undefined} /></View>
         </View>
       )}
-      {tab === "talks" && <View style={[styles.chartTab, styles.chart]}><TalksChart renderPost={renderTalk} /></View>}
-      {tab === "stages" && <View style={[styles.chartTab, styles.chart]}><StagesChart /></View>}
+      {tab === "talks" && <View style={[styles.chartTab, styles.chart]}><TalksChart full onPick={openAtTop} renderPost={renderTalk} /></View>}
+      {tab === "stages" && <View style={[styles.chartTab, styles.chart]}><StagesChart full onPick={openAtTop} /></View>}
     </View>
   );
 

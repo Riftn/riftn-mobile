@@ -171,15 +171,14 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   const scrollLifecycle = useFeedScrollLifecycle(beginScroll, onScrollEnd, active);
   const { t } = useTranslation();
   const listRef = useRef<FlatList<any> | null>(null);
+  const toTop = useCallback(() => listRef.current?.scrollToOffset({ offset: 0, animated: true }), []);
   useEffect(() => {
     if (!feedRef) return;
-    feedRef.current = {
-      scrollToTop: () => listRef.current?.scrollToOffset({ offset: 0, animated: true }),
-    };
+    feedRef.current = { scrollToTop: toTop };
     return () => {
       feedRef.current = null;
     };
-  }, [feedRef]);
+  }, [feedRef, toTop]);
 
   const [tab, setTab] = useState<MusicSubTab>("all");
   const [chartSort, setChartSort] = useState<'trending' | 'popular' | 'new'>('trending');
@@ -339,7 +338,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   }), []);
 
   const renderShelf = useCallback(
-    (shelf: Shelf) => {
+    (shelf: Shelf, full = false) => {
       switch (shelf) {
         case "videos":
           return (
@@ -378,6 +377,8 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
             <ChartShelf
               compact
               minimise
+              full={full}
+              onPick={full ? toTop : undefined}
               icon="Disc3"
               title={t("music.audioUploads")}
               sorts={[
@@ -406,7 +407,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return <StagesChart />;
       }
     },
-    [curatedStations, curatedFailed, refetchCurated, audioUploads, loadingAudio, audioFailed, refetchAudio, videoChartFailed, refetchVideoChart, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
+    [curatedStations, curatedFailed, refetchCurated, audioUploads, loadingAudio, audioFailed, refetchAudio, videoChartFailed, refetchVideoChart, active, shelfVisibility, chartSort, videoChart, loadingVideoChart, videoChartSort, t, toTop,
       audioSearch, audioFound, videoSearch, videoFound, audioRow, videoRow],
   );
 
@@ -455,13 +456,13 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         return {
           data: ["talks"] as any[],
           keyExtractor: () => "shelf-talks",
-          renderItem: () => <TalksChart renderPost={renderTalk} />,
+          renderItem: () => <TalksChart full onPick={toTop} renderPost={renderTalk} />,
         };
       case "stages":
         return {
           data: ["stages"] as any[],
           keyExtractor: () => "stages",
-          renderItem: () => <StagesChart />,
+          renderItem: () => <StagesChart full onPick={toTop} />,
         };
       // Tracks is the audio chart on its own. The key matches All's audio
       // shelf, so the selected track plays when it is on screen.
@@ -469,7 +470,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         return {
           data: ["audio"] as any[],
           keyExtractor: () => "shelf-audio",
-          renderItem: () => renderShelf("audio"),
+          renderItem: () => renderShelf("audio", true),
         };
       default:
         return { data: [] as any[], keyExtractor: (_: any, i: number) => String(i), renderItem: () => null };
@@ -713,7 +714,7 @@ type RadioChartSort = "picks" | "played" | "voted" | "trending";
  * ranked by plays, votes or how fast it is climbing. The picked station
  * plays from its card.
  */
-export const RadioChart: React.FC<{ curated: RadioStation[]; onRetryPicks?: () => unknown }> = ({ curated, onRetryPicks }) => {
+export const RadioChart: React.FC<{ curated: RadioStation[]; onRetryPicks?: () => unknown; full?: boolean; onPick?: () => void }> = ({ curated, onRetryPicks, full, onPick }) => {
   const { t } = useTranslation();
   const [sort, setSort] = useState<RadioChartSort>("picks");
   const { data: top = [], isLoading, isLoadingError, refetch } = useQuery({
@@ -744,6 +745,8 @@ export const RadioChart: React.FC<{ curated: RadioStation[]; onRetryPicks?: () =
   });
   return (
     <ChartShelf
+      full={full}
+      onPick={onPick}
       icon="Radio"
       title={t("music.radioStations")}
       sorts={[

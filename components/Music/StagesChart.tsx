@@ -89,7 +89,7 @@ export const RecordedPanel: React.FC<{ space: RankedStage }> = ({ space }) => {
  * and most recent. Opens on Live when something is on, else Upcoming, else
  * Most listened.
  */
-const StagesChart: React.FC = () => {
+const StagesChart: React.FC<{ full?: boolean; onPick?: () => void }> = ({ full, onPick }) => {
   const { t } = useTranslation();
   const { liveSpaces, scheduledSpaces, pastSpaces, refreshSpaces, openModal, joinSpace, guestListenSpace, currentSpace } = useStages();
   const fallback: StagesChartSort = liveSpaces.length ? "live" : scheduledSpaces.length ? "upcoming" : "listened";
@@ -195,6 +195,8 @@ const StagesChart: React.FC = () => {
   return useMemo(
     () => (
       <ChartShelf
+        full={full}
+        onPick={onPick}
         icon="Mic"
         title={t("nav.stages")}
         sorts={sorts}
@@ -212,7 +214,7 @@ const StagesChart: React.FC = () => {
         renderSelected={renderSelected}
       />
     ),
-    [t, sorts, sort, rows, search, moreRows, searchingMore, loading, retry, renderSelected],
+    [t, sorts, sort, rows, search, moreRows, searchingMore, loading, retry, renderSelected, full, onPick],
   );
 };
 
