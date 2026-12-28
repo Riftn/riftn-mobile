@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { isChristmasDay } from '../../libs/christmasIntro';
+import { isChristmasDay } from '../../libs/christmasDay';
 
 /** Switch in place at local midnight and recheck after a suspended session. */
 export function useChristmasDay(): boolean {

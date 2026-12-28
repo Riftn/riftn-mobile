@@ -1,4 +1,3 @@
-// Shared by the Christmas intro canvas and the December 25 header.
 export const CROSS_GOLD = ['#ffedb6', '#ffda83', '#fff0bd', '#ecae49'];
 export const CROSS_PATH = [
   'M467.406,212.124C466.032,212.076 464.769,211.939 464.188,211.776C463.998,211.723 463.562,211.551 463.219,211.395C462.875,211.239',

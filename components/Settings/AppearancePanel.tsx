@@ -55,7 +55,6 @@ import { POST_LANDING_STYLES, isPostLandingStyle, type PostLandingStyle } from '
 import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
 import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
-import { isDecember } from '../../libs/christmasIntro';
 import { XmasPillDecor } from '../Christmas/XmasDecor';
 import { isChristmasDecorSeason } from '../../libs/christmasDecor';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
@@ -337,20 +336,6 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
-        {/* December only: the snowy intro when the app opens (libs/christmasIntro). */}
-        {isDecember(new Date()) ? (
-          <>
-            <SettingsAnchor id="christmas-intro">
-              <SettingsToggleRow
-                icon="Snowflake"
-                label={t('settings.christmasIntro')}
-                value={prefs.christmasIntro}
-                onValueChange={(v) => setAppPref('christmasIntro', v)}
-              />
-            </SettingsAnchor>
-            <Divider />
-          </>
-        ) : null}
         {/* Christmas snow, lights and icons; off by default, gone after 6 January (libs/christmasDecor). */}
         {isChristmasDecorSeason(new Date()) ? (
           <>
