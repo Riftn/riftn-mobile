@@ -39,6 +39,7 @@ import { getCategoriesCached, peekCategories } from "../services/nft.service";
 import {
   search,
   fetchSuggestions,
+  searchAccounts,
   getHistory,
   addToHistory,
   removeFromHistory,
@@ -393,6 +394,8 @@ const SearchScreen: React.FC = () => {
 
   // Suggestions & history
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  // People matching what is being typed, listed with their picture.
+  const [typedPeople, setTypedPeople] = useState<SearchAccountResult[]>([]);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [inputFocused, setInputFocused] = useState(false);
 
@@ -627,13 +630,20 @@ const SearchScreen: React.FC = () => {
     const q = searchQuery.trim();
     if (!q) {
       setSuggestions([]);
+      setTypedPeople([]);
       return;
     }
     if (hasSearched && q === lastQuery.current) return;
 
     const timer = setTimeout(async () => {
-      const sugg = await fetchSuggestions(q);
-      if (!cancelled) setSuggestions(sugg.slice(0, 5));
+      // Together, so the words don't jump down when the people arrive.
+      const [people, sugg] = await Promise.all([
+        searchAccounts(q, { limit: 5 }),
+        fetchSuggestions(q),
+      ]);
+      if (cancelled) return;
+      setTypedPeople(people.items.slice(0, 5));
+      setSuggestions(sugg.slice(0, 5));
     }, 300);
 
     return () => {
@@ -710,6 +720,7 @@ const SearchScreen: React.FC = () => {
           if (!current()) return;
           getHistory(userAddress).then(history => { if (current()) setSearchHistory(history); });
           setSuggestions([]);
+          setTypedPeople([]);
           lastQuery.current = q;
         }
 
@@ -770,6 +781,7 @@ const SearchScreen: React.FC = () => {
       setAccountsPagination(null);
       setContentPagination(null);
       setSuggestions([]);
+      setTypedPeople([]);
       setHasSearched(false);
       lastQuery.current = "";
     }
@@ -897,6 +909,7 @@ const SearchScreen: React.FC = () => {
     setAccountsPagination(null);
     setContentPagination(null);
     setSuggestions([]);
+    setTypedPeople([]);
     setHasSearched(false);
     lastQuery.current = "";
   }, [showHeader, setSearchQuery, searchQuery, invalidateSearch]);
@@ -1319,7 +1332,7 @@ const SearchScreen: React.FC = () => {
     }
 
     // Focused + >=threshold → suggestions
-    if (isTyping && suggestions.length > 0) {
+    if (isTyping && (suggestions.length > 0 || typedPeople.length > 0)) {
       return (
         // Same flat, full-width hairline rows as recent searches.
         <ScrollView
@@ -1331,6 +1344,11 @@ const SearchScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
         >
           <ThemePanel frost={12} className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
+            {typedPeople.map((person, index) => (
+              <View key={`person-${person.address}`} className="px-4">
+                <SearchAccountCard account={person} brief last={index === typedPeople.length - 1 && !suggestions.length} />
+              </View>
+            ))}
             {suggestions.map((item, index) => (
               <TouchableOpacity
                 key={`sugg-${index}`}

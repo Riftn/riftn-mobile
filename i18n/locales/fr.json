@@ -9486,6 +9486,7 @@
     "checkWrong": "Ce n'est pas celui-là. Regardez à nouveau le mot n° {{n}}.",
     "skipCheck": "Passer la vérification",
     "signingIn": "Connexion en cours…",
+    "stillSigningIn": "Cela prend plus de temps que d'habitude. Vous pouvez fermer cette fenêtre. Votre portefeuille est enregistré et la connexion continue.",
     "warnOwns": "Quiconque possède ces mots possède votre portefeuille.",
     "warnNeverAsk": "Riftn ne vous les demandera jamais.",
     "warnPaper": "Écrivez-les sur papier, pas dans une capture d'écran ni une app de notes.",

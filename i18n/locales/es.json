@@ -9482,6 +9482,7 @@
     "checkWrong": "Esa no es. Vuelve a mirar la palabra n.º {{n}}.",
     "skipCheck": "Omitir comprobación",
     "signingIn": "Iniciando sesión…",
+    "stillSigningIn": "Está tardando más de lo normal. Puedes cerrar esto. Tu billetera está guardada y seguiremos iniciando tu sesión.",
     "warnOwns": "Quien tenga estas palabras es dueño de tu monedero.",
     "warnNeverAsk": "Riftn nunca te las pedirá.",
     "warnPaper": "Escríbelas en papel, no en una captura de pantalla ni en una app de notas.",

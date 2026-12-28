@@ -66,12 +66,12 @@ import {
 import { provisionAndSignIn, markProvisionedIdentity } from "../../libs/provision-and-sign-in";
 import { decryptString, getPayloadKdf } from "../../libs/wallet-core/crypto";
 import { fetchWalletReliably } from "../../libs/wallet-core/store";
-import { getPendingWalletReplacement, completeWalletReplacement } from '../../libs/wallet-core/replacement';
+import { getPendingWalletReplacement, noteReplacementFinished } from '../../libs/wallet-core/replacement';
 import { deriveFromSecret, generateMnemonic12, isValidMnemonic } from "../../libs/wallet-core/derive";
 import { assertWalletAddress } from "../../libs/wallet-core/assert-wallet-address";
 import { createLocalEip1193ProviderForChain } from "../../services/localwallet.provider";
 import { setSigningProvider, setEoaSigningProvider, clearSigningProvider } from "../../libs/provider.registry";
-import { setupAAProvider } from "../../libs/wallet-core/smart-account";
+import { setupSmartAccountInTime } from "../../libs/wallet-core/smart-account-in-time";
 import { useWalletAuth } from "../../hooks/useWalletAuth";
 import { useScrollFieldIntoView } from "../../hooks/useScrollFieldIntoView";
 import { steadyHeight } from "../../libs/steady-height";
@@ -196,7 +196,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   // Supabase, and either the optional backup offer is still open or the Riftn
   // sign-in step failed (reused on retry so the saved row isn't overwritten by
   // a fresh mnemonic). See handleWalletCreate / handleWalletCreateConfirmed.
-  const pendingCreateRef = useRef<{ supabaseUserId: string; secret: string } | null>(null);
+  const pendingCreateRef = useRef<{ supabaseUserId: string; secret: string; saved?: { address: string; privateKey: string } } | null>(null);
   useEffect(() => {
     if (!readAuthTrace().auth_attempt_id) beginAuthTrace('undecided');
   }, []);
@@ -410,8 +410,10 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       let signInAddress = evmAddress;
       const eoaProvider: any = createLocalEip1193ProviderForChain(privateKey, effectiveChainId);
       let localProvider: any = eoaProvider;
+      // Outside the try: a stalled connection has to end in an error the
+      // person can retry, not in a sign-in as the bare key's address.
+      const aaProvider = await setupSmartAccountInTime(evmAddress, privateKey, effectiveChainId);
       try {
-        const aaProvider = await setupAAProvider(evmAddress, privateKey, effectiveChainId);
         if (aaProvider) {
           const accounts = (await aaProvider.request({ method: "eth_accounts" })) as string[];
           if (accounts?.[0]) {
@@ -504,7 +506,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
             }
           : undefined,
       });
-      if (replacing) await completeWalletReplacement(address);
+      if (replacing) await noteReplacementFinished(address);
       if (walletSetupRequest?.supabaseUserId) {
         await markProvisionedIdentity(walletSetupRequest.supabaseUserId);
       }
@@ -569,6 +571,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       pendingCreateRef.current = {
         supabaseUserId: walletSetupRequest.supabaseUserId,
         secret: created.secret,
+        saved: { address: created.address, privateKey: created.privateKey },
       };
       // Saved first, for password and biometric alike, so the optional backup
       // offer can be skipped or abandoned without losing anything. Sign-in
@@ -587,8 +590,8 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     const pending = pendingCreateRef.current;
     if (!walletSetupRequest || walletSetupRequest.mode !== "create" || !pending) return;
     // Already saved by handleWalletCreate; only the sign-in is left.
-    const saved = deriveFromSecret(pending.secret);
-    await finishWalletSetupSignIn(saved.ethAddress, saved.ethPrivateKey);
+    if (!pending.saved) return;
+    await finishWalletSetupSignIn(pending.saved.address, pending.saved.privateKey);
     pendingCreateRef.current = null;
   }, [walletSetupRequest, finishWalletSetupSignIn]);
 

@@ -74,6 +74,9 @@ export type WalletSetupRequest =
 
 export type CreateProtection = { kind: "password"; password: string } | { kind: "biometric" };
 
+/** After this long, a sign-in that is still running no longer holds the sheet shut. */
+const FINISH_SLOW_MS = 12_000;
+
 /**
  * What onCreate hands back. A new wallet made from a fresh mnemonic returns
  * that phrase and its address, already SAVED: the screen then offers an
@@ -376,6 +379,15 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
     // Biometric-only wallets get the sharper line: the phone is the only key.
     const [phraseDeviceOnly, setPhraseDeviceOnly] = useState(false);
     const [createdAddress, setCreatedAddress] = useState<string | null>(null);
+    // The sign-in after the backup offer is dragging on: offer a way out.
+    const [finishSlow, setFinishSlow] = useState(false);
+    const finishing = busy && !!recoveryPhrase;
+    useEffect(() => {
+      setFinishSlow(false);
+      if (!finishing) return;
+      const timer = setTimeout(() => setFinishSlow(true), FINISH_SLOW_MS);
+      return () => clearTimeout(timer);
+    }, [finishing]);
     // biometric-unlock fallback: a phrase or private key typed in to recover a
     // wallet whose device wrap key is gone.
     const [restoreSecret, setRestoreSecret] = useState("");
@@ -539,6 +551,8 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         setBusy(true);
         setError(null);
         try {
+          // Let "Signing you in…" reach the screen before the work starts.
+          await new Promise<void>((resolve) => setTimeout(resolve, 32));
           if (backedUp && createdAddress && request?.mode === "create") {
             // Never throws; a failed write only means a later reminder.
             await markBackedUp(request.supabaseUserId, createdAddress);
@@ -558,7 +572,12 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
     );
 
     const handleClose = useCallback(() => {
-      if (busy) return;
+      if (busy) {
+        // The wallet is saved and the sign-in carries on by itself, so a slow
+        // one may leave the screen. Nothing is cancelled.
+        if (finishSlow) onClose();
+        return;
+      }
       // Closing the backup offer is a skip, not a cancel: the wallet is
       // already saved. After a failed finish it closes for real, so a
       // backend outage cannot trap the user here.
@@ -568,7 +587,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
       }
       reset();
       onClose();
-    }, [busy, onClose, reset, recoveryPhrase, onCreateConfirmed, error, finishCreate]);
+    }, [busy, finishSlow, onClose, reset, recoveryPhrase, onCreateConfirmed, error, finishCreate]);
 
     /** Hand a freshly saved wallet's phrase to the backup offer. */
     const offerBackup = useCallback(
@@ -785,7 +804,9 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
     }, [canReset, busy, onResetWallet]);
 
     const title =
-      recoveryPhrase
+      finishing
+        ? t("walletBackup.signingIn")
+        : recoveryPhrase
         ? backupStage === "offer"
           ? t("walletBackup.offerTitle")
           : backupStage === "words"
@@ -822,7 +843,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         // is the Cancel button below. On the backup offer the wallet is
         // already saved and handleClose turns a dismiss into "Skip for now",
         // so that stage stays dismissible.
-        dismissible={!busy && !!recoveryPhrase}
+        dismissible={(!busy || finishSlow) && !!recoveryPhrase}
       >
         <ScrollView
           style={{ flexShrink: 1 }}
@@ -835,7 +856,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
               "Skip for now" finishes sign-in straight away. A biometric-only
               wallet gets the blunter line, because its wrap key never leaves
               this phone and the words are the only other way back in. */}
-          {recoveryPhrase && backupStage === "offer" && (
+          {recoveryPhrase && !busy && backupStage === "offer" && (
             <View>
               <Text style={[authText.body, { marginBottom: 20 }]}>
                 {phraseDeviceOnly ? t("walletBackup.offerBodyDeviceOnly") : t("walletBackup.offerBody")}
@@ -860,21 +881,26 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
             </View>
           )}
 
-          {recoveryPhrase && backupStage === "words" && (
+          {recoveryPhrase && !busy && backupStage === "words" && (
             <View>
-              <RecoveryPhraseGrid phrase={recoveryPhrase} disabled={busy} />
+              <RecoveryPhraseGrid phrase={recoveryPhrase} />
               <RecoveryPhraseWarnings />
+              <AuthErrorNotice message={error} style={{ marginTop: 12 }} />
               <AuthButton
                 variant="primary"
                 label={t("walletBackup.wroteThemDown")}
                 onPress={() => setBackupStage("check")}
-                disabled={busy}
                 style={{ marginTop: 20 }}
+              />
+              <AuthTextButton
+                label={t("walletBackup.skipForNow")}
+                onPress={() => void finishCreate(false)}
+                style={{ marginTop: 8 }}
               />
             </View>
           )}
 
-          {recoveryPhrase && backupStage === "check" && (
+          {recoveryPhrase && !busy && backupStage === "check" && (
             <View>
               <RecoveryPhraseCheck
                 phrase={recoveryPhrase}
@@ -886,10 +912,20 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
             </View>
           )}
 
-          {recoveryPhrase && busy && (
-            <Text style={[authText.caption, { marginTop: 12, textAlign: "center" }]}>
-              {t("walletBackup.signingIn")}
-            </Text>
+          {/* The choice is made: the sheet says what is happening instead of
+              holding up two greyed-out buttons that look stuck. */}
+          {finishing && (
+            <ActivityIndicator
+              accessibilityLabel={t("walletBackup.signingIn")}
+              color={authColors.label}
+              style={{ marginVertical: 28 }}
+            />
+          )}
+          {finishing && finishSlow && (
+            <View>
+              <Text style={[authText.body, { textAlign: "center" }]}>{t("walletBackup.stillSigningIn")}</Text>
+              <AuthTextButton label={t("common.close")} onPress={handleClose} style={{ marginTop: 8 }} />
+            </View>
           )}
 
           {mode === "create" && !recoveryPhrase && biometricAvailable === null && (
@@ -1434,7 +1470,8 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
             </View>
           )}
 
-          {!recoveryPhrase && (
+          {/* After a failed finish this closes for real (see handleClose). */}
+          {(!recoveryPhrase || (!!error && !busy)) && (
             <AuthTextButton
               label={t("common.cancel")}
               onPress={handleClose}

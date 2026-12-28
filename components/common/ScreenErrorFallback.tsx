@@ -215,7 +215,7 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
     // own profile too: its swipe used to do nothing unless the menu opened it.
     const backToHome = route.name !== ScreenNames.Home && (!photoSurface || Platform.OS === "ios") && navigation.canGoBack();
     const homeKey = state.routes.find((tab) => tab.name === ScreenNames.Home)?.key ?? null;
-    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface} backToHome={backToHome} homeKey={route.name === ScreenNames.Home ? null : homeKey}>{body}</TabSwipeBack>;
+    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface} edgeOnly={route.name === ScreenNames.Explore} backToHome={backToHome} homeKey={route.name === ScreenNames.Home ? null : homeKey}>{body}</TabSwipeBack>;
   }
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
@@ -225,10 +225,12 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
 ><MediaSteadyPage name={String(route.name)} routeKey={route.key} presentation={(options as any)?.presentation} overWindow={overWindow} onSheet={isPostOverSheet(route)} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
 }
 
-function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey, children }: {
+function TabSwipeBack({ routeKey, navigation, photoSurface, edgeOnly, backToHome, homeKey, children }: {
   routeKey: string;
   navigation: { isFocused: () => boolean; goBack: () => void };
   photoSurface: boolean;
+  /** Explore: people swipe across its rows, so only the screen's edge goes back. */
+  edgeOnly: boolean;
   backToHome: boolean;
   homeKey: string | null;
   children: ReactNode;
@@ -246,6 +248,7 @@ function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey,
     onBack={armed ? () => navigation.goBack() : undefined}
     allowIOS={photoSurface || armed}
     protectSideways
+    edgeOnly={edgeOnly}
     slide={slide}
     peekKey={slide && backToHome && !returnTrip ? homeKey : null}
     focused={focused}

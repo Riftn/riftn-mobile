@@ -19,9 +19,10 @@ import { useUser } from "../../context/AuthContext";
 import { useBannedAccount } from "../../hooks/useBannedAccount";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import {
-  findAppTokenRecipient, newAppTokenKey, sendAppTokens,
+  findAppTokenRecipient, getOlderAppTokenEntries, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
 } from "../../services/app-tokens.service";
+import { KitButton } from "../page/PageKit";
 import LoadErrorState from "../ui/LoadErrorState";
 import { toastError } from "../../libs/toast";
 
@@ -305,9 +306,39 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
   );
 }
 
+/** How many movements the server sends at a time. */
+const HISTORY_PAGE = 30;
+
+/** Everything before the first page, a page at a time. Starts over when the newest movement changes. */
+function useOlderEntries(first: AppTokenEntry[] | undefined) {
+  const newest = first?.[0]?.at;
+  const [older, setOlder] = useState<{ newest?: string; rows: AppTokenEntry[]; done: boolean }>({ rows: [], done: false });
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const mine = older.newest === newest ? older : { newest, rows: [], done: false };
+  const entries = [...(first ?? []), ...mine.rows];
+  const more = !mine.done && (first?.length ?? 0) >= HISTORY_PAGE;
+  const loadMore = async () => {
+    const last = entries[entries.length - 1];
+    if (!last || loading) return;
+    setLoading(true);
+    setFailed(false);
+    try {
+      const rows = await getOlderAppTokenEntries(last.at);
+      setOlder({ newest, rows: [...mine.rows, ...rows], done: rows.length < HISTORY_PAGE });
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+  return { entries, more, loading, failed, loadMore };
+}
+
 export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void; onSend?: () => void }> = ({ open, onClose, onSend }) => {
   const { t } = useTranslation();
   const { data, isLoading, refetch } = useAppTokens(open);
+  const history = useOlderEntries(data?.entries);
   const user = useUser();
   const wallet = user?.walletAddress || user?.address;
   const [savingRenewal, setSavingRenewal] = useState(false);
@@ -362,7 +393,10 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
         <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>
-            {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
+            {history.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
+            {history.failed ? <LoadErrorState compact onRetry={history.loadMore} /> : history.more ? (
+              <KitButton variant="quiet" label={t("common.loadMore")} disabled={history.loading} onPress={() => void history.loadMore()} style={{ marginTop: 12 }} />
+            ) : null}
           </ScrollView>
         ) : !data ? (
           <LoadErrorState compact onRetry={refetch} />

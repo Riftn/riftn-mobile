@@ -97,6 +97,11 @@ export function getMyAppTokens(): Promise<AppTokensAccount> {
   return apiClient.get<AppTokensAccount>("/app-tokens/me");
 }
 
+/** The 30 movements before this moment, for the rest of the history. */
+export async function getOlderAppTokenEntries(before: string): Promise<AppTokensAccount["entries"]> {
+  return (await apiClient.get<AppTokensAccount>(`/app-tokens/me?before=${encodeURIComponent(before)}`)).entries;
+}
+
 /** What the signed-in affiliate has been paid from their invites' fees (20% direct, 5% secondary). */
 export interface AffiliateTokenEarnings {
   symbol: string;

@@ -5,6 +5,7 @@
 // version) rather than v6's HDNodeWallet API the web client uses.
 import { ethers } from "ethers";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
+import { fastMnemonicSeed } from "./mnemonic-seed";
 
 export const ETH_PATH = "m/44'/60'/0'/0/0";
 
@@ -67,13 +68,15 @@ export function deriveFromSecret(rawSecret: string): DerivedWallet {
   }
 
   const mnemonic = normalizePhrase(trimmed);
-  // One seed derivation per call. Validating first and then going through
-  // Wallet.fromMnemonic ran the plain-JS PBKDF2 four times for the same
-  // answer (the Wallet constructor re-derives to check itself), which is
-  // seconds of frozen UI on a phone at unlock, sign-up and import.
+  // One seed derivation per call, on the phone's own crypto where it can be
+  // trusted. Even a single plain-JS pass is seconds of frozen UI on a phone.
   let node: ethers.utils.HDNode;
   try {
-    node = ethers.utils.HDNode.fromMnemonic(mnemonic).derivePath(ETH_PATH);
+    // Wordlist, checksum and length; throws on a phrase that is not one.
+    ethers.utils.mnemonicToEntropy(mnemonic);
+    const seed = fastMnemonicSeed(mnemonic);
+    const root = seed ? ethers.utils.HDNode.fromSeed(seed) : ethers.utils.HDNode.fromMnemonic(mnemonic);
+    node = root.derivePath(ETH_PATH);
   } catch {
     throw new Error(_translateCopy("copy.7be954e729be", { defaultValue: "Invalid recovery phrase" }));
   }

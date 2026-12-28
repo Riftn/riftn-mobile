@@ -1,3 +1,4 @@
+import { MEDIA_BASE } from "../../libs/media-origin";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -132,14 +133,13 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import KeyboardSpace, { useKeyboardSpace } from "../ui/KeyboardSpace";
 import { KitButton } from "../page/PageKit";
 
-const CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
 
 const resolveAudioUrl = (audioUrl?: string | null, tokenId?: string | number): string => {
   if (audioUrl) {
     if (audioUrl.startsWith("http")) return audioUrl;
-    return `${CDN_BASE}/${audioUrl.replace(/^\/+/, '')}`;
+    return `${MEDIA_BASE}${audioUrl.replace(/^\/+/, '')}`;
   }
-  return `${CDN_BASE}/feed-audio/${tokenId}-audio.mp3`;
+  return `${MEDIA_BASE}feed-audio/${tokenId}-audio.mp3`;
 };
 
 // The picked title goes into the post's soundtrack tag, so only the list row shows a translated fallback.
@@ -169,7 +169,7 @@ const MUSIC_VIDEO_MAX_SECONDS = 15 * 60;
 
 const toMusicVideoCandidate = (item: UnifiedFeedItem): SoundCandidate => ({
   ...toRiftnCandidate(item),
-  url: `${CDN_BASE}/videos/${item.tokenId}.mp4`,
+  url: `${MEDIA_BASE}videos/${item.tokenId}.mp4`,
   duration: item.videoDuration,
 });
 

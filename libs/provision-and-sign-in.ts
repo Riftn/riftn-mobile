@@ -22,7 +22,7 @@ import { markWalletSecureOffer } from "./wallet-core/secure-offer";
 import { stageIncomingIdentity } from "./profiles";
 import { fetchWalletReliably } from "./wallet-core/store";
 import { getSupabaseUserId } from "../services/auth/supabaseAuth.service";
-import { getPendingWalletReplacement, completeWalletReplacement } from './wallet-core/replacement';
+import { getPendingWalletReplacement, noteReplacementFinished, settleFinishedReplacement } from './wallet-core/replacement';
 import { AuthService } from '../services';
 import type { SupabaseSessionExchangeResult } from "../hooks/useAuthSession";
 import type { WalletSetupRequest } from "../components/auth/WalletSetupScreen";
@@ -114,6 +114,11 @@ async function markSupabaseIdentitySignedIn(supabaseUserId: string): Promise<voi
   void retryPendingResetCleanup(supabaseUserId).catch((e) =>
     log.warn("provision:retryPendingResetCleanup:error", e)
   );
+  // The same for a reset whose app closed after the profile had moved.
+  void (async () => {
+    const user = await getAuthUser<{ walletAddress?: string; address?: string }>();
+    await settleFinishedReplacement(supabaseUserId, user?.walletAddress || user?.address);
+  })().catch((e) => log.warn("provision:settleFinishedReplacement:error", e));
 }
 
 async function waitForSupabaseSession(expectedUserId: string): Promise<void> {
@@ -261,7 +266,7 @@ async function provisionAndSignInInner(
       const replacement = pendingReplacement || !!await getPendingWalletReplacement(supabaseUserId, resolution.address);
       await deps.completeLocalSignIn(resolution.address, privateKey, await deps.getSupabaseAuthMeta(),
         replacement ? { beforeSignIn: (address, chainId) => AuthService.rotateWalletForReplacement(address, chainId) } : undefined);
-      if (replacement) await completeWalletReplacement(resolution.address);
+      if (replacement) await noteReplacementFinished(resolution.address);
       await markSupabaseIdentitySignedIn(supabaseUserId);
       return { kind: "signed-in" };
     }
