@@ -19,14 +19,12 @@ import { glowLine } from "../ui/glow";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { GestureDetector } from "react-native-gesture-handler";
 import { Image } from "expo-image";
 
 import Icon, { type IconName } from "../ui/Icon";
 import { FEED_SIDE } from "../Home/feedLayout";
 import SectionHeader from "./SectionHeader";
 import Avatar from "../common/Avatar";
-import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { PUT_AWAY } from "../../libs/put-away";
 import ListFade, { fadeEdge } from "../ui/ListFade";
@@ -51,6 +49,22 @@ const LIST_HEIGHT = 352;
 /** The last bit of the list fades, with the top of the next row still showing. */
 const LIST_FADE = 28;
 const LIST_EDGE = fadeEdge(LIST_FADE);
+const BONES = [0, 1, 2, 3, 4];
+const FULL_BONES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+/** A full page draws this many rows with the page, and the rest a few at a time right after. */
+const FIRST_ROWS = 12;
+const MORE_ROWS = 20;
+
+/** How many rows of a full page are drawn so far, so a chart of a hundred does not hold up the tap that opened it. */
+function useRowsSoFar(full: boolean, total: number): number {
+  const [count, setCount] = useState(FIRST_ROWS);
+  useEffect(() => {
+    if (!full || count >= total) return;
+    const timer = setTimeout(() => setCount(count + MORE_ROWS), 60);
+    return () => clearTimeout(timer);
+  }, [full, count, total]);
+  return full ? count : total;
+}
 
 function ChartShelf<S extends string>({
   icon,
@@ -70,6 +84,8 @@ function ChartShelf<S extends string>({
   searchingMore = false,
   compact = false,
   minimise = false,
+  full = false,
+  onPick,
 }: {
   icon: IconName;
   title: string;
@@ -95,13 +111,16 @@ function ChartShelf<S extends string>({
   compact?: boolean;
   /** A Minimise button over the open player, for charts whose song moves to the corner player. */
   minimise?: boolean;
+  /** The chart has the page to itself: its list is as long as it is, with no scroller inside. */
+  full?: boolean;
+  /** A row was tapped. On a full page the player opens at the top, which may be out of sight. */
+  onPick?: () => void;
 }) {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
   const searchLabel = t("common.search", { defaultValue: "Search" });
   const searchField = useSearchFieldMaterial();
   const [searching, setSearching] = useState(!!search);
-  const scrollGuard = useHorizontalScrollGuard();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const listRef = useRef<ScrollView>(null);
   // Compact charts open the player on the first tap and keep it mounted
@@ -121,7 +140,9 @@ function ChartShelf<S extends string>({
   const selected = listRows.find(row => row.id === selectedId) || listRows[0];
   const selectedIndex = selected ? listRows.indexOf(selected) : -1;
   const chartRank = (row: ChartShelfRow) => rows.indexOf(row);
+  const rowsSoFar = useRowsSoFar(full, listRows.length);
   const pick = (id: string) => {
+    onPick?.();
     if (!compact) { setSelectedId(id); return; }
     if (opened && id === selected?.id) { setOpened(false); return; }
     setSelectedId(id);
@@ -136,8 +157,8 @@ function ChartShelf<S extends string>({
   const skeleton = (
     <View style={styles.body}>
       {!compact && <SkeletonBlock style={styles.skeletonMedia} />}
-      <View style={styles.list}>
-        {[0, 1, 2, 3, 4].map(i => (
+      <View style={!full && styles.list}>
+        {(full ? FULL_BONES : BONES).map(i => (
           <View key={i} style={styles.row}>
             <SkeletonBlock style={styles.skeletonRank} />
             {thumbs !== "none" && <SkeletonBlock style={[styles.thumb, thumbs === "square" && styles.thumbSquare]} />}
@@ -186,6 +207,32 @@ function ChartShelf<S extends string>({
       })}
     </FadeEdgeRow>
   );
+
+  const rowsDrawn = (rowsSoFar < listRows.length ? listRows.slice(0, rowsSoFar) : listRows).map(row => {
+    const current = (!compact || opened) && row.id === selected?.id;
+    const index = chartRank(row);
+    return (
+      <TouchableOpacity
+        key={row.id}
+        accessibilityRole="button"
+        accessibilityState={compact ? { expanded: current } : { selected: current }}
+        onPress={() => pick(row.id)}
+        style={styles.row}
+      >
+        {/* On a child view: a neutral fill on the button itself would be
+            repainted as the theme's control material (libs/jsx/controls). */}
+        {current && <View pointerEvents="none" style={styles.rowActive} />}
+        <Text style={styles.rank}>{index >= 0 ? String(index + 1).padStart(2, "0") : "–"}</Text>
+        {thumbs !== "none" && <RowArt row={row} square={thumbs === "square"} />}
+        <View style={styles.rowText}>
+          <Text numberOfLines={1} style={styles.rowTitle}>{row.title}</Text>
+          {!!row.subtitle && <Text numberOfLines={1} style={styles.rowSubtitle}>{row.subtitle}</Text>}
+        </View>
+        {!!row.trailing && <Text style={styles.trailing}>{row.trailing}</Text>}
+        <Icon name="Play" size={16} color="#fff" />
+      </TouchableOpacity>
+    );
+  });
 
   return (
     <ScenePane style={styles.section} openStyle={styles.open}>
@@ -249,35 +296,13 @@ function ChartShelf<S extends string>({
               {renderSelected(selected.id, { next, folded: !opened })}
             </View>
           )}
-          <ListFade size={LIST_FADE} style={styles.list}>
-            <ScrollView ref={listRef} nestedScrollEnabled fadingEdgeLength={LIST_EDGE} showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
-              {listRows.map(row => {
-                const current = (!compact || opened) && row.id === selected.id;
-                const index = chartRank(row);
-                return (
-                  <TouchableOpacity
-                    key={row.id}
-                    accessibilityRole="button"
-                    accessibilityState={compact ? { expanded: current } : { selected: current }}
-                    onPress={() => pick(row.id)}
-                    style={styles.row}
-                  >
-                    {/* On a child view: a neutral fill on the button itself would be
-                        repainted as the theme's control material (libs/jsx/controls). */}
-                    {current && <View pointerEvents="none" style={styles.rowActive} />}
-                    <Text style={styles.rank}>{index >= 0 ? String(index + 1).padStart(2, "0") : "–"}</Text>
-                    {thumbs !== "none" && <RowArt row={row} square={thumbs === "square"} />}
-                    <View style={styles.rowText}>
-                      <Text numberOfLines={1} style={styles.rowTitle}>{row.title}</Text>
-                      {!!row.subtitle && <Text numberOfLines={1} style={styles.rowSubtitle}>{row.subtitle}</Text>}
-                    </View>
-                    {!!row.trailing && <Text style={styles.trailing}>{row.trailing}</Text>}
-                    <Icon name="Play" size={16} color="#fff" />
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </ListFade>
+          {full ? <View>{rowsDrawn}</View> : (
+            <ListFade size={LIST_FADE} style={styles.list}>
+              <ScrollView ref={listRef} nestedScrollEnabled fadingEdgeLength={LIST_EDGE} showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
+                {rowsDrawn}
+              </ScrollView>
+            </ListFade>
+          )}
         </View>
       )}
     </ScenePane>
