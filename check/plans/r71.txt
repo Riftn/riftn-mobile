@@ -1,0 +1,4 @@
+p01-post | link https://riftn.com/app/post/10361 ; wait 9 ; shot postearly ; xy 279 1349 ; wait 5 ; shot welcome ; back ; wait 8 ; shot postlate ; back ; wait 6 ; shot afterpost
+p02-shorts | link https://riftn.com/app/post/10361 ; wait 12 ; shot post2 ; link https://riftn.com/app/shorts ; wait 8 ; shot shorts
+p03-account | link https://riftn.com/app/accounts ; wait 13 ; win page ; xy 360 900 ; wait 6 ; shot account ; win sheet ; back ; wait 3 ; shot accountsback
+p04-live | link https://riftn.com/app/live ; wait 13 ; shot live ; xy 360 700 ; wait 12 ; shot liveopen ; back ; wait 4 ; shot liveback
