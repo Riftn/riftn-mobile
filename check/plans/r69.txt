@@ -1,0 +1,5 @@
+n01-depin | link https://riftn.com/app/depin ; wait 13 ; shot depin ; swipe 360 1200 360 500 300 ; wait 2 ; shot depindown
+n02-giveaways | link https://riftn.com/app/giveaways ; wait 13 ; shot giveaways ; swipe 360 1200 360 500 300 ; wait 2 ; shot giveawaysdown
+n03-leader | link https://riftn.com/app/leaderboard ; wait 13 ; shot leader
+n04-stages | link https://riftn.com/app/stages ; wait 13 ; swipe 360 1200 360 700 300 ; wait 2 ; shot stages
+n05-profile | link https://riftn.com/mike ; wait 14 ; swipe 360 1200 360 700 300 ; wait 2 ; shot profile
