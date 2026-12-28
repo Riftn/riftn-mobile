@@ -406,7 +406,7 @@ export default function PackScreen() {
             {Array.from({ length: Math.min(pack.item_count, 24) }, (_, i) => (
               <View key={i} style={{ width: gif ? "50%" : "25%", padding: 4 }}>
                 <SkeletonBlock style={[styles.tile, { aspectRatio: gif ? 16 / 9 : 1 }]} />
-                {!gif && <View style={styles.labelRoom} />}
+                {(isOwner || pack.kind === "emoji") && <View style={styles.labelRoom} />}
               </View>
             ))}
           </View>
@@ -434,7 +434,7 @@ export default function PackScreen() {
                     </Pressable>
                   )}
                 </View>
-                {(it.shortcode || it.emoji) && (
+                {(it.shortcode || (isOwner && it.emoji)) && (
                   <Text numberOfLines={1} style={styles.itemLabel}>
                     {it.shortcode ? `:${it.shortcode}:` : it.emoji}
                   </Text>

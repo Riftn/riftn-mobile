@@ -13,6 +13,7 @@ import { MediaControlIcon } from "../../common/MediaControlGlyph";
 import LiveVideoGifts from "../../common/LiveVideoGifts";
 import ReactionOverlay from "../../LiveProducer/ReactionOverlay";
 import FirstFramePoster from "../../VideoPlayerCore/FirstFramePoster";
+import { useFirstPicture } from "../../../hooks/useFirstPicture";
 import LiveBufferRing from "../LiveBufferRing";
 import LiveLoadingPoster from "../LiveLoadingPoster";
 import LiveWebRtcView from "../LiveWebRtcView";
@@ -55,6 +56,7 @@ function DuoVideo({ url, poster, muted, paused, focused, onSize }: {
     allowed: () => focused && !visualActivity.isCallBusy() && canStartVideo(player),
   });
   const [firstFrame, setFirstFrame] = useState(false);
+  const drawn = useFirstPicture(player, url, firstFrame);
   const [loading, setLoading] = useState(true);
 
   const wantMuted = useRef(muted);
@@ -108,7 +110,7 @@ function DuoVideo({ url, poster, muted, paused, focused, onSize }: {
         allowsPictureInPicture={false}
         onFirstFrameRender={() => { setFirstFrame(true); recovery.progress(); }}
       />
-      {poster ? <FirstFramePoster uri={poster} player={player} fit="contain" shown={!firstFrame} /> : null}
+      {poster ? <FirstFramePoster uri={poster} fit="contain" still up={!drawn} /> : null}
       {waiting ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.middle]}><LiveBufferRing /></View> : null}
     </>
   );

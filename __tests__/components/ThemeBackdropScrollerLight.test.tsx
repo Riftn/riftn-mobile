@@ -4,11 +4,19 @@ import Backdrop, { SCENE_RETRY_MS } from '../../components/theme/ThemeBackdrop';
 import { setBackdropFrost, getBackdropFrost } from '../../libs/backdropFrost';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
-jest.mock('react-native', () => ({ Platform: { OS: 'android', Version: 36 }, View: 'View', StyleSheet: { absoluteFill: {}, create: (s: unknown) => s } }));
+jest.mock('react-native', () => ({ Platform: { OS: 'android', Version: 36 }, View: 'View', Image: 'Image', StyleSheet: { absoluteFill: {}, create: (s: unknown) => s } }));
 jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
 jest.mock('expo-asset', () => ({ Asset: { fromModule: () => ({ localUri: 'file://scene.html', downloadAsync: async () => undefined }) } }));
 jest.mock('expo-file-system/legacy', () => ({ readAsStringAsync: async () => '<html><head></head></html>' }));
-jest.mock('react-native-reanimated', () => ({ useFrameCallback: () => ({ setActive: () => {} }) }));
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true, default: { View: 'AnimatedView' }, useFrameCallback: () => ({ setActive: () => {} }),
+  useSharedValue: (value: number) => ({ value }), withTiming: (to: number) => to, useAnimatedStyle: (style: () => object) => style(),
+}));
+const mockKept = new Map<string, string>();
+jest.mock('../../libs/keptFrost', () => ({
+  readKeptFrost: (theme: string, width: number) => (width ? mockKept.get(theme) ?? null : null),
+  keepFrost: async (theme: string, _w: number, _h: number, picture: string) => { mockKept.set(theme, picture); },
+}));
 jest.mock('../../libs/deviceTier', () => ({ deviceTier: () => 'high', sceneMovesOnScroll: () => false }));
 jest.mock('../../components/theme/GlassBackdrop', () => () => null);
 jest.mock('../../components/theme/WinterBackdrop', () => () => null);
@@ -17,6 +25,7 @@ jest.mock('../../libs/backdropFrost', () => {
   return {
     FROST_ENABLED: false, frostClock: { value: 0 },
     getBackdropFrost: () => frost, setBackdropFrost: (v: string | null) => { frost = v; },
+    showBackdropFrost: (v: string) => { frost = v; },
     subscribeBackdropFrost: () => () => {}, setBackdropFrostSize: () => {},
   };
 });
@@ -79,5 +88,43 @@ it('brings the scene back after the system took it away, and stops asking on a p
   act(() => scenes()[0].props.onRenderProcessGone());
   act(() => { jest.advanceTimersByTime(600_000); });
   expect(scenes()).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it('starts on the scene as it looked last time, until the scene itself is drawn', async () => {
+  const settle = async () => {
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    for (let i = 0; i < 10; i++) await act(async () => { await Promise.resolve(); });
+  };
+  const start = () => {
+    setBackdropFrost(null);
+    let tree!: ReturnType<typeof create>;
+    act(() => { tree = create(<ThemeBackdrop />); });
+    act(() => tree.root.findAll((n) => (n.type as unknown) === 'View')[0].props.onLayout({ nativeEvent: { layout: { width: 390, height: 844 } } }));
+    return tree;
+  };
+  const last = (tree: ReturnType<typeof create>) => tree.root.findAll((n) => (n.type as unknown) === 'Image').map((n) => n.props.source.uri);
+  const post = (tree: ReturnType<typeof create>, msg: object) => act(() => tree.root.findAll((n) => (n.type as unknown) === 'WebView')[0].props.onMessage({ nativeEvent: { data: JSON.stringify(msg) } }));
+  mockTheme = scroller();
+
+  let tree = start();
+  await settle();
+  expect(last(tree)).toEqual([]);
+  post(tree, { frost: 'data:image/png;base64,first', drawn: true });
+  act(() => tree.unmount());
+
+  tree = start();
+  expect(last(tree)).toEqual(['data:image/png;base64,first']);
+  expect(getBackdropFrost()).toBe('data:image/png;base64,first');
+  await settle();
+  // A copy from before the scene is drawn is not kept and lifts nothing.
+  post(tree, { frost: 'data:image/png;base64,early', drawn: false });
+  await settle();
+  expect(last(tree)).toHaveLength(1);
+  expect(mockKept.get('scroller')).toBe('data:image/png;base64,first');
+  post(tree, { frost: 'data:image/png;base64,second', drawn: true });
+  await settle();
+  expect(last(tree)).toEqual([]);
+  expect(mockKept.get('scroller')).toBe('data:image/png;base64,second');
   act(() => tree.unmount());
 });

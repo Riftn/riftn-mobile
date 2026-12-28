@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Image, Platform, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
@@ -11,10 +11,12 @@ import { visualActivity } from "../../libs/visualActivity";
 import { deviceTier, sceneMovesOnScroll } from "../../libs/deviceTier";
 import GlassBackdrop from './GlassBackdrop';
 import WinterBackdrop from './WinterBackdrop';
-import { useFrameCallback } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue, withTiming } from "react-native-reanimated";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { FROST_ENABLED, frostClock, getBackdropFrost, isFrostClockRead, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize, showBackdropFrost } from "../../libs/backdropFrost";
 import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
+import { keepFrost, readKeptFrost } from "../../libs/keptFrost";
+import { afterListsQuiet } from "../../libs/scrollActivity";
 
 const log = createLogger("ThemeBackdrop");
 const sceneHeld = Platform.OS === "android" ? isAmbientHeld : isAnyListScrolling;
@@ -79,6 +81,26 @@ const STILL_AFTER_MS = 1500;
 /** Held by then even if it never said it was drawn. */
 const STILL_AT_LATEST_MS = 60_000;
 
+const COVER_FADE_MS = 700;
+/** The scene as it looked last time, over the empty page until the scene itself is drawn. */
+function LastScene({ uri, gone }: { uri: string; gone: boolean }) {
+  const [over, setOver] = useState(false);
+  const seen = useSharedValue(1);
+  useEffect(() => {
+    seen.value = gone ? withTiming(0, { duration: COVER_FADE_MS }) : 1;
+    if (!gone) return setOver(false);
+    const done = setTimeout(() => setOver(true), COVER_FADE_MS + 40);
+    return () => clearTimeout(done);
+  }, [gone, seen]);
+  const style = useAnimatedStyle(() => ({ opacity: seen.value }));
+  if (over) return null;
+  return (
+    <Animated.View testID="last-scene" style={[StyleSheet.absoluteFill, style]}>
+      <Image source={{ uri }} fadeDuration={0} resizeMode="stretch" style={styles.last} />
+    </Animated.View>
+  );
+}
+
 const ThemeBackdrop: React.FC = () => {
   const { skin, theme, themeHues, brandColors, isLight } = useAppTheme();
   const dim = skin?.dim ?? 1;
@@ -97,6 +119,16 @@ const ThemeBackdrop: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const retries = useRef(0);
   const webRef = useRef<WebView>(null);
+  const size = useRef({ width: 0, height: 0 });
+  const [last, setLast] = useState<string | null>(null);
+  const [drawn, setDrawn] = useState(false);
+  const kept = useRef(false);
+  const showLast = useCallback(() => {
+    const uri = usesWebScene ? readKeptFrost(theme, size.current.width, size.current.height) : null;
+    setDrawn(false);
+    setLast(uri);
+    setBackdropFrost(uri);
+  }, [theme, usesWebScene]);
   // One object per page: a new `source` identity reloads the WebView.
   const source = useMemo(() => (html ? { html, baseUrl: "https://dehub.io/" } : null), [html]);
 
@@ -105,7 +137,8 @@ const ThemeBackdrop: React.FC = () => {
     retries.current = 0;
     // A new theme draws a new wallpaper: cards drop the old frost until the
     // new scene posts its own.
-    if (!ownFrost) setBackdropFrost(null);
+    kept.current = false;
+    if (!ownFrost) showLast();
     if (!usesWebScene) {
       setHtml(null);
       return;
@@ -134,9 +167,10 @@ const ThemeBackdrop: React.FC = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [usesWebScene, theme, dim, ownFrost]);
+  }, [usesWebScene, theme, dim, ownFrost, showLast]);
 
   useEffect(() => {
+    kept.current = false;
     webRef.current?.injectJavaScript(
       `window.dehubBackdrop&&window.dehubBackdrop.setColors(${JSON.stringify(themeHues)},${JSON.stringify(brandColors)});true;`,
     );
@@ -196,9 +230,9 @@ const ThemeBackdrop: React.FC = () => {
   // little later, once someone is looking.
   const onGone = useCallback(() => {
     log.warn("Theme backdrop renderer went away");
-    setBackdropFrost(null);
+    showLast();
     setFailed(true);
-  }, []);
+  }, [showLast]);
   useEffect(() => {
     const wait = SCENE_RETRY_MS[retries.current];
     if (!failed || wait === undefined) return;
@@ -218,11 +252,19 @@ const ThemeBackdrop: React.FC = () => {
       const msg = JSON.parse(e.nativeEvent.data);
       if (typeof msg?.frost !== "string" || !msg.frost.startsWith("data:image/")) return;
       showBackdropFrost(msg.frost);
+      if (msg.drawn) {
+        setDrawn(true);
+        if (!kept.current) {
+          kept.current = true;
+          const { width, height } = size.current;
+          afterListsQuiet(() => { void keepFrost(theme, width, height, msg.frost); });
+        }
+      }
       if (STILL_SCENE && msg.drawn && !stillRef.current) holdIn(STILL_AFTER_MS);
     } catch {
       // Not ours.
     }
-  }, [holdIn]);
+  }, [holdIn, theme]);
 
   // While a feed moves, tick the frost clock every frame so each card keeps
   // the right part of the wallpaper behind it; idle otherwise.
@@ -262,7 +304,12 @@ const ThemeBackdrop: React.FC = () => {
 
   return (
     <View
-      onLayout={(e) => setBackdropFrostSize(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        size.current = { width, height };
+        setBackdropFrostSize(width, height);
+        if (!getBackdropFrost()) showLast();
+      }}
       style={[StyleSheet.absoluteFill, { backgroundColor: skin.page }]}
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
@@ -294,12 +341,14 @@ const ThemeBackdrop: React.FC = () => {
           style={[styles.web, { backgroundColor: skin.page }]}
         />
       ) : null}
+      {last ? <LastScene uri={last} gone={drawn} /> : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   web: { flex: 1 },
+  last: { width: "100%", height: "100%" },
 });
 
 export default memo(ThemeBackdrop);
