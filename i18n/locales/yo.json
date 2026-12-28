@@ -8972,7 +8972,6 @@
     "imagesTotalTooLarge": "Àwọn àwòrán nínú ìkòkò kan gbọ́dọ̀ ní àpapọ̀ 100 MB tàbí kí ó kéré jù bẹ́ẹ̀ lọ.",
     "imagesAdded": "Àwọn àwòrán tí a fi kún un",
     "addImagesFailed": "Kò lè fi àwọn àwòrán wọ̀nyẹn kún un",
-    "loadImagesFailed": "Kò lè gba àwòrán ìfìwéránṣẹ́. Retry",
     "imagesHint": "Ṣàfikún tàbí rọ́pò àwòrán máa ń fi pamọ́ lẹ́sẹ̀kẹsẹ̀. Ifiweranṣẹ rẹ tọju ọna asopọ rẹ, awọn iwo ati awọn asọye.",
     "allowanceUnavailable": "Àǹfààní àwòrán kò sí. Retry",
     "imagesCount": "{{count}} /{{limit}} images · Ti o da lori ipele badge rẹ",

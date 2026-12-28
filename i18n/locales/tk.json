@@ -8968,7 +8968,6 @@
     "imagesTotalTooLarge": "Bir ýüklemede suratlar jemi 100 MB ýa-da ondan az bolmaly",
     "imagesAdded": "Suratlar goşuldy",
     "addImagesFailed": "Bu suratlar goşup bolmady",
-    "loadImagesFailed": "Post suratlar ýüklenip bolmady. Täzeden synap görüň",
     "imagesHint": "Suratlary goşmak ýa-da çalşyrmak dessine saklanýar. Siziň postiňiz öz baglanyşygyny, görnüşlerini we teswirlerini saklaýar.",
     "allowanceUnavailable": "Surat rugsatnamasy elýeterli däl. Täzeden synap görüň",
     "imagesCount": "{{count}} / {{limit}} surat · Siziň nyşan derejäňize esaslanýar",

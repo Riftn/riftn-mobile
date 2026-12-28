@@ -253,6 +253,11 @@ const ArcadeScreen = () => {
   };
 
   const leave = () => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Home);
+  // The portal has filled the screen with light by now, so that fades off Home instead of the page sliding away.
+  const throughPortal = () => {
+    navigation.setOptions({ animation: "fade" });
+    requestAnimationFrame(() => requestAnimationFrame(() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })));
+  };
   if (view === null) return <StreetWait onBack={leave} />;
   return (
     <View style={styles.screen}>
@@ -261,7 +266,7 @@ const ArcadeScreen = () => {
           kids={kids}
           covered={squareOpen}
           onBack={leave}
-          onHome={() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })}
+          onHome={throughPortal}
           onList={() => choose("list")}
           onFailed={() => setAble(false)}
           onGame={openPlace}

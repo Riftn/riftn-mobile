@@ -8972,7 +8972,6 @@
     "imagesTotalTooLarge": "Me 100 MB te tapeke o ngā whakaahua i roto i tētahi tukunga kotahi, iti iho ranei",
     "imagesAdded": "Kua tāpirihia ngā whakaahua",
     "addImagesFailed": "Kāore i taea te tāpiri i aua whakaahua",
-    "loadImagesFailed": "Kāore i taea te uta ngā whakaahua pou. Whakamātau anō",
     "imagesHint": "Ko te tāpiri, te whakakapi rānei i ngā whakaahua ka tiakina tonu. Ka mau tonu te hono, ngā tirohanga, me ngā kōrero a tō pou.",
     "allowanceUnavailable": "Kāore e wātea ana te tautau whakaahua. Whakamātau anō",
     "imagesCount": "{{count}} / {{limit}} whakaahua · I runga i tō taumata tohu",

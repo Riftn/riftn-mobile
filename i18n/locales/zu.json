@@ -8985,7 +8985,6 @@
     "imagesTotalTooLarge": "Izithombe ekulayisheni okukodwa kumelwe zibe yingqikithi engu-100 MB noma ngaphansi",
     "imagesAdded": "Izithombe zifakiwe",
     "addImagesFailed": "Ayikwazanga ukufaka lezo zithombe",
-    "loadImagesFailed": "Ayikwazanga ukufaka izithombe zephosti. Zama futhi",
     "imagesHint": "Ukufaka noma ukushintsha izithombe kuyalondoloza ngokushesha. Iphosti yakho igcina ilinki yayo, ukubukwa nokuphawula.",
     "allowanceUnavailable": "Imali yesithombe ayitholakali. Zama futhi",
     "imagesCount": "{{count}} / {{limit}} izithombe · Ngokusekelwe ebangeni lebheji lakho",

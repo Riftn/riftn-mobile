@@ -8960,7 +8960,6 @@
     "imagesTotalTooLarge": "Gambar ing siji unggahan kudu total 100 MB utawa kurang",
     "imagesAdded": "Gambar ditambahake",
     "addImagesFailed": "Ora bisa nambahake gambar kasebut",
-    "loadImagesFailed": "Ora bisa ngunggah gambar kiriman. Coba maneh",
     "imagesHint": "Nambah utawa ngganti gambar langsung kesimpen. Kiriman sampeyan tetep tautan, tampilan, lan komentar.",
     "allowanceUnavailable": "Watesan gambar ora kasedhiya. Coba maneh",
     "imagesCount": "{{count}} / {{limit}} gambar · Adhedhasar tingkat lencana sampeyan",

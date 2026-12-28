@@ -167,7 +167,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
           bounces={false}
           keyboardShouldPersistTaps="handled"
         >
-          {state === "loading" && <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />}
+          {state === "loading" && <PageContentSkeleton section shape="grid" count={9} style={{ paddingHorizontal: 0, paddingTop: 8, paddingBottom: 12 }} />}
           {state === "failed" && <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />}
           {nothing && <SheetEmpty icon="posts" text={t("profile.arrange.empty", "Nothing to arrange yet. Post something first.")} />}
           {state === "ready" && rows.length > 0 && (

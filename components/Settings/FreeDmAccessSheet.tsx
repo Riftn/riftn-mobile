@@ -122,7 +122,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
         </View>
 
         {loading ? (
-          <PageContentSkeleton section round count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
+          <PageContentSkeleton section round count={3} style={{ paddingVertical: 16 }} />
         ) : failedQuery ? (
           <LoadErrorState compact onRetry={failedQuery.refetch} />
         ) : (

@@ -9107,7 +9107,6 @@
     "imagesTotalTooLarge": "한 번에 업로드할 수 있는 이미지는 총 100MB 이하여야 합니다.",
     "imagesAdded": "이미지가 추가되었습니다!",
     "addImagesFailed": "해당 이미지를 추가할 수 없습니다",
-    "loadImagesFailed": "포스트 이미지를 로드할 수 없습니다. 다시 시도하세요.",
     "imagesHint": "이미지를 추가하거나 교체하면 즉시 저장됩니다. 포스트는 링크, 조회수, 댓글을 유지합니다.",
     "allowanceUnavailable": "이미지 허용 한도를 사용할 수 없습니다. 다시 시도하세요.",
     "imagesCount": "{{count}}/{{limit}} 이미지 · 배지 등급에 따라 다름",

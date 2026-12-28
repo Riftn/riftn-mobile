@@ -5,12 +5,13 @@
  * title), rendering, ready (Post to Shorts), posted (Copy link / View Short).
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, PanResponder, Pressable, Text, TextInput, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, PanResponder, Pressable, Text, TextInput, View, type LayoutChangeEvent } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import PrimaryButton from "../ui/PrimaryButton";
 import { MediaControlIcon } from "../common/MediaControlGlyph";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
@@ -242,17 +243,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
   );
 
   const button = (label: string, onPress: () => void, disabled = false, secondary = false) => (
-    <TouchableOpacity
-      onPress={onPress}
-      disabled={disabled || busy}
-      activeOpacity={0.8}
-      className={`flex-1 rounded-full py-3.5 items-center ${secondary ? "bg-theme-neutrals-800" : "bg-theme-neutrals-100"}`}
-      style={{ opacity: disabled ? 0.5 : 1 }}
-    >
-      {busy && !secondary ? <ActivityIndicator color="#18181B" /> : (
-        <Text className={`font-semibold text-[15px] ${secondary ? "text-theme-neutrals-100" : "text-theme-neutrals-900"}`}>{label}</Text>
-      )}
-    </TouchableOpacity>
+    <PrimaryButton className="flex-1" title={label} onPress={onPress} disabled={disabled || busy} loading={busy && !secondary} neutral={secondary} />
   );
 
   const retry = () => {

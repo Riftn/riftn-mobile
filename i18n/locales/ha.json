@@ -8958,7 +8958,6 @@
     "imagesTotalTooLarge": "Hotuna a cikin loda ɗaya dole ne su kai 100 MB ko ƙasa da haka",
     "imagesAdded": "An ƙara hotuna",
     "addImagesFailed": "An kasa ƙara waɗannan hotuna",
-    "loadImagesFailed": "An kasa loda hotunan post. Sake gwadawa",
     "imagesHint": "Ƙara ko maye gurbin hotuna yana adanawa nan take. Post ɗinku tana riƙe da hanyarta, ra'ayoyi da kuma bayanan martaba.",
     "allowanceUnavailable": "An kasa samun damar hotuna. Sake gwadawa",
     "imagesCount": "{{count}} / {{limit}} hotuna · Dangane da matakin lambar yabo ta ku",

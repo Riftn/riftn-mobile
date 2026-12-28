@@ -8976,7 +8976,6 @@
     "imagesTotalTooLarge": "单次上传的图片总大小不得超过 100 MB",
     "imagesAdded": "图片已添加",
     "addImagesFailed": "无法添加这些图片",
-    "loadImagesFailed": "无法加载帖子图片。请重试",
     "imagesHint": "添加或替换图片将立即保存。您的帖子将保留其链接、浏览量和评论。",
     "allowanceUnavailable": "图片额度不可用。请重试",
     "imagesCount": "{{count}} / {{limit}} 张图片 · 基于您的徽章等级",

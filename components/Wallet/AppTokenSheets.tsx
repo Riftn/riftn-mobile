@@ -65,8 +65,8 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
 
   const balance = Number(data?.balance ?? 0);
   const value = Number(amount);
-  const tooMuch = value > balance;
-  const canSend = !data?.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
+  const tooMuch = !!data && value > balance;
+  const canSend = !!data && !data.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
     const stepTitle = step === "review" ? t("appTokens.reviewTransfer", "Review transfer")
     : step === "sent" ? t("appTokens.transferComplete", "Transfer complete")
@@ -173,7 +173,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           <View className="flex-row items-center justify-between mb-2">
             <Text className="text-base text-white">{t("appTokens.amount")}</Text>
             <View className="flex-row items-center gap-2">
-              <Text className="text-xs text-white/60">{t("appTokens.available", { amount: fmt(balance) })}</Text>
+              <Text className="text-xs text-white/60">{t("appTokens.available", { amount: data ? fmt(balance) : "—" })}</Text>
               <TouchableOpacity accessibilityRole="button" onPress={() => setAmount(data?.balance ?? "0")} className="min-h-[44px] justify-center px-2">
                 <Text className="text-sm font-semibold text-white">{t("staking.max", "Max")}</Text>
               </TouchableOpacity>
@@ -366,7 +366,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
       <View className="p-5 gap-4">
         <Text className="text-white font-bold text-lg">{tokensWord()}</Text>
         <View>
-          <Text className="text-2xl font-bold text-white">{fmt(data?.balance ?? 0)} <TokenWord size={22} /></Text>
+          <Text className="text-2xl font-bold text-white">{data ? fmt(data.balance) : "—"} <TokenWord size={22} /></Text>
           {Number(data?.staked) > 0 && (
             <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>
           )}

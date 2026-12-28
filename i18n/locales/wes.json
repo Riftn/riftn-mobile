@@ -8960,7 +8960,6 @@
     "imagesTooLarge": "Foto dem no fo pas 42.069 MB",
     "imagesTotalTooLarge": "Images for one upload must total 100 MB or less",
     "addImagesFailed": "We no fit add dem images",
-    "loadImagesFailed": "We no fit load di post images. Try again",
     "imagesHint": "When you add or change images e di save quick quick. Your post go keep e link, views and comments.",
     "imagesCount": "{{count}} / {{limit}} images · E depend for your badge tier",
     "replaceVideoTitle": "Change this video?",

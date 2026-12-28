@@ -9230,7 +9230,6 @@
     "imagesTotalTooLarge": "Imej dalam satu muat naik mestilah berjumlah 100 MB atau kurang",
     "imagesAdded": "Imej ditambah",
     "addImagesFailed": "Tidak dapat menambahkan imej tersebut",
-    "loadImagesFailed": "Tidak dapat memuatkan imej siaran. Cuba lagi",
     "imagesHint": "Menambah atau menggantikan imej disimpan serta-merta. Siaran anda mengekalkan pautan, tontonan dan ulasannya.",
     "allowanceUnavailable": "Kebenaran imej tidak tersedia. Cuba lagi",
     "imagesCount": "{{count}} / {{limit}} imej · Berdasarkan tahap lencana anda",

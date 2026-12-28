@@ -8990,7 +8990,6 @@
     "imagesTotalTooLarge": "Bir yuklamadagi rasmlar umumiy hisobda 100 MB yoki undan kam bo'lishi kerak",
     "imagesAdded": "Rasmlar qo'shildi",
     "addImagesFailed": "Ushbu rasmlarni qo'shib bo'lmadi",
-    "loadImagesFailed": "Post rasmlarini yuklab bo'lmadi. Qayta urinib ko'ring",
     "imagesHint": "Rasmlarni qo'shish yoki almashtirish darhol saqlanadi. Postingiz o'zining havolasi, ko'rinishlari va sharhlarini saqlab qoladi.",
     "allowanceUnavailable": "Rasm imkoniyati mavjud emas. Qayta urinib ko'ring",
     "imagesCount": "{{count}} / {{limit}} rasmlar · Mukofot darajangizga asoslanadi",

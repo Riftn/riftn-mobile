@@ -8972,7 +8972,6 @@
     "imagesTotalTooLarge": "Bilder i én opplasting må totalt være 100 MB eller mindre",
     "imagesAdded": "Bilder lagt til",
     "addImagesFailed": "Kunne ikke legge til de bildene",
-    "loadImagesFailed": "Kunne ikke laste inn innleggsbilder. Prøv igjen",
     "imagesHint": "Å legge til eller erstatte bilder lagres umiddelbart. Innlegget ditt beholder lenken, visninger og kommentarer.",
     "allowanceUnavailable": "Bildekvote utilgjengelig. Prøv igjen",
     "imagesCount": "{{count}} / {{limit}} bilder · Basert på din merkevarenivå",

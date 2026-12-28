@@ -1,5 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeOut } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 
@@ -16,6 +17,8 @@ interface Props {
   picture?: string;
   /** Room for the clock, when this fills the whole screen. */
   top?: number;
+  /** The page behind shows its own lights coming on: only Back and the name stay. */
+  lit?: boolean;
   /** In place of the mark, when the place could not be reached. */
   children?: React.ReactNode;
 }
@@ -24,10 +27,11 @@ interface Props {
  * The street before it is there: its own night, with its Back and its name
  * where the street puts them, so nothing moves when it arrives.
  */
-export default function StreetWait({ onBack, name, night = STREET_NIGHT, picture, top = 0, children }: Props) {
+export default function StreetWait({ onBack, name, night = STREET_NIGHT, picture, top = 0, lit = false, children }: Props) {
   const { t } = useTranslation();
   return (
-    <View style={[styles.night, { backgroundColor: night, paddingTop: top }]}>
+    <View style={[styles.night, { paddingTop: top }]}>
+      {!lit && <Animated.View exiting={FadeOut.duration(220)} style={[StyleSheet.absoluteFill, { backgroundColor: night }]} />}
       {!!picture && (
         <>
           <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
@@ -40,9 +44,11 @@ export default function StreetWait({ onBack, name, night = STREET_NIGHT, picture
         </Pressable>
         <Text style={styles.name}>{name ?? t("nav.arcade")}</Text>
       </View>
-      <View style={styles.mark} pointerEvents="box-none">
-        {children ?? <ButtonLoader size={40} />}
-      </View>
+      {!lit && (
+        <Animated.View exiting={FadeOut.duration(220)} style={styles.mark} pointerEvents="box-none">
+          {children ?? <ButtonLoader size={40} />}
+        </Animated.View>
+      )}
     </View>
   );
 }

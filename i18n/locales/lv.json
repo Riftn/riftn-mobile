@@ -8972,7 +8972,6 @@
     "imagesTotalTooLarge": "Attēli vienā augšupielādē nedrīkst pārsniegt 100 MB",
     "imagesAdded": "Attēli pievienoti",
     "addImagesFailed": "Neizdevās pievienot šos attēlus",
-    "loadImagesFailed": "Neizdevās ielādēt ieraksta attēlus. Mēģināt vēlreiz",
     "imagesHint": "Attēlu pievienošana vai nomaiņa tiek saglabāta nekavējoties. Jūsu ieraksts saglabā savu saiti, skatījumus un komentārus.",
     "allowanceUnavailable": "Attēlu atļauja nav pieejama. Mēģināt vēlreiz",
     "imagesCount": "{{count}} / {{limit}} attēli · Pamatojoties uz jūsu emblēmas līmeni",

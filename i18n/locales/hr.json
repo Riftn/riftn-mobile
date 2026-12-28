@@ -8988,7 +8988,6 @@
     "imagesTotalTooLarge": "Slike u jednom prijenosu moraju ukupno iznositi 100 MB ili manje",
     "imagesAdded": "Slike dodane",
     "addImagesFailed": "Nije moguće dodati te slike",
-    "loadImagesFailed": "Nije moguće učitati slike objave. Pokušajte ponovno",
     "imagesHint": "Dodavanje ili zamjena slika sprema se odmah. Vaša objava zadržava svoju poveznicu, preglede i komentare.",
     "allowanceUnavailable": "Dopuštenje za slike nedostupno. Pokušajte ponovno",
     "imagesCount": "{{count}} / {{limit}} slika · Na temelju vaše razine značke",

@@ -215,7 +215,7 @@ const ProfileSelectSheet: React.FC<ProfileSelectSheetProps> = ({ visible, onClos
         </View>}
         {state === "failed" && <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />}
         {nothing && <SheetEmpty icon="posts" text={t("profile.select.empty", "You have no posts yet.")} />}
-        {state === "loading" && rows.length === 0 && <PageContentSkeleton section count={5} />}
+        {state === "loading" && rows.length === 0 && <PageContentSkeleton section shape="grid" count={9} style={{ paddingHorizontal: 0, paddingBottom: 12 }} />}
         {rows.length > 0 && (
           <FlatList
             data={rows}

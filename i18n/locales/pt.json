@@ -9010,7 +9010,6 @@
     "imagesTotalTooLarge": "As imagens em um upload devem totalizar 100 MB ou menos",
     "imagesAdded": "Imagens adicionadas",
     "addImagesFailed": "Não foi possível adicionar essas imagens",
-    "loadImagesFailed": "Não foi possível carregar as imagens da postagem. Tente novamente",
     "imagesHint": "Adicionar ou substituir imagens salva imediatamente. Sua postagem mantém seu link, visualizações e comentários.",
     "allowanceUnavailable": "Permissão de imagem indisponível. Tente novamente",
     "imagesCount": "{{count}} / {{limit}} imagens · Com base no seu nível de distintivo",

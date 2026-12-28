@@ -36,6 +36,7 @@ import CustomSwitch from "../ui/CustomSwitch";
 import { useSpareLine } from "../../hooks/useSpareLine";
 import MentionSuggestions from "../common/MentionSuggestions";
 import CategoryDrawer from "../Upload/CategoryDrawer";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 import * as ImagePicker from "expo-image-picker";
 import { ensureMediaLibraryPermission } from "../../libs/permissions.util";
 import { editPost, getCategoriesCached, replaceVideoFile, type ShopLink } from "../../services/nft.service";
@@ -628,7 +629,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       <View style={sheetStyles.field}>
         <Text className="text-theme-neutrals-400" style={sheetStyles.fieldLabel}>{t("upload.categories")}</Text>
         <View style={[sheetStyles.chips, { minHeight: 32 }]}>
-          {categoriesLoading ? null : (
+          {categoriesLoading ? [92, 72].map((width) => <SkeletonBlock key={width} style={{ width, height: 32, borderRadius: 8 }} />) : (
             <>
               {selectedCategories.map((c) => (
                 <Chip key={c} label={c.charAt(0).toUpperCase() + c.slice(1)} onPress={() => removeCategory(c)} trailing="close" />

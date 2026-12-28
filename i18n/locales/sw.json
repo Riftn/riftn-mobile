@@ -9001,7 +9001,6 @@
     "imagesTotalTooLarge": "Picha katika upakiaji mmoja lazima ziwe jumla ya MB 100 au chini",
     "imagesAdded": "Picha zimeongezwa",
     "addImagesFailed": "Haikuweza kuongeza picha hizo",
-    "loadImagesFailed": "Haikuweza kupakia picha za chapisho. Jaribu tena",
     "imagesHint": "Kuweka au kubadilisha picha huokoa mara moja. Chapisho lako linahifadhi kiunganishi chake, maoni na maoni.",
     "allowanceUnavailable": "Posho ya picha haipatikani. Jaribu tena",
     "imagesCount": "{{count}} / {{limit}} picha · Kulingana na kiwango cha beji yako",

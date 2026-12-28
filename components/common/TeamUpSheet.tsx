@@ -208,7 +208,7 @@ export default function TeamUpSheet({
             </Pressable>
           </View>
         ) : mine.isLoading ? (
-          <PageContentSkeleton section count={5} style={{ paddingVertical: 12 }} />
+          <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
         ) : team && !browsing ? (
           <SheetScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
             <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(true)}>

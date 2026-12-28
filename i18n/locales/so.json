@@ -8970,7 +8970,6 @@
     "imagesTotalTooLarge": "Images in hal upload waa in wadar ahaan 100 MB ama ka yar",
     "imagesAdded": "Sawirro la soo kordhiyay",
     "addImagesFailed": "Suurtagal ma ahayn in sawiradaas lagu daro",
-    "loadImagesFailed": "Ma rari karin sawirrada boostada. Dib u noqo",
     "imagesHint": "Ku darista ama beddelista sawirrada ayaa badbaadinaysa isla markiiba. Qoraalkaagu wuxuu ilaaliyaa xiriirkiisa, aragtidiisa iyo faallooyinkiisa.",
     "allowanceUnavailable": "Lacagta sawirada lama heli karo. Dib u soo celi",
     "imagesCount": "{{count}} / {{limit}} images · Iyada oo ku saleysan heerka calaamaddaada",

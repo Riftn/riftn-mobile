@@ -8994,7 +8994,6 @@
     "imagesTotalTooLarge": "Prente in een oplaai moet altesaam 100 MB of minder wees",
     "imagesAdded": "Prente bygevoeg",
     "addImagesFailed": "Kon daardie prente nie byvoeg nie",
-    "loadImagesFailed": "Kon nie plasingsprente laai nie. Probeer weer",
     "imagesHint": "Om prente by te voeg of te vervang, word dadelik gestoor. Jou plasing behou sy skakel, kyke en kommentaar.",
     "allowanceUnavailable": "Prenttoelating nie beskikbaar nie. Probeer weer",
     "imagesCount": "{{count}} / {{limit}} prente · Gebaseer op jou kenteken-vlak",

@@ -9019,7 +9019,6 @@
     "imagesTotalTooLarge": "Ang mga imahe sa isang pag-upload ay dapat kabuuang 100 MB o mas mababa",
     "imagesAdded": "Naisama ang mga imahe",
     "addImagesFailed": "Hindi maisama ang mga imaheng iyon",
-    "loadImagesFailed": "Hindi ma-load ang mga imahe ng post. Subukang muli",
     "imagesHint": "Ang pagdaragdag o pagpapalit ng mga imahe ay agad na nai-save. Napananatili ng iyong post ang link, mga view, at komento nito.",
     "allowanceUnavailable": "Hindi magagamit ang allowance ng imahe. Subukang muli",
     "imagesCount": "{{count}} / {{limit}} mga imahe · Batay sa iyong badge tier",

@@ -8975,7 +8975,6 @@
     "imagesTotalTooLarge": "1回のアップロードの画像合計は100MB以下である必要があります",
     "imagesAdded": "画像を追加しました",
     "addImagesFailed": "それらの画像を追加できませんでした",
-    "loadImagesFailed": "投稿画像を読み込めませんでした。再試行してください",
     "imagesHint": "画像の追加または置き換えはすぐに保存されます。投稿はリンク、表示回数、コメントを維持します。",
     "allowanceUnavailable": "画像割り当てが利用できません。再試行してください",
     "imagesCount": "{{count}} / {{limit}} 枚の画像 · あなたのバッジティアに基づいています",

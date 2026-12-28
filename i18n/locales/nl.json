@@ -10639,7 +10639,6 @@
     "imagesTotalTooLarge": "Afbeeldingen in één upload mogen in totaal niet meer dan 100 MB zijn",
     "imagesAdded": "Afbeeldingen toegevoegd",
     "addImagesFailed": "Kon die afbeeldingen niet toevoegen",
-    "loadImagesFailed": "Kon afbeeldingen van bericht niet laden. Opnieuw proberen",
     "imagesHint": "Wordt direct bewaard. Link, weergaven en reacties blijven.",
     "allowanceUnavailable": "Afbeeldingenlimiet niet beschikbaar. Opnieuw proberen",
     "imagesCount": "{{count}} / {{limit}} afbeeldingen · Gebaseerd op je badge-niveau",

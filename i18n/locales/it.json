@@ -9114,7 +9114,6 @@
     "imagesTotalTooLarge": "Le immagini in un singolo caricamento devono essere totali 100 MB o meno",
     "imagesAdded": "Immagini aggiunte",
     "addImagesFailed": "Impossibile aggiungere quelle immagini",
-    "loadImagesFailed": "Impossibile caricare le immagini del post. Riprova",
     "imagesHint": "L'aggiunta o la sostituzione di immagini viene salvata immediatamente. Il tuo post mantiene il suo link, le visualizzazioni e i commenti.",
     "allowanceUnavailable": "Indennità immagine non disponibile. Riprova",
     "imagesCount": "{{count}} / {{limit}} immagini · In base al tuo livello di badge",

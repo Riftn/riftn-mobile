@@ -11359,7 +11359,6 @@
     "imagesTotalTooLarge": "Tek yüklemede görüntüler toplam 100 MB veya daha az olmalı",
     "imagesAdded": "Görüntüler eklendi",
     "addImagesFailed": "Bu görüntüleri ekleyemedik",
-    "loadImagesFailed": "Gönderi görüntüleri yüklenemedi. Tekrar dene",
     "imagesHint": "Hemen kaydedilir. Bağlantın, görüntülenmeler ve yorumlar kalır.",
     "allowanceUnavailable": "Görüntü izni kullanılamıyor. Tekrar dene",
     "imagesCount": "{{count}} / {{limit}} görüntü · Rozet seviyenize göre",

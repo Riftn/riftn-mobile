@@ -10505,7 +10505,6 @@
     "imagesTotalTooLarge": "Les images d'un même téléchargement doivent totaliser 100 Mo ou moins",
     "imagesAdded": "Images ajoutées",
     "addImagesFailed": "Impossible d'ajouter ces images",
-    "loadImagesFailed": "Impossible de charger les images de la publication. Réessayez",
     "imagesHint": "Enregistré tout de suite. Lien, vues et commentaires restent.",
     "allowanceUnavailable": "Allocation d'images indisponible. Réessayez",
     "imagesCount": "{{count}} / {{limit}} images · Selon votre niveau d'abonnement",
