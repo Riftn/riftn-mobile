@@ -1123,7 +1123,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             {message.isForwarded && !publicQuote && (
               <View className="flex-row items-center gap-1 px-3 pt-1.5">
                 <Icon name="Forward" size={10} color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"} />
-                <Text className={`text-[11px] italic ${isMine ? "text-white/50" : "text-theme-neutrals-400"}`}>
+                <Text className={`text-[11px] ${isMine ? "text-white/50" : "text-theme-neutrals-400"}`}>
                   {t("dm.forwarded")}
                 </Text>
               </View>

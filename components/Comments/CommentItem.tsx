@@ -666,7 +666,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   if (comment.notFound) {
     return (
       <View style={{ paddingVertical: 12, paddingLeft: 42 }}>
-        <Text style={{ color: "#A6A9AC", fontSize: 13, fontStyle: "italic" }}>
+        <Text style={{ color: "#A6A9AC", fontSize: 13 }}>
           {t("comments.notFound")}
         </Text>
       </View>

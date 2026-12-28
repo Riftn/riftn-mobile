@@ -1,3 +1,4 @@
+import { shortDay, shortDayTime } from '../libs/date.util';
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import LoadErrorState from '../components/ui/LoadErrorState';
@@ -150,11 +151,11 @@ export default function CreatorGalleryScreen() {
             <View style={styles.stageTool}><Icon name="Maximize2" size={16} color="#fff" /></View></Pressable>} />
           : <MosaicImage item={item} onPress={() => setFullscreen(true)} />}
         </GalleryCard></View>
-        <View style={{ paddingHorizontal: gutter, paddingTop: 10 }}><GalleryCard><View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 }}>{item.owner_wallet && <Pressable onPress={() => showUserProfile(author?.username || item.owner_wallet!)} className="flex-row items-center gap-3"><Avatar uri={author?.avatarImageUrl} name={author?.username || item.owner_wallet} size={36} /><Text className="font-bold text-theme-neutrals-100">{author?.displayName || author?.username || item.owner_wallet.slice(0, 6) + '…' + item.owner_wallet.slice(-4)}</Text></Pressable>}<Text className="mt-3 text-lg font-bold text-theme-neutrals-100">{item.title || t('creator.aiGenerationAlt')}</Text><Text style={styles.muted}>{new Date(item.created_at).toLocaleDateString()}</Text>
+        <View style={{ paddingHorizontal: gutter, paddingTop: 10 }}><GalleryCard><View style={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4 }}>{item.owner_wallet && <Pressable onPress={() => showUserProfile(author?.username || item.owner_wallet!)} className="flex-row items-center gap-3"><Avatar uri={author?.avatarImageUrl} name={author?.username || item.owner_wallet} size={36} /><Text className="font-bold text-theme-neutrals-100">{author?.displayName || author?.username || item.owner_wallet.slice(0, 6) + '…' + item.owner_wallet.slice(-4)}</Text></Pressable>}<Text className="mt-3 text-lg font-bold text-theme-neutrals-100">{item.title || t('creator.aiGenerationAlt')}</Text><Text style={styles.muted}>{shortDay(item.created_at)}</Text>
           <FeedActionBar liked={!!item.my_reaction && item.my_reaction !== 'dislike'} disliked={item.my_reaction === 'dislike'} saved={item.saved} reposted={false}
             reactionCounts={item.reaction_counts} likeCount={item.likes} dislikeCount={item.dislikes} commentCount={item.comments} repostCount={0} tipCount={0} myReaction={item.my_reaction}
             onLike={() => act('react', { reaction: item.my_reaction ? null : 'like' })} onReact={reaction => act('react', { reaction: item.my_reaction === reaction ? null : reaction })}
-            onComment={showComments} onShare={share} onSave={() => act('save', { saved: !item.saved })} onInfo={() => Alert.alert(item.title || t('creator.aiGenerationAlt'), new Date(item.created_at).toLocaleString())} />
+            onComment={showComments} onShare={share} onSave={() => act('save', { saved: !item.saved })} onInfo={() => Alert.alert(item.title || t('creator.aiGenerationAlt'), shortDayTime(item.created_at))} />
         </View></GalleryCard></View>
         <View onLayout={event => setCommentY(event.nativeEvent.layout.y)} style={{ paddingHorizontal: gutter, paddingTop: 10 }}><GalleryCard><View style={{ padding: 10 }}>
           {discussion.isLoading && <CommentsSkeleton />}

@@ -305,8 +305,8 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
 
           <TouchableOpacity
             onPress={() => setShowDatePicker(true)}
-            accessibilityRole="button"
-            className="flex-row items-center mb-3 h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700"
+            accessibilityRole="combobox"
+            className="flex-row items-center mb-3 h-11 px-3 rounded-xl bg-white/5 border border-white/10"
           >
             <MediaActionIcon name="calendar" size={16} color="#fff" />
             <Text className="text-white text-sm ml-2 flex-1">{formattedDate}</Text>

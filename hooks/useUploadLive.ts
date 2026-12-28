@@ -1,3 +1,4 @@
+import { shortDayTime } from '../libs/date.util';
 import { externalPlaylist, checkPlaylist } from "../libs/external-playlist";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -175,7 +176,7 @@ export function useUploadLive() {
       if (p.settings.scheduleEnabled && p.settings.scheduledDate) {
         lines.push("");
         lines.push(
-          _copy("copy.aad1aa46b597", { defaultValue: "Scheduled for: {{value1}}", value1: p.settings.scheduledDate.toLocaleString() }),
+          _copy("copy.aad1aa46b597", { defaultValue: "Scheduled for: {{value1}}", value1: shortDayTime(p.settings.scheduledDate) }),
         );
       }
 

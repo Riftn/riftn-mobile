@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   rowWhen: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   rowReason: { color: "#A1A1AA", fontSize: 12, lineHeight: 17, marginTop: 4 },
   rowText: { color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 20, marginTop: 6 },
-  rowTextMuted: { color: "rgba(255,255,255,0.5)", fontStyle: "italic" },
+  rowTextMuted: { color: "rgba(255,255,255,0.5)" },
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 10 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 10, borderRadius: 10 },
   chipIcon: { width: 32, paddingHorizontal: 0, justifyContent: "center", marginLeft: "auto" },

@@ -4,6 +4,7 @@
  * streams, their moderators, who they banned, and what happened. Never the
  * platform's main chat.
  */
+import { shortDayTime } from '../../libs/date.util';
 import React, { useEffect, useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -256,7 +257,7 @@ const ModerationLog = React.memo(function ModerationLog({ data }: { data: MyStre
       ) : (
         data.log.slice(0, 30).map((entry, i) => (
           <Text key={i} className="text-theme-neutrals-300 text-xs">
-            <Text className="text-theme-neutrals-500">{new Date(entry.at).toLocaleString()} </Text>
+            <Text className="text-theme-neutrals-500">{shortDayTime(entry.at)} </Text>
             {t(`liveStudio.moderation.actions.${entry.action}`, {
               target: who(entry.target),
               actor: who(entry.actor),

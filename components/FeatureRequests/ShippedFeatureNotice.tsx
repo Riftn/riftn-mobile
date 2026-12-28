@@ -1,5 +1,5 @@
 /**
- * "Your feedback shipped!"
+ * "Your requests are live"
  * ========================
  * Native port of web's ShippedFeatureNotificationModal. When one of the
  * signed-in user's feature requests or bug reports is marked shipped, this
@@ -55,8 +55,6 @@ export default function ShippedFeatureNotice() {
 
   if (!items || items.length === 0) return null;
 
-  const isPlural = items.length > 1;
-
   const dismiss = () => {
     setShow(false);
     markNotified.mutate(items.map((f) => f.id));
@@ -72,7 +70,7 @@ export default function ShippedFeatureNotice() {
       <View className="px-4 pt-4 pb-4" style={themeVars}>
         <View className="flex-row items-start" style={{ gap: 12 }}>
           <Text className="font-bold text-lg flex-1" style={{ color: ink }}>
-            {_copy("copy.8f3dc69e83c4", { defaultValue: "Your feedback shipped!" })}
+            {_copy("copy.8f3dc69e83c4", { defaultValue: "Your requests are live" })}
           </Text>
           <TouchableOpacity
             onPress={dismiss}
@@ -83,11 +81,6 @@ export default function ShippedFeatureNotice() {
             <Icon name="X" size={20} color={muted} />
           </TouchableOpacity>
         </View>
-        <Text className="text-sm leading-5 mt-1" style={{ color: muted }}>
-          {isPlural
-            ? _copy("copy.905392fbed15", { defaultValue: "Thanks for helping make Riftn better. {{value1}} things you asked for are now live:", value1: items.length })
-            : _copy("copy.2971f9103f78", { defaultValue: "Thanks for helping make Riftn better. Something you asked for is now live:" })}
-        </Text>
 
         <ScrollView style={{ maxHeight: 240 }} className="mt-2">
           {items.map((item, index) => (
@@ -109,10 +102,10 @@ export default function ShippedFeatureNotice() {
           {_copy("copy.f0c8bb34335b", { defaultValue: "You earned +{{value1}} points", value1: formatCount(items.length * SHIPPED_POINTS) })}
         </Text>
         <PrimaryButton
-          title={isPlural
+          title={items.length > 1
             ? _copy("copy.20d4214b9d4b", { defaultValue: "View shipped requests" })
             : _copy("copy.da4c7c208cf4", { defaultValue: "Check it out" })}
-          onPress={() => open(isPlural ? undefined : items[0].id)}
+          onPress={() => open(items.length > 1 ? undefined : items[0].id)}
         />
       </View>
     </GlassModal>

@@ -1,3 +1,4 @@
+import { shortDayTime } from '../libs/date.util';
 import { filePart } from "./post-files.service";
 import { completeDraftReceipt } from "../libs/draft-receipt";
 import { consumePublishedDraft } from "../hooks/useDrafts";
@@ -848,7 +849,7 @@ async function processJob(job: UploadJob): Promise<void> {
 
   if (mintParams.scheduled) {
     // Nothing to refresh — the post stays invisible until the cron flips it.
-    const when = mintParams.scheduledAt ? new Date(mintParams.scheduledAt).toLocaleString() : null;
+    const when = mintParams.scheduledAt ? shortDayTime(mintParams.scheduledAt) : null;
     toastSuccess(mintParams.spaced ? _translateCopy("postSpacing.spacedTitle", { defaultValue: "Spaced out" }) : _translateCopy("copy.792678842e2f", { defaultValue: "Post scheduled" }), {
       description: when ? _translateCopy("copy.b21f3ed78786", { defaultValue: "It will publish {{value1}}.", value1: when }) : _translateCopy("copy.94ff209d1e70", { defaultValue: "It will publish at the scheduled time." }),
     });

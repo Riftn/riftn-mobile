@@ -241,7 +241,7 @@ describe('libs/validators.util', () => {
           [streamInfoKeys.addBountyTokenSymbol]: 'NOTATOKEN',
         }, null, {});
         expect(r.isError).toBe(true);
-        expect(r.error).toBe('Token or Chain is not selected!');
+        expect(r.error).toBe('Pick a token and a chain');
       });
 
       it('rejects a total below the bounty minimum', () => {

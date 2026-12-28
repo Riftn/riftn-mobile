@@ -207,7 +207,7 @@ const ThreadNoteRow: React.FC<{ text: string }> = ({ text }) => (
     >
       <Icon name="MessageSquare" size={14} color="#52525b" />
     </View>
-    <Text className="text-sm text-zinc-500 italic" style={{ marginLeft: AVATAR_GAP, flex: 1 }}>
+    <Text className="text-sm text-zinc-500" style={{ marginLeft: AVATAR_GAP, flex: 1 }}>
       {text}
     </Text>
   </View>

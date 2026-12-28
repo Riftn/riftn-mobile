@@ -328,7 +328,7 @@ const CreateStageModal: React.FC = () => {
         {mode === "later" && (
           <>
             <View style={styles.row}>
-              <TouchableOpacity style={styles.pickerBtn} onPress={() => setShowDatePicker(true)}>
+              <TouchableOpacity accessibilityRole="combobox" style={styles.pickerBtn} onPress={() => setShowDatePicker(true)}>
                 <Icon name="Calendar" size={16} color="#FFFFFF" />
                 <Text style={styles.pickerText}>{whenLabel} · {timeLabel}</Text>
               </TouchableOpacity>

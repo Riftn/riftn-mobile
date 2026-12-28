@@ -294,3 +294,17 @@ export function formatEventRange(start: Date, endsAt?: string | null, style: "sh
   const endDay = end.toLocaleDateString(lang, { month: "short", day: "numeric", year: "numeric" });
   return `${label} – ${endDay} · ${formatClockTime(end)}`;
 }
+
+const shortDate = (when: string | number | Date | null | undefined, extra: Intl.DateTimeFormatOptions): string => {
+  if (when == null) return '';
+  const date = new Date(when);
+  if (Number.isNaN(date.getTime())) return '';
+  const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const };
+  return date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short', ...year, ...extra });
+};
+
+/** "Dec 28", in the reader's Riftn language. The year only when it is another year. */
+export const shortDay = (when: string | number | Date | null | undefined) => shortDate(when, {});
+
+/** "Dec 28, 2:24 PM". */
+export const shortDayTime = (when: string | number | Date | null | undefined) => shortDate(when, { hour: 'numeric', minute: '2-digit' });

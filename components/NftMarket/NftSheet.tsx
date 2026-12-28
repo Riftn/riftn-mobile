@@ -1,3 +1,4 @@
+import { shortDay } from '../../libs/date.util';
 import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
@@ -158,7 +159,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   // Formatting a date builds a locale formatter each time; this sheet
   // re-renders on every key typed into the price box.
   const dropEnds = best && best.endPrice && best.endPrice !== best.price ? best.endTime : null;
-  const dropDate = useMemo(() => (dropEnds == null ? "" : new Date(dropEnds).toLocaleDateString()), [dropEnds]);
+  const dropDate = useMemo(() => (dropEnds == null ? "" : shortDay(dropEnds)), [dropEnds]);
 
   const wrongChain = useMemo(() => {
     if (!signer || !target) return null;

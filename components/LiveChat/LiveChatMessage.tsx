@@ -461,7 +461,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
         )}
 
         {message.isDeleted ? (
-          <Text className="text-white/30 text-sm italic">{t("liveChat.messageDeleted")}</Text>
+          <Text className="text-white/30 text-sm">{t("liveChat.messageDeleted")}</Text>
         ) : (
           <>
             {!!giftId && (

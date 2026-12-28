@@ -64,9 +64,9 @@ describe('notification content', () => {
     const title = '🎉 $& {{tier}} 🎉';
     expect(notificationCelebration(t, 'notifications.custom.featureShipped', { title }))
       .toBe(`Your request “${title}” shipped`);
-    expect(notificationCelebration(t, 'notifications.postMilestone')).toBe('Your post reached a new milestone!');
+    expect(notificationCelebration(t, 'notifications.postMilestone')).toBe('Your post reached a new milestone');
     expect(localizedNotificationContent({ type: 'badge_tier_up', metadata: { tier: 'Whale 🎉' } }, t))
-      .toBe("Congrats! You're now a Whale 🎉");
+      .toBe("You're now a Whale 🎉");
   });
 
   it('renders Turkish event wording without altering the actor name', () => {

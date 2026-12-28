@@ -250,11 +250,11 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   const label = (text: string) => <Text style={styles.label}>{text}</Text>;
   const whenRow = (which: "start" | "end", value: { date: string; time: string } | null) => (
     <View style={styles.row}>
-      <Pressable style={styles.pickerBtn} onPress={() => setPicker({ which, mode: "date" })}>
+      <Pressable accessibilityRole="combobox" style={styles.pickerBtn} onPress={() => setPicker({ which, mode: "date" })}>
         <Icon name="Calendar" size={15} color="#fff" />
         <Text style={[styles.pickerText, !value && styles.placeholder]}>{value ? value.date : t("events.pickDate")}</Text>
       </Pressable>
-      <Pressable style={styles.pickerBtn} onPress={() => setPicker({ which, mode: "time" })}>
+      <Pressable accessibilityRole="combobox" style={styles.pickerBtn} onPress={() => setPicker({ which, mode: "time" })}>
         <Icon name="Clock" size={15} color="#fff" />
         <Text style={[styles.pickerText, !value && styles.placeholder]}>{value ? value.time : "--:--"}</Text>
       </Pressable>

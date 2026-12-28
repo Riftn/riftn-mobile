@@ -286,6 +286,8 @@ function isWhite(props, fill) {
 
 function controlProps(props) {
   if (!material || !props || (typeof props.onPress !== 'function' && props.accessibilityRole !== 'button')) return props;
+  // A box that opens a calendar or a list is a field: it looks like the text box beside it.
+  if (props.accessibilityRole === 'combobox') return props;
   // Picture controls own their dark fill as well as their white labels.
   if (typeof props.className === 'string' && props.className.includes('dark-surface') && DARK_SURFACE.test(props.className)) return props;
   // Empty colour swatches and aspect-ratio preview tiles carry content colours.
