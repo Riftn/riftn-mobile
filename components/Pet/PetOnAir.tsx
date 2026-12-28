@@ -252,9 +252,9 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
 
   // The corner carries it along and up (the touch goes with it); it leans and turns here, and its shadow stays on the ground.
   const body = useAnimatedStyle(() => {
-    const { turn, tilt, wide, tall } = pose.value;
+    const { turn, tilt } = pose.value;
     return {
-      transform: [{ translateY: size / 2 }, { rotate: `${tilt}deg` }, { scaleX: turn * wide }, { scaleY: tall }, { translateY: -size / 2 }],
+      transform: [{ translateY: size / 2 }, { rotate: `${tilt}deg` }, { scaleX: turn }, { translateY: -size / 2 }],
     };
   });
   const shadow = useAnimatedStyle(() => {
@@ -302,7 +302,7 @@ export default function PetOnAir({ pet, queue, scale = 1, pose }: Props) {
           <Growing clock={clock} ms={ms} pet={pet} from={grew.from} to={grew.to} box={size} scale={scale} />
         ) : (
           <Animated.View style={feast}>
-            <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} fit alive lookLeft />
+            <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} fit alive lookLeft legs={pose} />
           </Animated.View>
         )}
       </Motion.View>

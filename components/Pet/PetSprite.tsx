@@ -13,6 +13,7 @@ import { Image } from "expo-image";
 import { useReducedMotion } from "react-native-reanimated";
 import { optionalSkia } from "../../libs/skia";
 import { PET_STAGES, type PetColor, type PetLook, type PetMood, type PetStage } from "../../services/stream-pet.service";
+import type { PetLegs } from "./PetAlive";
 import { petArt } from "./pet-art";
 import { petFaces } from "./pet-rigs";
 
@@ -39,6 +40,8 @@ interface Props {
   alive?: boolean;
   /** Turn it to look left, whichever way it was painted. */
   lookLeft?: boolean;
+  /** How its legs are going while it walks. */
+  legs?: { readonly value: PetLegs };
   /** Fill its shape with one colour. */
   tint?: string;
 }
@@ -60,7 +63,7 @@ function useLoop(duration: number, run: boolean) {
   return v;
 }
 
-export default function PetSprite({ look, color, stage, mood, size = 96, chomp = 0, fit = false, alive = false, lookLeft = false, tint }: Props) {
+export default function PetSprite({ look, color, stage, mood, size = 96, chomp = 0, fit = false, alive = false, lookLeft = false, legs, tint }: Props) {
   const still = useReducedMotion();
   const [painted, setPainted] = useState(false);
   const egg = stage === "egg" || mood === "egg";
@@ -131,7 +134,7 @@ export default function PetSprite({ look, color, stage, mood, size = 96, chomp =
             tintColor={tint}
             accessible={false}
           />
-          {moves && PetAlive ? <PetAlive look={look} color={color} stage={index} asleep={asleep} size={box} onPainted={setPainted} /> : null}
+          {moves && PetAlive ? <PetAlive look={look} color={color} stage={index} asleep={asleep} size={box} legs={legs} onPainted={setPainted} /> : null}
         </View>
       </Animated.View>
       {zStyle ? <Animated.Text style={zStyle}>z</Animated.Text> : null}
