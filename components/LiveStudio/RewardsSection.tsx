@@ -93,7 +93,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
             <View className="flex-row items-center gap-3 rounded-xl border border-dashed border-theme-neutrals-600 p-3">
               <Text className="text-theme-neutrals-400 text-sm flex-1">{t("livePoints.studio.empty")}</Text>
               <TouchableOpacity onPress={starters} className="px-3 py-1.5 rounded-lg border border-theme-neutrals-600">
-                <Text className="text-white text-xs font-medium">{t("livePoints.studio.addStarters")}</Text>
+                <Text className="text-white text-xs font-semibold">{t("livePoints.studio.addStarters")}</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -155,7 +155,7 @@ export const RewardsSection = React.memo(function RewardsSection() {
               disabled={!dirty || !valid || save.isPending}
               onPress={() => save.mutate()}
               accessibilityRole="button"
-              className={`px-4 py-2.5 rounded-xl bg-white ${!dirty || !valid || save.isPending ? "opacity-40" : ""}`}
+              className={`px-4 py-2.5 rounded-[10px] bg-white ${!dirty || !valid || save.isPending ? "opacity-50" : ""}`}
             >
               <Text className="text-[#09090B] text-sm font-semibold">{t("livePoints.studio.save")}</Text>
             </TouchableOpacity>

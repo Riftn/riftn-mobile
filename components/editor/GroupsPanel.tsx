@@ -60,7 +60,7 @@ export default function GroupsPanel({ project, selectedId, current, commit, sele
     <PageLayerTransferControls project={project} ids={picked} time={time} current={current} commit={commit} onMoved={() => { setPicked([]); select(null); }} />
     <DesignClipboardControls project={project} ids={picked} time={time} current={current} commit={commit} select={select} onPasted={setPicked} />
     <View className="flex-row" style={{ gap: 8 }}>
-      <Pressable accessibilityRole="button" disabled={picked.length < 2 || locked} onPress={() => apply(false)} className="min-h-[40px] justify-center rounded-lg bg-white px-4" style={{ opacity: picked.length < 2 || locked ? 0.35 : 1 }}><Text className="text-xs font-semibold text-black">{t("editor.groups.group", { defaultValue: "Group" })}</Text></Pressable>
+      <Pressable accessibilityRole="button" disabled={picked.length < 2 || locked} onPress={() => apply(false)} className="min-h-[40px] justify-center rounded-[10px] bg-white px-4" style={{ opacity: picked.length < 2 || locked ? 0.35 : 1 }}><Text className="text-xs font-semibold text-black">{t("editor.groups.group", { defaultValue: "Group" })}</Text></Pressable>
       <Pressable accessibilityRole="button" disabled={locked || !project.clips.some(c => picked.includes(c.id) && c.groupId)} onPress={() => apply(true)} className="min-h-[40px] justify-center rounded-lg border border-white/20 px-4"><Text className="text-xs text-white">{t("editor.groups.ungroup", { defaultValue: "Ungroup" })}</Text></Pressable>
     </View>
   </View>;

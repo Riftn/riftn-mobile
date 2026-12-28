@@ -249,7 +249,7 @@ export default function ShopSheet({
             onPress={() => setRows((current) => [...current, { label: "", url: "" }])}
             activeOpacity={0.7}
             accessibilityRole="button"
-            className="py-3 rounded-xl border border-white/10 bg-white/5 items-center flex-row justify-center"
+            className="py-3 rounded-[10px] border border-white/10 bg-white/5 items-center flex-row justify-center"
           >
             <Icon name="Plus" size={16} color="#FFFFFF" />
             <Text className="text-white text-sm font-semibold ml-2">{t("upload.shopAddLink")}</Text>
@@ -268,7 +268,7 @@ export default function ShopSheet({
           }}
           disabled={!canSave}
           activeOpacity={0.7}
-          className="mt-4 mb-2 py-3 rounded-xl items-center"
+          className="mt-4 mb-2 py-3 rounded-[10px] items-center"
           style={{ backgroundColor: "#fff", opacity: canSave ? 1 : 0.5 }}
         >
           <Text className="text-sm font-semibold" style={{ color: "#09090B" }}>

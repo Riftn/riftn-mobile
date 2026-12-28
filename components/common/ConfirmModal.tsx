@@ -71,12 +71,12 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
         {children}
         <View className="flex-row flex-wrap justify-end gap-2 mt-5">
           <TouchableOpacity
-            className="min-h-[44px] justify-center px-4 py-2 rounded-xl bg-theme-neutrals-700/70 active:opacity-80 disabled:opacity-60"
+            className="min-h-[44px] justify-center px-4 py-2 rounded-[10px] bg-theme-neutrals-700/70 active:opacity-80 disabled:opacity-60"
             accessibilityRole="button"
             onPress={onCancel}
             disabled={!!loading}
           >
-            <Text className="text-theme-neutrals-100 text-sm">{cancelText ?? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Text>
+            <Text className="text-theme-neutrals-100 text-sm font-semibold">{cancelText ?? _copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Text>
           </TouchableOpacity>
           {confirmKind === "danger" ? (
             <Pressable
@@ -87,7 +87,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             >
               {({ pressed }) => (
                 <View
-                  className="min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl"
+                  className="min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-[10px]"
                   style={{ backgroundColor: pressed || loading ? DANGER_FILL_DEEP : DANGER_FILL, opacity: confirmDisabled && !loading ? 0.45 : 1 }}
                 >
                   {loading ? <ActivityIndicator size="small" color={kindContent.danger} /> :
@@ -100,7 +100,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             </Pressable>
           ) : (
             <TouchableOpacity
-              className={`${kindBg[confirmKind]} disabled:opacity-60 min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-xl active:opacity-80`}
+              className={`${kindBg[confirmKind]} disabled:opacity-60 min-h-[44px] flex-row items-center gap-2 px-4 py-2 rounded-[10px] active:opacity-80`}
               accessibilityRole="button"
               accessibilityState={{ disabled: !!loading || !!confirmDisabled, busy: !!loading }}
               onPress={onConfirm}

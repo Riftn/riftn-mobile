@@ -98,7 +98,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
               style={{ flex: 1, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" }}
               accessibilityRole="button"
             >
-              <Text className="text-white text-sm font-medium">
+              <Text className="text-white text-sm font-semibold">
                 {start === null
                   ? t("copy.e4bb9f1ece9a", { defaultValue: "Start" })
                   : t("copy.5e2495b60820", { defaultValue: "Start {{value1}}", value1: clock(start) })}
@@ -110,7 +110,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
               style={{ flex: 1, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)", opacity: start === null ? 0.4 : 1 }}
               accessibilityRole="button"
             >
-              <Text className="text-white text-sm font-medium">
+              <Text className="text-white text-sm font-semibold">
                 {end === null
                   ? t("copy.f4db1e48476f", { defaultValue: "End" })
                   : t("copy.78de1ed22dcb", { defaultValue: "End {{value1}}", value1: clock(end) })}

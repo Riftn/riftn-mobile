@@ -50,7 +50,8 @@ it.each(APP_THEMES)('%s uses its own chrome on primary actions', (theme) => {
     expect(view.UNSAFE_queryByType('LinearGradient' as any)).toBeNull();
     const fill = view.UNSAFE_getByType('View' as any);
     expect(flatten(fill.props.style)).toMatchObject(
-      theme === 'scroller' ? { ...skin.centre, borderRadius: 22, borderWidth: 0 } : skin.centre,
+      theme === 'scroller' ? { ...skin.centre, borderRadius: 22, borderWidth: 0 }
+        : { ...skin.centre, borderRadius: Math.min(10, Number(skin.centre.borderRadius)) },
     );
     expect(flatten(view.UNSAFE_getByType('Text' as any).props.style).color).toBe(skin.centreIcon);
   } else if (theme === 'immersive') {
@@ -71,10 +72,10 @@ it.each(APP_THEMES)('%s uses its own chrome on primary actions', (theme) => {
 it('replaces the previous material when the theme changes', () => {
   mockTheme = 'hazy';
   const view = render(<AccentButtonGradient style={{ backgroundColor: 'silver' }}>Action</AccentButtonGradient>);
-  expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject(skinFor('hazy')!.centre);
+  expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject({ ...skinFor('hazy')!.centre, borderRadius: 10 });
   mockTheme = 'jungle';
   view.rerender(<AccentButtonGradient style={{ backgroundColor: 'silver' }}>Action</AccentButtonGradient>);
-  expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject(skinFor('jungle')!.centre);
+  expect(flatten(view.UNSAFE_getByType('View' as any).props.style)).toMatchObject({ ...skinFor('jungle')!.centre, borderRadius: 10 });
 });
 
 it.each(APP_THEMES.filter(theme => !!getThemeSkin(theme)))('%s has no System gradient on icon controls or surrounding chrome', (theme) => {

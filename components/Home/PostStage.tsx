@@ -11,6 +11,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MONO_TEXT } from "../../theme/skins";
 import { prefetchUserProfile } from "../../hooks/useUserProfileData";
 import NameBadge from "../common/NameBadge";
+import { PostShopButton } from "./PostShopButton";
 
 /** Corner controls: bare glyphs over the media, quiet squares on a theme surface. */
 export const STAGE_SQUARE = 40;
@@ -125,11 +126,16 @@ export const PostStageChrome = memo(function PostStageChrome({ onMore, overMedia
 });
 
 /** Video utilities belong to the details panel under the player. */
-export const PostStageActions = memo(function PostStageActions({ onMore, onBoost }: { onMore?: () => void; onBoost?: () => void }) {
+export const PostStageActions = memo(function PostStageActions({ onMore, onBoost, shopTokenId }: { onMore?: () => void; onBoost?: () => void; shopTokenId?: string | number | null }) {
   const { t } = useTranslation();
   if (!onMore && !onBoost) return null;
   return (
     <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 4, marginTop: 8 }} testID="post-panel-actions">
+      {shopTokenId != null ? (
+        <PostShopButton tokenId={shopTokenId}>
+          {(open) => <StageGlassSquare icon="ShoppingCart" label={t("fractions.forSaleTab")} onPress={open} plain size={32} />}
+        </PostShopButton>
+      ) : null}
       {onBoost ? <StageGlassSquare icon="Zap" label={t("feedCard.boostPost")} onPress={onBoost} plain size={32} /> : null}
       {onMore ? <StageGlassSquare icon="Ellipsis" label={t("player.moreOptions")} onPress={onMore} plain size={32} /> : null}
     </View>
@@ -150,6 +156,8 @@ type CreatorProps = {
   pending: boolean;
   onFollow: () => void;
   onMore?: () => void;
+  /** The post, so it gets a trolley when it is for sale. */
+  shopTokenId?: string | number | null;
 };
 
 /** The creator under the media: avatar, name and badge, handle · followers, Follow. */
@@ -166,6 +174,7 @@ export const PostStageCreator = memo(function PostStageCreator({
   pending,
   onFollow,
   onMore,
+  shopTokenId,
 }: CreatorProps) {
   const { t } = useTranslation();
   const { skin } = useAppTheme();
@@ -206,6 +215,11 @@ export const PostStageCreator = memo(function PostStageCreator({
             {pending ? t("follow.requested") : following ? t("follow.following") : t("follow.follow")}
           </Text>
         </TouchableOpacity>
+      ) : null}
+      {shopTokenId != null ? (
+        <PostShopButton tokenId={shopTokenId}>
+          {(open) => <StageGlassSquare icon="ShoppingCart" label={t("fractions.forSaleTab")} onPress={open} plain size={34} />}
+        </PostShopButton>
       ) : null}
       {onMore ? <StageGlassSquare icon="Ellipsis" label={t("player.moreOptions")} onPress={onMore} plain size={34} /> : null}
     </View>

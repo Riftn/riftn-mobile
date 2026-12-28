@@ -703,14 +703,14 @@ function ConverterSession() {
         <Pressable
           onPress={handleSubmit}
           disabled={submitting || !url.trim()}
-          className="h-11 rounded-xl flex-row items-center justify-center"
+          className="h-11 rounded-[10px] flex-row items-center justify-center"
           style={{
             backgroundColor: '#FFFFFF',
             opacity: submitting || !url.trim() ? 0.5 : 1,
           }}
         >
           {submitting && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
-          <Text className="text-black text-sm font-medium">
+          <Text className="text-black text-sm font-semibold">
             {queued > 0 ? t('converter.addToQueue') : t('converter.import')}
           </Text>
         </Pressable>
@@ -806,7 +806,7 @@ function ConverterSession() {
               <View className="flex-row items-center gap-2">
                 <Icon name="RotateCw" size={18} color="#a1a1aa" />
                 {([0, 90, 180, 270] as const).map(degrees => (
-                  <Pressable key={degrees} onPress={() => setReviewRotation(degrees)} accessibilityRole="button" accessibilityLabel={`${degrees}°`} accessibilityState={{ selected: reviewRotation === degrees }} className="flex-1 h-11 rounded-xl items-center justify-center" style={{ backgroundColor: reviewRotation === degrees ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
+                  <Pressable key={degrees} onPress={() => setReviewRotation(degrees)} accessibilityRole="button" accessibilityLabel={`${degrees}°`} accessibilityState={{ selected: reviewRotation === degrees }} className="flex-1 h-11 rounded-[10px] items-center justify-center" style={{ backgroundColor: reviewRotation === degrees ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
                     <Text className="text-theme-neutrals-50">{degrees}°</Text>
                   </Pressable>
                 ))}
@@ -815,7 +815,7 @@ function ConverterSession() {
             {mediaKind === 'video' && (
               <View className="flex-row items-center gap-2">
                 {([false, true] as const).map(muted => (
-                  <Pressable key={String(muted)} onPress={() => setReviewMuted(muted)} accessibilityRole="button" accessibilityState={{ selected: reviewMuted === muted }} className="flex-1 min-h-11 px-2 flex-row gap-2 rounded-xl items-center justify-center" style={{ backgroundColor: reviewMuted === muted ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
+                  <Pressable key={String(muted)} onPress={() => setReviewMuted(muted)} accessibilityRole="button" accessibilityState={{ selected: reviewMuted === muted }} className="flex-1 min-h-11 px-2 flex-row gap-2 rounded-[10px] items-center justify-center" style={{ backgroundColor: reviewMuted === muted ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
                     <Icon name={muted ? "VolumeX" : "Volume2"} size={18} color="#a1a1aa" />
                     <Text className="text-theme-neutrals-50 text-sm flex-shrink">{muted ? t('converter.removeSound') : t('converter.keepSound')}</Text>
                   </Pressable>
@@ -829,7 +829,7 @@ function ConverterSession() {
             <View className="flex-row gap-2 pt-1">
               <Pressable
                 onPress={() => setReviewing(null)}
-                className="flex-1 h-11 rounded-xl items-center justify-center"
+                className="flex-1 h-11 rounded-[10px] items-center justify-center"
                 style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
               >
                 <Text className="text-theme-neutrals-300 text-sm font-medium">
@@ -849,10 +849,10 @@ function ConverterSession() {
                     });
                   }
                 }}
-                className="flex-1 h-11 rounded-xl items-center justify-center"
+                className="flex-1 h-11 rounded-[10px] items-center justify-center"
                 style={{ backgroundColor: '#FFFFFF' }}
               >
-                <Text className="text-black text-sm font-medium">
+                <Text className="text-black text-sm font-semibold">
                   {t('converter.reviewConfirm')}
                 </Text>
               </Pressable>

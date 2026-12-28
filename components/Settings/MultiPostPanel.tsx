@@ -197,7 +197,7 @@ const MultiPostPanel: React.FC = () => {
             <TouchableOpacity
               onPress={handleBuy}
               disabled={buying}
-              className="px-4 py-2.5 rounded-xl bg-white"
+              className="px-4 py-2.5 rounded-[10px] bg-white"
               style={{ opacity: buying ? 0.6 : 1 }}
               accessibilityRole="button"
             >

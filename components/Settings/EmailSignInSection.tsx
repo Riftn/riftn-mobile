@@ -184,8 +184,8 @@ export function EmailSignInSection() {
                   onPress={confirm}
                   disabled={busy || code.length !== 6}
                   activeOpacity={0.7}
-                  className={`mr-2 px-4 py-2.5 rounded-xl bg-white ${
-                    busy || code.length !== 6 ? 'opacity-40' : ''
+                  className={`mr-2 px-4 py-2.5 rounded-[10px] bg-white ${
+                    busy || code.length !== 6 ? 'opacity-50' : ''
                   }`}
                 >
                   {busy ? (
@@ -203,7 +203,7 @@ export function EmailSignInSection() {
                   }}
                   disabled={busy}
                   activeOpacity={0.7}
-                  className="px-3 py-2.5 rounded-xl bg-theme-neutrals-700/60"
+                  className="px-3 py-2.5 rounded-[10px] bg-theme-neutrals-700/60"
                 >
                   <Text className="text-white text-base leading-5 font-medium">
                     {t('common.cancel', 'Cancel')}
@@ -233,8 +233,8 @@ export function EmailSignInSection() {
                   onPress={sendCode}
                   disabled={busy || !emailValid}
                   activeOpacity={0.7}
-                  className={`px-4 py-2.5 rounded-xl bg-white ${
-                    busy || !emailValid ? 'opacity-40' : ''
+                  className={`px-4 py-2.5 rounded-[10px] bg-white ${
+                    busy || !emailValid ? 'opacity-50' : ''
                   }`}
                 >
                   {busy ? (

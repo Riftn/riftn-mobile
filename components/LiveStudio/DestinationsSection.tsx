@@ -92,10 +92,10 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
       ) : (
         <TouchableOpacity
           onPress={() => setAdding(true)}
-          className="self-start flex-row items-center px-4 py-2.5 rounded-xl bg-theme-neutrals-700/60"
+          className="self-start flex-row items-center px-4 py-2.5 rounded-[10px] bg-theme-neutrals-700/60"
         >
           <Icon name="Plus" size={13} color="#fff" />
-          <Text className="text-white text-sm font-medium ml-1.5">{t("liveStudio.destinations.add")}</Text>
+          <Text className="text-white text-sm font-semibold ml-1.5">{t("liveStudio.destinations.add")}</Text>
         </TouchableOpacity>
       )}
 
@@ -213,7 +213,7 @@ function AddDestination({ onCancel, onAdded }: { onCancel: () => void; onAdded: 
         <TouchableOpacity
           disabled={!ready || save.isPending}
           onPress={() => save.mutate()}
-          className={`px-4 py-2 rounded-lg bg-white ${!ready || save.isPending ? "opacity-40" : ""}`}
+          className={`px-4 py-2 rounded-[10px] bg-white ${!ready || save.isPending ? "opacity-50" : ""}`}
         >
           <Text className="text-[#09090B] text-sm font-medium">
             {save.isPending ? t("liveStudio.saving") : t("liveStudio.destinations.save")}

@@ -93,7 +93,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
               onPress={() => revoke.mutate(lentToThem.address, { onSuccess: onClose })}
               disabled={revoke.isPending}
               activeOpacity={0.8}
-              className="h-11 rounded-xl border border-red-500/30 bg-red-500/10 items-center justify-center"
+              className="h-11 rounded-[10px] border border-red-500/30 bg-red-500/10 items-center justify-center"
             >
               {revoke.isPending ? (
                 <ActivityIndicator size="small" color="#f87171" />
@@ -168,14 +168,14 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
                 }
                 disabled={grant.isPending || !address}
                 activeOpacity={0.8}
-                className="h-11 rounded-xl bg-white flex-row items-center justify-center"
+                className="h-11 rounded-[10px] bg-white flex-row items-center justify-center"
               >
                 {grant.isPending ? (
                   <ActivityIndicator size="small" color="#000" />
                 ) : (
                   <>
                     {source ? <Image source={source} className="w-4 h-4 mr-2" /> : null}
-                    <Text className="text-black text-sm font-medium">
+                    <Text className="text-black text-sm font-semibold">
                       {t('settings.badgeDelegationLend')}
                     </Text>
                   </>

@@ -24,7 +24,7 @@ function Checkout({ address, wallet, choice }: Props & { address: string; wallet
   const phase = status?.phase;
   const deadline = review?.until ?? status?.until;
   const active = phase === 'active' && deadline && deadline > Date.now() + 60000;
-  const button = (label: string, action: () => void) => <Pressable disabled={!ready || busy} accessibilityRole="button" onPress={action} className="mt-2 rounded-xl bg-white py-3">
+  const button = (label: string, action: () => void) => <Pressable disabled={!ready || busy} accessibilityRole="button" onPress={action} className="mt-2 rounded-[10px] bg-white py-3">
     <Text className="text-center font-semibold text-black">{label}</Text>
   </Pressable>;
   const line = (value: string) => <Text selectable className="mt-2 text-sm" style={{ color: '#fff' }}>{value}</Text>;

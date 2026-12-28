@@ -111,7 +111,7 @@ const NotInterestedAccountsModal: React.FC<Props> = ({ visible, onClose }) => {
           )}
         </View>
         <View className="mt-4 px-5 flex-row justify-end">
-          <TouchableOpacity onPress={onClose} className="px-4 h-11 rounded-xl bg-theme-neutrals-700 items-center justify-center active:opacity-80">
+          <TouchableOpacity onPress={onClose} className="px-4 h-11 rounded-[10px] bg-theme-neutrals-700 items-center justify-center active:opacity-80">
             <Text className="text-theme-neutrals-100">{t('common.close')}</Text>
           </TouchableOpacity>
         </View>

@@ -254,7 +254,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
             onPress={onToggleScreenShare}
             disabled={!isLive}
             activeOpacity={0.8}
-            className={`min-h-12 px-3 rounded-xl flex-row items-center ${screenSharing ? "bg-white/20" : "bg-zinc-900/60"}`}
+            className={`min-h-12 px-3 rounded-[10px] flex-row items-center ${screenSharing ? "bg-white/20" : "bg-zinc-900/60"}`}
             accessibilityRole="button"
             accessibilityState={{ selected: !!screenSharing, disabled: !isLive }}
           >
@@ -272,7 +272,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
           <TouchableOpacity
             onPress={onToggleExternal}
             activeOpacity={0.8}
-            className={`h-12 px-4 rounded-xl flex-row items-center justify-center ${
+            className={`h-12 px-4 rounded-[10px] flex-row items-center justify-center ${
               externalMode ? "bg-white/20" : "bg-zinc-900/60"
             }`}
             accessibilityRole="button"
@@ -290,12 +290,12 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
         <TouchableOpacity
           onPress={handleEnd}
           activeOpacity={0.9}
-          className={`self-center flex-row items-center px-8 h-12 rounded-xl ${
+          className={`self-center flex-row items-center px-8 h-12 rounded-[10px] ${
             canEnd ? "bg-zinc-900/60 border border-white/20" : "bg-zinc-900/40 border border-white/10 opacity-60"
           }`}
         >
           <Radio color="#fff" size={18} />
-          <Text className="text-white font-bold text-sm ml-2">
+          <Text className="text-white font-semibold text-sm ml-2">
             {isEnding ? t("live.ending") : t("postOptions.endStream")}
           </Text>
         </TouchableOpacity>

@@ -156,7 +156,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
 
         <Pressable
           onPress={checking ? undefined : verify}
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 14, backgroundColor: "#FFFFFF", opacity: checking ? 0.6 : 1 }}
+          style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 10, backgroundColor: "#FFFFFF", opacity: checking ? 0.6 : 1 }}
           accessibilityRole="button"
         >
           {checking ? <ActivityIndicator size="small" color="#000000" /> : <Icon name="ShieldCheck" size={16} color="#000000" />}

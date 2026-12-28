@@ -94,7 +94,6 @@ function SplurgeGame({ address }: { address: string | null }) {
         onPress={submit}
         disabled={!game.canSubmit}
         loading={game.saving}
-        large
       />
       {game.saveError && (
         <Text accessibilityRole="alert" style={[styles.caption, mono, { color: tone.foreground }]}>{t('games.splurge.saveError')}</Text>
@@ -106,7 +105,7 @@ function SplurgeGame({ address }: { address: string | null }) {
         {historyError && (
           <>
             <Text accessibilityRole="alert" style={[styles.caption, mono, { color: tone.foreground }]}>{t('games.splurge.historyError')}</Text>
-            <PrimaryButton title={t('games.splurge.retry')} onPress={() => void history.refetch()} neutral large />
+            <PrimaryButton title={t('games.splurge.retry')} onPress={() => void history.refetch()} neutral />
           </>
         )}
         {!historyLoading && !historyError && game.entries.length === 0 &&
@@ -125,7 +124,6 @@ function SplurgeGame({ address }: { address: string | null }) {
             onPress={() => void history.fetchNextPage()}
             loading={history.isFetchingNextPage}
             neutral
-            large
           />}
       </View>
     </View>
@@ -140,7 +138,7 @@ function SplurgeGame({ address }: { address: string | null }) {
         {!address && (
           <ScenePane gutter={16} style={styles.guest}>
             <Text style={[styles.caption, { color: colors.mutedForeground }]}>{t('games.splurge.guest')}</Text>
-            <PrimaryButton title={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} neutral large />
+            <PrimaryButton title={t('games.signIn')} onPress={() => navigation.navigate(ScreenNames.SignIn)} neutral />
           </ScenePane>
         )}
       </ScrollView>

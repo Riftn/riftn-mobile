@@ -933,7 +933,7 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     color: "#09090B",
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   secondaryBtn: {
     flexDirection: "row",
@@ -942,7 +942,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: radius.lg,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.12)",

@@ -314,7 +314,7 @@ function RingtoneMaker({ preview, onSave, initialSource }: { preview: Preview; o
         </SheetScrollView>
       ) : tab === "file" ? (
         <View style={[styles.pad, styles.maker]}>
-          <PrimaryButton neutral large icon="Upload" title={t("ringtone.choose")} onPress={() => void pickFile()} loading={busy} />
+          <PrimaryButton neutral icon="Upload" title={t("ringtone.choose")} onPress={() => void pickFile()} loading={busy} />
           <Text style={[styles.help, rtl && RTL_ALIGN]}>{t("ringtone.private")}</Text>
         </View>
       ) : (

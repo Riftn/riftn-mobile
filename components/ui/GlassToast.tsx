@@ -69,7 +69,7 @@ const GlassToast: React.FC<GlassToastProps> = ({
           activeOpacity={0.8}
           onPress={onActionPress}
           accessibilityRole="button"
-          className="mt-3 min-h-10 w-full flex-row items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2"
+          className="mt-3 min-h-10 w-full flex-row items-center justify-center gap-2 rounded-[10px] bg-white/10 px-4 py-2"
           style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" }}
         >
           {actionIcon && <Image source={actionIcon} className="h-5 w-5" resizeMode="contain" />}

@@ -146,7 +146,7 @@ export function MotionPanel(props: {
           onPress={() => commit({ keyframes: keyAllAt(clip, now) })}
           disabled={!inside}
           accessibilityRole="button"
-          className="flex-row items-center rounded-xl px-3 py-2 bg-white"
+          className="flex-row items-center rounded-[10px] px-3 py-2 bg-white"
           style={{ gap: 6, opacity: inside ? 1 : 0.35 }}
         >
           <Icon name="Plus" size={14} color="#000" />

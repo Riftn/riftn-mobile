@@ -76,7 +76,7 @@ export default function CaptionTranslationPanel({ project, disabled, onBusyChang
   };
   return <View className="border-t border-white/10 pt-3" style={{ gap: 8 }}>
     <Text className="text-white">{t("editor.captions.targetLanguage", { defaultValue: "Caption language" })}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={t("editor.captions.targetLanguage", { defaultValue: "Caption language" })} accessibilityState={{ expanded: languageOpen }} disabled={disabled || !!progress} onPress={() => setLanguageOpen(open => !open)} className="rounded-xl border border-white/10 bg-theme-background px-4 py-3">
+    <Pressable accessibilityRole="button" accessibilityLabel={t("editor.captions.targetLanguage", { defaultValue: "Caption language" })} accessibilityState={{ expanded: languageOpen }} disabled={disabled || !!progress} onPress={() => setLanguageOpen(open => !open)} className="rounded-[10px] border border-white/10 bg-theme-background px-4 py-3">
       <Text className="text-white">{SUPPORTED_LANGUAGES.find(item => item.code === language)?.nativeName}</Text>
     </Pressable>
     {languageOpen && <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 220 }} className="rounded-xl border border-white/10 bg-theme-background">
@@ -84,7 +84,7 @@ export default function CaptionTranslationPanel({ project, disabled, onBusyChang
         <Text className={item.code === language ? "font-semibold text-white" : "text-white/70"}>{item.nativeName === item.name ? item.name : `${item.nativeName} · ${item.name}`}</Text>
       </Pressable>)}
     </ScrollView>}
-    <Pressable accessibilityRole="button" disabled={disabled || !count || !!progress} onPress={() => { void start(); }} className="rounded-xl border border-white/10 px-4 py-3" style={{ opacity: count && !disabled && !progress ? 1 : 0.4 }}>
+    <Pressable accessibilityRole="button" disabled={disabled || !count || !!progress} onPress={() => { void start(); }} className="rounded-[10px] border border-white/10 px-4 py-3" style={{ opacity: count && !disabled && !progress ? 1 : 0.4 }}>
       <Text className="text-white">{t("editor.captions.translateCount", { defaultValue: "Translate {{count}} captions", count })}</Text>
     </Pressable>
     {captions.some(clip => clip.locked) && <Text className="text-theme-neutrals-400">{t("editor.captions.lockedTranslation", { defaultValue: "Unlock locked captions to include them." })}</Text>}

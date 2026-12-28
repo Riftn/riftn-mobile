@@ -37,6 +37,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { FeedScrubContext, useFeedScrubBoundary } from "../../hooks/useFeedScrubBoundary";
 import { useNavigation } from "@react-navigation/native";
+import { PostShopButton } from "./PostShopButton";
 import { FeedCardHeader } from "./FeedCardHeader";
 import { FEED_SIDE } from "./feedLayout";
 import FeedActionBar from "./FeedActionBar";
@@ -3070,6 +3071,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <FeedCardHeader
                 postPage={postPage}
                 coAuthors={coAuthorState.users}
+                shopTokenId={tokenId}
                 boosted={isBoosted}
                 onBoostedPress={goToSuperPowers}
                 avatarUrl={avatar} displayName={displayName} username={username} address={minterAddress}
@@ -3140,6 +3142,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           pending={isFollowReqPending}
           onFollow={handleStageFollow}
           onMore={handleOpenOptions}
+          shopTokenId={tokenId}
         />
         {contentWarning.hidden ? (
           <ContentWarningGate text={contentWarning.text} onReveal={openContentWarning} />
@@ -3341,6 +3344,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <FeedCardHeader
                 postPage={postPage}
                 coAuthors={coAuthorState.users}
+                shopTokenId={tokenId}
                 boosted={isBoosted}
                 onBoostedPress={goToSuperPowers}
                 avatarUrl={avatar}
@@ -3447,6 +3451,11 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                   />
                 )}
                 {videoHeaderBelow && (
+                  <PostShopButton tokenId={tokenId}>
+                    {(open) => <CinematicIconButton lightRow={lightRow} icon="ShoppingCart" label={t("fractions.forSaleTab")} onPress={open} bare />}
+                  </PostShopButton>
+                )}
+                {videoHeaderBelow && (
                   <CinematicIconButton lightRow={lightRow} icon="EllipsisVertical" label={t("player.moreOptions")} onPress={handleOpenOptions} bare alignEnd />
                 )}
               </View>
@@ -3464,6 +3473,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <FeedCardHeader
               postPage={postPage}
                 coAuthors={coAuthorState.users}
+              shopTokenId={tokenId}
               boosted={isBoosted}
               onBoostedPress={goToSuperPowers}
               avatarUrl={avatar}
@@ -3541,6 +3551,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               {(contentType === "video" || contentType === "short") && isOwnerPost && isSignedIn && tokenId != null && (
                 <CinematicIconButton icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare />
               )}
+              <PostShopButton tokenId={tokenId}>
+                {(open) => <CinematicIconButton icon="ShoppingCart" label={t("fractions.forSaleTab")} onPress={open} bare />}
+              </PostShopButton>
               <Pressable onPress={handleOpenOptions} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("player.moreOptions")} style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}>
                 <View style={{ left: 20 * (10 / 24) }}>
                   <Icon name="EllipsisVertical" size={20} color="#FFFFFF" />
@@ -3713,6 +3726,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       {!desk && <FeedCardHeader
         postPage={postPage}
                 coAuthors={coAuthorState.users}
+        shopTokenId={postVideo ? undefined : tokenId}
         boosted={isBoosted}
         onBoostedPress={goToSuperPowers}
         avatarUrl={avatar}
@@ -3752,6 +3766,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 : <Text style={styles.deskAvatarLetter}>{(displayName || username || "?").charAt(0).toUpperCase()}</Text>}
             </View>
           </TouchableOpacity>
+          <PostShopButton tokenId={tokenId}>
+            {(open) => (
+              <TouchableOpacity onPress={open} accessibilityRole="button" accessibilityLabel={t("fractions.forSaleTab")} hitSlop={8} style={{ marginLeft: "auto", marginRight: 16 }}>
+                <Icon name="ShoppingCart" size={16} color="#a1a1aa" />
+              </TouchableOpacity>
+            )}
+          </PostShopButton>
           <TouchableOpacity onPress={handleOpenOptions} accessibilityRole="button" accessibilityLabel={t("player.moreOptions")} hitSlop={10}>
             <Icon name="EllipsisVertical" size={16} color="#a1a1aa" />
           </TouchableOpacity>
@@ -3897,7 +3918,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         )}
       </View>
 
-      {postVideo && <PostStageActions onMore={handleOpenOptions} onBoost={isOwnerPost && isSignedIn && tokenId != null ? handleBoostPress : undefined} />}
+      {postVideo && <PostStageActions shopTokenId={tokenId} onMore={handleOpenOptions} onBoost={isOwnerPost && isSignedIn && tokenId != null ? handleBoostPress : undefined} />}
       {!desk && actionBar}
 
       {sheets}

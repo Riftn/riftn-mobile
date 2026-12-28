@@ -111,7 +111,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
                 <Text className="text-[11px] text-theme-neutrals-400">{sample ? t('editor.voiceClone.sample', { name: sampleLabel }) : t('editor.voiceClone.hint')}</Text>
               </>}
             <Pressable accessibilityRole="button" disabled={!ready} onPress={() => void clone()}
-              className={`items-center rounded-xl bg-white py-3 ${ready ? '' : 'opacity-40'}`}>
+              className={`items-center rounded-[10px] bg-white py-3 ${ready ? '' : 'opacity-50'}`}>
               {busy ? <ActivityIndicator color="black" /> : <Text className="text-sm font-semibold text-black">
                 {status.owned ? t('editor.voiceClone.useOwned') : free ? t('editor.voiceClone.useFree') : t('editor.voiceClone.pay', { amount: Math.ceil(status.priceDhb).toLocaleString() })}
               </Text>}

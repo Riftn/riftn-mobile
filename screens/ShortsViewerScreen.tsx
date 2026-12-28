@@ -110,6 +110,7 @@ import { ShortsAudioStage } from "../components/Post/ShortsAudioStage";
 import { ShortsPhotoPager } from "../components/Post/ShortsPhotoPager";
 import { useAppTheme } from "../context/ThemeContext";
 import { TipGemIcon } from "../components/Home/TipGemIcon";
+import { PostShopButton } from "../components/Home/PostShopButton";
 import { biggerGift, usePostTopGift } from "../hooks/usePostTopGift";
 import { measureGem, openPostGem, usePostGift } from "../libs/post-gifts";
 import { subscribePostTipped } from "../libs/tip-events";
@@ -5649,6 +5650,16 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
                   <MediaControlIcon name={isMuted ? "VolumeX" : "Volume2"} size={24} />
                 </Pressable>
               </ChromeTouchTarget>}
+              <PostShopButton tokenId={activeTokenId}>
+                {(open) => (
+                  <ChromeTouchTarget>
+                    <Pressable onPress={open} hitSlop={CHROME_HIT_SLOP} style={styles.backButton}
+                      accessibilityLabel={t("fractions.forSaleTab")} testID="viewer-shop-top">
+                      <MediaControlIcon name="ShoppingCart" size={24} />
+                    </Pressable>
+                  </ChromeTouchTarget>
+                )}
+              </PostShopButton>
               <ChromeTouchTarget>
                 <Pressable onPress={openOptions} hitSlop={CHROME_HIT_SLOP} style={styles.backButton}
                   accessibilityLabel={t("player.moreOptions")} testID="viewer-more-top">
@@ -6237,8 +6248,8 @@ function ReelLockCard({ subscribers, line, onPress }: { subscribers: boolean; li
           {subscribers ? t("feedCard.subscribersOnly") : t("superpowers.locked")}
         </Text>
         {!!line && <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 4, textAlign: "center" }}>{line}</Text>}
-        <View style={{ marginTop: 12, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 8, backgroundColor: "#fff" }}>
-          <Text style={{ color: "#000", fontSize: 14, fontWeight: "700" }}>
+        <View style={{ marginTop: 12, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 10, backgroundColor: "#fff" }}>
+          <Text style={{ color: "#000", fontSize: 14, fontWeight: "600" }}>
             {subscribers ? t("subscriptions.subscribe") : t("walletSetup.unlock")}
           </Text>
         </View>

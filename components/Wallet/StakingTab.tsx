@@ -812,7 +812,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
         <TouchableOpacity
           onPress={submit}
           disabled={isBusy || !amount || (mode === "stake" && (!!pendingStake || !pendingLoaded))}
-          className={`h-12 rounded-xl bg-white items-center justify-center flex-row gap-2 ${
+          className={`h-12 rounded-[10px] bg-white items-center justify-center flex-row gap-2 ${
             isBusy || !amount ? "opacity-50" : ""
           }`}
         >

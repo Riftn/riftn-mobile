@@ -139,7 +139,7 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
         <TouchableOpacity
           disabled={!dirty || save.isPending}
           onPress={() => save.mutate(settings)}
-          className={`px-4 h-9 rounded-xl bg-white items-center justify-center ${!dirty || save.isPending ? "opacity-40" : ""}`}
+          className={`px-4 h-9 rounded-[10px] bg-white items-center justify-center ${!dirty || save.isPending ? "opacity-50" : ""}`}
         >
           <Text className="text-black text-xs font-semibold">{save.isPending ? t("liveStudio.saving") : t("liveStudio.bot.save")}</Text>
         </TouchableOpacity>

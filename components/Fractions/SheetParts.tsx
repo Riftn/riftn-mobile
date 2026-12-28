@@ -218,8 +218,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: "#F4F4F5",
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
   },
   btnSecondary: {
     backgroundColor: "rgba(255,255,255,0.08)",
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   },
   btnDisabled: { opacity: 0.45 },
   // The accent is near-white, so its foreground has to be the near-black.
-  btnText: { color: "#09090B", fontSize: 15, fontWeight: "700", flexShrink: 1, textAlign: "center" },
+  btnText: { color: "#09090B", fontSize: 14, fontWeight: "600", flexShrink: 1, textAlign: "center" },
   btnTextSecondary: { color: "#FFFFFF" },
 
   qty: { gap: 8 },

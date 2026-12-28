@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   addBtn: {
     height: 38,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",

@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   formActions: { flexDirection: "row", gap: 8, marginTop: 4 },
   primaryBtn: {
     backgroundColor: "#fff",
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 10,
     alignItems: "center",
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   ghostBtn: {
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.15)",
-    borderRadius: 12,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 10,
   },

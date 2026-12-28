@@ -73,11 +73,11 @@ const PrimaryButton: React.FC<{ label: string; onPress: () => void; disabled?: b
     testID={testID}
     style={{
       height: 40,
-      borderRadius: 12,
+      borderRadius: 10,
       paddingHorizontal: 16,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: "#F9FBFF",
+      backgroundColor: "#FFFFFF",
       opacity: disabled ? 0.5 : 1,
     }}
   >

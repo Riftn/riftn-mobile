@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   tallyRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 6, marginBottom: 2 },
   accept: { color: "#6EE7B7", fontSize: 12 },
   reject: { color: "#FDA4AF", fontSize: 12 },
-  voteBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)" },
+  voteBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)" },
   voteAccept: { backgroundColor: "#059669", borderColor: "#059669" },
   voteReject: { backgroundColor: "#E11D48", borderColor: "#E11D48" },
   voteText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
@@ -472,6 +472,6 @@ const styles = StyleSheet.create({
   totalBox: { gap: 4 },
   total: { color: "#FFFFFF", fontSize: 22, fontWeight: "700" },
   note: { borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", padding: 10 },
-  submit: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 14, backgroundColor: "#FFFFFF" },
-  submitText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  submit: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 13, borderRadius: 10, backgroundColor: "#FFFFFF" },
+  submitText: { color: "#000000", fontSize: 14, fontWeight: "600" },
 });

@@ -3171,7 +3171,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       )}
       {external && isStreamOwner && isLiveEffective && streamId && (
         <Pressable accessibilityRole="button" style={{ position: "absolute", top: insets.top + 60, right: 16, zIndex: 120 }}
-          className="rounded-lg bg-red-700 px-4 py-2"
+          className="rounded-[10px] bg-red-700 px-4 py-2"
           onPress={() => Alert.alert(t("externalLive.confirm"), t("externalLive.keep"), [
             { text: t("common.cancel"), style: "cancel" },
             { text: t("externalLive.end"), style: "destructive", onPress: async () => {

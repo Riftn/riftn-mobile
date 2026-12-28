@@ -38,13 +38,13 @@ export default function ScenesPanel({ pages, current, onPick, onAdd, onDelete, o
       {!visiblePages.length && <Text className="text-xs text-white/50">{t("editor.pages.noResults", { defaultValue: "No matching pages" })}</Text>}
     </View>
     <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-      <Pressable accessibilityRole="button" onPress={() => onAdd(false)} className="rounded-xl bg-white/10 px-3 py-2"><Text className="text-white">{t("editor.pages.add")}</Text></Pressable>
-      <Pressable accessibilityRole="button" onPress={() => onAdd(true)} className="rounded-xl bg-white/10 px-3 py-2"><Text className="text-white">{t("editor.pages.duplicate")}</Text></Pressable>
-      {pages.length > 1 && <Pressable accessibilityRole="button" onPress={() => onDelete(current)} className="rounded-xl bg-white/10 px-3 py-2"><Text className="text-white">{t("editor.pages.delete")}</Text></Pressable>}
+      <Pressable accessibilityRole="button" onPress={() => onAdd(false)} className="rounded-[10px] bg-white/10 px-3 py-2"><Text className="text-white">{t("editor.pages.add")}</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => onAdd(true)} className="rounded-[10px] bg-white/10 px-3 py-2"><Text className="text-white">{t("editor.pages.duplicate")}</Text></Pressable>
+      {pages.length > 1 && <Pressable accessibilityRole="button" onPress={() => onDelete(current)} className="rounded-[10px] bg-white/10 px-3 py-2"><Text className="text-white">{t("editor.pages.delete")}</Text></Pressable>}
     </View>
     {onMove && pages.length > 1 && <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: current === 0 }} disabled={current === 0} onPress={() => onMove(current, current - 1)} className="rounded-xl bg-white/10 px-3 py-3" style={{ opacity: current === 0 ? 0.35 : 1 }}><Text className="text-white">{t("editor.pages.moveEarlier", { defaultValue: "Move page earlier" })}</Text></Pressable>
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: current === pages.length - 1 }} disabled={current === pages.length - 1} onPress={() => onMove(current, current + 1)} className="rounded-xl bg-white/10 px-3 py-3" style={{ opacity: current === pages.length - 1 ? 0.35 : 1 }}><Text className="text-white">{t("editor.pages.moveLater", { defaultValue: "Move page later" })}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: current === 0 }} disabled={current === 0} onPress={() => onMove(current, current - 1)} className="rounded-[10px] bg-white/10 px-3 py-3" style={{ opacity: current === 0 ? 0.35 : 1 }}><Text className="text-white">{t("editor.pages.moveEarlier", { defaultValue: "Move page earlier" })}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: current === pages.length - 1 }} disabled={current === pages.length - 1} onPress={() => onMove(current, current + 1)} className="rounded-[10px] bg-white/10 px-3 py-3" style={{ opacity: current === pages.length - 1 ? 0.35 : 1 }}><Text className="text-white">{t("editor.pages.moveLater", { defaultValue: "Move page later" })}</Text></Pressable>
     </View>}
   </View>;
 }

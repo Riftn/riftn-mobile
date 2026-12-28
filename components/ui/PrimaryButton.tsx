@@ -13,8 +13,6 @@ type PrimaryButtonProps = {
   style?: ViewStyle;
   /** The quiet one. `"fixed"` keeps System's grey on every theme (the maintenance page). */
   neutral?: boolean | "fixed";
-  /** The full-width call to action at the foot of a first-run step. */
-  large?: boolean;
   /** icon keeps the compact 36pt toolbar size. iconRegular is the 40pt form action. */
   size?: "sm" | "icon" | "iconRegular";
   icon?: React.ComponentProps<typeof Icon>["name"];
@@ -26,7 +24,7 @@ type PrimaryButtonProps = {
 
 /** Shared primary action using the active theme's existing chrome. */
 const PrimaryButton: React.FC<PrimaryButtonProps> = ({
-  title, accessibilityLabel, onPress, disabled, className, style, neutral: asQuiet = false, large = false, size, icon, loading = false, hitSlop, compact = false,
+  title, accessibilityLabel, onPress, disabled, className, style, neutral: asQuiet = false, size, icon, loading = false, hitSlop, compact = false,
 }) => {
   const { skin, theme, isMinimal } = useAppTheme();
   // A theme with a look of its own gives every button one material, as KitButton does.
@@ -48,18 +46,18 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       disabled={blocked}
       hitSlop={hitSlop ?? (iconOnly ? 4 : undefined)}
       activeOpacity={0.85}
-      className={`overflow-hidden ${large ? "rounded-2xl" : "rounded-xl"} ${blocked ? "opacity-60" : ""} ${className || ""}`}
+      className={`overflow-hidden ${iconOnly ? "rounded-xl" : "rounded-[10px]"} ${blocked ? "opacity-50" : ""} ${className || ""}`}
       style={scroller || (compact && !iconOnly) ? [compact && { flexShrink: 1, minWidth: 0 }, scroller && styles.scroller, style] : style}
     >
       <AccentButtonGradient
         inked={solid}
-        style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
-        borderRadius={scroller ? 22 : large ? 16 : 12}
+        style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
+        borderRadius={scroller ? 22 : iconOnly ? 12 : 10}
         neutral={neutral}
       >
         {loading ? <ActivityIndicator size="small" color={foreground} /> : icon && <Icon name={icon} size={16} color={foreground} />}
         {!iconOnly && (
-          <Text numberOfLines={compact ? 1 : undefined} style={[styles.label, large && styles.labelLarge, compact && styles.labelCompact, { color: foreground }]}>
+          <Text numberOfLines={compact ? 1 : undefined} style={[styles.label, compact && styles.labelCompact, { color: foreground }]}>
             {title}
           </Text>
         )}
@@ -77,26 +75,18 @@ const styles = StyleSheet.create({
     gap: 8,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.30)",
   },
   fillSmall: { height: 36, paddingHorizontal: 12 },
-  fillRegularIcon: { width: 40, height: 40 },
-  fillIcon: { width: 36, height: 36, paddingHorizontal: 0 },
+  fillRegularIcon: { width: 40, height: 40, borderRadius: 12 },
+  fillIcon: { width: 36, height: 36, paddingHorizontal: 0, borderRadius: 12 },
   fillCompact: { height: 30, paddingHorizontal: 10 },
-  fillCompactIcon: { width: 30, height: 30, paddingHorizontal: 0 },
-  fillLarge: {
-    height: 54,
-    borderRadius: 16,
-  },
-  labelLarge: {
-    fontSize: 17,
-    fontWeight: "600",
-  },
+  fillCompactIcon: { width: 30, height: 30, paddingHorizontal: 0, borderRadius: 12 },
   label: {
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   labelCompact: { fontSize: 13, flexShrink: 1 },
 });

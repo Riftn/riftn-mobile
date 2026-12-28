@@ -225,7 +225,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
             justifyContent: "center",
             gap: 8,
             paddingVertical: 14,
-            borderRadius: 14,
+            borderRadius: 10,
             backgroundColor: "#FFFFFF",
             opacity: blocked ? 0.6 : 1,
           }}

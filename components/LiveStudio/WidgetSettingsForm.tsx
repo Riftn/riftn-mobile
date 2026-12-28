@@ -36,9 +36,9 @@ export function Chips<T extends string>({ value, options, onChange }: { value: s
           onPress={() => onChange(o.value)}
           accessibilityRole="radio"
           accessibilityState={{ checked: value === o.value }}
-          className={`px-3 py-2 rounded-xl border ${value === o.value ? "border-white bg-theme-neutrals-700" : "border-theme-neutrals-700"}`}
+          className={`px-3 py-2 rounded-lg border ${value === o.value ? "border-white bg-theme-neutrals-700" : "border-theme-neutrals-700"}`}
         >
-          <Text className="text-white text-xs font-medium">{o.label}</Text>
+          <Text className="text-white text-xs font-semibold">{o.label}</Text>
         </TouchableOpacity>
       ))}
     </View>
@@ -108,10 +108,10 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
         </View>
       )}
       <View className="flex-row gap-2">
-        <TouchableOpacity onPress={() => resize(0.9)} className="px-4 py-2 rounded-xl bg-theme-neutrals-700/60">
+        <TouchableOpacity onPress={() => resize(0.9)} className="px-4 py-2 rounded-[10px] bg-theme-neutrals-700/60">
           <Text className="text-white text-sm font-medium">{t("liveStudio.fields.smaller")}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => resize(1.1)} className="px-4 py-2 rounded-xl bg-theme-neutrals-700/60">
+        <TouchableOpacity onPress={() => resize(1.1)} className="px-4 py-2 rounded-[10px] bg-theme-neutrals-700/60">
           <Text className="text-white text-sm font-medium">{t("liveStudio.fields.larger")}</Text>
         </TouchableOpacity>
       </View>

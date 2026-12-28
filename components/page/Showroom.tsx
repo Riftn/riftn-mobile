@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   heroText: { color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 20 },
   heroButton: { minHeight: 44, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, overflow: "hidden", backgroundColor: "#FFFFFF" },
   heroButtonQuiet: { backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
-  heroButtonLabel: { color: "#111114", fontSize: 14, fontWeight: "700" },
+  heroButtonLabel: { color: "#111114", fontSize: 14, fontWeight: "600" },
   dots: { position: "absolute", right: SHOW_GUTTER, bottom: 16, flexDirection: "row", gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" },
   dotOn: { width: 20, backgroundColor: "#FFFFFF" },

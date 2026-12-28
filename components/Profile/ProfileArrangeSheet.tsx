@@ -215,7 +215,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
             onPress={() => finish(rows.map((row) => row.tokenId))}
             disabled={saving || state !== "ready" || rows.length === 0}
             accessibilityRole="button"
-            className="bg-white rounded-2xl items-center justify-center px-4"
+            className="bg-white rounded-[10px] items-center justify-center px-4"
             style={[styles.button, styles.buttonMain, (saving || state !== "ready" || rows.length === 0) && styles.disabled]}
           >
             <Text className="text-black text-sm font-semibold" numberOfLines={1}>

@@ -925,7 +925,7 @@ function DmVideoStudio({
                 <Pressable onPress={() => set({ rotate: nextQuarterTurn(options.rotate) || undefined })} accessibilityRole="button"
                   style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 8, backgroundColor: WHITE, paddingVertical: 9 }}>
                   <Icon name="RotateCw" size={16} color="#000" />
-                  <Text style={{ color: "#000", fontSize: 12, fontWeight: "700" }}>{_copy("dmVideo.rotate90", { defaultValue: "Rotate 90°" })}</Text>
+                  <Text style={{ color: "#000", fontSize: 12, fontWeight: "600" }}>{_copy("dmVideo.rotate90", { defaultValue: "Rotate 90°" })}</Text>
                 </Pressable>
                 <Text style={{ width: 48, textAlign: "center", color: MUTED, fontSize: 12, fontVariant: ["tabular-nums"] }}>{options.rotate ?? 0}°</Text>
               </View>
@@ -1144,9 +1144,9 @@ function DmVideoStudio({
           </>}
 
           <Pressable onPress={onConfirm} accessibilityRole="button"
-            style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginHorizontal: 12, marginTop: 10, height: 46, borderRadius: 14, backgroundColor: WHITE }}>
+            style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginHorizontal: 12, marginTop: 10, height: 46, borderRadius: 10, backgroundColor: WHITE }}>
             <Icon name="Check" size={17} color="#000" />
-            <Text style={{ color: "#000", fontSize: 15, fontWeight: "700" }}>{confirmLabel ?? _copy("dmVideo.confirm", { defaultValue: "Confirm" })}</Text>
+            <Text style={{ color: "#000", fontSize: 14, fontWeight: "600" }}>{confirmLabel ?? _copy("dmVideo.confirm", { defaultValue: "Confirm" })}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

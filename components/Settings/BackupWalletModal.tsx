@@ -373,15 +373,15 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                 <View className="flex-row justify-end mt-4">
                   <TouchableOpacity
                     onPress={handleClose}
-                    className="h-11 px-4 rounded-xl items-center justify-center bg-theme-neutrals-700 mr-2"
+                    className="h-11 px-4 rounded-[10px] items-center justify-center bg-theme-neutrals-700 mr-2"
                   >
                     <Text className="text-white">{t("common.cancel")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     disabled={!canContinue || isFetching}
                     onPress={handleProceed}
-                    className={`h-11 px-4 rounded-xl items-center justify-center bg-white ${
-                      canContinue ? "" : "opacity-40"
+                    className={`h-11 px-4 rounded-[10px] items-center justify-center bg-white ${
+                      canContinue ? "" : "opacity-50"
                     } ${isFetching ? "opacity-80" : ""}`}
                   >
                     {isFetching ? (
@@ -413,7 +413,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                 <View className="flex-row justify-end mt-2">
                   <TouchableOpacity
                     onPress={handleClose}
-                    className="h-11 px-4 rounded-xl items-center justify-center bg-theme-neutrals-700"
+                    className="h-11 px-4 rounded-[10px] items-center justify-center bg-theme-neutrals-700"
                   >
                     <Text className="text-white">{t("common.close")}</Text>
                   </TouchableOpacity>
@@ -562,7 +562,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                   if ((words.kind === "none" || showAdvanced) && (!masked || copied)) handleWordsRevealed();
                   handleClose();
                 }}
-                className="h-11 px-4 rounded-xl items-center justify-center bg-theme-neutrals-700"
+                className="h-11 px-4 rounded-[10px] items-center justify-center bg-theme-neutrals-700"
               >
                 <Text className="text-white">{t("common.done")}</Text>
               </TouchableOpacity>

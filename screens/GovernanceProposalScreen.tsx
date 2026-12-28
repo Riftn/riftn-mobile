@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
   voteKey: { flex: 1 },
   voteBtn: {
     height: 40,
-    borderRadius: 12,
+    borderRadius: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

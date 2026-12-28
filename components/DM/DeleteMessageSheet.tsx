@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   rememberText: { color: "#F4F4F5", fontSize: 14.5, fontWeight: "500" },
   hint: { color: "#A6A9AC", fontSize: 12, marginTop: 1 },
   cancel: {
-    marginHorizontal: 12, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center",
+    marginHorizontal: 12, height: 48, borderRadius: 10, alignItems: "center", justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)",
   },
   cancelText: { color: "#F4F4F5", fontSize: 15.5, fontWeight: "600" },

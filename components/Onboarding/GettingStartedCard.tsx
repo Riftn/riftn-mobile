@@ -61,7 +61,7 @@ const GettingStartedCard: React.FC = () => {
                 setSheetOpen(true);
               }}
               activeOpacity={0.8}
-              className="rounded-xl py-3 px-6 items-center"
+              className="rounded-[10px] py-3 px-6 items-center"
               style={{ backgroundColor: "#FFFFFF" }}
             >
               <Text className="text-base font-semibold" style={{ color: "#09090B" }}>

@@ -364,7 +364,7 @@ export default function LiveStudioScreen() {
                   }}
                   className="self-start ml-6 px-3 py-1.5 rounded-lg border border-white/15"
                 >
-                  <Text className="text-white text-xs font-medium">{t("liveStudio.obs.switchToVideo")}</Text>
+                  <Text className="text-white text-xs font-semibold">{t("liveStudio.obs.switchToVideo")}</Text>
                 </TouchableOpacity>
               </View>
             ) : null}
@@ -396,10 +396,10 @@ export default function LiveStudioScreen() {
                   { text: t("liveStudio.obs.rotate"), style: "destructive", onPress: () => rotate.mutate() },
                 ])
               }
-              className={`self-start flex-row items-center px-4 py-2.5 rounded-xl bg-theme-neutrals-700/60 ${rotate.isPending ? "opacity-40" : ""}`}
+              className={`self-start flex-row items-center px-4 py-2.5 rounded-[10px] bg-theme-neutrals-700/60 ${rotate.isPending ? "opacity-40" : ""}`}
             >
               <Icon name="RefreshCw" size={13} color="#fff" />
-              <Text className="text-white text-sm font-medium ml-1.5">{t("liveStudio.obs.rotate")}</Text>
+              <Text className="text-white text-sm font-semibold ml-1.5">{t("liveStudio.obs.rotate")}</Text>
             </TouchableOpacity>
           </Section>
         </Group>
@@ -443,9 +443,9 @@ export default function LiveStudioScreen() {
           <Section
             title={t("liveStudio.widgets")}
             right={
-              <TouchableOpacity onPress={() => setAdding(true)} className="flex-row items-center px-3 py-1.5 rounded-xl bg-theme-neutrals-700/60">
+              <TouchableOpacity onPress={() => setAdding(true)} className="flex-row items-center px-3 py-1.5 rounded-[10px] bg-theme-neutrals-700/60">
                 <Icon name="Plus" size={13} color="#fff" />
-                <Text className="text-white text-xs font-medium ml-1">{t("liveStudio.addWidget")}</Text>
+                <Text className="text-white text-xs font-semibold ml-1">{t("liveStudio.addWidget")}</Text>
               </TouchableOpacity>
             }
           >
@@ -487,7 +487,7 @@ export default function LiveStudioScreen() {
                   key={kind}
                   disabled={test.isPending}
                   onPress={() => test.mutate(kind)}
-                  className={`px-3 py-2 rounded-xl border border-theme-neutrals-700 ${test.isPending ? "opacity-40" : ""}`}
+                  className={`px-3 py-2 rounded-[10px] border border-theme-neutrals-700 ${test.isPending ? "opacity-40" : ""}`}
                 >
                   <Text className="text-white text-xs font-medium">{t(`liveStudio.tests.${kind}`)}</Text>
                 </TouchableOpacity>
@@ -554,7 +554,7 @@ export default function LiveStudioScreen() {
           <TouchableOpacity
             disabled={!dirty || save.isPending}
             onPress={() => save.mutate()}
-            className={`px-4 py-2 rounded-lg bg-white ${!dirty || save.isPending ? "opacity-40" : ""}`}
+            className={`px-4 py-2 rounded-[10px] bg-white ${!dirty || save.isPending ? "opacity-50" : ""}`}
           >
             <Text className="text-[#09090B] text-sm font-medium">{save.isPending ? t("liveStudio.saving") : t("liveStudio.save")}</Text>
           </TouchableOpacity>

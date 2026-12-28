@@ -188,7 +188,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             style={{
               backgroundColor: "#fff",
               opacity: canSubmit ? 1 : 0.5,
-              borderRadius: 12,
+              borderRadius: 10,
               paddingVertical: 13,
               alignItems: "center",
             }}

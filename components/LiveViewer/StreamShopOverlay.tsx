@@ -512,7 +512,7 @@ const StreamShopOverlay = memo(function StreamShopOverlay({ tokenId }: Props) {
             onPress={() => setCheckoutFor(activePinned)}
             // About 32pt tall. Up and down only: the dismiss X sits 6pt to the right.
             hitSlop={{ top: 6, bottom: 6 }}
-            className="bg-white rounded-xl px-3.5 py-2"
+            className="bg-white rounded-[10px] px-3.5 py-2"
           >
             <Text className="text-[#09090B] text-xs font-semibold">{t("commandCentre.buy")}</Text>
           </TouchableOpacity>

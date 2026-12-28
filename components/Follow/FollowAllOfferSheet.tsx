@@ -110,18 +110,18 @@ export function FollowAllOfferSheet({ visible, onClose, stage, options, audience
           )}
           {stage === "confirm" && (
             <>
-              <PrimaryButton large title={t("follow.follow", { defaultValue: "Follow" })} onPress={onConfirm} />
+              <PrimaryButton title={t("follow.follow", { defaultValue: "Follow" })} onPress={onConfirm} />
               {ghost(t("follow.followAll.cancel", "Cancel"), onBack)}
             </>
           )}
           {stage === "working" && ghost(t("follow.followAll.background", "Keep going in the background"), onClose)}
           {stage === "error" && (
             <>
-              <PrimaryButton large title={t("common.tryAgain", "Try again")} onPress={onConfirm} />
+              <PrimaryButton title={t("common.tryAgain", "Try again")} onPress={onConfirm} />
               {ghost(t("follow.followAll.close", "Close"), onClose)}
             </>
           )}
-          {stage === "done" && <PrimaryButton large title={t("follow.followAll.close", "Close")} onPress={onClose} />}
+          {stage === "done" && <PrimaryButton title={t("follow.followAll.close", "Close")} onPress={onClose} />}
         </View>
       </View>
     </GlassModal>
@@ -145,5 +145,5 @@ const s = StyleSheet.create({
   optionText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", flexShrink: 1 },
   optionCount: { color: "#A1A1AA", fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"] },
   ghost: { height: 46, alignItems: "center", justifyContent: "center" },
-  ghostText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
+  ghostText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

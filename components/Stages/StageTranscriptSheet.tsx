@@ -800,7 +800,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             <TouchableOpacity
               onPress={() => handleTranscribe(false, true)}
               disabled={isRequestingTranscribe}
-              className="px-4 py-2 bg-white/10 rounded-xl border border-white/15 flex-row items-center gap-2"
+              className="px-4 py-2 bg-white/10 rounded-[10px] border border-white/15 flex-row items-center gap-2"
             >
               {isRequestingTranscribe ? (
                 <ActivityIndicator size="small" color="#fff" />

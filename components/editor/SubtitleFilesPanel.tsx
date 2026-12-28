@@ -59,7 +59,7 @@ export default function SubtitleFilesPanel({ project, onAdd, onTextApply, onCapt
     finally { if (path) await FileSystem.deleteAsync(path, { idempotent: true }).catch(() => {}); setBusy(false); }
   };
   return <View style={{ gap: 12 }}>
-    <Pressable accessibilityRole="button" disabled={working} onPress={() => { void importFile(); }} className="rounded-xl bg-white px-4 py-3">
+    <Pressable accessibilityRole="button" disabled={working} onPress={() => { void importFile(); }} className="rounded-[10px] bg-white px-4 py-3">
       <Text className="text-black">{t(busy ? "common.loading" : "common.select")}{_copy("copy.450683b66da4", { defaultValue: " SRT / VTT" })}</Text>
     </Pressable>
     <View className="flex-row" style={{ gap: 8 }}>

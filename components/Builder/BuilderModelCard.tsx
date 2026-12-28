@@ -147,10 +147,10 @@ const styles = StyleSheet.create({
   topUp: {
     marginTop: 12,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
   },
-  topUpText: { color: "#000", fontSize: 14, fontWeight: "700" },
+  topUpText: { color: "#000", fontSize: 14, fontWeight: "600" },
 });

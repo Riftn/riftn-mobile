@@ -124,7 +124,7 @@ export default function InviteCodeClaimCard({ style }: { style?: StyleProp<ViewS
           disabled={!canSend}
           accessibilityRole="button"
           className="h-11 px-5 items-center justify-center"
-          style={{ backgroundColor: "#FFFFFF", borderRadius: 12, opacity: canSend ? 1 : 0.5 }}
+          style={{ backgroundColor: "#FFFFFF", borderRadius: 10, opacity: canSend ? 1 : 0.5 }}
         >
           {busy
             ? <ActivityIndicator size="small" color="#09090B" />

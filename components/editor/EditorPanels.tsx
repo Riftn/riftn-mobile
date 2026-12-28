@@ -418,7 +418,7 @@ export function TextStylePanel({ clip, live, commit, settle, onFitCaptions, capt
         {wrapping && <Range label={`${t("editor.textFit.width", { defaultValue: "Text width" })} · ${Math.round(clip.maxWidth! * 100)}%`} value={clip.maxWidth!} min={0.05} max={1} step={0.01} onLive={value => live({ maxWidth: value })} onDone={settle} />}
         <Toggle label={t("editor.textFit.shrink", { defaultValue: "Shrink text to fit" })} value={fitting} onChange={on => commit(textFitPatch(clip, on))} />
         {fitting && <Range label={`${t("editor.textFit.height", { defaultValue: "Text height" })} · ${Math.round(clip.maxHeight! * 100)}%`} value={clip.maxHeight!} min={0.05} max={1} step={0.01} onLive={value => live({ maxHeight: value })} onDone={settle} />}
-        {onFitCaptions && <Pressable disabled={captionsFitted} onPress={onFitCaptions} accessibilityRole="button" accessibilityState={{ disabled: captionsFitted }} className="rounded-xl border border-white/15 px-4 py-3" style={{ opacity: captionsFitted ? 0.4 : 1 }}><Text className="text-white">{t("editor.textFit.captions", { defaultValue: "Fit caption track" })}</Text></Pressable>}
+        {onFitCaptions && <Pressable disabled={captionsFitted} onPress={onFitCaptions} accessibilityRole="button" accessibilityState={{ disabled: captionsFitted }} className="rounded-[10px] border border-white/15 px-4 py-3" style={{ opacity: captionsFitted ? 0.4 : 1 }}><Text className="text-white">{t("editor.textFit.captions", { defaultValue: "Fit caption track" })}</Text></Pressable>}
       </View>
     </View>
   );

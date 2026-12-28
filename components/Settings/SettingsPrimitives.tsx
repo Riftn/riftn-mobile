@@ -100,7 +100,7 @@ export const SettingsButton: React.FC<{
       {busy ? (
         <ActivityIndicator size="small" color={colors.neutrals[400]} />
       ) : (
-        <Text numberOfLines={1} className="text-white text-sm font-medium">{label}</Text>
+        <Text numberOfLines={1} className="text-white text-sm font-semibold">{label}</Text>
       )}
     </TouchableOpacity>
   );

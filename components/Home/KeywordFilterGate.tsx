@@ -65,7 +65,7 @@ export function KeywordFilteredNotice({ phrase, onShow }: { phrase: string; onSh
         accessibilityRole="button"
         className="ml-3 rounded-lg border border-white/15 px-3 py-1"
       >
-        <Text className="text-xs font-medium text-white">{t("keywordFilters.showAnyway")}</Text>
+        <Text className="text-xs font-semibold text-white">{t("keywordFilters.showAnyway")}</Text>
       </TouchableOpacity>
     </View>
   );

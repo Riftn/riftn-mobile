@@ -256,7 +256,7 @@ const OnboardingScreen: React.FC = () => {
         </Animated.View>
 
         <View style={styles.footer}>
-          <PrimaryButton large title={cta} onPress={() => void next()} />
+          <PrimaryButton title={cta} onPress={() => void next()} />
         </View>
       </PageSafeArea>
 
@@ -296,7 +296,7 @@ const WelcomeStep: React.FC<{ onStart: () => void; onSignIn: () => void }> = ({ 
       <LoginShortsStack active={isFocused} viewportHeight={height} reservedHeight={formHeight} />
       <View style={styles.welcomeForm} onLayout={(e) => setFormHeight(steadyHeight(e.nativeEvent.layout.height))}>
         <Text style={styles.welcomeBody}>{t("onboarding.setup.welcome.body")}</Text>
-        <PrimaryButton large title={t("onboarding.setup.welcome.start")} onPress={onStart} />
+        <PrimaryButton title={t("onboarding.setup.welcome.start")} onPress={onStart} />
         <TouchableOpacity onPress={onSignIn} accessibilityRole="button" style={styles.welcomeSignIn}>
           <Text style={styles.welcomeSignInText}>{t("onboarding.setup.welcome.signIn")}</Text>
         </TouchableOpacity>

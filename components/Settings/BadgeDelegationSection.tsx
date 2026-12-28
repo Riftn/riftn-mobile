@@ -177,12 +177,12 @@ const BadgeDelegationSection: React.FC = () => {
                     accessibilityRole="radio"
                     accessibilityState={{ selected, checked: selected }}
                     accessibilityLabel={tierLabel(name)}
-                    className={`flex-row items-center px-3 py-2 mr-2 mb-2 rounded-xl border ${
+                    className={`flex-row items-center px-3 py-2 mr-2 mb-2 rounded-lg border ${
                       selected ? 'bg-white border-white' : 'bg-theme-neutrals-700/50 border-theme-neutrals-700'
                     } ${!canGrant ? 'opacity-40' : ''}`}
                   >
                     {source ? <Image source={source} className="w-4 h-4 mr-1.5" /> : null}
-                    <Text className={`text-xs ${selected ? 'text-[#09090B] font-medium' : 'text-white'}`}>
+                    <Text className={`text-xs ${selected ? 'text-[#09090B] font-semibold' : 'text-white'}`}>
                       {tierLabel(name)}
                     </Text>
                   </TouchableOpacity>
@@ -215,8 +215,8 @@ const BadgeDelegationSection: React.FC = () => {
               onPress={submit}
               disabled={!canSubmit}
               activeOpacity={0.7}
-              className={`px-4 py-2.5 rounded-xl bg-white ${
-                !canSubmit ? 'opacity-40' : ''
+              className={`px-4 py-2.5 rounded-[10px] bg-white ${
+                !canSubmit ? 'opacity-50' : ''
               }`}
             >
               {grant.isPending ? (

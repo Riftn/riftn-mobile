@@ -26,7 +26,7 @@ const AccentButtonGradient: React.FC<{
   neutral?: boolean;
   /** The caller paints its label in `useKeyInk()`, so it can sit on the solid key of System and Scroller. */
   inked?: boolean;
-}> = ({ children, style, borderRadius = 12, neutral = false, inked = false }) => {
+}> = ({ children, style, borderRadius = 10, neutral = false, inked = false }) => {
   const { skin, isMinimal, isLight, theme } = useAppTheme();
   const solid = useSolidMain();
   if (theme === "immersive" && !neutral) {
@@ -42,7 +42,9 @@ const AccentButtonGradient: React.FC<{
     return <View style={[style, { backgroundColor: minimalPage(isLight), borderRadius: 0, borderWidth: 1, borderColor: MINIMAL_HAIRLINE }]}>{children}</View>;
   }
   if (skin && !neutral) {
-    return <View style={[{ borderRadius, overflow: "hidden" }, style, skin.centre, theme === "scroller" && { borderRadius, borderWidth: 0 }]}>{children}</View>;
+    // The glass is the theme's, the corner the button's (War's square key stays square).
+    const corner = Math.min(borderRadius, Number(skin.centre.borderRadius ?? borderRadius));
+    return <View style={[{ overflow: "hidden" }, style, skin.centre, theme === "scroller" ? { borderRadius, borderWidth: 0 } : { borderRadius: corner }]}>{children}</View>;
   }
   if (solid && inked && !neutral) {
     // While it can't be pressed only the fill dims: words dimmed as well are hard to read on it.

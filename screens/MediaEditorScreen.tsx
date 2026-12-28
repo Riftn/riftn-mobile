@@ -2011,7 +2011,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
         <Pressable
           onPress={() => setExportOpen(true)}
           accessibilityRole="button"
-          className="ml-1 rounded-xl bg-white px-4 py-2"
+          className="ml-1 rounded-[10px] bg-white px-4 py-2"
         >
           <Text className="text-black font-semibold">{t("editor.app.export")}</Text>
         </Pressable>
@@ -2209,7 +2209,7 @@ function Workspace({ initial, projectId, pickVideo, importMedia, onClose }: { in
               <Text className="text-white text-sm font-semibold">{t("editor.video.rendering", { percent: Math.round(rendering * 100) })}</Text>
               {!!clipDownloadLabel && <Text className="text-white text-xs">{clipDownloadLabel}</Text>}
               <Text className="text-theme-neutrals-300 text-xs px-8 text-center">{t("editor.video.exportHint")}</Text>
-              <Pressable accessibilityRole="button" onPress={() => { downloadController.current?.abort(); canvasRef.current?.cancelExport(); }} className="rounded-xl border border-white/20 px-5 py-3">
+              <Pressable accessibilityRole="button" onPress={() => { downloadController.current?.abort(); canvasRef.current?.cancelExport(); }} className="rounded-[10px] border border-white/20 px-5 py-3">
                 <Text className="text-white">{t("editor.export.cancel")}</Text>
               </Pressable>
             </>

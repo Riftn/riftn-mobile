@@ -130,7 +130,7 @@ const SubscriptionCreditsPill: React.FC = () => {
                 setTopUpOpen(true);
               }}
               activeOpacity={0.8}
-              className="mt-3 rounded-xl bg-white py-2 items-center"
+              className="mt-3 rounded-[10px] bg-white py-2 items-center"
             >
               <Text className="text-xs font-semibold text-black">{t("credits.topUp")}</Text>
             </TouchableOpacity>

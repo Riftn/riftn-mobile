@@ -93,7 +93,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
             disabled={!capDirty || !capValid || save.isPending}
             onPress={() => save.mutate({ giving: draft })}
             accessibilityRole="button"
-            className={`px-3 py-2.5 rounded-xl bg-white ${!capDirty || !capValid || save.isPending ? "opacity-40" : ""}`}
+            className={`px-3 py-2.5 rounded-[10px] bg-white ${!capDirty || !capValid || save.isPending ? "opacity-50" : ""}`}
           >
             <Text className="text-[#09090B] text-xs font-semibold">{t("livePoints.studio.save")}</Text>
           </TouchableOpacity>

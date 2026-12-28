@@ -225,3 +225,16 @@ it('leaves the one white main button alone where the colour pass turns it to ink
   setControlMaterial(material);
   expect(controlProps(main)).not.toBe(main);
 });
+
+it('keeps a corner written as a class, and gives an icon square the corner of the key', () => {
+  const surface = { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.3)', borderRadius: 12 };
+  setControlMaterial({ surface, foreground: '#FFFFFF' });
+  const corner = (className: string, style?: object) => {
+    const painted = controlProps({ accessibilityRole: 'button', onPress: jest.fn(), className, style, children: 'Cancel' });
+    return flatten(painted.style).borderRadius;
+  };
+  expect(corner('px-4 rounded-[10px] bg-white/10')).toBe(10);
+  expect(corner('px-3 rounded-lg bg-white/10')).toBe(8);
+  expect(corner('px-3 bg-white/10', { borderRadius: 10 })).toBe(10);
+  expect(corner('px-4 rounded-xl bg-white/10')).toBe(12);
+});

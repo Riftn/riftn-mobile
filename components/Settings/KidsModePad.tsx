@@ -170,7 +170,7 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
           disabled={pin.length < PIN_MIN || busy}
           activeOpacity={0.7}
           className={
-            'px-4 py-3 rounded-xl bg-white ' + (pin.length < PIN_MIN || busy ? 'opacity-40' : '')
+            'px-4 py-3 rounded-[10px] bg-white ' + (pin.length < PIN_MIN || busy ? 'opacity-50' : '')
           }
         >
           <Text className="text-black text-center font-semibold">{action}</Text>

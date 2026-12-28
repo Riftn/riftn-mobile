@@ -147,7 +147,7 @@ function Pill({
       testID={testID}
     >
       <View
-        className={`h-9 px-3.5 rounded-xl items-center justify-center ${primary ? '' : 'bg-theme-neutrals-700/60'} ${disabled ? 'opacity-40' : ''}`}
+        className={`h-9 px-3.5 rounded-[10px] items-center justify-center ${primary ? '' : 'bg-theme-neutrals-700/60'} ${disabled ? 'opacity-40' : ''}`}
         style={fill ? { backgroundColor: fill } : undefined}
       >
         {loading ? (

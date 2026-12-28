@@ -28,7 +28,7 @@ function NotesDraft({ project, current, commit, index, start }: Props & { index:
     <TextInput accessibilityLabel={t("editor.notes.name", { defaultValue: "Page name" })} value={title} onChangeText={value => { setTitle(value); setMessage(""); }} maxLength={200} placeholder={t("editor.pages.page", { number: index + 1 })} placeholderTextColor="#888" className="min-h-[40px] rounded-lg border border-white/20 px-3 text-white" />
     <Text className="text-xs text-white/60">{t("editor.notes.presenter", { defaultValue: "Presenter notes" })}</Text>
     <TextInput accessibilityLabel={t("editor.notes.presenter", { defaultValue: "Presenter notes" })} multiline value={notes} onChangeText={value => { setNotes(value); setMessage(""); }} maxLength={10000} textAlignVertical="top" className="min-h-[88px] rounded-lg border border-white/20 px-3 py-2 text-white" />
-    <Pressable accessibilityRole="button" onPress={save} className="min-h-[40px] items-center justify-center rounded-lg bg-white px-3"><Text className="text-xs font-semibold text-black">{t("editor.notes.save", { defaultValue: "Save page notes" })}</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={save} className="min-h-[40px] items-center justify-center rounded-[10px] bg-white px-3"><Text className="text-xs font-semibold text-black">{t("editor.notes.save", { defaultValue: "Save page notes" })}</Text></Pressable>
     {!!message && <Text accessibilityLiveRegion="polite" className="text-xs text-white/60">{message}</Text>}
     <Text className="text-xs text-white/45">{t("editor.notes.hint", { defaultValue: "Notes are not in your exports." })}</Text>
   </View>;

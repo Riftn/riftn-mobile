@@ -435,17 +435,17 @@ const styles = StyleSheet.create({
 
   navRow: { flexDirection: "row", gap: 8, marginTop: 18 },
   primaryBtn: {
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     paddingVertical: 13,
     paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryBtnText: { color: "#000000", fontSize: 14.5, fontWeight: "700" },
+  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   secondaryBtn: {
     flex: 1,
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.10)",
     paddingVertical: 13,
     alignItems: "center",

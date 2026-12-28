@@ -147,9 +147,9 @@ export default function EditPostImages({ tokenId, disabled, onBusyChange }: {
     {imageLimit === null ? <TouchableOpacity disabled={disabled || busyIndex !== null} onPress={() => setAttempt(value => value + 1)}><Text className="text-zinc-400 text-xs mb-3">{t('editPost.allowanceUnavailable')}</Text></TouchableOpacity> :
       <Text className="text-zinc-400 text-xs mb-3">{t('editPost.imagesCount', { count: images.length, limit: imageLimit })}</Text>}
     <TouchableOpacity accessibilityRole="button" disabled={disabled || busyIndex !== null || imageLimit === null || images.length >= imageLimit}
-      onPress={() => void add()} className="rounded-xl border border-white/10 bg-white/5 p-3 mb-3"
+      onPress={() => void add()} className="rounded-[10px] border border-white/10 bg-white/5 p-3 mb-3"
       style={{ opacity: disabled || busyIndex !== null || imageLimit === null || images.length >= imageLimit ? 0.5 : 1 }}>
-      <Text className="text-white text-sm text-center">{busyIndex === -1 ? t('editPost.addingImages') : imageLimit !== null && images.length >= imageLimit ? t('editPost.imageLimitReached') : t('editPost.addImages')}</Text>
+      <Text className="text-white text-sm font-semibold text-center">{busyIndex === -1 ? t('editPost.addingImages') : imageLimit !== null && images.length >= imageLimit ? t('editPost.imageLimitReached') : t('editPost.addImages')}</Text>
     </TouchableOpacity>
     <View className="flex-row flex-wrap gap-3">
       {previews.map((uri, index) => <View key={index} style={{ width: '46%' }}>

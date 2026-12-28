@@ -130,6 +130,20 @@ function ownCorner(flat) {
   return typeof own === 'number' && own > 0 && own < material.surface.borderRadius ? { borderRadius: own } : null;
 }
 
+const WRITTEN_CORNER = /(?:^|\s)rounded-(?:\[(\d+)px\]|(md|lg))(?=\s|$)/;
+const NAMED_CORNERS = { md: 6, lg: 8 };
+const cornerStyles = new Map();
+
+/** The same for a corner written as a class (`rounded-[10px]`, `rounded-lg`), which the key's own style would win from. */
+function classCorner(className) {
+  if (typeof className !== 'string' || !className.includes('rounded-')) return null;
+  const written = className.match(WRITTEN_CORNER);
+  const own = written ? NAMED_CORNERS[written[2]] ?? Number(written[1]) : 0;
+  if (!(own > 0 && own < material.surface.borderRadius)) return null;
+  if (!cornerStyles.has(own)) cornerStyles.set(own, { borderRadius: own });
+  return cornerStyles.get(own);
+}
+
 // A solid utility fill on an inner element: `bg-white`, not `bg-white/10`.
 const SOLID_FILL = /(?:^|\s)bg-(?:white|black|[a-z]+-\d{2,3})(?=\s|$)/;
 
@@ -309,7 +323,9 @@ function controlProps(props) {
   const classFill = fill === undefined && typeof props.className === 'string'
     && props.className.includes('bg-') && NEUTRAL_FILL.test(props.className);
   if (!classFill && !ownMaterial && !neutral(fill)) return props;
-  const base = classFill ? [props.style, material.surface] : paintStyle(props.style);
+  const painted = classFill ? [props.style, material.surface] : paintStyle(props.style);
+  const corner = classCorner(props.className) || (classFill ? ownCorner(flat) : null);
+  const base = corner ? withPicked(painted, corner) : painted;
   const picked = isPicked(props);
   // Picked and written solid white: the same picked chip the page kit draws,
   // the theme's accent over a scene and solid white (ink in light mode) elsewhere.

@@ -160,13 +160,13 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
             <TouchableOpacity
               onPress={handleCreate}
               disabled={!canCreate}
-              className="px-4 py-1.5 rounded-lg bg-white"
+              className="px-4 py-1.5 rounded-[10px] bg-white"
               style={{ opacity: canCreate || loading ? 1 : 0.5 }}
             >
               {loading ? (
                 <ButtonLoader size={16} color="#000000" />
               ) : (
-                <Text className="text-sm font-medium text-black">
+                <Text className="text-sm font-semibold text-black">
                   {t("dm.pollCreate")}
                 </Text>
               )}
@@ -231,7 +231,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
               <TouchableOpacity
                 onPress={addOption}
                 accessibilityRole="button"
-                className="flex-row items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 mb-4"
+                className="flex-row items-center justify-center gap-2 px-3 py-2.5 rounded-[10px] border border-white/10 bg-white/5 mb-4"
               >
                 <Icon name="Plus" size={16} color="#FFFFFF" />
                 <Text className="text-white text-sm font-semibold">{t("upload.addOption")}</Text>

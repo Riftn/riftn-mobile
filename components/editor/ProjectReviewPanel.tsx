@@ -19,7 +19,7 @@ export function ProjectReviewPanel({cloud,wallet}: {cloud:ReturnType<typeof useC
   if(!review) return null;
   const owner=review.ownerWallet===wallet, canComment=review.role!=="viewer", pending=cloud.busy || !cloud.available;
   const roots=cloud.comments.filter(comment=>!comment.parentId);
-  const button=(label:string,onPress:()=>void,disabled=pending)=><Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} className="rounded-xl border border-white/15 px-3 py-2" style={{opacity:disabled?0.4:1}}><Text className="text-white">{label}</Text></Pressable>;
+  const button=(label:string,onPress:()=>void,disabled=pending)=><Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} className="rounded-[10px] border border-white/15 px-3 py-2" style={{opacity:disabled?0.4:1}}><Text className="text-white">{label}</Text></Pressable>;
   return <View style={{gap:12}}>
     <View className="flex-row items-center" style={{gap:8}}><Text className="flex-1 text-white font-semibold" numberOfLines={2}>{t("editor.review.title")}{" · "}{review.title || t("creator.untitled")}</Text><Pressable accessibilityRole="button" accessibilityLabel={t("dex.refresh")} disabled={pending} onPress={()=>{void cloud.refreshReview();}} className="p-2"><Icon name="RefreshCw" size={20} color="#fff" /></Pressable></View>
     <Text className="text-theme-neutrals-400 text-xs">{review.revision}{" · "}{owner ? t("communities.roles.owner") : review.role==="editor" ? t("common.edit") : canComment ? t("settings.comments") : t("depin.viewer")}</Text>

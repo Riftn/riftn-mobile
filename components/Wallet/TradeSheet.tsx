@@ -241,7 +241,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
 
   const Primary = ({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) => (
     <TouchableOpacity activeOpacity={0.8} disabled={disabled || busy} onPress={onPress}
-      className={`h-12 rounded-xl bg-white flex-row items-center justify-center ${disabled || busy ? "opacity-40" : ""}`}>
+      className={`h-12 rounded-[10px] bg-white flex-row items-center justify-center ${disabled || busy ? "opacity-50" : ""}`}>
       {busy ? <><ActivityIndicator color="#000" /><Text className="text-black font-semibold ml-2" numberOfLines={1}>{stage || t("easyTrade.working")}</Text></>
         : <Text className="text-black font-semibold">{label}</Text>}
     </TouchableOpacity>
@@ -387,7 +387,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
             <Text className="text-sm text-theme-neutrals-400 text-center mt-2 mb-4">{result.route === "list" ? t("easyTrade.doneListHint") : t("easyTrade.doneInstantHint", { usdc: formatSize(result.usdc) })}</Text>
             <View className="flex-row w-full">
               {result.route === "list" && (
-                <TouchableOpacity onPress={openExchange} className="flex-1 h-12 rounded-xl border border-white/15 items-center justify-center mr-2">
+                <TouchableOpacity onPress={openExchange} className="flex-1 h-12 rounded-[10px] border border-white/15 items-center justify-center mr-2">
                   <Text className="text-white">{t("easyTrade.openExchange")}</Text>
                 </TouchableOpacity>
               )}

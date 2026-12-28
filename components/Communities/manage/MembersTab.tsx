@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     minWidth: 84,
     alignItems: "center",
   },
-  approveText: { color: "#000", fontWeight: "700", fontSize: 13 },
+  approveText: { color: "#000", fontWeight: "600", fontSize: 13 },
   secondaryBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,

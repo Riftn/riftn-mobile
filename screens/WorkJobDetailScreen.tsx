@@ -867,13 +867,13 @@ const styles = StyleSheet.create({
   textarea: { minHeight: 84, textAlignVertical: "top" },
 
   primaryBtn: {
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     paddingVertical: 12,
     paddingHorizontal: 18,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   disabled: { opacity: 0.4 },
 
   smallBtn: {
@@ -884,7 +884,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#FFFFFF",
   },
-  smallBtnText: { color: "#000000", fontSize: 12, fontWeight: "700" },
+  smallBtnText: { color: "#000000", fontSize: 12, fontWeight: "600" },
 
   approveBtn: {
     flexDirection: "row",
@@ -924,13 +924,13 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.20)",
   },
   disputeBtnText: { color: "#D4D4D8", fontSize: 13.5, fontWeight: "600" },
   disputeBox: { marginTop: 14, paddingHorizontal: 16, gap: 10 },
   disputeSubmit: {
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.30)",
     paddingVertical: 11,
     alignItems: "center",
@@ -940,7 +940,7 @@ const styles = StyleSheet.create({
   dim: { color: "#808089", fontSize: 13 },
 
   secondaryBtn: {
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",

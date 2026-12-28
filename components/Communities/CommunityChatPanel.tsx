@@ -2422,7 +2422,7 @@ const styles = StyleSheet.create({
   sheetCancel: {
     marginTop: 14,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 10,
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: StyleSheet.hairlineWidth,

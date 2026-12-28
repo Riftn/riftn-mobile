@@ -84,7 +84,7 @@ export default function StockPanel({ onAdd, at, scope, subscribe, onStart }: { o
       <TextInput value={query} onChangeText={value => { invalidate(); setQuery(value); }} editable={!importing} placeholder={t("common.search")} placeholderTextColor="#888"
         accessibilityLabel={t("common.search")} returnKeyType="search" onSubmitEditing={() => { void search(); }}
         className="flex-1 rounded-xl bg-white/10 px-3 py-2 text-white" />
-      <Pressable accessibilityRole="button" onPress={() => { void search(); }} disabled={busy || !!importing} className="rounded-xl bg-white px-4 py-2">
+      <Pressable accessibilityRole="button" onPress={() => { void search(); }} disabled={busy || !!importing} className="rounded-[10px] bg-white px-4 py-2">
         <Text className="text-black">{t("common.search")}</Text>
       </Pressable>
     </View>
@@ -100,11 +100,11 @@ export default function StockPanel({ onAdd, at, scope, subscribe, onStart }: { o
       <Pressable accessibilityRole="button" accessibilityLabel={`${t("editor.shots.preview")} ${item.title}`} onPress={() => setPreview(preview?.downloadUrl === item.downloadUrl ? null : item)} className="self-start rounded-lg bg-white/10 px-4 py-2">
         <Text className="text-white">{t("editor.shots.preview")}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" disabled={!!importing} onPress={() => { void add(item); }} className="self-start rounded-lg bg-white px-4 py-2">
+      <Pressable accessibilityRole="button" disabled={!!importing} onPress={() => { void add(item); }} className="self-start rounded-[10px] bg-white px-4 py-2">
         <Text className="text-black">{t(importing === item.downloadUrl ? "common.loading" : "common.select")}</Text>
       </Pressable>
     </View>)}
-    {hasMore && <Pressable accessibilityRole="button" disabled={busy || !!importing} onPress={() => { void search(true); }} className="rounded-xl bg-white/10 px-4 py-2">
+    {hasMore && <Pressable accessibilityRole="button" disabled={busy || !!importing} onPress={() => { void search(true); }} className="rounded-[10px] bg-white/10 px-4 py-2">
       <Text className="text-white">{t("notifications.loadMore")}</Text>
     </Pressable>}
   </View>;

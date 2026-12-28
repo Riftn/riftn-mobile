@@ -163,7 +163,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
                       accessibilityRole="button"
                       onPress={() => changeAccess.mutate({ user, grant: searching })}
                       disabled={!owner || changeAccess.isPending}
-                      className="min-h-9 min-w-16 items-center justify-center rounded-lg border border-theme-neutrals-600 px-3"
+                      className="min-h-9 min-w-16 items-center justify-center rounded-[10px] border border-theme-neutrals-600 px-3"
                     >
                       {busy ? <ActivityIndicator color="#A1A1AA" size="small" /> : (
                         <Text className="text-white text-xs font-semibold">

@@ -18,6 +18,7 @@ import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/M
 import type { CoAuthorUser } from "../../libs/coAuthors";
 import { avatarRadius } from "../../libs/avatar-shape";
 import NameBadge from "../common/NameBadge";
+import { PostShopButton } from "./PostShopButton";
 
 const ICON_MUTED = "#6F7174";
 // Cancel the buttons' padding so their artwork starts at the card's inset.
@@ -50,6 +51,8 @@ export interface FeedCardHeaderProps {
   postPage?: boolean;
   avatarSize?: number;
   onMenuPress?: () => void;
+  /** The post, so it gets a trolley when it is for sale. */
+  shopTokenId?: string | number | null;
   onBoostPress?: () => void;
   /** The post is in a paid boost slot: the bolt shows for everyone, solid and glowing. */
   boosted?: boolean;
@@ -117,6 +120,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   postPage = false,
   avatarSize = 32,
   onMenuPress,
+  shopTokenId,
   onBoostPress,
   boosted,
   onBoostedPress,
@@ -236,6 +240,24 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
         }}
       >
         {isHidden && <Icon name="EyeOff" size={16} color={ICON_MUTED} />}
+        {shopTokenId != null && (
+          <PostShopButton tokenId={shopTokenId}>
+            {(open) => (
+              <Pressable
+                onPress={open}
+                accessibilityRole="button"
+                accessibilityLabel={t("fractions.forSaleTab")}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
+                // The bolt has its own room on both sides; the dots are pushed in like the bolt's.
+                style={{ padding: HEADER_ICON_PAD, marginRight: onBoostPress || boosted ? 14 - 8 - 2 * HEADER_ICON_PAD : BOOST_END_SPACE }}
+              >
+                <View style={{ top: CORNER_ICON_DROP }}>
+                  <Icon name="ShoppingCart" size={HEADER_ICON_SIZE} color={ICON_MUTED} />
+                </View>
+              </Pressable>
+            )}
+          </PostShopButton>
+        )}
         {(onBoostPress || boosted) && (
           <Pressable
             onPress={boltPress}

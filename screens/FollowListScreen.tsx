@@ -342,7 +342,7 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
           </AccentButtonGradient>
           <TouchableOpacity
             onPress={handleReject}
-            className="bg-theme-neutrals-800 px-4 py-2 rounded-lg"
+            className="bg-theme-neutrals-800 px-4 py-2 rounded-[10px]"
             activeOpacity={0.85}
           >
             <Text className="text-gray-400 text-xs font-semibold">{t("follow.decline")}</Text>

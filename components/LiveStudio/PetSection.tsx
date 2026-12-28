@@ -108,7 +108,7 @@ function Hatch({ eggs, onHatched }: { eggs: PetLook[]; onHatched: (pet: StreamPe
         disabled={!ready}
         onPress={() => hatch.mutate()}
         accessibilityRole="button"
-        className={`self-start px-4 py-2.5 rounded-xl bg-white ${ready ? "" : "opacity-40"}`}
+        className={`self-start px-4 py-2.5 rounded-[10px] bg-white ${ready ? "" : "opacity-50"}`}
       >
         <Text className="text-[#09090B] text-sm font-semibold">{t("streamPet.studio.hatch")}</Text>
       </TouchableOpacity>
@@ -132,7 +132,7 @@ function PetChange({ pet, eggs, saving, onChange }: { pet: StreamPet; eggs: PetL
         disabled={saving}
         onPress={() => onChange(look)}
         accessibilityRole="button"
-        className={`self-start px-3 h-10 justify-center rounded-xl border border-theme-neutrals-600 ${saving ? "opacity-40" : ""}`}
+        className={`self-start px-3 h-10 justify-center rounded-[10px] border border-theme-neutrals-600 ${saving ? "opacity-40" : ""}`}
       >
         <Text className="text-white text-xs font-medium">{t("streamPet.change.button")}</Text>
       </TouchableOpacity>
@@ -191,7 +191,7 @@ export const PetSection = React.memo(function PetSection() {
               <TouchableOpacity
                 disabled={!name.trim() || name.trim() === pet.name || save.isPending}
                 onPress={() => save.mutate({ name: name.trim() })}
-                className={`px-3 h-10 justify-center rounded-xl border border-theme-neutrals-600 ${!name.trim() || name.trim() === pet.name ? "opacity-40" : ""}`}
+                className={`px-3 h-10 justify-center rounded-[10px] border border-theme-neutrals-600 ${!name.trim() || name.trim() === pet.name ? "opacity-40" : ""}`}
               >
                 <Text className="text-white text-xs font-medium">{t("streamPet.studio.save")}</Text>
               </TouchableOpacity>
@@ -226,7 +226,7 @@ export const PetSection = React.memo(function PetSection() {
                 <TouchableOpacity
                   disabled={cost === pet.feeding.cost || cost < FEED_COST_MIN || cost > FEED_COST_MAX || save.isPending}
                   onPress={() => save.mutate({ feeding: { cost } })}
-                  className={`px-3 h-10 justify-center rounded-xl bg-white ${cost === pet.feeding.cost || cost < FEED_COST_MIN || cost > FEED_COST_MAX ? "opacity-40" : ""}`}
+                  className={`px-3 h-10 justify-center rounded-[10px] bg-white ${cost === pet.feeding.cost || cost < FEED_COST_MIN || cost > FEED_COST_MAX ? "opacity-50" : ""}`}
                 >
                   <Text className="text-[#09090B] text-xs font-semibold">{t("streamPet.studio.save")}</Text>
                 </TouchableOpacity>

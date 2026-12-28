@@ -304,12 +304,12 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     minWidth: 96,
     justifyContent: "center",
   },
-  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   disabled: { opacity: 0.4 },
 
 });

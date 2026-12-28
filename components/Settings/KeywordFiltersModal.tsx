@@ -154,7 +154,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
             disabled={!canAdd}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canAdd }}
-            className={`ml-2 h-11 px-4 rounded-xl items-center justify-center bg-white ${canAdd ? '' : 'opacity-40'}`}
+            className={`ml-2 h-11 px-4 rounded-[10px] items-center justify-center bg-white ${canAdd ? '' : 'opacity-50'}`}
           >
             {saving ? (
               <ActivityIndicator size="small" color="#000" />

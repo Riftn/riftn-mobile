@@ -1322,7 +1322,7 @@ const styles = StyleSheet.create({
   },
 
   primaryBtn: {
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     paddingVertical: 13,
     paddingHorizontal: 20,
@@ -1330,7 +1330,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 14,
   },
-  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   disabled: { opacity: 0.4 },
 });
 

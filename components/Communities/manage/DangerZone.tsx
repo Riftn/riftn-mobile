@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   showMoreBtn: {
     marginTop: 12,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 10,
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: StyleSheet.hairlineWidth,
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 14,
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.12)",
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255,255,255,0.2)",

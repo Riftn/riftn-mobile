@@ -190,7 +190,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
                 <TouchableOpacity
                   onPress={() => onBuy(credits)}
                   disabled={buying}
-                  className="px-4 py-2.5 rounded-xl"
+                  className="px-4 py-2.5 rounded-[10px]"
                   style={{ borderWidth: 1, borderColor: colors.border, backgroundColor: FILL, opacity: buying ? 0.6 : 1 }}
                   accessibilityRole="button"
                 >
@@ -209,7 +209,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
         <TouchableOpacity
           onPress={onClose}
           accessibilityRole="button"
-          className="mt-5 h-11 rounded-xl items-center justify-center"
+          className="mt-5 h-11 rounded-[10px] items-center justify-center"
           style={{ backgroundColor: FILL, borderWidth: 1, borderColor: colors.border }}
         >
           <Text className="font-semibold text-sm" style={{ color: colors.foreground }}>{t("common.done")}</Text>
