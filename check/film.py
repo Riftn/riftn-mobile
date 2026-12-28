@@ -93,6 +93,8 @@ def act(a, plan={}):
     elif k == "wait": time.sleep(float(v))
     elif k == "win":
         open(f"{OUT}/win-{v}.txt", "w").write(sh("cmd uimode night; dumpsys window windows | grep -E 'Window #|appearance|mSystemUiVisibility|mAttrs|fl=|apr=|config' | cut -c1-400") + "\n====\n" + sh("dumpsys activity top | grep -iE 'ACTIVITY io|onfiguration|ModalHost' | cut -c1-600"))
+    elif k == "views":
+        open(f"{OUT}/views-{v}.txt", "w").write(sh("dumpsys activity top | grep -E 'VideoView|PlayerView|SurfaceView|AspectRatio|TextureView' | cut -c1-260") + "\n====\n" + sh("dumpsys SurfaceFlinger --list | grep -iE 'dehub|surfaceview' | cut -c1-200"))
     elif k == "net": sh(f"svc wifi {'enable' if v == 'on' else 'disable'}; svc data {'enable' if v == 'on' else 'disable'}")
     elif k == "turn": sh(f"settings put system accelerometer_rotation 0; settings put system user_rotation {v}")
     elif k == "xy": sh("input tap " + v)
