@@ -1,0 +1,9 @@
+-home | wait 25
+-homescroll | swipe 360 1200 360 300 200 ; wait 2 ; swipe 360 1200 360 300 200 ; wait 2 ; swipe 360 1200 360 300 200 ; wait 2 ; swipe 360 1200 360 300 200 ; wait 6
+-profile | link dehub://maldoteth ; wait 12 ; swipe 360 1200 360 300 200 ; wait 6 ; back ; wait 4
+-shorts | link dehub://app/shorts ; wait 12 ; swipe 360 1200 360 300 150 ; wait 4 ; swipe 360 1200 360 300 150 ; wait 4 ; swipe 360 1200 360 300 150 ; wait 8 ; shot shorts ; back ; wait 4
+-chat | link dehub://app/public-chat ; wait 14 ; shot chat ; swipe 360 500 360 1200 200 ; wait 5 ; back ; wait 4
+-requests | link dehub://build ; wait 14 ; shot requests ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 1200 360 300 200 ; wait 5 ; back ; wait 4
+-settings | link dehub://app/settings ; wait 12 ; shot settings ; swipe 360 1200 360 300 200 ; wait 5 ; back ; wait 4
+-post | link dehub://app/post/8092 ; wait 12 ; back ; wait 4
+-idle | wait 40
