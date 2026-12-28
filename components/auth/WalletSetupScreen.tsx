@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { Trans, useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import PasswordStrengthMeter from "./PasswordStrengthMeter";
@@ -126,7 +126,7 @@ const RevealToggle: React.FC<{ shown: boolean; onToggle: () => void }> = ({ show
   const { t } = useTranslation();
   return (
     <AuthIconButton
-      icon={shown ? "eye-off-outline" : "eye-outline"}
+      icon={shown ? "EyeOff" : "Eye"}
       onPress={onToggle}
       accessibilityLabel={shown ? t("walletSetup.hidePassword") : t("walletSetup.showPassword")}
     />
@@ -137,12 +137,13 @@ const RevealToggle: React.FC<{ shown: boolean; onToggle: () => void }> = ({ show
 const ResetPoint: React.FC<{ tone: "lose" | "keep"; head: string; body: string }> = memo(
   ({ tone, head, body }) => (
     <View style={styles.resetPoint}>
-      <Ionicons
-        name={tone === "lose" ? "close-circle-outline" : "checkmark-circle-outline"}
-        size={16}
-        color={tone === "lose" ? authColors.danger : authColors.muted}
-        style={{ marginTop: 2 }}
-      />
+      <View style={{ marginTop: 2 }}>
+        <Icon
+          name={tone === "lose" ? "CircleX" : "CircleCheck"}
+          size={16}
+          color={tone === "lose" ? authColors.danger : authColors.muted}
+        />
+      </View>
       <Text style={[authText.caption, { flex: 1 }]}>
         <Text style={authText.emphasis}>{head}</Text> {body}
       </Text>
@@ -234,7 +235,7 @@ const ResetWalletPanel: React.FC<ResetWalletPanelProps> = memo(
           )}
           <AuthButton
             variant="primary"
-            icon="open-outline"
+            icon="ExternalLink"
             label={t("walletSetup.openDehub")}
             onPress={() => openInApp(WEBSITE_LINK)}
             style={{ marginTop: 4 }}
@@ -864,7 +865,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
               <AuthErrorNotice message={error} style={{ marginBottom: 12 }} />
               <AuthButton
                 variant="primary"
-                icon="shield-checkmark-outline"
+                icon="ShieldCheck"
                 label={t("walletBackup.saveNow")}
                 onPress={() => {
                   setError(null);
@@ -971,8 +972,8 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
               {protectionChoice === "biometric" ? (
                 <View>
                   <View style={styles.note}>
-                    <Ionicons
-                      name={biometricAvailable ? "finger-print" : "phone-portrait-outline"}
+                    <Icon
+                      name={biometricAvailable ? "Fingerprint" : "Smartphone"}
                       size={22}
                       color={authColors.label}
                     />
@@ -991,7 +992,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
                   <AuthErrorNotice message={error} style={{ marginTop: 12 }} />
                   <AuthButton
                     variant="primary"
-                    icon={biometricAvailable ? "finger-print" : "phone-portrait-outline"}
+                    icon={biometricAvailable ? "Fingerprint" : "Smartphone"}
                     label={
                       biometricAvailable
                         ? t("walletSetup.secureWithBiometrics")
@@ -1076,7 +1077,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
             <View>
               <AuthButton
                 variant="primary"
-                icon="finger-print-outline"
+                icon="Fingerprint"
                 label={t('walletSetup.unlockWithBiometrics')}
                 onPress={handleBiometricUnlockPress}
                 loading={busy}
@@ -1099,7 +1100,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
               </Text>
               <AuthButton
                 variant="primary"
-                icon="open-outline"
+                icon="ExternalLink"
                 label={t("walletSetup.openDehub")}
                 onPress={() => openInApp(WEBSITE_LINK)}
                 style={{ marginBottom: 12 }}
@@ -1144,7 +1145,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
                   <>
                     <AuthErrorNotice message={biometricError} style={{ marginBottom: 12 }} />
                     <AuthButton
-                      icon="finger-print"
+                      icon="Fingerprint"
                       label={t("walletSetup.tryBiometrics")}
                       onPress={handleBiometricUnlockPress}
                       loading={busy}
@@ -1166,7 +1167,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
                   />
                   <AuthButton
                     variant="primary"
-                    icon="finger-print"
+                    icon="Fingerprint"
                     label={t("walletSetup.unlockWithBiometrics")}
                     onPress={handleBiometricUnlockPress}
                     loading={busy}
@@ -1212,7 +1213,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
                   <AuthErrorNotice message={biometricError} style={{ marginBottom: 12 }} />
 
                   <AuthButton
-                    icon="finger-print"
+                    icon="Fingerprint"
                     label={t("walletSetup.tryBiometrics")}
                     onPress={handleBiometricUnlockPress}
                     disabled={busy}
@@ -1321,7 +1322,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
                 <>
                   <AuthButton
                     variant="primary"
-                    icon="wallet-outline"
+                    icon="Wallet"
                     label={t("walletSetup.connectWalletApp")}
                     onPress={handleConnectPress}
                     disabled={busy}
@@ -1447,7 +1448,7 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
 
               <AuthButton
                 variant="primary"
-                icon="lock-open"
+                icon="LockOpen"
                 label={t("walletSetup.unlock")}
                 onPress={handleUnlockSubmit}
                 disabled={!canSubmitPassword}

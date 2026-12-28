@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../components/ui/Icon";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty, PaneRow } from "../components/page/PageKit";
@@ -69,8 +69,8 @@ export const DraftItem: React.FC<DraftItemProps> = React.memo(
       >
         {/* Icon */}
         <View className="w-10 h-10 rounded-xl bg-theme-neutrals-800 items-center justify-center mr-3">
-          <Ionicons
-            name={draft.videoUri ? "videocam" : draft.imageUris.length > 0 ? "image" : "document-text"}
+          <Icon
+            name={draft.videoUri ? "Video" : draft.imageUris.length > 0 ? "Image" : "FileText"}
             size={20}
             color="#6F7174"
           />
@@ -102,7 +102,7 @@ export const DraftItem: React.FC<DraftItemProps> = React.memo(
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           className="w-9 h-9 items-center justify-center"
         >
-          <Ionicons name="trash-outline" size={20} color="#F4F4F5" />
+          <Icon name="Trash2" size={20} color="#F4F4F5" />
         </TouchableOpacity>
       </TouchableOpacity>
     );

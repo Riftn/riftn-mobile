@@ -25,7 +25,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCorrectionActions } from "../../hooks/useTranscriptCorrections";
 import useKeyboard from "../../hooks/useKeyboard";
@@ -98,7 +98,7 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
           <View style={styles.header}>
             <Text style={styles.title}>{t("transcript.fixThisLine")}</Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("common.close")}>
-              <Ionicons name="close" size={20} color="#a1a1aa" />
+              <Icon name="X" size={20} color="#a1a1aa" />
             </Pressable>
           </View>
 

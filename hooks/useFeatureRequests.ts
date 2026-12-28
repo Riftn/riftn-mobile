@@ -1143,6 +1143,9 @@ export interface ShippedFeatureNotice {
   category: FeatureCategory;
 }
 
+/** How many of someone's newest shipped requests are checked for a notice they have not seen. */
+const SHIPPED_NOTICE_LOOKBACK = 100;
+
 /**
  * The caller's own requests that shipped and that they have not been told
  * about yet. Same two reads as web's useUnnotifiedShippedFeatures, against
@@ -1157,22 +1160,25 @@ export function useUnnotifiedShippedFeatures() {
     queryKey: ["feature-requests-unnotified-shipped", wallet?.toLowerCase() ?? null],
     queryFn: async () => {
       const addr = wallet!.toLowerCase();
-      const [shippedRes, notifiedRes] = await Promise.all([
-        supabase
-          .from("feature_requests")
-          .select("id, title, category")
-          .eq("author_wallet_address", addr)
-          .in("status", SHIPPED_STATUSES),
-        withWalletHeader(
-          supabase
-            .from("feature_shipped_notifications")
-            .select("feature_request_id")
-            .eq("wallet_address", addr),
-          addr,
-        ),
-      ]);
       // A failed read shows nothing rather than a notice the user already saw.
-      if (shippedRes.error || notifiedRes.error) return [];
+      const shippedRes = await supabase
+        .from("feature_requests")
+        .select("id, title, category")
+        .eq("author_wallet_address", addr)
+        .in("status", SHIPPED_STATUSES)
+        .order("updated_at", { ascending: false })
+        .limit(SHIPPED_NOTICE_LOOKBACK);
+      if (shippedRes.error || !shippedRes.data?.length) return [];
+      // Asked for by id: a whole history stops at 1,000 rows, and everything past that came up again on every visit.
+      const notifiedRes = await withWalletHeader(
+        supabase
+          .from("feature_shipped_notifications")
+          .select("feature_request_id")
+          .eq("wallet_address", addr)
+          .in("feature_request_id", shippedRes.data.map((f: { id: string }) => f.id)),
+        addr,
+      );
+      if (notifiedRes.error) return [];
       const notified = new Set(
         ((notifiedRes.data || []) as { feature_request_id: string }[]).map((n) => n.feature_request_id),
       );

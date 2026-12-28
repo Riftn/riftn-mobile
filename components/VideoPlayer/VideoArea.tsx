@@ -6,7 +6,7 @@ import { useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
 import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, ActivityIndicator, TouchableOpacity } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import VideoPlayerCore from "../VideoPlayerCore";
 import type { LiveControl, LiveStart } from "../../libs/liveTimeshift";
 import { toastInfo } from "../../libs";
@@ -191,7 +191,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   if (isTranscoding) {
     return (
       <View pointerEvents="box-none" className={gatePlainClass}>
-        <Ionicons name="videocam" size={48} color="#8B8D90" />
+        <Icon name="Video" size={48} color="#8B8D90" />
         <Text className="text-theme-neutrals-300 mt-2 text-sm">
           {t("player.transcoding")}
         </Text>
@@ -203,7 +203,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   if (isLive && !isSignedIn) {
     return (
       <View pointerEvents="box-none" className={gateClass}>
-        <Ionicons name="log-in" size={46} color="#8B8D90" />
+        <Icon name="LogIn" size={46} color="#8B8D90" />
         <Text
           className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
           numberOfLines={3}
@@ -226,7 +226,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   if (!isFree && !isSignedIn) {
     return (
       <View pointerEvents="box-none" className={gateClass}>
-        <Ionicons name="log-in" size={46} color="#8B8D90" />
+        <Icon name="LogIn" size={46} color="#8B8D90" />
         <Text
           className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
           numberOfLines={3}
@@ -268,7 +268,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
     if (!DIGITAL_PURCHASES_ENABLED && (isLockedWithLockContent || (isLockedWithPPV && !ppvPaysInTokens))) {
       return (
         <View pointerEvents="box-none" className={gateClass}>
-          <Ionicons name="lock-closed" size={46} color="#8B8D90" />
+          <Icon name="Lock" size={46} color="#8B8D90" />
           <Text className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5" numberOfLines={3}>
             {t("storefront.unavailable")}
           </Text>
@@ -280,7 +280,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       const neededSymbol = streamInfo?.lockContentTokenSymbol || "";
       return (
         <View pointerEvents="box-none" className={gateClass}>
-          <Ionicons name="lock-closed" size={46} color="#8B8D90" />
+          <Icon name="Lock" size={46} color="#8B8D90" />
           <Text
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
             numberOfLines={3}
@@ -324,7 +324,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       if (!ppvPaysInTokens && ppvChainIds.length > 0 && !hasSupportedPPVChain) {
         return (
           <View pointerEvents="box-none" className={gateClass}>
-            <Ionicons name="warning" size={46} color="#8B8D90" />
+            <Icon name="TriangleAlert" size={46} color="#8B8D90" />
             <Text
               className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
               numberOfLines={3}
@@ -340,7 +340,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       if (isWrongChainForPPV) {
         return (
           <View pointerEvents="box-none" className={gateClass}>
-            <Ionicons name="swap-horizontal" size={46} color="#8B8D90" />
+            <Icon name="ArrowLeftRight" size={46} color="#8B8D90" />
             <Text
               className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
               numberOfLines={3}
@@ -362,7 +362,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       }
       return (
         <View pointerEvents="box-none" className={gateClass}>
-          <Ionicons name="pricetag" size={46} color="#8B8D90" />
+          <Icon name="Tag" size={46} color="#8B8D90" />
           <Text
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
             numberOfLines={3}
@@ -383,7 +383,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
                 className="mt-4 flex-row items-center gap-2 bg-white/10 border border-white/20 rounded-[10px] px-5 py-2"
                 activeOpacity={0.85}
               >
-                <Ionicons name="pricetag-outline" size={16} color="#fff" />
+                <Icon name="Tag" size={16} color="#fff" />
                 <Text className="text-white text-sm font-semibold">
                   {t("walletSetup.unlock")}
                 </Text>
@@ -403,7 +403,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
     if (isLockedWithSubscription) {
       return (
         <View pointerEvents="box-none" className={gateClass}>
-          <Ionicons name="star" size={46} color="#8B8D90" />
+          <Icon name="Star" size={46} color="#8B8D90" fill="#8B8D90" />
           <Text
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
             numberOfLines={3}
@@ -424,7 +424,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
     }
     return (
       <View pointerEvents="box-none" className={gateClass}>
-        <Ionicons name="alert-circle" size={46} color="#8B8D90" />
+        <Icon name="CircleAlert" size={46} color="#8B8D90" />
         <Text
           className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
           numberOfLines={3}

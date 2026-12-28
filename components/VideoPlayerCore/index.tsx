@@ -48,7 +48,7 @@ import { useVideoSegments, segmentAt } from '../../hooks/useVideoSegments';
 import { registerVideoClock } from '../../libs/video-clock';
 import { useTranslation } from 'react-i18next';
 import { toastInfo } from '../../libs';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import TopControls from './TopControls';
 import PictureInPictureButton from '../common/PictureInPictureButton';
 import CenterControls from './CenterControls';
@@ -990,7 +990,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       {soundOnly && (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
           <View style={{ alignItems: 'center', gap: 12, padding: 20, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.65)' }}>
-            <Ionicons name="headset-outline" color="#fff" size={40} />
+            <Icon name="Headphones" color="#fff" size={40} />
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('liveViewer.soundOnly', { defaultValue: 'Sound only' })}</Text>
           </View>
         </View>
@@ -1013,7 +1013,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
         <View style={{ zIndex: 30 }} className="absolute inset-0 items-center justify-center dark-surface bg-black/80">
           <Pressable accessibilityRole="button" accessibilityLabel={t('player.retry')}
             className="items-center p-4" onPress={() => { setPlayRequested(true); recovery.start(); }}>
-            <Ionicons name="alert-circle" size={46} color="#8B8D90" />
+            <Icon name="CircleAlert" size={46} color="#8B8D90" />
             <Text style={{ color: '#fff', marginTop: 12 }}>{t('player.retry')}</Text>
           </Pressable>
         </View>

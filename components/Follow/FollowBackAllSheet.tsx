@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -144,7 +144,7 @@ export function FollowBackAllButton({ onPress, finding, working, completed, tota
           {busy ? (
             <ActivityIndicator size="small" color={ink} />
           ) : (
-            <Ionicons name="people-outline" size={18} color={ink} />
+            <Icon name="Users" size={18} color={ink} />
           )}
           <Text style={[s.barLabel, { color: ink }]}>
             {working && total > 0

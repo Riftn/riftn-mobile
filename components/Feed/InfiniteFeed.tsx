@@ -22,7 +22,7 @@ import { useProfilePaneScroll } from "../Profile/profilePaneScroll";
 import { DeHubRefreshControl, DeHubRefreshMark } from "./DeHubRefreshControl";
 import Animated from "react-native-reanimated";
 import { feedDrawDistance, feedRenderBudget } from "../../libs/feed-render-budget";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { theme } from "../../theme";
 import { getFeedNFTs, type GetNFTsResult, type GetNFTsResponse, type SearchParams } from "../../services";
 import FeedCardSkeleton from "./FeedCardSkeleton";
@@ -711,8 +711,8 @@ const InfiniteFeedBase: React.FC<
           accessibilityLabel={t("profile.backToTop")}
           className="absolute bottom-6 right-5 bg-theme-neutrals-800/80 rounded-xl p-3 active:opacity-80"
         >
-          <Ionicons
-            name="chevron-up"
+          <Icon
+            name="ChevronUp"
             size={22}
             color={theme.colors.accent}
           />

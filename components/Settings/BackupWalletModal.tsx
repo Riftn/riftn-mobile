@@ -498,7 +498,7 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
                 <AuthErrorNotice message={wordsError} style={{ marginBottom: 12 }} />
                 <AuthButton
                   variant="primary"
-                  icon="finger-print"
+                  icon="Fingerprint"
                   label={t("walletBackup.showWords")}
                   onPress={() => privateKey && void openWithBiometrics(privateKey)}
                   loading={wordsBusy}

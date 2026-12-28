@@ -5,7 +5,7 @@ import SwipeableRow from '../../components/common/SwipeableRow';
 const mockHandlers: Record<string, (...args: any[]) => void> = {};
 jest.mock('dehub-jsx/jsx-runtime', () => require('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Text: 'Text', Pressable: 'Pressable' }));
-jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
+jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../libs/haptics', () => ({ haptic: { select: jest.fn() } }));
 jest.mock('react-native-reanimated', () => ({
@@ -33,8 +33,8 @@ it('keeps actions outside a transparent row and reveals only the swiped row', ()
   const block = jest.fn();
   let tree: ReturnType<typeof create>;
   act(() => { tree = create(<SwipeableRow backgroundClassName="bg-transparent" actions={[
-    { key: 'block', label: 'Block', icon: 'ban-outline', color: '#3F3F46', onPress: block },
-    { key: 'delete', label: 'Delete', icon: 'trash-outline', color: '#DC2626', onPress: jest.fn(), destructive: true },
+    { key: 'block', label: 'Block', icon: 'Ban', color: '#3F3F46', onPress: block },
+    { key: 'delete', label: 'Delete', icon: 'Trash2', color: '#DC2626', onPress: jest.fn(), destructive: true },
   ]}><React.Fragment>Conversation</React.Fragment></SwipeableRow>); });
   const panel = () => tree!.root.findAllByType('AnimatedView' as any)
     .find((node) => node.props.importantForAccessibility !== undefined)!;
@@ -68,7 +68,7 @@ it('keeps actions outside a transparent row and reveals only the swiped row', ()
 it('keeps the row mounted when its last action goes away', () => {
   const mounts = jest.fn();
   const Row = () => { React.useEffect(() => { mounts(); }, []); return null; };
-  const read = [{ key: 'read', label: 'Read', icon: 'checkmark-done' as const, color: '#3F3F46', instant: true, onPress: jest.fn() }];
+  const read = [{ key: 'read', label: 'Read', icon: 'CheckCheck' as const, color: '#3F3F46', instant: true, onPress: jest.fn() }];
   let tree: ReturnType<typeof create>;
   act(() => { tree = create(<SwipeableRow actions={read}><Row /></SwipeableRow>); });
   act(() => { tree.update(<SwipeableRow actions={[]}><Row /></SwipeableRow>); });

@@ -943,7 +943,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const swipeActions = useMemo<SwipeAction[]>(() => item.read || selecting ? [] : [{
     key: 'read',
     label: t('notifications.markAsRead'),
-    icon: 'checkmark-done',
+    icon: 'CheckCheck',
     color: 'hsla(240, 4%, 34%, 1)',
     instant: true,
     onPress: handleMarkRead,

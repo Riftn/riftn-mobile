@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
@@ -51,12 +51,15 @@ function Row({
   label,
   onPress,
   danger,
+  on,
   trailing,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   label: string;
   onPress: () => void;
   danger?: boolean;
+  /** Already done: the icon is filled in. */
+  on?: boolean;
   trailing?: React.ReactNode;
 }) {
   return (
@@ -67,7 +70,7 @@ function Row({
       className="flex-row items-center px-4"
       style={{ minHeight: 48 }}
     >
-      <Ionicons name={icon} size={20} color={danger ? DANGER : "#fff"} />
+      <Icon name={icon} size={20} color={danger ? DANGER : "#fff"} fill={on ? "#fff" : undefined} />
       <Text
         className={danger ? "flex-1 ml-3 text-[15px] font-medium" : "flex-1 ml-3 text-white text-[15px] font-medium"}
         style={danger ? { color: DANGER } : undefined}
@@ -144,46 +147,47 @@ export default function NetworkPersonSheet({
                 accessibilityRole="button"
                 accessibilityLabel={t("profile.back")}
               >
-                <Ionicons name="chevron-back" size={22} color="#fff" />
+                <Icon name="ChevronLeft" size={22} color="#fff" />
               </TouchableOpacity>
             ) : null}
           </View>
 
           {view === "menu" ? (
             <View>
-              <Row icon="person-circle-outline" label={t("network.viewProfile")} onPress={() => act("profile")} />
-              <Row icon="chatbubble-outline" label={t("network.message")} onPress={() => act("message")} />
+              <Row icon="User" label={t("network.viewProfile")} onPress={() => act("profile")} />
+              <Row icon="MessageCircle" label={t("network.message")} onPress={() => act("message")} />
               {isOwner ? (
                 <>
                   <Row
-                    icon="list-outline"
+                    icon="List"
                     label={t("network.addToList")}
                     onPress={() => setView("lists")}
-                    trailing={<Ionicons name="chevron-forward" size={18} color={MUTED} />}
+                    trailing={<Icon name="ChevronRight" size={18} color={MUTED} />}
                   />
                   <Row
-                    icon={isFavorite ? "heart" : "heart-outline"}
+                    icon="Heart"
+                    on={isFavorite}
                     label={isFavorite ? t("network.unfavorite") : t("network.favorite")}
                     onPress={() => act("favorite")}
                   />
                   {currentList && currentList.id !== FAVORITES_GROUP_ID ? (
                     <Row
-                      icon="remove-circle-outline"
+                      icon="CircleMinus"
                       label={t("network.removeFromList", { list: currentList.name })}
                       onPress={() => act("removeFromList")}
                     />
                   ) : null}
                 </>
               ) : null}
-              <Row icon="volume-mute-outline" label={t("network.mute")} onPress={() => act("mute")} />
+              <Row icon="VolumeX" label={t("network.mute")} onPress={() => act("mute")} />
               {isFollowing ? (
-                <Row icon="person-remove-outline" label={t("network.unfollow")} onPress={() => act("unfollow")} />
+                <Row icon="UserMinus" label={t("network.unfollow")} onPress={() => act("unfollow")} />
               ) : null}
               {isOwner && followsYou ? (
-                <Row icon="exit-outline" label={t("network.removeFollower")} onPress={() => act("removeFollower")} />
+                <Row icon="LogOut" label={t("network.removeFollower")} onPress={() => act("removeFollower")} />
               ) : null}
-              <Row icon="flag-outline" label={t("network.report")} onPress={() => act("report")} />
-              <Row icon="ban-outline" label={t("network.block")} onPress={() => setView("block")} danger />
+              <Row icon="Flag" label={t("network.report")} onPress={() => act("report")} />
+              <Row icon="Ban" label={t("network.block")} onPress={() => setView("block")} danger />
             </View>
           ) : null}
 
@@ -195,12 +199,12 @@ export default function NetworkPersonSheet({
                 return (
                   <Row
                     key={group.id}
-                    icon={group.id === FAVORITES_GROUP_ID ? "heart-outline" : "list-outline"}
+                    icon={group.id === FAVORITES_GROUP_ID ? "Heart" : "List"}
                     label={label}
                     onPress={() => onToggleList(group.id, address)}
                     trailing={
-                      <Ionicons
-                        name={inList ? "checkmark-circle" : "ellipse-outline"}
+                      <Icon
+                        name={inList ? "CircleCheck" : "Circle"}
                         size={22}
                         color={inList ? "#fff" : MUTED}
                       />

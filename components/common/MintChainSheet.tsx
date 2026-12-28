@@ -201,7 +201,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
               <Text className="text-white text-sm">{t("mintStorage.year", { defaultValue: "Storage for 1 year" })}</Text>
               <Text className="text-white text-sm font-semibold">{storagePrice ?? t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
             </View>
-            <Text className="text-white/70 text-xs">{t("mintStorage.terms", { defaultValue: "After 1 year, you need Premium and a yearly storage fee to keep posting." })}</Text>
+            <Text className="text-white/70 text-xs">{t("mintStorage.terms", { defaultValue: "Pays for 1 year. After that, you need Premium and a new payment each year to keep posting." })}</Text>
             {short ? <Text className="text-white text-sm">{t("postFile.short")}</Text> : null}
           </View>
         ) : null}

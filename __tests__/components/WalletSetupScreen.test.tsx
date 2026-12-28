@@ -8,7 +8,7 @@ jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', ScrollView: 'ScrollView', TouchableOpacity: 'Touchable',
   ActivityIndicator: 'Spinner', StyleSheet: { create: (styles: unknown) => styles },
 }));
-jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
+jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/TickRow', () => ({ __esModule: true, default: 'TickRow', Tick: 'Tick' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }), Trans: 'Trans' }));
 jest.mock('../../components/ui/GlassModal', () => ({ __esModule: true, default: 'NativeSheet' }));

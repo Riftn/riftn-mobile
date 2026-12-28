@@ -16,7 +16,6 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import SmartImage from "../common/SmartImage";
-import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
@@ -209,9 +208,9 @@ const GeneratedModel: React.FC<Made & { url?: string; imageUrl?: string }> = ({ 
       <Painting kind="model3d" waiting={!url} ready={loaded || !imageUrl} width={width} height={square || imageUrl ? width : width * 0.6} {...wait}>
         {imageUrl
           ? <SmartImage source={{ uri: imageUrl }} recyclingKey={imageUrl} style={{ width, height: width }} contentFit="contain" onLoad={() => setLoaded(true)} />
-          : !!url && <View style={s.modelMark}><Ionicons name="cube-outline" size={32} color="#A1A1AA" /></View>}
+          : !!url && <View style={s.modelMark}><Icon name="Package" size={32} color="#A1A1AA" /></View>}
       </Painting>
-      {!!url && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 }}><Ionicons name="cube-outline" size={16} color="#A1A1AA" /><Text style={{ color: '#F9FBFF', fontSize: 13 }}>{t('creator.studioOpenModel')}</Text></View>}
+      {!!url && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 }}><Icon name="Package" size={16} color="#A1A1AA" /><Text style={{ color: '#F9FBFF', fontSize: 13 }}>{t('creator.studioOpenModel')}</Text></View>}
     </Pressable>
   );
 };

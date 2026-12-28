@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { removeBioTag } from "../../services/user.service";
@@ -46,7 +46,7 @@ export function BioTagRemoveRow({ ownerAddress, bio, viewerUsername, onDone }: {
       className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
     >
       <View className="w-5 h-5 items-center justify-center mr-3">
-        {busy ? <ActivityIndicator size="small" color="#F4F4F5" /> : <Ionicons name="at-outline" size={18} color="#F4F4F5" />}
+        {busy ? <ActivityIndicator size="small" color="#F4F4F5" /> : <Icon name="AtSign" size={18} color="#F4F4F5" />}
       </View>
       <View className="flex-1">
         <Text className="text-white text-[15px] font-medium">{t("profileOptions.removeBioTag")}</Text>

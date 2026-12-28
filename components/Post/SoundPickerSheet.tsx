@@ -22,7 +22,7 @@ import { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reani
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import SheetModal from "../ui/SheetModal";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import * as DocumentPicker from "expo-document-picker";
 import { randomUUID } from "expo-crypto";
 import Avatar from "../common/Avatar";
@@ -232,7 +232,9 @@ const TrackRow = React.memo(function TrackRow({ item, isPlaying, isSelected, onP
           <Avatar uri={item.artwork} name={item.creator} size={44} />
         ) : null}
         <View style={[styles.artShade, !art && item.library !== "riftn" && styles.artShadeEmpty]}>
-          <Ionicons name={isPlaying ? "pause" : art || item.library === "riftn" ? "play" : "musical-notes"} size={16} color="#fff" />
+          {isPlaying || art || item.library === "riftn"
+            ? <Icon name={isPlaying ? "Pause" : "Play"} size={16} color="#fff" fill="#fff" />
+            : <Icon name="Music" size={16} color="#fff" />}
         </View>
       </TouchableOpacity>
       <View style={styles.trackInfo}>
@@ -243,7 +245,7 @@ const TrackRow = React.memo(function TrackRow({ item, isPlaying, isSelected, onP
           {item.library === "commons" && item.license ? ` · ${item.license}` : ""}
         </Text>
       </View>
-      {isSelected ? <Ionicons name="checkmark" size={20} color="#fff" /> : <Ionicons name="chevron-forward" size={18} color="#6F7174" />}
+      {isSelected ? <Icon name="Check" size={20} color="#fff" /> : <Icon name="ChevronRight" size={18} color="#6F7174" />}
     </TouchableOpacity>
   );
 });
@@ -591,13 +593,13 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                   accessibilityRole="button"
                   accessibilityLabel={t("profile.back")}
                 >
-                  <Ionicons name="chevron-back" size={24} color="#fff" />
+                  <Icon name="ChevronLeft" size={24} color="#fff" />
                 </TouchableOpacity>
               )}
               <Text style={styles.title}>{picked ? t("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : t("upload.addSound")}</Text>
             </View>
             <TouchableOpacity onPress={closePicker} disabled={uploading} hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}>
-              <Ionicons name="close" size={24} color="#fff" />
+              <Icon name="X" size={24} color="#fff" />
             </TouchableOpacity>
           </View>
         </View>
@@ -606,7 +608,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
           <View style={[styles.part, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             <View style={styles.partHead}>
               <View style={styles.partArt}>
-                {picked.artwork ? <Image source={{ uri: outsideImage(picked.artwork) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <Ionicons name="musical-notes" size={22} color="#fff" />}
+                {picked.artwork ? <Image source={{ uri: outsideImage(picked.artwork) }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <Icon name="Music" size={22} color="#fff" />}
               </View>
               <View style={styles.trackInfo}>
                 <Text style={styles.partTitle} numberOfLines={1}>{picked.title}</Text>
@@ -628,7 +630,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                 accessibilityRole="button"
                 accessibilityLabel={partPlaying ? t("audioPost.pause") : t("audioPost.play")}
               >
-                <Ionicons name={partPlaying ? "pause" : "play"} size={22} color="#000" style={partPlaying ? undefined : { marginLeft: 2 }} />
+                <View style={partPlaying ? undefined : { marginLeft: 2 }}><Icon name={partPlaying ? "Pause" : "Play"} size={22} color="#000" fill="#000" /></View>
               </TouchableOpacity>
             </View>
 
@@ -714,7 +716,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
               >
                 {readingFile
                   ? <ActivityIndicator size="small" color="#A1A1AA" />
-                  : <Ionicons name="cloud-upload-outline" size={18} color="#A1A1AA" />}
+                  : <Icon name="CloudUpload" size={18} color="#A1A1AA" />}
                 <Text style={styles.uploadText}>
                   {t("upload.uploadAudio")}
                 </Text>
@@ -738,7 +740,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
 
             {/* Search */}
             <View style={styles.searchContainer}>
-              <Ionicons name="search" size={18} color="#6F7174" />
+              <Icon name="Search" size={18} color="#6F7174" />
               <TextInput
                 style={styles.searchInput}
                 placeholder={library === "audius" ? t("copy.ecb30523a48a", { defaultValue: "Search songs and artists" }) : t("upload.searchSoundsPlaceholder")}
@@ -749,7 +751,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
               />
               {searchText.length > 0 && (
                 <TouchableOpacity onPress={() => setSearchText.complete(searchText, "")} hitSlop={CLEAR_SLOP}>
-                  <Ionicons name="close-circle" size={18} color="#6F7174" />
+                  <Icon name="CircleX" size={18} color="#6F7174" />
                 </TouchableOpacity>
               )}
             </View>

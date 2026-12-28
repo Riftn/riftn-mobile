@@ -18,7 +18,7 @@ jest.mock('../../components/auth/AuthControls', () => {
   return { AuthButton: Button, AuthTextButton: Button, authColors: { label: '#fff' }, AUTH_DISABLED_OPACITY: 0.45, AUTH_CONTROL_HEIGHT: 56, AUTH_RADIUS: 12 };
 });
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
+jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('react-native-svg', () => ({ SvgXml: () => null }));
 jest.mock('../../config/reown.config', () => ({ isWalletConnectAvailable: true }));
 jest.mock('../../services/auth/passkeyAuth.service', () => ({ isPasskeyLoginAvailable: () => true }));

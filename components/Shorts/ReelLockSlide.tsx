@@ -12,7 +12,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import PPVSheet from "../PPV/PPVSheet";
 import HoldGateSheet from "../common/HoldGateSheet";
-import MediaActionIcon from "../ui/MediaActionIcon";
 import { ChromeFill } from "../common/ViewerChrome";
 import { TokenText } from "../common/TokenAmount";
 import { useAuthActions } from "../../context/AuthContext";
@@ -22,6 +21,7 @@ import { formatCompactNumber } from "../../libs/numbers.util";
 import { tokenSlot } from "../../libs/token-label";
 import { markTokenUnlocked, useTokenUnlocked } from "../../libs/unlocked-tokens";
 import { useStreamAccessInfo } from "../../libs/validators.util";
+import Icon from "../ui/Icon";
 
 /** `refresh`: read the post again without taking it as unlocked. */
 export type OpenLocked = (item: Record<string, any>, how: "unlocked" | "refresh") => Promise<void> | void;
@@ -98,7 +98,7 @@ export default function ReelLockSlide({ item, cover, isActive, action, onOpen }:
     <View style={[StyleSheet.absoluteFill, styles.center]} className="dark-surface">
       {cover ? <Image source={{ uri: cover }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} blurRadius={40} contentFit="cover" /> : null}
       {locked ? <>
-        <View style={styles.badge}><ChromeFill top radius={16} /><MediaActionIcon name="lock-closed" size={24} color="#fff" /></View>
+        <View style={styles.badge}><ChromeFill top radius={16} /><Icon name="Lock" size={24} color="#fff" /></View>
         <Text style={styles.title}>{t("profile.lockedPost", "Locked post")}</Text>
         <Text style={styles.line}><TokenText size={14} text={line} /></Text>
         {sellable && <View style={{ marginTop: 16 }}>

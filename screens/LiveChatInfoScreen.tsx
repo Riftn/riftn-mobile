@@ -16,9 +16,9 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
+import Icon from "../components/ui/Icon";
 import { ScenePane, usePageTop } from "../components/page/PageKit";
 import ConfirmModal from "../components/common/ConfirmModal";
 import Avatar from "../components/common/Avatar";
@@ -87,7 +87,7 @@ const UserRow: React.FC<{
           )}
         </View>
         {user.username && user.displayName && user.username !== user.displayName && (
-          <Text className="text-white/30 text-xs">@{user.username}</Text>
+          <Text className="text-zinc-400 text-xs">@{user.username}</Text>
         )}
       </View>
       {trailing}
@@ -316,13 +316,8 @@ const LiveChatInfoScreen: React.FC = () => {
                   {idx > 0 && <View className="h-px bg-white/5 mx-4" />}
                   <View className="px-4 py-3">
                     <View className="flex-row items-center gap-2 mb-1">
-                      <MaterialCommunityIcons
-                        name="pin"
-                        size={12}
-                        color="rgba(255,255,255,0.3)"
-                        style={{ transform: [{ rotate: "45deg" }] }}
-                      />
-                      <Text className="text-white/40 text-[11px]">
+                      <Icon name="Pin" size={12} color="#A1A1AA" />
+                      <Text className="text-zinc-400 text-[11px]">
                         <PersonName address={msg.senderAddress} person={msg.sender} />
                       </Text>
                     </View>

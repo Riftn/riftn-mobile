@@ -18,7 +18,7 @@ import {
 import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
 import { ButtonLoader } from "../DeHubLoader";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import AnimatedCheck from "../common/AnimatedCheck";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import {
@@ -402,7 +402,7 @@ const PPVModal: React.FC<PPVModalProps> = ({
           !toAddress ? "opacity-50" : ""
         } ${triggerClassName || ""}`}
       >
-        <Ionicons name="pricetag-outline" size={16} color="#09090B" />
+        <Icon name="Tag" size={16} color="#09090B" />
         <Text className="text-theme-accent-foreground text-sm font-semibold">{triggerText ?? t("walletSetup.unlock")}</Text>
       </TouchableOpacity>
     );

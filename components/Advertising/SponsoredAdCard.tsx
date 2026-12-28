@@ -15,7 +15,7 @@ import {
 import { Image } from "expo-image";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import type { ServedAd } from "../../hooks/useAds";
 import {
@@ -210,7 +210,7 @@ function SponsoredAdCard({ ad, frame }: SponsoredAdCardProps) {
                 />
               )}
               <View style={styles.play}>
-                <Ionicons name="play" size={22} color="#FFFFFF" />
+                <Icon name="Play" size={22} color="#FFFFFF" fill="#FFFFFF" />
               </View>
             </Pressable>
           )}
@@ -235,7 +235,7 @@ function SponsoredAdCard({ ad, frame }: SponsoredAdCardProps) {
             <Text style={styles.strong}>
               {ad.ctaLabel || _copy("copy.1445799c033a", { defaultValue: "Learn more" })}
             </Text>
-            <Ionicons name="open-outline" size={14} color="#E4E4E7" />
+            <Icon name="ExternalLink" size={14} color="#E4E4E7" />
           </View>
         )}
       </View>

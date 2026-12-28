@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import type { GenerationDraft } from '../../libs/editor/generationDraft';
@@ -33,7 +33,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
     {REQUIRED.map(field)}
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: showMore }} onPress={() => setShowMore(!showMore)} className="mt-3 min-h-11 flex-row items-center gap-1.5">
       <Text className="text-[14px] font-semibold text-theme-neutrals-100">{t('features.promptDetails')}</Text>
-      <Ionicons name={showMore ? 'chevron-up' : 'chevron-down'} size={16} color="#D4D4D8" />
+      <Icon name={showMore ? 'ChevronUp' : 'ChevronDown'} size={16} color="#D4D4D8" />
     </Pressable>
     {showMore && MARKETING_FIELDS.filter((item) => !REQUIRED.includes(item)).map(field)}
     <View className="mt-4 flex-row flex-wrap gap-3">

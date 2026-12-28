@@ -23,7 +23,7 @@ export default function PhoneBackups({ onEmail, onTelegram, busy, disabled, styl
       <Text style={[authText.body, { textAlign: "center" }]}>{t("loginModal.noText")}</Text>
       {onEmail ? (
         <AuthButton
-          icon="mail"
+          icon="Mail"
           label={t("loginModal.codeByEmail")}
           onPress={onEmail}
           loading={busy === "phone-email"}

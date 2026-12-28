@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as VideoThumbnails from 'expo-video-thumbnails';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import SmartImage from './SmartImage';
 import { getNFT, replaceVideoCover } from '../../services/nft.service';
 import { ensureMediaLibraryPermission } from '../../libs/permissions.util';
@@ -95,7 +95,7 @@ export default function EditPostCover({ tokenId, disabled, onBusyChange }: {
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('editPost.coverUpload')} disabled={busy || disabled}
         onPress={() => void upload()} className="rounded-lg border border-white/20 bg-white/5 items-center justify-center"
         style={{ width: 80, height: 48, opacity: busy || disabled ? 0.5 : 1 }}>
-        <Ionicons name="cloud-upload-outline" size={18} color="rgba(255,255,255,0.7)" />
+        <Icon name="CloudUpload" size={18} color="rgba(255,255,255,0.7)" />
       </TouchableOpacity>
       {frames.map(({ uri, width, height }) => <TouchableOpacity key={uri} accessibilityRole="button" disabled={busy || disabled}
         onPress={() => void save(uri)} className="rounded-lg overflow-hidden bg-black"

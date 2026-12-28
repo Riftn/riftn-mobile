@@ -10,7 +10,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import React, { memo } from "react";
 import { View, Text } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import type { DmFee } from "../../services/dm/dm.types";
 
@@ -36,7 +36,7 @@ const DmFeeBannerComponent: React.FC<DmFeeBannerProps> = ({
     >
       {feeRequired && (
         <View className="flex-row items-center justify-center px-4 py-2 bg-white/10 border-b border-theme-neutrals-800/50">
-          <Ionicons name="diamond" size={14} color="#F4F4F5" />
+          <Icon name="Gem" size={14} color="#F4F4F5" />
           <Text className="text-[12px] text-theme-neutrals-100 font-medium ml-1.5">
             {dmFee.fee} <DhbCoin /> {t("dm.perMessage")}
           </Text>
@@ -50,7 +50,7 @@ const DmFeeBannerComponent: React.FC<DmFeeBannerProps> = ({
 
       {hasFreeAccess && (
         <View className="flex-row items-center justify-center px-4 py-2 bg-white/10 border-b border-theme-neutrals-800/50">
-          <Ionicons name="shield-checkmark" size={14} color="#F4F4F5" />
+          <Icon name="ShieldCheck" size={14} color="#F4F4F5" />
           <Text className="text-[12px] text-white/80 font-medium ml-1.5">
             {t("dm.freeAccess")}
           </Text>

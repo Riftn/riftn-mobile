@@ -17,7 +17,6 @@ import { AppState, Animated, Easing, Text, TouchableOpacity, View } from "react-
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
-import MediaActionIcon from "../ui/MediaActionIcon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useKitColors } from "../page/PageKit";
 import { KeepDark } from "../../libs/jsx/tone";
@@ -31,6 +30,7 @@ import {
   setProfileSongAutoplayAllowed,
   type ProfileSong as Song,
 } from "../../libs/profileSong";
+import Icon from "../ui/Icon";
 
 const FADE_IN_MS = 2000;
 const FADE_OUT_S = 1.2;
@@ -281,12 +281,12 @@ function SongView({ song, playing, onPress }: { song: Song; playing: boolean; on
         style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6, paddingVertical: 6 }}
       >
         {/* Compact at rest: just the name and a small play button. */}
-        <MediaActionIcon name="musical-notes" size={13} color={c.ink2} />
+        <Icon name="Music" size={13} color={c.ink2} />
         {/* A long name ends in "…" before the play button. */}
         <Text style={{ flexShrink: 1, minWidth: 0, color: c.ink, fontSize: 13.5, fontWeight: "600" }} numberOfLines={1} ellipsizeMode="tail">{song.title}</Text>
         {playing ? <Bars color={c.ink} /> : null}
         <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: playing ? c.activeBg : c.square }}>
-          <MediaActionIcon name={playing ? "pause" : "play"} size={12} color={playing ? c.activeInk : c.ink} />
+          <Icon name={playing ? "Pause" : "Play"} size={12} color={playing ? c.activeInk : c.ink} fill={playing ? c.activeInk : c.ink} />
         </View>
       </TouchableOpacity>
     </View>

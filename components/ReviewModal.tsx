@@ -21,7 +21,7 @@ import Animated, {
   runOnJS,
 } from "react-native-reanimated";
 // import * as Device from "expo-device";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "./ui/Icon";
 import GlassModal from "./ui/GlassModal";
 import { KitButton } from "./page/PageKit";
 import { ButtonLoader } from "./DeHubLoader";
@@ -263,8 +263,8 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
         <Animated.View
           style={heartAnimatedStyle}
         >
-          <Ionicons
-            name="heart-outline"
+          <Icon
+            name="Heart"
             size={48}
             color={theme.colors.accent}
           />
@@ -291,7 +291,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
           <Animated.View
             style={starAnimatedStyle}
           >
-            <Ionicons name="star" size={48} color={theme.colors.accent} />
+            <Icon name="Star" size={48} color={theme.colors.accent} fill={theme.colors.accent} />
           </Animated.View>
         </View>
 
@@ -311,7 +311,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
   const renderStarRatingStep = () => (
     <View className="p-6">
       <View className="items-center mb-4">
-        <Ionicons name="star-half" size={48} color={theme.colors.accent} />
+        <Icon name="Star" size={48} color={theme.colors.accent} />
       </View>
 
       <Text className="text-white text-2xl font-bold text-center mb-2">
@@ -330,14 +330,15 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
             activeOpacity={0.7}
             hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
           >
-            <Ionicons
-              name={star <= rating ? "star" : "star-outline"}
+            <Icon
+              name="Star"
               size={40}
               color={
                 star <= rating
                   ? theme.colors.accent
                   : theme.colors.neutrals[600]
               }
+                fill={star <= rating ? theme.colors.accent : "none"}
             />
           </TouchableOpacity>
         ))}

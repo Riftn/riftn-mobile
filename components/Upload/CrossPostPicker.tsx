@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import PlatformMark from "../ui/PlatformMark";
+import { useKitColors } from "../page/PageKit";
 import { useAppTheme } from "../../context/ThemeContext";
 import { selectCrossPostAccount, useSelectedCrossPosts } from "../../libs/crosspost-store";
 import { PLATFORM_NAMES, getMultipostStatus } from "../../services/multipost.service";
@@ -80,6 +81,7 @@ export const CrossPostButton: React.FC<{ open: boolean; onToggle: () => void; on
 
 const CrossPostPicker: React.FC<{ onManage: () => void }> = ({ onManage }) => {
   const { t } = useTranslation();
+  const kit = useKitColors();
   const { hidden, wallet, accounts, selected, credits } = useCrossPostAccounts();
 
   if (hidden || !accounts.length) return null;
@@ -107,12 +109,12 @@ const CrossPostPicker: React.FC<{ onManage: () => void }> = ({ onManage }) => {
               className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg"
               style={{
                 borderWidth: 1,
-                borderColor: on ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
-                backgroundColor: on ? "rgba(255,255,255,0.15)" : "transparent",
+                borderColor: on ? kit.activeBg : kit.hairline,
+                backgroundColor: on ? kit.activeBg : "transparent",
               }}
             >
-              <PlatformMark platform={a.platform} size={12} color={on ? "#ffffff" : "#A1A1AA"} />
-              <Text className={on ? "text-white text-xs" : "text-theme-neutrals-400 text-xs"}>
+              <PlatformMark platform={a.platform} size={12} color={on ? kit.activeInk : "#A1A1AA"} />
+              <Text className="text-theme-neutrals-400 text-xs" style={on ? { color: kit.activeInk } : undefined}>
                 {a.username || PLATFORM_NAMES[a.platform]}
               </Text>
             </TouchableOpacity>

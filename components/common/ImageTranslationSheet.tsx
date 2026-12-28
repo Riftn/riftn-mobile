@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { ButtonLoader } from "../DeHubLoader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { Image } from "expo-image";
 import type { ImageTranslationPage } from "../../hooks/useImageTranslation";
 import SkeletonBlock from "../Feed/SkeletonBlock";
@@ -137,11 +137,11 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
             {/* Header */}
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Ionicons name="language-outline" size={20} color="#fff" />
+                <Icon name="Languages" size={20} color="#fff" />
                 <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{t("feedCard.imageTranslation")}</Text>
               </View>
               <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}>
-                <Ionicons name="close" size={22} color="#A6A9AC" />
+                <Icon name="X" size={22} color="#A6A9AC" />
               </TouchableOpacity>
             </View>
 
@@ -184,7 +184,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
                     <Text style={{ color: "#A6A9AC", fontSize: 12, fontWeight: "600" }}>
                       {t("feedCard.originalText")}
                     </Text>
-                    <Ionicons name={showOriginal ? "chevron-up" : "chevron-down"} size={14} color="#A6A9AC" />
+                    <Icon name={showOriginal ? "ChevronUp" : "ChevronDown"} size={14} color="#A6A9AC" />
                   </TouchableOpacity>
 
                   {showOriginal && (

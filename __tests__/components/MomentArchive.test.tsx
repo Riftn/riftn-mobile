@@ -10,7 +10,7 @@ const mockArchive = { isSuccess: true, data: { pages: [{ items: [mockItem, { ...
 let mockWallet = 'owner';
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
-jest.mock('@expo/vector-icons/Ionicons', () => () => null);
+jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('react-native', () => ({ Text: 'Text', View: 'View', Pressable: 'Pressable', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator' }));
 jest.mock('@tanstack/react-query', () => ({
   useInfiniteQuery: () => mockArchive,

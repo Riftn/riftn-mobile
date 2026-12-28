@@ -2,7 +2,7 @@ import { tokenLabel } from '../../libs/token-label';
 import LoadErrorState from "../ui/LoadErrorState";
 import React, { useEffect, useCallback } from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { PageSection } from "../page/PageKit";
 import { openInApp, getTransactionLink } from "../../libs/links.utils";
@@ -140,7 +140,7 @@ const DpayTransactions: React.FC = () => {
           className="px-3 py-1 rounded-lg bg-theme-neutrals-800 border border-theme-neutrals-700 flex-row items-center"
         >
           <Text className="text-white text-xs mr-1">{t("dpay.showAll")}</Text>
-          <Ionicons name="chevron-down" size={14} color="#FFFFFF" />
+          <Icon name="ChevronDown" size={14} color="#FFFFFF" />
         </TouchableOpacity>
         )
       }

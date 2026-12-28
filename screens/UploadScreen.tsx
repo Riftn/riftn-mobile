@@ -102,7 +102,6 @@ import ComicPagesList from "../components/Upload/ComicPagesList";
 import ComicBorderPicker from "../components/Upload/ComicBorderPicker";
 import type { ComicBorder } from "../libs/comic-borders";
 import DraftAssetCards from "../components/Upload/DraftAssetCards";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { CONTENT_WARNING_MAX } from "../components/Home/ContentWarningGate";
 import CommunityDrawer from "../components/Upload/CommunityDrawer";
 import { getUserCommunities } from "../services/communities.service";
@@ -3231,7 +3230,7 @@ export default function UploadScreen() {
       )}
       {mintStorage ? (
         <Text className="text-white/70 text-xs" style={{ marginLeft: 30, marginBottom: 4 }}>
-          {t("mintStorage.terms", { defaultValue: "After 1 year, you need Premium and a yearly storage fee to keep posting." })}
+          {t("mintStorage.terms", { defaultValue: "Pays for 1 year. After that, you need Premium and a new payment each year to keep posting." })}
         </Text>
       ) : null}
 
@@ -3716,7 +3715,7 @@ export default function UploadScreen() {
             {/* Content warning: shown instead of the post until a viewer opens it. */}
             {!isLiveMode && contentWarning !== null && (
               <View className="mb-2 flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                <Ionicons name="warning-outline" size={16} color="#FCD34D" />
+                <Icon name="TriangleAlert" size={16} color="#FCD34D" />
                 <TextInput
                   value={contentWarning}
                   onChangeText={setContentWarning}
@@ -4897,7 +4896,7 @@ export default function UploadScreen() {
                   className="flex-row items-center px-4 py-3 rounded-xl"
                   style={{ backgroundColor: contentWarning !== null ? "rgba(255,255,255,0.15)" : "transparent" }}
                 >
-                  <Ionicons name="warning-outline" size={20} color={themeColors.foreground} />
+                  <Icon name="TriangleAlert" size={20} color={themeColors.foreground} />
                   <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{contentWarning !== null ? t("contentWarning.remove") : t("contentWarning.add")}</Text>
                   {contentWarning !== null && <Icon name="Check" size={18} color={themeColors.foreground} />}
                 </TouchableOpacity>

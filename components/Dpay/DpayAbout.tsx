@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { PageSection } from "../page/PageKit";
 
@@ -8,11 +8,11 @@ type DpayAboutProps = {
   defaultOpen?: boolean;
 };
 
-const SectionRow: React.FC<{ icon: keyof typeof Ionicons.glyphMap; title: string; children: React.ReactNode }>
+const SectionRow: React.FC<{ icon: IconName; title: string; children: React.ReactNode }>
   = ({ icon, title, children }) => (
     <View className="mb-3">
       <View className="flex-row items-center mb-1">
-        <Ionicons name={icon} size={14} color="#A6A9AC" />
+        <Icon name={icon} size={14} color="#A6A9AC" />
         <Text className="text-white font-medium ml-2">{title}</Text>
       </View>
       <Text className="text-theme-neutrals-400 text-xs leading-5">
@@ -40,18 +40,18 @@ const DpayAbout: React.FC<DpayAboutProps> = ({ defaultOpen = false }) => {
             <Text className="text-theme-neutrals-400 text-[11px] mt-0.5">{t("dpay.aboutSubtitle")}</Text>
           )}
         </View>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color="#A6A9AC" />
+        <Icon name={open ? "ChevronUp" : "ChevronDown"} size={18} color="#A6A9AC" />
       </TouchableOpacity>
 
       {open && (
         <View className="px-4 pb-4">
-          <SectionRow icon="pricetag" title={t("dpay.aboutTokenTitle")}>
+          <SectionRow icon="Tag" title={t("dpay.aboutTokenTitle")}>
             {t("dpay.aboutTokenBody")}
           </SectionRow>
-          <SectionRow icon="flash" title={t("dpay.aboutInstantTitle")}>
+          <SectionRow icon="Zap" title={t("dpay.aboutInstantTitle")}>
             {t("dpay.aboutInstantBody")}
           </SectionRow>
-          <SectionRow icon="shield-checkmark" title={t("dpay.aboutSecureTitle")}>
+          <SectionRow icon="ShieldCheck" title={t("dpay.aboutSecureTitle")}>
             {t("dpay.aboutSecureBody")}
           </SectionRow>
         </View>

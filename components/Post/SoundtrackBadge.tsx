@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { createAudioPlayer } from "expo-audio";
 import { usePostAudioSession } from "../../hooks/usePostAudioSession";
 import { postMediaIsTransferring } from "../../libs/post-media-session";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { configureForDuckedPlayback } from "../../libs/audioSession";
 import { clock, playableSoundUrl, soundCredit, soundPart, soundWindow, soundWindowCorrection } from "../../libs/soundWindow";
@@ -253,7 +253,7 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
         style={styles.capsule}
       >
         <GlassFill radius={18} />
-        <Ionicons name="musical-note" size={14} color="#fff" />
+        <Icon name="Music" size={14} color="#fff" />
         <Text style={styles.capsuleTitle} numberOfLines={1}>{name}{creator ? ` · ${creator}` : ""}</Text>
       </TouchableOpacity>
     );
@@ -283,7 +283,7 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
           accessibilityState={{ busy: loading }} style={styles.hit}>
           {loading || error ? (
             <View style={styles.face}>{loading ? <ActivityIndicator size="small" color="#fff" /> :
-              <Ionicons name="refresh" size={18} color="#fff" />}</View>
+              <Icon name="RefreshCw" size={18} color="#fff" />}</View>
           ) : (
             <PhotoBars playing={playing} fraction={time.duration ? time.current / time.duration : 0} />
           )}
@@ -301,11 +301,11 @@ const SoundtrackBadge: React.FC<Props> = ({ title, creator, url, isVisible = tru
       style={styles.capsule}
     >
       <GlassFill radius={18} />
-      {playing ? <SoundEq /> : error ? <Ionicons name="refresh" size={14} color="#fff" />
+      {playing ? <SoundEq /> : error ? <Icon name="RefreshCw" size={14} color="#fff" />
         : loading ? <ActivityIndicator size="small" color="#fff" />
-        : <Ionicons name="musical-note" size={14} color="#fff" />}
+        : <Icon name="Music" size={14} color="#fff" />}
       <Text style={[styles.capsuleTitle, onPage && isLightToneOn() && styles.capsuleTitleOnPage]} numberOfLines={1}>{name}</Text>
-      {playing ? <Ionicons name="pause" size={13} color="#fff" /> : !error && !loading ? <Ionicons name="play" size={13} color="#fff" /> : null}
+      {playing ? <Icon name="Pause" size={13} color="#fff" fill="#fff" /> : !error && !loading ? <Icon name="Play" size={13} color="#fff" fill="#fff" /> : null}
     </TouchableOpacity>
   );
 };
@@ -354,7 +354,7 @@ export function SoundtrackChip({ title, creator, onPress, style }: {
       style={[styles.chip, style]}
     >
       <ChipGlass />
-      <Ionicons name="musical-note" size={12} color="#fff" />
+      <Icon name="Music" size={12} color="#fff" />
       <Text style={styles.chipText} numberOfLines={1}>{name}{creator ? ` — ${creator}` : ""}</Text>
     </TouchableOpacity>
   );
@@ -483,7 +483,7 @@ export function PhotoBars({ playing, fraction = 0, accent, progress }: {
         </View>
       )}
       {(!playing || reduced) && <View style={styles.indicator}>
-        <Ionicons name={playing ? "pause" : "play"} color="#111" size={10} />
+        <Icon name={playing ? "Pause" : "Play"} color="#111" size={10} fill="#111" />
       </View>}
     </View>
   );

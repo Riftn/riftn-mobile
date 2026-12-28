@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dimensions, I18nManager, Keyboard, Platform, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { pageSwipeAllowed, releasesSwipeBack, settlesSwipeBack, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE, SWIPE_BACK_SLOPE, SWIPE_BACK_SPRING, swipeBackProgress } from '../../libs/swipe-back';
 import { setTabPeekAwake, tabPeekReveal } from '../../navigation/tabPeek';
 import { SwipeBackActions, SwipeBackEdgeOwner, SwipeBackPan, TabSlideBack, type BackAction, type ClaimEdgeSwipe, type RegisterBackAction } from '../../hooks/useSwipeBack';
@@ -280,7 +280,9 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
             ) : protectSideways ? <PagerGestureProvider gestureRef={pagerRef}>{children}</PagerGestureProvider> : children}
           </SwipeBackPan.Provider>
           <Animated.View pointerEvents="none" style={[styles.cue, I18nManager.isRTL ? { right: 0 } : { left: 0 }, cueStyle]}>
-            <Ionicons name="arrow-back" size={20} color="#fff" style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined} />
+            <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}>
+              <Icon name="ArrowLeft" size={20} color="#fff" />
+            </View>
           </Animated.View>
         </View>
       </GestureDetector>

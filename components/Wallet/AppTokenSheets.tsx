@@ -5,7 +5,7 @@ import { tokenSlot, tokensWord } from "../../libs/token-label";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Linking, Keyboard } from "react-native";
 import Animated, { Easing, FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../ui/CustomSwitch";
@@ -161,7 +161,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             <View className="flex-row items-center gap-2 mt-2">
               {recipient.avatarImageUrl
                 ? <Image source={{ uri: getAvatarUrl(recipient.avatarImageUrl, 24) }} className="w-6 h-6 rounded" />
-                : <Ionicons name="person-circle-outline" size={22} color="#aaa" />}
+                : <Icon name="User" size={22} color="#aaa" />}
               <Text className="text-sm text-white" numberOfLines={1}>{recipient.displayName || personName(recipient)}</Text>
               {!!recipient.displayName && <Text className="text-xs text-white/50" numberOfLines={1}>{personName(recipient)}</Text>}
             </View>
@@ -211,7 +211,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             disabled={!canSend} onPress={() => { Keyboard.dismiss(); setSendError(""); setStep("review"); }}
             className={`min-h-[52px] flex-row items-center justify-center gap-2 ${!canSend ? "opacity-60" : ""}`}>
             <Text className="font-semibold" style={{ color: keyInk }}>{t("appTokens.reviewTransfer", "Review transfer")}</Text>
-            <Ionicons name="arrow-forward" size={18} color={keyInk} />
+            <Icon name="ArrowRight" size={18} color={keyInk} />
           </TouchableOpacity>
         </AccentButtonGradient>
         </>}
@@ -220,7 +220,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           <View className="items-center gap-2 py-2">
             {recipient.avatarImageUrl
               ? <Image source={{ uri: getAvatarUrl(recipient.avatarImageUrl, 44) }} className="h-11 w-11 rounded-full" />
-              : <Ionicons name="person-circle-outline" size={39} color="#aaa" />}
+              : <Icon name="User" size={39} color="#aaa" />}
             <Text className="text-center text-3xl font-semibold text-white">{fmt(amount)} <TokenWord size={26} /></Text>
             <Text className="text-center text-sm text-white/65">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? " · " + personName(recipient) : ""}</Text>
           </View>
@@ -244,7 +244,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
           <Animated.View entering={FadeInDown.duration(230).reduceMotion(ReduceMotion.System)} className="gap-4 py-3">
             <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic)).reduceMotion(ReduceMotion.System)}
               className="h-[76px] w-[76px] items-center justify-center self-center rounded-full border border-emerald-400/25 bg-emerald-400/15">
-              <Ionicons name="checkmark" size={41} color="#6ee7b7" />
+              <Icon name="Check" size={41} color="#6ee7b7" />
             </Animated.View>
             <View accessibilityLiveRegion="polite" className="items-center gap-1">
               <Text className="text-center text-3xl font-semibold text-white">{fmt(receipt.amount)} <TokenWord size={26} /></Text>
@@ -373,7 +373,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
         </View>
         {onSend && (
           <TouchableOpacity disabled={data?.held} onPress={() => { onClose(); onSend(); }} className={`h-11 rounded-xl bg-theme-neutrals-700 flex-row items-center justify-center gap-2 ${data?.held ? "opacity-50" : ""}`}>
-            <Ionicons name="arrow-up" size={16} color="#fff" />
+            <Icon name="ArrowUp" size={16} color="#fff" />
             <Text className="text-white font-semibold">{t("assets.send")}</Text>
           </TouchableOpacity>
         )}

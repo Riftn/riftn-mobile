@@ -4,7 +4,7 @@ import { Modal, Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { useTranslation } from 'react-i18next';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SmartImage from '../common/SmartImage';
 import CreatorMediaPreview from './CreatorMediaPreview';
@@ -33,12 +33,12 @@ export default function GenerationExample({ kind, model }: { kind: CreatorMode; 
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.04)', alignSelf: 'stretch' }}>
       <View style={{ borderRadius: 8, overflow: 'hidden' }}><CreatorMediaPreview kind={kind === '3d' ? 'model3d' : kind} url={example.url} posterUrl={posterUrl} width={96} height={64} /></View>
       <View style={{ flex: 1 }}><Text style={{ color: '#F9FBFF', fontSize: 12, fontWeight: '600' }}>{t('creator.exampleOutput')}</Text><Text style={{ color: '#A1A1AA', fontSize: 11, marginTop: 4 }}>{example.model}</Text></View>
-      <Ionicons name={kind === '3d' ? 'cube-outline' : 'play'} size={18} color="#A1A1AA" />
+      <Icon name={kind === '3d' ? 'Package' : 'Play'} size={18} color="#A1A1AA" fill={kind === '3d' ? undefined : '#A1A1AA'} />
     </Pressable>
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
       <View className="dark-surface" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16, paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, color: '#F9FBFF', fontSize: 16, fontWeight: '600' }}>{label}</Text><Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#27272A', borderWidth: 1, borderColor: '#A1A1AA', alignItems: 'center', justifyContent: 'center' }} onPress={() => setOpen(false)}>
-          <Ionicons name="close" color="#FFFFFF" size={24} />
+          <Icon name="X" color="#FFFFFF" size={24} />
         </Pressable></View>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           {open && (kind === 'image' || kind === '3d') && <SmartImage source={{ uri: posterUrl ?? example.url }} style={{ width: width - 32, height: width - 32 }} contentFit="contain" />}

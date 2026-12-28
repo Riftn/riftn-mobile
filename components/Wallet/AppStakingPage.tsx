@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
@@ -104,14 +104,14 @@ function WhyStake() {
       <Text style={{ fontSize: 15, fontWeight: "600", color: "#FFFFFF" }}>{t("staking.unlockBenefits")}</Text>
       {PERKS.map((perk) => (
         <View key={perk} style={{ flexDirection: "row", gap: 10 }}>
-          <Ionicons name="checkmark" size={16} color="#FFFFFF" style={{ marginTop: 2 }} />
+          <View style={{ marginTop: 2 }}><Icon name="Check" size={16} color="#FFFFFF" /></View>
           <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, color: MUTED }}>{t(`staking.${perk}`)}</Text>
         </View>
       ))}
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.SuperPowers)}
         style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", minHeight: 44, opacity: pressed ? 0.7 : 1 })}>
         <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: "#FFFFFF" }}>{t("staking.superPowers")}</Text>
-        <Ionicons name="chevron-forward" size={16} color={FAINT} />
+        <Icon name="ChevronRight" size={16} color={FAINT} />
       </Pressable>
     </View>
   );

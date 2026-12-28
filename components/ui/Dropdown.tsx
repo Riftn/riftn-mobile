@@ -2,7 +2,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useMemo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, TextInput, FlatList, type StyleProp, type ViewStyle } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "./Icon";
 import GlassModal from "./GlassModal";
 import { SheetScrollView } from "./DraggableSheet";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -73,7 +73,7 @@ const Dropdown: React.FC<Props> = ({
         <Text numberOfLines={compact ? 1 : undefined} style={compact ? { flex: 1, minWidth: 0, fontSize: 13 } : undefined} className={selected ? "text-white" : "text-theme-neutrals-400"}>
           {selected ? selected.label : placeholder ?? t("common.select")}
         </Text>
-        <Ionicons name="chevron-down" size={16} color={colors.neutrals[400]} />
+        <Icon name="ChevronDown" size={16} color={colors.neutrals[400]} />
       </TouchableOpacity>
 
       <GlassModal visible={open} onClose={() => setOpen(false)} onRise={searchable ? onRise : undefined} presentation="bottom" dragFromContent maxHeight="70%">
@@ -81,7 +81,7 @@ const Dropdown: React.FC<Props> = ({
           {searchable && (
             <View className="mb-2">
               <View className="h-11 px-3 flex-row items-center" style={{ borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" }}>
-                <Ionicons name="search" size={16} color={colors.neutrals[400]} />
+                <Icon name="Search" size={16} color={colors.neutrals[400]} />
                 <TextInput
                   ref={field}
                   className="flex-1 ml-2 text-white"
@@ -126,7 +126,7 @@ const Dropdown: React.FC<Props> = ({
                     {item.label}
                   </Text>
                   {item.value === value ? (
-                    <Ionicons name="checkmark" size={16} color={scroller ? colors.accent : "#F4F4F5"} />
+                    <Icon name="Check" size={16} color={scroller ? colors.accent : "#F4F4F5"} />
                   ) : null}
                 </TouchableOpacity>
               )}

@@ -19383,7 +19383,7 @@
     "getPremium": "Hazte Premium para renovar",
     "short": "Necesitas {{amount}} tokens para renovar.",
     "failed": "No se pudo renovar. Inténtalo de nuevo.",
-    "terms": "Después de 1 año, necesitas Premium y una cuota anual de almacenamiento para seguir publicando.",
+    "terms": "Cubre 1 año. Después necesitas Premium y un nuevo pago cada año para seguir publicando.",
     "tokens": "{{amount}} tokens",
     "forYear": "{{amount}} tokens por 1 año",
     "year": "Almacenamiento por 1 año",

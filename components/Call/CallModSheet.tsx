@@ -70,13 +70,13 @@ const styles = StyleSheet.create({
   },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.45)" },
   card: {
-    position: "absolute", left: 12, right: 12, borderRadius: 20, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", overflow: "hidden",
+    position: "absolute", left: 12, right: 12, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", overflow: "hidden",
     paddingVertical: 6, backgroundColor: "rgba(22,22,26,0.97)",
   },
-  head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, paddingVertical: 12 },
-  headName: { flexShrink: 1, fontSize: 16, fontWeight: "800" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 18, paddingVertical: 14 },
-  rowText: { fontSize: 15.5, fontWeight: "700" },
+  head: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 12 },
+  headName: { flexShrink: 1, fontSize: 16, fontWeight: "600" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  rowText: { fontSize: 15, fontWeight: "600" },
   cancel: { justifyContent: "center" },
   cancelText: { fontSize: 15, fontWeight: "600", opacity: 0.8 },
 });

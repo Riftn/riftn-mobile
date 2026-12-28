@@ -11,7 +11,7 @@ import {
   Animated,
   Easing,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { miniAddress } from "../../libs/strings.util";
 import { getDpayTnx } from "../../services";
 import { useAuthActions } from "../../context/AuthContext";
@@ -243,7 +243,7 @@ const DpayCheckoutStatus: React.FC<Props> = ({
       {isSuccess ? (
         <View className="items-center">
           <Animated.View style={{ transform: [{ scale }] }}>
-            <Ionicons name="checkmark-circle" size={66} color="#F4F4F5" />
+            <Icon name="CircleCheck" size={66} color="#F4F4F5" />
           </Animated.View>
           <Text className="text-white text-xl font-semibold mt-3">{t("dpay.success")}</Text>
           <Text className="text-gray-300 text-sm mt-1 text-center">
@@ -257,7 +257,7 @@ const DpayCheckoutStatus: React.FC<Props> = ({
               activeOpacity={0.9}
               className="w-full rounded-[10px] bg-white py-3 mt-5 flex-row items-center justify-center"
             >
-              <Ionicons name="paper-plane-outline" size={16} color="#09090B" />
+              <Icon name="Send" size={16} color="#09090B" />
               <Text className="text-theme-neutrals-900 text-sm font-semibold ml-2">
                 {t("buyCoins.shareToFeed")}
               </Text>

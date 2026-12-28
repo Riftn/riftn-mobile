@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon, { type IconName } from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import { PageTabs } from "../page/PageKit";
@@ -23,22 +23,22 @@ export type PillKey = SortCategory;
 interface CategoryDef {
   key: PillKey;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
 }
 
 // `label` is an i18n key; the screen is translated and these pills were the
 // one English strip left on it.
 const CATEGORIES: CategoryDef[] = [
-  { key: "holdings", label: "leaderboard.holdings", icon: "wallet-outline" },
-  { key: "sentTips", label: "leaderboard.spent", icon: "arrow-up-outline" },
-  { key: "receivedTips", label: "leaderboard.earned", icon: "card-outline" },
-  { key: "followers", label: "leaderboard.followers", icon: "people-outline" },
-  { key: "likes", label: "leaderboard.likes", icon: "heart-outline" },
-  { key: "subscribers", label: "leaderboard.subscribers", icon: "star-outline" },
-  { key: "live", label: "leaderboard.live", icon: "radio-outline" },
-  { key: "affiliates", label: "leaderboard.affiliates", icon: "share-social-outline" },
+  { key: "holdings", label: "leaderboard.holdings", icon: "Wallet" },
+  { key: "sentTips", label: "leaderboard.spent", icon: "ArrowUp" },
+  { key: "receivedTips", label: "leaderboard.earned", icon: "CreditCard" },
+  { key: "followers", label: "leaderboard.followers", icon: "Users" },
+  { key: "likes", label: "leaderboard.likes", icon: "Heart" },
+  { key: "subscribers", label: "leaderboard.subscribers", icon: "Star" },
+  { key: "live", label: "leaderboard.live", icon: "Radio" },
+  { key: "affiliates", label: "leaderboard.affiliates", icon: "Share2" },
   // Invites that brought back original DHB holders (services/og-challenge-leaderboard).
-  { key: "ogChallenge", label: "leaderboard.ogChallenge", icon: "trophy-outline" },
+  { key: "ogChallenge", label: "leaderboard.ogChallenge", icon: "Trophy" },
 ];
 
 // The iPhone app ranks people by follows, likes and subscribers only: token
@@ -69,7 +69,7 @@ const LeaderboardCategoryPills: React.FC<Props> = ({ active, onSelect }) => {
         id: cat.key,
         label: t(cat.label),
         // Scroller's tabs are words only.
-        icon: plain ? undefined : (ink: string) => <Ionicons name={cat.icon} size={14} color={ink} />,
+        icon: plain ? undefined : (ink: string) => <Icon name={cat.icon} size={14} color={ink} />,
       }))}
     />
   );

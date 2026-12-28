@@ -35,7 +35,6 @@ jest.mock('react-native-reanimated', () => ({
 }));
 jest.mock('@react-navigation/core', () => ({ NavigationContext: require('react').createContext(undefined) }));
 jest.mock('../../theme/icons', () => ({ themeIconUrl: () => undefined }));
-jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: jest.fn(() => ({ isMinimal: false, theme: 'system' })) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 

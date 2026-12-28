@@ -2,7 +2,7 @@ import { FEED_BUFFER_OPTIONS } from '../../libs/videoBuffering';
 import React, { useMemo, useState } from 'react';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { useTranslation } from 'react-i18next';
@@ -44,13 +44,13 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
   const choose = (effect: ViralTemplate) => { setPreview(null); setLibrary(false); onPick(effect); };
   const renderUseButton = (effect: ViralTemplate) => <Pressable accessibilityRole="button" accessibilityLabel={t('viralTemplates.useNamed', { name: effect.displayName ?? effect.name })}
     onPress={() => choose(effect)} className="mt-2 min-h-11 flex-row items-center justify-between rounded-lg border border-white/20 px-3 py-3">
-    <Text className="text-sm font-semibold text-white">{t('viralTemplates.use')}</Text><Ionicons name="arrow-forward" color="white" size={16} />
+    <Text className="text-sm font-semibold text-white">{t('viralTemplates.use')}</Text><Icon name="ArrowRight" color="white" size={16} />
   </Pressable>;
   return <View className={chip ? undefined : compact ? 'px-4 py-2' : 'pb-8 pt-3'}>
     {chip && <Pressable accessibilityRole="button" onPress={() => { setLibrary(true); setPreview(null); }}>
       <View className="h-8 flex-row items-center justify-center gap-1.5 rounded-lg border border-theme-neutrals-700 bg-theme-neutrals-800 px-3">
         <SceneGlass radius={8} />
-        <Ionicons name="flash" size={13} color="#D4D4D8" />
+        <Icon name="Zap" size={13} color="#D4D4D8" />
         <Text className="text-[13px] font-semibold text-theme-neutrals-100">{t('creator.effectsChip', { defaultValue: 'Effects' })}</Text>
       </View>
     </Pressable>}
@@ -64,7 +64,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
       {featured.map(effect => <View key={effect.id} style={{ width: cardWidth }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('viralTemplates.preview', { name: effect.displayName ?? effect.name })} onPress={() => { setPreview(effect); setLibrary(true); }}>
           <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} contentFit="cover" style={{ width: cardWidth, height: cardWidth * 4 / 3, borderRadius: 12 }} />
-          <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Ionicons name="play" color="hsla(0,0%,100%,1)" size={16} /></View>
+          <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Icon name="Play" color="hsla(0,0%,100%,1)" size={16} fill="hsla(0,0%,100%,1)" /></View>
         </Pressable>
         <Text className="mt-3 text-xs text-theme-neutrals-400">{t(`viralTemplates.${effect.category}`)}</Text>
         <Text numberOfLines={1} className="mt-1 text-base font-semibold text-theme-neutrals-100">{effect.displayName ?? effect.name}</Text>
@@ -77,7 +77,7 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
         <View className="flex-row items-center justify-between px-4 py-2">
           <Text className="flex-1 text-xl font-bold text-white">{preview?.displayName ?? preview?.name ?? t('viralTemplates.title')}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t(preview ? 'viralTemplates.back' : 'viralTemplates.close')} onPress={() => preview ? setPreview(null) : setLibrary(false)} className="h-12 w-12 items-center justify-center">
-            <Ionicons name={preview ? 'arrow-back' : 'close'} size={24} color="white" />
+            <Icon name={preview ? 'ArrowLeft' : 'X'} size={24} color="white" />
           </Pressable>
         </View>
         <StepOver over={preview ? <ScrollView contentContainerStyle={{ padding: 16 }}>
@@ -101,10 +101,10 @@ export default function ViralTemplateShowcase({ onPick, compact = false, chip = 
                 {plays && <View>
                   <SkeletonBlock style={{ position: 'absolute', left: 0, top: 0, width: 54, height: 72, borderRadius: 8 }} />
                   <SmartImage source={{ uri: effect.poster }} recyclingKey={effect.id} style={{ width: 54, height: 72, borderRadius: 8 }} contentFit="cover" />
-                  <Ionicons name="play-circle" size={20} color="hsla(0,0%,100%,1)" style={{ position: 'absolute', bottom: 4, left: 4 }} />
+                  <View style={{ position: 'absolute', bottom: 4, left: 4 }}><Icon name="CirclePlay" size={20} color="hsla(0,0%,100%,1)" /></View>
                 </View>}
                 <View style={{ flex: 1 }}><Text className="font-semibold text-white">{name}</Text><Text className="mt-1 text-xs text-white/50">{t(`viralTemplates.${effect.category}`)}{!effect.preview ? ` · ${t('viralTemplates.previewUnavailable')}` : ''}</Text></View>
-                <Ionicons name="chevron-forward" color="#a1a1aa" size={16} />
+                <Icon name="ChevronRight" color="#a1a1aa" size={16} />
               </Pressable>;
             }} />
         </StepOver>

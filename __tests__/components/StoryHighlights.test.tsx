@@ -11,7 +11,7 @@ let mockArchive: any[] = [];
 let mockMature = false;
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
-jest.mock('@expo/vector-icons/Ionicons', () => () => null);
+jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('react-native', () => ({ Text: 'Text', TextInput: 'TextInput', View: 'View', Pressable: 'Pressable', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator', useWindowDimensions: () => ({ width: 390 }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('@tanstack/react-query', () => ({

@@ -23,7 +23,7 @@ jest.mock('expo-audio', () => ({
     return player;
   },
 }));
-jest.mock('../../components/ui/MediaActionIcon', () => 'Icon');
+jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: false }) }));
 jest.mock('../../components/page/PageKit', () => ({ useKitColors: () => ({}) }));
 jest.mock('../../libs/jsx/tone', () => ({ KeepDark: require('react').createContext(false) }));

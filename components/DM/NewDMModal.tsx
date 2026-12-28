@@ -17,7 +17,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "@tanstack/react-query";
 import { User, useUser } from "../../context/AuthContext";
 import { getFollowList, usersSearch } from "../../services/user.service";
@@ -256,7 +255,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             {t("communities.newChat.message", { defaultValue: "New message" })}
           </Text>
           <TouchableOpacity onPress={close} className="w-8 h-8 items-center justify-center" accessibilityRole="button" accessibilityLabel={t("common.close")}>
-            <Ionicons name="close" size={22} color="#A1A1AA" />
+            <Icon name="X" size={22} color="#A1A1AA" />
           </TouchableOpacity>
         </View>
 
@@ -282,7 +281,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           {query ? (
             <TouchableOpacity onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} hitSlop={8}
               className="w-8 h-8 rounded-lg bg-theme-neutrals-700 items-center justify-center">
-              <Ionicons name="close" size={14} color="#B4B8BE" />
+              <Icon name="X" size={14} color="#B4B8BE" />
             </TouchableOpacity>
           ) : null}
         </View>

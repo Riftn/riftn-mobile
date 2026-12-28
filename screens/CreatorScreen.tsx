@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LoadErrorState from '../components/ui/LoadErrorState';
 import { Alert, Animated, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../components/ui/Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import SmartImage from '../components/common/SmartImage';
 import CreatorMediaPreview from '../components/Assistant/CreatorMediaPreview';
@@ -235,7 +235,7 @@ export default function CreatorScreen() {
             </View>
             <Text className="flex-1 text-[17px] font-bold" style={{ color: accentInk }}>{t('creator.startCreating')}</Text>
             <View className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: 'rgba(0,0,0,0.14)' }}>
-              <Ionicons name="arrow-forward" size={20} color={accentInk} />
+              <Icon name="ArrowRight" size={20} color={accentInk} />
             </View>
           </LinearGradient>
         </Pressable>
@@ -290,7 +290,7 @@ export default function CreatorScreen() {
         <View style={island.bar}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('creator.moreTools')} accessibilityState={{ expanded: menuOpen }} onPress={() => setMenuOpen((v) => !v)} style={island.logo}>
             <SmartImage source={require('../assets/web-icons/dehub-mark.png')} style={{ width: 16, height: 20 }} contentFit="contain" tintColor="#ffffff" />
-            <Ionicons name={menuOpen ? 'chevron-up' : 'chevron-down'} size={14} color="rgba(255,255,255,0.6)" />
+            <Icon name={menuOpen ? 'ChevronUp' : 'ChevronDown'} size={14} color="rgba(255,255,255,0.6)" />
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => openStudio()} style={{ flex: 1, paddingHorizontal: 4 }}>
             <Text numberOfLines={1} style={island.prompt}>{t('creator.studioPrompt')}</Text>

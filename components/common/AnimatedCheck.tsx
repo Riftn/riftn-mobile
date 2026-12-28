@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 
 export interface AnimatedCheckProps {
   size?: number; // diameter of the circle
@@ -43,7 +43,7 @@ const AnimatedCheck: React.FC<AnimatedCheckProps> = ({
       className={`items-center justify-center ${className}`}
       style={{ width: size, height: size, borderRadius: size / 2, transform: [{ scale }], ...(backgroundColor ? { backgroundColor } : {}) }}
     >
-      <Ionicons name="checkmark" size={Math.round(size * 0.5)} color={iconColor} />
+      <Icon name="Check" size={Math.round(size * 0.5)} color={iconColor} />
     </Animated.View>
   );
 };

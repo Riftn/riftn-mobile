@@ -10,7 +10,7 @@ jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('reac
 jest.mock('react-native', () => ({ Text: 'Text', View: 'View', TouchableOpacity: 'TouchableOpacity' }));
 jest.mock('../../services/mute.service', () => ({ getMuteStatus: jest.fn(), muteUser: jest.fn(), unmuteUser: jest.fn() }));
 jest.mock('../../libs', () => ({ toastError: jest.fn() }));
-jest.mock('@expo/vector-icons/Ionicons', () => () => null);
+jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 it('uses the stored relationship and confirms each change before displaying the reverse action', async () => {

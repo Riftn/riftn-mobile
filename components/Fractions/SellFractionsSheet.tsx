@@ -6,7 +6,7 @@
  * is written. Listing fractions you no longer hold is the fastest way to turn
  * this market into a scam report, so it is checked twice on purpose.
  */
-import { FractionPostNumber } from "./FractionPostNumber";
+import { FractionPostName } from "./FractionPostNumber";
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View, StyleSheet, type ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -156,8 +156,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
     <>
       <View style={styles.grabber} />
       <Text style={styles.title}>{t("fractions.sellFractions")}</Text>
-      <Text style={styles.subtitle}>{target.post.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}</Text>
-      <FractionPostNumber title={target.post.title} tokenId={target.tokenId} />
+      <FractionPostName title={target.post.title} tokenId={target.tokenId} />
     </>
   );
   let wholeForm: React.ReactNode;
@@ -340,7 +339,6 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: "center", width: 38, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
   title: { color: "#FFFFFF", fontSize: 19, fontWeight: "700" },
   footer: { flexShrink: 0, paddingHorizontal: 16, paddingVertical: 6 },
-  subtitle: { color: "#A1A1AA", fontSize: 13, marginTop: -8 },
   presets: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   preset: {
     flexGrow: 1,

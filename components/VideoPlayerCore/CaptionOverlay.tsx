@@ -21,7 +21,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { VideoPlayer } from 'expo-video';
@@ -442,7 +442,7 @@ const CaptionOverlay: React.FC<Props> = ({
                 hitSlop={8}
                 style={styles.sheetClose}
               >
-                <Ionicons name="close" size={22} color="rgba(255,255,255,0.7)" />
+                <Icon name="X" size={22} color="rgba(255,255,255,0.7)" />
               </Pressable>
             </View>
           </View>
@@ -493,7 +493,7 @@ const CaptionOverlay: React.FC<Props> = ({
               style={styles.langRow}
             >
               <Text style={styles.langText}>{t('subtitles.fixLine')}</Text>
-              <Ionicons name="create-outline" size={16} color="rgba(255,255,255,0.6)" />
+              <Icon name="SquarePen" size={16} color="rgba(255,255,255,0.6)" />
             </Pressable>
           )}
 
@@ -517,7 +517,7 @@ const CaptionOverlay: React.FC<Props> = ({
                   {l.name}
                 </Text>
                 {lang === l.code && (
-                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  <Icon name="Check" size={16} color="#FFFFFF" />
                 )}
               </Pressable>
             ))}

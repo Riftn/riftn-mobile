@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../../context/AuthContext';
@@ -70,13 +70,13 @@ export default function MomentArchive() {
             <View style={{ flex: 1, borderRadius: 26, borderWidth: 2, borderColor: '#0a0a0d', overflow: 'hidden', backgroundColor: 'hsla(240,5%,16%,1)', alignItems: 'center', justifyContent: 'center' }}>
               {still
                 ? <Image source={{ uri: still }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-                : <Ionicons name="archive-outline" size={20} color="#fff" />}
+                : <Icon name="Archive" size={20} color="#fff" />}
             </View>
           </View>
           <View style={{ flexShrink: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text numberOfLines={1} style={{ color: ink, fontSize: 14, fontWeight: '600' }}>{title}</Text>
-              <Ionicons name="lock-closed" size={12} color={ink2} />
+              <Icon name="Lock" size={12} color={ink2} />
             </View>
             <Text numberOfLines={1} style={{ color: ink2, fontSize: 12, marginTop: 2 }}>{privacyLabel}</Text>
           </View>
@@ -177,20 +177,20 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
             <View style={{ width: 96, height: 170, borderRadius: 12, overflow: 'hidden', backgroundColor: 'hsla(240,5%,10%,1)', borderWidth: picking && isCover ? 2 : 0, borderColor: '#fff' }}>
               {still
                 ? <Image source={{ uri: still }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" />
-                : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="film-outline" size={22} color="hsla(0,0%,100%,0.7)" /></View>}
+                : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icon name="Film" size={22} color="hsla(0,0%,100%,0.7)" /></View>}
               <View style={{ position: 'absolute', top: 8, left: 8, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, alignItems: 'center', backgroundColor: 'hsla(0,0%,0%,0.6)' }}>
                 <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 13, fontWeight: '700', lineHeight: 15 }}>{day}</Text>
                 <Text style={{ color: 'hsla(0,0%,100%,0.85)', fontSize: 11, fontWeight: '600', lineHeight: 13 }}>{month}</Text>
               </View>
               {stats.length > 0 && (
                 <View style={{ position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'hsla(0,0%,0%,0.45)', borderRadius: 8, paddingHorizontal: 5, paddingVertical: 2 }}>
-                  <Ionicons name="eye-outline" size={12} color="hsla(0,0%,100%,1)" />
+                  <Icon name="Eye" size={12} color="hsla(0,0%,100%,1)" />
                   <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{formatCount(stats[0][0])}</Text>
                 </View>
               )}
               {picking && isCover && (
                 <View style={{ position: 'absolute', top: 8, right: 8, width: 20, height: 20, borderRadius: 10, backgroundColor: 'hsla(0,0%,100%,1)', alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name="checkmark" size={14} color="hsla(0,0%,0%,1)" />
+                  <Icon name="Check" size={14} color="hsla(0,0%,0%,1)" />
                 </View>
               )}
             </View>

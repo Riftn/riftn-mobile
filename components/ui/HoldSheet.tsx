@@ -14,6 +14,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import MessageSurface from "../DM/MessageSurface";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 import Icon, { type IconName } from "./Icon";
+import { PrimeTile } from "./PrimeTile";
 
 // Loaded with the first held picture: comments and chat never need it.
 const HeldShapeDim = (props: React.ComponentProps<typeof import("./HeldShapeDim").default>) => {
@@ -280,17 +281,9 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   const { onReaction, onMore, tiles, reactions, summary, meta, scrollActions } = shown;
   // Colours are written for dark, like the rest of the app: under System
   // Light the JSX tone pass turns them into their daylight versions.
-  const { skin, accent, isLight, theme } = useAppTheme();
+  const { skin, accent, theme } = useAppTheme();
   const inkColor = rgba(ink, 1);
   const chipFill = rgba(ink, 0.1);
-  // Reply is the one filled tile: the theme colour on canvas themes, white on
-  // System and ink on System Light, as on web. That tile opts out of the
-  // theme passes (dark-surface), so its daylight colours are written here.
-  const primeFill = skin ? rgba(accent, 1) : isLight ? "#0b0b0d" : "#ffffff";
-  const primeInk = skin
-    ? (accent[0] * 0.299 + accent[1] * 0.587 + accent[2] * 0.114 > 150 ? "#000000" : "#ffffff")
-    : isLight ? "#ffffff" : "#000000";
-
   const [expanded, setExpanded] = useState(false);
   useEffect(() => { if (!shown.visible) setExpanded(false); }, [shown.visible]);
   const reply = shown.preview && tiles.find(tile => tile.key === "reply");
@@ -321,8 +314,8 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
               accessibilityState={{ selected: !!r.selected }}
               style={{
                 width: 44, flexShrink: 1, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
-                backgroundColor: r.selected ? (theme === "scroller" ? rgba(accent, 0.24) : "rgba(56,189,248,0.25)") : chipFill,
-                borderWidth: r.selected ? 1.5 : 0, borderColor: "rgba(56,189,248,0.6)",
+                backgroundColor: r.selected ? (skin || theme === "scroller" ? rgba(accent, 0.24) : rgba(ink, 0.26)) : chipFill,
+                borderWidth: r.selected ? 1.5 : 0, borderColor: skin || theme === "scroller" ? rgba(accent, 0.6) : rgba(ink, 0.6),
               }}
             >
               <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
@@ -370,7 +363,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
           {...(scroll ? { horizontal: true, keyboardShouldPersistTaps: "always" as const, contentContainerStyle: { paddingTop: actionRowPadding } } : {})}
         >
           {mainTiles.map((tile) => {
-            const fg = tile.prime ? primeInk : tile.destructive ? "#f87171" : inkColor;
+            const fg = tile.destructive ? "#f87171" : inkColor;
             const face = {
               borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: scroll ? 8 : 4,
               alignItems: "center" as const, gap: 6,
@@ -386,23 +379,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
                 ? { minWidth: 76, padding: 4 }
                 : { width: `${100 / cols}%`, padding: 4 }}>
                 {tile.prime ? (
-                  // The filled Reply tile keeps its own fill and label.
-                  // The fill sits on a plain view inside the button, not
-                  // on the button: the button's own view is drawn
-                  // without the class, so the control pass repainted a
-                  // neutral fill there as the theme's glass and left a
-                  // white label on a white sheet under System Light.
-                  <TouchableOpacity
-                    onPress={tile.onPress}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={tile.label}
-                    style={{ borderRadius: 16 }}
-                  >
-                    <View className="dark-surface" style={{ ...face, backgroundColor: primeFill }}>
-                      {label}
-                    </View>
-                  </TouchableOpacity>
+                  <PrimeTile icon={tile.icon} label={tile.label} onPress={tile.onPress} side={scroll ? 8 : 4} />
                 ) : (
                   <TouchableOpacity
                     onPress={tile.onPress}

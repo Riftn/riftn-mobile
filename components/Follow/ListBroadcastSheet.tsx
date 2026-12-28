@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Image, Pressable, Text, TextInput, View } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
@@ -151,7 +151,7 @@ export default function ListBroadcastSheet({ kind, audience, recipients, me, onC
             {kind === "share" && (
               parsed ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: kit.chipBg, borderRadius: 12, padding: 10 }}>
-                  <Ionicons name="link" size={18} color="#fff" />
+                  <Icon name="Link" size={18} color="#fff" />
                   <Text style={{ flex: 1, color: "#fff", fontSize: 14 }} numberOfLines={2}>{linkTitle || link.trim()}</Text>
                   <Pressable onPress={() => { setLink(""); setLinkTitle(""); }} accessibilityRole="button" hitSlop={8}>
                     <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>{t("network.broadcast.change")}</Text>

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 
 /** The server's limit (dehub-stream-backend src/nft/content-warning). */
 export const CONTENT_WARNING_MAX = 200;
@@ -28,7 +28,7 @@ export default function ContentWarningGate({ text, onReveal }: { text: string; o
   const { t } = useTranslation();
   return (
     <View style={styles.box} accessibilityRole="summary" accessibilityLabel={`${t("contentWarning.label")}: ${text}`}>
-      <Ionicons name="warning-outline" size={20} color="#FCD34D" />
+      <Icon name="TriangleAlert" size={20} color="#FCD34D" />
       <Text style={styles.text}>{text}</Text>
       <Pressable onPress={onReveal} hitSlop={8} accessibilityRole="button" style={styles.button}>
         <Text style={styles.buttonText}>{t("contentWarning.show")}</Text>

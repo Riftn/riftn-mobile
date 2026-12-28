@@ -7,7 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from './ui/Icon';
 import i18n from 'i18next';
 import { colors } from '../theme/colors';
 import PrimaryButton from './ui/PrimaryButton';
@@ -143,12 +143,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <SafeAreaView style={styles.container}>
           <View style={styles.content}>
-            <Ionicons
-              name="alert-circle-outline"
-              size={56}
-              color={colors.neutrals[400]}
-              style={styles.icon}
-            />
+            <View style={styles.icon}><Icon name="CircleAlert" size={56} color={colors.neutrals[400]} /></View>
             <Text style={styles.title}>
               {tr('common.somethingWentWrong', 'Something went wrong')}
             </Text>

@@ -64,5 +64,7 @@ export function useFractionPurchaseGuard(
     }
   }
 
-  return { available, checking, quote, setQuote, canSubmit, submit };
+  // Nothing can be bought on numbers that may be old, so a failed refresh counts too: the amount gives way to a retry.
+  const unsure = book.isError;
+  return { available, book, unsure, checking, quote, setQuote, canSubmit, submit };
 }

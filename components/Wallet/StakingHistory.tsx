@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Linking, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../services/supabase";
@@ -104,7 +104,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
                 {syncing ? (
                   <ActivityIndicator size="small" color="#ffffff99" />
                 ) : (
-                  <Ionicons name="refresh" size={14} color="#ffffff99" />
+                  <Icon name="RefreshCw" size={14} color="#ffffff99" />
                 )}
               </TouchableOpacity>
             )}
@@ -146,7 +146,7 @@ export default function StakingHistory({ walletAddress, style }: { walletAddress
                     accessibilityRole="link"
                   >
                     <Text className="text-white/50 text-[11px] font-mono">{rec.tx_hash.slice(0, 10)}…</Text>
-                    <Ionicons name="open-outline" size={12} color="rgba(255,255,255,0.5)" />
+                    <Icon name="ExternalLink" size={12} color="rgba(255,255,255,0.5)" />
                   </TouchableOpacity>
                 </View>
               );

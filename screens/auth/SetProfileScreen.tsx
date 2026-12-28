@@ -30,7 +30,7 @@ import {
 import Animated, { FadeInLeft, FadeInRight, ZoomIn } from "react-native-reanimated";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import SmartImage from "../../components/common/SmartImage";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../../components/ui/Icon";
 import PageContentSkeleton from "../../components/common/PageContentSkeleton";
 import PageSafeArea from "../../components/common/PageSafeArea";
 import { useSceneVeil } from "../../components/theme/SceneVeil";
@@ -444,7 +444,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
               accessibilityLabel={t("welcome.about.birthday", "Date of birth")}
               style={s.field}
             >
-              <Ionicons name="calendar-outline" size={20} color={muted} />
+              <Icon name="Calendar" size={20} color={muted} />
               <Text style={[s.fieldText, !birth && { color: muted, fontWeight: "500" }]}>
                 {birth
                   ? birth.toLocaleDateString(i18n.language?.replace('_', '-') || undefined, { day: "numeric", month: "long", year: "numeric" })
@@ -507,11 +507,11 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
                 accessibilityValue={{ text: currentLanguage?.nativeName }}
                 style={s.field}
               >
-                <Ionicons name="globe-outline" size={20} color={muted} />
+                <Icon name="Globe" size={20} color={muted} />
                 <Text style={[s.fieldText, { fontWeight: "500" }]} numberOfLines={1}>
                   {currentLanguage?.nativeName ?? i18n.language}
                 </Text>
-                <Ionicons name="chevron-down" size={18} color={muted} />
+                <Icon name="ChevronDown" size={18} color={muted} />
               </TouchableOpacity>
             </View>
           )}
@@ -536,8 +536,8 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
               style={[s.inputText, { flex: 1, paddingVertical: 0 }]}
             />
             {checking ? <ActivityIndicator size="small" color={muted} />
-              : available === true ? <Ionicons name="checkmark-circle" size={20} color="#34d399" />
-              : available === false ? <Ionicons name="close-circle" size={20} color="#ef4444" />
+              : available === true ? <Icon name="CircleCheck" size={20} color="#34d399" />
+              : available === false ? <Icon name="CircleX" size={20} color="#ef4444" />
               : null}
           </View>
           <Text
@@ -555,7 +555,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
 
       {step === "photo" && (
         <TouchableOpacity onPress={handlePickAvatar} disabled={processingAvatar || saved} style={[s.ghost, { opacity: saved ? 0.5 : 1 }]} accessibilityRole="button">
-          {processingAvatar ? <ActivityIndicator size="small" color={ink} /> : <Ionicons name="camera-outline" size={18} color={ink} />}
+          {processingAvatar ? <ActivityIndicator size="small" color={ink} /> : <Icon name="Camera" size={18} color={ink} />}
           <Text style={s.ghostText}>{localAvatar ? t("welcome.photo.change", "Choose another") : t("welcome.photo.choose", "Choose a photo")}</Text>
         </TouchableOpacity>
       )}
@@ -574,7 +574,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
                 {/* The fill sits on an inner view: theme skins repaint a button's own
                     neutral fill, and a picked chip has to stay solid ink. */}
                 <View style={[s.chip, on && { backgroundColor: ink, borderColor: ink }]}>
-                  {on && <Ionicons name="checkmark" size={14} color={colors.background} />}
+                  {on && <Icon name="Check" size={14} color={colors.background} />}
                   <Text style={[s.chipText, on && { color: colors.background }]}>
                     {t(`welcome.topic.${topic.id}`, topic.id.charAt(0).toUpperCase() + topic.id.slice(1))}
                   </Text>
@@ -675,7 +675,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
               </View>
               {!saved && (
                 <TouchableOpacity onPress={() => void signOutHere()} disabled={submitting} style={{ alignSelf: "center", marginTop: 14, flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Ionicons name="log-out-outline" size={16} color={muted} />
+                  <Icon name="LogOut" size={16} color={muted} />
                   <Text style={{ color: muted, fontSize: 13 }}>{t("setProfile.cancelSignOut")}</Text>
                 </TouchableOpacity>
               )}

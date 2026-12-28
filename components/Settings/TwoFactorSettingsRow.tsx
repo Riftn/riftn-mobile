@@ -15,7 +15,7 @@ import qrcode from 'qrcode-generator';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import Svg, { Path } from 'react-native-svg';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SettingsLinkRow } from './SettingsPrimitives';
 import TwoFactorCodeBoxes from '../auth/TwoFactorCodeBoxes';
@@ -173,7 +173,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
 
         {step === 'intro' && (
           <View style={{ gap: 16 }}>
-            <View style={styles.badge}><Ionicons name="lock-closed" size={28} color={authColors.label} /></View>
+            <View style={styles.badge}><Icon name="Lock" size={28} color={authColors.label} /></View>
             <Header
               title={t('twoFactor.introTitle', 'Add a second lock')}
               body={t('twoFactor.introBody', 'Signing in will also ask for a 6-digit code from an authenticator app on your phone, like Google Authenticator, Authy or 1Password. Someone with your password, email or wallet still can’t get in without it.')}
@@ -189,7 +189,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
               title={t('twoFactor.linkTitle', 'Link your authenticator app')}
               body={t('twoFactor.linkBodyPhone', 'Tap the button to add Riftn to your authenticator app. On another device? Show the QR code and scan it there.')}
             />
-            <AuthButton variant="primary" icon="add-circle-outline" label={t('twoFactor.addToApp', 'Add to authenticator app')} onPress={openAuthenticator} />
+            <AuthButton variant="primary" icon="Plus" label={t('twoFactor.addToApp', 'Add to authenticator app')} onPress={openAuthenticator} />
             <View style={styles.keyBox}>
               <Text style={authText.caption}>{t('twoFactor.setupKey', 'Setup key')}</Text>
               <Text selectable style={styles.key}>{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</Text>
@@ -220,11 +220,11 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
               {codes.map((c) => <Text key={c} selectable style={styles.code}>{c}</Text>)}
             </View>
             <View style={{ flexDirection: 'row', gap: 12 }}>
-              <AuthButton style={{ flex: 1 }} label={t('common.copy', 'Copy')} icon="copy-outline" onPress={() => void copy(codes.join('\n'))} />
+              <AuthButton style={{ flex: 1 }} label={t('common.copy', 'Copy')} icon="Copy" onPress={() => void copy(codes.join('\n'))} />
               <AuthButton
                 style={{ flex: 1 }}
                 label={t('twoFactor.share', 'Share')}
-                icon="share-outline"
+                icon="Share"
                 onPress={() => void Share.share({ message: `${t('twoFactor.codesFileTitle', 'Riftn backup codes')}\n\n${codes.join('\n')}` })}
               />
             </View>
@@ -238,7 +238,7 @@ function TwoFactorSheet({ open, onClose, status }: { open: boolean; onClose: () 
 
         {step === 'manage' && (
           <View style={{ gap: 16 }}>
-            <View style={styles.badge}><Ionicons name="shield-checkmark" size={28} color={authColors.label} /></View>
+            <View style={styles.badge}><Icon name="ShieldCheck" size={28} color={authColors.label} /></View>
             <Header
               title={t('twoFactor.manageTitle', 'Two-step sign-in is on')}
               body={status?.enabledAt

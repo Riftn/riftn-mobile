@@ -6,7 +6,7 @@
  * it is opened from a listing, so it lands in their "offers for your
  * fractions" rather than in every holder's.
  */
-import { FractionPostNumber } from "./FractionPostNumber";
+import { FractionPostName } from "./FractionPostNumber";
 import React, { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -78,10 +78,7 @@ const MakeOfferSheet: React.FC<Props> = ({ target, onClose }) => {
       busy={createOffer.isPending}
       title={t("fractions.makeAnOffer")}
     >
-      <Text style={sheetStyles.link} numberOfLines={1}>
-        {target.title?.trim() || t("fractions.postNumber", { id: target.tokenId })}
-      </Text>
-      <FractionPostNumber title={target.title} tokenId={target.tokenId} />
+      <FractionPostName title={target.title} tokenId={target.tokenId} />
       <NumberField label={t("fractions.numberOfFractions")} value={quantity} onChange={setQuantity} />
       <NumberField
         label={t("fractions.yourOfferLabel")}

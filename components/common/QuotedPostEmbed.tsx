@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, } from "react-native";
 import SmartImage from "./SmartImage";
 import { MediaControlIcon } from "./MediaControlGlyph";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Icon from "../ui/Icon";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { usePoll } from "../../hooks/usePolls";
@@ -187,7 +187,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
           style={isMinimal ? MINIMAL_QUOTE_STYLE : undefined}
         >
           <View className="flex-row items-center gap-2">
-            <Ionicons name="alert-circle-outline" size={16} color="#6F7174" />
+            <Icon name="CircleAlert" size={16} color="#6F7174" />
             <Text className="text-theme-neutrals-500 text-sm">
               {t("profile.replyThread.postUnavailable")}
             </Text>
@@ -275,7 +275,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
               accessible
               accessibilityLabel={isPPV ? t("drawers.ppvTitle") : t("drawers.gatedTitle")}
             >
-              <Ionicons name="lock-closed" size={19} color="#fff" />
+              <Icon name="Lock" size={19} color="#fff" />
             </View>
           </>
         ) : covered ? <MatureTileCover /> : thumbnailUrl && (

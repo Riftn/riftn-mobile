@@ -25,7 +25,6 @@ jest.mock("../../components/common/DhbCoin", () => ({ DhbCoin: () => null }));
 jest.mock("../../components/ui/Icon", () => () => null);
 jest.mock("../../components/ui/GlassIndicator", () => () => null);
 jest.mock("../../components/ui/PrimaryButton", () => () => null);
-jest.mock("../../components/ui/MediaActionIcon", () => () => null);
 jest.mock("../../components/Upload/ScheduleSheet", () => () => null);
 jest.mock("../../components/ui/CustomSwitch", () => (props: { accessibilityLabel?: string }) =>
   require("react").createElement(require("react-native").Pressable, { ...props, accessible: true, accessibilityRole: "switch" }));

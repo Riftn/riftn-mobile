@@ -2,7 +2,7 @@ import MessageSurface from "../DM/MessageSurface";
 import React from 'react';
 import { Modal, ScrollView, TouchableOpacity, View, Text, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon, { type IconName } from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 
@@ -68,14 +68,14 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
           <MessageSurface radius={12} />
           <ScrollView bounces={false}>
             {([
-              onNewDM && { key: 'dm', icon: 'chatbox-ellipses-outline', label: t('dm.newDm'), onPress: onNewDM },
-              onNewTab && { key: 'tab', icon: 'add', label: t('chatTabs.new', { defaultValue: 'New tab' }), onPress: onNewTab },
-              onEditTabs && { key: 'tabs', icon: 'albums-outline', label: t('chatTabs.edit', { defaultValue: 'Edit tabs' }), onPress: onEditTabs },
-              onSelect && { key: 'select', icon: 'checkmark-done-outline', label: picking ? t('chatBulk.cancel') : t('chatBulk.select', { defaultValue: 'Select chats' }), onPress: onSelect },
-              onRefresh && { key: 'refresh', icon: 'refresh', label: t('dao.refresh'), onPress: onRefresh },
-              { key: 'size', icon: 'text-outline', label: t('chatTextSize.title'), onPress: onTextSize },
-              onBubbleColor && { key: 'bubble', icon: 'color-palette-outline', label: t('chatBubble.title'), onPress: onBubbleColor },
-            ].filter(Boolean) as { key: string; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }[]).map((row) => (
+              onNewDM && { key: 'dm', icon: 'MessageSquare', label: t('dm.newDm'), onPress: onNewDM },
+              onNewTab && { key: 'tab', icon: 'Plus', label: t('chatTabs.new', { defaultValue: 'New tab' }), onPress: onNewTab },
+              onEditTabs && { key: 'tabs', icon: 'Layers', label: t('chatTabs.edit', { defaultValue: 'Edit tabs' }), onPress: onEditTabs },
+              onSelect && { key: 'select', icon: 'CheckCheck', label: picking ? t('chatBulk.cancel') : t('chatBulk.select', { defaultValue: 'Select chats' }), onPress: onSelect },
+              onRefresh && { key: 'refresh', icon: 'RefreshCw', label: t('dao.refresh'), onPress: onRefresh },
+              { key: 'size', icon: 'Type', label: t('chatTextSize.title'), onPress: onTextSize },
+              onBubbleColor && { key: 'bubble', icon: 'Palette', label: t('chatBubble.title'), onPress: onBubbleColor },
+            ].filter(Boolean) as { key: string; icon: IconName; label: string; onPress: () => void }[]).map((row) => (
               <React.Fragment key={row.key}>
                 <TouchableOpacity
                   testID={`dm-menu-${row.key}`}
@@ -85,7 +85,7 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
                   onPress={row.onPress}
                   accessibilityRole="button"
                 >
-                  <Ionicons name={row.icon} size={18} color={ink} />
+                  <Icon name={row.icon} size={18} color={ink} />
                   <Text className="ml-2 flex-1 text-theme-neutrals-100 text-sm">{row.label}</Text>
                 </TouchableOpacity>
                 <View className="h-[1px] bg-theme-neutrals-700/60" />
@@ -96,7 +96,7 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
               onPress={onOpenDmSettings}
               accessibilityRole="button"
             >
-              <Ionicons name="options-outline" size={18} color={ink} />
+              <Icon name="SlidersHorizontal" size={18} color={ink} />
               <Text className="ml-2 flex-1 text-theme-neutrals-100 text-sm">{t('dm.dmSettings')}</Text>
             </TouchableOpacity>
             {onToggleDnd && (
@@ -110,9 +110,9 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
                   accessibilityState={{ checked: dnd, disabled: dndDisabled }}
                   accessibilityLabel={t('settings.doNotDisturb')}
                 >
-                  <Ionicons name={dnd ? 'moon' : 'moon-outline'} size={18} color={ink} />
+                  <Icon name='Moon' size={18} color={ink} />
                   <Text className="ml-2 flex-1 text-theme-neutrals-100 text-sm">{t('settings.doNotDisturb')}</Text>
-                  {dnd && <Ionicons name="checkmark" size={18} color={ink} />}
+                  {dnd && <Icon name="Check" size={18} color={ink} />}
                 </TouchableOpacity>
               </>
             )}
