@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, } from "react-native";
 import SmartImage from "./SmartImage";
+import { MediaControlIcon } from "./MediaControlGlyph";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -10,7 +11,6 @@ import { quotedPostViewerParams } from "../../navigation/quotedPostViewerParams"
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getAvatarUrl, getImageUrl, getImageUrlApiSimple, buildFeedImageUrls, getAudioUrl, getBadgeUrlFor, buildCdnPath } from "../../libs/misc";
 import { cdnImage, cdnImageSource } from "../../libs/cdnImage";
-import { hintedImageRatio } from "../../libs/image-size-hints";
 import { isHoldGated, isSubscriberGated } from "../../libs/content-gate";
 import { useTokenUnlocked } from "../../libs/unlocked-tokens";
 import { formatCount } from "../../libs/format-count";
@@ -34,6 +34,8 @@ import SkeletonBlock from "../Feed/SkeletonBlock";
 // marked instead by a 2pt rule down its left edge, the way web draws it.
 const MINIMAL_QUOTE_CLASS = "mt-3 pl-3 border-l-2 overflow-hidden";
 const MINIMAL_QUOTE_STYLE = { borderLeftColor: MINIMAL_TAB_LINE } as const;
+/** A quote is short: a small square picture beside the words, so the next post is close. */
+const TILE = 88;
 
 interface QuotedPostEmbedProps {
   /** Full quoted post object from the API (may be null/undefined if unavailable) */
@@ -67,7 +69,7 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     const { t } = useTranslation();
     const navigation = useNavigation<any>();
     const { hideUserProfile } = useUserProfileSheet();
-    const { isMinimal, skin, isLight } = useAppTheme();
+    const { isMinimal } = useAppTheme();
 
     // `quotedTokenId` was documented as "fallback when quotedPost is null" but
     // was only ever used for navigation — it was never actually fetched, so
@@ -87,9 +89,6 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
     // Thumbnails that failed to load. The next candidate takes over, and with
     // none left the box is dropped instead of staying an empty grey slab.
     const [failedThumbs, setFailedThumbs] = useState<string[]>([]);
-    const [photoWidth, setPhotoWidth] = useState(0);
-    const [loadedPhoto, setLoadedPhoto] = useState<{ url: string; ratio: number }>();
-    const [soundPlaying, setSoundPlaying] = useState(false);
     const isRemoved = !!props.revoked || removed;
 
     const inlinePost = props.quotedPost;
@@ -248,30 +247,59 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       const frame: string = quotedPost.stream?.thumbnail || (raw.startsWith("live/") ? raw : "");
       const urls = [cover, frame]
         .filter(Boolean)
-        .map((path) => cdnImage(path.startsWith("http") ? path : buildCdnPath(path)!, { width: gated ? 96 : 480 }));
+        .map((path) => cdnImage(path.startsWith("http") ? path : buildCdnPath(path)!, { width: gated ? 96 : 264 }));
       return Array.from(new Set(urls));
     };
 
     const posterPath = quotedPost.thumbnail_url || quotedPost.thumbnailUrl;
     const photoUrl = photoPath ? buildFeedImageUrls([photoPath])[0] : getImageUrl(quotedPost.imageUrl || "");
     const photoSource = cdnImageSource(photoUrl);
-    const hintedRatio = hintedImageRatio(photoSource);
-    const photoRatio = hintedRatio ?? (loadedPhoto && loadedPhoto.url === photoSource ? loadedPhoto.ratio : 1);
-    const preferredPhoto = showPhoto ? cdnImage(photoSource, { width: photoWidth, quality: 88 }) : cdnImage(photoSource, { width: 96 });
+    const preferredPhoto = cdnImage(photoSource, { width: showPhoto ? 264 : 96 });
     const legacyPhoto = showPhoto && postType === "feed-images" && imageUrls[0] && !/^https?:/i.test(imageUrls[0])
       ? getImageUrlApiSimple(imageUrls[0]) : undefined;
-    const posterWidth = gated ? 96 : 480;
+    const posterWidth = gated ? 96 : 264;
     const posterUrl = quotedPost.thumbnail_url && !/^https?:/i.test(quotedPost.thumbnail_url)
       ? cdnImage(buildCdnPath(quotedPost.thumbnail_url), { width: posterWidth })
       : getImageUrl(posterPath || quotedPost.imageUrl || "", posterWidth);
     const fallbackPosterUrl = getImageUrl(quotedPost.imageUrl || quotedPost.thumbnailUrl || "", posterWidth);
     const thumbnailCandidates = isLivePost ? liveThumbnails() : isPhoto ? [preferredPhoto, legacyPhoto] : [posterUrl, fallbackPosterUrl];
     const thumbnailUrl = thumbnailCandidates.find((url) => url && !failedThumbs.includes(url));
-    const waitingForPhotoWidth = showPhoto && photoWidth === 0;
     const hasMediaFrame = !isAudioPost && !!(thumbnailUrl || gated);
-    // Like a feed card, the song rides on the media's bottom-left corner
-    // rather than sitting between the text and the picture.
-    const soundtrackOnMedia = !!soundtrack && !gated && hasMediaFrame;
+    const tile = hasMediaFrame ? (
+      <View className="overflow-hidden bg-theme-neutrals-800/40" style={{ width: TILE, height: TILE, borderRadius: 8, flexShrink: 0 }}>
+        {gated ? (
+          <>
+            <FeedGatePreview uri={thumbnailUrl} priority="normal" />
+            <View
+              className="absolute inset-0 items-center justify-center bg-black/40 dark-surface"
+              accessible
+              accessibilityLabel={isPPV ? t("drawers.ppvTitle") : t("drawers.gatedTitle")}
+            >
+              <Ionicons name="lock-closed" size={19} color="#fff" />
+            </View>
+          </>
+        ) : covered ? <MatureTileCover /> : thumbnailUrl && (
+          <SmartImage
+            source={{ uri: thumbnailUrl }}
+            recyclingKey={thumbnailUrl}
+            style={{ width: "100%", height: "100%" }}
+            contentFit="cover"
+            onError={() => setFailedThumbs((failed) => failed.includes(thumbnailUrl) ? failed : [...failed, thumbnailUrl])}
+          />
+        )}
+        {!gated && !covered && (isVideoPost || isLivePost) && (
+          <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
+            <MediaControlIcon name="Play" size={24} />
+          </View>
+        )}
+        {showPhoto && imageUrls.length > 1 && (
+          <View className="absolute top-1 right-1 flex-row items-center gap-1 dark-surface" pointerEvents="none">
+            <MediaControlIcon name="Images" size={14} />
+            <Text className="text-white text-xs font-semibold">{formatCount(imageUrls.length)}</Text>
+          </View>
+        )}
+      </View>
+    ) : null;
 
     return (
       <TouchableOpacity
@@ -299,14 +327,16 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
             onUserPress={handlePress}
           />
 
-          {/* Text excerpt */}
-          {text.length > 0 && (
-            <Text className="text-theme-neutrals-100 text-base leading-6" numberOfLines={6}>
-              {text}
-            </Text>
-          )}
+          <View className="flex-row" style={{ gap: 12 }}>
+            {tile}
+            {text.length > 0 && (
+              <Text className="flex-1 text-theme-neutrals-100" style={{ fontSize: 14, lineHeight: 21 }} numberOfLines={tile ? 4 : 6}>
+                {text.replace(/\s*\n\s*/g, " ")}
+              </Text>
+            )}
+          </View>
 
-          {!!soundtrack && !gated && !soundtrackOnMedia && (
+          {!!soundtrack && !gated && (
             <View className="mt-2">
               <SoundtrackBadge onPage title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} />
             </View>
@@ -339,60 +369,6 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
               artworkUrl={avatarUrl || undefined}
               compact
             />
-          </View>
-        )}
-
-        {hasMediaFrame && (
-          <View className={soundPlaying && !isMinimal ? "pb-3" : undefined}>
-          <View
-            className={showPhoto ? "w-full overflow-hidden" : "w-full overflow-hidden bg-theme-neutrals-800/40"}
-            style={{ aspectRatio: showPhoto ? photoRatio : 16 / 9, maxHeight: showPhoto ? 420 : 240 }}
-            onLayout={showPhoto ? ({ nativeEvent }) => setPhotoWidth(nativeEvent.layout.width) : undefined}
-          >
-            {gated ? (
-              <>
-                <FeedGatePreview uri={thumbnailUrl} priority="normal" />
-                <View className="absolute inset-0 items-center justify-center gap-1 bg-black/40 dark-surface">
-                  <Ionicons name="lock-closed" size={19} color="#fff" />
-                  <Text className="text-white text-xs font-semibold">{isPPV ? t("drawers.ppvTitle") : t("drawers.gatedTitle")}</Text>
-                </View>
-              </>
-            ) : covered ? <MatureTileCover /> : thumbnailUrl && !waitingForPhotoWidth && (
-              <SmartImage
-                source={{ uri: thumbnailUrl }}
-                recyclingKey={thumbnailUrl}
-                style={{ width: "100%", height: "100%" }}
-                contentFit="cover"
-                onLoad={showPhoto && !hintedRatio ? ({ source }) => {
-                  if (source.width && source.height) setLoadedPhoto({ url: photoSource, ratio: source.width / source.height });
-                } : undefined}
-                onError={() => setFailedThumbs((failed) => failed.includes(thumbnailUrl) ? failed : [...failed, thumbnailUrl])}
-              />
-            )}
-            {!gated && !covered && (isVideoPost || isLivePost) && (
-              <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-                <View className="w-10 h-10 items-center justify-center rounded-full bg-black/60">
-                  <Ionicons name="play" size={18} color="#fff" />
-                </View>
-              </View>
-            )}
-            {showPhoto && imageUrls.length > 1 && (
-              <View className="absolute top-2 right-2 flex-row items-center gap-1 rounded-lg bg-black/60 px-2 py-1 dark-surface">
-                <Ionicons name="images-outline" size={14} color="#fff" />
-                <Text className="text-white text-xs font-medium">{formatCount(imageUrls.length)}</Text>
-              </View>
-            )}
-          </View>
-          {soundtrackOnMedia && (
-            <SoundtrackBadge
-              variant="overlay"
-              title={soundtrack!.title}
-              creator={soundtrack!.creator}
-              url={soundtrack!.url}
-              onPlayingChange={setSoundPlaying}
-              isLight={isLight}
-            />
-          )}
           </View>
         )}
       </TouchableOpacity>
