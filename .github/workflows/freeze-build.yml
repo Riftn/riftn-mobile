@@ -33,7 +33,7 @@ jobs:
         run: |
           chmod +x gradlew
           sed -i 's/include "armeabi-v7a", "arm64-v8a"/include "x86_64"/' app/build.gradle && grep -n 'include "x86_64"' app/build.gradle
-          ./gradlew --build-cache --stacktrace -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease :app:assembleRelease -PreactNativeArchitectures=x86_64 \
+          ./gradlew --build-cache --stacktrace :app:assembleRelease -PreactNativeArchitectures=x86_64 \
             -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
             -PDEHUB_UPLOAD_STORE_FILE="$PWD/app/debug.keystore" -PDEHUB_UPLOAD_STORE_PASSWORD=android \
             -PDEHUB_UPLOAD_KEY_ALIAS=androiddebugkey -PDEHUB_UPLOAD_KEY_PASSWORD=android
