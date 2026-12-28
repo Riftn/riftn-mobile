@@ -39,9 +39,9 @@ const EXAMPLE_KEYS = ["builder.example1", "builder.example2", "builder.example3"
  * menu; the price beside it is the live per-prompt quote once signed in.
  */
 const TIERS = [
-  { key: "builder.tierFast", model: "anthropic/claude-haiku-5.5" },
-  { key: "builder.tierBalanced", model: "anthropic/claude-sonnet-5.5" },
-  { key: "builder.tierBest", model: "anthropic/claude-opus-5.5" },
+  { key: "builder.tierFast", family: "anthropic/claude-haiku-" },
+  { key: "builder.tierBalanced", family: "anthropic/claude-sonnet-" },
+  { key: "builder.tierBest", family: "anthropic/claude-opus-" },
 ] as const;
 
 const usd = (value: number) =>
@@ -67,7 +67,7 @@ export default function BuilderScreen() {
   const side = useSideGap();
   const { isSignedIn } = useAuthState();
   const queryClient = useQueryClient();
-  const [tier, setTier] = useSurfaceDraft<string>("screens/BuilderScreen.tsx:tier", "anthropic/claude-sonnet-5.5");
+  const [tier, setTier] = useSurfaceDraft<string>("screens/BuilderScreen.tsx:tier", "anthropic/claude-sonnet-");
   const { data: pricing } = useQuery({
     queryKey: ["builder-pricing"],
     queryFn: () => builderApi.pricing(),
@@ -79,17 +79,18 @@ export default function BuilderScreen() {
 
   // A saved model that is one of the dial's stops lights that stop.
   useEffect(() => {
-    if (pricing && TIERS.some((x) => x.model === pricing.model)) setTier(pricing.model);
+    if (pricing && TIERS.some((x) => pricing.model.startsWith(x.family))) setTier(pricing.model);
   }, [pricing?.model]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const active = pricing?.models?.find((m) => m.id === tier);
+  // The stop names a family; the server's list says which version it is today.
+  const active = pricing?.models?.find((m) => m.id.startsWith(TIERS.find((x) => tier.startsWith(x.family))?.family ?? tier));
 
   /** Open the @assistant thread, sending `body` into it when there is one. */
   const openChat = (body?: string) => {
     requireAuth(async () => {
       // The prompt is built with whatever the dial says, so save it first.
-      if (body && pricing && pricing.model !== tier) {
-        await builderApi.setModel(tier).catch(() => undefined);
+      if (body && pricing && active && pricing.model !== active.id) {
+        await builderApi.setModel(active.id).catch(() => undefined);
         queryClient.invalidateQueries({ queryKey: ["builder-pricing"] });
       }
       nav.navigate(ScreenNames.Chat, {
@@ -151,14 +152,14 @@ export default function BuilderScreen() {
               />
               <View style={styles.dialRow}>
                 <View accessibilityRole="radiogroup" accessibilityLabel={t("builder.modelLabel")} style={styles.dial}>
-                  {TIERS.map(({ key, model }) => {
-                    const on = tier === model;
+                  {TIERS.map(({ key, family }) => {
+                    const on = tier.startsWith(family);
                     return (
                       <Pressable
-                        key={model}
+                        key={family}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: on }}
-                        onPress={() => setTier(model)}
+                        onPress={() => setTier(family)}
                         style={[styles.dialStop, on && { backgroundColor: kit.activeBg }]}
                       >
                         <Text style={[styles.dialText, on && { color: kit.activeInk }]}>{t(key)}</Text>

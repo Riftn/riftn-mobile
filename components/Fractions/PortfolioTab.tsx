@@ -27,6 +27,7 @@ import { useMyNftAsks } from "../../hooks/useMyNftAsks";
 import { postAsks } from "../../libs/my-asks";
 import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../../config/web3.constants";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { offersToAnswer } from "../../libs/fractionOffersToAnswer";
 import { hasDeletedPosition } from "../../libs/fractionPostStatus";
 import { useFractionPortfolio, livePositions, wholeDeletedPositions, readFractionBalance, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
 import { useOfferResponse } from "../../hooks/useFractionCheckout";
@@ -48,10 +49,12 @@ interface Props {
   onOpenPost: (tokenId: string) => void;
   /**
    * Shown in pieces. My collection: 'owned' is what you hold (and offers on
-   * it), 'listed' your open asks. Fractions: 'sell' is what you hold, to pick
+   * it), 'listed' your open asks and offers to answer. Fractions: 'sell' is what you hold, to pick
    * something to sell; 'orders' your asks and every open offer.
    */
   part: "owned" | "sell" | "listed" | "orders";
+  /** What 'listed' says with nothing in it. */
+  empty?: React.ReactNode;
 }
 
 const ORDER_BTN_SLOP = { top: 8, bottom: 8 };
@@ -62,12 +65,14 @@ const OrderRow: React.FC<{
   postNumber?: string | null;
   quantity: number;
   price: number;
+  /** Opens the post the offer is on. */
+  onOpen?: () => void;
   actions: { label: string; icon: IconName; onPress: () => void; pending?: boolean; primary?: boolean }[];
-}> = ({ title, postNumber, quantity, price, actions }) => {
+}> = ({ title, postNumber, quantity, price, onOpen, actions }) => {
   const { t } = useTranslation();
   return (
     <View style={styles.order}>
-      <View style={styles.orderMain}>
+      <Pressable style={styles.orderMain} onPress={onOpen} disabled={!onOpen} accessibilityRole={onOpen ? "button" : undefined}>
         <Text style={styles.orderTitle} numberOfLines={1}>
           {title}
         </Text>
@@ -77,7 +82,7 @@ const OrderRow: React.FC<{
           <DhbCoin size={11} />
           <Text style={styles.orderMeta}> {t("fractions.priceEach", { price })}</Text>
         </View>
-      </View>
+      </Pressable>
       {actions.map((a) => (
         <Pressable
           key={a.label}
@@ -134,13 +139,13 @@ function useCloseDeadOffers(
   return closed;
 }
 
-const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part }) => {
+const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part, empty }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const side = useSideGap();
   const wallet = useFractionWallet();
   const held = part === "owned" || part === "sell";
-  const portfolio = useFractionPortfolio(wallet, { refreshOnMount: held, includeWallet: held });
+  const portfolio = useFractionPortfolio(wallet, { refreshOnMount: held, includeWallet: !!wallet });
   const listings = useMyListings(wallet);
   const { asks } = useMyNftAsks(wallet, !!wallet && held);
   const nftPrices = useMemo(() => postAsks(asks, STREAM_COLLECTION_CONTRACT_ADDRESSES), [asks]);
@@ -169,9 +174,11 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
     );
   }
 
-  const receivedOffers = (offers.data?.received ?? []).filter(
+  const receivedOffers = offersToAnswer(offers.data, allPositions, wallet).filter(
     (o) => !closeDeadOffers.has(o.id) && !hasDeletedPosition(allPositions, o),
   );
+  const postTitle = (tokenId: string) =>
+    positions.find((p) => String(p.tokenId) === String(tokenId))?.title?.trim() || t("fractions.postNumber", { id: tokenId });
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
   const showListed = part === "listed" || part === "orders";
   const showOffers = part === "owned" || part === "orders";
@@ -194,6 +201,38 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         <View style={{ paddingHorizontal: side }}>
           <SettlementRail />
         </View>
+
+        {/* Offers waiting for your answer come first */}
+        {part !== "sell" && !!receivedOffers.length && (
+          <PageSection title={t("fractions.offersForYourFractions")}>
+            <View style={styles.section}>
+            {receivedOffers.map((o) => (
+              <OrderRow
+                key={o.id}
+                title={postTitle(o.token_id)}
+                onOpen={() => onOpenPost(o.token_id)}
+                quantity={o.quantity}
+                price={o.price_per_fraction}
+                actions={[
+                  {
+                    label: t("fractions.reject"),
+                    icon: "X",
+                    pending: reject.isPending && reject.variables?.offerId === o.id,
+                    onPress: () => reject.mutate({ offerId: o.id, tokenId: o.token_id }),
+                  },
+                  {
+                    label: t("fractions.acceptOffer"),
+                    icon: "Send",
+                    primary: true,
+                    pending: accept.isPending && accept.variables?.id === o.id,
+                    onPress: () => accept.mutate(o),
+                  },
+                ]}
+              />
+            ))}
+            </View>
+          </PageSection>
+        )}
 
         {held ? (
         <PageSection
@@ -279,35 +318,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
           </PageSection>
         )}
 
-        {showOffers && !!receivedOffers.length && (
-          <PageSection title={t("fractions.offersForYourFractions")}>
-            <View style={styles.section}>
-            {receivedOffers.map((o) => (
-              <OrderRow
-                key={o.id}
-                title={t("fractions.postNumber", { id: o.token_id })}
-                quantity={o.quantity}
-                price={o.price_per_fraction}
-                actions={[
-                  {
-                    label: t("fractions.reject"),
-                    icon: "X",
-                    pending: reject.isPending && reject.variables?.offerId === o.id,
-                    onPress: () => reject.mutate({ offerId: o.id, tokenId: o.token_id }),
-                  },
-                  {
-                    label: t("fractions.acceptOffer"),
-                    icon: "Send",
-                    primary: true,
-                    pending: accept.isPending && accept.variables?.id === o.id,
-                    onPress: () => accept.mutate(o),
-                  },
-                ]}
-              />
-            ))}
-            </View>
-          </PageSection>
-        )}
+        {part === "listed" && !listings.data?.length && !receivedOffers.length ? empty : null}
         {part === "orders" && noOrders && !listings.isLoading && !offers.isLoading ? (
           <PageEmpty icon="stores" title={t("fractions.noOpenOrders", { defaultValue: "No open listings or offers" })} />
         ) : null}

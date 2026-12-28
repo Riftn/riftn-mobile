@@ -280,7 +280,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
       );
   } else if (kind === "fractions") {
     refreshed = fractionListings;
-    body = fractionListings.isLoading ? loader : nothingForSale;
+    body = loader;
   } else {
     refreshed = nftListings;
     body = nftListings.isLoading || auctions.isLoading ? loader
@@ -334,7 +334,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   }
 
   // What you hold and your open asks bring their own scroll and trade rail.
-  const portfolioPart = kind === "fractions" && (part === "owned" ? "owned" : part === "selling" && fractionListings.data?.length ? "listed" : null);
+  const portfolioPart = kind === "fractions" && (part === "owned" ? "owned" : part === "selling" && !fractionListings.isLoading ? "listed" : null);
 
   return (
     <View style={styles.root} testID={`my-collection-${kind}-${part}`}>
@@ -368,7 +368,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
         />
       </ScenePane>
       {portfolioPart ? (
-        <PortfolioTab key={portfolioPart} part={portfolioPart} onSignIn={onSignIn} onOpenPost={onOpenPost} onSell={onSell} onSend={onSend} />
+        <PortfolioTab key={portfolioPart} part={portfolioPart} empty={nothingForSale} onSignIn={onSignIn} onOpenPost={onOpenPost} onSell={onSell} onSend={onSend} />
       ) : (
         <ScrollView
           key={`${kind}-${part}`}
