@@ -36,9 +36,7 @@ export default function AvatarPromptHost() {
   const backgroundedAt = useRef<number | null>(null);
 
   const address = (user?.walletAddress || user?.address || "") as string;
-  const eligible = isSignedIn && !needsUsername && !!address && !!user?.username && hasNoAvatar(user)
-    // MatureAgeHost asks first.
-    && user?.matureAgeAsk !== true;
+  const eligible = isSignedIn && !needsUsername && !!address && !!user?.username && hasNoAvatar(user);
 
   // Coming back after a long while is a new open.
   useEffect(() => {
