@@ -26,6 +26,7 @@ import {
   BackHandler,
   TouchableOpacity,
   StyleSheet,
+  type TextStyle,
 } from "react-native";
 import Animated, { FadeInLeft, FadeInRight, ZoomIn } from "react-native-reanimated";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -33,7 +34,11 @@ import SmartImage from "../../components/common/SmartImage";
 import Icon from "../../components/ui/Icon";
 import PageContentSkeleton from "../../components/common/PageContentSkeleton";
 import PageSafeArea from "../../components/common/PageSafeArea";
-import { useSceneVeil } from "../../components/theme/SceneVeil";
+import { useSceneText } from "../../theme/sceneText";
+import { SCENE_SHADE, useSceneVeil } from "../../components/theme/SceneVeil";
+import { CardFrost, useCardFrost, type FrostPlacer } from "../../components/theme/CardFrost";
+import { useKitColors } from "../../components/page/PageKit";
+import { OnPaneContext } from "../../components/page/openPage";
 import { useFocusEffect, useIsFocused, CommonActions } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useAuthState, useAuthActions } from "../../context/AuthContext";
@@ -100,7 +105,9 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
   // this screen picks dark values there and lets that pass turn them.
   const isLight = themeIsLight && !isLightToneOn();
   const ink = colors.foreground;
-  const muted = colors.mutedForeground;
+  // Words that stand straight on the scenery: white with a soft shade, or they sink into it.
+  const onScene = useSceneText();
+  const muted = onScene ? "rgba(255,255,255,0.8)" : colors.mutedForeground;
   const line = isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.14)";
   const field = isLight ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.06)";
   // The screen sits under the root SafeAreaView, so the keyboard offset is its
@@ -412,7 +419,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
       ? t("welcome.pickMore", { defaultValue: "Pick {{count}} more", count: MIN_INTERESTS - interests.length })
     : t("loginModal.continue");
 
-  const s = makeStyles(ink, muted, line, field);
+  const s = makeStyles(ink, muted, line, field, onScene);
   const Entering = dir === "fwd" ? FadeInRight : FadeInLeft;
 
   const card = (
@@ -709,12 +716,23 @@ const WelcomeCard: React.FC<{
   isLight: boolean;
 }> = ({ name, username, avatar, interests, following, typing, preview, ink, muted, line, field, isLight }) => {
   const { t } = useTranslation();
+  // Over scenery the card is the same clear glass as every other pane.
+  const kit = useKitColors();
+  const pane = kit.flat ? undefined : kit.cardMaterial;
+  const frosted = useCardFrost() && !!pane;
+  const cardFrost = useRef<FrostPlacer>(null);
+  const faceFrost = useRef<FrostPlacer>(null);
+  const placeFrost = () => { cardFrost.current?.place(); faceFrost.current?.place(); };
   const covers = interests.slice(0, 4);
   const initial = (name || username || "?").slice(0, 1).toUpperCase();
   const caret = <View style={{ width: 2, height: 18, backgroundColor: ink, marginLeft: 2 }} />;
   return (
-    <View style={[cardStyles.card, { borderColor: line, backgroundColor: isLight ? "#ffffff" : "#141418" }]}>
-      <View style={[cardStyles.banner, { backgroundColor: field }]}>
+    <View onLayout={frosted ? placeFrost : undefined} style={[cardStyles.card, { borderColor: line, backgroundColor: field }, pane, frosted && { backgroundColor: "transparent" }]}>
+      {frosted ? <CardFrost page placer={cardFrost} radius={Number(pane?.borderRadius ?? 16)} tint={pane?.backgroundColor} /> : null}
+      {/* The page turns its scenery down, and so does the copy in the glass. */}
+      {frosted && !isLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SCENE_SHADE }]} /> : null}
+      <OnPaneContext.Provider value={!!pane}>
+      <View style={cardStyles.banner}>
         {covers.map((id) => {
           const cover = topicCover(id);
           return (
@@ -730,7 +748,17 @@ const WelcomeCard: React.FC<{
         <View style={{ marginTop: -36, marginBottom: 8, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
           {avatar
             ? <Animated.View key={avatar} entering={ZoomIn.springify()}><SmartImage source={{ uri: avatar }} recyclingKey={avatar} style={[cardStyles.avatar, { borderColor: isLight ? "#fff" : "rgba(0,0,0,0.6)" }]} /></Animated.View>
-            : <View style={[cardStyles.avatar, { borderColor: isLight ? "#fff" : "rgba(0,0,0,0.6)", backgroundColor: isLight ? "#e4e4e7" : "#27272a", alignItems: "center", justifyContent: "center" }]}><Text style={{ color: muted, fontSize: 26, fontWeight: "700" }}>{initial}</Text></View>}
+            : (
+              <View style={[cardStyles.avatar, cardStyles.initial, pane
+                ? { borderWidth: 1, borderColor: pane.borderColor, backgroundColor: frosted ? "transparent" : covers.length ? kit.page : field }
+                : { borderColor: isLight ? "#fff" : "rgba(0,0,0,0.6)", backgroundColor: isLight ? "#e4e4e7" : "#27272a" }]}
+              >
+                {/* Its own piece of the scene, so a cover picture never shows through the empty photo. */}
+                {frosted ? <CardFrost page placer={faceFrost} radius={avatarRadius(76)} tint={kit.page} /> : null}
+                {frosted && !isLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SCENE_SHADE }]} /> : null}
+                <Text style={{ color: muted, fontSize: 26, fontWeight: "700" }}>{initial}</Text>
+              </View>
+            )}
           {preview && <Text style={{ color: muted, fontSize: 12, marginBottom: 4 }}>{t("welcome.preview", "Preview")}</Text>}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", minHeight: 28 }}>
@@ -754,6 +782,7 @@ const WelcomeCard: React.FC<{
           {following > 0 && <Text style={{ color: muted, fontSize: 13 }}><Text key={following} style={{ color: ink, fontWeight: "700" }}>{formatCount(following)}</Text> {t("welcome.card.following", "following")}</Text>}
         </View>
       </View>
+      </OnPaneContext.Provider>
     </View>
   );
 };
@@ -762,22 +791,24 @@ const cardStyles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
   banner: { height: 92, flexDirection: "row", overflow: "hidden" },
   avatar: { width: 76, height: 76, borderRadius: avatarRadius(76), borderWidth: 4 },
+  initial: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
   tag: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
 });
 
-function makeStyles(ink: string, muted: string, line: string, field: string) {
+function makeStyles(ink: string, muted: string, line: string, field: string, onScene?: TextStyle) {
+  const scene = { ...onScene, color: muted };
   return StyleSheet.create({
     dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 12, marginBottom: 18 },
     dot: { height: 6, width: 6, borderRadius: 3 },
-    title: { color: ink, fontSize: 26, lineHeight: 32, fontWeight: "700" },
-    sub: { color: muted, fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 18 },
-    label: { color: muted, fontSize: 13, fontWeight: "500", marginBottom: 8 },
+    title: { ...onScene, color: ink, fontSize: 26, lineHeight: 32, fontWeight: "700" },
+    sub: { ...scene, fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 18 },
+    label: { ...scene, fontSize: 13, fontWeight: "500", marginBottom: 8 },
     field: { height: 56, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 10 },
     fieldText: { flex: 1, color: ink, fontSize: 17, fontWeight: "600" },
     input: { height: 56, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, paddingHorizontal: 16, color: ink, fontSize: 20, fontWeight: "600" },
     inputRow: { height: 56, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 6 },
     inputText: { color: ink, fontSize: 20, fontWeight: "600" },
-    hint: { color: muted, fontSize: 13, marginTop: 8 },
+    hint: { ...scene, fontSize: 13, marginTop: 8 },
     ghost: { height: 52, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
     ghostText: { color: ink, fontSize: 15, fontWeight: "500" },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

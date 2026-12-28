@@ -8,6 +8,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { GIFT_TIERS, type TipTierKey } from "../config/gift-tiers";
+import { DHB_PRELISTING_USD } from "./subscription-pricing";
 import { storage } from "./storage";
 
 const ART = "https://riftn.com/gift-show";
@@ -56,6 +57,29 @@ export const chatLineGem = (messageId: string): string => `chat:${messageId}`;
 
 /** A story's diamond, kept apart from the posts' the same way. */
 export const storyGem = (storyId: string): string => `story:${storyId}`;
+
+/** A private tip's place, kept apart the same way. */
+export const dmTipGem = (messageId: string): string => `dm:${messageId}`;
+
+/** What a private tip weighs in tokens. One paid in dollars is worth what they buy. */
+export const dmTipSize = (amount: number, symbol?: string | null): number =>
+  symbol === "USDC" || symbol === "USDT" ? Math.round(Number(amount) / DHB_PRELISTING_USD) : Number(amount);
+
+/** A tip older than this has been seen: it doesn't fly again. */
+const DM_TIP_NEW_MS = 60_000;
+const dmFlights = new Map<string, number>();
+/** Takes the one flight a private tip gets. The line can be drawn again under a new id as the tip settles. */
+export function takeDmTipFlight(conversationId: string, amount: number, createdAt: string): boolean {
+  const now = Date.now();
+  const sent = new Date(createdAt).getTime();
+  if (!(now - sent < DM_TIP_NEW_MS)) return false;
+  const key = `${conversationId}:${Number(amount)}`;
+  const last = dmFlights.get(key);
+  // Our clock and the server's can differ by a few seconds.
+  if (last != null && sent <= last + 5_000) return false;
+  dmFlights.set(key, Math.max(now, sent));
+  return true;
+}
 
 let inAir = "";
 /** A gift is on its way to this diamond. A story waits for it to land. */
@@ -138,7 +162,9 @@ export function flyGiftToPost(postId: string, key: TipTierKey, gem: Gem, onLand:
     if (landed) return;
     landed = true;
     if (inAir === postId) inAir = "";
-    wearPostGift(postId, key);
+    // A private tip shows the gift its own amount bought: nothing to remember.
+    if (postId.startsWith("dm:")) listeners.forEach((tell) => tell());
+    else wearPostGift(postId, key);
     onLand();
   };
   const stage = stages[stages.length - 1];
