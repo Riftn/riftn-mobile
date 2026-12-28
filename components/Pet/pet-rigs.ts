@@ -15,6 +15,7 @@ export const PET_PAD = { x: 0.15, y: 0.22 };
 export const PET_LOOP = 3;
 
 const PARTS = 7;
+const LEGS = 5;
 const MOTES = 7;
 
 /** What moves, its root, its tip, half its width, and how far (degrees; a flame's strength; a swim's width). */
@@ -163,6 +164,54 @@ const RIGS: Record<PetLook, Part[][]> = {
 /** The teen dragon's tail flame sits under its wing. The wing leaves this circle alone. */
 const DRAGON_FLAME = [0.07, 0.54, 0.13];
 
+/**
+ * A leg that steps: hip, paw, half its width, when in the stride it goes (0 to 1),
+ * and 1 on the near side or -1 on the far side. A far leg that is mostly hidden
+ * wears the near one, `shift` along and a little darker, and its own bit is taken
+ * out of the painting (0).
+ */
+type Step = [hipX: number, hipY: number, pawX: number, pawY: number, half: number, when: number, side: 1 | 0 | -1, shift?: number];
+
+/** How a grounded stage gets about. A baby waddles, a grown pet walks, a lean one runs. */
+interface Gait {
+  /** Points covered by one full stride, at full size. */
+  stride: number;
+  /** How far the legs swing, in degrees. */
+  swing: number;
+  /** Points it rises in a stride, and how often. */
+  rise: number;
+  rises: number;
+  /** Degrees it rocks from side to side. */
+  rock: number;
+  /** Short legs that sit in the body bend with it; long ones swing free of it. */
+  soft?: true;
+  steps: Step[];
+}
+
+const GAITS: Record<PetLook, Record<number, Gait>> = {
+  halo: {
+    1: { stride: 10, swing: 14, rise: 1.5, rises: 2, rock: 5, soft: true, steps: [[0.3, 0.78, 0.3, 0.92, 0.11, 0, 1], [0.75, 0.78, 0.77, 0.92, 0.11, 0.5, 1]] },
+    2: { stride: 26, swing: 16, rise: 3, rises: 2, rock: 4, soft: true, steps: [[0.33, 0.68, 0.27, 0.86, 0.09, 0, 1], [0.55, 0.78, 0.57, 0.94, 0.09, 0.5, 1]] },
+    3: { stride: 74, swing: 20, rise: 7, rises: 1, rock: 0, steps: [[0.32, 0.55, 0.08, 0.72, 0.09, 0, 1], [0.36, 0.66, 0.21, 0.8, 0.07, 0.1, -1], [0.6, 0.6, 0.83, 0.94, 0.09, 0.5, 1], [0.78, 0.67, 0.95, 0.8, 0.08, 0.6, -1]] },
+    4: { stride: 58, swing: 15, rise: 2, rises: 2, rock: 0, steps: [[0.36, 0.6, 0.27, 0.93, 0.085, 0, 1], [0.5, 0.7, 0.57, 0.92, 0.07, 0.5, -1], [0.7, 0.6, 0.8, 0.95, 0.085, 0.25, 1], [0.7, 0.6, 0.8, 0.95, 0.085, 0.75, -1, 0.05], [0.88, 0.63, 0.86, 0.93, 0.045, 0, 0]] },
+  },
+  dragon: {
+    1: { stride: 10, swing: 14, rise: 1.5, rises: 2, rock: 5, soft: true, steps: [[0.17, 0.78, 0.17, 0.93, 0.09, 0, 1], [0.44, 0.76, 0.44, 0.94, 0.09, 0.5, 1], [0.62, 0.78, 0.62, 0.92, 0.08, 0, 1]] },
+    2: { stride: 26, swing: 15, rise: 3, rises: 2, rock: 4, soft: true, steps: [[0.35, 0.66, 0.27, 0.84, 0.1, 0, 1], [0.5, 0.78, 0.52, 0.95, 0.08, 0.5, 1]] },
+    4: { stride: 54, swing: 14, rise: 2, rises: 2, rock: 0, steps: [[0.3, 0.68, 0.245, 0.93, 0.085, 0, 1], [0.6, 0.76, 0.65, 0.91, 0.065, 0.5, -1], [0.55, 0.62, 0.475, 0.95, 0.09, 0.25, 1], [0.77, 0.66, 0.88, 0.93, 0.09, 0.75, -1]] },
+  },
+  serpent: {
+    1: { stride: 10, swing: 16, rise: 1.5, rises: 2, rock: 5, soft: true, steps: [[0.26, 0.76, 0.23, 0.88, 0.08, 0, 1], [0.46, 0.8, 0.45, 0.94, 0.08, 0.5, 1], [0.66, 0.79, 0.67, 0.93, 0.07, 0, 1]] },
+  },
+  wolf: {
+    1: { stride: 10, swing: 14, rise: 1.5, rises: 2, rock: 5, soft: true, steps: [[0.2, 0.82, 0.2, 0.95, 0.08, 0, 1], [0.43, 0.82, 0.43, 0.95, 0.08, 0.5, 1], [0.57, 0.82, 0.57, 0.94, 0.07, 0, 1]] },
+    2: { stride: 34, swing: 16, rise: 3, rises: 2, rock: 1.5, soft: true, steps: [[0.26, 0.74, 0.17, 0.9, 0.1, 0, 1], [0.48, 0.7, 0.44, 0.87, 0.09, 0.5, 1]] },
+    3: { stride: 74, swing: 18, rise: 7, rises: 1, rock: 0, steps: [[0.35, 0.5, 0.12, 0.72, 0.1, 0, 1], [0.57, 0.54, 0.93, 0.94, 0.08, 0.5, 1], [0.8, 0.62, 0.93, 0.84, 0.06, 0.6, -1]] },
+    4: { stride: 58, swing: 13, rise: 2, rises: 2, rock: 0, steps: [[0.36, 0.6, 0.28, 0.93, 0.09, 0, 1], [0.5, 0.66, 0.53, 0.87, 0.07, 0.5, -1], [0.62, 0.62, 0.635, 0.95, 0.09, 0.25, 1], [0.87, 0.66, 0.92, 0.93, 0.08, 0.75, -1]] },
+    5: { stride: 96, swing: 14, rise: 9, rises: 1, rock: 0, soft: true, steps: [[0.36, 0.6, 0.23, 0.93, 0.09, 0, 1], [0.48, 0.64, 0.45, 0.84, 0.07, 0.1, -1], [0.74, 0.58, 0.92, 0.84, 0.1, 0.5, 1]] },
+  },
+};
+
 /** Stages that fly or float. The rest run and leap. */
 const FLOATS: Record<PetLook, number[]> = { halo: [5], dragon: [3, 5], serpent: [2, 3, 4, 5], wolf: [] };
 /** Paintings that look to the left; every other one looks to the right. */
@@ -181,11 +230,15 @@ export function petFaces(look: PetLook, stage: number): 1 | -1 {
   return LOOKS_LEFT[look].includes(stage) ? -1 : 1;
 }
 
+/** Needs a `vec4 legArt(vec2 uv)` above it: the painting, 0 to 1 across. */
 export const PET_SHADER = `
 uniform vec2 uSize;
 uniform vec4 uA[7];
 uniform vec4 uB[7];
 uniform vec4 uC[7];
+uniform vec4 uHip[5];
+uniform vec4 uLeg[5];
+uniform vec4 uStep[5];
 uniform vec4 uBody;
 uniform vec3 uKeep;
 uniform vec4 uM[7];
@@ -215,13 +268,61 @@ vec2 bend(vec2 p) {
   }
   return d;
 }
-vec2 unbend(vec2 p) {
+vec2 breathe(vec2 p) {
   p.y = uSize.y - (uSize.y - p.y) * (1. - uBody.z);
   p.x += (p.x - uSize.x * .5) * uBody.z * .6;
+  return p;
+}
+vec2 unbend(vec2 p) {
+  p = breathe(p);
   vec2 q = p - bend(p);
   q = p - bend(q);
   q = p - bend(mix(q, p - bend(q), .7));
   return q;
+}
+float near(vec2 p, vec4 hip, vec4 leg) {
+  if (leg.x <= 0.) return 9.;
+  vec2 r = p - hip.xy;
+  float s = dot(r, hip.zw) / leg.x;
+  if (s < 0.) return 9.;
+  return length(vec2(r.y * hip.z - r.x * hip.w, max(0., s - 1.) * leg.x)) / leg.y;
+}
+float legless(vec2 p) {
+  float left = 1.;
+  for (int i = 0; i < 5; i++) {
+    if (uLeg[i].x <= 0.) continue;
+    float s = dot(p - uHip[i].xy, uHip[i].zw) / uLeg[i].x;
+    left *= 1. - ramp(.3, .5, s) * (1. - ramp(1.05, 1.2, near(p, uHip[i], uLeg[i])));
+  }
+  return left;
+}
+vec4 legs(vec2 box, float side, vec4 under) {
+  vec2 p = breathe(box);
+  vec4 all = under;
+  for (int i = 0; i < 5; i++) {
+    vec4 hip = uHip[i];
+    vec4 leg = uLeg[i];
+    vec4 go = uStep[i];
+    if (leg.x <= 0. || go.x * side <= 0.) continue;
+    vec2 to = p - vec2(go.z, 0.);
+    vec2 q = to;
+    for (int j = 0; j < 4; j++) {
+      vec2 r = q - hip.xy;
+      float s = clamp(dot(r, hip.zw) / leg.x, 0., 1.25);
+      float hold = ramp(0., .5, s);
+      float a = leg.w * sin(leg.z - s * .7) * hold;
+      float c = cos(a);
+      q = to - (vec2(r.x * c - r.y * sin(a), r.x * sin(a) + r.y * c) - r + hip.zw * leg.x * s * (1. / c - 1. - go.y * hold));
+    }
+    float d = near(q, hip, leg);
+    float other = 9.;
+    for (int j = 0; j < 5; j++) if (distance(uHip[j].xy, hip.xy) > .001) other = min(other, near(q, uHip[j], uLeg[j]));
+    float mine = (1. - ramp(1., 1.15, d)) * ramp(-.04, .04, other - d) * ramp(.02, .2, dot(q - hip.xy, hip.zw) / leg.x);
+    if (mine <= 0.) continue;
+    vec4 one = legArt(q / uSize) * mine;
+    all = vec4(one.rgb * go.w, one.a) + all * (1. - one.a);
+  }
+  return all;
 }
 vec4 motes(vec2 p) {
   vec4 o = vec4(0.);
@@ -239,6 +340,9 @@ vec4 motes(vec2 p) {
 
 export interface PetUniforms {
   uSize: number[];
+  uHip: number[];
+  uLeg: number[];
+  uStep: number[];
   uA: number[];
   uB: number[];
   uC: number[];
@@ -250,7 +354,7 @@ export interface PetUniforms {
 }
 
 /** The shader's numbers for a pet at a moment, given its painting's shape. */
-export function petUniforms(look: PetLook, stage: number, width: number, height: number, seconds: number, asleep: boolean): PetUniforms {
+export function petUniforms(look: PetLook, stage: number, width: number, height: number, seconds: number, asleep: boolean, stride = 0, going = 0): PetUniforms {
   "worklet";
   const long = Math.max(width, height) || 1;
   const ax = width / long;
@@ -297,10 +401,42 @@ export function petUniforms(look: PetLook, stage: number, width: number, height:
     } else if (kind === "leg") {
       often = beats;
       trail = 0;
-      power = leg;
+      power = leg * (1 - going);
     }
     uB.push(len, half * ax, (amount * Math.PI * power) / 180, trail);
     uC.push(turn * often, 0, 0, 0);
+  }
+  // Its paws push back along the ground and lift on their way forward again.
+  const uHip: number[] = [];
+  const uLeg: number[] = [];
+  const uStep: number[] = [];
+  const gait = going > 0 ? GAITS[look][stage] : undefined;
+  if (gait) {
+    const face = petFaces(look, stage);
+    for (const [hipX, hipY, pawX, pawY, half, when, side, shift = 0] of gait.steps) {
+      const x = hipX * ax;
+      const y = hipY * ay;
+      const dx = pawX * ax - x;
+      const dy = pawY * ay - y;
+      const len = Math.hypot(dx, dy) || 1;
+      const at = (stride + when) * Math.PI * 2;
+      const swing = (face * gait.swing * Math.PI * going) / 180;
+      const lift = 0.2 * going * Math.max(0, -Math.cos(at));
+      if (gait.soft) {
+        uA.push(x, y, dx / len, dy / len);
+        uB.push(len, half * ax, swing, 0.7);
+        uC.push(at, 0, 0, -lift);
+        continue;
+      }
+      uHip.push(x, y, dx / len, dy / len);
+      uLeg.push(len, half * ax, at, swing);
+      uStep.push(side, lift, shift * ax, shift ? 0.85 : 1);
+    }
+  }
+  while (uHip.length < LEGS * 4) {
+    uHip.push(0, 0, 0, 1);
+    uLeg.push(0, 0, 0, 0);
+    uStep.push(0, 0, 0, 1);
   }
   while (uA.length < PARTS * 4) {
     uA.push(0, 0, 1, 0);
@@ -326,6 +462,9 @@ export function petUniforms(look: PetLook, stage: number, width: number, height:
   const flame = look === "dragon" && stage === 3 ? DRAGON_FLAME : [0, 0, 0];
   return {
     uSize: [ax, ay],
+    uHip,
+    uLeg,
+    uStep,
     uA,
     uB,
     uC,
@@ -337,14 +476,14 @@ export function petUniforms(look: PetLook, stage: number, width: number, height:
   };
 }
 
-/** How far a stage wanders to the left, how high it gets, how long it is out, and how often it goes (seconds). */
+/** How far a stage wanders to the left, how high it flies, how long it is out, and how often it goes (seconds). */
 const WALKS = [
-  { far: 0, high: 0, out: 0, every: 8, leaps: 0 },
-  { far: 12, high: 8, out: 3, every: 8, leaps: 3 },
-  { far: 60, high: 12, out: 5.5, every: 11, leaps: 3 },
-  { far: 150, high: 30, out: 6.5, every: 13, leaps: 3 },
-  { far: 210, high: 46, out: 7.5, every: 15, leaps: 3 },
-  { far: 270, high: 92, out: 9, every: 17, leaps: 2 },
+  { far: 0, high: 0, out: 0, every: 8 },
+  { far: 14, high: 0, out: 4, every: 9 },
+  { far: 60, high: 0, out: 6, every: 12 },
+  { far: 150, high: 30, out: 6, every: 13 },
+  { far: 210, high: 30, out: 9, every: 18 },
+  { far: 270, high: 92, out: 9, every: 17 },
 ];
 
 export interface PetStep {
@@ -354,8 +493,9 @@ export interface PetStep {
   /** -1 looking left, 1 looking right, in between while it turns round. */
   dir: number;
   tilt: number;
-  wide: number;
-  tall: number;
+  /** Strides taken so far, and how much its legs are at it (0 standing, 1 on its way). */
+  stride: number;
+  going: number;
 }
 
 const smooth = (v: number) => {
@@ -366,7 +506,7 @@ const smooth = (v: number) => {
 
 /**
  * Where a pet is on its walk. The more it has grown the further and higher it
- * goes: a baby hops on the spot, a legend crosses the picture. It rests at home,
+ * goes: a baby waddles a few steps, a legend crosses the picture. It rests at home,
  * looking into the picture, for the rest of the time.
  */
 export function petStep(look: PetLook, stage: number, seconds: number, room: number): PetStep {
@@ -376,7 +516,7 @@ export function petStep(look: PetLook, stage: number, seconds: number, room: num
   const flying = FLOATS[look].includes(stage);
   const far = Math.min(walk.far, Math.max(0, room));
   const hover = flying ? -5 - 3 * Math.sin((seconds / PET_LOOP) * Math.PI * 2) : 0;
-  const still: PetStep = { x: 0, y: hover, dir: -1, tilt: 0, wide: 1, tall: 1 };
+  const still: PetStep = { x: 0, y: hover, dir: -1, tilt: 0, stride: 0, going: 0 };
   if (stage === 0) return { ...still, tilt: t > 5 && t < 6.6 ? Math.sin((t - 5) * 12) * 8 * Math.sin(((t - 5) / 1.6) * Math.PI) : 0 };
   const start = walk.every - walk.out;
   const u = (t - start) / walk.out;
@@ -394,12 +534,12 @@ export function petStep(look: PetLook, stage: number, seconds: number, room: num
   const speed = 4 * leg * (1 - leg);
   if (flying) {
     const rise = Math.sin(u * Math.PI);
-    return { x, y: hover - walk.high * rise * (0.75 + 0.25 * Math.cos(u * Math.PI * 4)), dir, tilt: -dir * 7 * speed * Math.cos(u * Math.PI), wide: 1, tall: 1 };
+    return { x, y: hover - walk.high * rise * (0.75 + 0.25 * Math.cos(u * Math.PI * 4)), dir, tilt: -dir * 7 * speed * Math.cos(u * Math.PI), stride: 0, going: 0 };
   }
-  // A shorter room gets smaller leaps, so it never hops high on the spot.
-  const spring = walk.high * (stage === 1 ? 1 : Math.max(0.3, far / walk.far));
-  const phase = leg * walk.leaps;
-  const hop = Math.abs(Math.sin(phase * Math.PI));
-  const land = Math.max(0, 1 - hop * 4);
-  return { x, y: -spring * hop, dir, tilt: dir * -9 * Math.cos((phase % 1) * Math.PI) * speed, wide: 1 + 0.07 * land, tall: 1 - 0.09 * land };
+  // Its strides are as long as the ground it covers, so its paws never slide.
+  const gait = GAITS[look][stage];
+  const stride = (far * smooth(leg)) / gait.stride;
+  const going = Math.min(1, speed * 1.6);
+  const lift = (1 - Math.cos(stride * gait.rises * Math.PI * 2)) / 2;
+  return { x, y: -gait.rise * lift * going, dir, tilt: gait.rock * Math.sin(stride * Math.PI * 2) * going, stride, going };
 }

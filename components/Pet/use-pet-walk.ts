@@ -27,11 +27,12 @@ export interface PetPose {
   /** 1 looking left, -1 looking right, in between while it turns round. */
   turn: number;
   tilt: number;
-  wide: number;
-  tall: number;
+  /** Strides taken, and how much its legs are at it. */
+  stride: number;
+  going: number;
 }
 
-const REST: PetPose = { x: 0, y: 0, turn: 1, tilt: 0, wide: 1, tall: 1 };
+const REST: PetPose = { x: 0, y: 0, turn: 1, tilt: 0, stride: 0, going: 0 };
 
 /** Space round the pet's home. */
 export interface PetRoom {
@@ -96,8 +97,8 @@ export function usePetWalk({ look, stage, asleep, hold, room }: Options): PetWal
       y: Math.max(step.y, -space.value.up) * away,
       turn: (-step.dir * side - 1) * away + 1,
       tilt: step.tilt * side * away,
-      wide: 1 + (step.wide - 1) * away,
-      tall: 1 + (step.tall - 1) * away,
+      stride: step.stride,
+      going: step.going * away,
     };
   }, walks);
 
