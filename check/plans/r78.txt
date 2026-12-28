@@ -1,0 +1,4 @@
+l01-live | link https://riftn.com/app/live ; wait 20 ; xy 360 700 ; wait 16 ; back ; wait 4
+l02-live | xy 360 1300 ; wait 16 ; back ; wait 4
+l03-live | xy 360 700 ; wait 9 ; swipe 360 1200 360 300 220 ; wait 14 ; back ; wait 4
+l04-live | xy 360 700 ; wait 14 ; back ; wait 4 ; xy 360 1300 ; wait 14 ; back ; wait 3
