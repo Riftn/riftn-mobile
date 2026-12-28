@@ -1,0 +1,6 @@
+l01-live | link https://riftn.com/app/live ; wait 20 ; xy 360 700 ; wait 16 ; back ; wait 4
+l02-live | xy 360 1300 ; wait 16 ; back ; wait 4
+l03-live | xy 360 700 ; wait 9 ; swipe 360 1200 360 300 220 ; wait 14 ; back ; wait 4
+d01-square | link https://riftn.com/app/stages ; wait 10 ; tap Walk in ; wait 26 ; shot sq ; back ; wait 4
+d02-rift | link https://riftn.com/app/arcade/riftoff ; wait 26 ; shot rift ; back ; wait 3
+d03-street | link https://riftn.com/app/arcade/street ; wait 22 ; shot street ; back ; wait 3
