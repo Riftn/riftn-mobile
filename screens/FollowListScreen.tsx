@@ -11,13 +11,14 @@ import {
   TouchableOpacity,
   TextInput,
   Keyboard,
+  StyleSheet,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useRoute, RouteProp, useNavigation } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useQueryClient } from "@tanstack/react-query";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { useUser } from "../context/AuthContext";
@@ -25,8 +26,6 @@ import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
   getFollowList,
   FollowListItem,
-  GetFollowListParams,
-  FollowListResponse,
   getFollowRequests,
   acceptFollowRequest,
   rejectFollowRequest,
@@ -36,14 +35,27 @@ import {
   followUsersBatch,
   FollowBatchResult,
   unfollowUser,
-  getNetworkCounts,
-  type NetworkCounts,
 } from "../services/user.service";
 import { muteUser, unmuteUser } from "../services/mute.service";
 import { blockUser } from "../services/block.service";
 import ReportModal from "../components/common/ReportModal";
 import NetworkPersonSheet, { type NetworkPersonAction } from "../components/Follow/NetworkPersonSheet";
-import NetworkLists, { type NetworkSort } from "../components/Follow/NetworkLists";
+import NetworkLists from "../components/Follow/NetworkLists";
+import {
+  dropFromLists,
+  dropPerson,
+  findPerson,
+  followedPeople,
+  patchPeople,
+  refreshNetwork,
+  useNetworkCounts,
+  useNetworkPeople,
+  useSavedNetworkSort,
+  warmNetworkPeople,
+  type NetworkSort,
+  type PeopleTab,
+  type PeopleView,
+} from "../hooks/useNetworkPeople";
 import { useFollowGroups, FAVORITES_GROUP_ID, type FollowGroup } from "../libs/follow-groups";
 import { KitButton, PageTabs, PageEmpty, PaneRow, ScenePane, useKitColors, useSideGap } from "../components/page/PageKit";
 import { useSceneText } from "../theme/sceneText";
@@ -68,8 +80,7 @@ import { haptic } from "../libs/haptics";
 import { toastError, toastInfo, toastWithAction } from "../libs/toast";
 import { holdPerson } from "../libs/item-menu";
 import NameBadge from "../components/common/NameBadge";
-import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
-import { newRows } from "../libs/feed-pages";
+import { PAGE_LEAD } from "../libs/pageLead";
 import { useAskAhead } from "../hooks/useAskAhead";
 import { SceneGlass } from "../components/page/tileGlass";
 import { personHandle, personName, someone } from "../libs/person-name";
@@ -93,19 +104,11 @@ type RouteParams = {
 
 type TabKey = "friends" | "following" | "followers" | "requests" | "lists";
 type SortOption = NetworkSort;
+/** What the tab bar can stand on: "Not following you back" is a filter with a tab of its own. */
+type PaneKey = TabKey | "notFollowingBack";
 type ListFilter = "all" | "notFollowingBack" | "notFollowedBack";
-/** Same key as web, so the pick is remembered per device. */
-const SORT_STORAGE_KEY = "riftn.networkSort.v1";
-const SORT_KEYS: SortOption[] = ["recent", "oldest", "joined", "az", "za"];
 /** @riftn: every member follows it, so its followers open on the earliest members. */
 const OFFICIAL_ACCOUNT_ADDRESS = "0x06da979225262715ed57449d0573329a1e685140";
-
-/** What the viewer's own relationship to a listed account is. */
-interface Relationship {
-  isFollowing: boolean;
-  followsYou: boolean;
-  isPending: boolean;
-}
 
 const SORT_OPTIONS: { key: SortOption; labelKey: string; icon: string }[] = [
   { key: "recent", labelKey: "network.sortRecent", icon: "time-outline" },
@@ -119,11 +122,8 @@ const PAGE_LIMIT = 20;
 /** People still to be drawn when the next page is asked for: a hard flick passes about seventy. */
 const PEOPLE_AHEAD = 48;
 
-// Fallback only. The API stamps every row with isFollowing/followsYou for the
-// authenticated viewer; if it ever answers without them we page the viewer's
-// own following list instead, capped so a phone never fires more than this.
-const FALLBACK_PAGES = 3;
-const FALLBACK_PAGE_SIZE = 100;
+/** How many rows one request may ask for when every page is read. */
+const WHOLE_LIST_PAGE = 100;
 const FOLLOW_BACK_ALL_REVEAL_THRESHOLD = 2;
 const BULK_FOLLOW_CONCURRENCY = 4;
 const BULK_FOLLOW_BATCH_SIZE = 50;
@@ -132,7 +132,6 @@ const lower = (value?: string | null) => (value || "").toLowerCase();
 
 interface FollowUserRowProps {
   item: FollowListItem;
-  relationship?: Relationship;
   isSelf: boolean;
   showFollowButton: boolean;
   onPress: (address: string) => void;
@@ -149,7 +148,7 @@ interface FollowUserRowProps {
 }
 
 const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
-  ({ item, relationship, isSelf, showFollowButton, onPress, onToggleFollow, onLongPress, allowSwipeUnfollow, isNew, showFollowsYou = true, onMore }) => {
+  ({ item, isSelf, showFollowButton, onPress, onToggleFollow, onLongPress, allowSwipeUnfollow, isNew, showFollowsYou = true, onMore }) => {
     const { t } = useTranslation();
     const { isMinimal } = useAppTheme();
     const user = item.user;
@@ -191,7 +190,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
           },
         ];
       }
-      if (allowSwipeUnfollow && relationship?.isFollowing) {
+      if (allowSwipeUnfollow && user.isFollowing) {
         return [
           {
             key: "unfollow",
@@ -203,7 +202,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
         ];
       }
       return [];
-    }, [isSelf, onLongPress, allowSwipeUnfollow, relationship?.isFollowing, user.address, onToggleFollow, item, t]);
+    }, [isSelf, onLongPress, allowSwipeUnfollow, user.isFollowing, user.address, onToggleFollow, item, t]);
 
     return (
       <SwipeableRow actions={swipeActions} backgroundClassName="bg-theme-background">
@@ -244,7 +243,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
                 @{user.username}
               </Text>
             )}
-            {showFollowsYou && relationship?.followsYou && !isSelf && (
+            {showFollowsYou && user.followsYou && !isSelf && (
               <View className="ml-2">
                 <Text className="text-theme-neutrals-400 text-xs">
                   {t("follow.followsYou")}
@@ -256,10 +255,10 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
 
         {showFollowButton && !isSelf ? (
           <GlassFollowButton
-            isFollowing={!!relationship?.isFollowing}
-            isPending={!!relationship?.isPending}
+            isFollowing={!!user.isFollowing}
+            isPending={!!user.isPending}
             isLoading={false}
-            followsYou={!!relationship?.followsYou}
+            followsYou={!!user.followsYou}
             onPress={handleFollow}
             style={{ minWidth: 88 }}
           />
@@ -353,6 +352,141 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
   }
 );
 
+/** One tab's box. It keeps its views and its place while another tab is in front. */
+function TabPane({ active, children }: { active: boolean; children: React.ReactNode }) {
+  return (
+    <View
+      // Always a view of its own, or its pictures blink as it is shown.
+      collapsable={false}
+      style={active ? paneStyles.front : paneStyles.behind}
+      pointerEvents={active ? "auto" : "none"}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? "auto" : "no-hide-descendants"}
+    >
+      {children}
+    </View>
+  );
+}
+
+const paneStyles = StyleSheet.create({
+  front: { flex: 1 },
+  behind: { ...StyleSheet.absoluteFillObject, opacity: 0 },
+});
+
+// Minimal: full-width hairline instead of a rule indented past the avatar.
+const RowLine: React.FC = () => {
+  const { isMinimal } = useAppTheme();
+  return (
+    <PaneRow first={false} last={false}>
+      {isMinimal ? (
+        <View style={{ height: 1, backgroundColor: MINIMAL_HAIRLINE }} />
+      ) : (
+        <View className="h-[1px] bg-theme-neutrals-800/50 ml-[96px]" />
+      )}
+    </PaneRow>
+  );
+};
+
+const personKey = (item: FollowListItem) => item.user.address;
+
+interface PeoplePaneProps extends Pick<FollowUserRowProps, "onPress" | "onToggleFollow" | "onMore" | "onLongPress"> {
+  active: boolean;
+  /** What the tab in front shows. A tab behind it keeps its own last one. */
+  view: PeopleView;
+  viewer?: string;
+  profile: string;
+  isOwner: boolean;
+  enabled: boolean;
+  refreshing: boolean;
+  onRefresh: () => void;
+  /** How many rows at the top are new. */
+  newCount: number;
+  newUsernames?: Set<string>;
+}
+
+/** One of the people tabs. While another tab is in front nothing the screen does redraws it. */
+const PeoplePane = React.memo(function PeoplePane({
+  active, view: current, viewer, profile, isOwner, enabled, refreshing, onRefresh, newCount, newUsernames,
+  onPress, onToggleFollow, onMore, onLongPress,
+}: PeoplePaneProps) {
+  const { t } = useTranslation();
+  const [view, setView] = useState(current);
+  if (active && view !== current) setView(current);
+  const people = useNetworkPeople(viewer, profile, view, active && enabled);
+  const { items, loadMore } = people;
+  // Whether a finger has moved this list yet.
+  const reading = useRef(false);
+  const startReading = useCallback(() => { reading.current = true; }, []);
+  const personDrawn = useAskAhead(items.length, loadMore, PEOPLE_AHEAD);
+  const ownFollowing = isOwner && view.tab === "following";
+
+  const renderItem = useCallback(({ item, index }: { item: FollowListItem; index: number }) => {
+    // Opening the list asks for what fills it. The rest once a finger moves it.
+    if (reading.current) personDrawn(index);
+    return (
+      <PaneRow first={index === 0} last={index === items.length - 1}><FollowUserRow
+        item={item}
+        isSelf={!!viewer && lower(item.user.address) === lower(viewer)}
+        showFollowButton={!!viewer}
+        onPress={onPress}
+        onToggleFollow={onToggleFollow}
+        onLongPress={onLongPress}
+        allowSwipeUnfollow={ownFollowing}
+        isNew={index < newCount || !!newUsernames?.has(lower(item.user.username))}
+        showFollowsYou={!isOwner || ownFollowing}
+        onMore={onMore}
+      /></PaneRow>
+    );
+  }, [items.length, viewer, onPress, onToggleFollow, onLongPress, onMore, isOwner, ownFollowing, newCount, newUsernames, personDrawn]);
+
+  const emptyText = () => {
+    if (view.search) return t("follow.noMatches", { query: view.search });
+    if (view.filter === "notFollowingBack") return t("network.noNotFollowingBack");
+    if (view.filter === "notFollowedBack") return t("network.noNotFollowedBack");
+    if (view.tab === "friends") return t("network.noFriends");
+    return view.tab === "followers" ? t("follow.noFollowersYet") : t("follow.notFollowingAnyone");
+  };
+
+  return (
+    <TabPane active={active}>
+      {people.isLoading ? <PageContentSkeleton count={10} /> : (
+        <FlatList
+          // Another sort, search or filter is another list: it starts at its top.
+          key={`${view.sort}|${view.filter ?? ""}|${view.search}`}
+          data={items}
+          renderItem={renderItem}
+          keyExtractor={personKey}
+          ItemSeparatorComponent={RowLine}
+          initialNumToRender={12}
+          maxToRenderPerBatch={10}
+          windowSize={9}
+          removeClippedSubviews={false}
+          onScrollBeginDrag={startReading}
+          onEndReached={loadMore}
+          onEndReachedThreshold={PAGE_LEAD}
+          refreshControl={
+            <DeHubRefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor="#fff"
+              progressBackgroundColor="#1a1a1a"
+            />
+          }
+          ListFooterComponent={people.isLoadingMore
+            ? <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
+            : <View className="h-6" />}
+          ListEmptyComponent={people.failed
+            ? <LoadErrorState art="communities" onRetry={() => void people.refetch()} />
+            : <PageEmpty icon="communities" title={emptyText()} />}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
+        />
+      )}
+    </TabPane>
+  );
+}, (before, after) => !before.active && !after.active);
+
 const HiddenFollowersMessage: React.FC = () => {
   const { t } = useTranslation();
   return <PageEmpty icon="lock" title={t("follow.privateTitle")} />;
@@ -404,40 +538,28 @@ const FollowListScreen: React.FC = () => {
   const { tile } = useFlatStyles();
   const sceneText = useSceneText();
   const isOfficialAccount = lower(address) === OFFICIAL_ACCOUNT_ADDRESS;
-  const [sortOption, setSortOption] = useState<SortOption>(
-    isOfficialAccount && activeTab === "followers" ? "oldest" : "recent"
-  );
   // The last sort picked on this device (web keeps the same key).
-  useEffect(() => {
-    if (isOfficialAccount) return;
-    AsyncStorage.getItem(SORT_STORAGE_KEY)
-      .then((saved) => {
-        if (saved && (SORT_KEYS as string[]).includes(saved)) setSortOption(saved as SortOption);
-      })
-      .catch(() => {});
-  }, [isOfficialAccount]);
-  useEffect(() => {
-    if (isOfficialAccount) setSortOption(activeTab === "followers" ? "oldest" : "recent");
-  }, [isOfficialAccount, activeTab]);
+  const savedSort = useSavedNetworkSort();
+  const [officialSort, setOfficialSort] = useState<SortOption | null>(null);
+  const defaultSort = useCallback(
+    (tab: TabKey): SortOption => (isOfficialAccount
+      ? tab === "followers" ? "oldest" : "recent"
+      : savedSort.sort ?? "recent"),
+    [isOfficialAccount, savedSort.sort],
+  );
+  const sortOption = (isOfficialAccount ? officialSort : null) ?? defaultSort(activeTab);
+  const sortReady = isOfficialAccount || savedSort.ready;
   const [listFilter, setListFilter] = useState<ListFilter>("all");
-  const [counts, setCounts] = useState<NetworkCounts | null>(null);
+  const queryClient = useQueryClient();
+  const counts = useNetworkCounts(viewerAddress, address);
   const [menuPerson, setMenuPerson] = useState<FollowListItem | null>(null);
   const [reportTarget, setReportTarget] = useState<{ address: string; name: string } | null>(null);
   const [openList, setOpenList] = useState<FollowGroup | null>(null);
-  const [hiddenRows, setHiddenRows] = useState<Set<string>>(() => new Set());
-  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } =
+  const { groups, ready: groupsReady, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } =
     useFollowGroups(isOwner ? viewerAddress : null);
   const [showSortPicker, setShowSortPicker] = useState(false);
 
-  const [data, setData] = useState<FollowListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  // First-page fetch failed — shown instead of the "no followers" empty state.
-  const [loadError, setLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [totalCount, setTotalCount] = useState(0);
   const [showFollowBackAll, setShowFollowBackAll] = useState(false);
   const [isFollowingBackAll, setIsFollowingBackAll] = useState(false);
   const [bulkFollowProgress, setBulkFollowProgress] = useState({ completed: 0, total: 0 });
@@ -453,19 +575,6 @@ const FollowListScreen: React.FC = () => {
   const followBackAnnouncedRef = useRef(false);
   /** Whether the confirm drawer is still up; closing it mid-run only hides it. */
   const followBackSheetOpenRef = useRef(false);
-  const dataRef = useRef<FollowListItem[]>([]);
-  const hasMoreRef = useRef(true);
-
-  // Viewer's own relationship to each listed account, keyed by lowercased address.
-  const [relationships, setRelationships] = useState<Record<string, Relationship>>({});
-  const followingSetRef = useRef<Set<string> | null>(null);
-  // Read by the follow handler so it can stay identity-stable. A handler that
-  // closes over the maps is rebuilt on every toggle, which re-renders every
-  // memoised row in the list instead of the one that changed.
-  const relationshipsRef = useRef(relationships);
-  relationshipsRef.current = relationships;
-  dataRef.current = data;
-  hasMoreRef.current = hasMore;
   // Follow taps never wait on the server. The row shows what was tapped at
   // once; `desiredFollowRef` holds the state the person last asked for and
   // `inFlightFollowRef` the rows with a call out, so a second tap while one is
@@ -479,6 +588,7 @@ const FollowListScreen: React.FC = () => {
   // Follow requests state
   const [requestsData, setRequestsData] = useState<FollowRequestItem[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
+  const requestsSeenRef = useRef(false);
   const [requestsRefreshing, setRequestsRefreshing] = useState(false);
   const [requestsPage, setRequestsPage] = useState(1);
   const [requestsHasMore, setRequestsHasMore] = useState(true);
@@ -492,18 +602,12 @@ const FollowListScreen: React.FC = () => {
   const isOwnFollowersList = isOwner && activeTab === "followers";
   const isOwnFriendsList = isOwner && activeTab === "friends";
 
-  // Tab counts. Refreshed a moment after anything that changes them.
-  const loadCounts = useCallback(() => {
-    getNetworkCounts(address)
-      .then(setCounts)
-      .catch((error) => console.warn("[FollowListScreen] network counts failed:", error));
-  }, [address]);
-  useEffect(() => { loadCounts(); }, [loadCounts]);
+  // Refreshed a moment after anything that changes the tabs.
   const countsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshCountsSoon = useCallback(() => {
     if (countsTimerRef.current) clearTimeout(countsTimerRef.current);
-    countsTimerRef.current = setTimeout(loadCounts, 800);
-  }, [loadCounts]);
+    countsTimerRef.current = setTimeout(() => refreshNetwork(queryClient, viewerAddress), 800);
+  }, [queryClient, viewerAddress]);
   useEffect(() => () => {
     if (countsTimerRef.current) clearTimeout(countsTimerRef.current);
   }, []);
@@ -531,10 +635,10 @@ const FollowListScreen: React.FC = () => {
       base.push({ key: "requests", label: t("follow.requests") });
     }
     if (isOwner) {
-      base.push({ key: "lists", label: t("network.lists"), count: groups.length });
+      base.push({ key: "lists", label: t("network.lists"), count: groupsReady ? groups.length : null });
     }
     return base;
-  }, [isOwner, isPrivateAccount, counts, groups.length, t]);
+  }, [isOwner, isPrivateAccount, counts, groups.length, groupsReady, t]);
 
   // Debounce search
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -545,188 +649,38 @@ const FollowListScreen: React.FC = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const getSortParams = useCallback((sort: SortOption): { sortBy?: 'createdAt' | 'username' | 'displayName' | 'joined'; sortOrder?: "asc" | "desc" } => {
-    switch (sort) {
-      case "recent":
-        return { sortBy: "createdAt", sortOrder: "desc" };
-      case "oldest":
-        return { sortBy: "createdAt", sortOrder: "asc" };
-      case "joined":
-        return { sortBy: "joined", sortOrder: "desc" };
-      case "az":
-        return { sortBy: "displayName", sortOrder: "asc" };
-      case "za":
-        return { sortBy: "displayName", sortOrder: "desc" };
-      default:
-        return {};
-    }
-  }, []);
+  const showsPeople = activeTab !== "requests" && activeTab !== "lists";
+  const view = useMemo<PeopleView>(() => ({
+    tab: showsPeople ? (activeTab as PeopleTab) : "following",
+    sort: sortOption,
+    search: showsPeople ? debouncedSearch.trim() : "",
+    filter: showsPeople && listFilter !== "all" ? listFilter : undefined,
+  }), [showsPeople, activeTab, sortOption, debouncedSearch, listFilter]);
+  const people = useNetworkPeople(viewerAddress, address, view, showsPeople && canViewList && sortReady);
+  const { items: data, hasMore, totalCount, isLoading: loading } = people;
+  const shownRef = useRef({ data, hasMore });
+  shownRef.current = { data, hasMore };
 
-  /**
-   * Older API builds answer the follow list with profile fields only. Rather
-   * than one is_following call per visible row, page the viewer's own following
-   * list once per screen and reuse it. Capped: this is a stopgap, not the path.
-   */
-  const ensureFollowingSet = useCallback(async (): Promise<Set<string>> => {
-    if (followingSetRef.current) return followingSetRef.current;
-    const set = new Set<string>();
-    if (!viewerAddress) {
-      followingSetRef.current = set;
-      return set;
-    }
-    try {
-      for (let p = 1; p <= FALLBACK_PAGES; p++) {
-        const res = await getFollowList({
-          address: viewerAddress,
-          type: "following",
-          page: p,
-          limit: FALLBACK_PAGE_SIZE,
-        });
-        for (const entry of res.result?.items || []) {
-          if (entry.user?.address) set.add(lower(entry.user.address));
-        }
-        if (!res.result?.pagination?.hasMore) break;
-      }
-    } catch (error) {
-      console.warn("[FollowListScreen] following cache failed:", error);
-    }
-    followingSetRef.current = set;
-    return set;
-  }, [viewerAddress]);
-
-  /**
-   * Fold a page of rows into the relationship map. Server flags win; what the
-   * list itself proves (your own following list means you follow every row)
-   * comes next; the cached set is the last resort.
-   */
-  const mergeRelationships = useCallback(
-    (items: FollowListItem[], followingSet?: Set<string> | null) => {
-      setRelationships((prev) => {
-        const next = { ...prev };
-        for (const entry of items) {
-          const user = entry.user;
-          const key = lower(user?.address);
-          if (!key) continue;
-
-          const serverFollowing = typeof user.isFollowing === "boolean" ? user.isFollowing : undefined;
-          const serverFollowsYou = typeof user.followsYou === "boolean" ? user.followsYou : undefined;
-
-          const cached = followingSet ? followingSet.has(key) : prev[key]?.isFollowing;
-          next[key] = {
-            isFollowing: isOwnFollowingList || isOwnFriendsList
-              ? serverFollowing ?? true
-              : serverFollowing ?? cached ?? false,
-            followsYou: isOwnFollowersList || isOwnFriendsList
-              ? serverFollowsYou ?? true
-              : serverFollowsYou ?? prev[key]?.followsYou ?? false,
-            isPending: prev[key]?.isPending ?? false,
-          };
-        }
-        return next;
-      });
-    },
-    [isOwnFollowingList, isOwnFollowersList, isOwnFriendsList]
-  );
-
-  // Whether a finger has moved this list yet.
-  const reading = useRef(false);
-  const startReading = useCallback(() => { reading.current = true; }, []);
-
-  const fetchData = useCallback(
-    async (pageNum: number, isRefresh = false) => {
-      if (!canViewList || activeTab === "requests" || activeTab === "lists") {
-        setLoading(false);
-        return;
-      }
-
-      if (pageNum === 1) {
-        if (isRefresh) {
-          setRefreshing(true);
-        } else {
-          setLoading(true);
-        }
-      } else {
-        setLoadingMore(true);
-      }
-
-      try {
-        const sortParams = getSortParams(sortOption);
-        const asked = growingPage(pageNum - 1, PAGE_LIMIT, MOST_TILES);
-        const params: GetFollowListParams = {
-          address,
-          type: activeTab as "friends" | "following" | "followers",
-          filter: listFilter === "all" ? undefined : listFilter,
-          page: asked.page + 1,
-          limit: asked.limit,
-          search: debouncedSearch || undefined,
-          sortBy: sortParams.sortBy,
-          sortOrder: sortParams.sortOrder,
-        };
-
-        const response: FollowListResponse = await getFollowList(params);
-        if (pageNum === 1) setLoadError(false);
-
-        if (response.result?.items) {
-          const items = response.result.items;
-          if (pageNum === 1) {
-            reading.current = false;
-            setData(items);
-          } else {
-            setData((prev) => [...prev, ...newRows(prev, items, (entry) => lower(entry.user.address))]);
-          }
-          setHasMore(response.result.pagination.hasMore);
-          setTotalCount(response.result.pagination.totalCount);
-          setPage(pageNum);
-
-          const missingFlags = items.some(
-            (entry) => typeof entry.user?.isFollowing !== "boolean"
-          );
-          if (missingFlags && !isOwnFollowingList && viewerAddress) {
-            mergeRelationships(items);
-            const set = await ensureFollowingSet();
-            mergeRelationships(items, set);
-          } else {
-            mergeRelationships(items);
-          }
-        }
-      } catch (error) {
-        console.error("[FollowListScreen] fetchData error:", error);
-        if (pageNum === 1) setLoadError(true);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-        setLoadingMore(false);
-      }
-    },
-    [
-      address,
-      activeTab,
-      debouncedSearch,
-      sortOption,
-      listFilter,
-      getSortParams,
-      canViewList,
-      mergeRelationships,
-      ensureFollowingSet,
-      isOwnFollowingList,
-      viewerAddress,
-    ]
-  );
-
-  // Initial load and refetch on tab/search/sort change
+  // Once the first tab is in, the others are read behind it.
+  const firstTabIn = sortReady && (!showsPeople || !loading);
+  const followersOpen = isOwner || !(hideFollowers || hideFollowersList);
+  const followingOpen = isOwner || !(hideFollowers || hideFollowingList);
   useEffect(() => {
-    if (activeTab === "requests" || activeTab === "lists") {
-      // Requests and Lists load their own rows.
-      return;
-    }
-    if (canViewList) {
-      setPage(1);
-      setHasMore(true);
-      fetchData(1);
-    } else {
-      setLoading(false);
-    }
-  }, [activeTab, debouncedSearch, sortOption, listFilter, fetchData, canViewList]);
+    if (!firstTabIn) return;
+    const views: PeopleView[] = [];
+    const add = (tab: PeopleTab, filter?: PeopleView["filter"]) => views.push({ tab, sort: defaultSort(tab), search: "", filter });
+    if (followersOpen && followingOpen) add("friends");
+    if (followingOpen) add("following");
+    if (followersOpen) add("followers");
+    if (isOwner) add("following", "notFollowingBack");
+    warmNetworkPeople(queryClient, viewerAddress, address, views);
+  }, [firstTabIn, followersOpen, followingOpen, isOwner, defaultSort, queryClient, viewerAddress, address]);
+
+  // Tabs opened before stay drawn behind the one in view, so going back to one
+  // shows it exactly as it was left.
+  const pane: PaneKey = listFilter === "notFollowingBack" ? "notFollowingBack" : activeTab;
+  const [visited, setVisited] = useState<PaneKey[]>([]);
+  if (canViewList && !visited.includes(pane)) setVisited([...visited, pane]);
 
   // Follow requests data fetching
   const fetchRequests = useCallback(
@@ -735,7 +689,7 @@ const FollowListScreen: React.FC = () => {
         if (isRefresh) {
           setRequestsRefreshing(true);
         } else {
-          setRequestsLoading(true);
+          setRequestsLoading(!requestsSeenRef.current);
         }
       } else {
         setRequestsLoadingMore(true);
@@ -747,6 +701,7 @@ const FollowListScreen: React.FC = () => {
         const pagination = response.pagination;
 
         if (pageNum === 1) {
+          requestsSeenRef.current = true;
           setRequestsData(items);
         } else {
           setRequestsData((prev) => [...prev, ...items]);
@@ -813,11 +768,8 @@ const FollowListScreen: React.FC = () => {
     if (followBackStreakRef.current < FOLLOW_BACK_ALL_REVEAL_THRESHOLD) return;
     setShowFollowBackAll(true);
     if (followBackAnnouncedRef.current) return;
-    const othersLeft = hasMoreRef.current || dataRef.current.some((item) => {
-      const key = lower(item.user.address);
-      const relationship = relationshipsRef.current[key];
-      return key !== tappedKey && !!relationship?.followsYou && !relationship.isFollowing && !relationship.isPending;
-    });
+    const othersLeft = shownRef.current.hasMore || shownRef.current.data.some(({ user }) =>
+      lower(user.address) !== tappedKey && user.followsYou && !user.isFollowing && !user.isPending);
     if (!othersLeft) return;
     followBackAnnouncedRef.current = true;
     playFollowBackChime();
@@ -836,7 +788,7 @@ const FollowListScreen: React.FC = () => {
       if (!viewerAddress || !target || key === lower(viewerAddress)) return;
       if (bulkFollowRef.current.has(key)) return;
 
-      const shown = relationshipsRef.current[key];
+      const shown = findPerson(queryClient, viewerAddress, key) ?? item.user;
       const wantFollow = !(shown?.isFollowing || shown?.isPending);
       const isFollowBack = isOwnFollowersList && !!shown?.followsYou && wantFollow;
       if (!isFollowBack) followBackStreakRef.current = 0;
@@ -844,14 +796,7 @@ const FollowListScreen: React.FC = () => {
 
       // The row flips on this frame. Nothing else in the list changes.
       desiredFollowRef.current[key] = wantFollow;
-      setRelationships((prev) => ({
-        ...prev,
-        [key]: {
-          isFollowing: wantFollow,
-          followsYou: prev[key]?.followsYou ?? false,
-          isPending: false,
-        },
-      }));
+      patchPeople(queryClient, viewerAddress, { [key]: { isFollowing: wantFollow, isPending: false } });
 
       // A call is already out for this row: it picks up the new wish when it
       // lands, so taps never stack up requests or get dropped.
@@ -868,11 +813,9 @@ const FollowListScreen: React.FC = () => {
             if (next) {
               const res = await followUser(viewerAddress, target);
               serverPending = res.status === "pending";
-              if (!serverPending) followingSetRef.current?.add(key);
             } else {
               await unfollowUser(viewerAddress, target);
               serverPending = false;
-              followingSetRef.current?.delete(key);
             }
             serverFollowing = next;
           } catch (e) {
@@ -904,22 +847,10 @@ const FollowListScreen: React.FC = () => {
         refreshCountsSoon();
         // Settle the row on what the server holds: a private account answers
         // "Requested", and a failed call puts the old state back.
-        setRelationships((prev) => {
-          const row = prev[key];
-          const isFollowing = serverFollowing && !serverPending;
-          if (row && row.isFollowing === isFollowing && !!row.isPending === serverPending) return prev;
-          return {
-            ...prev,
-            [key]: {
-              isFollowing,
-              followsYou: row?.followsYou ?? false,
-              isPending: serverPending,
-            },
-          };
-        });
+        patchPeople(queryClient, viewerAddress, { [key]: { isFollowing: serverFollowing && !serverPending, isPending: serverPending } });
       }
     },
-    [isOwnFollowersList, recordFollowBack, viewerAddress, t, refreshCountsSoon]
+    [isOwnFollowersList, recordFollowBack, viewerAddress, t, refreshCountsSoon, queryClient]
   );
 
   const getEntireFollowList = useCallback(async (type: "followers" | "following") => {
@@ -933,7 +864,7 @@ const FollowListScreen: React.FC = () => {
         address: viewerAddress,
         type,
         page: pageNum,
-        limit: FALLBACK_PAGE_SIZE,
+        limit: WHOLE_LIST_PAGE,
         sortBy: "createdAt",
         sortOrder: "desc",
       });
@@ -955,12 +886,9 @@ const FollowListScreen: React.FC = () => {
     const followingAddresses = new Set(
       allFollowing.map((entry) => lower(entry.user.address)),
     );
-    followingSetRef.current?.forEach((entry) => followingAddresses.add(entry));
-    Object.entries(relationshipsRef.current).forEach(([key, relationship]) => {
-      if (relationship.isFollowing || relationship.isPending) followingAddresses.add(key);
-    });
+    followedPeople(queryClient, viewerAddress).forEach((entry) => followingAddresses.add(entry));
 
-    const candidates = Array.from(
+    return Array.from(
       new Map(
         allFollowers
           .filter((entry) => {
@@ -970,10 +898,7 @@ const FollowListScreen: React.FC = () => {
           .map((entry) => [lower(entry.user.address), entry]),
       ).values(),
     );
-
-    followingSetRef.current ??= followingAddresses;
-    return candidates;
-  }, [getEntireFollowList, viewerAddress]);
+  }, [getEntireFollowList, queryClient, viewerAddress]);
 
   /** Follow every candidate back; resolves with how many worked and failed. */
   const runFollowBackAll = useCallback(async (candidates: FollowListItem[]) => {
@@ -1007,21 +932,14 @@ const FollowListScreen: React.FC = () => {
           continue;
         }
         const byAddress = new Map(results.map((result) => [lower(result.address), result]));
-        setRelationships((prev) => {
-          const next = { ...prev };
-          keys.forEach((key) => {
-            const result = byAddress.get(key);
-            if (!result?.ok) return;
-            const isPending = result.status === "pending";
-            next[key] = { isFollowing: !isPending, followsYou: true, isPending };
-          });
-          return next;
-        });
+        const followed: Parameters<typeof patchPeople>[2] = {};
         keys.forEach((key) => {
           const result = byAddress.get(key);
-          if (!result?.ok) failed += 1;
-          else if (result.status !== "pending") followingSetRef.current?.add(key);
+          if (!result?.ok) { failed += 1; return; }
+          const isPending = result.status === "pending";
+          followed[key] = { isFollowing: !isPending, followsYou: true, isPending };
         });
+        patchPeople(queryClient, viewerAddress, followed);
         completed += chunk.length;
         nextIndex += chunk.length;
         setBulkFollowProgress({ completed, total: candidates.length });
@@ -1037,15 +955,7 @@ const FollowListScreen: React.FC = () => {
           try {
             const response = await followUser(viewerAddress, target);
             const isPending = response.status === "pending";
-            setRelationships((prev) => ({
-              ...prev,
-              [key]: {
-                isFollowing: !isPending,
-                followsYou: true,
-                isPending,
-              },
-            }));
-            if (!isPending) followingSetRef.current?.add(key);
+            patchPeople(queryClient, viewerAddress, { [key]: { isFollowing: !isPending, followsYou: true, isPending } });
           } catch (error) {
             failed += 1;
             console.error("[FollowListScreen] follow back all error:", error);
@@ -1063,6 +973,7 @@ const FollowListScreen: React.FC = () => {
           () => worker(),
         ),
       );
+      refreshCountsSoon();
       return { followed: candidates.length - failed, failed };
     } catch (error) {
       console.error("[FollowListScreen] follow back all error:", error);
@@ -1070,7 +981,7 @@ const FollowListScreen: React.FC = () => {
     } finally {
       setIsFollowingBackAll(false);
     }
-  }, [isFollowingBackAll, viewerAddress]);
+  }, [isFollowingBackAll, queryClient, refreshCountsSoon, viewerAddress]);
 
   /** Tap: count who's left, then ask in a small drawer. Nothing is followed until Follow back. */
   const handleFollowBackAll = useCallback(async () => {
@@ -1122,70 +1033,45 @@ const FollowListScreen: React.FC = () => {
   }, []);
 
   const handleRemoveFollower = useCallback((followerAddress: string) => {
-    const targetItem = data.find(
-      (d) => lower(d.user.address) === lower(followerAddress)
-    );
-    const displayName =
-      targetItem?.user.displayName || targetItem?.user.username || t("follow.thisUser");
-    setRemoveTarget({ address: followerAddress, displayName });
-  }, [data, t]);
+    const person = findPerson(queryClient, viewerAddress, followerAddress);
+    setRemoveTarget({ address: followerAddress, displayName: person?.displayName || person?.username || t("follow.thisUser") });
+  }, [queryClient, viewerAddress, t]);
 
   const handleConfirmRemoveFollower = useCallback(async () => {
     if (!removeTarget) return;
     const { address: followerAddress } = removeTarget;
-    const targetItem = data.find(
-      (d) => lower(d.user.address) === lower(followerAddress)
-    );
 
     setRemoveTarget(null);
 
-    // Optimistic removal from lists that only hold people who follow you.
-    const dropsRow = activeTab === "followers" || activeTab === "friends";
-    if (dropsRow) {
-      setData((prev) => prev.filter(
-        (d) => lower(d.user.address) !== lower(followerAddress)
-      ));
-      setTotalCount((prev) => Math.max(0, prev - 1));
-    }
+    // Gone at once from the tabs that only hold people who follow you.
+    const putBack = dropPerson(queryClient, viewerAddress, address, followerAddress, ["followers", "friends"]);
     try {
       await removeFollower(followerAddress);
-      setRelationships((prev) => prev[lower(followerAddress)]
-        ? { ...prev, [lower(followerAddress)]: { ...prev[lower(followerAddress)], followsYou: false } }
-        : prev);
+      patchPeople(queryClient, viewerAddress, { [lower(followerAddress)]: { followsYou: false } });
       toastInfo(t("network.removedFollower", { name: removeTarget.displayName }));
       refreshCountsSoon();
     } catch (e) {
       console.error("[FollowListScreen] removeFollower error:", e);
       reportActionError(e, t("network.actionFailed"));
-      if (targetItem && dropsRow) {
-        setData((prev) => [targetItem, ...prev]);
-        setTotalCount((prev) => prev + 1);
-      }
+      putBack();
     }
-  }, [removeTarget, data, t, refreshCountsSoon, activeTab]);
+  }, [removeTarget, queryClient, viewerAddress, address, t, refreshCountsSoon]);
 
+  const { refetch: refetchPeople } = people;
   const handleRefresh = useCallback(() => {
     if (activeTab === "requests") {
       fetchRequests(1, true);
       return;
     }
     if (canViewList) {
-      followingSetRef.current = null;
-      fetchData(1, true);
+      setRefreshing(true);
+      void refetchPeople().finally(() => setRefreshing(false));
     }
-  }, [fetchData, fetchRequests, canViewList, activeTab]);
+  }, [refetchPeople, fetchRequests, canViewList, activeTab]);
 
-  const handleLoadMore = useCallback(() => {
-    if (activeTab === "requests") {
-      if (!requestsLoadingMore && requestsHasMore && !requestsLoading) {
-        fetchRequests(requestsPage + 1);
-      }
-      return;
-    }
-    if (!loadingMore && hasMore && !loading && canViewList) {
-      fetchData(page + 1);
-    }
-  }, [activeTab, loadingMore, hasMore, loading, page, fetchData, canViewList, requestsLoadingMore, requestsHasMore, requestsLoading, requestsPage, fetchRequests]);
+  const handleMoreRequests = useCallback(() => {
+    if (!requestsLoadingMore && requestsHasMore && !requestsLoading) fetchRequests(requestsPage + 1);
+  }, [requestsLoadingMore, requestsHasMore, requestsLoading, requestsPage, fetchRequests]);
 
   const handleUserPress = useCallback(
     (userAddress: string) => {
@@ -1203,13 +1089,15 @@ const FollowListScreen: React.FC = () => {
     followBackStreakRef.current = 0;
     followBackAnnouncedRef.current = false;
     setShowFollowBackAll(false);
+    setOfficialSort(null);
   }, [setSearchQuery, searchQuery]);
 
+  const { save: saveSort } = savedSort;
   const handleSortChange = useCallback((option: SortOption) => {
-    setSortOption(option);
+    if (isOfficialAccount) setOfficialSort(option);
+    else saveSort(option);
     setShowSortPicker(false);
-    if (!isOfficialAccount) AsyncStorage.setItem(SORT_STORAGE_KEY, option).catch(() => {});
-  }, [isOfficialAccount]);
+  }, [isOfficialAccount, saveSort]);
 
   const handleMore = useCallback((item: FollowListItem) => {
     Keyboard.dismiss();
@@ -1268,10 +1156,10 @@ const FollowListScreen: React.FC = () => {
           return;
         case "unfollow":
           close();
-          if (!relationshipsRef.current[key]?.isFollowing && !relationshipsRef.current[key]?.isPending) return;
+          if (!followedPeople(queryClient, viewerAddress).has(key)) return;
           handleToggleFollow(item);
           toastWithAction("success", t("network.unfollowed", { name }), t("common.undo"), () => {
-            if (!relationshipsRef.current[key]?.isFollowing) handleToggleFollow(item);
+            if (!findPerson(queryClient, viewerAddress, key)?.isFollowing) handleToggleFollow(item);
           });
           return;
         case "removeFollower":
@@ -1287,9 +1175,8 @@ const FollowListScreen: React.FC = () => {
           try {
             await blockUser(target.address);
             haptic.success();
-            setHiddenRows((prev) => new Set(prev).add(key));
-            setData((prev) => prev.filter((d) => lower(d.user.address) !== key));
-            setTotalCount((prev) => Math.max(0, prev - 1));
+            dropPerson(queryClient, viewerAddress, address, key, ["friends", "following", "followers"]);
+            dropFromLists(queryClient, viewerAddress, key);
             toastInfo(t("network.blocked", { name }));
             refreshCountsSoon();
           } catch (e) {
@@ -1298,7 +1185,7 @@ const FollowListScreen: React.FC = () => {
           return;
       }
     },
-    [handleToggleFollow, navigation, openList, refreshCountsSoon, showUserProfile, t, toggleFavorite, toggleMember]
+    [handleToggleFollow, navigation, openList, refreshCountsSoon, showUserProfile, t, toggleFavorite, toggleMember, queryClient, viewerAddress, address]
   );
 
   const handleToggleList = useCallback((groupId: string, address: string) => {
@@ -1325,85 +1212,20 @@ const FollowListScreen: React.FC = () => {
   const marksNew = isOwnFollowersList && (newCount > 0 || newUsernameSet.size > 0);
   const topRowsAreNew = marksNew && sortOption === "recent" && !debouncedSearch;
 
-  const personDrawn = useAskAhead(data.length, handleLoadMore, PEOPLE_AHEAD);
-  const renderItem = useCallback(
-    ({ item, index }: { item: FollowListItem; index: number }) => {
-      // Opening the list asks for what fills it. The rest once a finger moves it.
-      if (reading.current) personDrawn(index);
-      const key = lower(item.user.address);
-      const isNew = marksNew && (
-        newUsernameSet.has(lower(item.user.username)) ||
-        (topRowsAreNew && index < newCount)
-      );
-      return (
-        <PaneRow first={index === 0} last={index === data.length - 1}><FollowUserRow
-          item={item}
-          relationship={relationships[key]}
-          isSelf={!!viewerAddress && key === lower(viewerAddress)}
-          showFollowButton={!!viewerAddress}
-          onPress={handleUserPress}
-          onToggleFollow={handleToggleFollow}
-          onLongPress={isOwnFollowersList ? handleRemoveFollower : undefined}
-          allowSwipeUnfollow={isOwner && activeTab === "following"}
-          isNew={isNew}
-          showFollowsYou={!isOwner || activeTab === "following"}
-          onMore={viewerAddress ? handleMore : undefined}
-        /></PaneRow>
-      );
-    },
-    [
-      data.length,
-      handleMore,
-      marksNew,
-      newUsernameSet,
-      topRowsAreNew,
-      newCount,
-      handleUserPress,
-      handleToggleFollow,
-      handleRemoveFollower,
-      isOwnFollowersList,
-      isOwner,
-      activeTab,
-      relationships,
-      viewerAddress,
-      personDrawn,
-    ]
-  );
-
   // Rows inside a saved list (Lists tab): all people you follow.
   const renderListPerson = useCallback(
-    (item: FollowListItem) => {
-      const key = lower(item.user.address);
-      return (
-        <FollowUserRow
-          item={item}
-          relationship={relationships[key]}
-          isSelf={!!viewerAddress && key === lower(viewerAddress)}
-          showFollowButton={!!viewerAddress}
-          onPress={handleUserPress}
-          onToggleFollow={handleToggleFollow}
-          onMore={handleMore}
-        />
-      );
-    },
-    [relationships, viewerAddress, handleUserPress, handleToggleFollow, handleMore]
+    (item: FollowListItem) => (
+      <FollowUserRow
+        item={item}
+        isSelf={!!viewerAddress && lower(item.user.address) === lower(viewerAddress)}
+        showFollowButton={!!viewerAddress}
+        onPress={handleUserPress}
+        onToggleFollow={handleToggleFollow}
+        onMore={handleMore}
+      />
+    ),
+    [viewerAddress, handleUserPress, handleToggleFollow, handleMore]
   );
-
-  const handleListMembersLoaded = useCallback((items: FollowListItem[]) => {
-    setRelationships((prev) => {
-      const next = { ...prev };
-      for (const entry of items) {
-        const key = lower(entry.user.address);
-        if (!key) continue;
-        next[key] = {
-          isFollowing: typeof entry.user.isFollowing === "boolean" ? entry.user.isFollowing : prev[key]?.isFollowing ?? true,
-          followsYou: typeof entry.user.followsYou === "boolean" ? entry.user.followsYou : prev[key]?.followsYou ?? false,
-          isPending: prev[key]?.isPending ?? false,
-        };
-      }
-      return next;
-    });
-  }, []);
 
   const renderRequestItem = useCallback(
     ({ item, index }: { item: FollowRequestItem; index: number }) => (
@@ -1419,47 +1241,7 @@ const FollowListScreen: React.FC = () => {
     [requestsData.length, handleAcceptRequest, handleRejectRequest, handleUserPress]
   );
 
-  const keyExtractor = useCallback((item: FollowListItem) => item.user.address, []);
   const requestKeyExtractor = useCallback((item: FollowRequestItem) => item.requestId, []);
-
-  // Minimal: full-width hairline instead of a rule indented past the avatar.
-  const ItemSeparatorComponent = useCallback(() => (
-    <PaneRow first={false} last={false}>
-      {isMinimal ? (
-        <View style={{ height: 1, backgroundColor: MINIMAL_HAIRLINE }} />
-      ) : (
-        <View className="h-[1px] bg-theme-neutrals-800/50 ml-[96px]" />
-      )}
-    </PaneRow>
-  ), [isMinimal]);
-
-  const ListFooterComponent = useMemo(() => {
-    if (loadingMore) {
-      return (
-        <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
-      );
-    }
-    return <View className="h-6" />;
-  }, [loadingMore]);
-
-  const ListEmptyComponent = useMemo(() => {
-    if (loading) return null;
-    if (loadError) {
-      return <LoadErrorState art="communities" onRetry={() => fetchData(1)} />;
-    }
-    const message = debouncedSearch
-      ? t("follow.noMatches", { query: debouncedSearch })
-      : listFilter === "notFollowingBack"
-        ? t("network.noNotFollowingBack")
-        : listFilter === "notFollowedBack"
-          ? t("network.noNotFollowedBack")
-          : activeTab === "friends"
-            ? t("network.noFriends")
-            : activeTab === "followers"
-              ? t("follow.noFollowersYet")
-              : t("follow.notFollowingAnyone");
-    return <PageEmpty icon="communities" title={message} />;
-  }, [loading, loadError, fetchData, debouncedSearch, activeTab, listFilter, t]);
 
   // Same name as the menu tile that opens it.
   const headerTitle = isOwner
@@ -1468,15 +1250,11 @@ const FollowListScreen: React.FC = () => {
   const filterOptions: { id: ListFilter; label: string }[] | null = isOwnFollowersList
       ? [{ id: "all", label: t("network.filterAll") }, { id: "notFollowedBack", label: t("network.notFollowedBack") }]
       : null;
-  const hasVisibleFollowBacks = data.some((item) => {
-    const key = lower(item.user.address);
-    const relationship = relationships[key];
-    return !!relationship?.followsYou && !relationship.isFollowing && !relationship.isPending;
-  });
+  const hasVisibleFollowBacks = data.some(({ user }) => user.followsYou && !user.isFollowing && !user.isPending);
+  const menuState = menuPerson ? findPerson(queryClient, viewerAddress, menuPerson.user.address) ?? menuPerson.user : null;
 
   const followBackButtonVisible = isOwnFollowersList && (listFilter === "notFollowedBack" || showFollowBackAll)
     && (hasVisibleFollowBacks || hasMore || isFollowingBackAll || isFindingFollowBacks);
-
 
   return (
     <View
@@ -1539,63 +1317,7 @@ const FollowListScreen: React.FC = () => {
       </ScenePane>
 
       {/* Content */}
-      {activeTab === "lists" && isOwner && viewerAddress ? (
-        <NetworkLists
-          viewerAddress={viewerAddress}
-          groups={groups}
-          sort={sortOption}
-          onCreate={(name) => { if (createGroup(name)) haptic.success(); }}
-          onRename={renameGroup}
-          onDelete={deleteGroup}
-          onMove={moveGroup}
-          onOpenList={setOpenList}
-          onMembersLoaded={handleListMembersLoaded}
-          renderPerson={renderListPerson}
-          ItemSeparatorComponent={ItemSeparatorComponent}
-          hidden={hiddenRows}
-          onAddMembers={addMembers}
-          onRemoveMembers={removeMembers}
-          onToast={toastInfo}
-        />
-      ) : !canViewList ? (
-        <HiddenFollowersMessage />
-      ) : activeTab === "requests" ? (
-        /* Requests Tab Content */
-        requestsLoading ? (
-          <PageContentSkeleton count={8} />
-        ) : (
-          <FlatList
-            data={requestsData}
-            renderItem={renderRequestItem}
-            keyExtractor={requestKeyExtractor}
-            ItemSeparatorComponent={ItemSeparatorComponent}
-            initialNumToRender={12}
-            maxToRenderPerBatch={10}
-            windowSize={9}
-            removeClippedSubviews={false}
-            onEndReached={handleLoadMore}
-            onEndReachedThreshold={PAGE_LEAD}
-            refreshControl={
-              <DeHubRefreshControl
-                refreshing={requestsRefreshing}
-                onRefresh={handleRefresh}
-                tintColor="#fff"
-                progressBackgroundColor="#1a1a1a"
-              />
-            }
-            ListFooterComponent={
-              requestsLoadingMore ? (
-                <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
-              ) : null
-            }
-            ListEmptyComponent={
-              <PageEmpty icon="communities" title={t("follow.noRequests")} />
-            }
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
-          />
-        )
-      ) : (
+      {showsPeople && canViewList ? (
         <>
           {/* Search and Sort Row */}
           <View className="py-3 flex-row items-center gap-3" style={side}>
@@ -1706,47 +1428,101 @@ const FollowListScreen: React.FC = () => {
               {t("network.peopleCount", { count: totalCount, n: formatCount(totalCount) })}
             </Text>
           ) : null}
-
-          {/* List */}
-          {loading ? (
-            <PageContentSkeleton count={10} />
-          ) : (
-            <FlatList
-              data={data}
-              renderItem={renderItem}
-              keyExtractor={keyExtractor}
-              ItemSeparatorComponent={ItemSeparatorComponent}
-              initialNumToRender={12}
-              maxToRenderPerBatch={10}
-              windowSize={9}
-              removeClippedSubviews={false}
-              onScrollBeginDrag={startReading}
-              onEndReached={handleLoadMore}
-              onEndReachedThreshold={PAGE_LEAD}
-              refreshControl={
-                <DeHubRefreshControl
-                  refreshing={refreshing}
-                  onRefresh={handleRefresh}
-                  tintColor="#fff"
-                  progressBackgroundColor="#1a1a1a"
-                />
-              }
-              ListFooterComponent={ListFooterComponent}
-              ListEmptyComponent={ListEmptyComponent}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
-            />
-          )}
         </>
-      )}
+      ) : null}
+      <View className="flex-1">
+        {canViewList ? null : <HiddenFollowersMessage />}
+        {visited.map((key) => {
+          const active = key === pane;
+          if (key === "lists") {
+            return isOwner && viewerAddress ? (
+              <TabPane key={key} active={active}>
+                <NetworkLists
+                  active={active}
+                  viewerAddress={viewerAddress}
+                  groups={groups}
+                  ready={groupsReady}
+                  sort={sortOption}
+                  onCreate={(name) => { if (createGroup(name)) haptic.success(); }}
+                  onRename={renameGroup}
+                  onDelete={deleteGroup}
+                  onMove={moveGroup}
+                  onOpenList={setOpenList}
+                  renderPerson={renderListPerson}
+                  ItemSeparatorComponent={RowLine}
+                  onAddMembers={addMembers}
+                  onRemoveMembers={removeMembers}
+                  onToast={toastInfo}
+                />
+              </TabPane>
+            ) : null;
+          }
+          if (key === "requests") {
+            return (
+              <TabPane key={key} active={active}>
+                {requestsLoading ? <PageContentSkeleton count={8} /> : (
+                <FlatList
+                  data={requestsData}
+                  renderItem={renderRequestItem}
+                  keyExtractor={requestKeyExtractor}
+                  ItemSeparatorComponent={RowLine}
+                  initialNumToRender={12}
+                  maxToRenderPerBatch={10}
+                  windowSize={9}
+                  removeClippedSubviews={false}
+                  onEndReached={handleMoreRequests}
+                  onEndReachedThreshold={PAGE_LEAD}
+                  refreshControl={
+                    <DeHubRefreshControl
+                      refreshing={requestsRefreshing}
+                      onRefresh={handleRefresh}
+                      tintColor="#fff"
+                      progressBackgroundColor="#1a1a1a"
+                    />
+                  }
+                  ListFooterComponent={
+                    requestsLoadingMore ? (
+                      <PageContentSkeleton section pane round count={2} style={{ paddingVertical: 12 }} />
+                    ) : null
+                  }
+                  ListEmptyComponent={
+                    <PageEmpty icon="communities" title={t("follow.noRequests")} />
+                  }
+                  showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{ flexGrow: 1, paddingBottom: TAB_BAR_PAGE_END }}
+                />
+                )}
+              </TabPane>
+            );
+          }
+          return (
+            <PeoplePane
+              key={key}
+              active={active}
+              view={view}
+              viewer={viewerAddress}
+              profile={address}
+              isOwner={isOwner}
+              enabled={canViewList && sortReady}
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              newCount={topRowsAreNew ? newCount : 0}
+              newUsernames={marksNew ? newUsernameSet : undefined}
+              onPress={handleUserPress}
+              onToggleFollow={handleToggleFollow}
+              onLongPress={isOwnFollowersList ? handleRemoveFollower : undefined}
+              onMore={viewerAddress ? handleMore : undefined}
+            />
+          );
+        })}
+      </View>
 
       <NetworkPersonSheet
         person={menuPerson}
         onClose={() => setMenuPerson(null)}
         isOwner={isOwner}
-        isFollowing={!!(menuPerson && (relationships[lower(menuPerson.user.address)]?.isFollowing || relationships[lower(menuPerson.user.address)]?.isPending))}
-        followsYou={!!(menuPerson && relationships[lower(menuPerson.user.address)]?.followsYou)}
+        isFollowing={!!(menuState?.isFollowing || menuState?.isPending)}
+        followsYou={!!menuState?.followsYou}
         groups={groups}
         currentList={activeTab === "lists" ? openList : null}
         onAction={handlePersonAction}

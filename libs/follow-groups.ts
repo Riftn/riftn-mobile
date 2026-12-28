@@ -53,6 +53,8 @@ export function newGroupId(): string {
 
 let currentWallet = "";
 let current: FollowGroup[] = [];
+/** Whether `current` is known yet, or only still empty. */
+let known = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
@@ -61,13 +63,20 @@ async function load(wallet: string): Promise<void> {
   if (currentWallet !== wallet) {
     currentWallet = wallet;
     current = [];
+    known = false;
     emit();
   }
+  // The same lists read again are no news: nothing is drawn twice.
+  const take = (next: FollowGroup[]) => {
+    if (known && JSON.stringify(next) === JSON.stringify(current)) return;
+    current = next;
+    known = true;
+    emit();
+  };
   try {
     const raw = await AsyncStorage.getItem(storageKey(wallet));
     if (raw && currentWallet === wallet) {
-      current = sanitiseGroups(JSON.parse(raw));
-      emit();
+      take(sanitiseGroups(JSON.parse(raw)));
     }
   } catch { /* no device copy */ }
   try {
@@ -79,18 +88,21 @@ async function load(wallet: string): Promise<void> {
       supabase.from("user_display_preferences").select("preferences").eq("wallet_address", wallet).maybeSingle(),
       wallet,
     );
-    if (error || currentWallet !== wallet) return;
+    if (currentWallet !== wallet) return;
+    if (error) { take(current); return; }
     const value = ((data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {})[FOLLOW_GROUPS_PREF];
-    if (Array.isArray(value)) {
-      current = sanitiseGroups(value);
-      emit();
-      AsyncStorage.setItem(storageKey(wallet), JSON.stringify(current)).catch(() => {});
-    }
-  } catch { /* the device copy stands */ }
+    if (!Array.isArray(value)) { take(current); return; }
+    take(sanitiseGroups(value));
+    AsyncStorage.setItem(storageKey(wallet), JSON.stringify(current)).catch(() => {});
+  } catch {
+    // The device copy stands.
+    if (currentWallet === wallet) take(current);
+  }
 }
 
 function commit(wallet: string, next: FollowGroup[]) {
   current = next;
+  known = true;
   emit();
   AsyncStorage.setItem(storageKey(wallet), JSON.stringify(next)).catch(() => {});
   saveAccountPrefs(wallet, { [FOLLOW_GROUPS_PREF]: next }).catch((error) => {
@@ -98,14 +110,19 @@ function commit(wallet: string, next: FollowGroup[]) {
   });
 }
 
+const NOTHING_YET: { groups: FollowGroup[]; ready: boolean } = { groups: [], ready: false };
+
 /** Lists for the signed-in wallet, with every edit the Lists tab needs. */
 export function useFollowGroups(walletAddress?: string | null) {
   const wallet = (walletAddress || "").toLowerCase();
-  const [groups, setGroups] = useState<FollowGroup[]>(() => (currentWallet === wallet ? current : []));
+  const [{ groups, ready }, setLists] = useState(() => (currentWallet === wallet ? { groups: current, ready: known } : NOTHING_YET));
 
   useEffect(() => {
     if (!wallet) return;
-    const update = () => setGroups(currentWallet === wallet ? current : []);
+    const update = () => setLists((was) => {
+      const now = currentWallet === wallet ? { groups: current, ready: known } : NOTHING_YET;
+      return was.groups === now.groups && was.ready === now.ready ? was : now;
+    });
     listeners.add(update);
     update();
     load(wallet);
@@ -192,5 +209,5 @@ export function useFollowGroups(walletAddress?: string | null) {
     commit(wallet, list);
   }, [read, wallet]);
 
-  return { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup };
+  return { groups, ready, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup };
 }
