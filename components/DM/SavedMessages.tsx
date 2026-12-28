@@ -86,13 +86,10 @@ function FolderRow({ address, folder, count, onOpen, onMenu }: { address: string
           {!!image && <SmartImage source={{ uri: image }} style={{ position: 'absolute', width: 48, height: 48 }} contentFit="cover" />}
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text style={{ color: INK, fontSize: 14, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{folder.name}</Text>
-            {folder.pinned && <Icon name="Pin" size={12} color={MUTED} />}
-          </View>
+          <Text style={{ color: INK, fontSize: 14, fontWeight: '600' }} numberOfLines={1}>{folder.name}</Text>
           {!!text && <Text style={{ color: MUTED, fontSize: 13 }} numberOfLines={1}>{text}</Text>}
         </View>
-        <Text style={{ color: MUTED, fontSize: 13 }}>{formatCount(count)}</Text>
+        {count > 0 && <Text style={{ color: MUTED, fontSize: 13 }}>{formatCount(count)}</Text>}
       </Pressable>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.options', { defaultValue: 'Folder options' })} style={ICON_BTN} onPress={onMenu}>
         <Icon name="Ellipsis" size={18} color={MUTED} />
@@ -303,7 +300,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   });
 
   const line = (item: SavedMessage) => (
-    <SavedMessageLine key={item.messageId} item={item} pinned={pins.has(item.messageId)} onMenu={(text, gone) => messageMenu(item, text, gone)} />
+    <SavedMessageLine key={item.messageId} item={item} onMenu={(text, gone) => messageMenu(item, text, gone)} />
   );
 
   const row = (f: SavedFolder) => (
@@ -412,8 +409,9 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {!closed.includes('pins') && pinned.map(line)}
             </View>
           )}
-          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={ROW} onPress={() => setSortByDate(v => !v)}>
-            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('assistant.chats', { defaultValue: 'Group by chat' }) : t('profile.sortNewest', { defaultValue: 'Newest first' })}</Text>
+          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSortByDate(v => !v)}>
+            <Icon name="ArrowUpDown" size={16} color={INK} />
+            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}</Text>
           </TouchableOpacity>}
           {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
             <View key={id} style={{ marginTop: 12 }}>

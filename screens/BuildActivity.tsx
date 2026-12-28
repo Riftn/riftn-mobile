@@ -6,6 +6,7 @@ import LoadErrorState from '../components/ui/LoadErrorState';
 import Icon from '../components/ui/Icon';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import { shortDay } from '../libs/date.util';
 
 function Portrait({ person }: { person: Activity }) {
   return person.avatar
@@ -56,7 +57,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
         </ScrollView>
         <Text style={s.note}>{a.date ? a.date + ' · ' + (p.days[a.date] ?? 0) + ' ' + unit : t('riftnDirectory.day')}</Text>
       </> : <>
-        <Text style={s.note}>{t('riftnDirectory.summary', { date: a.history.asOf, total: a.history.commits.toLocaleString() })}</Text>
+        <Text style={s.note}>{t('riftnDirectory.summary', { date: shortDay(`${a.history.asOf.slice(0, 10)}T12:00:00Z`), total: a.history.commits.toLocaleString() })}</Text>
         {!preview && <TextInput placeholder={t('photoTags.search')} placeholderTextColor="#A1A1AA" style={s.input}
           value={a.filter} onChangeText={a.setFilter} autoCapitalize="none" />}
         <View style={preview ? s.avatars : undefined}>

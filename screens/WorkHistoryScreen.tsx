@@ -24,7 +24,7 @@ import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState } from "../context/AuthContext";
 import { theme } from "../theme";
-import { appLocale } from "../libs/date.util";
+import { appLocale, shortDay } from "../libs/date.util";
 import { openInApp } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
@@ -116,7 +116,7 @@ export default function WorkHistoryScreen() {
           <StatusWord tone={job.status === "disputed" ? "bad" : "plain"}>{statusLabel(job.status)}</StatusWord>
         </View>
         <Text style={styles.meta}>
-          {num(job.total_budget)} {tokenLabel(job.currency)} · {new Date(job.created_at).toLocaleDateString(appLocale())}
+          {num(job.total_budget)} {tokenLabel(job.currency)} · {shortDay(job.created_at)}
         </Text>
         {job.fund_tx_hash ? (
           <TxLink label={t("work.escrowTx")} txHash={job.fund_tx_hash} />
@@ -150,7 +150,7 @@ export default function WorkHistoryScreen() {
           </StatusWord>
         </View>
         <Text style={styles.meta}>
-          {new Date(s.created_at).toLocaleDateString(appLocale())}
+          {shortDay(s.created_at)}
           {(paid || awaitingPayment) && due > 0 && job ? ` · ${num(due)} ${tokenLabel(job.currency)}` : ""}
         </Text>
         {s.payout_tx_hash ? (

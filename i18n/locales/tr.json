@@ -22049,7 +22049,6 @@
       "done": "{{pet}} yeni görünümünde"
     },
     "free": "Ücretsiz",
-    "freeHint": "Her canlı yayında ilk atıştırmalığın ücretsiz",
     "invite": {
       "title": "Evcil hayvan getir?",
       "body": "Yayınında yaşar ve sen yayın yaptıkça büyür. İzleyiciler onu besleyebilir.",
@@ -22679,6 +22678,8 @@
   },
   "savedFolders": {
     "newFolder": "Yeni klasör",
+    "byDate": "En yeniden eskiye",
+    "byChat": "Sohbete göre grupla",
     "folderName": "Klasör adı",
     "create": "Oluştur",
     "rename": "Yeniden adlandır",
@@ -22703,7 +22704,6 @@
     "messageOptions": "Mesaj seçenekleri",
     "pin": "Sabitle",
     "unpin": "Sabitlemeyi kaldır",
-    "pinned": "Sabitlenenler",
     "pinnedToast": "En üste sabitlendi",
     "unpinnedToast": "Sabitleme kaldırıldı",
     "deletedTop": "Klasör silindi. İçindekiler Kaydedilen mesajlara geri döndü",

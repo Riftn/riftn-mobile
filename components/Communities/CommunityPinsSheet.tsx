@@ -6,6 +6,7 @@ import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
 import { filterPins, type PinsFilter, type PinsPanelItem } from "../../libs/community-pins";
 import { storageImageSource } from "../../libs/cdnImage";
+import { shortDayTime } from "../../libs/date.util";
 
 /*
  * Every pinned message of a group chat, as a bottom sheet. Search and a type
@@ -21,7 +22,7 @@ export function CommunityPinsSheet({ visible, onClose, items, onJump }: {
   items: PinsPanelItem[];
   onJump: (id: string) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<PinsFilter>("all");
   const shown = useMemo(() => filterPins(items, query, filter), [items, query, filter]);
@@ -31,7 +32,6 @@ export function CommunityPinsSheet({ visible, onClose, items, onJump }: {
     { key: "media", label: t("communities.chatPanel.pinsMedia", { defaultValue: "Media" }) },
     { key: "links", label: t("communities.chatPanel.pinsLinks", { defaultValue: "Links" }) },
   ];
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) : "");
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="80%" panelHeight="80%">
@@ -73,7 +73,7 @@ export function CommunityPinsSheet({ visible, onClose, items, onJump }: {
                 <Text style={styles.name} numberOfLines={1}>{p.sender}</Text>
                 <Text style={{ color: MUTED, fontSize: 13 }} numberOfLines={3}>{p.preview}</Text>
                 <Text style={{ color: MUTED, fontSize: 11, marginTop: 2 }}>
-                  {when(p.pinned_at)}
+                  {shortDayTime(p.pinned_at)}
                   {p.reactionCount > 0 ? ` · ${formatCount(p.reactionCount)} ${t("communities.chatPanel.reactions", { defaultValue: "reactions" })}` : ""}
                 </Text>
               </View>

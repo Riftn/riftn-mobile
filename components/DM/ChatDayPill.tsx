@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation as _useCopy } from "react-i18next";
 import { useColourful } from "./ColourfulChat";
+import { shortDay } from "../../libs/date.util";
 
 export const chatDayKey = (iso?: string) => {
   if (!iso) return "";
@@ -23,9 +24,7 @@ function ChatDayPill({ iso }: { iso: string }) {
       ? _copy("notifications.groupToday", { defaultValue: "Today" })
       : key === chatDayKey(y.toISOString())
         ? _copy("common.yesterday", { defaultValue: "Yesterday" })
-        : d.toLocaleDateString(undefined, d.getFullYear() === now.getFullYear()
-          ? { month: "short", day: "numeric" }
-          : { month: "short", day: "numeric", year: "numeric" });
+        : shortDay(d);
   return (
     <View className="items-center py-2" pointerEvents="none">
       <View className="dark-surface rounded-full bg-black/55 px-3 py-1" style={colourful ? CF_PILL : undefined}>

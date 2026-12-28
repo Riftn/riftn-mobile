@@ -1202,7 +1202,6 @@
       "done": "{{pet}} has a new look"
     },
     "free": "Free",
-    "freeHint": "Your first snack on each live is free",
     "invite": {
       "title": "Bring a pet?",
       "body": "It lives on your live and grows as you stream. Viewers can feed it.",
@@ -21806,6 +21805,8 @@
   },
   "savedFolders": {
     "newFolder": "New folder",
+    "byDate": "Newest first",
+    "byChat": "Group by chat",
     "folderName": "Folder name",
     "create": "Create",
     "rename": "Rename",
@@ -21830,7 +21831,6 @@
     "messageOptions": "Message options",
     "pin": "Pin",
     "unpin": "Unpin",
-    "pinned": "Pinned",
     "pinnedToast": "Pinned to the top",
     "unpinnedToast": "Unpinned",
     "deletedTop": "Folder deleted. What was inside is back in Saved messages",

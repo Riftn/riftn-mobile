@@ -219,15 +219,15 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                         onPress={() => (signedIn ? feed.mutate() : onSignIn?.())}
                         style={({ pressed }) => ({ marginTop: 12, opacity: signedIn && disabled ? 0.5 : pressed ? 0.8 : 1 })}
                       >
-                        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(255,255,255,0.15)", paddingVertical: 9 }}>
-                          <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>{t("streamPet.feed")}</Text>
-                          {free ? null : <PointsIcon size={12} color="rgba(255,255,255,0.8)" />}
-                          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{free ? t("streamPet.free") : formatCount(pet.feeding.cost)}</Text>
+                        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 38, borderRadius: 10, backgroundColor: "hsl(0,0%,100%)" }}>
+                          <Text style={{ color: "hsl(0,0%,0%)", fontSize: 14, fontWeight: "600" }}>{t("streamPet.feed")}</Text>
+                          {free ? null : <PointsIcon size={12} color="hsla(0,0%,0%,0.7)" />}
+                          <Text style={{ color: "hsla(0,0%,0%,0.7)", fontSize: 13 }}>{free ? t("streamPet.free") : formatCount(pet.feeding.cost)}</Text>
                         </View>
                       </Pressable>
-                      <Text style={{ marginTop: 6, textAlign: "center", color: "rgba(255,255,255,0.55)", fontSize: 10 }}>
-                        {!signedIn ? t("streamPet.signIn") : free ? t("streamPet.freeHint") : balance == null ? t("streamPet.pointsHint") : t("streamPet.balance", { formatted: formatCount(balance) })}
-                      </Text>
+                      {signedIn && free ? null : <Text style={{ marginTop: 6, textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: 11 }}>
+                        {!signedIn ? t("streamPet.signIn") : balance == null ? t("streamPet.pointsHint") : t("streamPet.balance", { formatted: formatCount(balance) })}
+                      </Text>}
                     </>
                   ) : null}
                   {top.length ? (

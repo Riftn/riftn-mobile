@@ -14,7 +14,6 @@ import React, { memo, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { I18nManager, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { formatDistance } from "date-fns";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -26,6 +25,7 @@ import type { LiveAudience, LiveAudienceAccount } from "../../services/live.serv
 import { liveAccent } from "./liveAccent";
 import { personName } from "../../libs/person-name";
 import PageContentSkeleton from "../common/PageContentSkeleton";
+import { formatRelativeFromNow } from "../../libs/date.util";
 
 const TEXT = "#F4F4F5";
 const MUTED = "#9A9AA2";
@@ -144,7 +144,7 @@ function WhosHereBody({ audience, onOpen, onClose }: {
                 meta={
                   startedAt ? (
                     <Text style={styles.meta}>
-                      {t("liveViewer.startedAgo", { time: formatDistance(startedAt, new Date(), { addSuffix: true }) })}
+                      {t("liveViewer.startedAgo", { time: formatRelativeFromNow(startedAt) })}
                     </Text>
                   ) : null
                 }
@@ -204,7 +204,7 @@ function WhosHereBody({ audience, onOpen, onClose }: {
                 divider={i > 0}
                 meta={
                   <Text style={styles.meta}>
-                    {t("liveViewer.joined")} {formatDistance(new Date(p.joinedAt), new Date(), { addSuffix: true })}
+                    {t("liveViewer.joined")} {formatRelativeFromNow(p.joinedAt)}
                   </Text>
                 }
               />

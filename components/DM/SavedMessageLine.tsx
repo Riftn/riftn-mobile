@@ -14,6 +14,7 @@ import { findDehubLink, stripDehubLinkMatches } from '../../libs/dehub-links';
 import { personName } from "../../libs/person-name";
 import { cdnImage } from '../../libs/cdnImage';
 import SmartImage from '../common/SmartImage';
+import { shortDayTime } from '../../libs/date.util';
 
 const MUTED = '#A1A1AA';
 /** Written dark: System Light's tone pass turns it to ink. */
@@ -145,15 +146,13 @@ function LineBody({ message, onLongPress }: { message: DmMessage; onLongPress: (
  * long-press opens its menu with Open in chat, Copy text, Pin, Move, Remove.
  * `onMenu` gets the line's readable text, for Copy text.
  */
-export default function SavedMessageLine({ item, pinned = false, onMenu }: {
+export default function SavedMessageLine({ item, onMenu }: {
   item: SavedMessage;
-  pinned?: boolean;
   onMenu: (text: string, gone: boolean) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const message = useOpenedMessage(item);
-  const sentAt = new Date(message?.createdAt || parseInt(item.messageId.slice(0, 8), 16) * 1000)
-    .toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const sentAt = shortDayTime(message?.createdAt || parseInt(item.messageId.slice(0, 8), 16) * 1000);
   const mine = message?.author === 'me';
   const sender = message && typeof message.sender === 'object' ? message.sender as DmUser : null;
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
@@ -185,7 +184,6 @@ export default function SavedMessageLine({ item, pinned = false, onMenu }: {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4, paddingHorizontal: 4, maxWidth: '100%' }}>
           <Text style={{ color: INK, fontSize: 14, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
           <Text style={{ color: MUTED, fontSize: 12 }}>{sentAt}</Text>
-          {pinned && <Icon name="Pin" size={12} color={MUTED} />}
         </View>
         <View testID="saved-bubble" style={{
           maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,

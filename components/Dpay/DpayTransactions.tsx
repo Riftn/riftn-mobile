@@ -11,7 +11,6 @@ import { formatRelativeFromNow } from "../../libs/date.util";
 import baseIcon from "../../assets/chains/base-icon.png";
 import bnbIcon from "../../assets/chains/bnb-icon.png";
 import { toastError } from "../../libs/toast";
-import { formatDistance } from "date-fns";
 import EmptyArt from "../ui/EmptyArt";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 
@@ -119,7 +118,7 @@ const DpayTransactions: React.FC = () => {
         {iconSource ? <Image source={iconSource} className="h-6 w-6" /> : null}
         <View className="flex-1">
           <Text className="text-white text-sm font-semibold">{tx.amountToken.toLocaleString()} {tokenLabel(tx.tokenSymbol?.toUpperCase())}</Text>
-          <Text className="text-gray-400 text-xs">{formatDistance(tx.createdAt as string, new Date(), { addSuffix: true })}</Text>
+          <Text className="text-gray-400 text-xs">{formatRelativeFromNow(tx.createdAt)}</Text>
         </View>
         {/* A finished payment says nothing; only one that waits or failed does. */}
         {tx.stripeStatus && stripeIntent !== "green" ? <StatusPill label={String(tx.stripeStatus).replace(/_/g, " ")} intent={stripeIntent} /> : null}

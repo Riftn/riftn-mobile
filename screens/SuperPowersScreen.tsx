@@ -60,6 +60,7 @@ import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import SheetEmpty from "../components/ui/SheetEmpty";
+import { shortDay } from "../libs/date.util";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -94,7 +95,7 @@ export default function SuperPowersScreen() {
   const refillsOn = useMemo(() => {
     const iso = status?.cycleEndsAt ?? ladder?.cycleEndsAt;
     if (!iso) return null;
-    return new Date(iso).toLocaleDateString(i18n.language?.replace('_', '-'), { day: "numeric", month: "long" });
+    return shortDay(iso);
   }, [status?.cycleEndsAt, ladder?.cycleEndsAt, i18n.language]);
 
   // One sheet for every spendable power. It resolves the target a power needs — a

@@ -16,9 +16,10 @@ import { SettingsButton, SettingsInfoRow } from './SettingsPrimitives';
 import { RTL_ALIGN, useRtlRows } from '../../libs/rtl-rows';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { getConnectedApps, removeConnectedApp, type ConnectedApp } from '../../services/mastodon-apps.service';
+import { shortDay } from '../../libs/date.util';
 
 export default function ConnectedAppsSection() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [apps, setApps] = useState<ConnectedApp[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const rtl = useRtlRows();
@@ -46,8 +47,6 @@ export default function ConnectedAppsSection() {
     }
   };
 
-  const when = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleDateString(i18n.language?.replace('_', '-'), { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
   // Only people who have actually signed a Mastodon app in see this section.
   // Everyone else (nearly everyone) gets nothing, not an empty card.
@@ -69,7 +68,7 @@ export default function ConnectedAppsSection() {
             </Text>
             {app.lastUsedAt ? (
               <Text className="text-theme-neutrals-500 text-[13px] mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
-                {t('mastodonApps.lastUsed', { date: when(app.lastUsedAt) })}
+                {t('mastodonApps.lastUsed', { date: shortDay(app.lastUsedAt) })}
               </Text>
             ) : null}
           </View>

@@ -40,7 +40,7 @@ const recordStakeEvent = (message: string, attempt: StakeAttempt, outcome?: stri
   } }).catch(() => {});
 };
 import { FIELD_TEXT } from "../../theme/inputs";
-import { appLocale } from "../../libs/date.util";
+import { appLocale, shortDay } from "../../libs/date.util";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { useFlatStyles } from "../page/openPage";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -565,7 +565,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
       setEarlyConfirmed(true);
       toastError(
         t("staking.lockedEarlyFee", {
-          date: new Date(legacyUnlockAt * 1000).toLocaleDateString(appLocale()),
+          date: shortDay(legacyUnlockAt * 1000),
           fee: fmt(amt * 0.12),
         }),
       );
@@ -803,7 +803,7 @@ function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boole
               }${
                 legacyStaked > 0 && legacyUnlockAt > Math.floor(Date.now() / 1000)
                   ? ` · ${t("staking.lockedUntilWithFee", {
-                      date: new Date(legacyUnlockAt * 1000).toLocaleDateString(appLocale()),
+                      date: shortDay(legacyUnlockAt * 1000),
                     })}`
                   : ""
               }`}

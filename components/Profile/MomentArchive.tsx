@@ -14,6 +14,7 @@ import { storiesState, openStoryViewer, closeStoryViewer } from '../../store/sto
 import { toastError, toastSuccess } from '../../libs/toast';
 import { formatCount } from '../../libs/format-count';
 import { KitButton, useKitColors } from '../page/PageKit';
+import { shortDay } from '../../libs/date.util';
 
 /**
  * Moment archive on your own profile: a round bubble like a Moment ring with a
@@ -157,7 +158,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
     <ScrollView horizontal {...endAhead} showsHorizontalScrollIndicator={false} contentContainerStyle={{ alignItems: 'flex-start', gap: 8, paddingVertical: 8 }}>
       {items.map(item => {
         const created = new Date(item.createdAt);
-        const date = created.toLocaleDateString(lang);
+        const date = shortDay(created);
         const day = created.toLocaleDateString(lang, { day: 'numeric' });
         const month = created.toLocaleDateString(lang, { month: 'short' });
         const stats = ([

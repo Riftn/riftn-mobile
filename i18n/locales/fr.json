@@ -21188,7 +21188,6 @@
       "done": "{{pet}} a un nouveau look"
     },
     "free": "Gratuit",
-    "freeHint": "Ton premier en-cas de chaque live est gratuit",
     "invite": {
       "title": "Amener un animal ?",
       "body": "Il vit dans ton live et grandit quand tu diffuses. Les spectateurs peuvent le nourrir.",
@@ -21818,6 +21817,8 @@
   },
   "savedFolders": {
     "newFolder": "Nouveau dossier",
+    "byDate": "Les plus récents d’abord",
+    "byChat": "Grouper par conversation",
     "folderName": "Nom du dossier",
     "create": "Créer",
     "rename": "Renommer",
@@ -21842,7 +21843,6 @@
     "messageOptions": "Options du message",
     "pin": "Épingler",
     "unpin": "Désépingler",
-    "pinned": "Épinglés",
     "pinnedToast": "Épinglé en haut",
     "unpinnedToast": "Désépinglé",
     "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",

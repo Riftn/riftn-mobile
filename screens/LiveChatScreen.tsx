@@ -117,6 +117,7 @@ import { personName } from "../libs/person-name";
 import { wallRows } from "../components/common/RowWall";
 import EmptyArt from "../components/ui/EmptyArt";
 import { KitButton } from "../components/page/PageKit";
+import { shortDay } from "../libs/date.util";
 
 /** How a message author is named in the ban and unban prompts. */
 const senderName = (msg: LiveChatMessageData) =>
@@ -132,7 +133,7 @@ const getDateLabel = (iso: string, t: TFunction, lang?: string): string => {
   const isYesterday = d.toDateString() === yesterday.toDateString();
   if (isToday) return t("explorePage.today");
   if (isYesterday) return t("common.yesterday");
-  return d.toLocaleDateString(lang || undefined, { month: "short", day: "numeric", year: "numeric" });
+  return shortDay(d);
 };
 
 // While reading history, hold the visible row when newer messages arrive.

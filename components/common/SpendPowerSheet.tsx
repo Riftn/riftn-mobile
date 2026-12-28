@@ -59,7 +59,7 @@ import { supabase } from "../../services/supabase";
 import { getImageUrl, toastError, toastPromise, toastSuccess } from "../../libs";
 import { superpowerErrorText } from "../../libs/superpower-error-text";
 import SuperPowerIcon from "./SuperPowerIcon";
-import { appLocale } from "../../libs/date.util";
+import { shortDay } from "../../libs/date.util";
 
 import { formatCount } from '../../libs/format-count';
 interface SpendPowerSheetProps {
@@ -410,7 +410,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                         </Text>
                       ) : null}
                       <Text className="mt-0.5 text-[11px] text-zinc-500">
-                        {post.createdAt ? new Date(post.createdAt).toLocaleDateString(appLocale()) : `#${id}`}
+                        {post.createdAt ? shortDay(post.createdAt) : `#${id}`}
                       </Text>
                     </View>
                     {picked ? <Icon name="Check" size={16} color="#F4F4F5" /> : null}

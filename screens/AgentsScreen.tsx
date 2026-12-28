@@ -63,6 +63,7 @@ import { agentFeesQueryKey, feeTokens, fetchAgentFees } from '../libs/agentFees'
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { avatarRadius } from "../libs/avatar-shape";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { shortDay } from "../libs/date.util";
 
 const maskApiKey = (key: string) =>
   key.substring(0, 10) + "•".repeat(20) + key.substring(key.length - 4);
@@ -108,7 +109,7 @@ function SecretBlock({
 
 export default function AgentsScreen() {
   const flat = useFlatPage();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { showUserProfile } = useUserProfileSheet();
   const user = useUser();
@@ -356,7 +357,7 @@ export default function AgentsScreen() {
 
           <View style={styles.meta}>
             <Text style={styles.metaText}>
-              {t("agents.created")} {new Date(agent.created_at).toLocaleDateString(i18n.language?.replace('_', '-'))}
+              {t("agents.created")} {shortDay(agent.created_at)}
             </Text>
             <Pressable
               onPress={() => confirmDelete(agent)}

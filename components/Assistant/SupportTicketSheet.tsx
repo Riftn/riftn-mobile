@@ -32,7 +32,7 @@ import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon, { type IconName } from '../ui/Icon';
 import StatusWord from '../ui/StatusWord';
 import { toastError, toastInfo, toastSuccess } from '../../libs/toast';
-import { appLocale } from "../../libs/date.util";
+import { shortDay } from "../../libs/date.util";
 import {
   SUPPORT_CATEGORIES,
   SUPPORT_SEVERITIES,
@@ -87,18 +87,10 @@ const TicketRow = memo<{ ticket: SupportTicket }>(({ ticket }) => {
       {/* The one thing on a ticket written for the reporter to read. */}
       {!!ticket.resolution && <Text style={s.resolution}>{ticket.resolution}</Text>}
 
-      <Text style={s.timestamp}>{t('support.filedOn', { date: formatDate(ticket.createdAt) })}</Text>
+      <Text style={s.timestamp}>{t('support.filedOn', { date: shortDay(ticket.createdAt) })}</Text>
     </View>
   );
 });
-
-/** Dates arrive as strings and are occasionally absent or unparseable. */
-function formatDate(value?: string | null): string {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(appLocale());
-}
 
 /** A pill row standing in for a picker — nine options do not need a modal. */
 const OptionRow = memo<{

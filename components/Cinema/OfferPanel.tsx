@@ -22,6 +22,7 @@ import {
   type JustWatchTitleDetail,
 } from "../../services/justwatch.service";
 import SheetEmpty from "../ui/SheetEmpty";
+import { shortDay } from "../../libs/date.util";
 
 /** Render order: cheapest to the viewer first. */
 const SECTIONS = [
@@ -173,7 +174,7 @@ export default function OfferPanel({
             {detail.upcoming.map((u, i) => {
               const provider = u.providerId != null ? providerById.get(u.providerId) : undefined;
               const name = provider?.name ?? u.releaseType ?? t("cinema.release");
-              const from = u.from ? new Date(u.from).toLocaleDateString(locale.replace("_", "-")) : null;
+              const from = u.from ? shortDay(u.from) : null;
               return (
                 <Text key={`${u.providerId}-${u.from}-${i}`} style={styles.muted}>
                   <Text style={{ color: "#FFFFFF" }}>{name}</Text>
