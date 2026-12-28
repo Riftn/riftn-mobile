@@ -36,7 +36,7 @@ export default function FilmProjectPanel({ project, current, commit, onGenerate 
     const latest = current(); if (!latest || latest.id !== project.id) return;
     commit({ ...latest, settings: { ...latest.settings, filmProject: next } }); setIssue(false);
   };
-  const action = (label: string, press: () => void, disabled = false) => <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={press} className="rounded-xl border border-theme-neutrals-700 px-3 py-3" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-xs text-theme-neutrals-100">{label}</Text></Pressable>;
+  const action = (label: string, press: () => void, disabled = false) => <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={press} className="rounded-[10px] border border-theme-neutrals-700 px-3 py-3" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-xs text-theme-neutrals-100">{label}</Text></Pressable>;
   if (!film) return <View className="p-3"><Text className="font-semibold text-theme-neutrals-100">{t('editor.film.title')}</Text>{action(t('editor.film.create'), () => update({ version: 1, title: '', brief: '', referenceMediaIds: [], shots: [] }))}</View>;
   const shot = film.shots.find(value => value.id === selected) ?? film.shots[0];
   const missing = new Set(filmProjectMediaIds(film).filter(id => !media.some(item => item.id === id)));

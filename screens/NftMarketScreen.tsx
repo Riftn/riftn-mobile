@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
   spacer: { flex: 1 },
   hint: { color: "#808089", fontSize: 12 },
   signIn: { paddingHorizontal: 18, height: 40, borderRadius: 10, justifyContent: "center", backgroundColor: "#F4F4F5" },
-  signInText: { color: "#09090B", fontWeight: "700", fontSize: 14 },
+  signInText: { color: "#09090B", fontWeight: "600", fontSize: 14 },
   islandBtn: {
     width: 36,
     height: 36,

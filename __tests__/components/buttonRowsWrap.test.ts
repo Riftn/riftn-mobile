@@ -21,8 +21,8 @@ describe("button rows wrap in longer languages", () => {
     expect(ens).toMatch(
       /<View className="flex-row flex-wrap items-center gap-2 mt-2">\s+\{holderIsThisSession \?/,
     );
-    expect(ens).toContain("className={`px-4 py-2.5 rounded-xl bg-white ${busy");
-    expect(ens).not.toContain("`mr-2 px-4 py-2.5 rounded-xl bg-white");
+    expect(ens).toContain("className={`px-4 py-2.5 rounded-[10px] bg-white ${busy");
+    expect(ens).not.toContain("`mr-2 px-4 py-2.5 rounded-[10px] bg-white");
   });
 
   it("shrinks only the fractions text so the Sell button stays inside the card", () => {

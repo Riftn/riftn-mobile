@@ -33,6 +33,6 @@ export default function TextCompositionsPanel({ project, current, commit, time, 
     {!!error && <Text accessibilityRole="alert" className="text-xs text-red-300">{error}</Text>}
     <CompositionBrandFonts headingFont={headingFont} bodyFont={bodyFont} onApply={(heading, body) => { setHeadingFont(heading); setBodyFont(body); setError(""); }} />
     <TextCompositionPreview projectId={project.id} preset={chosenPreset} value={content} width={project.settings.width} height={project.settings.height} background={project.settings.background} />
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled: !valid }} disabled={!valid} onPress={() => insert(chosenPreset)} className="min-h-[44px] self-start justify-center rounded-lg bg-white px-3" style={{ opacity: valid ? 1 : 0.35 }}><Text className="text-xs font-semibold text-black">{t("editor.compositions.insertSelected", { defaultValue: "Insert selected combination" })}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled: !valid }} disabled={!valid} onPress={() => insert(chosenPreset)} className="min-h-[44px] self-start justify-center rounded-[10px] bg-white px-3" style={{ opacity: valid ? 1 : 0.35 }}><Text className="text-xs font-semibold text-black">{t("editor.compositions.insertSelected", { defaultValue: "Insert selected combination" })}</Text></Pressable>
   </View>;
 }

@@ -24,7 +24,7 @@ export function LyricSongs({ tokenId, viewer, onMakeSong }: {
   ) ?? [];
   return (
     <View className="my-3 gap-2">
-      <Pressable accessibilityRole="button" onPress={onMakeSong} className="self-start bg-white px-4 py-2 rounded-lg">
+      <Pressable accessibilityRole="button" onPress={onMakeSong} className="self-start bg-white px-4 py-2 rounded-[10px]">
         <Text className="text-black font-semibold">{t('lyricSongs.make', { defaultValue: 'Make a song' })}</Text>
       </Pressable>
       {songs.length > 0 && (
@@ -32,7 +32,7 @@ export function LyricSongs({ tokenId, viewer, onMakeSong }: {
           <Text className="text-white font-semibold">{t('lyricSongs.row', { defaultValue: 'Songs from these lyrics' })}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {songs.map(song => (
-              <Pressable key={song.tokenId} accessibilityRole="button" className="mr-2 rounded-xl border border-white/15 px-3 py-2"
+              <Pressable key={song.tokenId} accessibilityRole="button" className="mr-2 rounded-[10px] border border-white/15 px-3 py-2"
                 style={{ maxWidth: 210 }} onPress={() => navigation.navigate(ScreenNames.FeedDetail, { postId: String(song.tokenId) })}>
                 <Text className="text-white" numberOfLines={1}>{song.name?.trim() || song.description}</Text>
                 <Text className="text-white/60" numberOfLines={1}>@{song.minterUsername || song.minterUser?.username || song.minter}</Text>

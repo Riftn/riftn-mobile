@@ -427,7 +427,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: '#F9FBFF',
-    borderRadius: 12,
+    borderRadius: 10,
     paddingVertical: 13,
     marginTop: 20,
   },

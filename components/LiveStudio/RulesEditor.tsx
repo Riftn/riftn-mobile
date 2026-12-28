@@ -122,7 +122,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
               className={`px-2.5 py-1.5 rounded-lg bg-theme-neutrals-700/60 ${dirty ? "opacity-40" : ""}`}
               accessibilityHint={dirty ? t("liveStudio.rules.saveToTest") : undefined}
             >
-              <Text className="text-white text-xs font-medium">{t("liveStudio.rules.test")}</Text>
+              <Text className="text-white text-xs font-semibold">{t("liveStudio.rules.test")}</Text>
             </TouchableOpacity>
             <CustomSwitch value={rule.enabled} onValueChange={(v) => update(rule.id, { enabled: v })} accessibilityLabel={t("liveStudio.rules.enabled")} />
             <TouchableOpacity onPress={() => edit(rules.filter((r) => r.id !== rule.id))} accessibilityLabel={t("liveStudio.rules.remove")} className="p-1" hitSlop={8}>
@@ -147,9 +147,9 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
           ))}
         </View>
       ) : (
-        <TouchableOpacity onPress={() => setAdding(true)} className="self-start flex-row items-center px-3 py-1.5 rounded-xl bg-theme-neutrals-700/60">
+        <TouchableOpacity onPress={() => setAdding(true)} className="self-start flex-row items-center px-3 py-1.5 rounded-[10px] bg-theme-neutrals-700/60">
           <Icon name="Plus" size={13} color="#fff" />
-          <Text className="text-white text-xs font-medium ml-1">{t("liveStudio.rules.add")}</Text>
+          <Text className="text-white text-xs font-semibold ml-1">{t("liveStudio.rules.add")}</Text>
         </TouchableOpacity>
       )}
 
@@ -160,7 +160,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
         <TouchableOpacity
           disabled={!dirty || save.isPending}
           onPress={() => save.mutate()}
-          className={`px-4 h-9 rounded-xl bg-white items-center justify-center ${!dirty || save.isPending ? "opacity-40" : ""}`}
+          className={`px-4 h-9 rounded-[10px] bg-white items-center justify-center ${!dirty || save.isPending ? "opacity-50" : ""}`}
         >
           <Text className="text-black text-xs font-semibold">{save.isPending ? t("liveStudio.saving") : t("liveStudio.rules.save")}</Text>
         </TouchableOpacity>

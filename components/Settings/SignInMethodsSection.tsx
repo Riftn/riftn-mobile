@@ -47,14 +47,14 @@ function MethodButton({ label, onPress, busy, disabled, primary }: ButtonProps) 
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       hitSlop={8}
-      className={`${primary ? 'px-4 py-2.5 bg-white' : 'px-3 py-2 bg-theme-neutrals-700/60'} rounded-xl ${
+      className={`${primary ? 'px-4 py-2.5 bg-white' : 'px-3 py-2 bg-theme-neutrals-700/60'} rounded-[10px] ${
         disabled || busy ? 'opacity-40' : ''
       }`}
     >
       {busy ? (
         <ActivityIndicator size="small" color={primary ? '#09090B' : '#fff'} />
       ) : (
-        <Text className={primary ? 'text-[#09090B] text-sm font-medium' : 'text-white text-xs font-medium'}>
+        <Text className={primary ? 'text-[#09090B] text-sm font-semibold' : 'text-white text-xs font-semibold'}>
           {label}
         </Text>
       )}

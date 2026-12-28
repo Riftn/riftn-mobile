@@ -185,7 +185,7 @@ const SolanaTab: React.FC = () => {
         <View className="flex-row gap-3">
           <TouchableOpacity
             onPress={handleCopy}
-            className="flex-1 flex-row items-center justify-center gap-2 bg-white/10 border border-white/10 rounded-xl py-3"
+            className="flex-1 flex-row items-center justify-center gap-2 bg-white/10 border border-white/10 rounded-[10px] py-3"
             style={tile}
             accessibilityRole="button"
             accessibilityLabel={t("solana.copyAddressA11y")}
@@ -195,7 +195,7 @@ const SolanaTab: React.FC = () => {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => handleExplorer(address)}
-            className="flex-1 flex-row items-center justify-center gap-2 bg-white/5 border border-white/10 rounded-xl py-3"
+            className="flex-1 flex-row items-center justify-center gap-2 bg-white/5 border border-white/10 rounded-[10px] py-3"
             style={tile}
             accessibilityRole="button"
             accessibilityLabel={t("postInfo.viewOnExplorer", { explorer: "Solscan" })}
@@ -238,7 +238,7 @@ const SolanaTab: React.FC = () => {
           </Text>
           <TouchableOpacity
             onPress={() => handleExplorer(legacyAddress)}
-            className="flex-row items-center justify-center gap-2 bg-white/5 border border-white/10 rounded-xl py-3"
+            className="flex-row items-center justify-center gap-2 bg-white/5 border border-white/10 rounded-[10px] py-3"
             style={tile}
             accessibilityRole="button"
             accessibilityLabel={t("solana.legacyViewA11y")}

@@ -707,7 +707,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     <View className="flex-1 pr-3">
                       <SettingTitle label={t('settings.publicChatAlertsRate')} />
                     </View>
-                    <View className="bg-theme-neutrals-700 px-4 py-2.5 rounded-xl">
+                    <View className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]">
                       <Text className="text-white text-sm">
                         {t('settings.publicChatAlertsRateOption', { count: publicChatPerHour })}
                       </Text>
@@ -801,7 +801,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                         <TouchableOpacity
                           onPress={() => setHourPicker('start')}
                           activeOpacity={0.7}
-                          className="bg-theme-neutrals-700 px-4 py-2.5 rounded-xl"
+                          className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]"
                         >
                           <Text className="text-white text-sm">{formatHour(prefs.quietHours.start)}</Text>
                         </TouchableOpacity>
@@ -814,7 +814,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                         <TouchableOpacity
                           onPress={() => setHourPicker('end')}
                           activeOpacity={0.7}
-                          className="bg-theme-neutrals-700 px-4 py-2.5 rounded-xl"
+                          className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]"
                         >
                           <Text className="text-white text-sm">{formatHour(prefs.quietHours.end)}</Text>
                         </TouchableOpacity>

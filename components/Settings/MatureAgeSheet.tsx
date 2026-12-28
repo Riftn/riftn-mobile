@@ -169,7 +169,6 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, onAns
         <View style={s.actions}>
           {!underAge && (
             <PrimaryButton
-              large
               title={t('matureAge.confirm', 'Show mature content')}
               loading={loading || saving}
               disabled={!birth}
@@ -193,12 +192,12 @@ const s = StyleSheet.create({
   copy: { color: '#A1A1AA', fontSize: 14, lineHeight: 20, textAlign: 'center', maxWidth: 320, alignSelf: 'center' },
   date: { color: '#FFFFFF', fontSize: 20, fontWeight: '700', textAlign: 'center' },
   field: {
-    height: 54, borderRadius: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10,
+    height: 46, borderRadius: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
   },
-  fieldText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  fieldHint: { color: '#A1A1AA', fontSize: 16, fontWeight: '500' },
+  fieldText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  fieldHint: { color: '#A1A1AA', fontSize: 14, fontWeight: '500' },
   actions: { alignSelf: 'stretch', gap: 6 },
   ghost: { height: 46, alignItems: 'center', justifyContent: 'center' },
-  ghostText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
+  ghostText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
 });

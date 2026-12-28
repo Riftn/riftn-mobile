@@ -255,7 +255,7 @@ const DpayCheckoutStatus: React.FC<Props> = ({
             <TouchableOpacity
               onPress={shareToFeed}
               activeOpacity={0.9}
-              className="w-full rounded-xl bg-white py-3 mt-5 flex-row items-center justify-center"
+              className="w-full rounded-[10px] bg-white py-3 mt-5 flex-row items-center justify-center"
             >
               <Ionicons name="paper-plane-outline" size={16} color="#09090B" />
               <Text className="text-theme-neutrals-900 text-sm font-semibold ml-2">
@@ -279,8 +279,8 @@ const DpayCheckoutStatus: React.FC<Props> = ({
                 activeOpacity={0.9}
                 className={
                   canShare
-                    ? "rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 py-3 items-center"
-                    : "rounded-xl bg-white py-3 items-center"
+                    ? "rounded-[10px] bg-theme-neutrals-800 border border-theme-neutrals-700 py-3 items-center"
+                    : "rounded-[10px] bg-white py-3 items-center"
                 }
               >
                 <Text className={canShare ? "text-white text-sm font-semibold" : "text-theme-neutrals-900 text-sm font-semibold"}>

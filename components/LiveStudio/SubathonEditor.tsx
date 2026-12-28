@@ -32,7 +32,7 @@ function Pill({ label, onPress, disabled, solid }: { label: string; onPress: () 
       disabled={disabled}
       onPress={onPress}
       accessibilityRole="button"
-      className={`px-3 py-2 rounded-xl ${solid ? "bg-white" : "border border-theme-neutrals-600"} ${disabled ? "opacity-40" : ""}`}
+      className={`px-3 py-2 rounded-[10px] ${solid ? "bg-white" : "border border-theme-neutrals-600"} ${disabled ? "opacity-40" : ""}`}
     >
       <Text className={`text-xs font-semibold ${solid ? "text-[#09090B]" : "text-white"}`}>{label}</Text>
     </TouchableOpacity>

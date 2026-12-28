@@ -49,14 +49,14 @@ function Chip({
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.8}
-      className={`mr-2 mb-2 px-3 py-2 rounded-xl border ${
+      className={`mr-2 mb-2 px-3 py-2 rounded-lg border ${
         selected ? "bg-white border-white" : "bg-white/5 border-white/10"
       } ${disabled ? "opacity-40" : ""}`}
       hitSlop={{ top: 6, bottom: 6 }}
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
     >
-      <Text className={`text-xs font-medium ${selected ? "text-black" : "text-white/60"}`}>{label}</Text>
+      <Text className={`text-xs font-semibold ${selected ? "text-black" : "text-white/60"}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -112,11 +112,11 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
           <TouchableOpacity
             onPress={onClose}
             activeOpacity={0.8}
-            className="px-3 py-1.5 rounded-xl bg-white/10"
+            className="px-3 py-1.5 rounded-[10px] bg-white/10"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
           >
-            <Text className="text-white text-xs font-medium">{t("common.done")}</Text>
+            <Text className="text-white text-xs font-semibold">{t("common.done")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -231,7 +231,7 @@ function BackgroundPanel({ studio }: { studio: PhoneStudio }) {
           <TouchableOpacity
             onPress={() => void studio.pickBackground()}
             activeOpacity={0.8}
-            className="px-3 py-2 rounded-xl bg-white/10"
+            className="px-3 py-2 rounded-[10px] bg-white/10"
             accessibilityRole="button"
           >
             <Text className="text-white text-xs font-medium">{t("studioDeck.scenes.picture")}</Text>
@@ -266,7 +266,7 @@ function SourcesPanel({ studio }: { studio: PhoneStudio }) {
             <TouchableOpacity
               onPress={studio.removeImage}
               activeOpacity={0.8}
-              className="px-3 py-2 rounded-xl bg-white/10"
+              className="px-3 py-2 rounded-[10px] bg-white/10"
               accessibilityRole="button"
             >
               <Text className="text-white text-xs font-medium">{t("studioDeck.remove")}</Text>

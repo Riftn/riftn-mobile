@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
   },
-  submitText: { color: "#000000", fontSize: 14, fontWeight: "700" },
+  submitText: { color: "#000000", fontSize: 14, fontWeight: "600" },
 });

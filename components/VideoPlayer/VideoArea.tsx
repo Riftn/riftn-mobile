@@ -380,7 +380,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
             trigger={
               <TouchableOpacity
                 onPress={() => handleUnlockPPV(ppvAmt, ppvSymbol)}
-                className="mt-4 flex-row items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-5 py-2"
+                className="mt-4 flex-row items-center gap-2 bg-white/10 border border-white/20 rounded-[10px] px-5 py-2"
                 activeOpacity={0.85}
               >
                 <Ionicons name="pricetag-outline" size={16} color="#fff" />

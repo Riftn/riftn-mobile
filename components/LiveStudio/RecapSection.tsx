@@ -94,7 +94,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
           className="flex-row items-center gap-1 px-3 py-1.5 rounded-lg border border-theme-neutrals-600"
         >
           <Icon name="Share2" size={14} color="#ffffff" />
-          <Text className="text-white text-xs font-medium">{t("liveRecap.share")}</Text>
+          <Text className="text-white text-xs font-semibold">{t("liveRecap.share")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -110,8 +110,8 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
       </View>
 
       <TouchableOpacity accessibilityRole="button" onPress={() => setViewersOpen(true)}
-        className="min-h-11 self-start justify-center rounded-lg border border-theme-neutrals-600 px-3">
-        <Text className="text-sm font-medium text-white">{t("liveAudience.pastViewers", "Past viewers")}</Text>
+        className="min-h-11 self-start justify-center rounded-[10px] border border-theme-neutrals-600 px-3">
+        <Text className="text-sm font-semibold text-white">{t("liveAudience.pastViewers", "Past viewers")}</Text>
       </TouchableOpacity>
       <BroadcasterViewersSheet streamId={id} visible={viewersOpen} onClose={() => setViewersOpen(false)} />
 

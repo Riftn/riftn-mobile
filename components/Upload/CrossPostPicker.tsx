@@ -69,7 +69,7 @@ export const CrossPostButton: React.FC<{ open: boolean; onToggle: () => void; on
           className={menuItem ? "w-5 h-5 rounded-full bg-white items-center justify-center" : "absolute w-4 h-4 rounded-full bg-white items-center justify-center"}
           style={menuItem ? undefined : { top: -4, right: -4 }}
         >
-          <Text className="text-black font-bold" style={{ fontSize: 10 }}>
+          <Text className="text-black font-semibold" style={{ fontSize: 10 }}>
             {formatCount(count)}
           </Text>
         </View>

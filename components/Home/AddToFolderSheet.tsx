@@ -626,8 +626,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#E4E4E7",
-    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
     minHeight: 50,
     paddingHorizontal: 16,
     paddingVertical: 13,
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
   addFolderBtnText: {
     color: "#18181B",
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "600",
   },
   createForm: {
     gap: 7,
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.05)",
     alignItems: "center",
     justifyContent: "center",
@@ -706,8 +706,8 @@ const styles = StyleSheet.create({
   createSubmitBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 12,
-    backgroundColor: "#E4E4E7",
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },

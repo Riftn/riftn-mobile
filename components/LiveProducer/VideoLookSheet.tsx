@@ -63,12 +63,12 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
           <TouchableOpacity
             onPress={onClose}
             activeOpacity={0.8}
-            className="px-3 py-1.5 rounded-xl bg-white/10"
+            className="px-3 py-1.5 rounded-[10px] bg-white/10"
             // 28pt pill; the slop makes it a 44pt target without growing it.
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
           >
-            <Text className="text-white text-xs font-medium">
+            <Text className="text-white text-xs font-semibold">
               {t("common.done")}
             </Text>
           </TouchableOpacity>
@@ -89,7 +89,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
                 key={look.id}
                 onPress={() => onSelect(look.id)}
                 activeOpacity={0.8}
-                className={`mr-2 px-3 py-2 rounded-xl border ${
+                className={`mr-2 px-3 py-2 rounded-lg border ${
                   selected
                     ? "bg-white border-white"
                     : "bg-white/5 border-white/10"
@@ -99,7 +99,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
                 accessibilityState={{ selected }}
               >
                 <Text
-                  className={`text-xs font-medium ${
+                  className={`text-xs font-semibold ${
                     selected ? "text-black" : "text-white/60"
                   }`}
                 >

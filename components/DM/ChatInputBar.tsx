@@ -1258,7 +1258,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                 accessibilityLabel={t("dm.pasteImage", { defaultValue: "Paste image" })}
               >
                 <Icon name="ClipboardPaste" size={14} color="#D4D4D8" />
-                <Text className="ml-1.5 text-[13px] font-medium text-white">{t("dm.pasteImage", { defaultValue: "Paste image" })}</Text>
+                <Text className="ml-1.5 text-[13px] font-semibold text-white">{t("dm.pasteImage", { defaultValue: "Paste image" })}</Text>
               </TouchableOpacity>
             </Animated.View>
           )}

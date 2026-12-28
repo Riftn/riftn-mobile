@@ -109,7 +109,7 @@ export const PollEditor = React.memo(function PollEditor({ poll, onPoll }: Props
                 className="px-3 py-1.5 rounded-lg border border-theme-neutrals-600"
                 accessibilityRole="button"
               >
-                <Text className="text-white text-xs font-medium">{t("liveStudio.polls.end")}</Text>
+                <Text className="text-white text-xs font-semibold">{t("liveStudio.polls.end")}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -172,7 +172,7 @@ export const PollEditor = React.memo(function PollEditor({ poll, onPoll }: Props
         disabled={!canStart || start.isPending}
         onPress={() => start.mutate()}
         accessibilityRole="button"
-        className={`self-start px-4 py-2.5 rounded-xl bg-white ${!canStart || start.isPending ? "opacity-40" : ""}`}
+        className={`self-start px-4 py-2.5 rounded-[10px] bg-white ${!canStart || start.isPending ? "opacity-50" : ""}`}
       >
         <Text className="text-[#09090B] text-sm font-semibold">{t("liveStudio.polls.start")}</Text>
       </TouchableOpacity>

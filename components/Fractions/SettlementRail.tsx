@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#F4F4F5",
   },
   actionPending: { opacity: 0.6 },
-  actionText: { color: "#09090B", fontSize: 12.5, fontWeight: "700", flexShrink: 0 },
+  actionText: { color: "#09090B", fontSize: 12.5, fontWeight: "600", flexShrink: 0 },
   waiting: { color: "#A1A1AA", fontSize: 12, flexShrink: 0 },
   secondary: {
     paddingHorizontal: 10,

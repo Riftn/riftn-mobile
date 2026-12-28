@@ -193,11 +193,11 @@ const PodcastImportSection: React.FC = () => {
         onPress={() => void fetchFeed()}
         disabled={!canFetch}
         accessibilityRole="button"
-        className="h-11 rounded-xl flex-row items-center justify-center"
+        className="h-11 rounded-[10px] flex-row items-center justify-center"
         style={{ backgroundColor: '#FFFFFF', opacity: canFetch ? 1 : 0.5 }}
       >
         {fetching && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
-        <Text className="text-black text-sm font-medium">
+        <Text className="text-black text-sm font-semibold">
           {fetching ? t('converter.podcast.fetching') : t('converter.podcast.fetchFeed')}
         </Text>
       </Pressable>
@@ -265,11 +265,11 @@ const PodcastImportSection: React.FC = () => {
                 onPress={() => void handleImport()}
                 disabled={!canImport}
                 accessibilityRole="button"
-                className="h-11 rounded-xl flex-row items-center justify-center"
+                className="h-11 rounded-[10px] flex-row items-center justify-center"
                 style={{ backgroundColor: '#FFFFFF', opacity: canImport ? 1 : 0.5 }}
               >
                 {importing && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
-                <Text className="text-black text-sm font-medium">
+                <Text className="text-black text-sm font-semibold">
                   {importing
                     ? t('converter.podcast.importing')
                     : t('converter.podcast.importSelected', { n: selected.size })}

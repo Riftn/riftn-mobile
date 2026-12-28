@@ -277,11 +277,11 @@ export default function VideoTrimSheet({ uri, duration, initial, onClose, onAppl
             <Pressable
               onPress={setCover}
               disabled={savingCover}
-              className="flex-row items-center px-3 py-2 rounded-lg bg-white/10 border border-white/20"
+              className="flex-row items-center px-3 py-2 rounded-[10px] bg-white/10 border border-white/20"
               accessibilityRole="button"
             >
               {savingCover ? <ActivityIndicator size="small" color="#fff" /> : <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#ffd84d" }} />}
-              <Text className="text-white text-xs font-medium ml-2">{t("upload.useFrameAsCover", { defaultValue: "Use this frame as cover" })}</Text>
+              <Text className="text-white text-xs font-semibold ml-2">{t("upload.useFrameAsCover", { defaultValue: "Use this frame as cover" })}</Text>
             </Pressable>
           </View>
         </View>

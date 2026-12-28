@@ -226,7 +226,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
           </Text>
           <TouchableOpacity
             onPress={handleClose}
-            className="bg-white/10 border border-white/15 px-8 py-3 rounded-xl"
+            className="bg-white/10 border border-white/15 px-8 py-3 rounded-[10px]"
             activeOpacity={0.8}
           >
             <Text className="text-white text-sm font-semibold">{t("common.done")}</Text>
@@ -349,7 +349,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         )}
 
         {/* Submit */}
-        <AccentButtonGradient borderRadius={12} inked>
+        <AccentButtonGradient borderRadius={10} inked>
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={!selectedReason || submitting}

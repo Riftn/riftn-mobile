@@ -3675,7 +3675,7 @@ export default function UploadScreen() {
               accessibilityLabel={t("upload.editSchedule")}
             >
               <Icon name="Clock" size={12} color="#D4D4D8" />
-              <Text className="text-white/80 text-xs font-medium">
+              <Text className="text-white/80 text-xs font-semibold">
                 {composerSchedule.toLocaleString(undefined, {
                   month: "short",
                   day: "numeric",
@@ -3697,7 +3697,7 @@ export default function UploadScreen() {
               testID="post-spacing-chip"
             >
               <Icon name={dripActive ? "Layers" : "AlignLeft"} size={12} color="rgba(255,255,255,0.8)" />
-              <Text className="text-xs font-medium" style={{ color: "rgba(255,255,255,0.8)" }}>
+              <Text className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.8)" }}>
                 {dripActive
                   ? t("postSpacing.dripChip", { defaultValue: "{{count}} posts, {{gap}} apart", count: dripCount, gap: gapLabel(dripGap!, t) })
                   : spacing.data?.nextAt
@@ -4603,7 +4603,7 @@ export default function UploadScreen() {
               <Icon name="Ellipsis" size={20} color="#fff" />
               {crossPostCount > 0 && (
                 <View className="absolute h-4 min-w-4 rounded-full bg-white items-center justify-center px-1" style={{ top: -2, right: -2 }}>
-                  <Text className="text-black font-bold" style={{ fontSize: 10 }}>{formatCount(crossPostCount)}</Text>
+                  <Text className="text-black font-semibold" style={{ fontSize: 10 }}>{formatCount(crossPostCount)}</Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -4664,7 +4664,7 @@ export default function UploadScreen() {
               onPress={handlePost}
               disabled={!postingChainReady || !canPost || postInFlight}
               activeOpacity={0.8}
-              className="h-9 px-4 ml-1.5 rounded-xl items-center justify-center"
+              className="h-9 px-4 ml-1.5 rounded-[10px] items-center justify-center"
               // The slop carries the button to a target over 48pt, so the
               // most-pressed control on the screen isn't a precision tap.
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

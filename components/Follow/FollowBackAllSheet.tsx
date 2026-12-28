@@ -69,7 +69,7 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
         <View style={s.actions}>
           {stage === "confirm" && (
             <>
-              <PrimaryButton large title={t("follow.followBackConfirm", "Follow back")} onPress={onConfirm} />
+              <PrimaryButton title={t("follow.followBackConfirm", "Follow back")} onPress={onConfirm} />
               <TouchableOpacity onPress={onClose} accessibilityRole="button" style={s.ghost}>
                 <Text style={s.ghostText}>{t("follow.followBackNotNow", "Not now")}</Text>
               </TouchableOpacity>
@@ -82,13 +82,13 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
           )}
           {stage === "failed" && (
             <>
-              <PrimaryButton large title={t("common.tryAgain", "Try again")} onPress={onConfirm} />
+              <PrimaryButton title={t("common.tryAgain", "Try again")} onPress={onConfirm} />
               <TouchableOpacity onPress={onClose} accessibilityRole="button" style={s.ghost}>
                 <Text style={s.ghostText}>{t("common.close", "Close")}</Text>
               </TouchableOpacity>
             </>
           )}
-          {stage === "done" && <PrimaryButton large title={t("follow.followBackDone", "Done")} onPress={onClose} />}
+          {stage === "done" && <PrimaryButton title={t("follow.followBackDone", "Done")} onPress={onClose} />}
         </View>
       </View>
     </GlassModal>
@@ -140,7 +140,7 @@ export function FollowBackAllButton({ onPress, finding, working, completed, tota
         testID="follow-back-all"
         style={[s.barTouch, busy && s.barBusy]}
       >
-        <AccentButtonGradient style={s.bar} borderRadius={12} neutral={busy} inked>
+        <AccentButtonGradient style={s.bar} borderRadius={10} neutral={busy} inked>
           {busy ? (
             <ActivityIndicator size="small" color={ink} />
           ) : (
@@ -169,7 +169,7 @@ const s = StyleSheet.create({
   fill: { height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.8)" },
   actions: { alignSelf: "stretch", gap: 6, marginTop: 4 },
   ghost: { height: 46, alignItems: "center", justifyContent: "center" },
-  ghostText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
+  ghostText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   barTouch: { borderRadius: 12, overflow: "hidden" },
   barBusy: { opacity: 0.7 },
   bar: {

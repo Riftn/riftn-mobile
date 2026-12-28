@@ -545,7 +545,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
         <Pressable
           onPress={handleSpend}
           disabled={!canSpend}
-          className={`mt-4 items-center rounded-xl bg-white py-3 ${
+          className={`mt-4 items-center rounded-[10px] bg-white py-3 ${
             canSpend ? "" : "opacity-50"
           }`}
         >

@@ -224,7 +224,7 @@ function SmsNotificationsSheet({
             {phoneNote}
 
             <TouchableOpacity
-              className="bg-white rounded-xl py-3.5 items-center mt-4"
+              className="bg-white rounded-[10px] py-3.5 items-center mt-4"
               style={{ opacity: !quote || quote.blocked ? 0.45 : 1 }}
               disabled={working || !quote || quote.blocked}
               onPress={deposit}
@@ -287,7 +287,7 @@ function SmsNotificationsSheet({
                 <View className="flex-row gap-2">
                   {phoneInput}
                   <TouchableOpacity
-                    className="bg-white rounded-xl px-4 items-center justify-center"
+                    className="bg-white rounded-[10px] px-4 items-center justify-center"
                     disabled={working || !phone.trim() || !!quote?.blocked}
                     onPress={sendCode}
                   >
@@ -318,7 +318,7 @@ function SmsNotificationsSheet({
                         onChangeText={setCode}
                       />
                       <TouchableOpacity
-                        className="bg-white rounded-xl px-4 items-center justify-center"
+                        className="bg-white rounded-[10px] px-4 items-center justify-center"
                         disabled={working || code.length < 4}
                         onPress={verify}
                       >

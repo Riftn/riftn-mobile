@@ -218,7 +218,7 @@ export default function BoostSheet({
             </Text>
             {TOKEN_SPENDING_ENABLED && <Pressable
               onPress={() => setBuyOpen(true)}
-              className="rounded-xl border border-white/20 px-5 py-3"
+              className="rounded-[10px] border border-white/20 px-5 py-3"
             >
               <Text className="text-sm text-white">{t("superpowers.getDhb")}</Text>
             </Pressable>}
@@ -373,8 +373,8 @@ export default function BoostSheet({
             <Pressable
               onPress={handleBoost}
               disabled={!canBook || bookBoost.isPending}
-              className={`items-center rounded-xl bg-white px-5 py-4 ${
-                !canBook || bookBoost.isPending ? "opacity-40" : ""
+              className={`items-center rounded-[10px] bg-white px-5 py-4 ${
+                !canBook || bookBoost.isPending ? "opacity-50" : ""
               }`}
             >
               {bookBoost.isPending ? (

@@ -35,7 +35,7 @@ export function CloudProjects({ visible, onClose, current, onOpen, preserve, onS
           <Pressable disabled={cloud.busy} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} className="p-2"><Icon name="X" size={20} color="#fff" /></Pressable>
         </View>
         {!!current() && <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-          <Pressable disabled={cloud.busy || !cloud.available || cloud.linkPending} onPress={() => { void cloud.save(); }} accessibilityRole="button" className="flex-row items-center rounded-xl bg-white px-4 py-3" style={{ gap: 6, opacity: cloud.busy || !cloud.available ? 0.4 : 1 }}>
+          <Pressable disabled={cloud.busy || !cloud.available || cloud.linkPending} onPress={() => { void cloud.save(); }} accessibilityRole="button" className="flex-row items-center rounded-[10px] bg-white px-4 py-3" style={{ gap: 6, opacity: cloud.busy || !cloud.available ? 0.4 : 1 }}>
             <Icon name="CloudUpload" size={17} color="#000" /><Text className="text-black font-semibold">{t("common.save")}</Text>
           </Pressable>
           <Pressable disabled={cloud.busy || !cloud.available || cloud.linkPending} onPress={() => { void cloud.save(true); }} accessibilityRole="button" className="flex-row items-center rounded-xl border border-white/20 px-4 py-3" style={{ gap: 6, opacity: cloud.busy || !cloud.available ? 0.4 : 1 }}>
@@ -51,7 +51,7 @@ export function CloudProjects({ visible, onClose, current, onOpen, preserve, onS
           {!!cloud.received?.protectedUndo && <Text className="text-theme-neutrals-400 text-xs">{t("editor.sharedTimeline.protectedUndo")}</Text>}
         </View>}
         {cloud.sharedOwner && <View className="border-b border-white/10 py-3" style={{gap:4}}><Text className="text-white">{t("editor.review.shared")}{" · "}{t("common.edit")}</Text><Text className="text-theme-neutrals-300 text-xs">{t("common.save")}{" → "}{cloud.sharedOwner}</Text><Text className="text-theme-neutrals-400 text-xs">{t("common.copy")}{" → "}{address?.toLowerCase()}</Text></View>}
-        {cloud.mergeCopy && <View className="border-b border-white/10 py-3" style={{gap:8}}><Text className="text-white">{t("editor.review.title")}{" · "}{t("common.copy")}{" · "}{cloud.mergeCopy.revision}</Text><Pressable accessibilityRole="button" accessibilityLabel={`${t("common.edit")} · ${t("common.copy")}`} disabled={cloud.busy} onPress={()=>{void cloud.openMergeCopy();}} className="rounded-xl border border-white/15 px-3 py-2"><Text className="text-white">{t("common.edit")}{" · "}{t("common.copy")}</Text></Pressable></View>}
+        {cloud.mergeCopy && <View className="border-b border-white/10 py-3" style={{gap:8}}><Text className="text-white">{t("editor.review.title")}{" · "}{t("common.copy")}{" · "}{cloud.mergeCopy.revision}</Text><Pressable accessibilityRole="button" accessibilityLabel={`${t("common.edit")} · ${t("common.copy")}`} disabled={cloud.busy} onPress={()=>{void cloud.openMergeCopy();}} className="rounded-[10px] border border-white/15 px-3 py-2"><Text className="text-white">{t("common.edit")}{" · "}{t("common.copy")}</Text></Pressable></View>}
         {!cloud.available && <Text className="text-theme-neutrals-400">{t("common.signIn")}</Text>}
         {cloud.busy && <DeHubLoader size={32} />}
         {!!cloud.error && <Text accessibilityRole="alert" className="text-red-300">{cloud.error}</Text>}

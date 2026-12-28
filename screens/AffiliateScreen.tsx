@@ -951,7 +951,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 7,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.07)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
@@ -974,10 +974,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 7,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
   },
-  primaryBtnText: { color: "#000000", fontSize: 13, fontWeight: "700" },
+  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
 
   tabs: { paddingHorizontal: 0, marginTop: 8 },
 

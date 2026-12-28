@@ -518,14 +518,14 @@ export default function MigrateScreen() {
       <Pressable
         onPress={handleList}
         disabled={stage === 'fetching' || !profileUrl.trim() || !ownershipConfirmed}
-        className="flex-row items-center justify-center rounded-xl min-h-11 px-3 py-2"
+        className="flex-row items-center justify-center rounded-[10px] min-h-11 px-3 py-2"
         style={{
           backgroundColor: '#FFFFFF',
           opacity: stage === 'fetching' || !profileUrl.trim() || !ownershipConfirmed ? 0.5 : 1,
         }}
       >
         {stage === 'fetching' && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
-        <Text className="shrink text-center text-black text-sm font-medium">
+        <Text className="shrink text-center text-black text-sm font-semibold">
           {stage === 'fetching'
             ? t('migrate.reading')
             : isSignedIn
@@ -552,11 +552,11 @@ export default function MigrateScreen() {
       <Pressable
         onPress={handlePay}
         disabled={stage === 'paying'}
-        className="flex-row items-center justify-center rounded-xl min-h-11 max-w-full self-start px-5 py-2"
+        className="flex-row items-center justify-center rounded-[10px] min-h-11 max-w-full self-start px-5 py-2"
         style={{ backgroundColor: '#FFFFFF', opacity: stage === 'paying' ? 0.5 : 1 }}
       >
         {stage === 'paying' && <ActivityIndicator size="small" color="#000000" style={{ marginRight: 8 }} />}
-        <Text className="shrink text-center text-black text-sm font-medium">
+        <Text className="shrink text-center text-black text-sm font-semibold">
           {quote.amountDhb === 0
             ? t('migrate.startMigration')
             : <>{t('migrate.pay')} {quote.amountDhb.toLocaleString()} <DhbCoin size={14} /></>}
@@ -674,7 +674,7 @@ export default function MigrateScreen() {
         <Pressable
           onPress={handleGetQuote}
           disabled={stage === 'quoting' || !selected.size}
-          className="mx-4 flex-row items-center justify-center rounded-xl min-h-11 max-w-full self-start px-5 py-2"
+          className="mx-4 flex-row items-center justify-center rounded-[10px] min-h-11 max-w-full self-start px-5 py-2"
           style={{
             backgroundColor: 'rgba(255,255,255,0.1)',
             opacity: stage === 'quoting' || !selected.size ? 0.5 : 1,
@@ -690,10 +690,10 @@ export default function MigrateScreen() {
       {stage === 'done' && (
         <Pressable
           onPress={() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })}
-          className="mx-4 rounded-xl h-11 items-center justify-center self-start px-5"
+          className="mx-4 rounded-[10px] h-11 items-center justify-center self-start px-5"
           style={{ backgroundColor: '#FFFFFF' }}
         >
-          <Text className="text-black text-sm font-medium">{t('migrate.viewFeed')}</Text>
+          <Text className="text-black text-sm font-semibold">{t('migrate.viewFeed')}</Text>
         </Pressable>
       )}
 
@@ -746,10 +746,10 @@ export default function MigrateScreen() {
             </View>
             <Pressable
               onPress={saveEditor}
-              className="rounded-xl h-11 items-center justify-center mt-1"
+              className="rounded-[10px] h-11 items-center justify-center mt-1"
               style={{ backgroundColor: '#FFFFFF' }}
             >
-              <Text className="text-black text-sm font-medium">{t('migrate.editDone')}</Text>
+              <Text className="text-black text-sm font-semibold">{t('migrate.editDone')}</Text>
             </Pressable>
           </View>
         </View>

@@ -377,8 +377,8 @@ const styles = StyleSheet.create({
   },
   statLabel: { color: "#6F7174", fontSize: 13 },
   statValue: { color: "#F9FBFF", fontSize: 13, fontWeight: "600" },
-  buyBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#20c997", borderRadius: 12, paddingVertical: 12, marginTop: 6, marginBottom: 14 },
-  buyText: { color: "#061410", fontSize: 14, fontWeight: "700" },
+  buyBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#20c997", borderRadius: 10, paddingVertical: 12, marginTop: 6, marginBottom: 14 },
+  buyText: { color: "#061410", fontSize: 14, fontWeight: "600" },
   dexLink: {
     flexDirection: "row",
     alignItems: "center",

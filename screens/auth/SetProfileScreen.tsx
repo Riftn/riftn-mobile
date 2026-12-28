@@ -641,7 +641,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
           <Animated.View entering={FadeInRight.duration(260)} style={{ flex: 1, justifyContent: "center", paddingHorizontal: PAD }}>
             {card}
             <Text style={[s.title, { textAlign: "center", marginTop: 24 }]}>{title.done}</Text>
-            <PrimaryButton large title={cta} onPress={() => void next()} className="mt-8" />
+            <PrimaryButton title={cta} onPress={() => void next()} className="mt-8" />
           </Animated.View>
         ) : (
           <ScrollView
@@ -670,7 +670,7 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
                 <View style={{ flex: 1 }}>
                   {submitting
                     ? <View style={[s.ghost, { borderWidth: 0 }]}><ActivityIndicator color={ink} /></View>
-                    : <PrimaryButton large title={cta} onPress={() => void next()} disabled={!canContinue} />}
+                    : <PrimaryButton title={cta} onPress={() => void next()} disabled={!canContinue} />}
                 </View>
               </View>
               {!saved && (

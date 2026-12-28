@@ -518,12 +518,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     marginTop: 18,
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     paddingVertical: 14,
   },
   buyBtnDisabled: { opacity: 0.45 },
-  buyBtnText: { color: "#000000", fontSize: 15, fontWeight: "700" },
+  buyBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   optionsTitle: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginBottom: 8 },
   optionWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   option: {
@@ -567,12 +567,12 @@ const styles = StyleSheet.create({
   },
   reviewBtn: {
     marginTop: 10,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#FFFFFF",
     paddingVertical: 10,
     alignItems: "center",
   },
-  reviewBtnText: { color: "#000000", fontSize: 13.5, fontWeight: "700" },
+  reviewBtnText: { color: "#000000", fontSize: 14, fontWeight: "600" },
 
   reviewRow: {
     paddingVertical: 11,

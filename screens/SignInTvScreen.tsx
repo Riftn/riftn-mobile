@@ -169,7 +169,7 @@ export default function SignInTvScreen() {
                   onPress={() => setRetryKey((k) => k + 1)}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  className="mt-3 px-5 py-2 rounded-xl border border-theme-neutrals-700"
+                  className="mt-3 px-5 py-2 rounded-[10px] border border-theme-neutrals-700"
                 >
                   <Text className="text-theme-neutrals-300 text-sm font-semibold">
                     {t('common.retry')}

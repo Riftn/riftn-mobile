@@ -34,7 +34,7 @@ function AudioPreview({ item }: { item: StockItem }) {
   };
   return <View style={{ gap: 10 }}>
     <Text className="text-white tabular-nums">{t("editor.export.duration", { value: `${Math.floor(status.currentTime || 0)} / ${Math.floor(status.duration || item.duration || 0)}` })}</Text>
-    <Pressable accessibilityRole="button" onPress={() => { void toggle(); }} className="self-start rounded-lg bg-white px-4 py-2">
+    <Pressable accessibilityRole="button" onPress={() => { void toggle(); }} className="self-start rounded-[10px] bg-white px-4 py-2">
       <Text className="text-black">{t(status.playing ? "audioPost.pause" : "audioPost.play")}</Text>
     </Pressable>
   </View>;

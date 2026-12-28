@@ -1695,7 +1695,7 @@ const LiveProducerScreen: React.FC = () => {
             </Text>
             <TouchableOpacity
               onPress={onGrantPermission}
-              className="px-5 py-2.5 rounded-xl bg-white/10"
+              className="px-5 py-2.5 rounded-[10px] bg-white/10"
               activeOpacity={0.8}
             >
               <Text className="text-white text-xs font-medium">
@@ -1801,7 +1801,7 @@ const LiveProducerScreen: React.FC = () => {
                     accessibilityRole="button"
                   >
                     <Wifi color="#FFFFFF" size={14} />
-                    <Text className="text-white text-xs font-medium">
+                    <Text className="text-white text-xs font-semibold">
                       {t("goLive.encoderChip", "Streaming from your encoder")}
                     </Text>
                   </TouchableOpacity>
@@ -2016,7 +2016,7 @@ const LiveProducerScreen: React.FC = () => {
             <View className="flex-row justify-end">
               <TouchableOpacity
                 onPress={closeEndConfirm}
-                className="px-4 h-10 rounded-xl items-center justify-center bg-white/10 mr-3"
+                className="px-4 h-10 rounded-[10px] items-center justify-center bg-white/10 mr-3"
                 activeOpacity={0.85}
               >
                 <Text className="text-white text-xs font-semibold">
@@ -2025,7 +2025,7 @@ const LiveProducerScreen: React.FC = () => {
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleConfirmEnd}
-                className="px-5 h-10 rounded-xl items-center justify-center bg-white"
+                className="px-5 h-10 rounded-[10px] items-center justify-center bg-white"
                 activeOpacity={0.9}
               >
                 <Text className="text-black text-xs font-semibold">

@@ -381,7 +381,7 @@ const LiveChatInfoScreen: React.FC = () => {
                           activeOpacity={0.6}
                           className="bg-white/10 rounded-lg px-3 py-1.5"
                         >
-                          <Text className="text-white text-xs font-medium">{t("liveChat.unban")}</Text>
+                          <Text className="text-white text-xs font-semibold">{t("liveChat.unban")}</Text>
                         </TouchableOpacity>
                       }
                     />

@@ -455,7 +455,7 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
 }
 
 const styles = StyleSheet.create({
-  presetButton: { color: "#F4F4F5", paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.09)", fontWeight: "600" },
+  presetButton: { color: "#F4F4F5", paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.09)", fontWeight: "600" },
   body: { padding: 18, gap: 14, paddingBottom: 30 },
   title: { color: "#fff", fontSize: 18, fontWeight: "700" },
   label: { color: "#A1A1AA", fontSize: 12, marginBottom: 6 },

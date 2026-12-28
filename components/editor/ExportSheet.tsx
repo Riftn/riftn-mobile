@@ -146,7 +146,7 @@ export default function ExportSheet(props: {
           disabled={props.busy || gifTooLong || invalidPages || (separate && !ranges.length)}
           onPress={() => go("photos")}
           accessibilityRole="button"
-          className="flex-row items-center justify-center rounded-xl bg-white py-3"
+          className="flex-row items-center justify-center rounded-[10px] bg-white py-3"
           style={{ gap: 8, opacity: props.busy ? 0.5 : 1 }}
         >
           <Icon name="Download" size={18} color="#000" />

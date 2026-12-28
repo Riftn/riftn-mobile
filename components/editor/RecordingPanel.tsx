@@ -184,7 +184,7 @@ export default function RecordingPanel({ at, scope, recordingScope, subscribe, o
   return <View style={{ gap: 12 }}>
     {recording ? <View className="flex-row items-center" style={{ gap: 12 }}>
       <Text className="text-white tabular-nums">{Math.floor(seconds / 60)}:{String(Math.floor(seconds) % 60).padStart(2, "0")}</Text>
-      <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void stop(); }} className="rounded-xl bg-white px-4 py-3"><Text className="text-black">{t("common.save")}</Text></Pressable>
+      <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void stop(); }} className="rounded-[10px] bg-white px-4 py-3"><Text className="text-black">{t("common.save")}</Text></Pressable>
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void stop(true); }}><Text className="text-white">{t("common.cancel")}</Text></Pressable>
     </View> : <View className="flex-row" style={{ gap: 12 }}>
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void start(); }} className="flex-1 items-center rounded-xl bg-white/10 px-4 py-3"><Icon name="Mic" size={22} color="#fff" /><Text className="text-white">{t("comments.recordVoice")}</Text></Pressable>

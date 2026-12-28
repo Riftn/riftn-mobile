@@ -184,7 +184,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
       {isLive && onHide ? (
         <TouchableOpacity
           onPress={onHide}
-          className="mt-5 self-center px-5 h-10 rounded-xl bg-white/10 items-center justify-center"
+          className="mt-5 self-center px-5 h-10 rounded-[10px] bg-white/10 items-center justify-center"
           activeOpacity={0.85}
         >
           <Text className="text-white/80 text-xs font-semibold">
@@ -196,7 +196,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
       {!isLive && (
         <TouchableOpacity
           onPress={onExitExternal}
-          className="mt-5 self-center px-5 h-10 rounded-xl bg-white/10 items-center justify-center"
+          className="mt-5 self-center px-5 h-10 rounded-[10px] bg-white/10 items-center justify-center"
           activeOpacity={0.85}
         >
           <Text className="text-white/80 text-xs font-semibold">

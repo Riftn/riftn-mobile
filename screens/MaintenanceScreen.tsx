@@ -51,6 +51,6 @@ const styles = StyleSheet.create({
   clock: { width: 155, height: 164, marginBottom: 28 },
   title: { color: '#FFFFFF', fontSize: 44, lineHeight: 48, fontFamily: 'Manrope_600SemiBold', letterSpacing: -1.8, textAlign: 'center', maxWidth: 330, marginBottom: 24 },
   description: { color: '#AAAAAA', fontSize: 15, lineHeight: 26, textAlign: 'center', maxWidth: 350, marginBottom: 28 },
-  button: { minWidth: 140, minHeight: 44, justifyContent: 'center', borderRadius: 12 },
+  button: { minWidth: 140, minHeight: 44, justifyContent: 'center', borderRadius: 10 },
   feedback: { color: '#BBBBBB', fontSize: 12, textAlign: 'center', minHeight: 18, marginTop: 16 },
 });

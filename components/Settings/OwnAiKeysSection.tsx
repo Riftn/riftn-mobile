@@ -156,7 +156,7 @@ export default function OwnAiKeysSection() {
                     onPress={() => void save(row)}
                     disabled={!!busy || draft.trim().length < 8}
                     activeOpacity={0.7}
-                    className={`px-4 py-2.5 rounded-xl bg-white ${busy || draft.trim().length < 8 ? 'opacity-40' : ''}`}
+                    className={`px-4 py-2.5 rounded-[10px] bg-white ${busy || draft.trim().length < 8 ? 'opacity-50' : ''}`}
                   >
                     <Text className="text-[#09090B] text-sm font-medium">{t('ownKeys.save', 'Save')}</Text>
                   </TouchableOpacity>

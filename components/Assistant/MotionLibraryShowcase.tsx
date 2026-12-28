@@ -85,9 +85,9 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
   // One step at a time: a clip opened from the list goes back to it.
   const leave = () => { if (!preview) setLibrary(false); setPreview(null); };
   const actions = (clip: MotionClip, modal = false) => <View className="mt-3 gap-2"><View className="flex-row gap-2">
-    <Pressable accessibilityRole="button" onPress={() => choose(clip, 'swap')} className="min-h-11 flex-1 justify-center rounded-xl bg-white px-3 py-2"><Text className="text-center text-sm font-semibold text-black">{t('motionLibrary.recast')}</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => choose(clip, 'swap')} className="min-h-11 flex-1 justify-center rounded-[10px] bg-white px-3 py-2"><Text className="text-center text-sm font-semibold text-black">{t('motionLibrary.recast')}</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={() => choose(clip, 'motion')} className={`min-h-11 flex-1 justify-center rounded-xl border px-3 py-2 ${modal ? 'border-white/20' : 'border-theme-neutrals-600'}`}><Text className={`text-center text-sm font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`}>{t('motionLibrary.copyMotion')}</Text></Pressable>
-    </View>{onMaboroshi && <Pressable accessibilityRole="button" onPress={() => { setLibrary(false); setPreview(null); onMaboroshi(clip); }} className={`min-h-11 justify-center rounded-xl border px-3 py-2 ${modal ? 'border-white/20' : 'border-theme-neutrals-600'}`}><Text className={`text-center text-sm font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`}>{t('creator.toolMaboroshi')}</Text></Pressable>}
+    </View>{onMaboroshi && <Pressable accessibilityRole="button" onPress={() => { setLibrary(false); setPreview(null); onMaboroshi(clip); }} className={`min-h-11 justify-center rounded-[10px] border px-3 py-2 ${modal ? 'border-white/20' : 'border-theme-neutrals-600'}`}><Text className={`text-center text-sm font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`}>{t('creator.toolMaboroshi')}</Text></Pressable>}
   </View>;
   const card = (clip: MotionClip, size: number, modal = false) => <View style={{ width: size }}>
     <Pressable accessibilityRole="button" accessibilityLabel={t('motionLibrary.preview', { name: clip.name })} onPress={() => setPreview(clip)}>

@@ -10,6 +10,7 @@ import { runWithPermissions } from "../../libs/permissions.util";
 import { toastError } from "../../libs/toast";
 import { createLogger } from "../../libs/logger";
 import { useOnOpen } from "../../hooks/useOnOpen";
+import { KeepDarkScope } from "../../libs/jsx/tone";
 
 const log = createLogger("AvatarPrompt");
 
@@ -67,14 +68,15 @@ export function AvatarPromptSheet({ visible, onClose, name, onSave }: AvatarProm
         <Text style={s.title}>{t("avatarPrompt.title", "Add a profile photo")}</Text>
         <TouchableOpacity onPress={() => void pick()} disabled={busy} accessibilityRole="button" accessibilityLabel={t("avatarPrompt.choose", "Choose a photo")} style={s.tileWrap}>
           <Avatar uri={picked} name={name} size={96} />
-          <View style={s.chip}>
-            <Icon name="Camera" size={18} color="#FFFFFF" />
-          </View>
+          <KeepDarkScope>
+            <View style={s.chip}>
+              <Icon name="Camera" size={18} color="#FFFFFF" />
+            </View>
+          </KeepDarkScope>
         </TouchableOpacity>
         <Text style={s.copy}>{t("avatarPrompt.body", "People spot you faster in feeds, comments and chats when you have a face or logo.")}</Text>
         <View style={s.actions}>
           <PrimaryButton
-            large
             disabled={busy}
             title={picked ? t("avatarPrompt.save", "Use this photo") : t("avatarPrompt.choose", "Choose a photo")}
             onPress={() => void (picked ? save() : pick())}
@@ -104,5 +106,5 @@ const s = StyleSheet.create({
   copy: { color: "#A1A1AA", fontSize: 14, lineHeight: 20, textAlign: "center", maxWidth: 300 },
   actions: { alignSelf: "stretch", gap: 6 },
   ghost: { height: 46, alignItems: "center", justifyContent: "center" },
-  ghostText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
+  ghostText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

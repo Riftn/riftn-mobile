@@ -67,7 +67,7 @@ export function NonFollowerOfferSheet({ visible, onClose, stage, count, done = 0
         <View style={s.actions}>
           {stage === "offer" && (
             <>
-              <PrimaryButton large title={t("follow.nonFollowers.unfollowAll", { defaultValue: "Unfollow all" })} onPress={onAsk} />
+              <PrimaryButton title={t("follow.nonFollowers.unfollowAll", { defaultValue: "Unfollow all" })} onPress={onAsk} />
               {ghost(t("follow.nonFollowers.notNow", "Not now"), onNotNow)}
             </>
           )}
@@ -82,11 +82,11 @@ export function NonFollowerOfferSheet({ visible, onClose, stage, count, done = 0
           {stage === "working" && ghost(t("follow.nonFollowers.background", "Keep going in the background"), onClose)}
           {stage === "error" && (
             <>
-              <PrimaryButton large title={t("common.tryAgain", "Try again")} onPress={onConfirm} />
+              <PrimaryButton title={t("common.tryAgain", "Try again")} onPress={onConfirm} />
               {ghost(t("follow.nonFollowers.close", "Close"), onClose)}
             </>
           )}
-          {stage === "done" && <PrimaryButton large title={t("follow.nonFollowers.close", "Close")} onPress={onClose} />}
+          {stage === "done" && <PrimaryButton title={t("follow.nonFollowers.close", "Close")} onPress={onClose} />}
         </View>
       </View>
     </GlassModal>
@@ -103,10 +103,10 @@ const s = StyleSheet.create({
   fill: { height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.8)" },
   actions: { alignSelf: "stretch", gap: 6 },
   ghost: { height: 46, alignItems: "center", justifyContent: "center" },
-  ghostText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
+  ghostText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   danger: {
-    height: 52, borderRadius: 12, alignItems: "center", justifyContent: "center",
+    height: 42, borderRadius: 10, alignItems: "center", justifyContent: "center",
     backgroundColor: "rgba(239,68,68,0.22)", borderWidth: 1, borderColor: "rgba(248,113,113,0.4)",
   },
-  dangerText: { color: "#FEE2E2", fontSize: 16, fontWeight: "600" },
+  dangerText: { color: "#FEE2E2", fontSize: 14, fontWeight: "600" },
 });

@@ -184,7 +184,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
         <TouchableOpacity
           disabled={!dirty || save.isPending}
           onPress={() => save.mutate()}
-          className={`px-4 h-9 rounded-xl bg-white items-center justify-center ${!dirty || save.isPending ? "opacity-40" : ""}`}
+          className={`px-4 h-9 rounded-[10px] bg-white items-center justify-center ${!dirty || save.isPending ? "opacity-50" : ""}`}
         >
           <Text className="text-black text-xs font-semibold">{save.isPending ? t("liveStudio.saving") : t("liveStudio.moderation.save")}</Text>
         </TouchableOpacity>
@@ -206,7 +206,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
           <TouchableOpacity
             disabled={!newModerator.trim() || addMod.isPending}
             onPress={() => addMod.mutate()}
-            className={`px-3 h-10 rounded-xl bg-theme-neutrals-700/60 items-center justify-center ${!newModerator.trim() ? "opacity-40" : ""}`}
+            className={`px-3 h-10 rounded-[10px] bg-theme-neutrals-700/60 items-center justify-center ${!newModerator.trim() ? "opacity-40" : ""}`}
           >
             <Text className="text-white text-xs font-medium">{t("liveStudio.moderation.addModerator")}</Text>
           </TouchableOpacity>

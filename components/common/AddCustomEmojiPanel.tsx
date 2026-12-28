@@ -282,7 +282,7 @@ export default function AddCustomEmojiPanel({ onDone, onLeave }: { onDone: () =>
             disabled={submitDisabled}
             onPress={mode === "single" ? submitSingle : submitPack}
             accessibilityRole="button"
-            className="h-9 rounded-lg bg-white items-center justify-center"
+            className="h-9 rounded-[10px] bg-white items-center justify-center"
             style={{ opacity: submitDisabled ? 0.4 : 1 }}
           >
             {busy ? (

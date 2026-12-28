@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   muted: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 18 },
   faint: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   error: { color: "#FCA5A5", fontSize: 13 },
-  button: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.12)", alignSelf: "center" },
+  button: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.12)", alignSelf: "center" },
   smallButton: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.12)" },
   buttonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   search: {

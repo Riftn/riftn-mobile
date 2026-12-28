@@ -311,8 +311,8 @@ export function EnsHandleSection() {
                 onPress={check}
                 disabled={checking || !name.trim() || !!preview}
                 activeOpacity={0.7}
-                className={`px-4 py-2.5 rounded-xl bg-white ${
-                  checking || !name.trim() || !!preview ? 'opacity-40' : ''
+                className={`px-4 py-2.5 rounded-[10px] bg-white ${
+                  checking || !name.trim() || !!preview ? 'opacity-50' : ''
                 }`}
               >
                 {checking ? (
@@ -349,8 +349,8 @@ export function EnsHandleSection() {
                   onPress={startChallenge}
                   disabled={busy}
                   activeOpacity={0.7}
-                  className={`mt-3 self-start px-4 py-2.5 rounded-xl bg-white ${
-                    busy ? 'opacity-40' : ''
+                  className={`mt-3 self-start px-4 py-2.5 rounded-[10px] bg-white ${
+                    busy ? 'opacity-50' : ''
                   }`}
                 >
                   {busy ? (
@@ -389,7 +389,7 @@ export function EnsHandleSection() {
                       onPress={signHere}
                       disabled={busy}
                       activeOpacity={0.7}
-                      className={`px-4 py-2.5 rounded-xl bg-white ${busy ? 'opacity-40' : ''}`}
+                      className={`px-4 py-2.5 rounded-[10px] bg-white ${busy ? 'opacity-50' : ''}`}
                     >
                       {busy ? (
                         <ActivityIndicator size="small" color="#09090B" />
@@ -403,10 +403,10 @@ export function EnsHandleSection() {
                   <TouchableOpacity
                     onPress={copyMessage}
                     activeOpacity={0.7}
-                    className="px-4 py-2.5 rounded-xl bg-theme-neutrals-700/60 flex-row items-center"
+                    className="px-4 py-2.5 rounded-[10px] bg-theme-neutrals-700/60 flex-row items-center"
                   >
                     <Icon name="Copy" size={13} color="#fff" />
-                    <Text className="text-white text-sm font-medium ml-1.5">
+                    <Text className="text-white text-sm font-semibold ml-1.5">
                       {t('settings.ensCopy', 'Copy message')}
                     </Text>
                   </TouchableOpacity>
@@ -428,8 +428,8 @@ export function EnsHandleSection() {
                     onPress={() => submit(signature)}
                     disabled={busy || !signature.trim()}
                     activeOpacity={0.7}
-                    className={`px-4 py-2.5 rounded-xl bg-white ${
-                      busy || !signature.trim() ? 'opacity-40' : ''
+                    className={`px-4 py-2.5 rounded-[10px] bg-white ${
+                      busy || !signature.trim() ? 'opacity-50' : ''
                     }`}
                   >
                     {busy ? (

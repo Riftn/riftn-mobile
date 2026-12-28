@@ -2324,7 +2324,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     height: 36,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: 10,
     justifyContent: "center",
   },
   ghostBtnText: { color: "#A1A1AA", fontSize: 14, fontWeight: "500", flexShrink: 0 },

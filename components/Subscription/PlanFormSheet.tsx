@@ -284,13 +284,13 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
                   key={opt.months}
                   onPress={() => setDuration(opt.months)}
                   activeOpacity={0.7}
-                  className={`px-4 py-2 rounded-xl border ${
+                  className={`px-4 py-2 rounded-lg border ${
                     duration === opt.months
                       ? "bg-white border-white"
                       : "bg-theme-neutrals-800 border-theme-neutrals-700"
                   }`}
                 >
-                  <Text className={`text-sm font-medium ${duration === opt.months ? "text-black" : "text-theme-neutrals-400"}`}>
+                  <Text className={`text-sm font-semibold ${duration === opt.months ? "text-black" : "text-theme-neutrals-400"}`}>
                     {t(opt.labelKey)}
                   </Text>
                 </TouchableOpacity>
@@ -315,7 +315,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
               <TouchableOpacity
                 onPress={addBenefit}
                 activeOpacity={0.7}
-                className="bg-white px-4 rounded-xl items-center justify-center"
+                className="bg-white px-4 rounded-[10px] items-center justify-center"
               >
                 <Icon name="Plus" size={18} color="#000000" />
               </TouchableOpacity>

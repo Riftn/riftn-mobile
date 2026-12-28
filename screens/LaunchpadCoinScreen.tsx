@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   tradeBtn: {
     marginTop: 12,
     height: 48,
-    borderRadius: 14,
+    borderRadius: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   tradeBtnDisabled: { backgroundColor: "rgba(255,255,255,0.10)" },
-  tradeText: { color: "#000000", fontSize: 15, fontWeight: "700" },
+  tradeText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   tradeTextDisabled: { color: "rgba(255,255,255,0.6)" },
   note: { color: "rgba(255,255,255,0.6)", fontSize: 11, textAlign: "center", marginTop: 10 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4 },
