@@ -519,7 +519,7 @@ async function processJob(job: UploadJob): Promise<void> {
     // authorization and falls through to the normal branches below.
     if (result?.duplicate && result?.alreadyMinted) {
       if (!Number.isFinite(createdTokenId)) {
-        throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Upload succeeded but no token id came back" }));
+        throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Your upload is saved but the post didn't finish. Try again." }));
       }
       mintParams = { createdTokenId, alreadyMinted: true } as MintParams;
       uploadActions.updateStage(job.id, "processing", mintParams);
@@ -531,7 +531,7 @@ async function processJob(job: UploadJob): Promise<void> {
     // post's.
     else if (result?.scheduled) {
       if (!Number.isFinite(createdTokenId)) {
-        throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Upload succeeded but no token id came back" }));
+        throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Your upload is saved but the post didn't finish. Try again." }));
       }
       mintParams = { createdTokenId, scheduled: true, scheduledAt: result?.scheduledAt, spaced: !!result?.spaced } as MintParams;
       uploadActions.updateStage(job.id, "processing", mintParams);
@@ -540,7 +540,7 @@ async function processJob(job: UploadJob): Promise<void> {
       // already in the feed, so there is no signature to validate — the mint
       // phase below is skipped and only the poll still has work to do.
       if (!Number.isFinite(createdTokenId)) {
-        throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Upload succeeded but no token id came back" }));
+        throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Your upload is saved but the post didn't finish. Try again." }));
       }
       mintParams = { createdTokenId } as MintParams;
       uploadActions.updateStage(job.id, "processing", mintParams);
@@ -553,7 +553,7 @@ async function processJob(job: UploadJob): Promise<void> {
           throw new Error(
             result?.isSolana
               ? _translateCopy("copy.84b7e19c6085", { defaultValue: "Couldn't finish the mint. Try again." })
-              : _translateCopy("copy.0dffdf8d227e", { defaultValue: "Solana minting is not enabled on the server. Try an EVM chain." }),
+              : _translateCopy("copy.0dffdf8d227e", { defaultValue: "Posting to Solana isn't available right now. Pick another chain." }),
           );
         }
         mintParams = {
@@ -569,7 +569,7 @@ async function processJob(job: UploadJob): Promise<void> {
         const s = result?.s;
 
         if (!Number.isFinite(createdTokenId) || timestamp == null || v == null || !r || !s) {
-          throw new Error(_translateCopy("copy.7e94ef2e9800", { defaultValue: "Mint signature payload missing from server response" }));
+          throw new Error(_translateCopy("copy.7e94ef2e9800", { defaultValue: "The post couldn't be minted. Try again." }));
         }
 
         mintParams = { createdTokenId, timestamp, v, r, s, uri: result?.uri };

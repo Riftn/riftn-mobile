@@ -99,14 +99,14 @@ it("keeps a pending request if receipt persistence fails and recovers it exactly
 });
 it("rejects a mismatched receipt without advancing or clearing the pending request", async () => {
   const env = setup(); await env.outbox().register(); env.malformed(true);
-  await expect(env.outbox().stage(changed())).rejects.toThrow("Invalid or mismatched");
+  await expect(env.outbox().stage(changed())).rejects.toThrow("couldn't be sent");
   expect(env.state().writer?.nextSequence).toBe(1); expect(env.state().pending).not.toBeNull();
   env.malformed(false); await env.outbox().recover(); expect(env.requests[1]).toEqual(env.requests[0]);
 });
 it.each(["wallet", "owner", "projectId", "localId"] as const)("refuses stored requests under a different %s", async field => {
   const env = setup(); await env.outbox().register(); env.loseSave(); await expect(env.outbox().stage(changed())).rejects.toThrow();
   const invalid = env.state(); invalid[field] = field === "wallet" ? owner : field === "owner" ? actor : field === "localId" ? "another-local" : clientId;
-  env.set(invalid); await expect(env.outbox().recover()).rejects.toThrow("Invalid or mismatched"); expect(env.requests).toHaveLength(1);
+  env.set(invalid); await expect(env.outbox().recover()).rejects.toThrow("couldn't be sent"); expect(env.requests).toHaveLength(1);
 });
 it("leaves an accepted but unconfirmed request pending when the account changes in flight", async () => {
   const env = setup(); await env.outbox().register(); const save = env.deps.api.save;
@@ -138,7 +138,7 @@ it("serializes different session instances for the same account and releases the
 it("rejects a request nonce reused for different content", async () => {
   const env = setup(); await env.outbox().register(); await env.outbox().stage(changed("First"));
   env.deps.uuid = () => env.state().lastRequestId!;
-  await expect(env.outbox().stage(changed("Second"))).rejects.toThrow("Invalid or mismatched"); expect(env.requests).toHaveLength(1);
+  await expect(env.outbox().stage(changed("Second"))).rejects.toThrow("couldn't be sent"); expect(env.requests).toHaveLength(1);
 });
 it("rejects foreign private media and nonfinite local values before staging", async () => {
   const env = setup(); await env.outbox().register(); const bad = changed(); bad.media[0].storagePath = `${actor}/${sourceId}/source.mp4`;

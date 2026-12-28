@@ -40,15 +40,15 @@ it("keeps an unknown outcome distinct from a proven fenced request", async () =>
 });
 it.each([{ ownerWallet: wallet }, { projectId: sourceId }, { writerId: clientId }, { sequence: 2 }, { requestId: clientId }])("rejects an unrelated outcome envelope %j", async patch => {
   rpc.mockResolvedValue({ data: { ...envelope(), ...patch, status: "unknown" }, error: null });
-  await expect(api().resolve(owner, projectId, request())).rejects.toThrow("Invalid live draft");
+  await expect(api().resolve(owner, projectId, request())).rejects.toThrow("draft couldn't be loaded");
 });
 it.each([{ draftRevision: 2 }, { anchorRevision: 1 }, { sequence: 2 }, { requestId: clientId }, { storedAt: "invalid" }])("rejects an unrelated committed receipt %j", async patch => {
   rpc.mockResolvedValue({ data: { ...envelope(), status: "committed", receipt: { ...receipt(), ...patch } }, error: null });
-  await expect(api().resolve(owner, projectId, request())).rejects.toThrow("Invalid live draft");
+  await expect(api().resolve(owner, projectId, request())).rejects.toThrow("draft couldn't be loaded");
 });
 it("rejects another owner in a fenced checkpoint", async () => {
   rpc.mockResolvedValue({ data: { ...envelope(), status: "fenced", checkpoint: { ...checkpoint(), ownerWallet: wallet } }, error: null });
-  await expect(api().resolve(owner, projectId, request())).rejects.toThrow("Invalid live draft");
+  await expect(api().resolve(owner, projectId, request())).rejects.toThrow("draft couldn't be loaded");
 });
 it("captures its original nonce before awaiting the outcome response", async () => {
   const value = request(); let finish!: (value: unknown) => void;
@@ -119,7 +119,7 @@ it("preserves pending data if persisting a proven outcome fails", async () => {
 });
 it("does not clear a pending request on a malformed or unrelated committed receipt", async () => {
   const env = setup(), value = await pending(env); env.outcome({ status: "committed", receipt: { ...receipt(value), requestId: clientId } });
-  await expect(env.outbox().resolve()).rejects.toThrow("Invalid or mismatched"); expect(env.state().pending).toEqual(value);
+  await expect(env.outbox().resolve()).rejects.toThrow("couldn't be sent"); expect(env.state().pending).toEqual(value);
 });
 it("keeps the request when the account changes after outcome resolution", async () => {
   const env = setup(), value = await pending(env); env.deps.api.resolve = async () => { env.switchAccount(); return { status: "committed", receipt: receipt(value) }; };

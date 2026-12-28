@@ -48,7 +48,7 @@ describe('services/auth/supabaseAuth.service telegram', () => {
     it('refuses before opening a browser when no bot is configured', async () => {
       mockInvoke.mockResolvedValueOnce({ data: { enabled: false, botId: null }, error: null });
 
-      await expect(signInWithTelegram()).rejects.toThrow('Telegram login is not available');
+      await expect(signInWithTelegram()).rejects.toThrow("Telegram sign-in isn't available");
       expect(mockOpenAuth).not.toHaveBeenCalled();
     });
 

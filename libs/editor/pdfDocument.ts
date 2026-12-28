@@ -56,12 +56,12 @@ export async function writePdfDocument(count: number, pageAt: (index: number) =>
     check();
     const page = await pageAt(index);
     if (!Number.isInteger(page.width) || !Number.isInteger(page.height) || page.width < 1 || page.height < 1 ||
-      page.width > 32768 || page.height > 32768 || page.jpeg.length < 4 || page.jpeg[0] !== 255 || page.jpeg[1] !== 216) throw new Error("Invalid PDF page image");
+      page.width > 32768 || page.height > 32768 || page.jpeg.length < 4 || page.jpeg[0] !== 255 || page.jpeg[1] !== 216) throw new Error("This page couldn't be added to the PDF");
     const id = 3 + index * 3;
     const designWidth = page.designWidth ?? page.width, designHeight = page.designHeight ?? page.height;
-    if (!Number.isFinite(designWidth) || !Number.isFinite(designHeight) || designWidth <= 0 || designHeight <= 0) throw new Error("Invalid PDF page size");
+    if (!Number.isFinite(designWidth) || !Number.isFinite(designHeight) || designWidth <= 0 || designHeight <= 0) throw new Error("This page size can't be used for a PDF");
     const dpi = page.dpi ?? designPrintDpi({ width: designWidth, height: designHeight });
-    if (!Number.isInteger(dpi) || dpi < 72 || dpi > 600) throw new Error("Invalid PDF print resolution");
+    if (!Number.isInteger(dpi) || dpi < 72 || dpi > 600) throw new Error("This print quality can't be used for a PDF");
     const width = Number((designWidth * 72 / dpi).toFixed(3)), height = Number((designHeight * 72 / dpi).toFixed(3));
     const margin = page.cropMarks ? 18 : 0;
     const links = (page.links ?? []).slice(0, 500).flatMap(link => {

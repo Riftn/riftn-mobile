@@ -42,7 +42,7 @@ export interface CloudProjectVersion { projectId: string; revision: number; head
 export interface CloudProjectSaved { projectId: string; revision: number; savedAt: string }
 export interface CloudProjectBinding { wallet: string; projectId: string; revision: number }
 
-function fail(): never { throw new Error(_translateCopy("copy.3154e16634a3", { defaultValue: "Invalid or incomplete cloud project" })); }
+function fail(): never { throw new Error(_translateCopy("copy.3154e16634a3", { defaultValue: "This cloud project can't be opened" })); }
 function object(value: unknown): value is Record<string, unknown> { return !!value && typeof value === "object" && !Array.isArray(value); }
 function positive(value: unknown, limit: number): boolean { return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= limit; }
 function utf8Length(value: string): number {

@@ -173,7 +173,7 @@ const validators = {
     const re = /^https?:\/\/(www\.|m\.|mobile\.)?facebook\.com\/[A-Za-z0-9\.]{3,}(?:\/?|$)/i;
     return re.test(normalized)
       ? { valid: true, normalized }
-      : { valid: false, normalized: v, reason: _translateCopy("copy.eeb22fa8250a", { defaultValue: "Enter a valid facebook.com profile/page URL or handle" }) };
+      : { valid: false, normalized: v, reason: _translateCopy("copy.eeb22fa8250a", { defaultValue: "Enter a Facebook page or profile link" }) };
   },
   instagram(urlOrHandle: string) {
     const v = trimInput(urlOrHandle);
@@ -214,7 +214,7 @@ const validators = {
     const re = /^https?:\/\/(www\.|m\.|vm\.)?tiktok\.com\/@[A-Za-z0-9_.]{1,24}(?:\/?|$)/i;
     return re.test(normalized)
       ? { valid: true, normalized }
-      : { valid: false, normalized: v, reason: _translateCopy("copy.bbcf8a431fb3", { defaultValue: "Enter a valid TikTok username or profile URL" }) };
+      : { valid: false, normalized: v, reason: _translateCopy("copy.bbcf8a431fb3", { defaultValue: "Enter a TikTok username or profile link" }) };
   },
   youtube(urlOrHandle: string) {
     const v = trimInput(urlOrHandle);
@@ -223,7 +223,7 @@ const validators = {
     const re = /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/(channel\/|c\/|@)?[A-Za-z0-9_-]{1,}(?:\/?|$)/i;
     return re.test(normalized)
       ? { valid: true, normalized }
-      : { valid: false, normalized: v, reason: _translateCopy("copy.06cbf3db335f", { defaultValue: "Enter a valid YouTube channel URL or handle" }) };
+      : { valid: false, normalized: v, reason: _translateCopy("copy.06cbf3db335f", { defaultValue: "Enter a YouTube channel link or @name" }) };
   },
   telegram(urlOrHandle: string) {
     const v = trimInput(urlOrHandle);

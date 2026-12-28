@@ -44,7 +44,7 @@ export async function runWorkPayment(submissionId: string, chain: number, deps: 
     try { hash = await deps.storage.get(key) || undefined; } catch { /* the server reservation still prevents another transfer */ }
   }
   if (!hash && !intent.created) {
-    throw new Error(_translateCopy('copy.47cfe9d1347a', { defaultValue: 'This payment is reserved. Enter its transaction hash to reconcile it. If wallet signing was rejected, release the reservation before retrying.' }));
+    throw new Error(_translateCopy('copy.47cfe9d1347a', { defaultValue: 'This payment was already started. Paste its transaction hash to finish it. If you said no in your wallet, release it before trying again.' }));
   }
   if (!hash) {
     let sent: Awaited<ReturnType<WorkPaymentDependencies['send']>>;
@@ -57,12 +57,12 @@ export async function runWorkPayment(submissionId: string, chain: number, deps: 
       throw error;
     }
     hash = sent.hash;
-    if (!/^0x[a-fA-F0-9]{64}$/.test(hash || '')) throw new Error(_translateCopy('copy.75e00cb10442', { defaultValue: 'Payment signing returned no transaction hash. Reconcile the reservation before retrying.' }));
+    if (!/^0x[a-fA-F0-9]{64}$/.test(hash || '')) throw new Error(_translateCopy('copy.75e00cb10442', { defaultValue: "The wallet didn't confirm the payment. Check the started payment before trying again." }));
     try { await deps.storage.set(key, hash); } catch { /* still persist the hash on the server */ }
     // Keep the reservation and hash through every timeout. A second attempt only reconciles.
     try { await deps.rpc('work_record_broadcast', { p_intent: intent.id, p_hash: hash }); }
     catch {
-      throw new Error(_translateCopy('copy.b9a0a1f4459c', { defaultValue: 'Transaction {{value1}} was submitted but could not be recorded. Keep this hash and use Check payment; do not send it again.', value1: hash }));
+      throw new Error(_translateCopy('copy.b9a0a1f4459c', { defaultValue: "Transaction {{value1}} was sent but isn't showing yet. Keep this code and tap Check payment. Don't send it again.", value1: hash }));
     }
     try { await sent.wait?.(2); } catch { /* only a verified chain receipt determines the outcome */ }
   } else {
@@ -73,7 +73,7 @@ export async function runWorkPayment(submissionId: string, chain: number, deps: 
   const state = await deps.rpc('work_finalize_payment', { p_intent: intent.id, p_payload: proof.payload, p_signature: proof.signature });
   if (state === 'failed') {
     try { await deps.storage.remove(key); } catch { /* the verified failure remains authoritative */ }
-    throw new Error(_translateCopy('copy.e534338e293d', { defaultValue: 'The transfer reverted. No payout was recorded; you can retry payment.' }));
+    throw new Error(_translateCopy('copy.e534338e293d', { defaultValue: "The transfer didn't go through. Nothing was paid, so you can try again." }));
   }
   if (state !== 'confirmed') throw new Error(_translateCopy('copy.3ba95c4dfcb6', { defaultValue: 'Payment is awaiting verified confirmation' }));
   try { await deps.storage.remove(key); } catch { /* server confirmation is authoritative */ }

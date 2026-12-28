@@ -60,14 +60,14 @@ it('requests WAV speech and saves only a matching RIFF container with its actual
 
 it('rejects mislabeled MP3 or JSON bytes instead of saving a fake WAV', async () => {
   http.mockResolvedValue(audioResponse('audio/wav'));
-  await expect(runCreatorAudio('Hello', { task: 'speech', outputFormat: 'wav_24000' })).rejects.toThrow('invalid');
+  await expect(runCreatorAudio('Hello', { task: 'speech', outputFormat: 'wav_24000' })).rejects.toThrow("didn't come back right");
   encodedAudio = Buffer.from('{"error":"not audio"}').toString('base64');
   http.mockResolvedValue(audioResponse());
-  await expect(runCreatorAudio('Hello', { task: 'speech' })).rejects.toThrow('invalid');
+  await expect(runCreatorAudio('Hello', { task: 'speech' })).rejects.toThrow("didn't come back right");
   expect(FileSystem.writeAsStringAsync).not.toHaveBeenCalled();
 });
 it('rejects a legacy server that ignores requested WAV and returns MP3 instead', async () => {
-  await expect(runCreatorAudio('Hello', { task: 'speech', outputFormat: 'wav_24000' })).rejects.toThrow('invalid');
+  await expect(runCreatorAudio('Hello', { task: 'speech', outputFormat: 'wav_24000' })).rejects.toThrow("didn't come back right");
   expect(FileSystem.writeAsStringAsync).not.toHaveBeenCalled();
 });
 
@@ -88,7 +88,7 @@ it('does not request provider work without an authenticated session', async () =
 
 it('rejects invalid binary data and never writes it as audio', async () => {
   http.mockResolvedValue(audioResponse('application/json'));
-  await expect(runCreatorAudio('Hello', { task: 'speech' })).rejects.toThrow('invalid');
+  await expect(runCreatorAudio('Hello', { task: 'speech' })).rejects.toThrow("didn't come back right");
   expect(FileSystem.writeAsStringAsync).not.toHaveBeenCalled();
 });
 

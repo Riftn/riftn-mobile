@@ -297,7 +297,7 @@ export async function sendTx(signingProvider: any, chainId: DexChainId, from: st
     getTransactionReceipt: (txHash: string) => config.provider.waitForTransaction(txHash, 1, 60_000),
   })), hash);
   if (!receipt) throw new Error(_translateCopy('copy.62c6e4f9d883', { defaultValue: 'Transaction was not confirmed yet' }));
-  if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy('copy.ae8d723d4d6e', { defaultValue: 'Transaction reverted. No changes were confirmed.' })), { code: 'DEX_REVERTED' });
+  if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy('copy.ae8d723d4d6e', { defaultValue: "That didn't go through. Nothing changed." })), { code: 'DEX_REVERTED' });
   return receipt;
 }
 
@@ -340,7 +340,7 @@ export async function recoverMint(input: SellInput, hash: string): Promise<{ tok
   const cfg = DEX_CHAINS[input.chainId];
   const receipt = await readWithTimeout(dexReceipt(input.chainId, hash), 'Transaction receipt');
   if (!receipt) throw new Error(_translateCopy('copy.b5e1ff6c53ba', { defaultValue: 'Transaction submitted. Confirmation is not available yet.' }));
-  if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy('copy.bc9ab4939838', { defaultValue: 'The position transaction reverted. No position was created.' })), { code: 'DEX_REVERTED' });
+  if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy('copy.bc9ab4939838', { defaultValue: "The position didn't open." })), { code: 'DEX_REVERTED' });
   const transferTopic = ethers.utils.id('Transfer(address,address,uint256)');
   const mintLog = receipt.logs.find((log: ethers.providers.Log) =>
     log.address.toLowerCase() === cfg.manager.toLowerCase() &&

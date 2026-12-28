@@ -126,7 +126,7 @@ export function waitForVideoFrame(source: VideoFrameSource, time: number, option
       try { source.load(); } catch (error) { finish(error instanceof Error ? error : new Error(String(error))); return; }
       check();
     }
-    if (!Number.isFinite(time)) { finish(new Error("Invalid video frame time")); return; }
+    if (!Number.isFinite(time)) { finish(new Error("That moment isn't in the video")); return; }
     timer = setTimeout(() => {
       check();
       if (!done) finish(new Error("Video frame did not load at " + target.toFixed(3) + "s (current " + source.currentTime.toFixed(3) + "s, ready " + source.readyState + ", seeking " + source.seeking + ")"));
@@ -249,7 +249,7 @@ export const VIDEO_FRAME_RUNTIME = `function waitForVideoFrame(source, time, opt
       try { source.load(); } catch (error) { finish(error instanceof Error ? error : new Error(String(error))); return; }
       check();
     }
-    if (!Number.isFinite(time)) { finish(new Error("Invalid video frame time")); return; }
+    if (!Number.isFinite(time)) { finish(new Error("That moment isn't in the video")); return; }
     timer = setTimeout(() => {
       check();
       if (!done) finish(new Error("Video frame did not load at " + target.toFixed(3) + "s (current " + source.currentTime.toFixed(3) + "s, ready " + source.readyState + ", seeking " + source.seeking + ")"));

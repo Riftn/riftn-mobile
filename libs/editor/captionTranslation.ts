@@ -48,7 +48,7 @@ export async function translateCaptionPlan(plan: CaptionTranslationPlan, targetL
     let text = translated.get(cue.text);
     if (text === undefined) {
       const result = await abortable(() => options.translate(cue.text, targetLang), options.signal);
-      if (typeof result !== "string" || !result.trim() || result.length > 20_000) throw new Error("Caption translation returned invalid text");
+      if (typeof result !== "string" || !result.trim() || result.length > 20_000) throw new Error("The captions couldn't be translated. Try again.");
       text = result;
       translated.set(cue.text, text);
     }

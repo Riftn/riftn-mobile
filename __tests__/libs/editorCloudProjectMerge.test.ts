@@ -123,7 +123,7 @@ describe("three-way shared timeline merge", () => {
   });
   it("rejects a foreign source owner before attempting to merge", () => {
     const { base, local, remote } = versions(); remote.media[0].storagePath = `0x${"b".repeat(40)}/${sourceId}/source.mp4`;
-    expect(() => run(base, local, remote)).toThrow("Invalid or incomplete");
+    expect(() => run(base, local, remote)).toThrow("can't be opened");
   });
   it("rejects a different project ID", () => {
     const { base, local, remote } = versions(); remote.snapshot.id = source3;

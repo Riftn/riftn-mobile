@@ -319,7 +319,7 @@ export function useUploadLive() {
         if (createdTokenId != null) mintedTokenId = createdTokenId;
 
         if (createdTokenId == null) {
-          throw new Error(_copy("copy.4c502df8f80e", { defaultValue: "Mint payload missing a token id" }));
+          throw new Error(_copy("copy.4c502df8f80e", { defaultValue: "The post couldn't be minted. Try again." }));
         }
 
         /**
@@ -361,7 +361,7 @@ export function useUploadLive() {
           const s = result?.s;
 
           if (timestamp == null || v == null || !r || !s) {
-            throw new Error(_copy("copy.a58fc5eaa457", { defaultValue: "Mint signature payload missing" }));
+            throw new Error(_copy("copy.a58fc5eaa457", { defaultValue: "The post couldn't be minted. Try again." }));
           }
 
           if (!streamCollectionContract) {

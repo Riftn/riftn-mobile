@@ -33,8 +33,8 @@ describe("source-timed video masks", () => {
     }
     expect(()=>assertVideoMattes([{...c,videoMatte:matte}],()=>false)).toThrow("missing");
     expect(()=>videoMattePlan(clip({duration:601,speed:1}),640,360,700,30)).toThrow("Trim");
-    expect(()=>videoMattePlan(clip({trimIn:39}),640,360,40,30)).toThrow("Invalid");
-    expect(()=>videoMattePlan(clip({speed:NaN}),640,360,40,30)).toThrow("Invalid");
+    expect(()=>videoMattePlan(clip({trimIn:39}),640,360,40,30)).toThrow("Pick a part of the video first");
+    expect(()=>videoMattePlan(clip({speed:NaN}),640,360,40,30)).toThrow("Pick a part of the video first");
   });
   it("compiles the complete decoder and general-subject worker without a fallback to portrait segmentation", () => {
     expect(()=>new Function(VIDEO_MATTE_RUNTIME)).not.toThrow();expect(()=>new Function(VIDEO_MATTE_WORKER)).not.toThrow();

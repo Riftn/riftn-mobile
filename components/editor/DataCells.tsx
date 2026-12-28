@@ -14,7 +14,7 @@ function DataCells({ value, onChange, chart, multiSeries = false, onCellFocus, o
   const { t } = useTranslation();
   const [offset, setOffset] = useState(0), [address, setAddress] = useState("A1");
   const inputRefs = useRef(new Map<string, NativeTextInput>()), pendingFocus = useRef<{ row: number; column: number } | null>(null), horizontal = useRef<ScrollView>(null);
-  const parsed = useMemo(() => { try { return { rows: parseDelimitedData(value, chart ? multiSeries ? 51 : 50 : 20, chart ? multiSeries ? 7 : 2 : 12), error: "" }; } catch (error) { return { rows: [], error: error instanceof Error ? error.message : "Invalid data" }; } }, [value, chart, multiSeries]);
+  const parsed = useMemo(() => { try { return { rows: parseDelimitedData(value, chart ? multiSeries ? 51 : 50 : 20, chart ? multiSeries ? 7 : 2 : 12), error: "" }; } catch (error) { return { rows: [], error: error instanceof Error ? error.message : "This can't be read" }; } }, [value, chart, multiSeries]);
   const rows = parsed.rows.length ? parsed.rows : [["", ""]];
   const columns = chart && !multiSeries ? 2 : Math.max(chart ? 2 : 1, ...rows.map(row => row.length));
   const activePosition = dataCellPosition(address, rows.length, columns) ?? { row: 0, column: 0 };

@@ -11,7 +11,7 @@ describe('a job the model turned down', () => {
     expect(failedJobText({ reason: 'picture-unreadable', error: 'x', paymentRestored: true }))
       .toBe('The model could not read this picture. Try a JPG or PNG. Your tokens are back.');
     expect(failedJobText({ reason: 'refused' })).toBe('The model could not make this one. Try again, or pick another model.');
-    expect(failedJobText({ paymentRestored: true })).toBe('The render failed. Your tokens are back.');
+    expect(failedJobText({ paymentRestored: true })).toBe("That didn't work. Your tokens are back.");
     expect(failedJobText({ error: 'Out of memory.' })).toBe('Out of memory.');
     expect(failedJobText({})).toBe('Generation failed.');
   });

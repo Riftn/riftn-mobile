@@ -135,7 +135,7 @@ describe.each([false, true])("cloud save conflict recovery (owner=%s)", (asOwner
   it("refuses an invalid remote owner path without appending a revision", async () => {
     const env = setup(asOwner), snapshot = await env.open(); snapshot.title = "Local";
     env.remote(doc => { doc.media[0].storagePath = `${actor}/${sourceId}/source.mp4`; });
-    await expect(env.session().save(snapshot)).rejects.toThrow("Invalid or incomplete"); expect(env.requests).toHaveLength(1); expect(env.head()).toBe(5);
+    await expect(env.session().save(snapshot)).rejects.toThrow("can't be opened"); expect(env.requests).toHaveLength(1); expect(env.head()).toBe(5);
   });
   it("combines independently opened sessions without overwriting either captured local draft", async () => {
     const env = setup(asOwner), first = await env.open(), second = await env.open();

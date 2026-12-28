@@ -15,5 +15,5 @@ export async function readReceiptFromProviders<T>(
     } catch (error) { lastError = error; }
   }
   if (answered) return null;
-  throw lastError ?? new Error(_translateCopy('copy.ed75327daad7', { defaultValue: 'No receipt RPC is available' }));
+  throw lastError ?? new Error(_translateCopy('copy.ed75327daad7', { defaultValue: "The network isn't answering. Try again." }));
 }

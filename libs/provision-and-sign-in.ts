@@ -195,7 +195,7 @@ async function provisionAndSignInInner(
   const [preferred, accessToken] = await Promise.all([
     getPreferredChainId(), deps.getSupabaseAccessToken(),
   ]);
-  if (!accessToken) return { kind: "error", message: _translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }) };
+  if (!accessToken) return { kind: "error", message: _translateCopy("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }) };
 
   // Profile access is decided by the server's verified identity link, before
   // looking at wallet storage. Never release a key merely to enter the app.

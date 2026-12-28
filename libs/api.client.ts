@@ -49,7 +49,7 @@ const DEFAULT_TIMEOUT_MS = 20_000;
 export class SessionExpiredError extends Error {
   readonly status = 401;
   constructor() {
-    super(_translateCopy('copy.0fcfb12dfad0', { defaultValue: 'Authentication required' }));
+    super(_translateCopy('copy.0fcfb12dfad0', { defaultValue: 'Sign in first' }));
     this.name = 'SessionExpiredError';
   }
 }
@@ -351,7 +351,7 @@ export const apiClient = {
               // after refreshing credentials is not another auth failure.
               const retryData = await retryResponse.json().catch(() => ({}));
               const retrySaid = retryData?.message || retryData?.error;
-              throw Object.assign(new Error(isServerBusyMessage(retrySaid) ? serverBusyText() : retrySaid || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'API request failed' })), {
+              throw Object.assign(new Error(isServerBusyMessage(retrySaid) ? serverBusyText() : retrySaid || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'Something went wrong. Try again.' })), {
                 status: retryResponse.status,
                 ...(retryData?.code ? { code: retryData.code } : {}),
               });
@@ -360,7 +360,7 @@ export const apiClient = {
           }
           // Refresh failed or retry failed — throw original 401
           throw await getAuthToken()
-            ? Object.assign(new Error(_translateCopy('copy.0fcfb12dfad0', { defaultValue: 'Authentication required' })), { status: 401 })
+            ? Object.assign(new Error(_translateCopy('copy.0fcfb12dfad0', { defaultValue: 'Sign in first' })), { status: 401 })
             : new SessionExpiredError();
         }
 
@@ -368,7 +368,7 @@ export const apiClient = {
         const said = data?.message || data?.error || (typeof data === 'string' ? data : undefined);
         const message = isServerBusyMessage(said) || rawBody?.trim().startsWith('<')
           ? serverBusyText()
-          : said || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'API request failed' });
+          : said || _translateCopy('copy.bdf55b6dc188', { defaultValue: 'Something went wrong. Try again.' });
         // Attach status/code so callers that need to branch on the specific
         // failure (e.g. 409 WALLET_NOT_LINKED) don't have to re-parse the message.
         const err: any = new Error(

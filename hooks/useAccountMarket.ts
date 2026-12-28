@@ -169,7 +169,7 @@ async function runClaimLoop(input: {
     try {
       const result = await accountMarketService.claim(input);
       if (result.pending === false) return result;
-      lastError = _translateCopy("copy.b59f0a649761", { defaultValue: "The payment is still confirming on-chain" });
+      lastError = _translateCopy("copy.b59f0a649761", { defaultValue: "The payment is still being confirmed" });
     } catch (err: any) {
       // 409: the payment landed but the account transfer was interrupted.
       // Retrying the claim resumes the transfer server-side, so this is a

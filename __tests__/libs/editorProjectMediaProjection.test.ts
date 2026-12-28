@@ -31,16 +31,16 @@ describe("stable device projection of private cloud media",()=>{
     expect(makeCloudProjectDocument(result.snapshot,project,owner,new Map(Object.entries(result.bindings)))).toEqual(before);expect(doc).toEqual(before);
   });
   it("rejects private sources belonging to a different owner",()=>{
-    const doc=fixture();expect(()=>projectMediaProjection(doc,"0x"+"b".repeat(40),"device-project",{},ids())).toThrow("Invalid or incomplete cloud project");
+    const doc=fixture();expect(()=>projectMediaProjection(doc,"0x"+"b".repeat(40),"device-project",{},ids())).toThrow("This cloud project can't be opened");
   });
   it("rejects an immutable source reference that changed size or path",()=>{
     const doc=fixture();expect(()=>projectMediaProjection(doc,owner,"device-project",{"device-source":{...doc.media[0],size:11}},ids())).toThrow("shared media reference changed");
   });
   it("refuses a generated device ID collision before remapping the timeline",()=>{
-    const doc=fixture();expect(()=>projectMediaProjection(doc,owner,"device-project",{[maskIds[0]]:{...doc.media[0],id:maskIds[1]}},()=>maskIds[0])).toThrow("Invalid local source ID");
+    const doc=fixture();expect(()=>projectMediaProjection(doc,owner,"device-project",{[maskIds[0]]:{...doc.media[0],id:maskIds[1]}},()=>maskIds[0])).toThrow("This file can't be found on this device");
   });
   it("rejects unsafe local project IDs while keeping valid nanoid project IDs",()=>{
-    const doc=fixture();expect(()=>projectMediaProjection(doc,owner,"../other-project",{},ids())).toThrow("Invalid local project ID");
+    const doc=fixture();expect(()=>projectMediaProjection(doc,owner,"../other-project",{},ids())).toThrow("This project can't be found on this device");
     expect(projectMediaProjection(doc,owner,"aZ_09-project",{},ids()).snapshot.id).toBe("aZ_09-project");
   });
 });

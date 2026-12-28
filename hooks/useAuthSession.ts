@@ -346,7 +346,7 @@ export function useAuthSession({
   const handleSessionExpired = useCallback(
     async (trigger: string) => {
       // surface toast here to keep context thin
-      toastError?.(_translateCopy("copy.5182f571479d", { defaultValue: "Session expired, login again" }));
+      toastError?.(_translateCopy("copy.5182f571479d", { defaultValue: "You were signed out. Sign in again." }));
       try {
         // Keep the stored profile snapshot — the account itself is fine; only
         // this session's tokens died.

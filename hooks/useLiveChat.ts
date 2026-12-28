@@ -703,7 +703,7 @@ export const useLiveChat = (
       if (await deliver(renewed)) return true;
     }
     if (signedOut || !renewed) {
-      toastError(t("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
+      toastError(t("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }));
     }
     return false;
   }, [roomId, requireRoom, user?.walletAddress, user?.address, stillVisible]);

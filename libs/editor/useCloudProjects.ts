@@ -177,7 +177,7 @@ export function useCloudProjects(address: string | null | undefined, factory: (a
     save: (copy = false) => run(async ({ api, session }, check) => {
       const currentSnapshot = scope.current.context.current(); if (!currentSnapshot) return;
       const snapshot = JSON.parse(JSON.stringify(currentSnapshot, (_key, value) => {
-        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "Invalid project value" }));
+        if (typeof value === "number" && !Number.isFinite(value)) throw new Error(_translateCopy("copy.f6d38e821b59", { defaultValue: "This project can't be read" }));
         return value;
       })) as ProjectSnapshot;
       const capturedKey = projectReviewSnapshotKey(snapshot), sourceOwner = await session.sharedOwner(snapshot.id); check();

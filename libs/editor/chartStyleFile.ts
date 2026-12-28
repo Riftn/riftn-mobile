@@ -18,7 +18,7 @@ export function parseChartStyleFile(text: string): { name: string; style: Portab
   const file = raw as Record<string, unknown>;
   if (file.kind !== "dehub-chart-style" || file.version !== 1 || typeof file.name !== "string" || !file.style || typeof file.style !== "object" || Array.isArray(file.style)) throw new Error("Choose a supported chart-style file");
   const style = file.style as PortableChartStyle;
-  if (!validDataVisuals({ chart: { ...style, kind: "column", rows: [{ label: "Sample", value: 1 }] } })) throw new Error("This file contains invalid chart formatting");
+  if (!validDataVisuals({ chart: { ...style, kind: "column", rows: [{ label: "Sample", value: 1 }] } })) throw new Error("The chart in this file can't be read");
   const safe = captureChartStyle({ ...style, kind: "column", rows: [{ label: "Sample", value: 1 }] });
   return { name: file.name.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 60) || "Chart style", style: safe };
 }

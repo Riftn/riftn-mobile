@@ -15,7 +15,7 @@ function extension(name: string, mime: string): string {
 export function nativeCloudProjectSession(address: string, check: () => void) {
   const wallet = address.toLowerCase(), api = cloudProjectApi(wallet);
   const linkDir = () => `${root()}cloud/${wallet}/`;
-  const linkPath = (id: string) => { if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error(_translateCopy("copy.cefe6347af43", { defaultValue: "Invalid local project ID" })); return `${linkDir()}${id}.json`; };
+  const linkPath = (id: string) => { if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error(_translateCopy("copy.cefe6347af43", { defaultValue: "This project can't be found on this device" })); return `${linkDir()}${id}.json`; };
   return { api, uuid: () => Crypto.randomUUID(), session: cloudProjectSession({ wallet, check, api, uuid: () => Crypto.randomUUID(), saveLocal: saveProject,
     readLink: async id => { try { return JSON.parse(await FileSystem.readAsStringAsync(linkPath(id))) as CloudProjectLink; } catch { return null; } },
     writeLink: async (id, link) => {

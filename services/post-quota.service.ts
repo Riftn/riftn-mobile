@@ -139,6 +139,6 @@ export async function settlePostCharge(
       { isAuthRequired: true },
     ),
   );
-  if (!res) throw new Error(_translateCopy("copy.45fe5f7cc2e6", { defaultValue: "The server did not answer the settlement." }));
+  if (!res) throw new Error(_translateCopy("copy.45fe5f7cc2e6", { defaultValue: "We couldn't check the payment. Try again." }));
   return res;
 }

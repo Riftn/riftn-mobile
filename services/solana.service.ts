@@ -292,7 +292,7 @@ export async function broadcastSolanaMint(
     return {
       signature,
       confirmWarning:
-        _translateCopy("copy.34005e733262", { defaultValue: "Posted on-chain but server sync is delayed. Your post may take a few minutes to appear." }),
+        _translateCopy("copy.34005e733262", { defaultValue: "Posted. It may take a few minutes to show in the feed." }),
     };
   }
 

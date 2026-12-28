@@ -180,7 +180,7 @@ export function useCreateStore() {
       avatar_url?: string;
       banner_url?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { data, error } = await withWalletHeader(
         supabase
@@ -225,7 +225,7 @@ export function useUpdateStore() {
       avatar_url?: string;
       banner_url?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { error } = await withWalletHeader(
         supabase.from("stores").update(updates).eq("id", id),
@@ -316,7 +316,7 @@ export function useCreateListing() {
       pod_provider?: string | null;
       status?: string;
     }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { data, error } = await withWalletHeader(
         supabase
@@ -347,7 +347,7 @@ export function useUpdateListing() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...updates }: { id: string; [key: string]: any }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { error } = await withWalletHeader(
         supabase.from("store_listings").update(updates).eq("id", id),
@@ -368,7 +368,7 @@ export function useUpdateOrderStatus() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { error } = await withWalletHeader(
         supabase.from("store_orders").update({ status }).eq("id", id),
@@ -554,7 +554,7 @@ export function useCreateReview() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (params: { listing_id: string; rating: number; comment?: string }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = wallet.toLowerCase();
       const { data, error } = await withWalletHeader(
         supabase

@@ -9,7 +9,7 @@ export const DEFAULT_TABLE: TableData = { rows: [["Item", "Details", "Status"], 
 
 /** Insert or update one graphic as one layer and one undo step. */
 export function putDataVisual(project: ProjectSnapshot, time: number, data: { chart: ChartData } | { table: TableData }, makeId: () => string, selectedId?: string | null) {
-  if (!validDataVisuals(data)) throw new Error("Invalid chart or table data");
+  if (!validDataVisuals(data)) throw new Error("This chart or table can't be read");
   const target = project.clips.find(c => c.id === selectedId);
   if (target?.kind === "shape" && (target.chart || target.table)) {
     if (target.locked) return null;

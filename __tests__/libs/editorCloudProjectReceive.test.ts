@@ -101,6 +101,6 @@ describe("receiving saved shared timelines",()=>{
   });
   it("rejects nonfinite captured edits before any transfer starts",()=>{
     const env=setup();env.local.clips[0].duration=Infinity;
-    expect(()=>env.session().receiveSaved(env.local,()=>{},env.guard)).toThrow("Invalid project value");expect(env.loaded).toEqual([]);
+    expect(()=>env.session().receiveSaved(env.local,()=>{},env.guard)).toThrow("This project can't be read");expect(env.loaded).toEqual([]);
   });
 });

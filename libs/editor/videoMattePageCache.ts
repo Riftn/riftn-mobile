@@ -39,7 +39,7 @@ export function createVideoMattePageCache<T extends VideoMatteDecodedImage>(imag
   }
   return {
     select: function(frames: VideoMatteFrame[]) {
-      if (disposed) return Promise.reject(new Error("Background page cache closed"));
+      if (disposed) return Promise.reject(new Error("The page was closed before it was ready"));
       desired = new Map(frames.map(function(frame) { return [frame.mediaId, frame]; })); evict();
       for (var frame of frames) {
         var image = images.get(frame.mediaId);
@@ -93,7 +93,7 @@ function createVideoMattePageCache(images, load, release) {
   }
   return {
     select: function(frames) {
-      if (disposed) return Promise.reject(new Error("Background page cache closed"));
+      if (disposed) return Promise.reject(new Error("The page was closed before it was ready"));
       desired = new Map(frames.map(function(frame) { return [frame.mediaId, frame]; })); evict();
       for (var frame of frames) {
         var image = images.get(frame.mediaId);

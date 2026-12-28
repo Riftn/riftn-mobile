@@ -81,7 +81,7 @@ describe("received timeline changes in local Undo and Redo", () => {
     incoming.id=history.current.id;history.future[0].id="different";expect(()=>rebaseProjectHistory(history,incoming)).toThrow("Project changed");
   });
   it("rejects nonfinite values and invalid history references", () => {
-    const {history,incoming}=versions();history.past[0].clips[0].duration=NaN;expect(()=>rebaseProjectHistory(history,incoming)).toThrow("Invalid project history value");
-    history.past[0]=fixture();history.past[0].clips[0].trackId="missing";expect(()=>rebaseProjectHistory(history,incoming)).toThrow("Invalid project history references");
+    const {history,incoming}=versions();history.past[0].clips[0].duration=NaN;expect(()=>rebaseProjectHistory(history,incoming)).toThrow("The history of this project can't be read");
+    history.past[0]=fixture();history.past[0].clips[0].trackId="missing";expect(()=>rebaseProjectHistory(history,incoming)).toThrow("The history of this project can't be read");
   });
 });

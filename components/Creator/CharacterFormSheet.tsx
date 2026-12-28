@@ -144,7 +144,7 @@ export function CharacterFormSheet({ visible, onClose, editing, wallet, username
                 <KitButton key={value} style={{ flex: 1 }} selected={visibility === value} label={t(`settings.${value}`)} onPress={() => setVisibility(value)} />
               ))}
             </View>
-            {visibility === 'private' && <Text style={styles.hint}>{t('copy.f9e5b8d2da95', { defaultValue: 'Only you can reference this character.' })}</Text>}
+            {visibility === 'private' && <Text style={styles.hint}>{t('copy.f9e5b8d2da95', { defaultValue: 'Only you can use this character.' })}</Text>}
           </View>
 
           <View style={styles.row}>

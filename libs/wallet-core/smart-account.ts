@@ -144,7 +144,7 @@ async function getPimlicoConfig(): Promise<{ bundlerUrl: string; paymasterUrl: s
   pendingPimlicoFetch = (async () => {
     const { data, error } = await supabase.functions.invoke("get-pimlico-config");
     if (error || !data?.bundlerUrl || !data?.paymasterUrl) {
-      throw new Error(error?.message || "Pimlico config not configured");
+      throw new Error(error?.message || "Free posting isn't available right now. Try again.");
     }
     const config = { bundlerUrl: data.bundlerUrl as string, paymasterUrl: data.paymasterUrl as string };
     cachedPimlicoConfig = config;

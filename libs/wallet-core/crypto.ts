@@ -182,14 +182,14 @@ function parseCiphertext(ciphertext: string): { header: V2Header | null; body: s
   if (!ciphertext.startsWith(V2_PREFIX)) return { header: null, body: ciphertext };
   const rest = ciphertext.slice(V2_PREFIX.length);
   const idx = rest.indexOf(":");
-  if (idx <= 0) throw new Error(_translateCopy("copy.f5f71428216b", { defaultValue: "Corrupted wallet payload" }));
+  if (idx <= 0) throw new Error(_translateCopy("copy.f5f71428216b", { defaultValue: "This wallet backup can't be read" }));
   const headerB64 = rest.slice(0, idx);
   const body = rest.slice(idx + 1);
   let parsed: V2Header;
   try {
     parsed = JSON.parse(base64UrlDecode(headerB64)) as V2Header;
   } catch {
-    throw new Error(_translateCopy("copy.f5f71428216b", { defaultValue: "Corrupted wallet payload" }));
+    throw new Error(_translateCopy("copy.f5f71428216b", { defaultValue: "This wallet backup can't be read" }));
   }
   // A header we can parse but whose KDF we don't implement is a DIFFERENT
   // failure from corruption — most likely a payload written by a newer client.

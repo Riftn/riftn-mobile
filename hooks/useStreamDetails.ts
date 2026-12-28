@@ -68,7 +68,7 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
       })
       .catch((e: any) => {
         if (requestGeneration !== generation.current) return;
-        setStreamKeyError(e?.message || _copy("copy.cbda24306ce8", { defaultValue: "Couldn't fetch key" }));
+        setStreamKeyError(e?.message || _copy("copy.cbda24306ce8", { defaultValue: "Couldn't load the key" }));
       })
       .finally(() => { if (requestGeneration === generation.current) setStreamKeyLoading(false); });
   };

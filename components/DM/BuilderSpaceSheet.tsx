@@ -20,6 +20,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { builderApi, type BuilderProjectSummary } from "../../services/builder.service";
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from "../../services/builder-arcade.service";
 import PageContentSkeleton from '../common/PageContentSkeleton';
+import SheetEmpty from "../ui/SheetEmpty";
 
 const BUSY = new Set(["queued", "generating", "publishing", "updating"]);
 
@@ -94,12 +95,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" scrollable>
       <View style={{ padding: 20, gap: 16 }} testID="builder-space-sheet">
-        <View style={{ gap: 4 }}>
-          <Text style={{ color: "#F4F4F5", fontSize: 17, fontWeight: "700" }}>{t("builderSpace.title", "Builder")}</Text>
-          <Text style={dim}>
-            {t("builderSpace.intro", "Tell @assistant what to build in this chat. New builds stay private until you publish them.")}
-          </Text>
-        </View>
+        <Text style={{ color: "#F4F4F5", fontSize: 17, fontWeight: "700" }}>{t("builderSpace.title", "Builder")}</Text>
 
         {!wallet ? (
           <Text style={dim}>{t("builderSpace.signIn", "Sign in to see your builds.")}</Text>
@@ -108,10 +104,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
         ) : builds.isLoadingError ? (
           <LoadErrorState compact onRetry={builds.refetch} />
         ) : projects.length === 0 ? (
-          <View style={{ gap: 4 }}>
-            <Text style={ink}>{t("builderSpace.emptyTitle", "No builds yet")}</Text>
-            <Text style={dim}>{t("builderSpace.emptyHint", "Try \"build me a snake game\" in this chat.")}</Text>
-          </View>
+          <SheetEmpty icon="wand" text={t("builderSpace.emptyHint", "Try \"build me a snake game\" in this chat.")} />
         ) : (
           <View>
             {projects.map((project, index) => {
@@ -134,14 +127,14 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
                   <Pressable
                     onPress={() => openPreview(project.id)}
                     accessibilityRole="button"
-                    accessibilityLabel={project.name}
+                    accessibilityLabel={project.name || t("builder.newApp")}
                     style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}
                   >
                     <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" }}>
                       <Text style={{ fontSize: 20 }}>{project.emoji || "✨"}</Text>
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={ink} numberOfLines={1}>{project.name}</Text>
+                      <Text style={ink} numberOfLines={1}>{project.name || t("builder.newApp")}</Text>
                       <Text style={dim} numberOfLines={1}>{labels[state]}</Text>
                     </View>
                   </Pressable>
@@ -158,6 +151,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
                   ) : (
                     <PrimaryButton
                       size="sm"
+                      neutral
                       title={t("builderSpace.publish", "Publish to Arcade")}
                       loading={pending}
                       disabled={!ready || busyId !== null}
@@ -166,11 +160,11 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
                   )}
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={t("builderSpace.deleteNamed", "Delete {{name}}", { name: project.name })}
+                    accessibilityLabel={t("builderSpace.deleteNamed", "Delete {{name}}", { name: project.name || t("builder.newApp") })}
                     disabled={busyId !== null || state === "building"}
-                    style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, opacity: busyId || state === "building" ? 0.4 : 1 }}
+                    style={{ minHeight: 44, justifyContent: "center", paddingLeft: 12, opacity: busyId || state === "building" ? 0.4 : 1 }}
                     onPress={() => Alert.alert(
-                      t("builderSpace.deleteTitle", "Permanently delete “{{name}}”?", { name: project.name || project.id }),
+                      t("builderSpace.deleteTitle", "Permanently delete “{{name}}”?", { name: project.name || t("builder.newApp") }),
                       t("builderSpace.deleteWarning", "All versions, play counts and scores will be lost. This cannot be undone."),
                       [
                         { text: t("common.cancel", "Cancel"), style: "cancel" },

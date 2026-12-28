@@ -40,7 +40,7 @@ export function formatBulkToken(expression: string, headers: readonly string[], 
 
 export function buildBulkToken(options: BulkTokenOptions): string {
   if (!options.header.trim() || /[|{}\r\n]/.test(options.header)) throw new Error("Formatted placeholders need a column name without braces, pipes or line breaks");
-  if ([options.fallback, options.prefix, options.suffix].some(value => value.length > 500 || /[\u0000-\u001f\u007f]/.test(value))) throw new Error("Use up to 500 printable characters for fallback text, prefixes and suffixes");
+  if ([options.fallback, options.prefix, options.suffix].some(value => value.length > 500 || /[\u0000-\u001f\u007f]/.test(value))) throw new Error("Use up to 500 letters, numbers and signs");
   const rules = [options.header];
   if (options.trim) rules.push("trim");
   if (options.fallback) rules.push("default:" + encodeURIComponent(options.fallback));

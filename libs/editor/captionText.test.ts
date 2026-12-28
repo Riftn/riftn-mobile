@@ -37,7 +37,7 @@ describe("caption text corrections", () => {
   it("validates the entire batch before applying unknown, duplicate or oversized updates", () => {
     const project = source(), first = { id: project.clips[0].id, text: "Valid" };
     for (const invalid of [{ id: "absent", text: "Wrong" }, first, { id: project.clips[1].id, text: "x".repeat(20_001) }]) {
-      expect(() => applyCaptionText(project, { sourceKey: captionTextKey(project), updates: [first, invalid] })).toThrow("invalid");
+      expect(() => applyCaptionText(project, { sourceKey: captionTextKey(project), updates: [first, invalid] })).toThrow("couldn't be corrected");
       expect(project.clips[0].text).toBe("DeHub and dehub");
     }
   });
@@ -57,8 +57,8 @@ describe("caption text corrections", () => {
   });
   it("rejects duplicate project IDs and replacement output beyond the cue limit", () => {
     const project = source();
-    expect(() => captionReplacement(project, "dehub", "x".repeat(20_000))).toThrow("invalid");
+    expect(() => captionReplacement(project, "dehub", "x".repeat(20_000))).toThrow("couldn't be corrected");
     const duplicate = { ...project, clips: [...project.clips, { ...project.clips[0], trackId: "ordinary" }] };
-    expect(() => captionReplacement(duplicate, "dehub", "New")).toThrow("invalid");
+    expect(() => captionReplacement(duplicate, "dehub", "New")).toThrow("couldn't be corrected");
   });
 });

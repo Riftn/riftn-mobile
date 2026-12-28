@@ -33,6 +33,6 @@ describe('formatUploadErrorMessage', () => {
       message: 'Failed to mint NFT',
       error: '429 Too Many Requests: {"code":429,"message":"Connection rate limits exceeded"}',
     };
-    expect(formatUploadErrorMessage(body, 'Upload failed')).toMatch(/rpc rate limit/i);
+    expect(formatUploadErrorMessage(body, 'Upload failed')).toMatch(/Solana is busy/i);
   });
 });

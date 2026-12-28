@@ -54,7 +54,7 @@ export const VIDEO_MATTE_CORE = String.raw`
 function videoMattePlan(clip, width, height, sourceDuration, fps) {
   var speed = clip.speed == null ? 1 : clip.speed;
   var start = clip.trimIn, end = start + clip.duration * speed;
-  if (clip.kind !== "video" || !Number.isFinite(speed) || speed <= 0 || !Number.isFinite(start) || start < 0 || !Number.isFinite(end) || end <= start || !Number.isFinite(sourceDuration) || end > sourceDuration + 0.002 || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !Number.isFinite(fps) || fps < 1 || fps > 120) throw new Error("Invalid video range for background removal");
+  if (clip.kind !== "video" || !Number.isFinite(speed) || speed <= 0 || !Number.isFinite(start) || start < 0 || !Number.isFinite(end) || end <= start || !Number.isFinite(sourceDuration) || end > sourceDuration + 0.002 || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || !Number.isFinite(fps) || fps < 1 || fps > 120) throw new Error("Pick a part of the video first");
   var frames = Math.ceil((end - start) * fps - 1e-8);
   if (frames < 1) throw new Error("Video range is too short for background removal");
   if (end - start > 600 + 1e-8 || frames > 72000) throw new Error("Trim this clip to 600 source seconds before removing its background");
@@ -68,7 +68,7 @@ function videoMattePlan(clip, width, height, sourceDuration, fps) {
   return { sourceMediaId: clip.mediaId, start: start, end: end, fps: fps, frames: frames, width: w, height: h, columns: columns, atlasWidth: w * columns, atlasHeight: h * rows, model: "birefnet-lite-512:4a3c40c" };
 }
 function videoMattePagePlan(plan, pageIndex) {
-  if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex * 600 >= plan.frames) throw new Error("Invalid background page");
+  if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex * 600 >= plan.frames) throw new Error("This page can't be read");
   var firstFrame = pageIndex * 600, frames = Math.min(600, plan.frames - firstFrame), columns = Math.min(plan.columns, frames);
   return { firstFrame: firstFrame, frames: frames, columns: columns, atlasWidth: columns * plan.width, atlasHeight: Math.ceil(frames / columns) * plan.height };
 }

@@ -45,7 +45,7 @@ export default function BulkCreatePanel({ project, time, current, commit, seek }
   const [pendingImport, setPendingImport] = useState<{ id: number; projectId: string; source: string; name: string } | null>(null);
   const request = useRef(0);
   useEffect(() => { request.current++; setPendingImport(null); return () => { request.current++; }; }, [project.id]);
-  const parsed = useMemo(() => { try { return { data: parseBulkData(source), error: "" }; } catch (value) { return { data: null, error: value instanceof Error ? value.message : "Invalid spreadsheet data" }; } }, [source]);
+  const parsed = useMemo(() => { try { return { data: parseBulkData(source), error: "" }; } catch (value) { return { data: null, error: value instanceof Error ? value.message : "This spreadsheet can't be read" }; } }, [source]);
   const imageFields = useMemo(() => bulkImageFields(project, time), [project, time]);
   const photoNames = useMemo(() => bulkPhotoNames(project), [project]);
   const linkFields = useMemo(() => bulkLinkFields(project, time), [project, time]);

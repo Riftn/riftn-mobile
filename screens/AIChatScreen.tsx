@@ -241,7 +241,7 @@ async function plainPicture(uri: string): Promise<string> {
 
 async function hostCreatorImage(uri: string, asset?: CreatorReferenceAsset): Promise<string> {
   if (uri.startsWith('https://') && asset?.sourceClipId) {
-    if (!CreatorFileSystem.cacheDirectory) throw new Error(_translateCopy("copy.2b3a717c2c9c", { defaultValue: "No cache directory available." }));
+    if (!CreatorFileSystem.cacheDirectory) throw new Error(_translateCopy("copy.2b3a717c2c9c", { defaultValue: "There's no room to save this on your phone." }));
     const local = `${CreatorFileSystem.cacheDirectory}creator-source-${Date.now()}-${asset.sourceClipId}.mp4`;
     try {
       const result = await CreatorFileSystem.downloadAsync(`https://dehub.io/api/creator-motion-source?id=${encodeURIComponent(asset.sourceClipId)}`, local);
@@ -658,7 +658,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           // The App Store build never points at a top-up.
           return t(IS_APP_STORE_BUILD ? 'assistant.errorCreditsExhausted' : 'aiChat.outOfCredit');
         case 'TIMEOUT':
-          return _copy("copy.84df5adcc903", { defaultValue: "That request timed out. Try again." });
+          return _copy("copy.84df5adcc903", { defaultValue: "This took too long. Try again." });
         case 'UNAUTHENTICATED':
           return _copy("copy.78651f723e9e", { defaultValue: "Sign in again to use the assistant." });
         default:

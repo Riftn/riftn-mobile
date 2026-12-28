@@ -2085,7 +2085,7 @@ canvas{display:block;width:100%;height:100%;}
       }
     } else if (m.type === "mattePage") {
       var request = matteRequests.get(m.reqId); if (!request) return;
-      if (m.error || typeof m.src !== "string" || !m.src.startsWith("data:image/png;base64,") || m.src.length > 22 + 4 * Math.ceil(16 * 1024 * 1024 / 3)) { request.finish(new Error(m.error || "Invalid background page")); return; }
+      if (m.error || typeof m.src !== "string" || !m.src.startsWith("data:image/png;base64,") || m.src.length > 22 + 4 * Math.ceil(16 * 1024 * 1024 / 3)) { request.finish(new Error(m.error || "This page can't be read")); return; }
       var image = new Image();
       image.onload = function() { image.onload = null; image.onerror = null; request.finish(null, image); schedule(); };
       image.onerror = function() { image.src = ""; request.finish(new Error("Background page could not be decoded")); };

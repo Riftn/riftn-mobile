@@ -67,7 +67,7 @@ function parseSvgPathData(input: string, steps = 24): ImportedPath {
       [x, y] = end; control = null;
     }
     previous = kind;
-    if (cursor < tokens.length && !numeric() && !/^[a-z]$/i.test(tokens[cursor])) throw new Error("This path contains an invalid command");
+    if (cursor < tokens.length && !numeric() && !/^[a-z]$/i.test(tokens[cursor])) throw new Error("This shape can't be read");
   }
   finish();
   return normaliseImportedPaths(paths);

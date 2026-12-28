@@ -23,7 +23,7 @@ export function zipTextEntry(name: string, text: string): ZipEntry {
   return { name, size: bytes.length, read: async (offset, length) => bytes.subarray(offset, offset + length) };
 }
 export async function writeZipArchive(entries: ZipEntry[], write: (bytes: Uint8Array) => void | Promise<void>, signal?: AbortSignal): Promise<void> {
-  if (!entries.length || entries.length > 65535 || new Set(entries.map(e => e.name)).size !== entries.length) throw new Error("Invalid ZIP entries");
+  if (!entries.length || entries.length > 65535 || new Set(entries.map(e => e.name)).size !== entries.length) throw new Error("This ZIP file can't be read");
   const names = entries.map(e => utf8(e.name));
   const estimated = entries.reduce((sum, e, i) => sum + e.size + 92 + 2 * names[i].length, 22);
   if (entries.some((e, i) => !Number.isSafeInteger(e.size) || e.size < 0 || names[i].length > 65535) || estimated > ZIP_DOWNLOAD_LIMIT) throw new Error("Download archive exceeds 512 MiB");

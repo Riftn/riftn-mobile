@@ -20,7 +20,7 @@ import { translateCopy } from '../i18n/copy';
 
 /** Messages that mean the network ate the request rather than the server refusing it. */
 const NETWORK_MESSAGE =
-  /network request failed|failed to fetch|fetch failed|network ?error|networkerror|load failed|network connection was lost|internet connection appears to be offline|not connected to the internet|request timed out|timed out|\btimeout\b|aborterror|\baborted\b|econnreset|econnrefused|econnaborted|etimedout|enotfound|enetunreach|ehostunreach|socket hang up|could not connect to the server|failed to send a request to the edge function/i;
+  /network request failed|failed to fetch|fetch failed|network ?error|networkerror|load failed|network connection was lost|internet connection appears to be offline|not connected to the internet|request timed out|requesttimeouterror|timed out|\btimeout\b|aborterror|\baborted\b|econnreset|econnrefused|econnaborted|etimedout|enotfound|enetunreach|ehostunreach|socket hang up|could not connect to the server|failed to send a request to the edge function/i;
 
 /** Names the runtime gives a request that never got an answer. */
 const NETWORK_NAMES = new Set(['AbortError', 'TimeoutError', 'NetworkError', 'RequestTimeoutError']);
@@ -37,7 +37,7 @@ const SERVER_BUSY =
   /^(?:\[?[a-z]*(?:exception|error)\s*:\s*)?(?:(?:error\s*)?(?:429|50[0234])\s*:?\s*)?(?:too many requests|internal (?:server )?error|bad gateway|service (?:temporarily )?unavailable|gateway time-?out)[.!\]]*$|^\s*<(?:!doctype|html)\b/i;
 
 /** A refusal in one bare word, which every server sends when the sign-in has run out. */
-const SIGNED_OUT = /^(?:(?:401|error)[:\s]+)?unauthori[sz]ed[.!]?$/i;
+const SIGNED_OUT = /^(?:(?:401|error)[:\s]+)?(?:unauthori[sz]ed|not authenticated|authentication required)[.!]?$/i;
 
 /** "Error: x", "TypeError: x", "[Error: x]": the label a runtime prefixes onto a message. */
 const ERROR_LABEL = /^\s*\[?\s*(?:uncaught\s+)?(?:[A-Z][A-Za-z]*)?Error\s*:\s*/;
@@ -95,7 +95,7 @@ export function friendlyErrorText(message: string): string {
   if (RUNTIME_ERROR.test(message)) return genericFailureText();
   const trimmed = message.trim();
   if (SIGNED_OUT.test(trimmed)) {
-    return translateCopy('copy.94f5e55e39ef', { defaultValue: 'Session expired. Sign in again.' });
+    return translateCopy('copy.94f5e55e39ef', { defaultValue: 'You were signed out. Sign in again.' });
   }
   if (!ERROR_LABEL.test(trimmed)) return message;
   // "[Error: x]" is how a thrown error prints when stringified whole.

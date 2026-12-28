@@ -47,12 +47,12 @@ describe('bounty payment recovery', () => {
   it('a reverted transfer never reports success', async () => {
     const { deps, rpc } = setup();
     rpc.mockImplementation(async name => name === 'work_claim_payment' ? intent : name === 'work_finalize_payment' ? 'failed' : null);
-    await expect(runWorkPayment('submission',8453,deps)).rejects.toThrow('reverted');
+    await expect(runWorkPayment('submission',8453,deps)).rejects.toThrow("didn't go through");
   });
   it('refuses an ambiguous reserved payment rather than opening another signature', async () => {
     const { deps, rpc } = setup();
     rpc.mockImplementation(async () => ({...intent,created:false}));
-    await expect(runWorkPayment('submission',8453,deps)).rejects.toThrow('reserved');
+    await expect(runWorkPayment('submission',8453,deps)).rejects.toThrow('already started');
     expect(deps.send).not.toHaveBeenCalled();
   });
   it('releases an explicitly rejected signature but preserves an ambiguous send', async () => {
@@ -75,7 +75,7 @@ describe('bounty payment recovery', () => {
     });
     await expect(runWorkPayment('submission', 8453, deps)).rejects.toBe(preparationError);
     rpc.mockImplementation(async () => ({ ...intent, created: false }));
-    await expect(runWorkPayment('submission', 8453, deps)).rejects.toThrow('reserved');
+    await expect(runWorkPayment('submission', 8453, deps)).rejects.toThrow('already started');
     expect(deps.send).toHaveBeenCalledTimes(1);
     expect(deps.receipt).not.toHaveBeenCalled();
   });
@@ -98,7 +98,7 @@ describe('bounty payment recovery', () => {
     const { deps, rpc } = setup();
     rpc.mockImplementation(async name => name === 'work_claim_payment' ? intent : name === 'work_finalize_payment' ? 'failed' : null);
     deps.storage.remove = vi.fn(async () => { throw new Error('Storage unavailable'); });
-    await expect(runWorkPayment('submission', 8453, deps)).rejects.toThrow('reverted');
+    await expect(runWorkPayment('submission', 8453, deps)).rejects.toThrow("didn't go through");
   });
   it('does not sign when reservation authorization fails', async () => {
     const { deps, rpc } = setup();

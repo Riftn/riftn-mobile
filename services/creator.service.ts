@@ -47,7 +47,7 @@ export async function saveCreatorAsset(asset: CreatorAssetToSave, walletAddress?
   let local: string | undefined;
   try {
     if (asset.kind === 'model3d') {
-      if (!FileSystem.cacheDirectory) throw new Error(_translateCopy("copy.2b3a717c2c9c", { defaultValue: "No cache directory available." }));
+      if (!FileSystem.cacheDirectory) throw new Error(_translateCopy("copy.2b3a717c2c9c", { defaultValue: "There's no room to save this on your phone." }));
       const download = await FileSystem.downloadAsync(url, `${FileSystem.cacheDirectory}${asset.id}.glb`);
       if (download.status < 200 || download.status >= 300) throw new Error(_translateCopy("copy.013235f0e197", { defaultValue: "Could not download the generated model." }));
       local = download.uri;
@@ -88,7 +88,7 @@ export async function listCreatorAssets(offset = 0, filter: { hidden?: boolean; 
 
 export async function saveCreatorPreview(id: string, dataUrl: string, walletAddress?: string): Promise<string> {
   const match = dataUrl.match(/^data:(image\/(?:webp|png|jpeg));base64,(.+)$/);
-  if (!match || dataUrl.length > 800_000 || !FileSystem.cacheDirectory) throw new Error(_translateCopy("copy.2561f4b7a96a", { defaultValue: "Invalid generation preview." }));
+  if (!match || dataUrl.length > 800_000 || !FileSystem.cacheDirectory) throw new Error(_translateCopy("copy.2561f4b7a96a", { defaultValue: "The preview couldn't be shown." }));
   const prepared = await libraryCall({ action: 'prepare-preview', id }, walletAddress);
   const local = `${FileSystem.cacheDirectory}${id}-preview`;
   try {

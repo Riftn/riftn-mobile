@@ -37,7 +37,7 @@ export function useMintExistingPost() {
         const bountyToken = supportedTokens.find(t => t.chainId === chainId && t.symbol === info?.addBountyTokenSymbol);
         if (hasBounty && (!bountyToken || !(amount > 0) || !Number.isFinite(amount) ||
           !Number.isInteger(viewers) || viewers < 0 || !Number.isInteger(commenters) || commenters < 0 || viewers + commenters === 0)) {
-          throw new Error(_copy("copy.038a8e5ff421", { defaultValue: "Invalid bounty terms. Funding cannot be skipped." }));
+          throw new Error(_copy("copy.038a8e5ff421", { defaultValue: "This bounty can't be posted without paying it in first." }));
         }
         // Only sponsored sessions are charged, so only they price it.
         const { method } = await getAuthMethod().catch(() => ({ method: null as null }));
@@ -69,7 +69,7 @@ export function useMintExistingPost() {
         const r = (sig as any)?.r;
         const s = (sig as any)?.s;
         if (timestamp == null || v == null || !r || !s) {
-          throw new Error(_copy("copy.7e94ef2e9800", { defaultValue: "Mint signature payload missing from server response" }));
+          throw new Error(_copy("copy.7e94ef2e9800", { defaultValue: "The post couldn't be minted. Try again." }));
         }
 
         const { collectionContract, controllerContract } = await getContractsForMint(chainId);

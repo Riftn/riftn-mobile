@@ -64,7 +64,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
     {composing && <View style={styles.events}>
       <TextInput accessibilityLabel={t('agents.life.postText', { defaultValue: 'Post text' })} multiline maxLength={500} value={post} editable={!publish.isPending} style={styles.input}
         onChangeText={value => { setPost(value); setRequestId(randomUUID()); publish.reset(); }} />
-      <TextInput accessibilityLabel={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholderTextColor="#A1A1AA" value={imageUrl} editable={!publish.isPending} autoCapitalize="none" keyboardType="url" style={styles.input}
+      <TextInput accessibilityLabel={t('agents.life.imageUrl', { defaultValue: 'Link to a picture (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Link to a picture (optional)' })} placeholderTextColor="#A1A1AA" value={imageUrl} editable={!publish.isPending} autoCapitalize="none" keyboardType="url" style={styles.input}
         onChangeText={value => { setImageUrl(value); setRequestId(randomUUID()); publish.reset(); }} />
       <Text style={styles.muted}>{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</Text>
       <Pressable accessibilityRole="button" disabled={publish.isPending || !post.trim()} onPress={() => publish.mutate()}><Text style={styles.text}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</Text></Pressable>

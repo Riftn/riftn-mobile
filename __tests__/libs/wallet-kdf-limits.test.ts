@@ -10,7 +10,7 @@ describe('stored wallet KDF limits', () => {
     { m: 65_536, t: 0.5, p: 1 }, { m: NaN, t: 3, p: 1 },
     { m: 65_536, t: 3, p: Infinity },
   ])('rejects unreasonable parameters before allocating memory: %p', (params) => {
-    expect(() => validateArgon2Parameters(params)).toThrow('Unsupported wallet encryption parameters');
+    expect(() => validateArgon2Parameters(params)).toThrow("can't be opened here");
   });
   it('preserves legacy PBKDF2 and rejects excessive work', () => {
     expect(() => validatePbkdf2Iterations(600_000)).not.toThrow();

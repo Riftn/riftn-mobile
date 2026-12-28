@@ -266,7 +266,7 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
     }
   };
 
-  const signedOut = (): XhrUploadError => Object.assign(new Error(_translateCopy("copy.94f5e55e39ef", { defaultValue: "Session expired. Sign in again." })), { status: 401 });
+  const signedOut = (): XhrUploadError => Object.assign(new Error(_translateCopy("copy.94f5e55e39ef", { defaultValue: "You were signed out. Sign in again." })), { status: 401 });
 
   /** A 401 means the token lapsed mid-upload: refresh and go on, or stop if the session is gone. */
   const reauthenticate = async () => {

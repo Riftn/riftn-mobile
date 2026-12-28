@@ -61,7 +61,7 @@ export async function fetchAgentAllowance(): Promise<{ limit: number; badge: str
   const token = await getAuthToken();
   if (!token) throw new Error(AGENT_SIGN_IN_REQUIRED);
   const response = await fetch(`${MCP_BASE}/limits`, { headers: { "x-dehub-token": token } });
-  if (!response.ok) throw new Error(_translateCopy("copy.19fc21fc40d9", { defaultValue: "Agent allowance is unavailable." }));
+  if (!response.ok) throw new Error(_translateCopy("copy.19fc21fc40d9", { defaultValue: "Couldn't load what this agent has left." }));
   return response.json();
 }
 
@@ -132,7 +132,7 @@ export async function agentTaskRequest<T>(wallet: string, body: Record<string, u
     if (!response.ok) throw new Error(typeof data?.error === 'string' ? data.error : _translateCopy("copy.9ff2df0a6bb4", { defaultValue: "The task request failed ({{value1}}). Refresh tasks before retrying.", value1: response.status }));
     return data;
   } catch (error) {
-    if (controller.signal.aborted) throw new Error(_translateCopy("copy.60f7d7960fb8", { defaultValue: "The task request timed out. Refresh tasks before retrying." }));
+    if (controller.signal.aborted) throw new Error(_translateCopy("copy.60f7d7960fb8", { defaultValue: "This took too long. Refresh your tasks, then try again." }));
     throw error;
   } finally {
     clearTimeout(timeout);

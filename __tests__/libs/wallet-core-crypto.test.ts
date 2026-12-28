@@ -164,6 +164,6 @@ describe("wallet-core/crypto — refuses to guess", () => {
   it("reports a truncated header as corruption", async () => {
     await expect(
       decryptString({ ...WEB_ARGON2ID_CHEAP, ciphertext: "v2:notbase64" }, PASSWORD),
-    ).rejects.toThrow(/Corrupted wallet payload/);
+    ).rejects.toThrow(/backup can.t be read/);
   });
 });

@@ -1,6 +1,6 @@
 export const ENDING_FILE_RUNTIME = String.raw`
 function endingBytes(contentDuration, format) {
-  if (!Number.isFinite(contentDuration) || contentDuration <= 0) throw new Error("Invalid content duration");
+  if (!Number.isFinite(contentDuration) || contentDuration <= 0) throw new Error("The length isn't right");
   var offset = format === "mp4" ? 24 : 2;
   var bytes = new Uint8Array(offset + 24), view = new DataView(bytes.buffer);
   if (format === "mp4") {
