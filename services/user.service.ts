@@ -41,6 +41,8 @@ export interface FollowListUser {
   /** Viewer relationship, stamped by the API when the request is authenticated. */
   isFollowing?: boolean;
   followsYou?: boolean;
+  /** Asked to follow this private account; kept on the phone, the API doesn't say. */
+  isPending?: boolean;
 }
 
 /** Single item in follow list */

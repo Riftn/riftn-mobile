@@ -7,27 +7,27 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, FlatList, Keyboard, type TextInputProps } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import LoadErrorState from "../ui/LoadErrorState";
 import { FIELD_TEXT } from "../../theme/inputs";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from "../../hooks/useSearchFieldMaterial";
 import { formatCount } from "../../libs/format-count";
-import { getFollowList, type FollowListItem } from "../../services/user.service";
+import type { FollowListItem } from "../../services/user.service";
+import { useListMembers, warmListMembers, type NetworkSort } from "../../hooks/useNetworkPeople";
 import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from "../../libs/follow-groups";
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
 import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors } from "../page/PageKit";
 import ListBroadcastSheet from "./ListBroadcastSheet";
 import type { BroadcastKind } from "../../libs/list-broadcast";
-import { useOnOpen } from "../../hooks/useOnOpen";
 import NameBadge from "../common/NameBadge";
 
 const MUTED = "#A1A1AA";
 const DANGER = "#EF4444";
-const ONLY_CHUNK = 100;
-
-export type NetworkSort = "recent" | "oldest" | "joined" | "az" | "za";
+/** Lists read ahead while this tab is open, so opening one is instant. */
+const WARM_LISTS = 6;
 
 const nameOf = (item: FollowListItem) =>
   (item.user.displayName || item.user.username || item.user.address).toLowerCase();
@@ -50,8 +50,12 @@ function sortLocally(items: FollowListItem[], sort: NetworkSort): FollowListItem
 }
 
 interface Props {
+  /** The tab in front. Behind another one it stays drawn, back on the list of lists. */
+  active: boolean;
   viewerAddress: string;
   groups: FollowGroup[];
+  /** False until this phone knows which lists there are. */
+  ready: boolean;
   sort: NetworkSort;
   onCreate: (name: string) => void;
   onRename: (id: string, name: string) => void;
@@ -59,30 +63,27 @@ interface Props {
   onMove: (id: string, step: -1 | 1) => void;
   /** Open list, so the row menu can offer "Remove from <list>". */
   onOpenList: (group: FollowGroup | null) => void;
-  onMembersLoaded: (items: FollowListItem[]) => void;
   renderPerson: (item: FollowListItem) => React.ReactElement;
   ItemSeparatorComponent: React.ComponentType<any>;
-  /** Rows the screen removed (blocked) since the list loaded. */
-  hidden: Set<string>;
   /** Select and act: put picked people on another list, or take them off this one. */
   onAddMembers: (id: string, addresses: string[]) => void;
   onRemoveMembers: (id: string, addresses: string[]) => void;
   onToast?: (message: string) => void;
 }
 
-export default function NetworkLists({
+function NetworkLists({
+  active,
   viewerAddress,
   groups,
+  ready,
   sort,
   onCreate,
   onRename,
   onDelete,
   onMove,
   onOpenList,
-  onMembersLoaded,
   renderPerson,
   ItemSeparatorComponent,
-  hidden,
   onAddMembers,
   onRemoveMembers,
   onToast,
@@ -95,10 +96,6 @@ export default function NetworkLists({
   const [addOpen, setAddOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
-  const [members, setMembers] = useState<FollowListItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
   const [optionsFor, setOptionsFor] = useState<FollowGroup | null>(null);
   const [optionsView, setOptionsView] = useState<"menu" | "delete">("menu");
@@ -118,62 +115,26 @@ export default function NetworkLists({
     if (openId && !open) setOpenId(null);
   }, [openId, open]);
 
-  useOnOpen(!!open, () => { setMembers([]); setError(false); setLoading(!!open?.members.length); });
-  const memberKey = open ? open.members.join(",") : "";
+  // Coming back to the tab starts at the list of lists.
+  if (!active && openId) {
+    setOpenId(null);
+    setSearch("");
+  }
+
+  const queryClient = useQueryClient();
   useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    const addresses = open.members;
-    if (!addresses.length) {
-      setMembers([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(false);
-    (async () => {
-      try {
-        const all: FollowListItem[] = [];
-        for (let i = 0; i < addresses.length; i += ONLY_CHUNK) {
-          const chunk = addresses.slice(i, i + ONLY_CHUNK);
-          const res = await getFollowList({
-            address: viewerAddress,
-            type: "following",
-            page: 1,
-            limit: chunk.length,
-            only: chunk,
-          });
-          all.push(...(res.result?.items || []));
-        }
-        if (cancelled) return;
-        setMembers(all);
-        onMembersLoaded(all);
-      } catch (e) {
-        console.warn("[NetworkLists] members failed:", e);
-        if (!cancelled) setError(true);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-    // memberKey covers adds and removals inside the open list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openId, memberKey, viewerAddress, reloadKey]);
+    if (!active) return;
+    warmListMembers(queryClient, viewerAddress, groups.filter((g) => g.members.length > 0).slice(0, WARM_LISTS));
+  }, [active, groups, queryClient, viewerAddress]);
+  const { items: members, isLoading: loading, failed: error, refetch } = useListMembers(viewerAddress, open);
 
   const shown = useMemo(() => {
-    const inList = new Set(open?.members || []);
     const q = search.trim().toLowerCase();
-    const rows = members.filter((m) => {
-      const key = m.user.address.toLowerCase();
-      if (!inList.has(key) || hidden.has(key)) return false;
-      if (!q) return true;
-      return (
-        (m.user.displayName || "").toLowerCase().includes(q) ||
-        (m.user.username || "").toLowerCase().includes(q)
-      );
-    });
+    const rows = q
+      ? members.filter((m) => (m.user.displayName || "").toLowerCase().includes(q) || (m.user.username || "").toLowerCase().includes(q))
+      : members;
     return sortLocally(rows, sort);
-  }, [members, open, search, sort, hidden]);
+  }, [members, search, sort]);
 
   const create = () => {
     const clean = newName.trim();
@@ -288,7 +249,7 @@ export default function NetworkLists({
           {loading ? (
             <PageContentSkeleton section pane count={6} />
           ) : error ? (
-            <LoadErrorState art="accounts" onRetry={() => setReloadKey((k) => k + 1)} />
+            <LoadErrorState art="accounts" onRetry={() => void refetch()} />
           ) : (
             <FlatList
               data={shown}
@@ -419,7 +380,7 @@ export default function NetworkLists({
               </TouchableOpacity>
             </TouchableOpacity></PaneRow>
           )}
-          ListEmptyComponent={
+          ListEmptyComponent={!ready ? <PageContentSkeleton section pane count={3} /> :
             <PageEmpty icon="accounts" title={t("network.noLists")} body={t("network.noListsDesc")} />
           }
         />
@@ -485,6 +446,9 @@ export default function NetworkLists({
     </View>
   );
 }
+
+/** Behind another tab nothing the screen does redraws it. */
+export default React.memo(NetworkLists, (before, after) => !before.active && !after.active);
 
 /** What stands above the rows. */
 function Head({ gap, children }: { gap: number; children: React.ReactNode }) {

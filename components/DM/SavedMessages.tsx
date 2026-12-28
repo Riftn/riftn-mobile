@@ -24,7 +24,8 @@ import { toastError, toastSuccess } from '../../libs/toast';
 import { formatCount } from '../../libs/format-count';
 import { registerNavigationOverlay } from '../../libs/clear-for-navigation';
 import { SavedFolderPickList } from './SavedFolderPicker';
-import SavedMessageLine from './SavedMessageLine';
+import SavedMessageLine, { useSavedGist } from './SavedMessageLine';
+import SmartImage from '../common/SmartImage';
 import {
   MAX_SAVED_FOLDER_NAME, moveSavedMessages, newSavedFolderId, pinSavedMessage, putSavedFolders,
   savedFoldersKey, sendToSaved, setSavedMessage, useSavedFolders, useSavedMessages,
@@ -48,9 +49,6 @@ const INK = '#FFFFFF';
 const ROW = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: 44 };
 const SECTION = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, paddingBottom: 6 };
 const SECTION_TEXT = { color: '#D4D4D8', fontSize: 12, fontWeight: '600' as const };
-const GRID = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 8 };
-/** Three tiles a row on phones: (100% - 2 gaps of 8) / 3. */
-const TILE = { width: '31.5%' as const, aspectRatio: 1 };
 /** The names (and the pinned block) this person folded away, kept on this device. */
 const CLOSED_KEY = 'riftn.savedClosed';
 const readClosed = (): string[] => {
@@ -73,6 +71,36 @@ function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string;
   );
 }
 
+/** A folder on its own line: its newest picture (or a folder icon), name, the last thing saved and how many; ⋯ or long-press for its menu. */
+function FolderRow({ address, folder, count, onOpen, onMenu }: { address: string; folder: SavedFolder; count: number; onOpen: () => void; onMenu: () => void }) {
+  const { t } = useTranslation();
+  // The same list the folder shows once opened, so opening it is instant.
+  const page = useSavedMessages(address, count > 0, folder.id).data?.pages[0];
+  const { image, text } = useSavedGist(page?.items[0] ?? page?.pinned?.[0]);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }}>
+      <Pressable testID="saved-folder" accessibilityRole="button" accessibilityLabel={folder.name} onPress={onOpen} onLongPress={onMenu} delayLongPress={300}
+        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 8 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' }}>
+          <Icon name="Folder" size={20} color="#D4D4D8" />
+          {!!image && <SmartImage source={{ uri: image }} style={{ position: 'absolute', width: 48, height: 48 }} contentFit="cover" />}
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={{ color: INK, fontSize: 14, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{folder.name}</Text>
+            {folder.pinned && <Icon name="Pin" size={12} color={MUTED} />}
+          </View>
+          {!!text && <Text style={{ color: MUTED, fontSize: 13 }} numberOfLines={1}>{text}</Text>}
+        </View>
+        <Text style={{ color: MUTED, fontSize: 13 }}>{formatCount(count)}</Text>
+      </Pressable>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.options', { defaultValue: 'Folder options' })} style={ICON_BTN} onPress={onMenu}>
+        <Icon name="Ellipsis" size={18} color={MUTED} />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 const byName = (a: SavedFolder, b: SavedFolder) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
 
 /** One row of the menu sheet (a saved message's or a folder's). */
@@ -82,7 +110,7 @@ const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justify
 
 /**
  * Saved messages as a full screen of its own, solid like an open chat:
- * folder tiles (A to Z, pinned folders first) on the top level, pinned
+ * folder lines (A to Z, pinned folders first) on the top level, pinned
  * messages, then each saved line as the chat shows it. Every message and
  * folder has one menu (⋯ or long-press) in a sheet.
  */
@@ -278,29 +306,8 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     <SavedMessageLine key={item.messageId} item={item} pinned={pins.has(item.messageId)} onMenu={(text, gone) => messageMenu(item, text, gone)} />
   );
 
-  /** A folder as a small rounded tile: icon, name, count; ⋯ or long-press for its menu. */
-  const tile = (f: SavedFolder) => (
-    <Pressable key={f.id} testID="saved-folder" accessibilityRole="button" accessibilityLabel={f.name} style={TILE}
-      onPress={() => go(f.id)} onLongPress={() => folderMenu(f)} delayLongPress={300}>
-      {/* Fill on an inner View: Pressable fills get repainted by the controls pass. */}
-      <View style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.04)', padding: 10, justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Icon name="Folder" size={20} color="#D4D4D8" />
-          {f.pinned && <Icon name="Pin" size={12} color={MUTED} />}
-        </View>
-        <View>
-          <Text style={{ color: INK, fontSize: 13, fontWeight: '600', lineHeight: 16 }} numberOfLines={2}>{f.name}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
-            <Icon name="Bookmark" size={11} color={MUTED} />
-            <Text style={{ color: MUTED, fontSize: 11 }}>{formatCount(counts[f.id] ?? 0)}</Text>
-          </View>
-        </View>
-      </View>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.options', { defaultValue: 'Folder options' })}
-        style={{ position: 'absolute', top: 0, right: 0, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }} onPress={() => folderMenu(f)}>
-        <Icon name="Ellipsis" size={16} color={MUTED} />
-      </TouchableOpacity>
-    </Pressable>
+  const row = (f: SavedFolder) => (
+    <FolderRow key={f.id} address={address} folder={f} count={counts[f.id] ?? 0} onOpen={() => go(f.id)} onMenu={() => folderMenu(f)} />
   );
 
   const nameRow = (
@@ -376,20 +383,17 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {!!pinnedFolders.length && (
                 <View>
                   <View style={SECTION}><Icon name="Pin" size={14} color="#D4D4D8" /><Text style={SECTION_TEXT}>{t('savedFolders.pinnedFolders', { defaultValue: 'Pinned folders' })}</Text></View>
-                  <View style={GRID}>{pinnedFolders.map(tile)}</View>
+                  {pinnedFolders.map(row)}
                 </View>
               )}
               <View>
                 <View style={SECTION}><Icon name="Folder" size={14} color="#D4D4D8" /><Text style={SECTION_TEXT}>{t('savedFolders.folders')}</Text></View>
-                <View style={GRID}>
-                  {otherFolders.map(tile)}
-                  <Pressable testID="saved-folder-new" accessibilityRole="button" style={TILE} onPress={() => { setNaming('new'); setName(''); }}>
-                    <View style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 8 }}>
-                      <Icon name="FolderPlus" size={20} color="#D4D4D8" />
-                      <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '500', textAlign: 'center' }}>{t('savedFolders.newFolder', { defaultValue: 'New folder' })}</Text>
-                    </View>
-                  </Pressable>
-                </View>
+                <Pressable testID="saved-folder-new" accessibilityRole="button" onPress={() => { setNaming('new'); setName(''); }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
+                  <View style={{ width: 48, alignItems: 'center' }}><Icon name="FolderPlus" size={20} color={INK} /></View>
+                  <Text style={{ color: INK, fontSize: 14, fontWeight: '600' }}>{t('savedFolders.newFolder', { defaultValue: 'New folder' })}</Text>
+                </Pressable>
+                {otherFolders.map(row)}
               </View>
             </View>
           )}
