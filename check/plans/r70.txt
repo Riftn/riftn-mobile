@@ -1,0 +1,8 @@
+o01-post | link https://riftn.com/app/post/10361 ; wait 13 ; shot post ; xy 279 1349 ; wait 6 ; shot comments ; swipe 360 1200 360 700 300 ; wait 2 ; shot commentsdown ; back ; wait 3 ; shot afterpost
+o02-shorts | link https://riftn.com/app/shorts ; wait 13 ; shot shorts ; tap Comments, ; wait 5 ; shot shortcomments ; back ; wait 4 ; swipe 360 1200 360 300 200 ; wait 4 ; shot short2
+o03-depin | link https://riftn.com/app/depin ; wait 8 ; shot depinfirst ; wait 6 ; shot depin ; swipe 360 1200 360 500 300 ; wait 2 ; shot depindown
+o04-accounts | link https://riftn.com/app/accounts ; wait 13 ; shot accounts ; swipe 360 1200 360 500 300 ; wait 2 ; shot accountsdown ; xy 360 900 ; wait 6 ; shot account
+o05-usernames | link https://riftn.com/app/usernames ; wait 13 ; shot usernames ; xy 360 700 ; wait 6 ; shot username
+o06-work | link https://riftn.com/app/work ; wait 14 ; shot work ; swipe 360 1200 360 500 300 ; wait 2 ; shot workdown
+o07-events | link https://riftn.com/app/events ; wait 14 ; shot events ; xy 360 900 ; wait 8 ; shot event ; back ; wait 3 ; shot eventsback
+o08-live | link https://riftn.com/app/live ; wait 13 ; shot live ; xy 360 700 ; wait 12 ; shot liveopen ; back ; wait 4 ; shot liveback
