@@ -139,5 +139,5 @@ const styles = StyleSheet.create({
   label: { color: "#808089", fontSize: 12, width: 104, flexShrink: 0 },
   value: { color: "#E4E4E7", fontSize: 12, flex: 1, minWidth: 0, ...({ wordBreak: "break-all" } as object) },
   note: { color: "#808089", fontSize: 12 },
-  errorLine: { color: "#F59E0B", fontSize: 11, fontFamily: "monospace", marginTop: 2 },
+  errorLine: { color: "#E4E4E7", fontSize: 11, fontFamily: "monospace", marginTop: 2 },
 });

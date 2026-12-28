@@ -375,7 +375,6 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
             {isCreator && isPrivate && pendingList.length > 0 && (
               <View style={styles.card}>
                 <View style={styles.rowGap}>
-                  <Icon name="Clock" size={14} color="#FBBF24" />
                   <Text style={styles.cardTitle}>
                     {t("copy.513ee42263bc", { defaultValue: "Pending requests (" })}
                     {pendingList.length})

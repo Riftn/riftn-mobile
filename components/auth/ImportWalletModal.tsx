@@ -1,4 +1,3 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, View, Text, ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import GlassModal from "../ui/GlassModal";
@@ -18,8 +17,6 @@ import { listLocalAccounts, removeLocalAccount, LocalAccount, getPrivateKeyForAd
 import { isWalletSignupBlocked, reportProfileMoved, reportWalletSignupBlocked } from "../../libs/walletSignupGate";
 import { miniAddress } from "../../libs/strings.util";
 import * as Clipboard from "expo-clipboard";
-import { openInApp } from "../../libs/links.utils";
-import { WEBSITE_LINK } from "../../config";
 import { ChainId } from "../../config/constants";
 import { SUPPORTED_NETWORKS } from "../../config/web3.constants";
 import { createLocalEip1193Provider } from "../../services/localwallet.provider";
@@ -40,7 +37,6 @@ const TARGET_CHAIN_ID = ChainId.BASE_MAINNET;
 
 const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
   ({ visible, onClose }) => {
-  const { t: _copy } = _useCopy();
     const { t } = useTranslation();
     const LIST_MAX_HEIGHT = Math.round(useWindowDimensions().height * 0.45);
     const { isLoading: authLoading, needsUsername } = useAuthState();
@@ -280,13 +276,9 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
             style={{ marginTop: 12 }}
           />
 
-          <AuthDivider label={t("auth.accountsOnDevice")} />
-
-          {accounts.length === 0 ? (
-            <Text style={[authText.caption, { textAlign: "center", marginBottom: 12 }]}>
-              {t("auth.noImportedAccounts")}
-            </Text>
-          ) : (
+          {accounts.length > 0 && (
+            <>
+            <AuthDivider label={t("auth.accountsOnDevice")} />
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
@@ -326,11 +318,8 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
                 </View>
               ))}
             </ScrollView>
+            </>
           )}
-
-          <Text style={[authText.caption, { textAlign: "center", marginTop: 16 }]}>{_copy("copy.cc4b56f61014", { defaultValue: "Learn more at" })}{" "}
-            <Text style={styles.link} onPress={() => openInApp(WEBSITE_LINK)}>{_copy("copy.ca7842e53ac8", { defaultValue: "riftn.com" })}</Text>
-          </Text>
         </View>
       </GlassModal>
       );
@@ -342,10 +331,6 @@ ImportWalletModal.displayName = "ImportWalletModal";
 const styles = StyleSheet.create({
   sheet: {
     padding: 24,
-  },
-  link: {
-    color: authColors.label,
-    textDecorationLine: "underline",
   },
   accountRow: {
     flexDirection: "row",

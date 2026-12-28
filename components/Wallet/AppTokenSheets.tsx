@@ -23,6 +23,7 @@ import {
   type AppTokenEntry, type AppTokenPerson,
 } from "../../services/app-tokens.service";
 import LoadErrorState from "../ui/LoadErrorState";
+import { toastError } from "../../libs/toast";
 
 /**
  * App tokens: DHB held on Riftn, not on a chain. The send sheet moves app
@@ -308,7 +309,6 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
   const user = useUser();
   const wallet = user?.walletAddress || user?.address;
   const [savingRenewal, setSavingRenewal] = useState(false);
-  const [renewalFailed, setRenewalFailed] = useState(false);
   const renewals = useQuery({
     queryKey: ["subscription-renewals", wallet],
     queryFn: getMySubscriptions,
@@ -317,12 +317,11 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
   });
   const changeRenewal = async (sub: Subscription) => {
     setSavingRenewal(true);
-    setRenewalFailed(false);
     try {
       const saved = await setSubscriptionRenewal(sub, !sub.autoRenew);
-      if (saved.autoRenew !== !sub.autoRenew) setRenewalFailed(true);
+      if (saved.autoRenew !== !sub.autoRenew) throw new Error();
     } catch {
-      setRenewalFailed(true);
+      toastError(t("notifications.muteFailed"));
     } finally {
       await renewals.refetch();
       setSavingRenewal(false);
@@ -357,7 +356,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
               accessibilityLabel={t("subscriptions.renewSetting")} onValueChange={() => void changeRenewal(sub)} />
           </View>
         ))}
-        {(renewalFailed || renewals.isError) && <Text className="text-white">{t("subscriptions.renewError")}</Text>}
+        {renewals.isError && <LoadErrorState compact onRetry={renewals.refetch} />}
         <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>

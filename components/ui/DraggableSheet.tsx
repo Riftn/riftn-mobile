@@ -6,6 +6,7 @@ import Animated, {
   withSpring, type SharedValue,
 } from "react-native-reanimated";
 import { SNAP_SPRING } from "../../theme/motion";
+import { OnPane } from "../../libs/jsx/pane";
 
 type SheetList = { native: NativeGesture; y: SharedValue<number> };
 const ListContext = createContext<SheetList | null>(null);
@@ -115,7 +116,7 @@ export default function DraggableSheet({
     <ListContext.Provider value={list}>
       <GestureDetector gesture={pan}>
         <Animated.View {...props} style={[style, motion]}>
-          {children}
+          <OnPane.Provider value>{children as React.ReactNode}</OnPane.Provider>
         </Animated.View>
       </GestureDetector>
     </ListContext.Provider>

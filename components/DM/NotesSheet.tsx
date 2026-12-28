@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import GrowingInput from "../ui/GrowingInput";
 import DarkPageModal from "../ui/DarkPageModal";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -421,8 +422,9 @@ function NotePage({ entry, onSend, onTyping, gestures }: { entry: NoteEntry; onS
           ) : null}
         />
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <TextInput
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+        <View style={[{ flex: 1, minHeight: 48, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 13, flexDirection: "row" }, GLASS]}>
+        <GrowingInput
           testID="note-reply"
           value={text}
           onChangeText={setText}
@@ -433,9 +435,11 @@ function NotePage({ entry, onSend, onTyping, gestures }: { entry: NoteEntry; onS
           accessibilityLabel={replyLabel}
           placeholderTextColor="rgba(255,255,255,0.6)"
           returnKeyType="send"
+          submitBehavior="submit"
           onSubmitEditing={send}
-          style={[{ flex: 1, height: 48, borderRadius: 14, paddingHorizontal: 16, color: WHITE, fontSize: 15 }, GLASS, NO_OUTLINE]}
+          style={[{ flex: 1, color: WHITE, fontSize: 15 }, NO_OUTLINE]}
         />
+        </View>
         {text.trim() ? (
           <Pressable onPress={send} accessibilityRole="button" accessibilityLabel={t("notes.send", { defaultValue: "Send" })}>
             <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: WHITE, alignItems: "center", justifyContent: "center" }}>

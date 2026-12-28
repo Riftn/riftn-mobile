@@ -1,6 +1,7 @@
+import GrowingInput from "../ui/GrowingInput";
 import type { ProfileAsk } from "./useProfileChat";
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
 import AssistantNavIcon from '../ui/AssistantNavIcon';
@@ -115,14 +116,15 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
         className="flex-row items-center mt-1.5 pl-4 pr-1.5 py-1.5 rounded-xl"
         style={{ backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' }}
       >
-        <TextInput
+        <GrowingInput
           value={question}
           onChangeText={setQuestion}
+          submitBehavior="submit"
           onSubmitEditing={submit}
           returnKeyType="send"
           placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}…' })}
           placeholderTextColor="rgba(255,255,255,0.4)"
-          className="flex-1 text-white text-sm py-1.5"
+          style={{ flex: 1, color: "#fff", fontSize: 14 }}
         />
         <TouchableOpacity
           onPress={submit}

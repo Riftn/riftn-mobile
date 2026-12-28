@@ -617,7 +617,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                 <Text className="text-xs text-white/80 mt-1">{giftError}</Text>
               )}
               {numericAmount > 0 && numericAmount < minimumGift && (
-                <Text className="text-xs text-yellow-400 mt-1">
+                <Text className="text-xs text-white/80 mt-1">
                   {t("liveGift.minGift", { amount: minimumGift }) as string} <DhbCoin />
                 </Text>
               )}

@@ -26,7 +26,6 @@ import { KitButton, ScenePane, useFlatPage, useSideGap, usePageTop } from "../co
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { useAuthState, useUser } from "../context/AuthContext";
-import { useRouteBusy } from "../context/RouteBusyContext";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { WEBSITE_LINK } from "../config/links";
 import { openInApp } from "../libs/links.utils";
@@ -198,6 +197,7 @@ export default function DePinScreen() {
   const user = useUser() as { walletAddress?: string; address?: string } | null;
   const wallet = (user?.walletAddress || user?.address || "").toLowerCase();
 
+  // Only the three numbers wait for this; the rest of the page is there at once.
   const statsQuery = useQuery({
     queryKey: ["depin-stats"],
     queryFn: getDepinStats,
@@ -205,7 +205,6 @@ export default function DePinScreen() {
     staleTime: 45_000,
     retry: 1,
   });
-  useRouteBusy(statsQuery.isLoading);
 
   const meQuery = useQuery({
     queryKey: ["depin-me", wallet],
@@ -304,7 +303,7 @@ const styles = StyleSheet.create({
   status: { flexDirection: "row", alignItems: "center", gap: 6 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   dotOnline: { backgroundColor: "#34D399" },
-  dotIdle: { backgroundColor: "#FBBF24" },
+  dotIdle: { backgroundColor: "#71717A" },
   statusText: { color: "#D4D4D8", fontSize: 12, fontWeight: "500" },
   ledger: { marginTop: 8 },
   payoutsTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", marginTop: 18 },

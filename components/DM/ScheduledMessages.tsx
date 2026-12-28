@@ -108,7 +108,7 @@ export function useWhenLabel() {
   };
 }
 
-const AMBER = "#FBBF24";
+const FAILED = "#FCA5A5";
 
 /** One line above the composer while anything is waiting. Opens the sheet. */
 export function ScheduledStrip({ items, onOpen }: { items: ScheduledDmView[]; onOpen: () => void }) {
@@ -131,7 +131,7 @@ export function ScheduledStrip({ items, onOpen }: { items: ScheduledDmView[]; on
           <Text style={styles.stripStrong}>{t("dmSchedule.waiting", { defaultValue: "{{n}} scheduled", n: waiting.length })}</Text>
         ) : null}
         {failed > 0 ? (
-          <Text style={[styles.stripStrong, { color: AMBER }]}>
+          <Text style={[styles.stripStrong, { color: FAILED }]}>
             {waiting.length > 0 ? " · " : ""}{t("dmSchedule.failedCount", { defaultValue: "{{n}} not sent", n: failed })}
           </Text>
         ) : null}
@@ -235,8 +235,8 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
             return (
               <View key={row._id} style={[styles.row, index === 0 && { borderTopWidth: 0 }]}>
                 <View style={styles.rowHead}>
-                  <Icon name="Clock" size={14} color={failed ? AMBER : "rgba(255,255,255,0.7)"} />
-                  <Text style={[styles.rowWhen, failed && { color: AMBER }]}>
+                  <Icon name="Clock" size={14} color={failed ? FAILED : "rgba(255,255,255,0.7)"} />
+                  <Text style={[styles.rowWhen, failed && { color: FAILED }]}>
                     {failed ? t("dmSchedule.notSent", { defaultValue: "Not sent" }) : whenLabel(row.sendAt)}
                   </Text>
                   {busy ? <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" style={{ marginLeft: "auto" }} /> : null}
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)", paddingVertical: 12 },
   rowHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   rowWhen: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  rowReason: { color: AMBER, fontSize: 12, lineHeight: 17, marginTop: 4 },
+  rowReason: { color: "#A1A1AA", fontSize: 12, lineHeight: 17, marginTop: 4 },
   rowText: { color: "rgba(255,255,255,0.9)", fontSize: 14, lineHeight: 20, marginTop: 6 },
   rowTextMuted: { color: "rgba(255,255,255,0.5)", fontStyle: "italic" },
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 10 },

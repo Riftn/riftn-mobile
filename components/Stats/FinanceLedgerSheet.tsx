@@ -209,20 +209,20 @@ export default function FinanceLedgerSheet({
                   ))}
                 </ScrollView>
 
-                <Text style={[styles.small, muted, { marginTop: 10 }]}>
-                  {tax
-                    ? t("stats.taxLedger.summary", { entries: formatCount(list.items.length), total: formatUsd(list.total) })
-                    : t("stats.ledger.summary", {
-                        entries: formatCount(list.items.length),
-                        total: formatUsd(list.total),
-                        proven: formatCount(list.proven),
-                        range: rangeLabel,
-                      })}
-                </Text>
-
                 {list.items.length === 0 ? (
                   <Text style={[styles.body, muted, { paddingVertical: 16 }]}>{tax ? t("stats.taxLedger.empty") : t("stats.ledger.empty")}</Text>
                 ) : (
+                  <>
+                  <Text style={[styles.small, muted, { marginTop: 10 }]}>
+                    {tax
+                      ? t("stats.taxLedger.summary", { entries: formatCount(list.items.length), total: formatUsd(list.total) })
+                      : t("stats.ledger.summary", {
+                          entries: formatCount(list.items.length),
+                          total: formatUsd(list.total),
+                          proven: formatCount(list.proven),
+                          range: rangeLabel,
+                        })}
+                  </Text>
                   <View style={[styles.rows, line]}>
                     {list.items.slice(0, shown).map((item, i) => {
                       const url = proofUrl(ledger, item);
@@ -258,6 +258,7 @@ export default function FinanceLedgerSheet({
                       );
                     })}
                   </View>
+                  </>
                 )}
 
                 {list.items.length > shown ? (

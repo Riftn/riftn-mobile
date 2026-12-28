@@ -373,7 +373,7 @@ function TradeSheetMarket({ visible, onClose, address }: TradeSheetProps) {
               ))}
             </View>
             <Text className="text-xs text-theme-neutrals-400 mb-3 leading-5">{route === "list" ? t("easyTrade.listNote") : t("dex.pool.instantNote")}</Text>
-            {!!notice && <Text className="text-xs text-amber-200 mb-3">{notice}</Text>}
+            {!!notice && <StatusNote style={{ marginBottom: 12 }}>{notice}</StatusNote>}
             <Primary label={t("easyTrade.confirm")} onPress={() => void confirm()} />
           </View>
         )}

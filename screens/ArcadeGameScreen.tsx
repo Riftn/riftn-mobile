@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "rgba(0,0,0,0.82)",
     borderWidth: 1,
-    borderColor: "rgba(251,191,36,0.28)",
+    borderColor: "rgba(255,255,255,0.16)",
   },
   privacyWarningText: {
     flex: 1,

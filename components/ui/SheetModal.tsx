@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Modal, Platform, StyleSheet, useWindowDimensions, View, type ModalProps } from "react-native";
 import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../../context/ThemeContext";
+import { OnPane } from "../../libs/jsx/pane";
 import { MOTION } from "../../theme/motion";
 import { plainScrim } from "./SheetBackdrop";
 import { exiting, finishExits } from "./sheetExits";
@@ -96,7 +97,7 @@ export default function SheetModal({ visible = false, dim, backdrop, onRise, chi
         </Animated.View>
       ) : null}
       <Animated.View pointerEvents={visible ? "box-none" : "none"} style={slides ? [styles.fill, drawerStyle] : styles.fill}>
-        {last.current}
+        <OnPane.Provider value>{last.current as React.ReactNode}</OnPane.Provider>
       </Animated.View>
     </Modal>
   );

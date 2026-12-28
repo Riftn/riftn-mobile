@@ -48,14 +48,15 @@ export { SheetTopContext };
  * the whole screen up a keyboard's height and dropped it back a beat later.
  * iOS sends that event again whenever the keyboard's frame changes while
  * typing (the suggestion strip coming and going), so a reply box bobbed up
- * and down as you typed. Android keeps the pan as its safety net.
+ * and down as you typed. Android keeps the pan as its safety net, unless
+ * `everywhere` says the screen follows the keys there too.
  */
-export function useSelfLiftingComposer(ref: React.RefObject<View | null>, enabled: boolean = true) {
+export function useSelfLiftingComposer(ref: React.RefObject<View | null>, enabled: boolean = true, everywhere: boolean = false) {
   useEffect(() => {
-    if (!enabled || Platform.OS !== "ios") return;
+    if (!enabled || (!everywhere && Platform.OS !== "ios")) return;
     selfLiftingComposers.add(ref);
     return () => { selfLiftingComposers.delete(ref); };
-  }, [ref, enabled]);
+  }, [ref, enabled, everywhere]);
 }
 
 /**

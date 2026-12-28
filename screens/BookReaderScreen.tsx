@@ -21,6 +21,7 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
+import GrowingInput from "../components/ui/GrowingInput";
 import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import WhenOpened from "../components/ui/WhenOpened";
@@ -989,13 +990,15 @@ function AskSheet({ visible, about, bookId, bookTitle, author, chapterNo, langua
         ))}
       </View>
       <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
-        <View style={[bookInputStyle(c.hairline, c.chipBg), { flex: 1, justifyContent: "center" }]}>
-          <TextInput
+        <View style={[bookInputStyle(c.hairline, c.chipBg), { flex: 1, justifyContent: "center", paddingVertical: 10 }]}>
+          <GrowingInput
             value={input}
             onChangeText={setInput}
             placeholder={tx("askPlaceholder")}
             placeholderTextColor="#71717A"
+            line={22}
             returnKeyType="send"
+            submitBehavior="submit"
             onSubmitEditing={() => send(input)}
             style={booksStyles.input}
           />

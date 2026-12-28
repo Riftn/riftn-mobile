@@ -28,7 +28,6 @@ import { rememberGalleryIndex } from "../libs/media-presentation";
 import { usePhotoViewerPost } from "../libs/photoViewerPost";
 import PhotoViewerPostOverlay from "../components/common/PhotoViewerPostOverlay";
 import { CommentBottomSheet } from "../components/Comments";
-import useKeyboard from "../hooks/useKeyboard";
 import { DarkRoomProvider } from "../context/ThemeContext";
 import Animated, {
   useSharedValue,
@@ -415,9 +414,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
    * viewer closing and the card's sheet opening after it.
    */
   const [showComments, setShowComments] = useState(false);
-  const { height: keyboardHeight } = useKeyboard();
-  const commentsKeyboard = showComments && Platform.OS === "ios" ? keyboardHeight : 0;
-  const commentsHeight = Math.round(Math.max(0, SCREEN_H - commentsKeyboard) * 0.68);
+  const commentsHeight = Math.round(SCREEN_H * 0.68);
   const commentsSlide = useSharedValue(SCREEN_H);
   // The author, caption and buttons step aside while comments are open.
   const openComments = useCallback(() => { setShowComments(true); setChromeHidden(true); }, []);
@@ -427,12 +424,12 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
   const photoAreaStyle = useAnimatedStyle(() => {
     const shown = Math.min(commentsHeight, Math.max(0, commentsHeight - commentsSlide.value));
     if (shown <= 0) return { transform: [{ translateY: 0 }, { scale: 1 }] };
-    const room = Math.max(1, SCREEN_H - commentsKeyboard - shown - insets.top);
+    const room = Math.max(1, SCREEN_H - shown - insets.top);
     const scale = Math.min(1, room / SCREEN_H);
     // Scaled about the centre: lift it so its top sits under the status bar.
     const lift = insets.top - (SCREEN_H * (1 - scale)) / 2;
     return { transform: [{ translateY: lift }, { scale }] };
-  }, [commentsHeight, commentsKeyboard, SCREEN_H, insets.top]);
+  }, [commentsHeight, SCREEN_H, insets.top]);
 
   const handleDownload = useCallback(async () => {
     const uri = images[indexRef.current];
@@ -734,7 +731,8 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
         <CommentBottomSheet
           visible={showComments}
           inlineHeight={commentsHeight}
-          bottomOffset={commentsKeyboard}
+          inlineMost={SCREEN_H - edgeTop}
+          inlinePlace="photo"
           slideOffset={commentsSlide}
           onClose={closeComments}
           tokenId={post.tokenId}

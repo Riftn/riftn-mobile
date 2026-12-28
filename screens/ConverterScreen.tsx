@@ -59,6 +59,7 @@ import {
 import GlassModal from '../components/ui/GlassModal';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import StatusNote from '../components/ui/StatusNote';
 
 /** Tiles a creator has waved off, per install. Finished and failed imports
  * stay on the server for a day and a week respectively — long enough to be
@@ -812,9 +813,7 @@ function ConverterSession() {
               </View>
             )}
             {reviewIsLive && (
-              <Text className="text-xs" style={{ color: '#fbbf24' }}>
-                {t('converter.reviewLiveWarning')}
-              </Text>
+              <StatusNote>{t('converter.reviewLiveWarning')}</StatusNote>
             )}
 
             <View className="flex-row gap-2 pt-1">

@@ -19,6 +19,7 @@ import { useCommunityModeration } from "../../hooks/useCommunityAdmin";
 import type { Community } from "../../types/community";
 import { KitButton } from "../page/PageKit";
 import { ButtonLoader } from "../DeHubLoader";
+import StatusNote from '../ui/StatusNote';
 
 const NAME_MAX = 60;
 const DESCRIPTION_MAX = 500;
@@ -87,7 +88,7 @@ export function CommunityInfoEditor({ community, onSaved }: CommunityInfoEditorP
         editable={!saving}
       />
       {trimmedName.length > 0 && trimmedName.length < 3 && (
-        <Text className="text-amber-400 text-xs mt-1">{t("communities.nameMinLength")}</Text>
+        <StatusNote style={{ marginTop: 6 }}>{t("communities.nameMinLength")}</StatusNote>
       )}
 
       <Text className="text-zinc-400 text-xs mb-1 mt-3">{t("communities.description")}</Text>

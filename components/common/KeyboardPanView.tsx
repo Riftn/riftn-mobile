@@ -50,6 +50,11 @@ export default function KeyboardPanView({ children }: { children: React.ReactNod
   // there; the launch-time inset is the nav bar's own height, so never use less.
   navBar.current = Math.max(insets?.bottom ?? 0, initialSafeAreaMetrics.insets.bottom ?? 0);
 
+  // currentHeight can read 0 (see useComposerKeyboard): the field then measured
+  // a status bar too high and stopped that far under the keys.
+  const statusBar = useRef(0);
+  statusBar.current = (StatusBar?.currentHeight ?? 0) || (insets?.top ?? 0) || (initialSafeAreaMetrics.insets.top ?? 0);
+
   useEffect(() => {
     let timers: ReturnType<typeof setTimeout>[] = [];
     let poll: ReturnType<typeof setInterval> | null = null;
@@ -94,7 +99,7 @@ export default function KeyboardPanView({ children }: { children: React.ReactNod
           if (id !== request || keyboardTop.current !== top || !h) return;
           // How far the keys would cover the field with no pan applied.
           // measureInWindow is below the status bar on Android; the keys are in screen space.
-          const windowTop = Platform.OS === "android" ? StatusBar?.currentHeight ?? 0 : 0;
+          const windowTop = Platform.OS === "android" ? statusBar.current : 0;
           const overlap = y + windowTop + h + panned - top;
           // Never more than the keyboard is tall. A field scrolled out of its
           // list measures far below the keys, and panning for it slid the

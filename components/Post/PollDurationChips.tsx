@@ -21,15 +21,11 @@ interface Props {
 }
 
 /**
- * Poll length chips for the composer and DM polls. Idle chips take the theme's
- * control material; the picked one is filled with the theme's accent and
- * labelled in its paired foreground, with a tick.
+ * Poll length chips for the composer and DM polls.
  *
- * Both colours come from class names on purpose: every theme's root variables
- * swap the accent and its foreground as a pair (System Light, Scroller Light
- * on iOS, the canvas skins), and none of the JSX colour passes touch them.
- * Inline greys here were turned around one at a time, which left a white label
- * on a pale chip on light themes.
+ * Fills and labels are class names on purpose: the theme turns them around as a
+ * pair. Inline greys are turned one at a time, which left a white label on a
+ * pale chip on light themes.
  */
 function PollDurationChips({ options, value, onChange, custom }: Props) {
   const { isLight: themeIsLight } = useAppTheme();
@@ -48,22 +44,9 @@ function PollDurationChips({ options, value, onChange, custom }: Props) {
       accessibilityRole="button"
       accessibilityState={{ selected }}
       hitSlop={4}
-      className={selected ? "bg-theme-accent border-theme-accent" : undefined}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 8,
-        borderWidth: 1,
-        ...(selected ? null : { borderColor: idleEdge, backgroundColor: idleFill }),
-      }}
+      className={`rounded-lg border px-3 py-1.5 ${selected ? "bg-white/20 border-white/30" : "bg-white/5 border-white/10"}`}
     >
-      <Text
-        className={selected ? "text-theme-accent-foreground" : undefined}
-        style={{ fontSize: 12, fontWeight: "600", ...(selected ? null : { color: idleInk }) }}
-      >
+      <Text className={`text-xs font-semibold ${selected ? "text-white" : "text-white/60"}`}>
         {label}
       </Text>
     </Pressable>

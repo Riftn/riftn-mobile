@@ -447,7 +447,7 @@ function ProductSheet({
                     <View className="flex-row items-center mt-0.5">
                       <PriceText product={product} />
                       {label ? (
-                        <Text className="text-amber-400 text-xs font-semibold ml-2">
+                        <Text className="text-white/80 text-xs font-semibold ml-2">
                           {label}
                         </Text>
                       ) : null}
@@ -504,7 +504,7 @@ const StreamShopOverlay = memo(function StreamShopOverlay({ tokenId }: Props) {
             <View className="flex-row items-center">
               <PriceText product={activePinned} />
               {pinnedStock ? (
-                <Text className="text-amber-400 text-xs font-semibold ml-2">
+                <Text className="text-white/80 text-xs font-semibold ml-2">
                   {pinnedStock}
                 </Text>
               ) : null}

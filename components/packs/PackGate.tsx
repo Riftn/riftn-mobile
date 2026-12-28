@@ -29,6 +29,7 @@ import {
 } from "../../libs/creator-packs/api";
 
 import { formatCount } from '../../libs/format-count';
+import StatusNote from '../ui/StatusNote';
 /** The signed-in wallet, lowercased, or null. */
 export function usePackWallet(): string | null {
   const user = useUser() as { walletAddress?: string; address?: string } | null;
@@ -207,7 +208,7 @@ export function PackTargetField({ target, kind }: { target: PackTarget; kind: Pa
         />
       )}
       {!target.creating && target.selected && target.room === 0 && (
-        <Text className="text-[11px] leading-4 text-amber-400">{t("creatorPacks.errors.itemLimit")}</Text>
+        <StatusNote>{t("creatorPacks.errors.itemLimit")}</StatusNote>
       )}
     </View>
   );

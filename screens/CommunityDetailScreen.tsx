@@ -1160,7 +1160,7 @@ const CommunityDetailScreen: React.FC = () => {
                       )}
                       {kind === "group" && <OnlineDot address={m.wallet_address} />}
                       {muted && (
-                        <Text className="text-amber-400 text-xs">
+                        <Text className="text-white/60 text-xs">
                           {t("communities.muted", { defaultValue: "Muted" })}
                         </Text>
                       )}

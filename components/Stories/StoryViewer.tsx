@@ -41,6 +41,7 @@ import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQu
 import Icon from "../ui/Icon";
 import { personName } from "../../libs/person-name";
 import Avatar from "../common/Avatar";
+import GrowingInput from "../ui/GrowingInput";
 import { DrawnVideoView } from "../common/DrawnVideoView";
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth, plainCardWidth, PLAIN_CARD_MIDDLE } from "./SharedMomentCard";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
@@ -86,7 +87,7 @@ import type { ActivityFocus } from "./ActivityControls";
 import { markActivityViewed } from "../../libs/activity-viewed";
 import { hideLabel, viewedKey, type ActivityPlay } from "./activity-play";
 import { captionSize, CardMelt, CardWords } from "./CardWords";
-import { BarGlass, WhiteKey, footStyles, footGap } from "./CardFoot";
+import { ROW_HEIGHT, BarGlass, WhiteKey, footStyles, footGap } from "./CardFoot";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
@@ -1191,7 +1192,7 @@ export default function StoryViewer({
               </TouchableOpacity>
             ) : item.allowReplies ? (
               <View style={styles.inBar}>
-                <TextInput
+                <GrowingInput
                   key={item.id}
                   ref={replyInput}
                   value={reply}
@@ -1202,6 +1203,7 @@ export default function StoryViewer({
                   placeholder={t("stories.do.reply", { defaultValue: "Reply" })}
                   accessibilityLabel={t("stories.sendPrivateReply", { defaultValue: "Send a private reply" })}
                   placeholderTextColor="rgba(255,255,255,0.7)"
+                  lines={4}
                   style={styles.replyInput}
                   keyboardAppearance="dark"
                   returnKeyType="send"
@@ -1567,7 +1569,7 @@ function Waiting({ face, overWords }: { face: string | null; overWords: boolean 
 
 /** What you can do with a Story, in one glass bar, so its row matches every other card. */
 function FootBar({ active, children }: { active: boolean; children: React.ReactNode }) {
-  return <View style={[footStyles.bar, active && footStyles.barOn]}><BarGlass />{children}</View>;
+  return <View style={[footStyles.bar, styles.growBar, active && footStyles.barOn]}><BarGlass />{children}</View>;
 }
 
 const styles = { ...pageStyles, ...StyleSheet.create({
@@ -1626,8 +1628,9 @@ const styles = { ...pageStyles, ...StyleSheet.create({
   inBar: { flex: 1, minWidth: 0, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 8 },
   replyRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   footSpace: { height: 48 },
-  // Fills the field so the text and placeholder sit centred on iPhone too.
-  replyInput: { flex: 1, alignSelf: "stretch", height: "100%", color: "#fff", fontSize: 15, paddingTop: 0, paddingBottom: 0, textAlignVertical: "center", includeFontPadding: false },
+  replyInput: { flex: 1, color: "#fff", fontSize: 15 },
+  // Grows with a long reply; the row stays the usual height until then.
+  growBar: { height: undefined, minHeight: ROW_HEIGHT, paddingVertical: 4 },
   replyPlaceholder: { color: "rgba(255,255,255,0.8)", fontSize: 14 },
   countBadge: {
     position: "absolute",

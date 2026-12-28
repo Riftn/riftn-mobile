@@ -51,7 +51,6 @@ export default function ReplyThreadSettings({
   }
   // The switch moves with the tap; the server's answer settles it.
   const muted = update.isPending ? update.variables : status.data?.muted;
-  const failed = saveFailed || status.isError;
   return (
     <GlassModal visible={!!target && !!address} onClose={close} dismissible={!update.isPending} presentation="center" backdropScope="panel">
       <View className="gap-3 p-5" accessibilityViewIsModal>
@@ -73,7 +72,7 @@ export default function ReplyThreadSettings({
             />
           )}
         </View>
-        {failed && (
+        {saveFailed && (
           <Text className="text-sm text-theme-neutrals-300" accessibilityRole="alert">
             {t("notifications.threadSettingsError", "Couldn’t update thread notifications. Try again.")}
           </Text>

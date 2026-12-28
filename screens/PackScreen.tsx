@@ -55,6 +55,7 @@ import { packErrorMessage, usePackWallet, usePacksNavigation } from "../componen
 import { usePersonName } from "../hooks/usePersonName";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import StatusNote from '../components/ui/StatusNote';
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: "creatorPacks.kind.emoji",
@@ -349,7 +350,7 @@ export default function PackScreen() {
           >
           <View style={{ gap: 8 }}>
             {room === 0 ? (
-              <Text style={styles.warn}>{t("creatorPacks.errors.itemLimit")}</Text>
+              <StatusNote>{t("creatorPacks.errors.itemLimit")}</StatusNote>
             ) : (
               <>
                 {pack.kind !== "gif" && (
@@ -475,7 +476,6 @@ const styles = StyleSheet.create({
   metaSmall: { color: "#71717A", fontSize: 11, marginTop: 2 },
   muted: { color: "#A1A1AA", fontSize: 13 },
   sectionMuted: { color: "#71717A", fontSize: 13 },
-  warn: { color: "#FBBF24", fontSize: 12 },
   hint: { color: "#71717A", fontSize: 11, lineHeight: 16 },
   input: {
     height: 38,

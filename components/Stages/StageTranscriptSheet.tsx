@@ -743,11 +743,11 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             <TouchableOpacity
               onPress={onClose}
               hitSlop={8}
-              className="w-8 h-8 rounded-xl bg-white/10 items-center justify-center"
+              className="w-8 h-8 items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel={t("common.close")}
             >
-              <Icon name="X" size={16} color="#A6A9AC" />
+              <Icon name="X" size={20} color="#A6A9AC" />
             </TouchableOpacity>
           </View>
         </View>

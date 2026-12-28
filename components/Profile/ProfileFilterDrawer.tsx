@@ -41,9 +41,9 @@ const ProfileFilterDrawer: React.FC<ProfileFilterDrawerProps> = ({
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel={t("common.close", "Close")}
-          className="h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 active:bg-white/10"
+          className="h-10 w-10 items-center justify-center active:opacity-80"
         >
-          <Icon name="X" size={18} color="#ffffff" />
+          <Icon name="X" size={20} color="#A6A9AC" />
         </Pressable>
       </View>
       <FeedFilterPanel

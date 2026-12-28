@@ -173,15 +173,14 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
   return <View className="bg-theme-neutrals-800 rounded-xl p-4 border border-theme-neutrals-700/60 my-4">
     <Text className="font-semibold text-lg" style={{ color: '#fff' }}>{t('nearBuy.title')}</Text>
     <Text className="text-theme-neutrals-400 text-xs mt-1 mb-3">{t('nearBuy.description')}</Text>
-    {flow.historyFailed && <><Text className="text-amber-300 text-sm">{t('nearBuy.historyError')}</Text><Action label={t('nearBuy.retry')} onPress={flow.refresh} /></>}
+    {flow.historyFailed && <><StatusNote alert>{t('nearBuy.historyError')}</StatusNote><Action label={t('nearBuy.retry')} onPress={flow.refresh} /></>}
     {purchase ? <View>
       <View accessibilityLiveRegion="polite" className="mb-3"><Text className="font-semibold" style={{ color: '#fff' }}>{t(`nearBuy.phase_${phase}`)}</Text><Text className="text-theme-neutrals-400 text-sm mt-1">{t(direct && phase === 'awaiting' ? 'nearBuy.reviewPay' : `nearBuy.detail_${phase}`)}</Text></View>
       <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} />
-      {flow.statusFailed && <Text className="text-amber-300 text-sm">{t('nearBuy.statusError')}</Text>}
-      {phase === 'awaiting' && !canSendPayment(purchase, flow.now) && <Text className="text-amber-300 text-sm">{t('nearBuy.statusError')}</Text>}
+      {(flow.statusFailed || (phase === 'awaiting' && !canSendPayment(purchase, flow.now))) && <StatusNote alert>{t('nearBuy.statusError')}</StatusNote>}
       <Action label={t('nearBuy.checkStatus')} onPress={flow.refresh} />
       {flow.lastChecked && <Text className="text-theme-neutrals-400 text-xs my-1">{t('nearBuy.lastChecked', { time: new Date(flow.lastChecked).toLocaleTimeString() })}</Text>}
-      {!direct && canSendPayment(purchase, flow.now) && <Text className="text-amber-200 text-xs my-2">{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</Text>}
+      {!direct && canSendPayment(purchase, flow.now) && <StatusNote style={{ marginVertical: 8 }}>{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</StatusNote>}
       {estimate}<Text className="text-theme-neutrals-400 text-xs">{t('nearBuy.saved')}</Text>
       <Text className="text-theme-neutrals-400 text-xs my-1">{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</Text>
       <Text className="text-theme-neutrals-400 text-xs my-2">{t('nearBuy.deadline', { date: new Date(purchase.expiresAt * 1000).toLocaleString() })}</Text>
@@ -206,7 +205,7 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
         {flow.loading && <Text className="text-theme-neutrals-400 text-sm">{t('nearBuy.loading')}</Text>}
         {!flow.loading && !flow.assetsFailed && !rows.length && <Text className="text-theme-neutrals-400 text-sm">{t('nearBuy.noMatches')}</Text>}
       </ScrollView>
-      {flow.assetsFailed && <><Text className="text-amber-300 text-sm">{t('nearBuy.tokensError')}</Text><Action label={t('nearBuy.retry')} onPress={flow.refresh} /></>}
+      {flow.assetsFailed && <><StatusNote>{t('nearBuy.tokensError')}</StatusNote><Action label={t('nearBuy.retry')} onPress={flow.refresh} /></>}
       {selected && (picker.other || selected.symbol === picker.currency) && <View className="mt-3">
         {!direct && <><Text className="text-theme-neutrals-400 text-xs mb-1">{t('nearBuy.refundAddress', { chain: paymentChainName(selected.blockchain) })}</Text>
         <TextInput value={flow.refund} onChangeText={flow.setRefund} editable={busy !== 'create'} autoCapitalize="none" autoCorrect={false} placeholder={t('nearBuy.refundPlaceholder')} placeholderTextColor="#71717A" className={field} style={{ color: '#fff' }} />

@@ -131,20 +131,16 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
       type === "content"
         ? {
             title: t("postOptions.reportVideo"),
-            subtitle: t("report.whyVideo"),
             successMessage: t("toasts.reported_for_moderation"),
           }
         : type === "comment"
         ? {
             title: t("comments.reportCommentTitle"),
-            subtitle: t("comments.reportCommentDescription"),
             successMessage: t("toasts.reported_for_moderation"),
           }
         : {
             title: t("postOptions.reportUser"),
-            subtitle: userName
-              ? t("report.whyName", { name: userName })
-              : t("report.whyUser"),
+            subtitle: userName,
             successMessage: t("toasts.reported_for_moderation"),
           },
     [type, userName, t]
@@ -266,21 +262,22 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
       >
         {/* Header */}
         <View className="flex-row items-center justify-between mb-4 pt-2">
-          <View className="flex-row items-center flex-1 mr-3">
-            <View className="flex-1">
-              <Text className="text-white text-lg font-bold">
-                {headerConfig.title}
-              </Text>
+          <View className="flex-1 mr-3">
+            <Text className="text-white text-lg font-bold">
+              {headerConfig.title}
+            </Text>
+            {headerConfig.subtitle ? (
               <Text className="text-theme-neutrals-500 text-xs" numberOfLines={1}>
                 {headerConfig.subtitle}
               </Text>
-            </View>
+            ) : null}
           </View>
           <TouchableOpacity
             onPress={handleClose}
             disabled={submitting}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="p-2 bg-white/5 rounded-xl"
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
             activeOpacity={0.8}
           >
             <Ionicons name="close" size={20} color="#A6A9AC" />

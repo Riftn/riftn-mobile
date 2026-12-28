@@ -1745,7 +1745,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
                 : t("live.screenShare.anyApp", { defaultValue: "Viewers see your screen, in any app, until you stop sharing." })}
             </Text>
             {extShare.phase === "live" ? (
-              <Text className={`text-xs mt-2 text-center font-semibold ${extShare.mic ? "text-emerald-400" : "text-amber-400"}`}>
+              <Text className={"text-white text-xs mt-2 text-center font-semibold"}>
                 {extShare.mic
                   ? t("live.screenShare.micOn", { defaultValue: "Your mic is on" })
                   : t("live.screenShare.micOff", { defaultValue: "Your mic is off. To talk, stop sharing and turn on Microphone when you share again." })}

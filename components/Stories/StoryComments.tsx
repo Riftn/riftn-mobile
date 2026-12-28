@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
+import GrowingInput from "../ui/GrowingInput";
 import { formatCount } from "../../libs/format-count";
 import { toastError } from "../../libs/toast";
 import { addStoryComment, deleteStoryComment, getStoryComments, type StoryComment, type StoryItem } from "../../services/stories.service";
@@ -188,7 +189,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
             </View>
           ) : null}
           <View style={styles.box}>
-            <TextInput
+            <GrowingInput
               ref={input}
               value={text}
               onChangeText={setText}
@@ -196,8 +197,6 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
               placeholderTextColor="hsla(0,0%,100%,0.6)"
               style={styles.input}
               keyboardAppearance="dark"
-              returnKeyType="send"
-              onSubmitEditing={() => void send()}
               maxLength={300}
             />
             {text.trim() ? (
@@ -245,9 +244,10 @@ const styles = StyleSheet.create({
   replyingText: { flex: 1, color: "hsla(0,0%,100%,0.8)", fontSize: 12 },
   box: {
     marginTop: 8,
-    height: 44,
+    minHeight: 44,
     borderRadius: 12,
     paddingHorizontal: 16,
+    paddingVertical: 11,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: "hsla(0,0%,100%,0.18)",
   },
-  input: { flex: 1, color: "#fff", fontSize: 15, paddingVertical: 0 },
+  input: { flex: 1, color: "#fff", fontSize: 15 },
   placeholder: { color: "hsla(0,0%,100%,0.8)", fontSize: 14 },
   post: { color: "#fff", fontSize: 14, fontWeight: "700" },
 });

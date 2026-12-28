@@ -45,3 +45,36 @@ describe("screen pan", () => {
     expect(source).toContain("Math.min(overlap + CLEARANCE, keyboardHeight)");
   });
 });
+
+describe("comments under a full-screen video or photo", () => {
+  it.each(["screens/ShortsViewerScreen.tsx", "screens/ImageViewerScreen.tsx"])(
+    "%s lets the sheet follow the keys itself",
+    (path) => {
+      const source = read(path);
+      expect(source).toContain("inlineMost=");
+      expect(source).not.toContain("bottomOffset={keyboardOffset");
+      expect(source).not.toContain("useKeyboard()");
+    },
+  );
+
+  it("rides the keys on Android too, where the window never shrinks", () => {
+    const source = read("components/Comments/CommentBottomSheet.tsx");
+    expect(source).toContain('const rides = Platform.OS === "android" || inline');
+    expect(source).toContain("useKeyboardRide(");
+  });
+});
+
+describe("message boxes that used to hide everything past one line", () => {
+  it.each([
+    "components/Stories/StoryComments.tsx",
+    "components/Stories/StoryViewer.tsx",
+    "components/DM/NotesSheet.tsx",
+    "components/Home/AskAISheet.tsx",
+    "components/UserProfile/ProfileAskAiRows.tsx",
+    "components/UserProfile/ProfileChat.tsx",
+    "screens/BookReaderScreen.tsx",
+    "screens/FeatureRequestsScreen.tsx",
+  ])("%s grows with its words", (path) => {
+    expect(read(path)).toContain("<GrowingInput");
+  });
+});
