@@ -40,6 +40,7 @@ import {
   I18nManager,
 } from "react-native";
 import { VideoView, VideoPlayer, isPictureInPictureSupported } from "expo-video";
+import Reanimated, { FadeIn } from "react-native-reanimated";
 import PictureInPictureButton from "../common/PictureInPictureButton";
 import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../../libs/audioSession";
 import { useFeedVolumeResponder } from "../../libs/feed-volume-responder";
@@ -456,6 +457,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // neighbouring card's video. Keep the view transparent (thumbnail shows
   // through) until THIS source has drawn its own first frame.
   const [firstFrameRendered, setFirstFrameRendered] = useState(false);
+  // Many clips end on a black picture, which left a black card in the feed: a
+  // card that has played to its end shows its cover again.
+  const [atEnd, setAtEnd] = useState(false);
   const isPlayingRef = useRef(false);
   const autoplayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { holdAutoplay } = useDataSaver();
@@ -624,6 +628,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     playerRef.current = player;
     // New player instance = new source; the previous first frame no longer counts.
     setFirstFrameRendered(false);
+    setAtEnd(false);
     return () => {
       // expo-video's Android time-update clock re-posts itself on the main
       // looper and release() never zeroes it, so every player this card ever
@@ -1019,8 +1024,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           }
           isPlayingRef.current = playing;
           setIsPlaying(playing);
+          if (playing) setAtEnd(false);
         })
       );
+    } catch {}
+    try {
+      subs.push(player.addListener("playToEnd", () => { if (ownsPlayerRef.current() && !player.loop) setAtEnd(true); }));
     } catch {}
     try {
       subs.push(
@@ -1083,6 +1092,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       setSourceRequested(false);
       setVideoReady(false);
       setFirstFrameRendered(false);
+      setAtEnd(false);
       setShowControls(false);
       userStartedRef.current = false;
       endStarting();
@@ -1143,6 +1153,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     setSourceRequested(false);
     setVideoReady(false);
     setFirstFrameRendered(false);
+    setAtEnd(false);
     endStarting();
   }, [isAutoplayActive, autoplayEnabled, leaving, stopPlayback, endStarting]);
 
@@ -1558,6 +1569,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     (ratio: number) => {
       if (!playerRef.current || videoDuration <= 0) return;
       const time = Math.max(0, Math.min(1, ratio)) * videoDuration;
+      setAtEnd(false);
       playerRef.current.currentTime = time;
       currentTimeRef.current = time;
       setCurrentTime(time);
@@ -1751,6 +1763,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         />
         </View>
       )}
+
+      {atEnd && !postPage && !sharedPoster && thumbnail ? (
+        <Reanimated.View entering={FadeIn.duration(200)} pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <SmartImage source={{ uri: thumbnail }} contentFit={posterFit} transition={0}
+            style={[styles.thumbnail, pictureBottom > 0 && [styles.stripPicture, { bottom: pictureBottom }], pictureRound]} />
+        </Reanimated.View>
+      ) : null}
 
       {playbackPhase === 'failed' && canPlay && (
         <View style={[styles.statusOverlay, { zIndex: 20 }]}>

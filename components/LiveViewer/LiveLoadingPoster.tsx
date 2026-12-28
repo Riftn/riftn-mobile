@@ -24,7 +24,7 @@ interface Props {
   onShown?: () => void;
 }
 
-function CardPicture({ card, fills }: { card: OpenFrom; fills: boolean }) {
+function CardPicture({ card, fills, onShown }: { card: OpenFrom; fills: boolean; onShown?: () => void }) {
   const room = useWindowDimensions();
   const width = fills ? Math.max(room.width, room.height * card.aspect) : room.width;
   return (
@@ -32,7 +32,7 @@ function CardPicture({ card, fills }: { card: OpenFrom; fills: boolean }) {
     // other apart, and the picture was there twice.
     <View style={styles.middle}>
       <View style={{ width, height: width / card.aspect }}>
-        <TappedPicture from={card} width={width} />
+        <TappedPicture from={card} width={width} onShown={onShown} />
       </View>
     </View>
   );
@@ -51,7 +51,7 @@ const LiveLoadingPoster: React.FC<Props> = ({ uri, still = false, fit, card, onS
     <View style={styles.fill} pointerEvents="none">
       {showPicture ? (
         <>
-          {ownCard ? <CardPicture card={ownCard} fills={ownCard.aspect < 1 && fit !== "contain"} /> : null}
+          {ownCard ? <CardPicture card={ownCard} fills={ownCard.aspect < 1 && fit !== "contain"} onShown={onShown} /> : null}
           <Image
             source={{ uri }}
             style={[StyleSheet.absoluteFill, !shownFit && styles.unknown]}

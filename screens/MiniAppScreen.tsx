@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   headerName: { flexShrink: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  headerDomain: { color: "#A1A1AA", fontSize: 11, fontFamily: "monospace" },
+  headerDomain: { color: "#A1A1AA", fontSize: 11 },
   body: { flex: 1 },
   web: { flex: 1, backgroundColor: "#000" },
   splashIcon: { width: 80, height: 80, borderRadius: 18 },

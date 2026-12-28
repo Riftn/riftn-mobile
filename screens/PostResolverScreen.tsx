@@ -9,7 +9,8 @@
 import React, { useEffect, useCallback } from "react";
 import { View } from "react-native";
 import PostPageOpening from "../components/Home/PostPageOpening";
-import { CommonActions, useRoute, useNavigation } from "@react-navigation/native";
+import { useRoute, useNavigation } from "@react-navigation/native";
+import { swapScreen } from "../navigation/swapScreen";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getNFT, resolveArticleSlug, resolveHandlePostLink, resolveNewPost } from "../services/nft.service";
 import { canOpenPostVideoViewer, postVideoViewerParams } from "../navigation/postVideoViewerParams";
@@ -44,9 +45,8 @@ const PostResolverScreen: React.FC = () => {
   // second Root mounted the whole tab tree twice, so a cold-start link with
   // nothing behind it still lands on the one Root.
   const goHome = useCallback(() => {
-    if (navigation.canGoBack()) navigation.goBack();
-    else navigation.replace(ScreenNames.Root);
-  }, [navigation, route.params?.fromStory]);
+    swapScreen(navigation, route.key, [], { name: ScreenNames.Root });
+  }, [navigation, route.key]);
 
   /**
    * The post page, and for a playable video the Shorts viewer on top of it,
@@ -59,7 +59,7 @@ const PostResolverScreen: React.FC = () => {
     // From a Moment the post stays presented over the Moments viewer.
     const overStory = route.params?.fromStory ? { overDrawer: true } : {};
     if (focusComment) {
-      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, commentId: focusComment, inPlace: true, ...overStory });
+      swapScreen(navigation, route.key, [{ name: ScreenNames.FeedDetail, params: { tokenId: target, commentId: focusComment, inPlace: true, ...overStory } }]);
       return;
     }
     let post: any = null;
@@ -79,25 +79,20 @@ const PostResolverScreen: React.FC = () => {
       viewerParams = postVideoViewerParams(post, target);
     }
     if (!viewerParams) {
-      navigation.replace(ScreenNames.FeedDetail, { tokenId: target, inPlace: true, ...overStory });
+      swapScreen(navigation, route.key, [{ name: ScreenNames.FeedDetail, params: { tokenId: target, inPlace: true, ...overStory } }]);
       return;
     }
     logger.info("Opening shared video in the Shorts viewer", { tokenId: target });
     if (route.params?.fromStory) {
-      navigation.replace(ScreenNames.ShortsViewer, viewerParams);
+      swapScreen(navigation, route.key, [{ name: ScreenNames.ShortsViewer, params: viewerParams }]);
       return;
     }
     // One step, so the post page is always the screen under the viewer.
-    navigation.dispatch((state: any) => {
-      const below = state.routes.slice(0, state.index);
-      const routes = [
-        ...below,
-        { name: ScreenNames.FeedDetail, params: { tokenId: target } },
-        { name: ScreenNames.ShortsViewer, params: viewerParams },
-      ];
-      return CommonActions.reset({ index: routes.length - 1, routes });
-    });
-  }, [navigation, route.params?.fromStory, route.params?.fromGlobalChat]);
+    swapScreen(navigation, route.key, [
+      { name: ScreenNames.FeedDetail, params: { tokenId: target } },
+      { name: ScreenNames.ShortsViewer, params: viewerParams },
+    ]);
+  }, [navigation, route.key, route.params?.fromStory, route.params?.fromGlobalChat]);
 
   const resolve = useCallback(async () => {
     // The slug carries no tokenId, and everything downstream keys on one.

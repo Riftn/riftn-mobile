@@ -250,6 +250,6 @@ const styles = StyleSheet.create({
   primaryText: { color: "#000000", fontSize: 14, fontWeight: "600" },
   review: { marginTop: 16 },
   reviewHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  address: { color: "#71717A", fontSize: 12, fontFamily: "monospace" },
+  address: { color: "#A1A1AA", fontSize: 13 },
   reviewBody: { color: "#D4D4D8", fontSize: 14, lineHeight: 21, marginTop: 6 },
 });

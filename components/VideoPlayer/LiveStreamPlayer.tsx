@@ -106,7 +106,7 @@ import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
 import PrivateLiveWatch from "../LiveViewer/PrivateLiveWatch";
 import type { LiveStreamEntity } from "../../services/live.service";
 import { isPrivateLiveShut } from "../../services/private-live.service";
-import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
+import FirstFramePoster from "../VideoPlayerCore/FirstFramePoster";
 import type { OpenFrom } from "../../libs/videoOpening";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
@@ -733,8 +733,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return streamEntity ? liveThumbnailFor(streamEntity as any) : null;
   }, [posterProp, streamEntity]);
 
-  const [replayDrawn, setReplayDrawn] = useState(false);
-  const markReplayDrawn = useCallback(() => setReplayDrawn(true), []);
+  // The address whose first picture is on the screen.
+  const [drawnUrl, setDrawnUrl] = useState<string | null>(null);
+  // Its sound is on, with or without a picture: the cover needs no loader.
+  const [replayRuns, setReplayRuns] = useState(false);
 
   // Some players (seen on an Android tablet) never report the picture's size,
   // and the creator's widgets then spread over the whole screen instead of the
@@ -2133,7 +2135,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, []);
   const handleProgress = useCallback((positionMs: number, durationMs: number) => {
     replayPositionRef.current = positionMs;
-    if (positionMs > 0) setReplayDrawn(true);
+    if (positionMs > 0) setReplayRuns(true);
     if (!Number.isFinite(durationMs) || durationMs <= 0) return;
     setReplayDurationMs(durationMs);
     if (!scrubbingRef.current) progress.value = getProgressRatio(positionMs, durationMs);
@@ -3074,14 +3076,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     : onScreen || (whepLive.suspended && !rejoining) || gated ? null
     : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? "video"
     : overlayStatus === "loading" ? "poster" : "none";
-  const replayWaits = surface === "video" && isPlayingReplay && !!loadingPoster && !replayDrawn;
-  useEffect(() => {
-    if (!replayWaits) return;
-    // Never cover a replay whose player has nothing to report. Playing counts as
-    // a report: at 1.5 seconds a slow phone was left with a black room.
-    const cap = setTimeout(markReplayDrawn, 6000);
-    return () => clearTimeout(cap);
-  }, [replayWaits, markReplayDrawn]);
+  // The player is black until its first picture, so the cover stays over it.
+  // Also for a player the card had moving already: on this page's own view it
+  // starts black again.
+  const pictureWaits = surface === "video" && !!loadingPoster && !isPausedEffective && drawnUrl !== effectiveVideoUrl;
+  const markDrawn = useCallback(() => setDrawnUrl(effectiveVideoUrl ?? null), [effectiveVideoUrl]);
 
   const videoArea = (
     <VideoArea
@@ -3116,8 +3115,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       /* A replay is a finished file: it gets a scrubber, a live stream does not. */
       isLive={!isPlayingReplay}
       suppressLoadingFeedback={isPausedEffective}
-      poster={isPlayingReplay ? loadingPoster : undefined}
-      onPosterShown={markReplayDrawn}
+      onPictureDrawn={markDrawn}
       fullscreen
       hideTopControls
       muted={playbackMuted}
@@ -3137,13 +3135,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       {/* Shrink the picture and all its controls together without replacing the player. */}
       <Animated.View style={[StyleSheet.absoluteFill, { right: pictureInset }, edgeBounceStyle]}>
         {surface === "video" ? videoArea : surface === "none" ? <View className="flex-1 dark-surface bg-black" /> : null}
-        {/* The opening picture, in one place through the hand-over: the replay's
-            player draws the same one, but only a moment after it is mounted. */}
-        {surface === "poster" || replayWaits ? (
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-            <LiveLoadingPoster uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
-          </View>
-        ) : null}
+        {/* The opening picture, one and the same from the tap until the video is drawn. */}
+        <FirstFramePoster up={surface === "poster" || pictureWaits} cut={surface !== "video"} still={replayRuns}
+          uri={loadingPoster} card={card} fit={roomSize.width > 0 ? (coverPortrait ? "cover" : "contain") : undefined} />
         {/* WebRTC's picture. The chrome below is drawn over whatever renders
             it, so it swaps in and out without touching any of it. The last
             one stays up while HLS opens an older moment; a new one loads out

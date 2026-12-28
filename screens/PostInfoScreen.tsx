@@ -145,7 +145,7 @@ function FractionOwnerRows({ holders, editionSupply, onCopy }: {
         <View key={h.address} style={styles.holderRow}>
           <View style={[styles.ownerMarker, { backgroundColor: h.color }]} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[styles.value, styles.holderAddress]} numberOfLines={1}>{h.name}</Text>
+            <Text style={styles.value} numberOfLines={1}>{h.name}</Text>
             <Text style={styles.muted}>
               {h.balance}/{editionSupply}
               {t("copy.854cbbb4f34f", { defaultValue: " fractions (" })}
@@ -537,7 +537,7 @@ export default function PostInfoScreen() {
             <Avatar uri={getAvatarUrl(post.minterAvatarUrl || "")} size={44} name={creatorName} />
             <View style={{ flex: 1 }}>
               <Text style={styles.value} numberOfLines={1}>{creatorName}</Text>
-              <Text style={styles.mono} numberOfLines={1}>{personHandle({ username: post.mintername })}</Text>
+              <Text style={styles.muted} numberOfLines={1}>{personHandle({ username: post.mintername })}</Text>
             </View>
             <Pressable onPress={() => copy(minter)} hitSlop={8}>
               <Icon name="Copy" size={18} color="rgba(255,255,255,0.6)" />
@@ -905,7 +905,6 @@ const styles = StyleSheet.create({
   distributionBar: { flexDirection: "row", height: 8, marginTop: 6, borderRadius: 4, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.1)" },
   ownerMarker: { width: 10, height: 10, borderRadius: 5 },
   holderRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 10 },
-  holderAddress: { fontFamily: "monospace", fontSize: 13 },
   sectionFlat: { marginHorizontal: -8, paddingHorizontal: 16, paddingTop: 0, borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, backgroundColor: "transparent" },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionTitle: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600" },
@@ -920,7 +919,6 @@ const styles = StyleSheet.create({
   muted: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 18 },
   faint: { color: "rgba(255,255,255,0.4)", fontSize: 12, lineHeight: 16 },
   centerText: { textAlign: "center", maxWidth: 300 },
-  mono: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontFamily: "monospace" },
   hash: {
     flex: 1,
     color: "#FFFFFF",

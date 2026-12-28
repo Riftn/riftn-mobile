@@ -13,7 +13,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, useKitColors } from "../components/page/PageKit";
 import { KeepDarkScope } from "../libs/jsx/tone";
 import SmartImage from "../components/common/SmartImage";
 import VoiceNotePlayer from "../components/Comments/VoiceNotePlayer";
@@ -71,7 +71,9 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
   });
   const items = media.data?.pages.flatMap((p) => p.items) ?? [];
   const loading = loadingChats || (media.isLoading && chatIds.length > 0);
-  const tile = Math.floor((width - SIDE * 2 - GAP * 2) / 3);
+  // Where PageTabs starts its first tab: the chats above and the pictures below line up with it.
+  const side = useKitColors().flat ? 16 : 12;
+  const tile = Math.floor((width - side * 2 - GAP * 2) / 3);
 
   const chipFill = (on: boolean) => on
     ? "#FFFFFF"
@@ -106,7 +108,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
     <View className="flex-1 bg-theme-neutrals-900">
       <ScreenHeader icon="images" title={t("chatMedia.title", { defaultValue: "Chat media" })} canGoBack />
       <View>
-        {chats.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: SIDE, gap: 8, paddingBottom: 8 }}>
+        {chats.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: side, gap: 8, paddingBottom: 8 }}>
           {chip("all", t("chatMedia.allChats", { defaultValue: "All chats" }), picked === null, () => setPicked(null))}
           {chats.map((c) => chip(c.id, c.name, picked === c.id, () => setPicked(c.id), (
             <View style={{ width: 20, height: 20, borderRadius: 4, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "hsla(0, 0%, 100%, 0.1)" }}>
@@ -116,7 +118,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
             </View>
           )))}
         </ScrollView>}
-        <View style={{ paddingHorizontal: SIDE, paddingBottom: 12 }}>
+        <View style={{ paddingBottom: 12 }}>
           <PageTabs tabs={tabs} value={kind} onChange={setKind} size="sm" />
         </View>
       </View>
@@ -138,7 +140,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
           keyExtractor={(i) => i.id}
           numColumns={3}
           columnWrapperStyle={{ gap: GAP }}
-          contentContainerStyle={{ paddingHorizontal: SIDE, gap: GAP, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+          contentContainerStyle={{ paddingHorizontal: side, gap: GAP, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
           onEndReached={() => { if (media.hasNextPage && !media.isFetchingNextPage) void media.fetchNextPage(); }}
           onEndReachedThreshold={PAGE_LEAD}
           renderItem={({ item }) => (
