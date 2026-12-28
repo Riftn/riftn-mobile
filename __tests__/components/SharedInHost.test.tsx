@@ -2,7 +2,7 @@ import React from 'react';
 import { act, render } from '@testing-library/react-native';
 import SharedInHost, { postParams } from '../../components/Share/SharedInHost';
 import { ScreenNames } from '../../navigation/ScreenNames';
-import { readSharedIn, takeShare } from '../../libs/shared-in';
+import { leaveShareLink, readShareLink, readSharedIn, takeShare } from '../../libs/shared-in';
 
 let mockAuth = { isSignedIn: true, isBootLoading: false, needsUsername: false };
 let mockQueue: any[] = [];
@@ -109,4 +109,14 @@ it('fills a new post with the words, the video or the song', () => {
   expect(postParams(readSharedIn({ id: '1', text: 'https://riftn.com' })!)).toEqual({ sharedPhotoId: '1', initialText: 'https://riftn.com' });
   expect(postParams(readSharedIn({ id: '2', files: [{ uri: 'file:///v.mp4', name: 'v.mp4', mimeType: 'video/mp4' }] })!)).toMatchObject({ sharedVideoId: '2', video: { fileName: 'v.mp4' } });
   expect(postParams(readSharedIn({ id: '3', files: [{ uri: 'file:///s.mp3', name: 's.mp3', mimeType: 'audio/mpeg' }] })!)).toMatchObject({ sharedPhotoId: '3', audio: { name: 's.mp3' } });
+});
+
+it('asks where a Share to Riftn link from a website should go, whether it opened the app or found it open', () => {
+  leaveShareLink(readShareLink('url=https://a.b/c&title=Page')!);
+  render(<SharedInHost navigationRef={nav} />);
+  expect(mockSheet.incoming.text).toBe('Page\nhttps://a.b/c');
+  act(() => mockSheet.onPick({ to: 'public' }));
+  expect(pushed()).toMatchObject({ name: ScreenNames.LiveChat, params: { sharedText: 'Page\nhttps://a.b/c' } });
+  act(() => leaveShareLink(readShareLink('text=second')!));
+  expect(mockSheet.incoming.text).toBe('second');
 });

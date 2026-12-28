@@ -34,19 +34,19 @@ export const GAME_FACTS: Record<string, GameFacts> = {
 /** A game nobody has described yet still turns up in a search. */
 export const factsOf = (id: string): GameFacts => GAME_FACTS[id] ?? { genre: 'casual', ways: ['single'], added: '' };
 
-export interface Look { query: string; way: Way | null; genre: Genre | null; sort: Sort }
-export const ANY: Look = { query: '', way: null, genre: null, sort: 'street' };
+export interface Look { query: string; way: Way | null; genre: Genre | null; creator: string | null; sort: Sort }
+export const ANY: Look = { query: '', way: null, genre: null, creator: null, sort: 'street' };
 
 export interface Findable { id: string; title: string; line: string; creator: string; handle?: string; words: string }
 
 const plain = (words: string) => words.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** The games that fit, in the order asked for. Every word typed has to be somewhere in the game's own words. */
-export function findGames<T>(games: readonly T[], read: (game: T) => Findable, { query, way, genre, sort }: Look): T[] {
+export function findGames<T>(games: readonly T[], read: (game: T) => Findable, { query, way, genre, creator, sort }: Look): T[] {
   const typed = plain(query).replace(/@/g, ' ').split(/\s+/).filter(Boolean);
   const rows = games.map((game) => ({ game, about: read(game) })).filter(({ about }) => {
     const facts = factsOf(about.id);
-    if ((way && !facts.ways.includes(way)) || (genre && facts.genre !== genre)) return false;
+    if ((way && !facts.ways.includes(way)) || (genre && facts.genre !== genre) || (creator && about.creator !== creator)) return false;
     const all = plain([about.title, about.line, about.creator, about.handle, about.words].join(' '));
     return typed.every((word) => all.includes(word));
   });

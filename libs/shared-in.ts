@@ -110,3 +110,43 @@ export function takeShare(id: string | undefined): SharedIn | null {
   held = null;
   return share;
 }
+
+const isWebAddress = (value: string) => {
+  try {
+    return /^https?:$/.test(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
+/** What a "Share to Riftn" link on a website carries (riftn.com/share?url=&text=&title=), or null. Same rules as web. */
+export function readShareLink(query: string): SharedIn | null {
+  const params = new URLSearchParams(query);
+  const read = (key: string, max: number) => Array.from((params.get(key) ?? "").trim()).slice(0, max).join("");
+  const given = params.get("url")?.trim() ?? "";
+  const url = given.length <= 2000 && isWebAddress(given) ? given : "";
+  const words = read("text", 500);
+  if (!url && !words) return null;
+  const body = !url || words.includes(url) ? words : [words, url].filter(Boolean).join("\n");
+  return { id: `link-${Date.now()}`, files: [], text: sharedText(body, read("title", 200)) };
+}
+
+let linked: SharedIn | null = null;
+const linkListeners = new Set<() => void>();
+
+/** A share link that opened the app waits here until the picker takes it. */
+export function leaveShareLink(share: SharedIn): void {
+  linked = share;
+  linkListeners.forEach((listener) => listener());
+}
+
+export function takeShareLink(): SharedIn | null {
+  const share = linked;
+  linked = null;
+  return share;
+}
+
+export function addShareLinkListener(listener: () => void): { remove: () => void } {
+  linkListeners.add(listener);
+  return { remove: () => linkListeners.delete(listener) };
+}
