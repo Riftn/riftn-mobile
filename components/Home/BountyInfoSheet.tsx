@@ -1,3 +1,4 @@
+import StatusWord from "../ui/StatusWord";
 import { TokenWord } from "../common/TokenAmount";
 import { afterCoin, tokensWord } from '../../libs/token-label';
 import { useTranslation } from "react-i18next";
@@ -260,10 +261,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
     if (!hasReward) return null;
     if (claimed) {
       return (
-        <View style={styles.claimedBadge}>
-          <Icon name="CircleCheck" size={12} color="#F4F4F5" />
-          <Text style={styles.claimedText}>{t(claimState.auto ? "appTokens.bountyYouGotPaid" : "bounty.claimed")}</Text>
-        </View>
+        <StatusWord icon="CircleCheck">{t(claimState.auto ? "appTokens.bountyYouGotPaid" : "bounty.claimed")}</StatusWord>
       );
     }
     // Paid automatically: no button, just how many seats are taken.
@@ -562,20 +560,6 @@ const styles = StyleSheet.create({
   claimBtnText: {
     color: "#F9FBFF",
     fontSize: 12,
-    fontWeight: "600",
-  },
-  claimedBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  claimedText: {
-    color: "#F4F4F5",
-    fontSize: 11,
     fontWeight: "600",
   },
   ineligibleText: {

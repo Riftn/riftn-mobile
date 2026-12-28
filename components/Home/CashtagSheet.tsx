@@ -37,7 +37,8 @@ import {
 } from "../../services/dexscreener.service";
 import { isDhbListingSymbol } from "../../libs/dhb-listing";
 import { DhbListingSoon } from "./DhbListingSoon";
-import EmptyArt from "../ui/EmptyArt";
+import SheetEmpty from "../ui/SheetEmpty";
+import LoadErrorState from "../ui/LoadErrorState";
 import KeyboardSpace, { useKeyedHeight } from "../ui/KeyboardSpace";
 
 const SHEET_HEIGHT = 520;
@@ -139,7 +140,8 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
   const [pair, setPair] = useState<DexPair | null>(null);
   const [candles, setCandles] = useState<OhlcvCandle[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(false);
 
   const clean = symbol.replace(/^\$/, "").toUpperCase();
   // $DHB is not trading yet: there is no market to look up, so the sheet shows
@@ -161,21 +163,22 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
   const load = useCallback(async () => {
     if (!clean || isDhb) return;
     setLoading(true);
-    setError(null);
+    setFailed(false);
+    setMissing(false);
     setPair(null);
     setCandles([]);
     try {
       const p = await searchDexScreener(clean);
-      if (!p) { setError(t("cashtag.noData", { symbol: clean })); return; }
+      if (!p) { setMissing(true); return; }
       setPair(p);
       const c = await fetchPairOhlcv(p.chainId, p.pairAddress, "hour", 24);
       setCandles(c);
     } catch {
-      setError(t("cashtag.loadFailed"));
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [clean, isDhb, t]);
+  }, [clean, isDhb]);
 
   useEffect(() => {
     if (visible) {
@@ -255,14 +258,10 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
               </SheetScrollView>
             ) : loading ? (
               <PageContentSkeleton section shape="figures" count={3} />
-            ) : error ? (
-              <View style={styles.center}>
-                <EmptyArt icon="stats" />
-                <Text style={styles.errorText}>{error}</Text>
-                <TouchableOpacity onPress={load} style={styles.retryBtn}>
-                  <Text style={styles.retryText}>{t("common.retry")}</Text>
-                </TouchableOpacity>
-              </View>
+            ) : failed ? (
+              <LoadErrorState compact onRetry={load} />
+            ) : missing ? (
+              <SheetEmpty icon="stats" text={t("cashtag.noData", { symbol: clean })} />
             ) : pair ? (
               // Scrolls so the DexScreener link stays reachable when the nav bar
               // or a large system font eats into the fixed sheet height.
@@ -358,10 +357,6 @@ const styles = StyleSheet.create({
     borderBottomColor: "rgba(255,255,255,0.08)",
   },
   symbol: { color: "#F9FBFF", fontSize: 20, fontWeight: "700" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
-  errorText: { color: "#8B8D90", fontSize: 14, textAlign: "center", paddingHorizontal: 32 },
-  retryBtn: { marginTop: 4, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
-  retryText: { color: "#D4D4D8", fontSize: 14, fontWeight: "600" },
   content: { flex: 1 },
   contentInner: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   priceRow: { flexDirection: "row", alignItems: "center", gap: 10 },

@@ -186,8 +186,8 @@ export default function LaunchpadCoinScreen() {
     body = (
       <PageContentSkeleton shape="figures" count={5} />
     );
-  } else if (tokenQuery.isError || !token) {
-    body = tokenQuery.isError ? <LoadErrorState onRetry={() => tokenQuery.refetch()} /> : (
+  } else if (!token) {
+    body = tokenQuery.isLoadingError ? <LoadErrorState art="buy" onRetry={() => tokenQuery.refetch()} /> : (
       <PageEmpty icon="buy" title={t("launchpad.coinNotFound")} />
     );
   } else {

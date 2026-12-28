@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
+import LoadErrorState from "../ui/LoadErrorState";
 import { KitButton, PageEmpty, PageSection, ScenePane, ThemeIcon, useKitColors, useSideGap } from "../page/PageKit";
 import { GlowTabs } from "../ui/GlowTabs";
 import CollectedGrid from "../NftMarket/CollectedGrid";
@@ -219,11 +220,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   // A list that could not be read says so, with a way to try again, instead
   // of passing for an empty one.
   const failed = (query: { refetch: () => unknown }) => (
-    <PageEmpty
-      icon={kind}
-      title={t("common.failedToLoad")}
-      action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void query.refetch()} />}
-    />
+    <LoadErrorState art={kind} onRetry={query.refetch} />
   );
   const nothingForSale = (
     <PageEmpty
@@ -245,7 +242,7 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   } else if (part === "created") {
     refreshed = creations;
     body = (creations.isLoading || (kind === "fractions" && portfolio.isLoading)) && !created.length ? loader
-      : creations.isError && !created.length ? failed(creations)
+      : creations.isLoadingError && !created.length ? failed(creations)
       : created.length ? (
         <View style={styles.created}>
           <ChipRow inset={16}>
@@ -284,8 +281,8 @@ export default function MyCollection({ params, onSignIn, onOpenPost, onOpenNft, 
   } else {
     refreshed = nftListings;
     body = nftListings.isLoading || auctions.isLoading ? loader
-      : nftListings.isError && !nftOrders.length ? failed(nftListings)
-      : auctions.isError && !liveAuctions.length ? failed(auctions)
+      : nftListings.isLoadingError && !nftOrders.length ? failed(nftListings)
+      : auctions.isLoadingError && !liveAuctions.length ? failed(auctions)
       : nftOrders.length + liveAuctions.length === 0 ? nothingForSale : (
         <>
           {liveAuctions.length ? (

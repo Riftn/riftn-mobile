@@ -247,7 +247,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
         >
           {portfolio.isLoading ? (
             <PageContentSkeleton section shape="tiles" count={4} style={{ paddingVertical: 12 }} />
-          ) : portfolio.isError && allPositions.length === 0 ? (
+          ) : portfolio.isLoadingError && allPositions.length === 0 ? (
             // A failed lookup is not "you hold nothing". Gated on an empty list so
             // a failed background refetch keeps the cached holdings on screen.
             <LoadErrorState compact onRetry={portfolio.refetch} />
@@ -332,8 +332,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: {},
   section: { gap: 8 },
-  sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
-  heading: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
   headingAside: { color: "#52525B", fontSize: 11.5 },
   emptyBox: {
     alignItems: "center",
@@ -341,11 +339,8 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
     paddingHorizontal: 20,
   },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 32, paddingBottom: 80 },
   emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
   emptyHint: { color: "#808089", fontSize: 12, textAlign: "center" },
-  signIn: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: 12, backgroundColor: "#F4F4F5" },
-  signInText: { color: "#09090B", fontSize: 13, fontWeight: "700" },
 
   order: {
     flexDirection: "row",

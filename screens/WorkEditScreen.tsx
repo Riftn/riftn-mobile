@@ -75,7 +75,7 @@ export default function WorkEditScreen() {
   const me: string | undefined =
     (user?.walletAddress || user?.address || "").toLowerCase() || undefined;
 
-  const { data: job, isLoading, isError, refetch } = useWorkJob(jobKey, seed);
+  const { data: job, isLoading, isLoadingError, refetch } = useWorkJob(jobKey, seed);
   const updateJob = useUpdateJob();
 
   const [title, setTitle] = useSurfaceDraft("screens/WorkEditScreen.tsx:title", "");
@@ -124,8 +124,8 @@ export default function WorkEditScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("work.editTitle")} />
-        {isError ? (
-          <LoadErrorState onRetry={() => refetch()} />
+        {isLoadingError ? (
+          <LoadErrorState art="bounties" onRetry={() => refetch()} />
         ) : (
           <PageEmpty icon="bounties" title={t("work.detail.notFound")} />
         )}

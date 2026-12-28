@@ -74,7 +74,7 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
   }), [address, sortBy, sortOrder, search, category, range, isPPV, hasBounty, isLocked]);
   // Keep paging inside this pane so appending a page doesn't re-render the
   // surrounding profile or any other tab. Each filter owns its pages.
-  const { data, dataUpdatedAt, isLoading, isError, hasNextPage, fetchNextPage, refetch } = useInfiniteQuery({
+  const { data, dataUpdatedAt, isLoading, isLoadingError, hasNextPage, fetchNextPage, refetch } = useInfiniteQuery({
     queryKey: ["profile-images", viewer, feedParams],
     enabled: !!address,
     staleTime: TAB_LIST_FRESH_MS,
@@ -114,8 +114,8 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
     if (hasNextPage) void fetchNextPage({ cancelRefetch: false });
   }, [hasNextPage, fetchNextPage]);
 
-  const emptyComponent = isError ? (
-    <ProfileTabError onRetry={() => void refetch()} />
+  const emptyComponent = isLoadingError ? (
+    <ProfileTabError art="images" onRetry={() => void refetch()} />
   ) : (
     <ProfileEmptyState kind="images" title={t("profile.noImages")} />
   );

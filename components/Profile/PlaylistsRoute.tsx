@@ -60,7 +60,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
   const client = useQueryClient();
   const key = ["profile-playlists", address?.toLowerCase()];
-  const { data: playlists = [], isLoading: loading, error, refetch: load } = useQuery({
+  const { data: playlists = [], isLoading: loading, isLoadingError: failed, refetch: load } = useQuery({
     queryKey: key,
     queryFn: () => getPublicPlaylists(address!),
     enabled: !!address,
@@ -82,7 +82,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
     }))) ?? [],
     [page.data],
   );
-  const { isLoading: itemsLoading, isError: itemsError, isFetchingNextPage: loadingMore } = page;
+  const { isLoading: itemsLoading, isLoadingError: itemsError, isFetchingNextPage: loadingMore } = page;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
@@ -141,12 +141,12 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
   const [pendingId, setPendingId] = useState(initialPlaylistId);
   useEffect(() => {
-    if (!pendingId || loading || error || !address) return;
+    if (!pendingId || loading || failed || !address) return;
     const target = playlists.find((playlist) => playlist.id === pendingId);
     setPendingId(undefined);
     if (target) openPlaylist(target);
     else toastError(t("bookmarks.playlist.unavailable"));
-  }, [pendingId, loading, error, address, playlists, openPlaylist, t]);
+  }, [pendingId, loading, failed, address, playlists, openPlaylist, t]);
 
   const [removing, setRemoving] = useState<number | null>(null);
   const removeItem = async (tokenId: number) => {
@@ -268,7 +268,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
           )}
         </View>
         {/* Two sources: a file from this phone (posted as audio first), or a song already on Riftn. */}
-        {isOwnProfile && page.isSuccess && (
+        {isOwnProfile && !!page.data && (
           <View style={styles.addRow}>
             <Pressable style={[styles.retryBtn, styles.addBtn]} onPress={addSongs} accessibilityRole="button">
               <Text style={styles.retryText} numberOfLines={1}>{t("bookmarks.playlist.fromDeviceShort", { defaultValue: "Add from device" })}</Text>
@@ -388,12 +388,12 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   }
 
   // ── Playlist grid ──────────────────────────────────────────────────────
-  const reading = loading || (!!pendingId && !error);
+  const reading = loading || (!!pendingId && !failed);
 
   const gridHeader = (
     <View>
       <ProfileHeaderBleed side={8} top={8}>{listHeader}</ProfileHeaderBleed>
-      {isOwnProfile && !reading && !error && (
+      {isOwnProfile && !reading && !failed && (
         <View style={styles.createRow}>
           {editing ? (
             <>
@@ -428,8 +428,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
   const emptyComponent = reading ? (
     <ProfileTilesLoading columns={2} count={4} ratio={16 / 13} gap={12} radius={14} />
-  ) : error ? (
-    <ProfileTabError gutter={8} message={error.message || t("savedPosts.fetchFoldersFailed")} onRetry={() => void load()} />
+  ) : failed ? (
+    <ProfileTabError art="bookmarks" gutter={8} onRetry={load} />
   ) : !isOwnProfile ? (
     <ProfileEmptyState gutter={8} kind="playlists" title={t("bookmarks.playlist.emptyVisitor")} />
   ) : editing ? null : (
@@ -448,7 +448,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   return (
     <PaneAnimatedFlatList
       ref={listRef}
-      data={reading || error ? NO_PLAYLISTS : playlists}
+      data={reading || failed ? NO_PLAYLISTS : playlists}
       keyExtractor={(item) => item.id}
       renderItem={renderPlaylistCard}
       numColumns={2}

@@ -218,7 +218,7 @@ export default function ListingDetailScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("stores.detail.listing")} />
-        {isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="stores" title={t("stores.detail.unavailable")} />}
+        {isLoadingError ? <LoadErrorState art="stores" onRetry={refetch} /> : <PageEmpty icon="stores" title={t("stores.detail.unavailable")} />}
       </View>
     );
   }
@@ -501,7 +501,6 @@ const styles = StyleSheet.create({
   noteBox: { marginTop: 18, alignItems: "center" },
   noteText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
 
-  fieldLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginTop: 16, marginBottom: 6 },
   input: {
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
@@ -550,7 +549,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
   },
   messageBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  buyHint: { color: "#808089", fontSize: 12, textAlign: "center", marginTop: 8 },
 
   sectionTitle: {
     color: "#FFFFFF",

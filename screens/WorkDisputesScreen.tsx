@@ -66,7 +66,7 @@ export default function WorkDisputesScreen() {
   const wallet: string | null = user?.walletAddress || user?.address || null;
   const admin = isWorkAdmin(wallet);
 
-  const { data: disputes = [], isLoading, isError, refetch } = useAdminDisputes(admin);
+  const { data: disputes = [], isLoading, isLoadingError, refetch } = useAdminDisputes(admin);
   const resolve = useAdminResolveDispute();
   const [drafts, setDrafts] = useDraftState<Record<string, Draft>>(`form:screens/WorkDisputesScreen.tsx:drafts:${'disputes'}`, {});
 
@@ -256,8 +256,8 @@ export default function WorkDisputesScreen() {
           </Text>
           {isLoading ? (
             <PageContentSkeleton count={5} />
-          ) : isError ? (
-            <LoadErrorState onRetry={() => refetch()} />
+          ) : isLoadingError ? (
+            <LoadErrorState art="governance" onRetry={() => refetch()} />
           ) : disputes.length === 0 ? (
             <PageEmpty icon="governance" title={t("work.noDisputes")} />
           ) : (
@@ -312,6 +312,4 @@ const styles = StyleSheet.create({
   primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.4 },
 
-  emptyBlock: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 24 },
-  adminTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: 12 },
 });

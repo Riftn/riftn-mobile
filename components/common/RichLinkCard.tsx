@@ -112,7 +112,7 @@ function ShareAudio({ url }: { url: string }) {
 const styles = StyleSheet.create({
   card: { marginTop: 8, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.04)', overflow: 'hidden' },
   body: { padding: 12 }, row: { flexDirection: 'row', alignItems: 'center', gap: 6 }, flex: { flex: 1 },
-  source: { flex: 1, color: '#d4d4d8', fontSize: 12, fontWeight: '600' }, status: { color: '#d4d4d8', fontSize: 11, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)' },
+  source: { flex: 1, color: '#d4d4d8', fontSize: 12, fontWeight: '600' }, status: { color: '#a1a1aa', fontSize: 12 },
   content: { marginTop: 12, alignItems: 'flex-start', gap: 12 }, artwork: { width: 64, height: 64, borderRadius: 8 }, image: { width: '100%', height: 200, marginTop: 12, borderRadius: 8 },
   title: { color: '#fff', fontSize: 14, fontWeight: '600', lineHeight: 19 }, description: { color: '#a1a1aa', fontSize: 12, lineHeight: 17, marginTop: 4 },
   identifier: { color: '#d4d4d8', fontSize: 11, marginTop: 12 }, metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 12 }, muted: { color: '#a1a1aa', fontSize: 11 },

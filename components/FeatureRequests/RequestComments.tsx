@@ -21,7 +21,7 @@ import CommentItem from "../Comments/CommentItem";
 import CommentMediaPreview, { CommentPhotoTile, PHOTO_TILE_SIZE, type MediaAttachment } from "../Comments/CommentMediaPreview";
 import CommentMenuHost, { useCommentMenu } from "../Comments/CommentMenuHost";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
-import { CommentLoadError } from "../Comments/CommentLoadError";
+import LoadErrorState from "../ui/LoadErrorState";
 import { useCommentAttachPicker } from "../Comments/useCommentAttachPicker";
 import { useDictation } from "./HoldToTalkButton";
 import { useUser } from "../../context/AuthContext";
@@ -87,7 +87,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
   const { showUserProfile } = useUserProfileSheet();
-  const { data, isLoading, isError, isFetching, refetch } = useFeatureRequestThread(featureId, isPrivate);
+  const { data, isLoading, isLoadingError, refetch } = useFeatureRequestThread(featureId, isPrivate);
   const { submit, edit, remove, react } = useFeatureThreadActions(featureId, { title: featureTitle, authorAddress, isPrivate });
   // `react` and the mutation objects are new on every render. Handlers built
   // on them changed with every typed letter, so every comment row (memoised)
@@ -368,11 +368,11 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
 
   return (
     <View style={styles.wrap}>
-      {isError && <CommentLoadError isFetching={isFetching} onRetry={() => { void refetch(); }} />}
+      {isLoadingError && <LoadErrorState compact onRetry={refetch} />}
       {isLoading ? (
         <PageContentSkeleton section count={3} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
       ) : threads.length === 0 ? (
-        !isError && <Text style={styles.empty}>{t("features.noComments")}</Text>
+        !isLoadingError && <Text style={styles.empty}>{t("features.noComments")}</Text>
       ) : (
         threads.map((thread) => {
           const rootId = thread.comment.id;

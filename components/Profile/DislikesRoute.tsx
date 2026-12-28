@@ -13,7 +13,6 @@ import { profileHeaderBleed } from "./profileHeaderBleed";
 import ProfilePagingFooter from "./ProfilePagingFooter";
 import { growingPage, PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
-import { errorLine } from "../../libs/friendly-error";
 
 interface DislikesRouteProps {
   address?: string;
@@ -44,7 +43,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   const [items, setItems] = useState<UnifiedFeedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const pageRef = useRef(1);
   const endRef = useRef(false);
   const busyRef = useRef(false);
@@ -72,14 +71,14 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   const load = useCallback(() => {
     if (!address) { setLoading(false); return; }
     setLoading(true);
-    setError(null);
+    setFailed(false);
     pageRef.current = 1;
     endRef.current = false;
     setIsPrivate(false);
     fetchPage(1)
       .catch((e: any) => {
         if (e?.status === 403 || e?.response?.status === 403) setIsPrivate(true);
-        else setError(errorLine(e, t("common.failedToLoad")));
+        else setFailed(true);
       })
       .finally(() => setLoading(false));
   }, [address, fetchPage]);
@@ -127,11 +126,11 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     [cinematic],
   );
 
-  const blank = loading || !!error || isPrivate;
+  const blank = loading || failed || isPrivate;
   const emptyComponent = loading ? (
     <ProfilePostsLoading cinematic={cinematic} inset={cinematic ? 8 : 0} />
-  ) : error ? (
-    <ProfileTabError gutter={cinematic ? 0 : 16} message={error} onRetry={load} />
+  ) : failed ? (
+    <ProfileTabError art="posts" gutter={cinematic ? 0 : 16} onRetry={load} />
   ) : (
     <ProfileEmptyState gutter={cinematic ? 0 : 16}
       kind="posts"

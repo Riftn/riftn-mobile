@@ -26,7 +26,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { showUserProfile } = useUserProfileSheet();
   const [open, setOpen] = useState(true);
-  const { data: people = [], isLoading, isError, refetch } = useQuery({ queryKey: ["careers", "applicants", job.id], queryFn: () => getApplicants(job.id) });
+  const { data: people = [], isLoading, isLoadingError, refetch } = useQuery({ queryKey: ["careers", "applicants", job.id], queryFn: () => getApplicants(job.id) });
   const message = (person: Applicant) => {
     setOpen(false);
     navigation.navigate(ScreenNames.Chat, { targetAddress: person.address, title: person.name });
@@ -34,7 +34,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   return (
     <CareersSheet visible={open} onClose={() => setOpen(false)} onDismiss={onClose} title={job.title}>
       {isLoading && <PageContentSkeleton section={false} round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
-      {isError && <LoadErrorState compact onRetry={refetch} />}
+      {isLoadingError && <LoadErrorState compact onRetry={refetch} />}
       <Rows>
         {people.map((person) => (
           <View key={person.id} style={{ paddingVertical: 14, gap: 10 }}>

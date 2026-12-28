@@ -333,7 +333,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     </TouchableOpacity>
   ) : null;
 
-  const empty = list.isSuccess && !items.length && !pinned.length;
+  const empty = !!list.data && !items.length && !pinned.length;
 
   return (
     <Modal visible={open} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={back} onDismiss={runAfterClose}>
@@ -394,7 +394,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             </View>
           )}
           {list.isLoading && <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
-          {list.isError && <LoadErrorState compact onRetry={() => list.refetch()} />}
+          {list.isLoadingError && <LoadErrorState compact onRetry={() => list.refetch()} />}
           {empty && (
             <OnPaneContext.Provider value>
               <PageEmpty icon="messages" title={folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty' }) : t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}

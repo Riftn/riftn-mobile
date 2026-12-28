@@ -172,14 +172,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  loadingWash: {
-    backgroundColor: "rgba(0,0,0,0.8)",
-  },
-  loadingText: {
-    color: "rgba(255,255,255,0.6)",
-    fontSize: 13,
-    marginTop: 12,
-  },
   /**
    * Radius 16 rather than the 12 on a chrome button: the card is an order of
    * magnitude larger, and a 12 on a box this size reads as a square.

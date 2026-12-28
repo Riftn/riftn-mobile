@@ -159,7 +159,7 @@ const MultiPostPanel: React.FC = () => {
         icon="Coins"
         note={`${t("multiPost.creditRules", { x: creditsFor("twitter"), farcaster: creditsFor("farcaster"), other: DEFAULT_PLATFORM_CREDITS })} ${t("multiPost.payAsYouGoCredits", { price: CREDIT_PRICE_USD.toFixed(2) })}`}
       >
-        {status.isError ? null : (
+        {status.isLoadingError ? null : (
           <View style={{ opacity: status.data ? 1 : 0 }}>
             <SettingsInfoRow icon="Coins" label={t("multiPost.credits", { count: status.data?.credits ?? 0 })} />
           </View>
@@ -211,7 +211,7 @@ const MultiPostPanel: React.FC = () => {
       <SettingsSection label={t("multiPost.connectedHeading")} icon="Link2">
         {status.isLoading ? (
           <PageContentSkeleton section shape="controls" count={3} />
-        ) : status.isError ? (
+        ) : status.isLoadingError ? (
           <LoadErrorState compact onRetry={status.refetch} />
         ) : accounts.length === 0 ? (
           <Text className="text-theme-neutrals-500 text-sm p-4">{t("multiPost.noAccounts")}</Text>

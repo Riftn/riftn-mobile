@@ -15,6 +15,7 @@
  * @module screens/StageRecordingScreen
  */
 
+import StatusWord from "../components/ui/StatusWord";
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { useCallback, useState } from "react";
 import { Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -118,7 +119,7 @@ export default function StageRecordingScreen() {
       <View className="bg-theme-neutrals-900" style={[styles.root, theme === 'glass' && { backgroundColor: 'transparent' }]}>
         <ScreenHeader icon="stages" title={t("stages.stageRecording")} />
         <View style={[styles.center, !isLoading && styles.wide]}>
-          {isLoading ? <DeHubLoader size={56} /> : isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="stages" title={t("live.replayFailed", { defaultValue: "Recording unavailable" })} />}
+          {isLoading ? <DeHubLoader size={56} /> : isLoadingError ? <LoadErrorState art="stages" onRetry={refetch} /> : <PageEmpty icon="stages" title={t("live.replayFailed", { defaultValue: "Recording unavailable" })} />}
         </View>
       </View>
     );
@@ -143,10 +144,7 @@ export default function StageRecordingScreen() {
 
           <View style={styles.body}>
             <View style={styles.chipRow}>
-              <View style={[styles.chip, isMinimal && styles.outline]}>
-                <Icon name="Clock" size={12} color="#D4D4D8" />
-                <Text style={styles.chipText}>{t("stages.ended")}</Text>
-              </View>
+              <StatusWord>{t("stages.ended")}</StatusWord>
               {/* Back to the whole list, in the card's empty top-right corner. */}
               <TouchableOpacity
                 onPress={() => nav.navigate(ScreenNames.Stages)}

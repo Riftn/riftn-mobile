@@ -244,7 +244,7 @@ export default function CinemaScreen() {
           ) : (
             <PageSection>
               <View style={{ marginBottom: 16 }}>{countryButton}</View>
-              {offers.isError ? (
+              {offers.isLoadingError ? (
                 <LoadErrorState compact onRetry={offers.refetch} />
               ) : (
                 <OfferPanel
@@ -302,7 +302,7 @@ export default function CinemaScreen() {
           <View style={{ marginTop: 8, marginBottom: 12 }}>
             {search.isLoading ? (
               <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
-            ) : search.isError ? (
+            ) : search.isLoadingError ? (
               <LoadErrorState compact onRetry={search.refetch} />
             ) : debounced.length < 2 ? null : results.length === 0 ? (
               <SheetEmpty icon="search" text={t("cinema.nothingFound", { query: debounced })} />
@@ -344,7 +344,6 @@ export default function CinemaScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   headerBtn: { padding: 6 },
-  small: { color: "#71717A", fontSize: 12, lineHeight: 18 },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",

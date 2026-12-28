@@ -1132,7 +1132,7 @@ const DirectMessagesInner: React.FC = () => {
             ) : hasConversations ? (rows.length ? null : (
               <PageEmpty icon="messages" title={t("dm.noConversationsFound")} />
             )) : contactsError ? (
-              <LoadErrorState onRetry={refreshContacts} />
+              <LoadErrorState art="messages" onRetry={refreshContacts} />
             ) : contactsLoading ? (
               <ChatListSkeleton />
             ) : (

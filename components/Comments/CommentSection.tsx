@@ -59,7 +59,7 @@ import { useKidsMode } from "../../hooks/useKidsMode";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MINIMAL_TAB_LINE } from "../../theme/minimal";
+import LoadErrorState from "../ui/LoadErrorState";
 import { SheetFrost } from "../theme/CardFrost";
 import { PAGE_LEAD } from "../../libs/pageLead";
 import { useAskAhead } from "../../hooks/useAskAhead";
@@ -2053,20 +2053,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           }
           ListEmptyComponent={
             tipWallRows.length && !loadError ? null : loadError ? (
-              <View className="flex-1 items-center justify-center py-16" style={{ gap: 16 }}>
-                <Text style={{ color: "#8B8D90", fontSize: 14 }}>
-                  {t("comments.loadFailed")}
-                </Text>
-                <Pressable
-                  onPress={retryLoad}
-                  accessibilityRole="button"
-                  className={isMinimal ? "px-5 py-2 border" : "px-5 py-2 rounded-xl bg-theme-neutrals-700"}
-                  // Minimal: outline only, no fill.
-                  style={isMinimal ? { borderColor: MINIMAL_TAB_LINE } : undefined}
-                >
-                  <Text className="text-theme-neutrals-50 font-medium">{t("common.retry")}</Text>
-                </Pressable>
-              </View>
+              <LoadErrorState compact onRetry={retryLoad} />
             ) : (
               <View className="flex-1 items-center justify-center py-16">
                 <Text style={{ color: "#8B8D90", fontSize: 14 }}>

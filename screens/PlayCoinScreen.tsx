@@ -39,6 +39,8 @@ import {
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgrade, type SillyUpgradeKind,
 } from '../services/games.service';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { isMissing } from "../libs/missing";
 import { personName, personHandle } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
@@ -451,7 +453,7 @@ const PlayCoinScreen = () => {
   const symbol = String(route.params?.symbol ?? '').toUpperCase();
   const user = useUser();
   const wallet = (user?.walletAddress || user?.address)?.toLowerCase() ?? null;
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['playcoin', symbol, wallet],
     queryFn: () => playCoinState(symbol, !!wallet),
     enabled: !!symbol,
@@ -477,8 +479,10 @@ const PlayCoinScreen = () => {
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : data ? (
           <PlayCoinGame key={`${symbol}:${wallet ?? 'guest'}`} wallet={wallet} data={data} pal={pal} />
+        ) : error && !isMissing(error) ? (
+          <LoadErrorState art="arcade" onRetry={refetch} />
         ) : (
-          <PageEmpty icon="arcade" title={error ? errorText(error) : t('games.playcoins.notFound', { symbol })} />
+          <PageEmpty icon="arcade" title={t('games.playcoins.notFound', { symbol })} />
         )}
         <ScenePane>
           <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.PlayCoins)} hitSlop={6}>

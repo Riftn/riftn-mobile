@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { DhbCoin } from "../common/DhbCoin";
 import { DeHubLoader } from "../DeHubLoader";
+import LoadErrorState from "../ui/LoadErrorState";
 import { KitButton, PageEmpty, ScenePane, useKitColors } from "../page/PageKit";
 import { NftArt, formatPrice } from "../NftMarket/NftTile";
 import { appLocale } from "../../libs/date.util";
@@ -164,11 +165,7 @@ export function FractionEarnings({ me, onOpenPost }: { me: string; onOpenPost: (
   // One missing part would make the total wrong, so it is all or nothing.
   if (!summary.data || !received.data || !paid.data || !sold.data) {
     return (
-      <PageEmpty
-        icon="fractions"
-        title={t("common.failedToLoad")}
-        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => all.forEach((q) => { if (!q.data) void q.refetch(); })} />}
-      />
+      <LoadErrorState art="fractions" onRetry={() => all.forEach((q) => { if (!q.data) void q.refetch(); })} />
     );
   }
 
@@ -267,11 +264,7 @@ export function NftEarnings({ me, onOpenNft }: { me: string; onOpenNft: (n: NftT
   if (sales.isLoading || (hasNextPage && !isFetchNextPageError)) return <Spinner />;
   if (!data || isFetchNextPageError) {
     return (
-      <PageEmpty
-        icon="nfts"
-        title={t("common.failedToLoad")}
-        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void sales.refetch()} />}
-      />
+      <LoadErrorState art="nfts" onRetry={sales.refetch} />
     );
   }
   if (!rows.length) {

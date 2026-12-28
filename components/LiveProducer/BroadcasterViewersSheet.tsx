@@ -71,7 +71,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
       )}
       {query.isPending || waitingForRoom ? (
         <PageContentSkeleton section round count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
-      ) : query.isError && !roomViewers.length ? (
+      ) : query.isLoadingError && !roomViewers.length ? (
         <LoadErrorState compact onRetry={query.refetch} />
       ) : viewers.length === 0 ? (
         <Text accessibilityLiveRegion="polite" className="py-4 text-sm text-theme-neutrals-400">

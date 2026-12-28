@@ -590,9 +590,6 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     color: "rgba(255,255,255,0.5)",
   },
-  host: {
-    color: "rgba(255,255,255,0.7)",
-  },
   live: {
     flexDirection: "row",
     alignItems: "center",
@@ -608,16 +605,6 @@ const styles = StyleSheet.create({
   count: {
     color: "rgba(255,255,255,0.4)",
     fontSize: 10,
-  },
-  seeAll: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  seeAllText: {
-    color: "rgba(255,255,255,0.6)",
-    fontSize: 11,
-    fontWeight: "500",
   },
   sheet: {
     paddingHorizontal: 16,

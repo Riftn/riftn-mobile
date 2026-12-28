@@ -17,6 +17,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -162,7 +163,7 @@ function ActivityDay({ day, metric, tz }: { day: string; metric: ActivityMetric;
 function Calendar({ metric, tz }: { metric: ActivityMetric; tz: string }) {
   const today = localDay(new Date());
   const [month, setMonth] = useState(today.slice(0, 7));
-  const { data, isLoading, isError, refetch } = useActivity(monthRange(month, today), tz);
+  const { data, isLoading, isLoadingError, refetch } = useActivity(monthRange(month, today), tz);
   return (
     <EarningsCalendar
       month={month}
@@ -170,7 +171,7 @@ function Calendar({ metric, tz }: { metric: ActivityMetric; tz: string }) {
       today={today}
       days={data ? highlightDays(data, metric) : undefined}
       loading={isLoading}
-      failed={isError}
+      failed={isLoadingError}
       onRetry={() => void refetch()}
       format={formatCount}
       formatCell={formatCount}
@@ -220,11 +221,7 @@ export default function MyWeekScreen() {
     body = <PageContentSkeleton shape="figures" count={5} />;
   } else if (!data) {
     body = (
-      <PageEmpty
-        icon="stats"
-        title={t("common.failedToLoad")}
-        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-      />
+      <LoadErrorState art="stats" onRetry={refetch} />
     );
   } else {
     body = (

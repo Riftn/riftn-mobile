@@ -119,7 +119,7 @@ export function AdSheet({ visible, onClose, onDismiss, locked, title, subtitle, 
 
 /** Never say "no ads yet" when they only failed to load. */
 export function AdsFailed({ retry }: { retry: () => void }) {
-  return <LoadErrorState onRetry={retry} />;
+  return <LoadErrorState art="ads" onRetry={retry} />;
 }
 
 export function AdBar({ part, style }: { part: number; style?: StyleProp<ViewStyle> }) {

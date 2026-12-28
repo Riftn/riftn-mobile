@@ -23,6 +23,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, ScenePane, useFlatPage } from "../components/page/PageKit";
@@ -129,7 +130,7 @@ export default function AgentsScreen() {
   // whenever this phone has no session yet. Kept for this visit only.
   const [createdKeys, setCreatedKeys] = useState<Record<string, string>>({});
 
-  const { data: agents, isLoading, isError, refetch } = useQuery({
+  const { data: agents, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["ai-agents", walletAddress],
     queryFn: () => fetchMyAgents(walletAddress as string),
     enabled: allowed,
@@ -458,12 +459,8 @@ export default function AgentsScreen() {
           <View style={styles.loading}>
             <PageContentSkeleton />
           </View>
-        ) : isError ? (
-          <PageEmpty
-            icon="assistant"
-            title={t("common.failedToLoad")}
-            action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-          />
+        ) : isLoadingError ? (
+          <LoadErrorState art="assistant" onRetry={refetch} />
         ) : !agents?.length ? (
           <PageEmpty icon="assistant" title={t("agents.noAgents")} />
         ) : (

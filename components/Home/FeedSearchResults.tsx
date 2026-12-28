@@ -8,6 +8,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon, { type IconName } from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
+import { KitButton, PageEmpty } from "../page/PageKit";
 import { getUnifiedFeed, type UnifiedFeedItem, type UnifiedFeedParams } from "../../services/feed.unified.service";
 import { searchAccounts } from "../../services/search.service";
 import MatureTileCover, { useMatureCovered } from "./MatureTileCover";
@@ -430,32 +432,19 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
   }
 
   if (items.length === 0 && accounts.length === 0 && extraCount === 0) {
-    const failed = feed.isError;
     return (
-      <View style={[StyleSheet.absoluteFill, content, styles.empty]}>
-        <View style={[styles.orb, { borderColor: colors.border }]}><Icon name="Search" size={26} color={dim} /></View>
-        <Text style={[styles.emptyTitle, { color: fg }]}>
-          {failed
-            ? _copy("copy.96d7bff86b44", { defaultValue: "Search could not load" })
-            : _copy("copy.ef557404f465", { defaultValue: "No results for “{{query}}”", query: q })}
-        </Text>
-        <Text style={[styles.emptyText, { color: dim }]}>
-          {failed
-            ? _copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." })
-            : tab === "home"
-              ? _copy("copy.d7b559f2d8c6", { defaultValue: "Try other words, or change the filters." })
-              : _copy("copy.35034aa59bd3", { defaultValue: "Nothing in {{feed}} matched. Try other words or search everything.", feed: { images: "Images", shorts: "Shorts", videos: "Videos", text: "Text", music: "Music", home: "Home" }[tab] })}
-        </Text>
-        {failed ? (
-          <Pressable onPress={() => feed.refetch()} style={[styles.button, { borderColor: colors.border }]}>
-            <Text style={[styles.buttonText, { color: fg }]}>{_copy("copy.d8b8392e2c54", { defaultValue: "Try again" })}</Text>
-          </Pressable>
-        ) : tab !== "home" ? (
-          <Pressable onPress={onSearchEverything} style={[styles.button, { borderColor: colors.border }]}>
-            <Icon name="Search" size={14} color={fg} />
-            <Text style={[styles.buttonText, { color: fg }]}>{_copy("copy.415155739590", { defaultValue: "Search everything" })}</Text>
-          </Pressable>
-        ) : null}
+      <View style={[StyleSheet.absoluteFill, content]}>
+        {feed.isLoadingError ? (
+          <LoadErrorState art="search" onRetry={feed.refetch} />
+        ) : (
+          <PageEmpty
+            icon="search"
+            title={_copy("copy.ef557404f465", { defaultValue: "No results for “{{query}}”", query: q })}
+            action={tab !== "home" ? (
+              <KitButton label={_copy("copy.415155739590", { defaultValue: "Search everything" })} onPress={onSearchEverything} />
+            ) : undefined}
+          />
+        )}
       </View>
     );
   }
@@ -565,12 +554,6 @@ const styles = StyleSheet.create({
   wave: { position: "absolute", left: 8, right: 36, bottom: 9, height: 16, flexDirection: "row", alignItems: "flex-end", gap: 2 },
   waveBar: { flex: 1, borderRadius: 1, backgroundColor: "rgba(255,255,255,0.9)" },
   play: { position: "absolute", right: 7, bottom: 7, width: 24, height: 24, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  empty: { alignItems: "center", paddingTop: 60, gap: 10 },
-  orb: { width: 64, height: 64, borderRadius: 32, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  emptyTitle: { fontSize: 16, fontWeight: "700", textAlign: "center" },
-  emptyText: { fontSize: 13, textAlign: "center", maxWidth: 280 },
-  button: { flexDirection: "row", alignItems: "center", gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, marginTop: 4 },
-  buttonText: { fontSize: 13, fontWeight: "700" },
 });
 
 export default memo(FeedSearchResults);

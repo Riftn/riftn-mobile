@@ -132,7 +132,7 @@ export default function PostJobScreen() {
           )}
           {isSignedIn && isLoading && <PageContentSkeleton shape="controls" count={6} />}
           {isSignedIn && isError && !mine && (
-            <LoadErrorState onRetry={refetch} />
+            <LoadErrorState art="careers" onRetry={refetch} />
           )}
 
           {isSignedIn && mine && !theCompany && !sent && (

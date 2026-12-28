@@ -493,7 +493,7 @@ const SavedPostsScreen: React.FC = () => {
               }
               ListEmptyComponent={
                 foldersError ? (
-                  <LoadErrorState onRetry={() => fetchFoldersList()} />
+                  <LoadErrorState art="bookmarks" onRetry={() => fetchFoldersList()} />
                 ) : (
                   <PageEmpty icon="bookmarks" title={t("savedPosts.noCollections")} />
                 )

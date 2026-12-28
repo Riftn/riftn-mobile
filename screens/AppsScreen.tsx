@@ -351,7 +351,7 @@ export default function AppsScreen() {
           <PageContentSkeleton style={{ marginTop: 24 }} />
         ) : apps.length === 0 && failed ? (
           <PageSection>
-            <LoadErrorState onRetry={retry} />
+            <LoadErrorState art="arcade" onRetry={retry} />
           </PageSection>
         ) : null}
       </ScrollView>

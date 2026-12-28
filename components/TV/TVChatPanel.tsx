@@ -653,17 +653,6 @@ const styles = StyleSheet.create({
   anchoredPicker: {
     flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", padding: 8,
   },
-  pickerRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 2,
-    marginTop: 6,
-    padding: 3,
-    borderRadius: 10,
-    backgroundColor: "#27272A",
-    alignSelf: "flex-start",
-  },
   pickerBtn: {
     width: 36,
     height: 36,

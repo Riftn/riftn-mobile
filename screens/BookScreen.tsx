@@ -142,7 +142,7 @@ export default function BookScreen() {
     return (
       <View className="bg-theme-background" style={styles.root}>
         <ScreenHeader title={tx("title")} icon="books" />
-        <LoadErrorState onRetry={load} />
+        <LoadErrorState art="books" onRetry={load} />
       </View>
     );
   }

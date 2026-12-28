@@ -110,7 +110,7 @@ export default function BuilderPreviewScreen() {
       {/* No insets.bottom here: the root SafeAreaView in App.tsx already pays it. */}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={!!owned} keyboardVerticalOffset={keyboardOffset}>
       <View style={!project || full ? { flex: 1 } : styles.app}>
-        {!ready ? <PageContentSkeleton section shape="article" count={2} /> : failed ? <LoadErrorState onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
+        {!ready ? <PageContentSkeleton section shape="article" count={2} /> : failed ? <LoadErrorState art="features" onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
       </View>
       {project && !full && <BuilderWorkshop project={project} />}
       </KeyboardAvoidingView>

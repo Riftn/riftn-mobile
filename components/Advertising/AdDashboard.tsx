@@ -44,7 +44,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
           <Text style={s.text} numberOfLines={1}>{c.name}</Text>
         </Pressable>)}
     </ScrollView>
-    {inbox.isError && <LoadErrorState compact onRetry={inbox.refetch} />}
+    {inbox.isLoadingError && <LoadErrorState compact onRetry={inbox.refetch} />}
     {result && <>
       {openInbox ? <>
         <View style={s.row}>

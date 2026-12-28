@@ -508,7 +508,7 @@ export default function MiniAppScreen() {
             <Icon name="X" size={18} color="#D4D4D8" />
           </Pressable>
         </View>
-        {failed ? <LoadErrorState onRetry={() => setAttempt((n) => n + 1)} /> : <PageEmpty icon="stores"
+        {failed ? <LoadErrorState art="arcade" onRetry={() => setAttempt((n) => n + 1)} /> : <PageEmpty icon="stores"
           title={dev ? t("miniApps.host.badUrl") : t("miniApps.host.notFound")}
           action={<KitButton label={t("miniApps.host.backToStore")} onPress={() => navigation.popTo(ScreenNames.Apps)} />}
         />}

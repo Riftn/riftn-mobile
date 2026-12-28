@@ -432,7 +432,8 @@ const InfiniteFeedBase: React.FC<
 
   const endReached = hasNextPage === false;
   const initialLoading = isLoading;
-  const error = queryError ? (queryError as Error).message || t("copy.5f91d3aa45f1", { defaultValue: "Couldn't load feed" }) : null;
+  // A list known to be empty stays that way when only its refresh failed.
+  const failed = !!queryError && !data;
 
   useEffect(() => {
     if (endReached) onEndReachedAll?.();
@@ -558,7 +559,7 @@ const InfiniteFeedBase: React.FC<
 
   const hasItems = items.length > 0;
   const isLoadingEmpty = initialLoading && !hasItems;
-  const isEmpty = !initialLoading && !error && !hasItems;
+  const isEmpty = !initialLoading && !failed && !hasItems;
 
   // One list for every state so onViewableItemsChanged never flips between
   // defined/undefined on the same instance. Keyed on whether there are rows,
@@ -577,9 +578,9 @@ const InfiniteFeedBase: React.FC<
           </View>
         ),
       );
-    } else if (error && !hasItems) {
+    } else if (failed && !hasItems) {
       sections.push(
-        <FeedLoadError key="feed-error" fill={false} message={error} onRetry={retry} />,
+        <FeedLoadError key="feed-error" fill={false} art="posts" onRetry={retry} />,
       );
     } else if (isEmpty) {
       sections.push(
@@ -595,7 +596,7 @@ const InfiniteFeedBase: React.FC<
     headerComponent,
     isLoadingEmpty,
     isEmpty,
-    error,
+    failed,
     hasItems,
     loadingComponent,
     emptyComponent,

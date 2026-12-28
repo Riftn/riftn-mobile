@@ -36,26 +36,21 @@ function rankPairs(pairs: DexPair[]): DexPair[] {
   });
 }
 
-/** Search DexScreener for a cashtag symbol (e.g. "DHB", "$DHB"). */
+/** Search DexScreener for a cashtag symbol (e.g. "DHB", "$DHB"). Null = no such market; throws when we could not ask. */
 export async function searchDexScreener(symbol: string): Promise<DexPair | null> {
   const clean = symbol.replace(/^\$/, "").toUpperCase().trim();
   if (!clean) return null;
 
-  try {
-    const res = await fetch(
-      `${DEXSCREENER_API}/latest/dex/search?q=${encodeURIComponent(clean)}`,
-      { headers: { Accept: "application/json" } },
-    );
-    if (!res.ok) return null;
-    const data: DexScreenerSearchResult = await res.json();
-    const pairs = (data.pairs ?? []).filter(
-      (p) => p.baseToken.symbol.toUpperCase() === clean,
-    );
-    if (!pairs.length) return null;
-    return rankPairs(pairs)[0];
-  } catch {
-    return null;
-  }
+  const res = await fetch(
+    `${DEXSCREENER_API}/latest/dex/search?q=${encodeURIComponent(clean)}`,
+    { headers: { Accept: "application/json" } },
+  );
+  if (!res.ok) throw new Error(`DexScreener ${res.status}`);
+  const data: DexScreenerSearchResult = await res.json();
+  const pairs = (data.pairs ?? []).filter(
+    (p) => p.baseToken.symbol.toUpperCase() === clean,
+  );
+  return pairs.length ? rankPairs(pairs)[0] : null;
 }
 
 /** Fetch OHLCV candles from GeckoTerminal for a pair address (for chart). */

@@ -165,7 +165,7 @@ export default function FractionEarningsScreen() {
     body = (
       <>
         <View>{tabs}</View>
-        <LoadErrorState onRetry={query.refetch} />
+        <LoadErrorState art="fractions" onRetry={query.refetch} />
       </>
     );
   } else {

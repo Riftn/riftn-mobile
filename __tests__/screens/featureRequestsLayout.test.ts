@@ -22,7 +22,7 @@ describe('Build status tabs', () => {
     expect(tabs).toMatch(/<ScrollView [^>]*horizontal/);
     // The open tab is brought into view again when its count arrives.
     expect(tabs).toContain('if (active) revealTab(false);');
-    expect(style('tabBadge')).toContain('flexShrink: 0');
+    expect(style('tabCount')).toContain('flexShrink: 0');
     expect(tabs).toContain('accessibilityRole="tab"');
     expect(tabs).toContain('accessibilityState={{ selected: active }}');
     expect(tabs).toMatch(/accessibilityLabel=.*tabDef\.label.*tabDef\.count/);

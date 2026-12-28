@@ -76,7 +76,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
   const searching = Boolean(term);
   const users = searching ? (currentSearch ? matches.data ?? [] : []) : grantedUsers;
   const loading = list.isLoading || (term.length >= 2 && (!currentSearch || matches.isLoading));
-  const failedQuery = list.isError ? list : currentSearch && matches.isError ? matches : null;
+  const failedQuery = list.isLoadingError ? list : currentSearch && matches.isLoadingError ? matches : null;
 
   return (
     <GlassModal

@@ -197,7 +197,7 @@ function Promote({ draft, budget, leaving, onClose, onBusy, onStep }: Omit<Props
         <Text style={adStyles.muted}>{t("ads.sizesHint")}</Text>
         <Text style={adStyles.strong}>{t("ads.orPost")}</Text>
         {posts.isLoading ? <PageContentSkeleton section shape="tiles" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} /> : !mine.length ? (
-          posts.isError ? <LoadErrorState compact onRetry={posts.refetch} /> : <PageEmpty icon="ads" title={t("ads.noPosts")} />
+          posts.isLoadingError ? <LoadErrorState compact onRetry={posts.refetch} /> : <PageEmpty icon="ads" title={t("ads.noPosts")} />
         ) : (
           <View style={styles.posts}>
             {mine.map((item: { id: string; ad: PostAd }) => (

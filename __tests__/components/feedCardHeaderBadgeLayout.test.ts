@@ -29,13 +29,12 @@ describe("feed card badge layout", () => {
   });
 
   it("keeps the New chip inside the name line instead of overflowing toward the username", () => {
-    expect(newMemberChipSource).toContain("const CHIP_HEIGHT = 16");
-    expect(newMemberChipSource).toContain("const CHIP_TEXT_LINE_HEIGHT = 12");
-    expect(newMemberChipSource).not.toContain("py-0.5");
+    expect(newMemberChipSource).toContain("lineHeight: 16");
     expect(source).toContain("top: -1,");
   });
 
-  it("renders the New chip as text only", () => {
+  it("renders New as a plain word, without a box or a picture", () => {
+    expect(newMemberChipSource).not.toMatch(/backgroundColor|borderWidth|borderRadius/);
     expect(newMemberChipSource).not.toContain('name="Sparkles"');
     expect(newMemberChipSource).not.toContain("CHIP_ICON_SIZE");
     expect(newMemberChipSource).not.toContain('../ui/Icon');

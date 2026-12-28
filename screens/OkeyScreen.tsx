@@ -36,6 +36,7 @@ import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { avatarRadius } from "../libs/avatar-shape";
 import { personHandle } from "../libs/person-name";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import { isMissing } from "../libs/missing";
 import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/okey`;
@@ -113,7 +114,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   const [password, setPassword] = useState('');
   const key = useMemo(() => ['okey-table', id, wallet], [id, wallet]);
 
-  const { data, error } = useQuery({
+  const { data, error, refetch } = useQuery({
     queryKey: key,
     queryFn: () => okeyGet(id, !!wallet),
     refetchInterval: (q) => (q.state.data?.table.status === 'playing' ? 1500 : 4000),
@@ -162,7 +163,9 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [key, queryClient]);
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
-  if (error && !table) return <PageEmpty icon="arcade" title={t('games.okey.notFound')} />;
+  if (error && !table) {
+    return isMissing(error) ? <PageEmpty icon="arcade" title={t('games.okey.notFound')} /> : <LoadErrorState art="arcade" onRetry={refetch} />;
+  }
   if (!table) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const base = me ?? 0;

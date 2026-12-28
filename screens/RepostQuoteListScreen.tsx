@@ -302,7 +302,7 @@ const RepostQuoteListScreen: React.FC = () => {
 
   const repostEmpty = useMemo(() => {
     if (repostLoading) return null;
-    if (repostFailed) return <LoadErrorState onRetry={() => fetchReposts(1)} />;
+    if (repostFailed) return <LoadErrorState art="posts" onRetry={() => fetchReposts(1)} />;
     return (
       <PageEmpty icon="posts" title={t("screens.noRepostsYet")} />
     );
@@ -310,7 +310,7 @@ const RepostQuoteListScreen: React.FC = () => {
 
   const quoteEmpty = useMemo(() => {
     if (quoteLoading) return null;
-    if (quoteFailed) return <LoadErrorState onRetry={() => fetchQuotes(1)} />;
+    if (quoteFailed) return <LoadErrorState art="posts" onRetry={() => fetchQuotes(1)} />;
     return (
       <PageEmpty icon="posts" title={t("screens.noQuotesYet")} />
     );

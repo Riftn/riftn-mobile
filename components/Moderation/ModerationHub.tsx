@@ -454,8 +454,8 @@ export function ModerationList({
 
   const empty = q.isLoading ? (
     <PageContentSkeleton count={6} />
-  ) : q.isError ? (
-    <LoadErrorState onRetry={q.refetch} />
+  ) : q.isLoadingError ? (
+    <LoadErrorState art="moderation" onRetry={q.refetch} />
   ) : tab === "appeals" ? (
     <PageEmpty icon="moderation" title={which === "open" ? tx("noAppealsTitle") : tx("noClosedTitle")} />
   ) : tab === "posts" ? (

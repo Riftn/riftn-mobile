@@ -189,5 +189,4 @@ const styles = StyleSheet.create({
   entryItem: { flex: 1, fontSize: 14, lineHeight: 20, writingDirection: 'auto' },
   entryAmount: { flexShrink: 0, fontSize: 14, lineHeight: 20, fontVariant: ['tabular-nums'] },
   guest: { gap: 8, alignItems: 'flex-start' },
-  loading: { paddingHorizontal: 16, fontSize: 14 },
 });

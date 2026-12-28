@@ -102,8 +102,8 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
           placeholder={t('copy.ca569b663bd7', { defaultValue: 'Search characters…' })} accessibilityLabel={t('copy.ca569b663bd7', { defaultValue: 'Search characters…' })}
           placeholderTextColor="#a1a1aa" style={[{ borderRadius: 10 }, searchField.surface]} className="mx-4 mt-1 min-h-11 px-4 text-theme-neutrals-100" />
       )}
-      {query.isLoading ? <PageContentSkeleton /> : query.isError ? (
-        <LoadErrorState onRetry={query.refetch} />
+      {query.isLoading ? <PageContentSkeleton /> : query.isLoadingError ? (
+        <LoadErrorState art="creator" onRetry={query.refetch} />
       ) : shown.length ? (
         <View className="flex-row flex-wrap px-4 pt-3" style={{ columnGap: GAP, rowGap: 20 }}>{shown.map(card)}</View>
       ) : (

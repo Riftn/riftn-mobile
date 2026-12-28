@@ -75,7 +75,7 @@ export default function BoostSheet({
 }: BoostSheetProps) {
   const { t, i18n } = useTranslation();
   // A teammate can change the allowance while this sheet is closed.
-  const { data: status, isLoading, isError, refetch } = useSuperpowers(visible, 0);
+  const { data: status, isLoading, isLoadingError, refetch } = useSuperpowers(visible, 0);
   const { data: ladder } = useSuperpowerLadder();
   const bookBoost = useBookBoost();
 
@@ -202,7 +202,7 @@ export default function BoostSheet({
 
         {isLoading ? (
           <PageContentSkeleton section shape="controls" style={{ paddingHorizontal: 0, paddingVertical: 12 }} />
-        ) : isError ? (
+        ) : isLoadingError ? (
           // A failed request is not the same as no badge. Telling a Megalodon to
           // go and stake because the API blipped is worse than saying nothing.
           <LoadErrorState compact onRetry={refetch} />

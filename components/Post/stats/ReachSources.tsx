@@ -9,6 +9,7 @@ import React, { useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
+import StatusWord from "../../ui/StatusWord";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import type { PostStats } from "../../../services/post-stats.service";
 import Icon from "../../ui/Icon";
@@ -18,15 +19,6 @@ import { defaultCustomDays, reachWindow, shiftDay, sourceRows, type CustomDays, 
 export { sourceRows };
 
 export type ReachRangeId = StatsRange;
-
-function NewChip() {
-  const { t } = useTranslation();
-  return (
-    <View style={{ backgroundColor: "#FFFFFF", borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, alignSelf: "center" }}>
-      <Text style={{ color: "#000000", fontSize: 12, fontWeight: "800" }}>{t("postStats.new")}</Text>
-    </View>
-  );
-}
 
 /** "45s", "12m", "3.4h": total time spent, short. */
 function fmtTotal(seconds: number, t: (k: string, o?: Record<string, unknown>) => string): string {
@@ -137,7 +129,7 @@ export default function ReachSources({ stats, range, custom: shared, onCustom }:
             sub={
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Text style={s.sub}>{t("postStats.impressionsSub")}</Text>
-                <NewChip />
+                <StatusWord>{t("postStats.new")}</StatusWord>
               </View>
             }
           />

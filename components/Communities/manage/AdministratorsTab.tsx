@@ -1,3 +1,4 @@
+import StatusWord from "../../ui/StatusWord";
 import { useSurfaceDraft, draftIdentity } from '../../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../../hooks/useSearchFieldMaterial';
 /**
@@ -139,12 +140,7 @@ export function AdministratorsTab({ community, membership }: Props) {
                 trailing={
                   <View style={styles.roleTag}>
                     <Icon name="Shield" size={14} color="#A1A1AA" />
-                    <View style={styles.chip}>
-                      <Text style={styles.chipText} numberOfLines={1}>
-                        {admin.custom_title ||
-                          t("communities.manage.adminBadge", { defaultValue: "Admin" })}
-                      </Text>
-                    </View>
+                    <StatusWord>{admin.custom_title || t("communities.manage.adminBadge", { defaultValue: "Admin" })}</StatusWord>
                     {abilities.isOwner && <Icon name="ChevronRight" size={16} color="#52525b" />}
                   </View>
                 }
@@ -249,14 +245,6 @@ export function AdministratorsTab({ community, membership }: Props) {
 }
 
 const styles = StyleSheet.create({
-  chip: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    maxWidth: 120,
-  },
-  chipText: { color: "#a1a1aa", fontSize: 12, fontWeight: "600" },
   roleTag: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
   // Lines under the name start where the name does, past the 32px avatar.
   underName: { marginLeft: 40, marginTop: -4, marginBottom: 8 },

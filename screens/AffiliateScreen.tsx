@@ -935,7 +935,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.08)",
   },
 
-  cardSub: { color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginTop: 4 },
   // Directly under the section title, which already carries the gap.
 
   linkSkeleton: {
@@ -984,12 +983,6 @@ const styles = StyleSheet.create({
 
   row: { ...minimalRow, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 0, paddingHorizontal: 0, paddingVertical: 10 },
   rowName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  rowNameSkeleton: {
-    height: 14,
-    width: 120,
-    borderRadius: 5,
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
   rowSub: { color: "#A1A1AA", fontSize: 12, marginTop: 3 },
 
 

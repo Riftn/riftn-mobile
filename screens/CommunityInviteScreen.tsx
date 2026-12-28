@@ -154,7 +154,7 @@ const CommunityInviteScreen: React.FC = () => {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
-        <LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />
+        <LoadErrorState art="communities" onRetry={() => setReloadKey((k) => k + 1)} />
       </View>
     );
   }

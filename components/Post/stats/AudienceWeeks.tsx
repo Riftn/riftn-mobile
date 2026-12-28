@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import type { AudienceWeeks as AudienceWeeksData } from "../../../services/post-stats.service";
 import { ChartChange, TrendChart } from "../../charts/TrendChart";
-import { KitButton } from "../../page/PageKit";
+import LoadErrorState from "../../ui/LoadErrorState";
 import { StatTile, TileGrid, fmt, s } from "./StatsParts";
 
 const at = (list: number[] | undefined, i: number) => (i >= 0 ? list?.[i] ?? 0 : 0);
@@ -32,14 +32,7 @@ export default function AudienceWeeks({ data, failed, onRetry }: {
   onRetry?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  if (failed) {
-    return (
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <Text style={[s.muted, { flex: 1 }]}>{t("audienceWeeks.loadFailed")}</Text>
-        {onRetry ? <KitButton variant="quiet" label={t("common.retry")} onPress={onRetry} /> : null}
-      </View>
-    );
-  }
+  if (failed && onRetry) return <LoadErrorState compact onRetry={onRetry} />;
   if (!data || !data.weeks?.length) return <ComingShortly />;
 
   const n = data.weeks.length;

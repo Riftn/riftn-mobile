@@ -1,3 +1,4 @@
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
@@ -43,7 +44,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useBrowseAccounts, ACCOUNT_SORTS } from "../hooks/useAccountMarket";
 import type { AccountListing, AccountSort } from "../services/account-market.service";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { KitButton, PageEmpty, PageTabs, PaneRow, ScenePane, useSideGap } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, PaneRow, ScenePane, useSideGap } from "../components/page/PageKit";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import NameBadge from "../components/common/NameBadge";
 import { SceneGlass } from "../components/page/tileGlass";
@@ -187,7 +188,7 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
 
   const activeBand = PRICE_BANDS.find((b) => b.key === band);
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isError, refetch, isRefetching } = useBrowseAccounts({
+  const { data, isLoading, isLoadingError, refetch, isRefetching } = useBrowseAccounts({
     search: debouncedSearch,
     sort,
     minPriceDhb: activeBand?.min,
@@ -268,12 +269,8 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
 
           {isLoading ? (
             <PageContentSkeleton count={6} />
-          ) : isError ? (
-            <PageEmpty
-              icon="accounts"
-              title={t("common.failedToLoad")}
-              action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-            />
+          ) : isLoadingError ? (
+            <LoadErrorState art="accounts" onRetry={refetch} />
           ) : (
             <FlatList
               data={listings}
@@ -330,7 +327,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
 
-  tabsWrap: { marginBottom: 8, flexGrow: 0 },
 
   searchWrap: {
     flexDirection: "row",
@@ -367,18 +363,9 @@ const styles = StyleSheet.create({
   handleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   handle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 1 },
   at: { color: "#808089" },
-  badge: { width: 17, height: 17 },
   facts: { color: "#D4D4D8", fontSize: 12, lineHeight: 17 },
   cardDesc: { color: "#A1A1AA", fontSize: 11, lineHeight: 15 },
 
   cardPrice: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 0 },
 
-  emptyText: { color: "#808089", fontSize: 13, textAlign: "center" },
-  retryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.12)",
-  },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
 });

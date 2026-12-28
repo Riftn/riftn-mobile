@@ -165,8 +165,8 @@ function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId: strin
           )}
           {lock.data?.entry_locked === true && (
             <View style={styles.group}>
-              {pending.isError && <Text accessibilityRole="alert" style={styles.text}>{stageRoomLabel(t, 'entryUnavailable')}</Text>}
-              {pending.isSuccess && addresses.length === 0 && <Text style={styles.muted}>{stageRoomLabel(t, 'noEntryRequests')}</Text>}
+              {pending.isLoadingError && <Text accessibilityRole="alert" style={styles.text}>{stageRoomLabel(t, 'entryUnavailable')}</Text>}
+              {!!pending.data && addresses.length === 0 && <Text style={styles.muted}>{stageRoomLabel(t, 'noEntryRequests')}</Text>}
               {addresses.map((address) => {
                 const profile = profiles?.find((item) => item.address.toLowerCase() === address);
                 return (

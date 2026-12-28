@@ -112,7 +112,7 @@ export default function WorkJobDetailScreen() {
     .toLowerCase() || undefined;
   const { showUserProfile } = useUserProfileSheet();
 
-  const { data: job, isLoading, isError, refetch, isRefetching } = useWorkJob(jobId, seed);
+  const { data: job, isLoading, isLoadingError, refetch, isRefetching } = useWorkJob(jobId, seed);
   const contract = job?.job_type === "contract" && job.status !== "draft" ? job : undefined;
   const jobText = useMemo(() => ({
     title: contract?.title ?? "",
@@ -219,8 +219,8 @@ export default function WorkJobDetailScreen() {
       <View style={styles.root}>
         <ScreenHeader title={t("work.bounty")} />
         {/* A fetch error is not a missing bounty — offer a retry instead. */}
-        {isError ? (
-          <LoadErrorState onRetry={() => refetch()} />
+        {isLoadingError ? (
+          <LoadErrorState art="bounties" onRetry={() => refetch()} />
         ) : (
           <PageEmpty icon="bounties" title={t("work.detail.notFound")} />
         )}
@@ -334,7 +334,7 @@ export default function WorkJobDetailScreen() {
           {/* Applications — contract jobs only */}
           {job.job_type === "contract" && (
             <PageSection title={t("work.detail.applicants", { count: applications.length })}>
-              {applicationComments.isError && (
+              {applicationComments.isLoadingError && (
                 <LoadErrorState compact onRetry={applicationComments.refetch} />
               )}
               {canApply && (
@@ -849,7 +849,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 5,
   },
-  rowAddr: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   rowBody: { color: "#A1A1AA", fontSize: 14, lineHeight: 20, marginTop: 4 },
   paidText: { color: "#D4D4D8", fontSize: 11, marginTop: 6 },
   awaitingText: { color: "rgba(255,255,255,0.85)", fontSize: 11, marginTop: 6 },

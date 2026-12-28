@@ -1,8 +1,8 @@
+import StatusWord from "../components/ui/StatusWord";
 import CommentsSkeleton from "../components/Feed/CommentsSkeleton";
 import { openWebPurchase } from "../components/common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, purchaseOfferVisible } from "../config/storefront";
 import { useDraftState } from "../hooks/useDraftState";
-import { CommentLoadError } from '../components/Comments/CommentLoadError';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * GovernanceProposalScreen
@@ -32,9 +32,10 @@ import {
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import type { TFunction } from "i18next";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
+import { PageSection } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import PersonAvatar from "../components/common/PersonAvatar";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -141,9 +142,7 @@ const CommentRow: React.FC<{
             <AccountBadge lookupId={comment.username || comment.wallet_address} size={13} lineHeight={16} />
           </View>
           {isProposalAuthor && (
-            <View style={styles.authorChip}>
-              <Text style={styles.authorChipText}>{t("governance.discussion.authorChip")}</Text>
-            </View>
+            <StatusWord>{t("governance.discussion.authorChip")}</StatusWord>
           )}
           <Text style={styles.commentTime}>{timeAgo(comment.created_at, t)}</Text>
           {!!comment.updated_at && <Text style={styles.commentEdited}>{t("governance.discussion.edited")}</Text>}
@@ -221,10 +220,10 @@ export default function GovernanceProposalScreen() {
   const isAuthed = isSignedIn && !needsUsername;
   const myWallet: string = (user?.walletAddress || user?.address || "").toLowerCase();
 
-  const { data: proposal, isLoading, isError, refetch } = useGovernanceProposal(proposalKey);
+  const { data: proposal, isLoading, refetch } = useGovernanceProposal(proposalKey);
   const proposalId: string | undefined = proposal?.id ?? (isProposalNumber(proposalKey) ? undefined : proposalKey);
-  const { data: threads = [], isLoading: threadsLoading, isError: threadsError,
-    isFetching: threadsFetching, refetch: refetchThreads } = useProposalDiscussion(proposalId);
+  const { data: threads = [], isLoading: threadsLoading, isLoadingError: threadsError,
+    refetch: refetchThreads } = useProposalDiscussion(proposalId);
   const submitComment = useSubmitProposalComment();
   const deleteComment = useDeleteProposalComment();
   const { data: myVote = 0 } = useMyProposalVote(isAuthed ? proposalId : null);
@@ -465,12 +464,8 @@ export default function GovernanceProposalScreen() {
 
       {isLoading ? (
         <PageContentSkeleton shape="article" count={4} />
-      ) : isError || !proposal ? (
-        <PageEmpty
-          icon="governance"
-          title={t("common.failedToLoad")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-        />
+      ) : !proposal ? (
+        <LoadErrorState art="governance" onRetry={refetch} />
       ) : (
         <>
           <ScrollView
@@ -589,7 +584,7 @@ export default function GovernanceProposalScreen() {
             <View onLayout={(e) => { discussionY.current = e.nativeEvent.layout.y; }}>
             <PageSection title={t("governance.discussion.title")} style={styles.card}>
 
-              {threadsError && <CommentLoadError isFetching={threadsFetching} onRetry={() => { void refetchThreads(); }} />}
+              {threadsError && <LoadErrorState compact onRetry={refetchThreads} />}
               {threadsLoading ? (
                 <CommentsSkeleton />
               ) : totalComments === 0 ? (
@@ -732,16 +727,6 @@ const styles = StyleSheet.create({
   commentHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   commentAuthorRow: { flexDirection: "row", alignItems: "center", flexShrink: 1, minWidth: 0 },
   commentAuthor: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "600", flexShrink: 1, minWidth: 0 },
-  authorChip: {
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 5,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-    flexShrink: 0,
-  },
-  authorChipText: { color: "rgba(255,255,255,0.75)", fontSize: 11, fontWeight: "600" },
   commentTime: { color: "#808089", fontSize: 11, flexShrink: 0 },
   commentEdited: { color: "#52525B", fontSize: 11, flexShrink: 0 },
   commentBody: { color: "#D4D4D8", fontSize: 13, lineHeight: 18, marginTop: 2 },

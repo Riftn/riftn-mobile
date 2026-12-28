@@ -1,5 +1,6 @@
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAfterSheet } from "../hooks/useAfterSheet";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import GlassModal from "../components/ui/GlassModal";
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -133,7 +134,7 @@ export default function StoresScreen() {
   const {
     data: listings = [],
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
     isRefetching,
     hasNextPage,
@@ -202,7 +203,7 @@ export default function StoresScreen() {
         </View>
       ) : null}
       {plain && isLoading ? <View style={styles.bleed}><ShowHeroWait /></View> : null}
-      {plain && !isLoading && !isError ? (
+      {plain && !isLoading && !isLoadingError ? (
         <View style={styles.bleed}>
           <StoreFront
             listings={listings}
@@ -299,12 +300,8 @@ export default function StoresScreen() {
           ListEmptyComponent={
             shelves ? null : isLoading ? (
               <PageContentSkeleton shape="tiles" count={4} />
-            ) : isError ? (
-              <PageEmpty
-                icon="stores"
-                title={t("common.failedToLoad")}
-                action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-              />
+            ) : isLoadingError ? (
+              <LoadErrorState art="stores" onRetry={refetch} />
             ) : plain && canSell ? null : (
               // The large picture already says it when there is nothing at all.
               <PageEmpty

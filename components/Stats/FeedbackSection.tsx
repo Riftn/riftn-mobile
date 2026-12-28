@@ -246,7 +246,7 @@ export default function FeedbackSection({ source, titled = true }: { source?: 'c
         )}
       </PageSection>
 
-        {feedback.isSuccess && approved.length === 0 ? null : <PageSection
+        {feedback.data && approved.length === 0 ? null : <PageSection
           title={t("stats.feedback.wallTitle", "What people say")}
           style={styles.card}
         >
@@ -292,9 +292,6 @@ const styles = StyleSheet.create({
   boxChecked: { backgroundColor: "#F4F4F5", borderColor: "#F4F4F5" },
   boxTick: { color: "#09090B", fontSize: 12, fontWeight: "700", lineHeight: 14 },
   submitRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  submitDisabled: { backgroundColor: "#2A2A2A" },
-  submitText: { color: "#09090B", fontWeight: "700", fontSize: 13 },
-  submitTextDisabled: { color: "#6F7174" },
   counter: { color: "#6F7174", fontSize: 11 },
   done: { gap: 8 },
   link: { color: "#F4F4F5", fontSize: 12, textDecorationLine: "underline" },

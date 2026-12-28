@@ -43,7 +43,7 @@ export function ClientSource({ close }: { close: () => void }) {
         {people ? <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: 32 }}><BuildActivity /></ScrollView> : <>
           <View><PageTabs tabs={TABS} value={client} onChange={tree.select} /></View>
           <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 32 }}>
-            {view.error ? <LoadErrorState gutter={12} onRetry={tree.retry} />
+            {view.error ? <LoadErrorState art="features" gutter={12} onRetry={tree.retry} />
               : view.rows ? <ScenePane gutter={12}>
                 {!path.length && client === "Xbox" ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
                 {view.rows.map((row, i) => <Pressable key={row.name} accessibilityRole="button" onPress={() => tree.open(row)}

@@ -98,7 +98,7 @@ export default function RemixListScreen() {
 
   const empty = useMemo(() => {
     if (loading) return null;
-    if (valid && failed) return <LoadErrorState onRetry={() => load(kind, 0)} />;
+    if (valid && failed) return <LoadErrorState art="videos" onRetry={() => load(kind, 0)} />;
     const text = !valid ? t("duet.notFound", { defaultValue: "This video is not available." })
         : kind === "duet" ? t("duet.empty", { defaultValue: "No duets yet." })
           : kind === "stitch" ? t("remixLinks.stitch.listEmpty", { defaultValue: "No stitches yet." })

@@ -155,9 +155,7 @@ export function ListeningCardView({ view, isOwn, hiddenFromOthers = false }: { v
         {!view.paused ? <Ionicons name="stats-chart" size={11} color={c.accent} /> : null}
         <Text style={{ color: c.ink2, fontSize: 12, fontWeight: "600" }}>{status}</Text>
         {isRadio && !view.paused ? (
-          <View style={{ marginLeft: "auto", paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, backgroundColor: c.square }}>
-            <Text style={{ color: c.ink, fontSize: 11, fontWeight: "600" }}>{t("listening.live", { defaultValue: "Live radio" })}</Text>
-          </View>
+          <Text style={{ marginLeft: "auto", color: c.ink2, fontSize: 12, fontWeight: "600" }}>{t("listening.live", { defaultValue: "Live radio" })}</Text>
         ) : null}
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>

@@ -41,7 +41,7 @@ function Row({ label, value, onChange, disabled }: { label: string; value: boole
 export const StreamBotEditor = React.memo(function StreamBotEditor() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
+  const { data, isLoading, refetch } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
   const [settings, setSettings] = useState<StreamBotSettings | null>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -66,7 +66,7 @@ export const StreamBotEditor = React.memo(function StreamBotEditor() {
   };
 
   if (isLoading) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
-  if (isError || !settings) {
+  if (!settings) {
     return <LoadErrorState compact onRetry={refetch} />;
   }
 

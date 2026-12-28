@@ -280,7 +280,7 @@ export default function PacksScreen() {
                   ) : undefined}
                 />
               ))
-            ) : popular.isError ? (
+            ) : popular.isLoadingError ? (
               <LoadErrorState compact onRetry={popular.refetch} />
             ) : (
               <Text style={styles.muted}>{t("creatorPacks.noneYet")}</Text>
@@ -301,13 +301,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   root: { flex: 1, backgroundColor: "#010305" },
-  tabsWrap: { flexGrow: 0, marginBottom: 4 },
-  panel: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
   panelText: { color: "#D4D4D8", fontSize: 14, lineHeight: 20, flexShrink: 1 },
   tierToggle: {
     flexDirection: "row",
@@ -322,7 +315,6 @@ const styles = StyleSheet.create({
   tierName: { flex: 1.8 },
   tierNum: { flex: 1, textAlign: "right" },
   hint: { color: "#71717A", fontSize: 11, lineHeight: 16, marginTop: 8 },
-  sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   sectionMuted: { color: "#71717A", fontSize: 13 },
   muted: { color: "#71717A", fontSize: 12 },
   card: {
@@ -371,6 +363,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  primaryBtn: { height: 42, borderRadius: 10, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   primaryText: { color: "#000000", fontSize: 14, fontWeight: "600" },
 });

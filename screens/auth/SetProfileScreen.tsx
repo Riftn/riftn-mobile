@@ -731,7 +731,7 @@ const WelcomeCard: React.FC<{
           {avatar
             ? <Animated.View key={avatar} entering={ZoomIn.springify()}><SmartImage source={{ uri: avatar }} recyclingKey={avatar} style={[cardStyles.avatar, { borderColor: isLight ? "#fff" : "rgba(0,0,0,0.6)" }]} /></Animated.View>
             : <View style={[cardStyles.avatar, { borderColor: isLight ? "#fff" : "rgba(0,0,0,0.6)", backgroundColor: isLight ? "#e4e4e7" : "#27272a", alignItems: "center", justifyContent: "center" }]}><Text style={{ color: muted, fontSize: 26, fontWeight: "700" }}>{initial}</Text></View>}
-          {preview && <View style={[cardStyles.pill, { borderColor: line }]}><Text style={{ color: muted, fontSize: 11 }}>{t("welcome.preview", "Preview")}</Text></View>}
+          {preview && <Text style={{ color: muted, fontSize: 12, marginBottom: 4 }}>{t("welcome.preview", "Preview")}</Text>}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", minHeight: 28 }}>
           <Text numberOfLines={1} style={{ color: name ? ink : muted, fontSize: 21, fontWeight: "700", flexShrink: 1 }}>{name || t("welcome.card.name", "Your name")}</Text>
@@ -762,7 +762,6 @@ const cardStyles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
   banner: { height: 92, flexDirection: "row", overflow: "hidden" },
   avatar: { width: 76, height: 76, borderRadius: avatarRadius(76), borderWidth: 4 },
-  pill: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, marginBottom: 4 },
   tag: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
 });
 

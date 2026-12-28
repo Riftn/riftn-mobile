@@ -62,7 +62,7 @@ export const RecapSection = React.memo(function RecapSection({ address, streamId
   if (target.isLoading || recap.isLoading) return <PageContentSkeleton section shape="figures" style={{ paddingHorizontal: 0 }} />;
   if (!id) return <Text className="text-theme-neutrals-500 text-sm">{t("liveRecap.none")}</Text>;
   const r = recap.data;
-  if (recap.isError || !r) return <LoadErrorState compact onRetry={recap.refetch} />;
+  if (!r) return <LoadErrorState compact onRetry={recap.refetch} />;
 
   const share = () => {
     const url = r.tokenId != null ? `https://riftn.com/app/post/${r.tokenId}` : "https://riftn.com";

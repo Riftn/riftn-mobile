@@ -59,7 +59,7 @@ export default function ReplyThreadSettings({
         </Text>
         <View className="flex-row items-center justify-between gap-4" style={{ minHeight: 32 }}>
           <Text className="flex-1 text-sm text-theme-neutrals-200">{t("notifications.muteThread", "Mute replies")}</Text>
-          {status.isError ? (
+          {status.isLoadingError ? (
             <PrimaryButton neutral size="sm" title={t("common.retry", "Retry")} onPress={() => void status.refetch()} loading={status.isFetching} />
           ) : muted === undefined ? (
             <SkeletonBlock style={SWITCH} />

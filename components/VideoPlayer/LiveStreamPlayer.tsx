@@ -3681,7 +3681,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 };
 
 const styles = StyleSheet.create({
-  centerControls: { justifyContent: "center", alignItems: "center" },
   outOfSight: { opacity: 0 },
 });
 

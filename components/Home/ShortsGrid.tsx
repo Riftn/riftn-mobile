@@ -281,7 +281,8 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     () => packBricks(shapeItems, shapeOf, itemKey, endReached),
     [shapeItems, endReached],
   );
-  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Couldn't load" }) : null;
+  // A list known to be empty stays that way when only its refresh failed.
+  const failed = !!queryError && !data;
 
   const loadMore = useCallback(() => {
     if (initialLoading || loadingMore || refreshing || !hasNextPage) return;
@@ -485,8 +486,8 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     );
   }
 
-  if (error && items.length === 0) {
-    return <FeedLoadError message={error} onRetry={() => refetch()} />;
+  if (failed && items.length === 0) {
+    return <FeedLoadError art="videos" onRetry={refetch} />;
   }
 
   return (

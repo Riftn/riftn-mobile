@@ -217,7 +217,7 @@ export default function PlannedScreen() {
         ) : loading ? (
           <PageContentSkeleton section pane style={{ paddingVertical: 12 }} />
         ) : lost.length && !days.length ? (
-          <LoadErrorState onRetry={() => lost.forEach((query) => void query.refetch())} />
+          <LoadErrorState art="events" onRetry={() => lost.forEach((query) => void query.refetch())} />
         ) : !days.length ? (
           <PageEmpty
             icon="events"

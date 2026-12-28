@@ -1,3 +1,4 @@
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSharedListing } from "../hooks/useSharedListing";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -41,7 +42,7 @@ import Avatar from "../components/common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
-import { KitButton, PageEmpty, PageTabs, PaneRow, useSideGap } from "../components/page/PageKit";
+import { PageEmpty, PageTabs, PaneRow, useSideGap } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -240,7 +241,7 @@ export function UsernamesBody({
     minPriceUsd: activeBand?.min,
     maxPriceUsd: activeBand?.max,
   });
-  const { data, isLoading, isError, refetch, isRefetching } = query;
+  const { data, isLoading, isLoadingError, refetch, isRefetching } = query;
 
   const listings = data?.listings ?? [];
   useSharedListing<UsernameListing>(initialHandle, debouncedSearch, data?.listings, setSelected, handle => {
@@ -359,12 +360,8 @@ export function UsernamesBody({
 
           {isLoading ? (
             <PageContentSkeleton count={7} />
-          ) : isError ? (
-            <PageEmpty
-              icon="usernames"
-              title={t("common.failedToLoad")}
-              action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-            />
+          ) : isLoadingError ? (
+            <LoadErrorState art="usernames" onRetry={refetch} />
           ) : (
             <FlatList
               data={listings}
@@ -452,7 +449,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
 
-  tabsWrap: { marginBottom: 8, flexGrow: 0 },
   bannerAction: { color: "#F4F4F5", fontSize: 12, fontWeight: "700", flexShrink: 0 },
 
   searchWrap: {
@@ -513,14 +509,5 @@ const styles = StyleSheet.create({
   cardPriceUnit: { color: "#808089", fontSize: 11, fontWeight: "500", flexShrink: 0 },
   sellerRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   sellerName: { flexShrink: 1, color: "#A1A1AA", fontSize: 11 },
-  sellerBadge: { width: 11, height: 11 },
 
-  emptyText: { color: "#808089", fontSize: 13, textAlign: "center" },
-  retryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.12)",
-  },
-  retryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
 });

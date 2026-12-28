@@ -675,7 +675,7 @@ const FeedScreen = () => {
               ) : null
             }
             ListEmptyComponent={
-              !feedLoading ? feedFailed ? <LoadErrorState onRetry={() => fetchFeedData(0)} /> : (
+              !feedLoading ? feedFailed ? <LoadErrorState art="home" onRetry={() => fetchFeedData(0)} /> : (
                 <View className="items-center py-10">
                   <Text className="text-theme-neutrals-400 text-sm mb-1">{t("feed.noPostsYet")}</Text>
                   <Text className="text-theme-neutrals-500 text-xs mb-2">{t("feed.pullToRefresh")}</Text>
@@ -721,7 +721,7 @@ const FeedScreen = () => {
             feedLoading ? (
               <GridSkeleton />
             ) : feedFailed ? (
-              <LoadErrorState onRetry={() => fetchFeedData(0)} />
+              <LoadErrorState art="home" onRetry={() => fetchFeedData(0)} />
             ) : (
               <View className="items-center py-10">
                 <Text className="text-theme-neutrals-400 text-sm mb-1">{t("feed.noPostsYet")}</Text>

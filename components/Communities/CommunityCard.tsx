@@ -1,6 +1,7 @@
 import React, { memo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import StatusWord from "../ui/StatusWord";
 import EntityCover from "../covers/EntityCover";
 import { storageImageSource } from "../../libs/cdnImage";
 import Icon from "../ui/Icon";
@@ -67,16 +68,14 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
           </Text>
           {community.is_private && <Icon name="Lock" size={12} color={darkCover ? "#fff" : "#808089"} />}
           {isOwner && (
-            <View style={styles.ownerBadge}>
-              <Text style={styles.ownerText}>{t("communities.owner")}</Text>
-            </View>
+            <StatusWord>{t("communities.owner")}</StatusWord>
           )}
         </View>
         {community.description ? (
           <CommunityDescription text={community.description} style={styles.desc} singleLine />
         ) : null}
         {theme === "immersive" && role && !isOwner && (
-          <Text style={styles.joined}>{t("communities.joined", { defaultValue: "Joined" })}</Text>
+          <StatusWord style={styles.joined}>{t("communities.joined", { defaultValue: "Joined" })}</StatusWord>
         )}
         <Text style={styles.members}>
           {memberCountLabel(t, community.member_count)}
@@ -136,18 +135,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0, zIndex: 1 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   name: { color: "#fff", fontSize: 14, fontWeight: "600", flexShrink: 1 },
-  ownerBadge: {
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  ownerText: { color: "#e4e4e7", fontSize: 12, fontWeight: "600" },
   desc: { color: "#fff", fontSize: 12, marginTop: 2 },
-  joined: {
-    alignSelf: "flex-start", marginTop: 4, paddingHorizontal: 8, paddingVertical: 3,
-    backgroundColor: "#103D30", color: "#D1FAE5", borderRadius: 10, fontSize: 12, fontWeight: "600",
-  },
+  joined: { marginTop: 4 },
   members: { color: "#fff", fontSize: 12, marginTop: 4 },
 });
 

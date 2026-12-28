@@ -16,7 +16,7 @@ describe("profile sheet error state", () => {
     expect(errorBranch).toBeGreaterThan(-1);
     expect(errorBranch).toBeLessThan(skeletonBranch);
     expect(content).toContain('t("profile.notFound")');
-    expect(content).toContain('t("profile.unableToLoad")');
+    expect(content).toContain('<LoadErrorState art="profile"');
     expect(content).toContain("failed && onRetry");
   });
 
@@ -54,8 +54,8 @@ describe("profile posts tab load failure", () => {
     const emptyBranch = posts.indexOf('<ProfileEmptyState kind="posts"');
     expect(failedBranch).toBeGreaterThan(-1);
     expect(failedBranch).toBeLessThan(emptyBranch);
-    expect(read("components/Profile/ProfileTabNote.tsx")).toContain("<LoadErrorState message={message || undefined} onRetry={onRetry}");
-    expect(posts).toContain("<ProfileTabError onRetry={() => loadAll()} />");
+    expect(read("components/Profile/ProfileTabNote.tsx")).toContain("<LoadErrorState art={art} onRetry={onRetry}");
+    expect(posts).toContain('<ProfileTabError art="posts" onRetry={() => loadAll()} />');
     expect(posts.match(/setLoadFailed\(true\)/g)).toHaveLength(2);
     expect(posts).toContain("setLoadFailed(false)");
   });

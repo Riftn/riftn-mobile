@@ -158,8 +158,8 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
         </View>
       </PageSection>
       {list.isPending && <PageContentSkeleton />}
-      {list.isError && (
-        <LoadErrorState onRetry={() => void list.refetch()} />
+      {list.isLoadingError && (
+        <LoadErrorState art="arcade" onRetry={() => void list.refetch()} />
       )}
       {list.data && (['games', 'open'] as const).map(key => (
         <PageSection key={key} title={t('games.spend.list_' + key)}>

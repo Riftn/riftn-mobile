@@ -38,6 +38,7 @@ import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import { isMissing } from "../libs/missing";
 import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/gratitude`;
@@ -206,7 +207,10 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     }
   }, [key, queryClient, refetch]);
 
-  if (error) return <PageEmpty icon="arcade" title={t('games.gratitude.notFound')} />;
+  // One missed refresh must not take the board away.
+  if (error && !game) {
+    return isMissing(error) ? <PageEmpty icon="arcade" title={t('games.gratitude.notFound')} /> : <LoadErrorState art="arcade" onRetry={refetch} />;
+  }
   if (!game) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
@@ -508,7 +512,7 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
           </View>
         </PageSection>
       ) : null))}
-      {isLoadingError ? <LoadErrorState onRetry={refetch} /> : !isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty icon="arcade" title={t('games.gratitude.empty2')} /> : null}
+      {isLoadingError ? <LoadErrorState art="arcade" onRetry={refetch} /> : !isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty icon="arcade" title={t('games.gratitude.empty2')} /> : null}
       <Rules />
     </View>
   );

@@ -710,7 +710,7 @@ const TeamPanel: React.FC<{ preview?: TeamOverview }> = ({ preview }) => {
       keyboardShouldPersistTaps="handled"
     >
       {!overview ? (
-        query.isError ? (
+        query.isLoadingError ? (
           <LoadErrorState compact onRetry={() => query.refetch()} />
         ) : (
           <PageContentSkeleton section count={5} style={{ paddingTop: 16 }} />

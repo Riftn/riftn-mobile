@@ -103,7 +103,7 @@ export default function CompanyCareersScreen() {
           {!ours && error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} action={<KitButton label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (
-            <LoadErrorState onRetry={refetch} />
+            <LoadErrorState art="careers" onRetry={refetch} />
           )) : null}
           {company && (
             <>

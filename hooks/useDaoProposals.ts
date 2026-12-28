@@ -199,7 +199,8 @@ export function useDaoProposals() {
   return {
     proposals: proposals.data ?? [],
     isLoading: proposals.isLoading,
-    isError: proposals.isError,
+    // A failed refresh keeps the proposals that are on screen.
+    isLoadingError: proposals.isLoadingError,
     refetch: proposals.refetch,
     myVotes: (myVotes.data ?? {}) as Record<string, 1 | -1>,
     myEligibility: (myEligibility.data ?? {}) as Record<string, number>,

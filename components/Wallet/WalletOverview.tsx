@@ -41,7 +41,7 @@ import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
 import BuyTokensSheet from './BuyTokensSheet';
 import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
-import { useAppTokens, useAppTokensEnabled, useAppTokensSettling } from '../../hooks/useAppTokens';
+import { useAppTokens, useAppTokensEnabled, useAppTokensSettling, useAppTokensUnknown } from '../../hooks/useAppTokens';
 import { tokenLabel, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
 import PageContentSkeleton from '../common/PageContentSkeleton';
@@ -107,6 +107,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   // The app-token ledger supplies the in-app balance and Send action.
   const appTokensOn = useAppTokensEnabled();
   const settling = useAppTokensSettling();
+  const unknown = useAppTokensUnknown();
   const { data: appTokens, refetch: refreshAppTokens } = useAppTokens(appTokensOn || !DIGITAL_PURCHASES_ENABLED);
   // The App Store wallet can show the balance without offering app-token sends.
   const showAppTokens = appTokensOn || (!DIGITAL_PURCHASES_ENABLED && appTokens?.symbol === 'RIFT');
@@ -178,14 +179,14 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <TokenIcon symbol="DHB" />
           {settling
             ? <View style={s.totalRoom}><SkeletonBlock style={s.totalBar} /></View>
-            : <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{appTokensOn && !appTokens ? '—' : format(position)}</Text>}
-          {!settling && !appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
+            : <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{unknown ? '—' : format(position)}</Text>}
+          {!settling && !unknown && !appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
           <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10} style={s.copyAddress}>
             <Text style={[s.muted, { flexShrink: 1 }]}>{t('dpay.walletAddress')}</Text>
             <Icon name="Copy" size={18} color="#aaa" />
           </Pressable>
         </View>
-        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
+        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !unknown && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
         {breakdown && !appTokensOn && <View style={s.sectionGap}>
           <Text style={s.muted}>{t('assets.dhbPositionNote')}</Text>
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}

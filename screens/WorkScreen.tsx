@@ -1,3 +1,4 @@
+import StatusWord from "../components/ui/StatusWord";
 import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { ppvTokenLabel, tokenLabel } from '../libs/token-label';
@@ -75,9 +76,7 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
             {job.platform ? ` · ${job.platform}` : ""}
           </Text>
           {isBoosted && (
-            <View style={styles.badgeBoost}>
-              <Text style={styles.badgeBoostText}>{t("work.boosted")}</Text>
-            </View>
+            <StatusWord>{t("work.boosted")}</StatusWord>
           )}
         </View>
         <View style={{ alignItems: "flex-end" }}>
@@ -133,7 +132,7 @@ export default function WorkScreen() {
   const {
     data: jobs = [],
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
     isRefetching,
   } = useBrowseJobs({
@@ -147,7 +146,7 @@ export default function WorkScreen() {
   // "board is genuinely empty", and fall back to completed bounties for the
   // latter so the page still shows what a bounty looks like.
   const hasFilters = tab !== "all" || currency !== "all" || search.trim().length > 0;
-  const showCompletedFallback = !isLoading && !isError && jobs.length === 0 && !hasFilters;
+  const showCompletedFallback = !isLoading && !isLoadingError && jobs.length === 0 && !hasFilters;
   // Asked for along with the open ones, so an empty list and the finished
   // bounties under it come in together.
   const { data: completedJobs = [], isLoading: completedLoading } = useRecentCompletedJobs(!hasFilters);
@@ -300,8 +299,8 @@ export default function WorkScreen() {
             />
           }
           ListEmptyComponent={
-            isError ? (
-              <LoadErrorState onRetry={() => refetch()} />
+            isLoadingError ? (
+              <LoadErrorState art="bounties" onRetry={() => refetch()} />
             ) : (
             <View>
               <PageEmpty
@@ -393,13 +392,6 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: "row", justifyContent: "space-between", gap: 10, marginBottom: 6 },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, flex: 1 },
   kind: { color: "#A1A1AA", fontSize: 12, lineHeight: 18, flexShrink: 1 },
-  badgeBoost: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.20)",
-  },
-  badgeBoostText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
 
   budget: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   perUnit: { color: "#A1A1AA", fontSize: 12, marginTop: 2 },
@@ -412,35 +404,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 14, rowGap: 6 },
   metaText: { color: "#A1A1AA", fontSize: 12 },
 
-  emptyBlock: { alignItems: "center", paddingVertical: 48 },
-  emptyText: {
-    color: "#A1A1AA",
-    fontSize: 13,
-    marginTop: 12,
-    marginBottom: 16,
-    textAlign: "center",
-    paddingHorizontal: 20,
-  },
   emptyActions: { flexDirection: "row", gap: 10 },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-  },
-  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
-  secondaryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  secondaryBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 
   sectionHeading: {
     color: "#FFFFFF",

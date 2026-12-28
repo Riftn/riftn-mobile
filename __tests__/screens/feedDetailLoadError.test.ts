@@ -35,7 +35,7 @@ describe("post page when the post fails to load", () => {
       detail.indexOf("{/* Repost & Quote stats row */}"),
     );
     expect(header).toContain('loadError === "failed" ? (');
-    expect(header).toContain("<LoadErrorState onRetry={() => fetchData()} />");
+    expect(header).toContain('<LoadErrorState art="posts" onRetry={() => fetchData()} />');
     expect(header).toContain('<PageEmpty icon="posts" title={t("common.postNotFound")} />');
   });
 

@@ -342,7 +342,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   const emptyComponent = loading ? (
     <ProfilePostsLoading cinematic={cinematic} inset={8} />
   ) : loadFailed ? (
-    <ProfileTabError onRetry={() => loadAll()} />
+    <ProfileTabError art="posts" onRetry={() => loadAll()} />
   ) : (
     <ProfileEmptyState kind="posts" title={t("profile.noPostsOrReplies")} />
   );

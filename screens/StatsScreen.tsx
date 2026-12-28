@@ -14,7 +14,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
+import LoadErrorState from "../components/ui/LoadErrorState";
+import { KitButton, PageSection, PageTabs, ThemeIcon } from "../components/page/PageKit";
 import { SceneLine } from "../components/page/tileGlass";
 import DeveloperSection from "../components/Stats/DeveloperSection";
 import FinanceSection from "../components/Stats/FinanceSection";
@@ -350,12 +351,8 @@ export default function StatsScreen() {
       />
       {query.isLoading ? (
         <View style={styles.center}><PageContentSkeleton /></View>
-      ) : query.isError || !query.data ? (
-        <PageEmpty
-          icon="stats"
-          title={t("common.failedToLoad")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => query.refetch()} />}
-        />
+      ) : !query.data ? (
+        <LoadErrorState art="stats" onRetry={query.refetch} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -446,7 +443,6 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   caption: { fontSize: 13, color: "#C4C4CA", lineHeight: 19 },
   gapTop: { marginTop: 8 },
-  barRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 },
   track: { flex: 1, minWidth: 0, height: 6, borderRadius: 3 },
   barPercent: { fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] },
   barCount: { fontSize: 12, fontVariant: ["tabular-nums"] },
@@ -482,8 +478,6 @@ const styles = StyleSheet.create({
   sectionLinkPressed: { opacity: 0.6 },
   grid: { flexDirection: "row", gap: 8 },
   cardHint: { color: "#8B8D90", fontSize: 11 },
-  chartLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
-  chartLabel: { color: "#6F7174", fontSize: 10 },
   source: { color: "#8B8D90", fontSize: 11, lineHeight: 16 },
   empty: { color: "#8B8D90", textAlign: "center", paddingVertical: 60 },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },

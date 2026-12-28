@@ -137,7 +137,7 @@ export function PrivateLiveList({ streamId, data, failed, onRetry }: { streamId:
 export default function PrivateLiveRequestsButton({ streamId }: { streamId: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data, isError, refetch } = usePrivateLiveRequests(streamId, true, open);
+  const { data, isLoadingError, refetch } = usePrivateLiveRequests(streamId, true, open);
   const waiting = data?.waitingCount ?? 0;
   return (
     <>
@@ -154,7 +154,7 @@ export default function PrivateLiveRequestsButton({ streamId }: { streamId: stri
         <KeepDarkScope>
           <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" scrollable dragFromContent maxHeight="72%">
             <View className="px-4 pb-4">
-              <PrivateLiveList streamId={streamId} data={data} failed={isError} onRetry={() => { void refetch(); }} />
+              <PrivateLiveList streamId={streamId} data={data} failed={isLoadingError} onRetry={() => { void refetch(); }} />
             </View>
           </GlassModal>
         </KeepDarkScope>

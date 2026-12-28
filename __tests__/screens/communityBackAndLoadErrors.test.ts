@@ -84,7 +84,7 @@ describe("community page back navigation and load errors", () => {
     expect(errorBranch).toBeGreaterThan(-1);
     expect(errorBranch).toBeLessThan(invite.indexOf("if (failed || !preview || !preview.is_valid) {"));
     const branch = invite.slice(errorBranch, invite.indexOf("if (failed ||", errorBranch));
-    expect(branch).toContain("<LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />");
+    expect(branch).toContain('<LoadErrorState art="communities" onRetry={() => setReloadKey((k) => k + 1)} />');
     expect(branch).toContain("<ScreenHeader");
   });
 

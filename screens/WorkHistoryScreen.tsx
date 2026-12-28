@@ -261,8 +261,8 @@ export default function WorkHistoryScreen() {
         <>
           {active.isLoading ? (
             <PageContentSkeleton count={6} />
-          ) : active.isError ? (
-            <LoadErrorState onRetry={() => active.refetch()} />
+          ) : active.isLoadingError ? (
+            <LoadErrorState art="bounties" onRetry={() => active.refetch()} />
           ) : (
             <FlatList
               data={rows as any[]}
@@ -295,7 +295,6 @@ export default function WorkHistoryScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
 
-  tabRow: { flexGrow: 0 },
 
   searchWrap: {
     flexDirection: "row",
@@ -337,32 +336,4 @@ const styles = StyleSheet.create({
   txRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8 },
   txText: { color: "#808089", fontSize: 11.5 },
 
-  emptyBlock: { alignItems: "center", paddingVertical: 48, paddingHorizontal: 20 },
-  connectTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", marginTop: 12 },
-  emptyText: {
-    color: "#A1A1AA",
-    fontSize: 13,
-    marginTop: 12,
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-  },
-  primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
-  secondaryBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.05)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
-  secondaryBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });

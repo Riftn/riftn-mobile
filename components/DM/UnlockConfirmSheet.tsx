@@ -84,8 +84,8 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         {phase === "done" ? (
           <View style={styles.doneWrap}>
-            <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))} style={styles.doneCircle}>
-              <Icon name="Check" size={28} color="#F9FBFF" />
+            <Animated.View entering={ZoomIn.duration(280).easing(Easing.out(Easing.cubic))} style={styles.doneTick}>
+              <Icon name="Check" size={32} color="#F9FBFF" />
             </Animated.View>
             <Text style={styles.doneTitle}>
               {t("dmPaidLock.unlocked", "Unlocked")}
@@ -152,6 +152,6 @@ const styles = StyleSheet.create({
   priceDhb: { color: "#A6A9AC", fontSize: 12, fontWeight: "500" },
   buttonRow: { flexDirection: "row", gap: 12, marginTop: 4, marginBottom: 8 },
   doneWrap: { alignItems: "center", gap: 6, paddingTop: 12, paddingBottom: 28 },
-  doneCircle: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: "#F9FBFF", alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  doneTick: { marginBottom: 4 },
   doneTitle: { color: "#F9FBFF", fontSize: 18, fontWeight: "800" },
 });

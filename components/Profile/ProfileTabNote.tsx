@@ -65,6 +65,6 @@ export function PlansLoading() {
 }
 
 /** `gutter` is the side padding of the list it stands in. */
-export function ProfileTabError({ message, onRetry, gutter }: { message?: string | null; onRetry: () => void; gutter?: number }) {
-  return <LoadErrorState message={message || undefined} onRetry={onRetry} gutter={gutter} />;
+export function ProfileTabError({ art, onRetry, gutter }: { art: string; onRetry: () => unknown; gutter?: number }) {
+  return <LoadErrorState art={art} onRetry={onRetry} gutter={gutter} />;
 }

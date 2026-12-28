@@ -203,9 +203,7 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
                 <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12 }} onContentSizeChange={(_, height) => setCardHeight(height + 2)}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontSize: 14, fontWeight: "600" }}>{pet.name}</Text>
-                    <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 8, paddingVertical: 2 }}>
-                      <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 10 }}>{t(`streamPet.stage.${pet.stage}`)}</Text>
-                    </View>
+                    <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 12 }}>{t(`streamPet.stage.${pet.stage}`)}</Text>
                   </View>
                   <Text style={{ marginTop: 4, color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 16 }}>{t(mood.key, { hours: mood.hours })}</Text>
                   <View style={{ marginTop: 8, height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.12)" }}>

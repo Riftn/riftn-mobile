@@ -232,7 +232,7 @@ export default function PromptScreen() {
               </ScenePane>
               {weights.length === 0 ? (
                 categoriesLoaded && categories.length === 0 ? (
-                  <LoadErrorState onRetry={() => loadCategories(true)} gutter={side} />
+                  <LoadErrorState art="wand" onRetry={() => loadCategories(true)} gutter={side} />
                 ) : (
                   <PageContentSkeleton style={{ marginTop: 24 }} />
                 )

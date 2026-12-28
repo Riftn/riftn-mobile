@@ -46,7 +46,7 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
   const { requireAuth } = useAuthActions();
   const [open, setOpen] = useState<CommunityEvent | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const { data: events = [], isLoading, isError, refetch } = useQuery({
+  const { data: events = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["community-events", communityId],
     queryFn: () => getCommunityEvents(communityId),
   });
@@ -133,8 +133,8 @@ export default function CommunityEventsTab({ communityId, canCreate, listHeader,
         ListEmptyComponent={
           isLoading ? (
             <PageContentSkeleton section pane count={4} style={{ paddingVertical: 16 }} />
-          ) : isError ? (
-            <LoadErrorState onRetry={refetch} />
+          ) : isLoadingError ? (
+            <LoadErrorState art="events" onRetry={refetch} />
           ) : (
             <PageEmpty
               icon="events"

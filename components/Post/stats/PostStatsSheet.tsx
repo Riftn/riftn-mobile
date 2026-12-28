@@ -34,7 +34,7 @@ export function usePostStats(tokenId: string | number | null | undefined, enable
 export default function PostStatsSheet({ visible, onClose, tokenId }: { visible: boolean; onClose: () => void; tokenId: string | number }) {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
-  const { data, isLoading, isError } = usePostStats(tokenId, visible);
+  const { data, isLoading } = usePostStats(tokenId, visible);
 
   const hourly = data?.hourly;
   const total = hourly ? hourly.signedIn.map((v, i) => v + (hourly.signedOut[i] ?? 0)) : [];
@@ -53,7 +53,7 @@ export default function PostStatsSheet({ visible, onClose, tokenId }: { visible:
 
         {isLoading ? (
           <PageContentSkeleton section shape="figures" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
-        ) : isError || !data ? (
+        ) : !data ? (
           <View style={{ paddingVertical: 24, alignItems: "center", gap: 6 }}>
             <Text style={styles.title}>{t("postStats.unavailableTitle")}</Text>
             <Text style={s.muted}>{t("postStats.unavailableBody")}</Text>

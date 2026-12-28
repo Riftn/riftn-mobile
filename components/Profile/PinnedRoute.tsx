@@ -30,7 +30,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
   const pinsQuery = useProfilePins(address);
   const items: UnifiedFeedItem[] = pinsQuery.data || [];
   const loading = !!address && pinsQuery.isLoading;
-  const error = pinsQuery.error ? ((pinsQuery.error as any)?.message || t("common.failedToLoad")) : null;
+  const failed = pinsQuery.isLoadingError;
   const load = useCallback(() => { pinsQuery.refetch(); }, [pinsQuery]);
 
   const keyExtractor = useCallback(
@@ -41,8 +41,8 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
 
   const emptyComponent = loading ? (
     <ProfilePostsLoading cinematic={cinematic} inset={cinematic ? 8 : 0} />
-  ) : error ? (
-    <ProfileTabError gutter={cinematic ? 0 : 16} message={error} onRetry={load} />
+  ) : failed ? (
+    <ProfileTabError art="pinned" gutter={cinematic ? 0 : 16} onRetry={load} />
   ) : (
     <ProfileEmptyState gutter={cinematic ? 0 : 16} kind="pinned" title={t("profile.noPinnedPosts")} />
   );
@@ -51,7 +51,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
     <MenuViewport>
     <PaneAnimatedFlatList
       ref={listRef}
-      data={error ? NO_ITEMS : items}
+      data={failed ? NO_ITEMS : items}
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => (
         <View style={cinematic ? { paddingHorizontal: 8 } : undefined}>

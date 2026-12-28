@@ -35,6 +35,7 @@ import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { personName } from "../libs/person-name";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
+import { isMissing } from "../libs/missing";
 import { pollLoaded } from "../libs/poll-loaded";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
@@ -197,7 +198,10 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     return fenBoard(game.fen).find((s) => s.piece === king)?.square ?? null;
   }, [game]);
 
-  if (error) return <PageEmpty icon="arcade" title={t('games.chess.notFound')} />;
+  // One missed refresh must not take the board away.
+  if (error && !game) {
+    return isMissing(error) ? <PageEmpty icon="arcade" title={t('games.chess.notFound')} /> : <LoadErrorState art="arcade" onRetry={refetch} />;
+  }
   if (!game) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const flipped = game.you === 'b';
@@ -503,7 +507,7 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
           </View>
         </PageSection>
       ) : null))}
-      {isLoadingError ? <LoadErrorState onRetry={refetch} /> : !isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty icon="arcade" title={t('games.chess.emptyComputer')} /> : null}
+      {isLoadingError ? <LoadErrorState art="arcade" onRetry={refetch} /> : !isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty icon="arcade" title={t('games.chess.emptyComputer')} /> : null}
     </View>
   );
 }

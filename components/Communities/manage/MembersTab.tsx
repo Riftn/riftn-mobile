@@ -1,3 +1,4 @@
+import StatusWord from '../../ui/StatusWord';
 import { useSurfaceDraft, draftIdentity } from '../../../hooks/useSurfaceDraft';
 import LoadErrorState from "../../ui/LoadErrorState";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../../hooks/useSearchFieldMaterial';
@@ -133,22 +134,12 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const renderRoleChip = (member: CommunityMember) => {
     if (member.role === "owner") {
       return (
-        <View style={[styles.chip, styles.chipNeutral]}>
-          <Icon name="Crown" size={11} color="#fff" />
-          <Text style={[styles.chipText, { color: "#d4d4d8" }]}>
-            {t("communities.roles.owner", { defaultValue: "Owner" })}
-          </Text>
-        </View>
+        <StatusWord icon="Crown">{t("communities.roles.owner", { defaultValue: "Owner" })}</StatusWord>
       );
     }
     if (member.role === "admin") {
       return (
-        <View style={[styles.chip, styles.chipNeutral]}>
-          <Icon name="Shield" size={11} color="#A1A1AA" />
-          <Text style={[styles.chipText, { color: "#d4d4d8" }]}>
-            {t("communities.roles.admin", { defaultValue: "Admin" })}
-          </Text>
-        </View>
+        <StatusWord icon="Shield">{t("communities.roles.admin", { defaultValue: "Admin" })}</StatusWord>
       );
     }
     return null;
@@ -286,12 +277,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                     trailing={
                       <View style={styles.trailing}>
                         {isMuted(member) && (
-                          <View style={[styles.chip, styles.chipWarning]}>
-                            <Icon name="VolumeX" size={11} color="#D4D4D8" />
-                            <Text style={[styles.chipText, { color: "#D4D4D8" }]}>
-                              {t("communities.manage.muted", { defaultValue: "Muted" })}
-                            </Text>
-                          </View>
+                          <StatusWord icon="VolumeX">{t("communities.manage.muted", { defaultValue: "Muted" })}</StatusWord>
                         )}
                         {renderRoleChip(member)}
                         {tappable && <Icon name="ChevronRight" size={16} color="#52525b" />}
@@ -416,18 +402,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   searchInput: { flex: 1, color: "#fff", fontSize: 14, padding: 0 },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  chipNeutral: { backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.1)" },
-  chipWarning: { backgroundColor: "rgba(255,255,255,0.12)", borderColor: "rgba(255,255,255,0.3)" },
-  chipText: { fontSize: 11, fontWeight: "600" },
   trailing: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0 },
   // Lines under the name start where the name does, past the 32px avatar.
   underName: { marginLeft: 40, marginTop: -4, marginBottom: 8 },

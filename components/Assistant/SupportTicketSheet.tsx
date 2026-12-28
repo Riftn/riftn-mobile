@@ -143,7 +143,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
   const [description, setDescription] = useSurfaceDraft("components/Assistant/SupportTicketSheet.tsx:description", '');
   const [stepsToReproduce, setStepsToReproduce] = useSurfaceDraft("components/Assistant/SupportTicketSheet.tsx:stepsToReproduce", '');
 
-  const { data, isLoading, isError, refetch } = useMySupportTickets(enabled && visible);
+  const { data, isLoading, isLoadingError, refetch } = useMySupportTickets(enabled && visible);
 
   // Opening the sheet is the user asking "what happened to my ticket", so the
   // answer should not be a minute stale.
@@ -212,7 +212,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
   const canSubmit =
     subject.trim().length >= 3 && description.trim().length >= 20 && !file.isPending;
 
-  const isEmpty = !isLoading && !isError && openTickets.length === 0 && closedTickets.length === 0;
+  const isEmpty = !isLoading && !isLoadingError && openTickets.length === 0 && closedTickets.length === 0;
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="88%">
@@ -316,7 +316,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
 
             {isLoading && <PageContentSkeleton section={false} shape="controls" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />}
 
-            {isError && !isLoading && <LoadErrorState compact onRetry={refetch} />}
+            {isLoadingError && !isLoading && <LoadErrorState compact onRetry={refetch} />}
 
             {isEmpty && <Text style={s.empty}>{t('support.noTickets')}</Text>}
 

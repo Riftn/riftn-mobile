@@ -832,8 +832,8 @@ export default function TVScreen() {
           </ScenePane>
           <ScenePane edge style={styles.chat} />
         </View>
-      ) : channels.isError ? (
-        <LoadErrorState onRetry={channels.refetch} />
+      ) : channels.isLoadingError ? (
+        <LoadErrorState art="tv" onRetry={channels.refetch} />
       ) : (
         <PageEmpty
           icon="tv"

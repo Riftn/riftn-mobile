@@ -613,7 +613,7 @@ const CommunityDetailScreen: React.FC = () => {
       return (
         <View className="flex-1 bg-theme-neutrals-900">
           <ScreenHeader title={t("communities.title")} />
-          <LoadErrorState
+          <LoadErrorState art="communities"
             onRetry={() => {
               setLoading(true);
               void load();
@@ -792,11 +792,11 @@ const CommunityDetailScreen: React.FC = () => {
             </Text>
             {/* The token a chat is gated on: not advertised in the App Store build. */}
             {holderGate && DIGITAL_PURCHASES_ENABLED && (
-              <View style={styles.holderChip}>
+              <View style={styles.factRow}>
                 {isDehubToken(holderGate)
                   ? <Image source={DEHUB_COIN} style={{ width: 14, height: 14 }} contentFit="contain" />
-                  : <Icon name="Coins" size={13} color="#d4d4d8" />}
-                <Text className="text-zinc-300 text-xs">
+                  : <Icon name="Coins" size={13} color="#a1a1aa" />}
+                <Text className="text-zinc-400 text-xs">
                   {t("communities.holderGate.chip", {
                     defaultValue: "Holders only · {{amount}}+",
                     amount: formatHolderAmount(holderGate.min, holderGate.symbol),
@@ -805,18 +805,18 @@ const CommunityDetailScreen: React.FC = () => {
               </View>
             )}
             {kind !== "community" && (
-              <View style={styles.holderChip} testID={`community-kind-${kind}`}>
-                <Icon name={kind === "channel" ? "Megaphone" : "Users"} size={13} color="#d4d4d8" />
-                <Text className="text-zinc-300 text-xs">
+              <View style={styles.factRow} testID={`community-kind-${kind}`}>
+                <Icon name={kind === "channel" ? "Megaphone" : "Users"} size={13} color="#a1a1aa" />
+                <Text className="text-zinc-400 text-xs">
                   {kind === "channel"
                     ? t("communities.newChat.channel", { defaultValue: "Channel" })
                     : t("communities.newChat.group", { defaultValue: "Group" })}
                 </Text>
                 {entryPrice > 0 && showPurchaseOffer && (
                   <>
-                    <Text className="text-zinc-300 text-xs">·</Text>
+                    <Text className="text-zinc-400 text-xs">·</Text>
                     <Image source={DEHUB_COIN} style={{ width: 14, height: 14 }} contentFit="contain" />
-                    <Text className="text-zinc-300 text-xs">
+                    <Text className="text-zinc-400 text-xs">
                       {t("communities.entry.chip", { defaultValue: "{{amount}} to join", amount: `${entryPrice.toLocaleString("en-US")} ${t("tip.tokensUnit", { defaultValue: "tokens" })}` })}
                     </Text>
                   </>
@@ -1337,18 +1337,11 @@ const styles = StyleSheet.create({
   chatOpen: { flex: 1 },
   chatPane: { flex: 1, marginHorizontal: 8, marginBottom: 6, borderRadius: 12, overflow: "hidden" },
   earnStrip: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
-  holderChip: {
+  factRow: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
     gap: 6,
-    marginTop: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    marginTop: 6,
   },
   // Above the words' pane, which the picture hangs over.
   bannerWrap: { height: 140, position: "relative", zIndex: 1 },

@@ -149,7 +149,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
   const more = <KitButton variant="quiet" disabled={feed.isFetching} label={feed.isFetchingNextPage ? t('market.discovery.loading', { defaultValue: 'Loading…' }) : t('nftMarket.loadMore', { defaultValue: 'Load more' })} onPress={d.more} />;
   const empty = d.status === 'loading'
     ? <ScenePane edge><PageContentSkeleton section shape={grid ? 'tiles' : 'rows'} count={grid ? 4 : 8} style={s.waiting} /></ScenePane>
-    : d.status === 'error' ? <LoadErrorState onRetry={() => feed.refetch()} />
+    : d.status === 'error' ? <LoadErrorState art="nftmarket" onRetry={() => feed.refetch()} />
     : d.status ? <PageEmpty icon="nftmarket"
       title={t(`market.discovery.status.${d.status}`, { defaultValue: STATUS[d.status] })}
       action={d.status === 'hidden' ? more : undefined} /> : null;

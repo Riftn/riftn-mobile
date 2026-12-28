@@ -125,7 +125,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
       {loading ? (
         <PageContentSkeleton section shape="grid" columns={3} count={12} style={{ paddingTop: 12 }} />
       ) : chatsFailed || media.isLoadingError ? (
-        <LoadErrorState onRetry={chatsFailed ? refetchChats : media.refetch} />
+        <LoadErrorState art="images" onRetry={chatsFailed ? refetchChats : media.refetch} />
       ) : !items.length ? (
         <PageEmpty
           icon="images"

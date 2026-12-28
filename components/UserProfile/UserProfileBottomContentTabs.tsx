@@ -736,7 +736,7 @@ const UserProfileBottomContentTabsInner: React.FC<
               keyExtractor={planKey}
               renderItem={renderPlan}
               ListEmptyComponent={!plansRead ? <View style={PLAN_ROW_STYLE}><PlansLoading /></View>
-                : plansRead.failed ? <ProfileTabError onRetry={() => setLoadedPlans(null)} />
+                : plansRead.failed ? <ProfileTabError art="subscriptions" onRetry={() => setLoadedPlans(null)} />
                 : <ProfileEmptyState kind="subscribers" title={t("profile.noPlans")} />}
               scrollEnabled={scrollEnabled}
               onScroll={scrollHandler}

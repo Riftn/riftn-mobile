@@ -167,11 +167,9 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
               </View>
             )}
             {data.bestStreakWeeks > 0 && (
-              <View className="rounded-full border border-white/10 px-2.5 py-1">
-                <Text className="text-white/50 text-[11px]">
-                  {t("live.progress.bestStreak", { count: data.bestStreakWeeks })}
-                </Text>
-              </View>
+              <Text className="text-theme-neutrals-400 text-xs">
+                {t("live.progress.bestStreak", { count: data.bestStreakWeeks })}
+              </Text>
             )}
           </View>
         )}
@@ -323,9 +321,7 @@ const RecentList: React.FC<{ progress: StreamerProgress; locale: string }> = ({ 
               {s.qualified ? (
                 <Text className="text-white/80 text-xs ml-2">{t("live.progress.xp", { xp: `+${s.minutes}` })}</Text>
               ) : (
-                <View className="rounded-full border border-white/10 px-2 py-0.5 ml-2">
-                  <Text className="text-white/50 text-[11px]">{t("live.progress.notCounted")}</Text>
-                </View>
+                <Text className="text-theme-neutrals-400 text-xs ml-2">{t("live.progress.notCounted")}</Text>
               )}
             </View>
           ))}

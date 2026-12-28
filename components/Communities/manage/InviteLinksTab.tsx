@@ -1,3 +1,4 @@
+import StatusWord from '../../ui/StatusWord';
 import { translateCopy as _translateCopy } from '../../../i18n/copy';
 import { useSurfaceDraft, draftIdentity } from '../../../hooks/useSurfaceDraft';
 /**
@@ -152,18 +153,9 @@ const InviteRow: React.FC<InviteRowProps> = ({ invite, busy, onCopy, onShare, on
 
       <View className="flex-row flex-wrap items-center gap-2 mt-2.5">
         <Text className="text-zinc-400 text-xs">
-          {t("communities.manage.inviteUses", { defaultValue: "{{n}} joined", n: invite.uses })}
+          {[t("communities.manage.inviteUses", { defaultValue: "{{n}} joined", n: invite.uses }), ...meta].join(" · ")}
         </Text>
-        {meta.map((label) => (
-          <View key={label} style={styles.chip}>
-            <Text style={styles.chipText}>{label}</Text>
-          </View>
-        ))}
-        {inactive && (
-          <View style={[styles.chip, styles.chipMuted]}>
-            <Text style={[styles.chipText, styles.chipMutedText]}>{stateLabel}</Text>
-          </View>
-        )}
+        {inactive && <StatusWord>{stateLabel}</StatusWord>}
       </View>
 
       {!inactive && (
@@ -453,15 +445,4 @@ const styles = StyleSheet.create({
   choiceActive: { backgroundColor: "#fff", borderColor: "#fff" },
   choiceText: { color: "#a1a1aa", fontSize: 12, fontWeight: "600" },
   choiceTextActive: { color: "#000" },
-  chip: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  chipText: { color: "#a1a1aa", fontSize: 11 },
-  chipMuted: { backgroundColor: "rgba(255,255,255,0.12)", borderColor: "rgba(255,255,255,0.25)" },
-  chipMutedText: { color: "#F4F4F5" },
 });

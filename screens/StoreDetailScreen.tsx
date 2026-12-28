@@ -64,14 +64,14 @@ export default function StoreDetailScreen() {
   const {
     data: store,
     isLoading: storeLoading,
-    isError: storeError,
+    isLoadingError: storeError,
     refetch: refetchStore,
     isRefetching: storeRefetching,
   } = useStoreById(storeId);
   const {
     data: listings = [],
     isLoading,
-    isError: listingsError,
+    isLoadingError: listingsError,
     refetch,
     isRefetching,
   } = useStoreListings(storeId);
@@ -173,7 +173,7 @@ export default function StoreDetailScreen() {
       {storeLoading || (isLoading && listings.length === 0) ? (
         <PageContentSkeleton shape="tiles" count={6} />
       ) : storeError && !store ? (
-        <LoadErrorState onRetry={onRefresh} />
+        <LoadErrorState art="stores" onRetry={onRefresh} />
       ) : store === null ? (
         <PageEmpty
           icon="stores"
@@ -204,7 +204,7 @@ export default function StoreDetailScreen() {
           }
           ListEmptyComponent={
             listingsError ? (
-              <LoadErrorState gutter={H_PADDING} onRetry={refetch} />
+              <LoadErrorState art="stores" gutter={H_PADDING} onRetry={refetch} />
             ) : (
               <PageEmpty gutter={H_PADDING} icon="stores" title={t("stores.noActiveListings")} />
             )

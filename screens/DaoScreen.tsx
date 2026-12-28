@@ -353,8 +353,6 @@ const styles = StyleSheet.create({
   hint: { color: "#71717A", fontSize: 12, lineHeight: 17 },
   body: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
   power: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
-  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 2, paddingTop: 6 },
   row: {
     flexDirection: "row",
     alignItems: "center",

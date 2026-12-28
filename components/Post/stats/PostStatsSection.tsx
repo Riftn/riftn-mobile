@@ -266,7 +266,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   range?: StatsRange;
 }) {
   const { t, i18n } = useTranslation();
-  const { data, isLoading, isError } = usePostStats(tokenId);
+  const { data, isLoading } = usePostStats(tokenId);
   // One custom range for Overview and Reach, so switching tabs keeps it.
   const [pickedDays, setPickedDays] = useState<DayWindow | null>(null);
   const best = useQuery({ queryKey: ["post-stats-best-times"], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === "all" || part === "audience" });
@@ -274,7 +274,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
 
   if (part === "earnings" && !canReadEarnings) return null;
   if (isLoading) return <PageContentSkeleton section shape="figures" count={4} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />;
-  if (isError || !data) return null;
+  if (!data) return null;
 
   const { reach, engagement, watching, followers, money, usual, hourly } = data;
   const custom = pickedDays ?? defaultCustomDays(data.daily?.days ?? []);

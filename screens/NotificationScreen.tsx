@@ -2,6 +2,7 @@ import ReplyThreadSettings from "../components/Notifications/ReplyThreadSettings
 import NotificationMuteSheet, { canOpenNotificationMute } from "../components/Notifications/NotificationMuteSheet";
 import { ReminderNote } from "../components/Notifications/NotificationKeepOptions";
 import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from "../hooks/useNotificationKeeps";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import { createSteadyTap } from "../libs/steady-tap";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
@@ -43,7 +44,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageTabs } from "../components/page/PageKit";
 import { useOpenPage } from "../components/page/openPage";
 import { 
   getNotifications, 
@@ -3002,11 +3003,7 @@ const NotificationScreen = () => {
   const ListEmpty = useMemo(() => {
     if (loadError) {
       return (
-        <PageEmpty
-          icon="notifications"
-          title={t("common.failedToLoad")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={onRefresh} />}
-        />
+        <LoadErrorState art="notifications" onRetry={onRefresh} />
       );
     }
     if (searchQuery) {

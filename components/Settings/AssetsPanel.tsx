@@ -35,7 +35,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
 import { formatCompactNumber } from '../../libs/numbers.util';
 import { dhbPosition } from '../../libs/dhb-position';
-import { useAppTokens, useAppTokensEnabled, useAppTokensSettling } from '../../hooks/useAppTokens';
+import { useAppTokens, useAppTokensEnabled, useAppTokensSettling, useAppTokensUnknown } from '../../hooks/useAppTokens';
 import { isChainAASupported } from '../../libs/wallet-core/smart-account';
 import { forgetLocalWalletForIdentity } from '../../libs/identity-wallet';
 import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
@@ -46,7 +46,7 @@ import PageContentSkeleton from '../common/PageContentSkeleton';
 import SheetEmpty from '../ui/SheetEmpty';
 
 function OwnershipList({ query, rows, empty, unavailable = false }: {
-  query: { isError: boolean; refetch: () => void };
+  query: { isLoadingError: boolean; refetch: () => void };
   rows: { key: string; label: string }[] | undefined;
   empty: React.ReactNode;
   unavailable?: boolean;
@@ -54,7 +54,7 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
   const { t } = useTranslation();
   const [limit, setLimit] = useState(5);
   if (unavailable) return <Text style={authText.body}>{t('postInfo.unavailable')}</Text>;
-  if (query.isError) return (
+  if (query.isLoadingError) return (
     <LoadErrorState compact onRetry={query.refetch} />
   );
   if (!rows) return <PageContentSkeleton section={false} shape="controls" count={2} style={{ paddingHorizontal: 16, paddingVertical: 8 }} />;
@@ -135,6 +135,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const appTokensOn = useAppTokensEnabled();
   const { data: appTokens } = useAppTokens(appTokensOn);
   const settling = useAppTokensSettling();
+  const unknown = useAppTokensUnknown();
   const dhbBalance = appTokensOn
     ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
     : legacyDhb;
@@ -215,7 +216,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
         <Divider />
         <SettingsLinkRow
           icon="Coins"
-          label={settling ? ' ' : t('settings.tokenBalanceAmount', { amount: formatCompactNumber(dhbBalance) })}
+          label={settling ? ' ' : t('settings.tokenBalanceAmount', { amount: unknown ? '—' : formatCompactNumber(dhbBalance) })}
           description={t('settings.dhbBalanceIncludesStaked')}
           onPress={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
         />

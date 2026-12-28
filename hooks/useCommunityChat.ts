@@ -82,7 +82,7 @@ export function useCommunityChat(
   const hiddenKey = useMemo(() => ["community-chat-hidden", communityId, walletAddress?.toLowerCase() ?? ""], [communityId, walletAddress]);
   const { data: hiddenIds } = useQuery({
     queryKey: hiddenKey,
-    queryFn: () => hiddenCommunityMessageIds(walletAddress!, communityId!).catch(() => [] as string[]),
+    queryFn: () => hiddenCommunityMessageIds(walletAddress!, communityId!),
     enabled: !!communityId && !!walletAddress,
     staleTime: 5 * 60_000,
   });

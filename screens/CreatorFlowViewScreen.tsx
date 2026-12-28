@@ -108,7 +108,7 @@ export default function CreatorFlowViewScreen() {
       {!flow ? (
         <View style={{ flex: 1 }}>
           {(routeOwn ? owned.isLoadingError : shared.isLoadingError && !isMissing(shared.error)) ? (
-            <LoadErrorState onRetry={routeOwn ? owned.refetch : shared.refetch} />
+            <LoadErrorState art="creator" onRetry={routeOwn ? owned.refetch : shared.refetch} />
           ) : shared.isError || routeOwn && !owned.isLoading ? (
             <PageEmpty icon="creator" title={t("creatorFlow.notFound")} />
           ) : (

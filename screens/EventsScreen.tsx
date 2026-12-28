@@ -176,7 +176,7 @@ export default function EventsScreen() {
   }, [linkedNumber]);
 
   const onUpcoming = filter === "upcoming";
-  const { data: events = NO_EVENTS, isLoading, isError, refetch, isRefetching } = useQuery({
+  const { data: events = NO_EVENTS, isLoading, isLoadingError, refetch, isRefetching } = useQuery({
     queryKey: ["events", filter, wallet],
     queryFn: () => getEvents(filter, wallet),
     refetchInterval: pollLoaded(onUpcoming ? REFRESH_MS : false),
@@ -299,8 +299,8 @@ export default function EventsScreen() {
 
       {isLoading ? (
         <PageContentSkeleton count={6} />
-      ) : isError ? (
-        <LoadErrorState onRetry={refetch} />
+      ) : isLoadingError ? (
+        <LoadErrorState art="events" onRetry={refetch} />
       ) : (
         <FlatList
           data={onUpcoming ? NO_EVENTS : events}
