@@ -239,6 +239,7 @@ const ArcadeScreen = () => {
 
   const openPlace = (id: string, href: string) => {
     if (id === SQUARE.slug) { setSquareOpen(true); return; }
+    if (href.startsWith("https://")) { void Linking.openURL(href); return; }
     const link = LINK_GAMES.find((game) => arcadeListingSlug(game) === id);
     if (link) navigation.navigate(link.screen);
     else if (href.startsWith("/arcade/correspondence-chess")) navigation.navigate(ScreenNames.CorrespondenceChess, href.includes("play=computer") ? { play: "computer" } : undefined);
@@ -259,6 +260,7 @@ const ArcadeScreen = () => {
           kids={kids}
           covered={squareOpen}
           onBack={leave}
+          onHome={() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })}
           onList={() => choose("list")}
           onFailed={() => setAble(false)}
           onGame={openPlace}
