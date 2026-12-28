@@ -101,6 +101,12 @@ export function createPublicChatUnreadStore(storage: {
       save(account, state);
       return true;
     },
+    /** A line taken down is nothing left to read. */
+    forget(account: string, id: string) {
+      if (!account || !id) return;
+      const state = stateFor(account);
+      if (state.unread.delete(id)) save(account, state);
+    },
     markRead(account: string, at = Date.now()) {
       if (!account) return;
       const state = stateFor(account);

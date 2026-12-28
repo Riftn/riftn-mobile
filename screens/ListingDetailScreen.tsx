@@ -48,7 +48,7 @@ import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { DhbCoin } from "../components/common/DhbCoin";
-import { readVariants, variantPrice } from "../libs/store-variants";
+import { readVariants, usdText, variantPrice } from "../libs/store-variants";
 import { useSellerTakesMessages } from "../hooks/useSellerTakesMessages";
 import {
   useStoreListing,
@@ -65,11 +65,6 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import LoadErrorState from "../components/ui/LoadErrorState";
 
 /** Listings settle in DHB on Base, matching web's ListingDetailDrawer. */
-
-function money(n: number): string {
-  const v = Number(n) || 0;
-  return `$${v.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 
 const ListingImage: React.FC<{ uri: string; width: number; height: number }> = ({ uri, width, height }) => {
@@ -293,7 +288,7 @@ export default function ListingDetailScreen() {
           <Text style={styles.title}>{listing.title}</Text>
 
           <View style={styles.priceRow}>
-            <Text style={styles.priceUsd}>{money(priceUsd)}</Text>
+            <Text style={styles.priceUsd}>{usdText(priceUsd)}</Text>
             {priceDhb > 0 && (
               <Text style={styles.priceDhb}>≈ {priceDhb.toLocaleString(appLocale())} <DhbCoin /></Text>
             )}
@@ -321,7 +316,7 @@ export default function ListingDetailScreen() {
                       <View style={[styles.option, selected && { backgroundColor: kit.activeBg, borderColor: kit.activeBg }]}>
                         <Text style={[styles.optionText, selected && { color: kit.activeInk }]}>
                           {v.label}
-                          {v.price != null ? `  ${money(v.price)}` : ""}
+                          {v.price != null ? `  ${usdText(v.price)}` : ""}
                           {out ? ` · ${t("stores.soldOut")}` : ""}
                         </Text>
                       </View>

@@ -483,6 +483,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
       {/* Share — carries reposts + link copies; bolder once reposted. */}
       <AnimatedActionButton
         onPress={onShare}
+        tapWhileScrolling
         accessibilityLabel={t("feedCard.shareAndRepost")}
         iconName="Share2"
         iconNode={shareIconNode}
@@ -497,6 +498,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
       />
       <AnimatedActionButton
         onPress={onComment}
+        tapWhileScrolling
         onPressIn={onCommentPressIn}
         accessibilityLabel={t("postInfo.comments")}
         iconName="MessageSquare"
@@ -554,6 +556,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
       </View>
       <AnimatedActionButton
         onPress={onSave}
+        tapWhileScrolling
         accessibilityLabel={t("feedCard.saveToLibrary")}
         iconName="Bookmark"
           iconSize={FEED_ICON_SIZE.bookmark}
@@ -564,6 +567,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
       />
       <AnimatedActionButton
         onPress={onInfo}
+        tapWhileScrolling
         accessibilityLabel={t("feedCard.postDetails")}
         iconName="Info"
         iconSize={FEED_ICON_SIZE.info}

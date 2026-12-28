@@ -49,6 +49,7 @@ import BlockedAccountsModal from '../components/Settings/BlockedAccountsModal';
 import MutedAccountsModal from '../components/Settings/MutedAccountsModal';
 import HiddenAccountsModal from '../components/Settings/HiddenAccountsModal';
 import NotInterestedAccountsModal from '../components/Settings/NotInterestedAccountsModal';
+import CloseFriendsModal from '../components/Settings/CloseFriendsModal';
 import KeywordFiltersModal from '../components/Settings/KeywordFiltersModal';
 import { getAiScrapingPreference, type AiScrapingPreference } from '../libs/ai-scraping';
 import { getShowOnline } from '../libs/online-presence';
@@ -179,6 +180,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [hiddenModalVisible, setHiddenModalVisible] = useState(false);
   const [notInterestedModalVisible, setNotInterestedModalVisible] = useState(false);
   const [mutedWordsVisible, setMutedWordsVisible] = useState(false);
+  const [closeFriendsVisible, setCloseFriendsVisible] = useState(false);
   useBlockedAuthorsVersion();
   const blockedCount = blockedAuthorCount();
 
@@ -1069,6 +1071,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           </SettingsAnchor>
           <Divider />
           <SettingsLinkRow
+            icon="Star"
+            label={t('stories.closeFriends')}
+            onPress={() => setCloseFriendsVisible(true)}
+          />
+          <Divider />
+          <SettingsLinkRow
             icon="EyeOff"
             label={t('hiddenAccounts.title')}
             onPress={() => setHiddenModalVisible(true)}
@@ -1116,6 +1124,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         visible={mutedModalVisible}
         onClose={() => setMutedModalVisible(false)}
       />
+
+      <CloseFriendsModal visible={closeFriendsVisible} onClose={() => setCloseFriendsVisible(false)} />
 
       <KeywordFiltersModal visible={mutedWordsVisible} onClose={() => setMutedWordsVisible(false)} />
 

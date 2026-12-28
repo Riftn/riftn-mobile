@@ -52,7 +52,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIVE_RED } from "../common/LiveDot";
 import { ColourfulRoomFrame } from "./ColourfulRoomFrame";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_WASH } from "../../theme/minimal";
-import { KitButton, PageSection } from "../page/PageKit";
+import { KitButton, PageSection, useGutter } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 
@@ -283,6 +283,7 @@ export const LiveStageCard: React.FC<{
   onEnd?: () => void;
 }> = ({ space, isCurrent, isMine, isBusy = false, onOpen, onEnd }) => {
   const { t } = useTranslation();
+  const gutter = useGutter();
   const { isMinimal, themeChoice } = useAppTheme();
   const colourful = themeChoice === COLOURFUL;
   const heads = Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0));
@@ -350,13 +351,30 @@ export const LiveStageCard: React.FC<{
       </Text>
     </View>
   );
+  const tools = (
+    <View style={[styles.topActions, !colourful && styles.metaTools]}>
+      <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
+        style={[styles.iconBtn, !colourful && styles.bareTool, isMinimal && m.outline]} accessibilityRole="button"
+        accessibilityLabel={t("stages.shareStage")}>
+        <Icon name="Share2" size={colourful ? 15 : 18} color="rgba(255,255,255,0.6)" />
+      </TouchableOpacity>
+      {!!onEnd && (
+        <TouchableOpacity onPress={confirmEnd} hitSlop={8}
+          style={[styles.endBtn, isMinimal && m.outline]} accessibilityRole="button"
+          accessibilityLabel={t("stages.endThisStage")}>
+          <Text style={styles.endText}>{t("stages.end")}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
   const roomMeta = (!separateAudience || space.entry_locked || !!space.topic) && (
-    <View style={colourful ? styles.roomMeta : [styles.liveMeta, isMinimal && m.body]}>
+    <View style={colourful ? styles.roomMeta : [styles.liveMeta, { paddingHorizontal: gutter }, isMinimal && m.body]}>
       {!colourful && liveBadge}
       {space.entry_locked && <Text style={styles.stageFlag}>{stageRoomLabel(t, 'entryLocked')}</Text>}
       {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
       {!separateAudience && audienceLabel}
       {!separateAudience && faces}
+      {!colourful && tools}
     </View>
   );
 
@@ -374,27 +392,14 @@ export const LiveStageCard: React.FC<{
       <KitButton style={colourful ? styles.roomJoin : undefined} label={action} onPress={onOpen} disabled={isBusy}
         gradient={colourful ? ['#5947cd', '#7136b8'] : undefined}
         icon={isBusy ? <ActivityIndicator size="small" color={colourful ? '#FFFFFF' : undefined} /> : colourful ? <Icon name="Mic" size={16} color="#FFFFFF" /> : undefined} />
-      <View style={styles.topActions}>
-        <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
-          style={[styles.iconBtn, isMinimal && m.outline]} accessibilityRole="button"
-          accessibilityLabel={t("stages.shareStage")}>
-          <Icon name="Share2" size={15} color="rgba(255,255,255,0.6)" />
-        </TouchableOpacity>
-        {!!onEnd && (
-          <TouchableOpacity onPress={confirmEnd} hitSlop={8}
-            style={[styles.endBtn, isMinimal && m.outline]} accessibilityRole="button"
-            accessibilityLabel={t("stages.endThisStage")}>
-            <Text style={styles.endText}>{t("stages.end")}</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      {colourful && tools}
     </View>
   );
 
   return (
     <ColourfulRoomFrame id={space.id} live>
     <PageSection flush style={isMine ? (isMinimal ? m.cardMine : styles.cardMine) : undefined}>
-      <View style={[styles.liveRow, isMinimal && m.body, colourful && styles.roomHeader]}>
+      <View style={[styles.liveRow, { paddingHorizontal: gutter }, isMinimal && m.body, colourful && styles.roomHeader]}>
         {!colourful && artwork}
         <View style={styles.liveInfo}>
           {colourful && liveBadge}
@@ -765,9 +770,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexWrap: "wrap",
     gap: 9,
-    paddingHorizontal: 12,
-    paddingBottom: 10,
+    paddingBottom: 8,
   },
+  metaTools: { marginLeft: "auto" },
+  bareTool: { backgroundColor: "transparent" },
   roomHeader: { paddingBottom: 10 },
   roomBadge: { alignSelf: "flex-start", borderRadius: 99, backgroundColor: "#C71942", paddingHorizontal: 8, paddingVertical: 2 },
   roomRadioBadge: { backgroundColor: "#036797" },

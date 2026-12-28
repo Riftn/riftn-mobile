@@ -32,6 +32,7 @@
 import { globalReactions } from '../libs/global-chat-reactions';
 import { useCallback, useEffect, useRef } from 'react';
 import { publicChatUnread } from './usePublicChatUnread';
+import { isAuthorBlocked } from '../libs/blocked-authors';
 import { AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { io, Socket } from 'socket.io-client';
@@ -196,7 +197,10 @@ export function usePublicChatAlerts() {
 
       const index = globalReactions(me, 'global');
       socket.on('livechat:reactionUpdated', ({ messageId, reactions }) => index?.reaction(messageId, reactions));
-      socket.on('livechat:messageDeleted', ({ messageId }) => index?.forget(messageId));
+      socket.on('livechat:messageDeleted', ({ messageId }) => {
+        index?.forget(messageId);
+        publicChatUnread.forget(me, messageId);
+      });
       const track = (raw: LiveChatMessageData) => {
         if (!raw) return false;
         const from = (raw.sender?.address || raw.senderAddress || '').toLowerCase();
@@ -205,11 +209,14 @@ export function usePublicChatAlerts() {
         // so the badge never lit and no alert ever fired.
         const id = raw._id || (raw as { id?: string }).id || '';
         if (!raw.roomId || raw.roomId === 'global') index?.observe(id, from, raw.reactions, raw.isDeleted || !!raw.deletedAt);
+        const gone = raw.isDeleted || !!raw.deletedAt;
+        if (gone) publicChatUnread.forget(me, id);
         return publicChatUnread.record(me, {
           id,
           createdAt: raw.createdAt,
           sender: from,
-          excluded: raw.isDeleted || raw.messageType === 'system' || isAssistantAddress(from),
+          // The room doesn't show these, so they are not waiting to be read.
+          excluded: gone || raw.messageType === 'system' || isAssistantAddress(from) || isAuthorBlocked(from),
         });
       };
       socket.on('livechat:roomJoined', (data: { messages?: LiveChatMessageData[] }) => {

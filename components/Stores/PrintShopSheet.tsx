@@ -328,7 +328,7 @@ function ProductRow({ row, storeId, provider, listings }: { row: PrintShopRow; s
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.strong} numberOfLines={1}>{row.title}</Text>
-          <Text style={styles.small}>{t("printShop.options", { n: row.options })}</Text>
+          {row.options > 1 ? <Text style={styles.small}>{t("printShop.options", { n: row.options })}</Text> : null}
         </View>
         <KitButton
           fit variant={listed ? "quiet" : "primary"} disabled={!listingId || add.isPending || (price !== null && !(Number(price) > 0))}

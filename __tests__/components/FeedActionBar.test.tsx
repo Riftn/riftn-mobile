@@ -67,13 +67,16 @@ it('matches the filled heart to the outline inside the same post icon slot', () 
   view.unmount();
 });
 
-it('keeps the heart tap away from the card behind it, which would open the post', () => {
+it('keeps every tap away from the card behind it, which would open the post', () => {
   const view = render(<FeedActionBar {...props()} />);
-  const claims = view.UNSAFE_getByType('NativeTapPressable' as any).parent;
-  expect(claims?.props.onStartShouldSetResponder()).toBe(true);
-  // Same reach as the button, or its edges would still open the post.
-  expect(claims?.props.hitSlop).toEqual(view.UNSAFE_getByType('NativeTapPressable' as any).props.hitSlop);
-  view.unmount();
+  const buttons = view.UNSAFE_getAllByType('NativeTapPressable' as any);
+  // Share, comment, heart, save, info: each answers while the feed is still gliding.
+  expect(buttons).toHaveLength(5);
+  for (const button of buttons) {
+    expect(button.parent?.props.onStartShouldSetResponder()).toBe(true);
+    // Same reach as the button, or its edges would still open the post.
+    expect(button.parent?.props.hitSlop).toEqual(button.props.hitSlop);
+  }
 });
 
 describe('with the heart switched off (thumbs opt-out)', () => {

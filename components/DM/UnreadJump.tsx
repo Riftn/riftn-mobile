@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import Svg, { Path } from "react-native-svg";
 import { HEART_PATH } from "../ui/HeartIcon";
+import { useFlatPage } from "../page/openPage";
 import { useAppTheme } from "../../context/ThemeContext";
 
 // Solid fills, written as hsla() so the System Light colour pass leaves them
@@ -38,13 +39,15 @@ const COUNT_SLIDE = LinearTransition.springify().damping(20).stiffness(240);
  */
 export const UnreadMarker = memo(function UnreadMarker({ count }: { count: number }) {
   const { t } = useTranslation();
+  // Only a picture behind the chat needs a ground under the words.
+  const flat = useFlatPage();
   const label = count === 1
     ? t("messages.unreadMarkerOne", { defaultValue: "1 unread message" })
     : t("messages.unreadMarkerMany", { defaultValue: "{{value}} unread messages", value: formatUnreadCount(count) });
   return (
     <View className="flex-row items-center py-3 px-1" pointerEvents="none" accessibilityRole="text" accessibilityLabel={label}>
       <View className="h-px flex-1 bg-white/25" style={{ opacity: 0.9 }} />
-      <View className="dark-surface mx-3 flex-row items-center rounded-full bg-black/55 px-3 py-1">
+      <View className={`mx-3 flex-row items-center px-3 py-1 ${flat ? "" : "dark-surface rounded-[8px] bg-black/55"}`}>
         <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-white/80" />
         <Text className="text-[11px] font-semibold text-white/90" style={{ letterSpacing: 0.3 }}>{label}</Text>
       </View>

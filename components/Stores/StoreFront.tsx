@@ -44,5 +44,5 @@ export default function StoreFront({ listings, width, onOpen, buttonLabel, onOpe
       </>
     ),
   }));
-  return <ShowHero label={t("screens.stores")} onBroken={(id) => setBroken((ids) => [...ids, id])} slides={slides} />;
+  return <ShowHero framed label={t("screens.stores")} onBroken={(id) => setBroken((ids) => [...ids, id])} slides={slides} />;
 }

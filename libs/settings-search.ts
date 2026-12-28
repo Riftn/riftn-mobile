@@ -135,6 +135,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'account-security', label: 'Linked wallets', labelKey: 'linkedWallets.title', keywords: 'linked several multiple wallets combine count tokens leaderboard rank badge ledger metamask' },
   { tab: 'privacy', anchor: 'account-security', label: 'Active sessions', labelKey: 'settings.activeSessions', keywords: 'devices logged in revoke' },
   { tab: 'privacy', anchor: 'account-security', label: 'Blocked accounts', labelKey: 'settings.blockedAccounts', keywords: 'block unblock mute not interested fewer hidden' },
+  { tab: 'privacy', anchor: 'account-security', label: 'Close friends', labelKey: 'stories.closeFriends', keywords: 'close friends story stories audience list who can see' },
   { tab: 'privacy', anchor: 'account-security', label: 'Muted words', labelKey: 'keywordFilters.title', keywords: 'filter keyword word phrase hide spoiler mute' },
   { tab: 'privacy', anchor: 'your-data', label: 'Your Data', labelKey: 'settings.yourData', keywords: 'export download import gdpr' },
 
