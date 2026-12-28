@@ -95,7 +95,7 @@ export default function ReachSources({ stats, range, custom: shared, onCustom }:
   const e = w.engaged;
   const kind = stats.engaged?.kind ?? null;
   const reading = kind === "read";
-  const rows = sourceRows(r.bySource || {});
+  const rows = sourceRows(r.bySource || {}, sources.ranges?.all?.bySource);
   const dateOpts = { day: "numeric", month: "short", year: "numeric" } as const;
   const since = formatPostDate(new Date(sources.since), i18n.language, dateOpts);
   const dayLabel = (d: string) => formatPostDate(new Date(`${d}T12:00:00Z`), i18n.language, { day: "numeric", month: "short" });
@@ -173,7 +173,7 @@ export default function ReachSources({ stats, range, custom: shared, onCustom }:
         {rows.length ? (
           <View style={{ gap: 12 }} testID="reach-sources">
             <View style={[s.track, { gap: 2 }]}>
-              {rows.map((row, i) => (
+              {rows.filter(row => row.n > 0).map((row, i) => (
                 <View key={row.key} style={{ height: "100%", width: `${Math.max(row.pct, 1)}%`, backgroundColor: "#FFFFFF", opacity: fade(i) }} />
               ))}
             </View>

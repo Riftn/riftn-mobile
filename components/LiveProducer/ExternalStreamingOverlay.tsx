@@ -7,6 +7,7 @@ import { truncate } from '../../libs/strings.util';
 import { LIVEPEER_RTMP_SERVER } from '../../config/constants';
 import { encoderCredentials } from '../../libs/live-ingest';
 import { Copy } from "../ui/cut-icons";
+import Icon from "../ui/Icon";
 import Wifi from 'lucide-react-native/dist/esm/icons/wifi';
 import { useUser } from '../../context/AuthContext';
 import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.utils';
@@ -174,11 +175,12 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
       {/* Alerts and widgets live beside the key: the OBS overlay link is set up there. */}
       <TouchableOpacity
         onPress={() => navigation.navigate(ScreenNames.LiveStudio)}
-        className="mt-4 w-full max-w-xs flex-row items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2"
+        className="mt-4 h-11 w-full max-w-xs flex-row items-center justify-between gap-3"
         activeOpacity={0.85}
+        accessibilityRole="button"
       >
-        <Text className="flex-1 text-white text-xs font-medium">{t('liveStudio.settingsLinkTitle')}</Text>
-        <Text className="text-white text-xs font-semibold">{t('liveStudio.open')}</Text>
+        <Text className="flex-1 text-white text-sm font-medium">{t('liveStudio.settingsLinkTitle')}</Text>
+        <Icon name="ChevronRight" size={16} color="#A6A9AC" />
       </TouchableOpacity>
 
       {isLive && onHide ? (

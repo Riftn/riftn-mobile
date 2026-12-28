@@ -41,11 +41,19 @@ import SheetEmpty from "../ui/SheetEmpty";
 // numbers, so each formatter is built once per locale.
 const numFormats = new Map<string | undefined, Intl.NumberFormat>();
 const usdFormats = new Map<string | undefined, Intl.NumberFormat>();
+const eachFormats = new Map<string | undefined, Intl.NumberFormat>();
 const relFormats = new Map<string | undefined, Intl.RelativeTimeFormat>();
 const num = (v: number) => {
   const locale = appLocale();
   let f = numFormats.get(locale);
   if (!f) numFormats.set(locale, (f = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 })));
+  return f.format(v);
+};
+// One token costs a fraction of a cent: three digits that mean something, never "$0".
+const each = (v: number) => {
+  const locale = appLocale();
+  let f = eachFormats.get(locale);
+  if (!f) eachFormats.set(locale, (f = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 })));
   return f.format(v);
 };
 const usd = (v: number) => {
@@ -154,7 +162,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
                 {num(proposal.dhb_amount ?? 0)} <DhbCoin size={13} />
               </Text>
               <Text style={styles.faint}>
-                {usd(proposal.total_usd ?? 0)} · ${num(proposal.price_usd ?? 0)}
+                {usd(proposal.total_usd ?? 0)} · ${each(proposal.price_usd ?? 0)}/<DhbCoin size={11} />
               </Text>
             </>
           ) : (
@@ -238,7 +246,7 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
       )}
       {!!proposal.payment_tx_hash && (
         <View style={styles.proof}>
-          <Icon name="Check" size={14} color="#BAE6FD" />
+          <Icon name="Check" size={14} color="#D4D4D8" />
           <Text style={styles.proofText}>
             {t("copy.4c6c7de71386", { defaultValue: " Payment proof submitted for manual DAO verification" }).trim()}
           </Text>
@@ -460,8 +468,8 @@ const styles = StyleSheet.create({
   voteAccept: { backgroundColor: "#059669", borderColor: "#059669" },
   voteReject: { backgroundColor: "#E11D48", borderColor: "#E11D48" },
   voteText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
-  proof: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12, padding: 10, borderRadius: 12, backgroundColor: "rgba(56,189,248,0.08)" },
-  proofText: { color: "#E0F2FE", fontSize: 12, flex: 1 },
+  proof: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 12 },
+  proofText: { color: "#D4D4D8", fontSize: 12, flex: 1 },
   sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   kindCard: { flex: 1, gap: 4, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.03)" },
   kindCardActive: { borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(255,255,255,0.1)" },

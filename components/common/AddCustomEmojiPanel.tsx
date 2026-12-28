@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
+import { dropZeroCounts } from "../../libs/drop-zero-counts";
 /**
  * Add custom emoji, inside the picker — the mobile twin of dehubweb's
  * components/app/emoji/AddCustomEmojiPanel.tsx.
@@ -163,7 +164,7 @@ export default function AddCustomEmojiPanel({ onDone, onLeave }: { onDone: () =>
         packSource,
       );
       await target.invalidate();
-      toastSuccess(t("emojiPicker.packAdded", { count: added, skipped: items.length - added }));
+      toastSuccess(dropZeroCounts(t("emojiPicker.packAdded", { count: added, skipped: items.length - added })));
       if (added) onDone();
     } catch (err) {
       console.error("[custom-emoji] pack failed", err);

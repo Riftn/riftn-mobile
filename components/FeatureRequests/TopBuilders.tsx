@@ -5,6 +5,7 @@
  * outside the top rows get "You" pinned above the bottom bar (TopBuildersPin).
  */
 import React, { memo, useCallback, useMemo, useState } from "react";
+import { dropZeroCounts } from "../../libs/drop-zero-counts";
 import { View, Text, Pressable, StyleSheet, Platform, Modal } from "react-native";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -245,10 +246,10 @@ const Row = memo(function Row({ b, rank, max, open, onToggle }: { b: TopBuilder;
         {open && (
           <View style={styles.openRow}>
             <Text style={styles.breakdown}>
-              {t("features.topBuilders.splitBreakdown", {
+              {dropZeroCounts(t("features.topBuilders.splitBreakdown", {
                 shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, replies: b.replies,
                 cp: b.commentPoints - b.replies * REPLY_POINTS, rp: b.replies * REPLY_POINTS,
-              })}
+              }))}
             </Text>
             <Pressable onPress={() => showUserProfile(b.wallet)} onLongPress={() => holdPerson({ address: b.wallet }, () => showUserProfile(b.wallet))} style={styles.profileBtn} hitSlop={6}>
               <Text style={styles.profileBtnText}>{t("features.topBuilders.viewProfile", "View profile")}</Text>

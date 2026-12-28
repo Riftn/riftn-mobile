@@ -189,6 +189,8 @@ export interface GlassTipSheetProps {
   requestId?: string;
   /** Tipping a Public Chat line: pays whoever wrote it, from the Tokens balance. */
   chatMessageId?: string;
+  /** Tipping a stage's host from inside the stage: the gift plays for everyone there. */
+  stageId?: string;
   /** A diamond that is not a post's, like a story's (`storyGem`): the same gifts, and the one sent flies into it. */
   gemSpot?: string;
   /**
@@ -264,6 +266,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   commentId,
   requestId,
   chatMessageId,
+  stageId,
   gemSpot,
   lockedAmount,
   giftTiers = false,
@@ -643,6 +646,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             commentId: commentId != null ? String(commentId) : undefined,
             requestId,
             chatMessageId,
+            stageId,
             to: toAddress,
             amount: toTokenAmount(numericAmount),
             key: appTipKey.current,

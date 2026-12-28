@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { dropZeroCounts } from "../../libs/drop-zero-counts";
 import { Pressable, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -59,7 +60,7 @@ export function CreatorTipView({ tip, onClose, onPace }: { tip: CreatorTip; onCl
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Text numberOfLines={1} className={`flex-1 ${ink}`} style={{ fontSize: 13, fontWeight: weight }}>{t(`creatorTip.group.${row.group}`, { defaultValue: TIP_GROUP[row.group] })}</Text>
         <Text className={ink} style={{ fontSize: 13, fontWeight: weight }}>
-          {t("creatorTip.side", { defaultValue: "{{views}} views · {{posts}} posts", views: formatCount(row.views), posts: formatCount(row.posts) })}
+          {dropZeroCounts(t("creatorTip.side", { defaultValue: "{{views}} views · {{posts}} posts", views: formatCount(row.views), posts: formatCount(row.posts) }))}
         </Text>
       </View>
     );

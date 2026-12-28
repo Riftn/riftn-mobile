@@ -87,7 +87,7 @@ const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: bool
   const { t } = useTranslation();
   const profile = useContributorProfile(row.address);
   return (
-    <View style={[styles.row, isSelf && styles.rowSelf]}>
+    <View style={styles.row}>
       <Text style={styles.rank}>{rank}</Text>
       <PersonAvatar person={{ address: row.address }} uri={profile.avatar} size={32} name={profile.name} />
       <View style={styles.rowBody}>
@@ -252,7 +252,7 @@ export default function DaoScreen() {
 
   const footer = data && data.recent.length > 0 ? (
     <PageSection rows title={t("dao.recent")}>
-      <View style={{ gap: 6 }}>
+      <View>
         {data.recent.map((item) => <RecentRow key={`${item.chainId}-${item.txHash}`} item={item} />)}
       </View>
     </PageSection>
@@ -361,8 +361,7 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(255,255,255,0.1)",
     paddingVertical: 10,
   },
-  rowSelf: { marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.10)" },
-  rank: { width: 18, textAlign: "center", color: "#71717A", fontSize: 12, fontWeight: "600" },
+  rank: { width: 18, color: "#71717A", fontSize: 12, fontWeight: "600" },
   rowBody: { flex: 1, minWidth: 0, gap: 2 },
   rowTitle: { flexDirection: "row", alignItems: "center", gap: 6 },
   rowName: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
@@ -377,13 +376,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    paddingHorizontal: 10,
-    paddingVertical: 9,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.1)",
+    paddingVertical: 10,
   },
   // Keeps the columns in line with the rows that end in a link icon.
-  recentPlain: { paddingRight: 33 },
+  recentPlain: { paddingRight: 23 },
   // Fixed date and amount columns so every row lines up whatever the name length.
   recentName: { flex: 1, minWidth: 0, color: "#D4D4D8", fontSize: 13 },
   recentWhen: { width: 76, textAlign: "right", color: "#71717A", fontSize: 11, fontVariant: ["tabular-nums"] },

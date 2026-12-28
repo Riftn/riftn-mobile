@@ -1,4 +1,5 @@
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { dropZeroCounts } from "../libs/drop-zero-counts";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * PackScreen — dehub.io/packs/:slug
@@ -176,7 +177,7 @@ export default function PackScreen() {
     if (!wallet) return;
     const { added, skipped } = await addPackItems(wallet, pack.id, entries);
     await invalidate();
-    toastSuccess(t("creatorPacks.itemsAdded", { count: added, skipped }));
+    toastSuccess(dropZeroCounts(t("creatorPacks.itemsAdded", { count: added, skipped })));
     setLink.complete(link, "");
     setLabel.complete(label, "");
   };

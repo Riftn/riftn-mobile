@@ -8,10 +8,14 @@ const KNOWN = new Set(["feed", "shorts", "profile", "search", "link", "notificat
 
 export interface SourceRow { key: string; n: number; pct: number }
 
-/** Biggest places first, the rest folded into Other; percents add up to 100. */
-export function sourceRows(bySource: Record<string, number>): SourceRow[] {
+/** Biggest places first, the rest folded into Other; percents add up to 100.
+ * `known` is the whole life of the post: a place used before but not in this range stays listed with 0. */
+export function sourceRows(bySource: Record<string, number>, known: Record<string, number> = {}): SourceRow[] {
   const total = Object.values(bySource).reduce((sum, n) => sum + Math.max(0, n || 0), 0);
-  if (total <= 0) return [];
+  const unused = (keys: Array<string | undefined>) => keys.flatMap(key => (key ? [{ key, n: 0, pct: 0 }] : []));
+  const before = Object.entries(known).filter(([k, n]) => k !== "other" && KNOWN.has(k) && n > 0 && !(bySource[k] > 0)).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([k]) => k);
+  const hadOther = known.other > 0 ? "other" : undefined;
+  if (total <= 0) return unused([...before, hadOther]);
   const named = Object.entries(bySource)
     .filter(([k, n]) => k !== "other" && KNOWN.has(k) && n > 0)
     .sort((a, b) => b[1] - a[1]);
@@ -27,7 +31,9 @@ export function sourceRows(bySource: Record<string, number>): SourceRow[] {
     .map((v, i) => [v - Math.floor(v), i] as const)
     .sort((a, b) => b[0] - a[0])
     .forEach(([, i]) => { if (left > 0) { pct[i] += 1; left -= 1; } });
-  return rows.map((r, i) => ({ ...r, pct: pct[i] }));
+  const used = rows.map((r, i) => ({ ...r, pct: pct[i] }));
+  const other = used.filter(r => r.key === "other");
+  return [...used.filter(r => r.key !== "other"), ...unused(before), ...(other.length ? other : unused([hadOther]))];
 }
 
 // ── Date ranges ─────────────────────────────────────────────────────────

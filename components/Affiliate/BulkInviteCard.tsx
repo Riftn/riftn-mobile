@@ -7,6 +7,7 @@
  * Native twin of web src/components/app/affiliate/BulkInviteCard.tsx.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { dropZeroCounts } from "../../libs/drop-zero-counts";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import SkeletonBlock from "../Feed/SkeletonBlock";
@@ -187,7 +188,7 @@ export default function BulkInviteCard({ senderName, focusKey }: { senderName: s
 
           {result && (result.sent.length > 0 || skippedCount > 0) && (
             <Text style={styles.sub} accessibilityLiveRegion="polite">
-              {t("affiliateInvite.resultLine", { sent: result.sent.length, skipped: skippedCount })}
+              {dropZeroCounts(t("affiliateInvite.resultLine", { sent: result.sent.length, skipped: skippedCount }))}
               {skippedCount > 0 ? ` ${t("affiliateInvite.skippedWhy")}` : ""}
             </Text>
           )}

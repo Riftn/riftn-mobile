@@ -3,7 +3,7 @@ import { TokenText, TokenWord } from "../common/TokenAmount";
 import { personHandle, someone } from "../../libs/person-name";
 import { tokenSlot, tokensWord } from "../../libs/token-label";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Linking, Keyboard } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, Linking, Keyboard } from "react-native";
 import Animated, { Easing, FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
 import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
@@ -390,17 +390,17 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
               accessibilityLabel={t("subscriptions.renewSetting")} onValueChange={() => void changeRenewal(sub)} />
           </View>
         ))}
-        {renewals.isLoadingError && <LoadErrorState compact onRetry={renewals.refetch} />}
-        <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
+        {renewals.isLoadingError && !!data && <LoadErrorState compact onRetry={renewals.refetch} />}
+        <Text className="text-[15px] font-semibold text-white">{t("appTokens.history")}</Text>
         {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
-          <ScrollView style={{ maxHeight: 360 }}>
+          <View>
             {history.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
             {history.failed ? <LoadErrorState compact onRetry={history.loadMore} /> : history.more ? (
               <KitButton variant="quiet" label={t("common.loadMore")} disabled={history.loading} onPress={() => void history.loadMore()} style={{ marginTop: 12 }} />
             ) : null}
-          </ScrollView>
+          </View>
         ) : !data ? (
-          <LoadErrorState compact onRetry={refetch} />
+          <LoadErrorState compact onRetry={() => { void refetch(); if (renewals.isLoadingError) void renewals.refetch(); }} />
         ) : (
           <Text className="text-sm text-white/50">{t("appTokens.noHistory")}</Text>
         )}
