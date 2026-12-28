@@ -24,7 +24,6 @@
  */
 import type { TFunction } from 'i18next';
 import { isChristmasDecorSeason } from './christmasDecor';
-import { isDecember } from './christmasIntro';
 
 export interface SettingsSearchEntry {
   /** Tab key in AccountSettingsScreen. */
@@ -78,7 +77,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'chat-own-bubble', label: 'Bubbles for my messages in Public Chat', labelKey: 'settings.chatOwnBubble', keywords: 'chat bubble own messages mine general public global colour highlight box card' },
   { tab: 'appearance', anchor: 'chat-delete-choice', label: 'When you delete a message', labelKey: 'settings.chatDeleteChoice', keywords: 'delete message chat dm remove for me everyone both remember choice ask' },
   { tab: 'appearance', anchor: 'chat-reaction-style', label: 'Reactions in chat', labelKey: 'settings.chatReactionStyle', keywords: 'reaction emoji animation motion fly pop burst off chat dm live moving animate' },
-  { tab: 'appearance', anchor: 'christmas-intro', label: 'Christmas intro', labelKey: 'settings.christmasIntro', keywords: 'xmas holiday festive december snow countdown', shown: () => isDecember(new Date()) },
   { tab: 'appearance', anchor: 'christmas-decor', label: 'Christmas decorations', labelKey: 'settings.christmasDecor', keywords: 'xmas holiday festive december snow lights decor', shown: isChristmasDecorSeason },
   { tab: 'appearance', anchor: 'shorts', label: 'Show Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
   { tab: 'appearance', anchor: 'messages-pills', label: 'Pill tabs in Messages', labelKey: 'settings.messagesPills', keywords: 'messages inbox chat list tabs pills chips filled black white round unread badge count redesign clean' },
