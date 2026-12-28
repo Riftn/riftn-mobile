@@ -1084,7 +1084,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           return;
         }
 
-        const content = `🎬 ${_copy("copy.0871e306f2e9", { defaultValue: "Generating video with {{value1}}…", value1: `**${videoModel?.name || model}**` })}\n\n_${_copy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`;
+        const content = `${_copy("copy.0871e306f2e9", { defaultValue: "Generating video with {{value1}}…", value1: `**${videoModel?.name || model}**` })}\n\n_${_copy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`;
         await saveMessage([
           ...history,
           {
@@ -1175,7 +1175,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             isToolProcessing: false,
             toolRequestId: undefined,
             content: res.modelUrl ? `[${t('creator.studioOpenModel')}](${res.modelUrl})` : res.text
-              ? `📝 **${_copy("copy.a6ea6d4f91b9", { defaultValue: "Transcription:" })}**\n\n${res.text}`
+              ? `**${_copy("copy.a6ea6d4f91b9", { defaultValue: "Transcription:" })}**\n\n${res.text}`
               : res.audioUrl || res.imageUrl
                 ? ''
                 : _copy("copy.1d82652c7cc6", { defaultValue: "{{value1}} completed", value1: toolModel?.name || _copy("copy.2e53bdcd0740", { defaultValue: "Tool" }) }),
@@ -1248,7 +1248,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             {
               role: 'assistant',
               content: res.text
-                ? `📝 **${_copy("copy.a6ea6d4f91b9", { defaultValue: "Transcription:" })}**\n\n${res.text}`
+                ? `**${_copy("copy.a6ea6d4f91b9", { defaultValue: "Transcription:" })}**\n\n${res.text}`
                 : res.audioUrl || res.imageUrl
                   ? ''
                   : _copy("copy.1e1f8f160342", { defaultValue: "{{value1}} completed.", value1: toolModel?.name || _copy("copy.2e53bdcd0740", { defaultValue: "Tool" }) }),
@@ -1366,7 +1366,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         appendLocalMessage({
           id: pending.messageId,
           role: 'assistant',
-          content: pending.content || `🎬 ${_copy("copy.4b54a74e0a54", { defaultValue: "Resuming video generation…" })}`,
+          content: pending.content || `${_copy("copy.4b54a74e0a54", { defaultValue: "Resuming video generation…" })}`,
           isVideoGenerating: true,
           videoPredictionId: pending.predictionId,
         });

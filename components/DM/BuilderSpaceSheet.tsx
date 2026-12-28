@@ -21,6 +21,7 @@ import { builderApi, type BuilderProjectSummary } from "../../services/builder.s
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from "../../services/builder-arcade.service";
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import SheetEmpty from "../ui/SheetEmpty";
+import Icon from "../ui/Icon";
 
 const BUSY = new Set(["queued", "generating", "publishing", "updating"]);
 
@@ -131,7 +132,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
                     style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}
                   >
                     <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ fontSize: 20 }}>{project.emoji || "✨"}</Text>
+                      {project.emoji ? <Text style={{ fontSize: 20 }}>{project.emoji}</Text> : <Icon name="Blocks" size={20} color="#FFFFFF" />}
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={ink} numberOfLines={1}>{project.name || t("builder.newApp")}</Text>

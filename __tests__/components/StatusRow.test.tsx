@@ -53,7 +53,8 @@ it('opens a followed account’s status without a matching conversation', async 
   };
   const gifUrl = 'https://media.giphy.com/media/example/giphy.gif';
   const gifEntry = { author: { ...author, username: 'gif-user' }, note: { ...entry.note, id: 'gif-status', text: 'GIF caption', gifUrl } };
-  jest.mocked(getNotes).mockResolvedValue({ mine: null, notes: [entry, gifEntry] });
+  const song = { ...entry.note, id: 'song', text: '', song: { title: 'Golden hour' } } as unknown as NoteEntry['note'];
+  jest.mocked(getNotes).mockResolvedValue({ mine: null, notes: [entry, gifEntry, { author: { ...author, displayName: 'Kai' }, note: song }] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const onOpen = jest.fn();
   render(
@@ -69,6 +70,8 @@ it('opens a followed account’s status without a matching conversation', async 
   expect(onOpen).toHaveBeenLastCalledWith(gifEntry);
   expect(screen.getByTestId('status-image').props.source).toEqual({ uri: gifUrl });
   expect(screen.queryByText('GIF caption')).toBeNull();
+  // A song is named in words beside its icon, never with an emoji.
+  expect(screen.getByRole('button', { name: 'Kai: Golden hour' })).toBeTruthy();
 });
 
 it('leaves the inbox empty above the chats when nobody has a status', () => {

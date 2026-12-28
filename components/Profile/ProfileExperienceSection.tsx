@@ -111,11 +111,11 @@ export default function ProfileExperienceSection() {
           accessibilityRole="button"
           activeOpacity={0.7}
           testID="experience-add"
-          className={`self-start flex-row items-center h-10 pl-3 pr-4 rounded-full border border-white/10 ${list.length > 0 ? "mt-3" : ""}`}
+          className={`self-start flex-row items-center h-10 pl-3 pr-4 rounded-[10px] border border-white/10 ${list.length > 0 ? "mt-3" : ""}`}
           style={{ gap: 6 }}
         >
           <Icon name="Plus" size={16} color="#E4E4E7" />
-          <Text className="text-white text-sm font-medium">{t("experience.add", { defaultValue: "Add experience" })}</Text>
+          <Text className="text-white text-sm font-semibold">{t("experience.add", { defaultValue: "Add experience" })}</Text>
         </TouchableOpacity>
       )}
       {editing && (

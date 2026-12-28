@@ -75,6 +75,8 @@ export interface ScreenHeaderProps {
   drawerOpen?: boolean;
   /** The pill's height with that drawer shut (see PillHeader). */
   onRestHeight?: (height: number) => void;
+  /** It sits on a sheet with its own ground (see PillHeader). */
+  onSheet?: boolean;
 }
 
 
@@ -97,6 +99,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   pillLine,
   drawerOpen,
   onRestHeight,
+  onSheet,
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -280,6 +283,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         pillLine={pillLine}
         drawerOpen={drawerOpen}
         onRestHeight={onRestHeight}
+        onSheet={onSheet}
         backLabel={t("common.goBack")}
       >
         {children}
