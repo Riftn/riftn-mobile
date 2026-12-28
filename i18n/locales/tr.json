@@ -22617,6 +22617,8 @@
     "pickMonth": "Ay seç"
   },
   "cards": {
+    "sortRarest": "En nadir",
+    "sortNewest": "En yeni",
     "hiddenListFull": "Gizli listen dolu. Önce bazı gönderileri geri getir.",
     "tab": "Kartlar",
     "rarityNew": "Henüz dolaşımda değil",
@@ -23144,7 +23146,7 @@
     "descriptionPlaceholder": "Ne anlatıyor?",
     "draft": "Taslak",
     "draftToast": "Taslak olarak kaydedildi",
-    "dropHint": "EPUB, DOCX, Markdown veya metin",
+    "dropHint": "EPUB, DOCX, Markdown veya metin. Her bölüme “Bölüm 1” ya da bir başlıkla başlayın.",
     "dropLine": "{{n}}. bölüm okurların %{{pct}}’ini kaybediyor.",
     "dropManuscript": "Taslağını seç",
     "earlyAccess": "Erken erişim",

@@ -21752,6 +21752,8 @@
     "pickMonth": "Elige un mes"
   },
   "cards": {
+    "sortRarest": "Más raras",
+    "sortNewest": "Más recientes",
     "hiddenListFull": "Tu lista de ocultos está llena. Recupera algunas publicaciones primero.",
     "tab": "Cartas",
     "rarityNew": "Aún no circula",
@@ -22279,7 +22281,7 @@
     "descriptionPlaceholder": "¿De qué trata?",
     "draft": "Borrador",
     "draftToast": "Guardado como borrador",
-    "dropHint": "EPUB, DOCX, Markdown o texto",
+    "dropHint": "EPUB, DOCX, Markdown o texto. Empieza cada capítulo con «Capítulo 1» o un título.",
     "dropLine": "El capítulo {{n}} pierde el {{pct}} % de los lectores.",
     "dropManuscript": "Elige tu manuscrito",
     "earlyAccess": "Acceso anticipado",

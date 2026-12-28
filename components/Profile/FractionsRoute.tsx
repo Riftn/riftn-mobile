@@ -17,7 +17,8 @@
  */
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
-import React, { useCallback, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
@@ -94,6 +95,11 @@ const SetRow: React.FC<{ set: CardSetData; active: boolean; onPick: () => void }
   );
 };
 
+const SORT_KEY = "riftn.cardSort";
+type CardSort = "rarest" | "newest";
+/** Read once per app start, then kept here so the tab opens in the right order. */
+let savedSort: CardSort | null = null;
+
 const NO_CELLS: (Cell | null)[] = [];
 
 const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwnProfile, profileName, listHeader, onScroll, preview }) => {
@@ -118,7 +124,27 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
   // can show them again (and bring each back from its menu).
   const { hidden, setHidden } = useHiddenCards(preview ? null : address);
   const [showHidden, setShowHidden] = useState(false);
-  const allCards = useMemo(() => data?.cards ?? [], [data]);
+  // The server sends the rarest first; newest is by post.
+  const [sort, setSort] = useState<CardSort>(savedSort ?? "rarest");
+  useEffect(() => {
+    if (savedSort) return;
+    AsyncStorage.getItem(SORT_KEY)
+      .then((value) => {
+        if (savedSort) return;
+        savedSort = value === "newest" ? "newest" : "rarest";
+        setSort(savedSort);
+      })
+      .catch(() => undefined);
+  }, []);
+  const flipSort = () => {
+    savedSort = sort === "newest" ? "rarest" : "newest";
+    setSort(savedSort);
+    AsyncStorage.setItem(SORT_KEY, savedSort).catch(() => undefined);
+  };
+  const allCards = useMemo(() => {
+    const list = data?.cards ?? [];
+    return sort === "newest" ? [...list].sort((a, b) => Number(b.tokenId) - Number(a.tokenId)) : list;
+  }, [data, sort]);
   const hiddenCount = useMemo(() => allCards.filter((c) => hidden.has(cardKey(c))).length, [allCards, hidden]);
   const everything = useMemo(
     () => (isOwnProfile && showHidden ? allCards : allCards.filter((c) => !hidden.has(cardKey(c)))),
@@ -196,12 +222,20 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
           shifts it sideways or down. */}
       {listHeader ? <View style={styles.headerBleed}>{listHeader}</View> : null}
       {!noCards && <View style={styles.summary}>
-        <Text style={styles.count}>
+        <View style={styles.countRow}>
+        <Text style={[styles.count, styles.countGrow]}>
           {t("cards.cardCount", { count: everything.length, value: formatCount(everything.length), defaultValue: "{{value}} cards" })}
           {sets.length > 0
             ? ` · ${t("cards.setsComplete", { count: badges.length, value: formatCount(badges.length), defaultValue: "{{value}} sets complete" })}`
             : ""}
         </Text>
+        {everything.length > 1 && (
+          <Pressable onPress={flipSort} hitSlop={10} accessibilityRole="button" style={styles.sort} testID="card-sort">
+            <Icon name="ArrowUpDown" size={14} color="#FFFFFF" />
+            <Text style={styles.sortText}>{sort === "newest" ? t("cards.sortNewest") : t("cards.sortRarest")}</Text>
+          </Pressable>
+        )}
+        </View>
         {badges.length > 0 && (
           <View style={styles.badges} testID="card-badges">
             {badges.slice(0, 6).map((b) => (
@@ -286,12 +320,10 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
           <View style={styles.actions}>
             {canWallet && (
               <Pressable onPress={() => sell(card)} style={[styles.action, styles.actionHalf]} accessibilityRole="button" accessibilityLabel={t("nftMarket.list", "List it")}>
-                <Icon name="Tag" size={13} color="#FFFFFF" />
                 <Text style={styles.actionText} numberOfLines={1}>{t("nftMarket.list", "List it")}</Text>
               </Pressable>
             )}
             <Pressable onPress={() => send(card)} style={[styles.action, styles.actionHalf]} accessibilityRole="button" accessibilityLabel={t("commandCentre.transfer", "Transfer")} testID="card-transfer-button">
-              <Icon name="Send" size={13} color="#FFFFFF" />
               <Text style={styles.actionText} numberOfLines={1}>{t("commandCentre.transfer", "Transfer")}</Text>
             </Pressable>
           </View>
@@ -354,7 +386,11 @@ const styles = StyleSheet.create({
   row: { gap: 12 },
   cell: { flex: 1, gap: 8 },
   summary: { gap: 8, marginBottom: 14 },
+  countRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   count: { color: "#A6A9AC", fontSize: 12 },
+  countGrow: { flex: 1 },
+  sort: { flexDirection: "row", alignItems: "center", gap: 6 },
+  sortText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   badge: {
     flexDirection: "row",

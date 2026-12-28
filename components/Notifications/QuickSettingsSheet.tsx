@@ -41,7 +41,7 @@ const ROWS: { key: NotificationPreferenceKey; icon: IconName; title: string }[] 
   { key: "comments", icon: "MessageSquareText", title: "notifications.comments" },
   { key: "newFollowers", icon: "UserPlus", title: "notifications.follows" },
   { key: "tips", icon: "Gem", title: "notifications.tips" },
-  { key: "subscriptions", icon: "Users", title: "notifications.subscriptions" },
+  { key: "subscriptions", icon: "Star", title: "notifications.subscriptions" },
   { key: "livestreamStart", icon: "Zap", title: "notifications.livestreams" },
 ];
 

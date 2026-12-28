@@ -171,7 +171,7 @@ const TYPE_TABS: { key: NotificationTypeFilter; icon: string; label: string }[] 
   { key: 'reposts', icon: 'Repeat2', label: "notifications.reposts" },
   { key: 'features', icon: 'Lightbulb', label: "notifications.features" },
   { key: 'communities', icon: 'UsersRound', label: "nav.communities" },
-  { key: 'subscriptions', icon: 'Users', label: "notifications.subs" },
+  { key: 'subscriptions', icon: 'Star', label: "notifications.subs" },
   { key: 'tips', icon: 'Gem', label: "notifications.tips" },
   { key: 'payments', icon: 'CreditCard', label: "notifications.payments" },
   { key: 'livestreams', icon: 'Zap', label: "notifications.live" },

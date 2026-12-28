@@ -1,3 +1,5 @@
+import MentionSuggestions from "../components/common/MentionSuggestions";
+import { useMentions } from "../hooks/useMentions";
 import { CharCount } from "../components/ui/CharCount";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQueryClient } from "@tanstack/react-query";
@@ -107,6 +109,7 @@ const EditProfileScreen = () => {
   const [displayName, setDisplayName] = useSurfaceDraft<string>("screens/EditProfileScreen.tsx:displayName", user?.displayName || "");
   const [username, setUsername] = useSurfaceDraft<string>("screens/EditProfileScreen.tsx:username", user?.username || "");
   const [aboutMe, setAboutMe] = useSurfaceDraft<string>("screens/EditProfileScreen.tsx:aboutMe", user?.aboutMe || "");
+  const bioMentions = useMentions(aboutMe, (value) => setAboutMe(value.slice(0, BIO_MAX)));
   const [twitterLink, setTwitterLink] = useSurfaceDraft<string>("screens/EditProfileScreen.tsx:twitterLink", user?.twitterLink || "");
   const [instagramLink, setInstagramLink] = useSurfaceDraft<string>("screens/EditProfileScreen.tsx:instagramLink", user?.instagramLink || "");
   const [tiktokLink, setTiktokLink] = useSurfaceDraft<string>("screens/EditProfileScreen.tsx:tiktokLink", user?.tiktokLink || "");
@@ -624,7 +627,8 @@ const EditProfileScreen = () => {
                 placeholderTextColor="#6b7280"
                 placeholder={t("settings.bioPlaceholder")}
                 value={aboutMe}
-                onChangeText={(val) => setAboutMe(val.slice(0, BIO_MAX))}
+                onChangeText={(val) => bioMentions.handleChangeText(val.slice(0, BIO_MAX))}
+                onSelectionChange={bioMentions.handleSelectionChange}
                 multiline
                 numberOfLines={4}
                 style={{ textAlignVertical: "top" }}
@@ -632,6 +636,12 @@ const EditProfileScreen = () => {
               <View className="flex-row justify-end mt-1">
                 <CharCount className={`text-[11px] ${aboutMe.length >= BIO_MAX ? "text-white/80" : "text-neutral-400"}`} length={aboutMe.length} max={BIO_MAX} />
               </View>
+              <MentionSuggestions
+                visible={bioMentions.showSuggestions}
+                suggestions={bioMentions.suggestions}
+                onSelect={bioMentions.selectMention}
+                loading={bioMentions.loading}
+              />
             </View>
 
             {/* Profile song — one song under the bio; saves on its own. */}
