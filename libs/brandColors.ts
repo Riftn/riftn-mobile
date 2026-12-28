@@ -86,15 +86,15 @@ export function pickBrandColors(data: ArrayLike<number>, max = 3): string[] {
   return picked.slice(0, max).map((c) => toHex(c.r, c.g, c.b));
 }
 
-/** Decode the picture at `uri`, downscale it and pick its brand colours. */
-export async function extractBrandColors(uri: string, max = 3): Promise<string[]> {
+/** Decode the picture at `uri` and shrink it to at most `size` a side: RGBA, four numbers per pixel. */
+export async function samplePhoto(uri: string, size: number) {
   const skia = optionalSkia(() => require('@shopify/react-native-skia') as typeof import('@shopify/react-native-skia'));
   if (!skia) throw new Error('This build cannot decode pictures');
   const { AlphaType, ColorType, Skia } = skia;
   const encoded = await Skia.Data.fromURI(uri);
   const image = Skia.Image.MakeImageFromEncoded(encoded);
   if (!image) throw new Error('Could not decode the picture');
-  const scale = Math.min(1, SAMPLE_SIZE / Math.max(image.width(), image.height()));
+  const scale = Math.min(1, size / Math.max(image.width(), image.height()));
   const w = Math.max(1, Math.round(image.width() * scale));
   const h = Math.max(1, Math.round(image.height() * scale));
   const surface = Skia.Surface.Make(w, h) ?? Skia.Surface.MakeOffscreen(w, h);
@@ -113,5 +113,10 @@ export async function extractBrandColors(uri: string, max = 3): Promise<string[]
     alphaType: AlphaType.Unpremul,
   });
   if (!pixels) throw new Error('Could not read the picture');
-  return pickBrandColors(pixels, max);
+  return { pixels, width: w, height: h };
+}
+
+/** Decode the picture at `uri`, downscale it and pick its brand colours. */
+export async function extractBrandColors(uri: string, max = 3): Promise<string[]> {
+  return pickBrandColors((await samplePhoto(uri, SAMPLE_SIZE)).pixels, max);
 }

@@ -1,34 +1,51 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { useTranslation } from 'react-i18next';
 import { KitButton } from '../page/PageKit';
 import Icon from '../ui/Icon';
-import { ensureCameraPermission } from '../../libs/permissions.util';
-import { AgeCheckService, type AgeCheckStatus, type AgeMove } from '../../services/age-check.service';
-import FaceCamera from './FaceCamera';
+import { ensureCameraPermission, openAppSettings } from '../../libs/permissions.util';
+import { AgeCheckService, type AgeCheckStatus, type AgeFaceAnswer } from '../../services/age-check.service';
+import FaceCamera, { FaceStage } from './FaceCamera';
 
+/** Refused just now, refused for good (only the phone's settings can undo that), or in use. */
+type Trouble = 'refused' | 'blocked' | 'busy';
 type Step =
   | { at: 'loading' } | { at: 'down' } | { at: 'intro'; note?: string }
-  | { at: 'camera'; id: string; moves: AgeMove[] } | { at: 'checking' }
+  | { at: 'camera' } | { at: 'trouble'; trouble: Trouble } | { at: 'checking'; photo: string }
   | { at: 'id'; note?: string } | { at: 'review' };
+
+/** From here on the wait gets a second line, so it doesn't look stuck. */
+const SLOW_MS = 9_000;
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+/** No answer came back at all, as opposed to the server saying no. */
+const unanswered = (error: unknown) => typeof (error as { status?: unknown } | null)?.status !== 'number';
+const codeOf = (error: unknown) => (error as { code?: string } | null)?.code;
+
+interface AgeCheckStepsProps {
+  /** Where the account stands, when the caller already knows: the first screen is then the right one. */
+  initial?: AgeCheckStatus | null;
+  onPassed: () => void;
+  onClose: () => void;
+}
 
 /**
  * Showing you are an adult, inside whatever sheet asks for it: a face check,
  * then a photo ID for anyone it can't pass. Opens where the account left off.
  * Same steps as the website (AgeCheckSteps.tsx).
  */
-export default function AgeCheckSteps({ onPassed, onClose }: { onPassed: () => void; onClose: () => void }) {
+export default function AgeCheckSteps({ initial, onPassed, onClose }: AgeCheckStepsProps) {
   const { t } = useTranslation();
-  const [step, setStep] = useState<Step>({ at: 'loading' });
-  const [busy, setBusy] = useState(false);
-  const [faceOpen, setFaceOpen] = useState(true);
+  const attempt = useRef('');
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
 
-  const show = useCallback((s: AgeCheckStatus) => {
-    setFaceOpen(s.face.open);
-    if (s.status === 'passed') return onPassed();
-    if (s.status === 'review') return setStep({ at: 'review' });
+  /** The screen for where the account stands. Null when it has passed. */
+  const stepFor = (s: AgeCheckStatus): Step | null => {
+    if (s.status === 'passed') return null;
+    if (s.status === 'review') return { at: 'review' };
     if (s.status === 'rejected') {
       const why = {
         under_age: t('ageCheck.whyUnderAge', 'You need to be 18 or older to see mature content.'),
@@ -36,67 +53,123 @@ export default function AgeCheckSteps({ onPassed, onClose }: { onPassed: () => v
         no_match: t('ageCheck.whyNoMatch', 'Your selfie did not match the photo on the ID. Send both again.'),
         not_accepted: t('ageCheck.whyNotAccepted', 'We can only take a passport, driving licence or national ID card.'),
       }[s.reason ?? 'not_accepted'];
-      return setStep({ at: 'id', note: why });
+      return { at: 'id', note: why };
     }
-    setStep(s.face.open ? { at: 'intro' } : { at: 'id' });
-  }, [onPassed, t]);
+    return s.face.open ? { at: 'intro' } : { at: 'id' };
+  };
 
-  const load = useCallback(() => {
+  const [step, setStep] = useState<Step>(() => (initial && stepFor(initial)) || { at: 'loading' });
+  const [busy, setBusy] = useState(false);
+  const [face, setFace] = useState(initial?.face ?? { open: true, left: 5 });
+
+  const show = (s: AgeCheckStatus) => {
+    if (gone.current) return;
+    setFace(s.face);
+    const next = stepFor(s);
+    if (next) setStep(next);
+    else onPassed();
+  };
+
+  const load = () => {
     setStep({ at: 'loading' });
     AgeCheckService.status().then(show, () => setStep({ at: 'down' }));
-  }, [show]);
+  };
   // Once per opening: a new handler from the parent must not restart the check.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, []);
+  useEffect(() => { if (!initial || initial.status === 'passed') load(); }, []);
 
-  const noAnswer = t('ageCheck.noAnswer', 'The face check is not answering. Try again soon, or use your ID.');
-  const noCamera = () => setStep({ at: 'id', note: t('ageCheck.noCameraApp', 'We could not use your camera. Allow it in your phone settings, or use a photo ID.') });
-
-  const start = async () => {
+  const toId = (note?: string) => setStep({ at: 'id', note });
+  const toFace = async () => {
     setBusy(true);
+    const allowed = await ensureCameraPermission().catch(() => null);
+    if (gone.current) return;
+    setBusy(false);
+    setStep(allowed?.granted ? { at: 'camera' } : { at: 'trouble', trouble: allowed?.canAskAgain ? 'refused' : 'blocked' });
+  };
+  const noAnswer = t('ageCheck.noAnswer', 'The face check is not answering. Try again soon, or use your ID.');
+
+  /** Where things stand now, with a line about the try that just ended. */
+  const settle = async (note: string) => {
+    const now = await AgeCheckService.status().catch(() => null);
+    if (gone.current) return;
+    if (!now) return setStep({ at: 'intro', note });
+    if (now.status !== 'none' && now.status !== 'rejected') return show(now);
+    setFace(now.face);
+    setStep(now.face.open ? { at: 'intro', note } : { at: 'id', note });
+  };
+
+  const begin = async () => {
     try {
-      if (!(await ensureCameraPermission()).granted) return noCamera();
       const { id, moves } = await AgeCheckService.startFace();
-      setStep({ at: 'camera', id, moves });
-    } catch {
+      attempt.current = id;
+      return moves;
+    } catch (error) {
       // Out of tries, or decided on another device: the server knows which.
-      await AgeCheckService.status().then(s => (s.status === 'none' && s.face.open ? setStep({ at: 'intro', note: noAnswer }) : show(s)), () => setStep({ at: 'down' }));
-    } finally {
-      setBusy(false);
+      await settle(noAnswer);
+      throw error;
     }
   };
 
-  const check = async (id: string, uris: string[]) => {
-    setStep({ at: 'checking' });
+  /**
+   * Sends the photos, and once more if the connection dropped. The same try
+   * only ever counts once, so when the first one did arrive, its outcome is
+   * read from the account instead.
+   */
+  const send = async (photos: string[]): Promise<AgeFaceAnswer | null> => {
+    const id = attempt.current;
+    let dropped = false;
     try {
-      const answer = await AgeCheckService.sendFace(id, uris);
+      return await AgeCheckService.sendFace(id, photos);
+    } catch (error) {
+      if (!unanswered(error)) throw error;
+      dropped = true;
+    }
+    await wait(1_500);
+    try {
+      return await AgeCheckService.sendFace(id, photos);
+    } catch (error) {
+      if (!dropped || codeOf(error) !== 'AGE_CHECK_EXPIRED') throw error;
+    }
+    for (let i = 0; i < 5 && !gone.current; i++) {
+      const now = await AgeCheckService.status().catch(() => null);
+      if (now?.status === 'passed') return { result: 'passed' };
+      if (now && !now.face.open) return { result: 'id_needed' };
+      await wait(4_000);
+    }
+    return null;
+  };
+
+  const check = async (photos: string[]) => {
+    setStep({ at: 'checking', photo: photos[0] });
+    try {
+      const answer = await send(photos);
+      if (gone.current) return;
+      if (!answer) return await settle(noAnswer);
       if (answer.result === 'passed') return onPassed();
       if (answer.result === 'id_needed') {
-        setFaceOpen(false);
-        return setStep({ at: 'id', note: t('ageCheck.needId', 'We could not tell from your face alone. This happens to plenty of adults. A photo ID settles it.') });
+        setFace({ open: false, left: 0 });
+        return toId(t('ageCheck.needId', 'We could not tell from your face alone. This happens to plenty of adults. A photo ID settles it.'));
       }
-      const note = {
+      await settle({
         face: t('ageCheck.retryFace', 'We could not see your face well. Find better light and take off glasses, hats or masks.'),
         live: t('ageCheck.retryLive', 'We need to see you live at the camera, on your own.'),
         moves: t('ageCheck.retryMoves', 'We missed one of the moves. Hold each one until the ring fills.'),
-      }[answer.hint];
-      const now = await AgeCheckService.status().catch(() => null);
-      setFaceOpen(now?.face.open ?? true);
-      setStep(now && !now.face.open ? { at: 'id', note } : { at: 'intro', note });
-    } catch {
-      setStep({ at: 'intro', note: noAnswer });
+      }[answer.hint]);
+    } catch (error) {
+      await settle(codeOf(error) === 'AGE_CHECK_EXPIRED' ? t('ageCheck.tookLong', 'That took too long, so we stopped. Start again when you are ready.') : noAnswer);
     }
   };
 
   switch (step.at) {
     case 'loading':
-    case 'checking':
       return (
         <View style={[styles.panel, styles.wait]}>
           <ActivityIndicator color="rgba(255,255,255,0.9)" />
-          <Text style={styles.text}>{step.at === 'checking' ? t('ageCheck.checkingLong', 'Checking your photos') : t('ageCheck.loading', 'One moment')}</Text>
+          <Text style={styles.text}>{t('ageCheck.loading', 'One moment')}</Text>
         </View>
       );
+    case 'checking':
+      return <Checking photo={step.photo} />;
     case 'down':
       return (
         <Panel text={t('ageCheck.down', 'The age check is not available right now. Try again soon.')}>
@@ -104,8 +177,14 @@ export default function AgeCheckSteps({ onPassed, onClose }: { onPassed: () => v
         </Panel>
       );
     case 'camera':
-      return <View style={styles.panel}><FaceCamera moves={step.moves} onDone={uris => void check(step.id, uris)} onNoCamera={noCamera} />
-        <KitButton variant="quiet" label={t('ageCheck.useId', 'Use a photo ID instead')} onPress={() => setStep({ at: 'id' })} /></View>;
+      return (
+        <View style={styles.panel}>
+          <FaceCamera begin={begin} onDone={uris => void check(uris)} onTrouble={() => setStep({ at: 'trouble', trouble: 'busy' })} />
+          <KitButton variant="quiet" label={t('ageCheck.useId', 'Use a photo ID instead')} onPress={() => toId()} />
+        </View>
+      );
+    case 'trouble':
+      return <CameraHelp trouble={step.trouble} busy={busy} onRetry={() => void toFace()} onId={() => toId()} />;
     case 'review':
       return (
         <Panel title={t('ageCheck.reviewTitle', 'We are checking your ID')} text={t('ageCheck.reviewText', 'You will get a notification when it is done. Your photos are deleted right after.')}>
@@ -117,20 +196,70 @@ export default function AgeCheckSteps({ onPassed, onClose }: { onPassed: () => v
         </Panel>
       );
     case 'id':
-      return <IdStep note={step.note} onSent={show} onFace={faceOpen ? () => setStep({ at: 'intro' }) : undefined} />;
+      return <IdStep note={step.note} onSent={show} onFace={face.open ? () => setStep({ at: 'intro' }) : undefined} />;
     case 'intro':
       return (
         <Panel
           title={t('ageCheck.title', 'Quick age check')}
-          text={t('ageCheck.intro', 'Look at the camera and make two small moves. A computer guesses your age from your face, which takes about ten seconds.')}
-          note={step.note}
+          text={step.note ? undefined : t('ageCheck.intro', 'Look at the camera and make two small moves. A computer guesses your age from your face, which takes about ten seconds.')}
+          note={step.note && face.left < 5 ? `${step.note}\n${t('ageCheck.triesLeft', { defaultValue: 'Tries left today: {{left}}', left: face.left })}` : step.note}
           small={t('ageCheck.facePrivacy', 'Your photos are used for this check only and are never saved. We keep just the answer.')}
         >
-          <KitButton disabled={busy} label={step.note ? t('ageCheck.tryAgain', 'Try again') : t('ageCheck.start', 'Agree and start')} onPress={() => void start()} />
-          <KitButton variant="quiet" disabled={busy} label={t('ageCheck.useId', 'Use a photo ID instead')} onPress={() => setStep({ at: 'id' })} />
+          <KitButton disabled={busy} label={step.note ? t('ageCheck.tryAgain', 'Try again') : t('ageCheck.start', 'Agree and start')} onPress={() => void toFace()} />
+          <KitButton variant="quiet" disabled={busy} label={t('ageCheck.useId', 'Use a photo ID instead')} onPress={() => toId()} />
         </Panel>
       );
   }
+}
+
+/** The photo just taken stays in the circle while the server looks, so nothing jumps. */
+function Checking({ photo }: { photo: string }) {
+  const { t } = useTranslation();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(setSlow, SLOW_MS, true);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <View style={styles.panel}>
+      <FaceStage step={3} line={t('ageCheck.checkingLong', 'Checking your photos')} under={slow ? t('ageCheck.checkingSlow', 'Still going. This can take up to a minute.') : undefined} busy>
+        <Image source={{ uri: photo }} style={[StyleSheet.absoluteFill, { transform: [{ scaleX: -1 }] }]} resizeMode="cover" />
+      </FaceStage>
+      {/* The button under the camera was here: without its room the picture would drop. */}
+      <View style={{ height: 44 }} />
+    </View>
+  );
+}
+
+/** What to do about the camera, before anyone is asked for their ID. */
+function CameraHelp({ trouble, busy, onRetry, onId }: { trouble: Trouble; busy: boolean; onRetry: () => void; onId: () => void }) {
+  const { t } = useTranslation();
+  const retry = useRef(onRetry);
+  retry.current = onRetry;
+  const blocked = trouble === 'blocked';
+  // Back from the phone's settings with the camera on: carry on without another tap.
+  useEffect(() => {
+    if (!blocked) return;
+    let off = false;
+    const back = AppState.addEventListener('change', state => {
+      if (state !== 'active') return;
+      Camera.getCameraPermissionsAsync().then(p => { if (p.granted && !off) retry.current(); }, () => {});
+    });
+    return () => { off = true; back.remove(); };
+  }, [blocked]);
+  return (
+    <Panel
+      title={trouble !== 'busy' ? t('ageCheck.blockedTitle', 'Turn on your camera') : t('ageCheck.busyTitle', 'Your camera is busy')}
+      text={blocked ? t('ageCheck.blockedTextApp', 'Allow the camera for Riftn in your phone settings, then come back here.') : trouble === 'refused' ? t('ageCheck.refusedText', 'The check needs it to see your face. Tap below and allow it.') : t('ageCheck.busyTextApp', 'Another app may be using it. Close that, then try again.')}
+    >
+      <KitButton
+        disabled={busy}
+        label={blocked ? t('ageCheck.openSettings', 'Open settings') : t('ageCheck.tryAgain', 'Try again')}
+        onPress={() => { if (blocked) void openAppSettings(); else onRetry(); }}
+      />
+      <KitButton variant="quiet" label={t('ageCheck.useId', 'Use a photo ID instead')} onPress={onId} />
+    </Panel>
+  );
 }
 
 function Panel({ title, text, note, small, children }: { title?: string; text?: string; note?: string; small?: string; children: React.ReactNode }) {

@@ -7,7 +7,8 @@
  * reason a first answer is saved even when it is under 18.
  *
  * The first time, the server also wants to see an adult: the sheet turns into
- * the age check, and mature content comes on when that passes.
+ * the age check, and mature content comes on when that passes. Someone whose ID
+ * is waiting, or was sent back, lands on that at once.
  *
  * @module components/Settings/MatureAgeSheet
  */
@@ -21,10 +22,11 @@ import PrimaryButton from '../ui/PrimaryButton';
 import AgeCheckSteps from '../AgeCheck/AgeCheckSteps';
 import { useUser } from '../../context/AuthContext';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useAgeCheckStatus } from '../../hooks/useAgeCheckStatus';
 import { needsAgeCheck, useMatureContent } from '../../hooks/useMatureContent';
 import { ADULT_AGE, ageOn, BIRTH_DATE_PREF, birthFromIso, birthToIso } from '../../libs/birth-date';
 import { readAccountPrefs, saveAccountPrefs } from '../../libs/feed-interests';
-import { toastError } from '../../libs/toast';
+import { toastError, toastSuccess } from '../../libs/toast';
 
 interface MatureAgeSheetProps {
   visible: boolean;
@@ -65,14 +67,22 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, onAns
   const birth = saved ?? picked;
   const underAge = !!saved && ageOn(saved) < ADULT_AGE;
 
+  const { data: standing, refetch: readStanding } = useAgeCheckStatus(visible);
+  const known = saved && !underAge ? birthToIso(saved) : null;
+  const halfway = standing?.status === 'review' || standing?.status === 'rejected';
+  useEffect(() => { if (visible && !loading && known && halfway) setUnproven(known); }, [visible, loading, known, halfway]);
+
   const turnOn = async (iso: string) => {
     try {
       await turnOnMatureContent(iso);
     } catch (error) {
       if (!needsAgeCheck(error)) throw error;
+      // Known before the sheet changes, so it changes once.
+      await readStanding();
       setUnproven(iso);
       return;
     }
+    if (unproven) toastSuccess(t('ageCheck.done', 'Age check passed. Mature content is on.'));
     onAnswered?.();
     onClose();
   };
@@ -122,7 +132,7 @@ const MatureAgeSheet: React.FC<MatureAgeSheetProps> = ({ visible, onClose, onAns
 
   return (
     <GlassModal visible={visible} onClose={saving ? () => {} : onClose} presentation="bottom" dragFromContent dismissible={!saving}>
-      {unproven ? <AgeCheckSteps onPassed={() => void passed(unproven)} onClose={onClose} /> : <View style={s.body}>
+      {unproven ? <AgeCheckSteps initial={standing} onPassed={() => void passed(unproven)} onClose={() => { void readStanding(); onClose(); }} /> : <View style={s.body}>
         <Text style={s.title}>{title}</Text>
         <Text style={s.copy} accessibilityRole={underAge ? 'alert' : undefined}>{body}</Text>
 
