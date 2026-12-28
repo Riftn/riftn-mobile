@@ -9,6 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
+import LoadErrorState from "../ui/LoadErrorState";
 import { CoinAmount } from "../common/TokenAmount";
 import { KitButton } from "../page/PageKit";
 import { useAuthActions, useUser } from "../../context/AuthContext";
@@ -102,11 +103,8 @@ export function StageDubSheet({ spaceId, visible, onClose }: { spaceId: string; 
             <Row label={t("stageDub.total")}><CoinAmount amount={exact(minutes * pricePerMinute)} style={styles.value} /></Row>
             <KitButton label={t("stageDub.stop")} onPress={() => { onClose(); stopStageDub(); }} style={styles.button} />
           </>
-        ) : quote.isError ? (
-          <>
-            <Text style={styles.text}>{t("stageDub.loadFailed")}</Text>
-            <KitButton label={t("common.retry")} variant="quiet" onPress={() => { void quote.refetch(); }} style={styles.button} />
-          </>
+        ) : quote.isLoadingError ? (
+          <LoadErrorState compact onRetry={quote.refetch} />
         ) : (
           <>
             <Row label={t("stageDub.perMinute")}>

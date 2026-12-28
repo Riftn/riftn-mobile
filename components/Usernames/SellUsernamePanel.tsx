@@ -111,7 +111,7 @@ const SellUsernamePanel: React.FC<Props> = ({
     );
   }
 
-  if (!mine) return <LoadErrorState onRetry={refetch} />;
+  if (!mine) return <LoadErrorState art="usernames" onRetry={refetch} />;
 
   if (!mine?.currentUsername) {
     return (

@@ -76,7 +76,7 @@ export default function JobScreen() {
           {error && !company ? (missing ? (
             <PageEmpty icon="careers" title={t("careers.noCompany")} action={<KitButton label={t("careers.allCompanies")} onPress={() => navigation.navigate(ScreenNames.Careers)} />} />
           ) : (
-            <LoadErrorState onRetry={refetch} />
+            <LoadErrorState art="careers" onRetry={refetch} />
           )) : null}
           {company && !job && (
             <PageEmpty icon="careers" title={t("careers.jobGone")} body={t("careers.jobGoneBody", { company: company.name })} action={<KitButton label={t("careers.allJobs")} onPress={openCompany} />} />

@@ -206,13 +206,9 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     gap: 4,
     marginLeft: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 5,
-    backgroundColor: "rgba(0,0,0,0.8)",
     flexShrink: 0,
   },
-  onAirText: { color: "hsla(0, 0%, 100%, 1)", fontSize: 10, fontWeight: "700", textTransform: "uppercase" },
+  onAirText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
 });
 
 export default React.memo(LeaderboardRowItem);

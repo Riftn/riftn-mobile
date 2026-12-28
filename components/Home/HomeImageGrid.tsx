@@ -399,7 +399,8 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
     return mergedParams.followingOnly ? rows : rows.filter(publicPost);
   }, [data, mergedParams.followingOnly, publicPost]);
   const endReached = hasNextPage === false;
-  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Couldn't load" }) : null;
+  // A list known to be empty stays that way when only its refresh failed.
+  const failed = !!queryError && !data;
 
   const loadMore = useCallback(() => {
     if (initialLoading || loadingMore || refreshing || !hasNextPage) return;
@@ -518,8 +519,8 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
     );
   }
 
-  if (error && items.length === 0) {
-    return <FeedLoadError message={error} onRetry={() => refetch()} />;
+  if (failed && items.length === 0) {
+    return <FeedLoadError art="images" onRetry={refetch} />;
   }
 
   return (

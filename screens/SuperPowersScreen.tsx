@@ -75,7 +75,7 @@ export default function SuperPowersScreen() {
   const {
     data: status,
     isLoading: loadingStatus,
-    isError: statusFailed,
+    isLoadingError: statusFailed,
     refetch: refetchStatus,
   } = useSuperpowers();
   const { data: ladder, isLoading: loadingLadder, isLoadingError: ladderFailed, refetch: refetchLadder } = useSuperpowerLadder();
@@ -274,7 +274,7 @@ export default function SuperPowersScreen() {
 
         {/* ── Your allowance ───────────────────────────────────────────── */}
         {loadingStatus ? null : statusFailed && !status ? (
-          <LoadErrorState onRetry={() => { void refetchStatus(); if (ladderFailed) void refetchLadder(); }} />
+          <LoadErrorState art="superpowers" onRetry={() => { void refetchStatus(); if (ladderFailed) void refetchLadder(); }} />
         ) : DIGITAL_PURCHASES_ENABLED ? (
           <PageSection>
             {status?.tier ? (
@@ -433,47 +433,13 @@ const styles = StyleSheet.create({
 
   wheel: { marginTop: 12 },
   panel: { gap: 12 },
-  tierRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  badge: { width: 44, height: 44 },
-  tierText: { flex: 1, minWidth: 0 },
-  tierName: { color: "#fff", fontSize: 15, fontWeight: "600" },
   muted: { color: systemColors.mutedForeground, fontSize: 12, marginTop: 2 },
   footnote: { color: systemColors.mutedForeground, fontSize: 12, lineHeight: 17 },
 
   cta: { alignSelf: "flex-start" },
 
-  spendRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  spendCol: { gap: 6 },
-  spendText: { flex: 1, minWidth: 0, gap: 2 },
-  spendTitle: { color: "#fff", fontSize: 14 },
-  spendBtn: {
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  spendBtnText: { color: "#fff", fontSize: 13 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 },
-  chip: {
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  chipPicked: { borderColor: "rgba(255,255,255,0.4)", backgroundColor: "rgba(255,255,255,0.15)" },
-  chipText: { color: "#A1A1AA", fontSize: 11 },
-  chipTextPicked: { color: "#fff" },
   cancel: { color: systemColors.mutedForeground, fontSize: 12 },
 
-  heading: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 13,
-    fontWeight: "600",
-    marginTop: 8,
-  },
 
   coreTier: { color: systemColors.foreground, fontSize: 17, fontWeight: "800", marginTop: 4 },
   coreBig: { color: systemColors.foreground, fontSize: 32, fontWeight: "800", letterSpacing: -1, marginTop: 2 },
@@ -516,11 +482,6 @@ const styles = StyleSheet.create({
   rungSplit: { color: systemColors.mutedForeground, fontSize: 11, fontVariant: ["tabular-nums"] },
   powerIcon: { width: 36, height: 36 },
   powerIconOff: { opacity: 0.6 },
-  unlockTier: { flexDirection: "row", alignItems: "center", gap: 4 },
-  unlockBadge: { width: 28, height: 28 },
-  powerTrail: { color: "#D4D4D8", fontSize: 12, fontWeight: "600" },
-  powerTrailOff: { color: "#71717A", fontSize: 12 },
-  powerCount: { color: "#F4F4F5", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
 
   historySheet: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 32 },
   historyHeader: {
@@ -550,25 +511,4 @@ const styles = StyleSheet.create({
   historyResultText: { color: "#E4E4E7", fontSize: 12, fontWeight: "500" },
   historyState: { color: systemColors.mutedForeground, fontSize: 11, marginTop: 2 },
 
-  table: {
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 14,
-    overflow: "hidden",
-  },
-  tableHead: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: 12, paddingVertical: 10 },
-  // Headers wrap to two lines instead of clipping in long languages.
-  th: { color: "#808089", fontSize: 11, lineHeight: 14 },
-  tr: {
-    flexDirection: "row",
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.05)",
-  },
-  trMine: { backgroundColor: "rgba(255,255,255,0.1)" },
-  td: { color: "#A1A1AA", fontSize: 13 },
-  tdMine: { color: "#fff", fontWeight: "500" },
-  colTier: { flex: 1.6 },
-  colNum: { flex: 1, textAlign: "right" },
 });

@@ -222,15 +222,9 @@ const LogRow = memo(function LogRow({
       </Text>
 
       {chips.length > 0 && (
-        <View className="flex-row flex-wrap gap-1.5 mt-2">
-          {chips.map((chip) => (
-            <View key={chip.key} style={styles.chip}>
-              <Text style={styles.chipText}>
-                {t(`communities.manage.log.settingKeys.${chip.key}`, { defaultValue: chip.label })}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <Text className="text-zinc-400 text-xs mt-1">
+          {chips.map((chip) => t(`communities.manage.log.settingKeys.${chip.key}`, { defaultValue: chip.label })).join(" · ")}
+        </Text>
       )}
 
       {!!quoted && (
@@ -431,15 +425,6 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: "#fff", borderColor: "#fff" },
   filterText: { color: "#a1a1aa", fontSize: 12, lineHeight: 16, fontWeight: "600" },
   filterTextActive: { color: "#000" },
-  chip: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.1)",
-  },
-  chipText: { color: "#d4d4d8", fontSize: 11, fontWeight: "600" },
   quote: {
     marginTop: 8,
     paddingHorizontal: 10,

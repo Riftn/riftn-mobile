@@ -104,7 +104,7 @@ export default function TrafficSection({ days, custom }: { days: number | null; 
     };
   }, [data, days, custom]);
 
-  if (query.isError || !data) return null;
+  if (!data) return null;
   if (!data.ok || !view) {
     return (
       <PageSection title={t("stats.definitions.visitorsTerm")}>
@@ -171,8 +171,6 @@ const styles = StyleSheet.create({
   metricLabel: { color: "#8B8D90", fontSize: 12 },
   metricValue: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", marginTop: 3 },
   metricHint: { color: "#8B8D90", fontSize: 11, marginTop: 3 },
-  chartLabels: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
-  chartLabel: { color: "#6F7174", fontSize: 10 },
   empty: { color: "#8B8D90", textAlign: "center", paddingVertical: 40 },
   shareRow: { marginBottom: 10 },
   shareTop: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },

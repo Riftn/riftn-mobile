@@ -453,7 +453,6 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.97 }] },
   translate: { position: "absolute", top: 3, right: 26, zIndex: 3, width: 26, height: 26, borderRadius: 7, alignItems: "center", justifyContent: "center" },
   fill: { flex: 1, borderRadius: 3, overflow: "hidden" },
-  center: { alignItems: "center", justifyContent: "center" },
   shade: { backgroundColor: "rgba(0,0,0,0.16)" },
   chip: {
     position: "absolute",

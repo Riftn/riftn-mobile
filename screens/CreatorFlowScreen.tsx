@@ -1,3 +1,4 @@
+import StatusWord from "../components/ui/StatusWord";
 import ThemePanel from '../components/ui/ThemePanel';
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -206,8 +207,8 @@ export default function CreatorFlowScreen() {
           ListEmptyComponent={
             flows.isLoading ? (
               <PageContentSkeleton style={{ marginTop: 24 }} />
-            ) : flows.isError ? (
-              <LoadErrorState onRetry={flows.refetch} />
+            ) : flows.isLoadingError ? (
+              <LoadErrorState art="creator" onRetry={flows.refetch} />
             ) : (
               <PageEmpty icon="command" title={t("creatorFlow.noFlows")} action={newFlow} />
             )
@@ -232,9 +233,7 @@ export default function CreatorFlowScreen() {
                 </Text>
               </View>
               {item.isPublic && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{t("creatorFlow.public")}</Text>
-                </View>
+                <StatusWord>{t("creatorFlow.public")}</StatusWord>
               )}
               <Pressable
                 accessibilityRole="button"
@@ -353,14 +352,6 @@ const styles = StyleSheet.create({
   },
   rowTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   rowMeta: { color: "#71717A", fontSize: 12, marginTop: 2 },
-  badge: {
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.20)",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  badgeText: { color: "#E4E4E7", fontSize: 11, fontWeight: "600" },
   menuBtn: { padding: 4 },
   busy: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)" },
   backdrop: { flex: 1 },

@@ -454,9 +454,7 @@ function ProductSheet({
                     </View>
                   </View>
                   {product.is_pinned ? (
-                    <View className="bg-white rounded px-1.5 py-0.5">
-                      <Text className="text-xs font-bold text-black">{t("liveShop.onAir")}</Text>
-                    </View>
+                    <Text className="text-xs font-semibold text-white">{t("liveShop.onAir")}</Text>
                   ) : null}
                 </TouchableOpacity>
               );

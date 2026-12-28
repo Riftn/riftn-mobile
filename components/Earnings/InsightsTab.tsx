@@ -14,12 +14,13 @@ import type { TFunction } from "i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import LoadErrorState from "../ui/LoadErrorState";
 import Icon, { type IconName } from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
 import Avatar from "../common/Avatar";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
-import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
+import { KitButton, PageSection } from "../page/PageKit";
 import { changeInk } from "../charts/TrendChart";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -269,11 +270,7 @@ export function InsightsTab({ tz }: { tz: string }) {
   if (isLoading) return <PageContentSkeleton shape="figures" count={6} />;
   if (!data) {
     return (
-      <PageEmpty
-        icon="stats"
-        title={t("common.failedToLoad")}
-        action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void refetch()} />}
-      />
+      <LoadErrorState art="stats" onRetry={refetch} />
     );
   }
   return (

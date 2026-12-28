@@ -648,8 +648,8 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           onOpen={() => setOpen(fromOrder(item))}
         />
       ) : <View style={styles.spacer} />}
-      ListEmptyComponent={activeQuery.isLoading ? loading : activeQuery.isError ? (
-        <LoadErrorState gutter={side} onRetry={activeQuery.refetch} />
+      ListEmptyComponent={activeQuery.isLoading ? loading : activeQuery.isLoadingError ? (
+        <LoadErrorState art="nfts" gutter={side} onRetry={activeQuery.refetch} />
       ) : (showcaseFooter || openSeaFooter) ? null : (
         <PageEmpty gutter={side} icon="nfts" title={t("market.noMatches", { defaultValue: "No matching orders" })} />
       )}
@@ -658,7 +658,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
 
   const activityList = (
     <FlatList
-      data={activity.isLoading || activity.isError ? [] : activityRows}
+      data={activity.isLoading || activity.isLoadingError ? [] : activityRows}
       keyExtractor={(r) => `${r.type}:${r.o.orderHash}`}
       ListHeaderComponent={
         <View style={[styles.activityFilters, { paddingHorizontal: side }]}>
@@ -709,7 +709,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
         </Pressable>
         </PaneRow>
       )}
-      ListEmptyComponent={activity.isLoading ? loading : activity.isError ? <LoadErrorState onRetry={activity.refetch} /> : (
+      ListEmptyComponent={activity.isLoading ? loading : activity.isLoadingError ? <LoadErrorState art="nfts" onRetry={activity.refetch} /> : (
         <PageEmpty icon="stats" title={t("nftMarket.noActivity", { defaultValue: "Nothing here yet" })} />
       )}
     />
@@ -723,7 +723,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     />
   ) : (
     <FlatList
-      data={wallet.isLoading || wallet.isError ? [] : pad(wallet.data?.items ?? [])}
+      data={wallet.isLoading || wallet.isLoadingError ? [] : pad(wallet.data?.items ?? [])}
       keyExtractor={(n, i) => (n ? `${n.contract}:${n.tokenId}` : `spacer-${i}`)}
       numColumns={2}
       columnWrapperStyle={styles.gridRow}
@@ -754,7 +754,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           />
         );
       }}
-      ListEmptyComponent={wallet.isLoading ? loading : wallet.isError ? <LoadErrorState gutter={side} onRetry={wallet.refetch} /> : (
+      ListEmptyComponent={wallet.isLoading ? loading : wallet.isLoadingError ? <LoadErrorState art="nfts" gutter={side} onRetry={wallet.refetch} /> : (
         <PageEmpty gutter={side} icon="nfts" title={t("nftMarket.noneHeld", { defaultValue: "No NFTs in this wallet yet" })} />
       )}
     />
@@ -850,11 +850,6 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   floorLine: { fontSize: 12 },
   floorValue: { color: "#FFFFFF", fontWeight: "600" },
-  stats: { flexDirection: "row", gap: 6 },
-  stat: { flex: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
-  statValue: { color: "#FFFFFF", fontSize: 19, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  statCta: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
-  statLabel: { color: "#808089", fontSize: 11, marginTop: 3 },
   showcase: { gap: 6, paddingTop: 4 },
   actLast: { borderBottomWidth: 0 },
   actRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
@@ -872,9 +867,6 @@ const styles = StyleSheet.create({
   cartThumb: { width: 32, height: 32, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.4)" },
   embeddedBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   embeddedTabs: { flex: 1, minWidth: 0 },
-  collBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 10, paddingBottom: 2 },
-  collTitle: { flex: 1, color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
-  collCount: { color: "#808089", fontWeight: "400" },
   spacer: { flex: 1 },
   hint: { color: "#808089", fontSize: 12 },
   signIn: { paddingHorizontal: 18, height: 40, borderRadius: 10, justifyContent: "center", backgroundColor: "#F4F4F5" },

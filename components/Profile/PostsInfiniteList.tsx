@@ -259,7 +259,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
     // Mirrors the pattern already used in components/Home/InfiniteVideoFeed.tsx.
     if (error) {
       return (
-        <LoadErrorState gutter={16}
+        <LoadErrorState art="posts" gutter={16}
           // Show the skeleton while it retries; a replace load never sets it.
           onRetry={() => {
             setLoading(true);

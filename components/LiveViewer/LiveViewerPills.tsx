@@ -249,22 +249,6 @@ const styles = StyleSheet.create({
   faceOverlap: {
     marginLeft: -6,
   },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#fff",
-  },
-  dotDim: {
-    backgroundColor: "rgba(255,255,255,0.4)",
-  },
-  label: {
-    color: "#fff",
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 0.6,
-    ...TEXT_SHADOW,
-  },
   value: {
     color: "rgba(255,255,255,0.92)",
     fontSize: 11,

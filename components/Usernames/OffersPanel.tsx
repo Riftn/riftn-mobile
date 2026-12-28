@@ -320,7 +320,7 @@ const OffersPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
     );
   }
 
-  if (!data) return <LoadErrorState onRetry={refetch} />;
+  if (!data) return <LoadErrorState art="usernames" onRetry={refetch} />;
 
   const incoming = (data?.incoming ?? []).filter(isLive);
   const outgoing = (data?.outgoing ?? []).filter(isLive);

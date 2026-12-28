@@ -963,7 +963,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       ) : privateError ? (
         <PageEmpty icon="lock" title={t("feed.privateContent")} body={t("feed.privateContentBody")} />
       ) : loadError === "failed" ? (
-        <LoadErrorState onRetry={() => fetchData()} />
+        <LoadErrorState art="posts" onRetry={() => fetchData()} />
       ) : loadError ? (
         <PageEmpty icon="posts" title={t("common.postNotFound")} />
       ) : null}

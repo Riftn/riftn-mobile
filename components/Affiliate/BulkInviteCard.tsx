@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import SkeletonBlock from "../Feed/SkeletonBlock";
+import LoadErrorState from "../ui/LoadErrorState";
 import { KitButton, PageEmpty, PageSection, useKitColors } from "../page/PageKit";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { appLocale } from "../../libs/date.util";
@@ -109,11 +110,7 @@ export default function BulkInviteCard({ senderName, focusKey }: { senderName: s
       {!state && !loadFailed ? (
         <SkeletonBlock style={styles.skeleton} />
       ) : loadFailed && !state ? (
-        <PageEmpty
-          icon="email"
-          title={t("common.failedToLoad")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => { setLoadFailed(false); void load(); }} />}
-        />
+        <LoadErrorState art="email" onRetry={() => { setLoadFailed(false); void load(); }} />
       ) : state && !state.available ? (
         <PageEmpty icon="email" title={t("affiliateInvite.comingTitle")} body={t("affiliateInvite.comingBody")} />
       ) : state ? (

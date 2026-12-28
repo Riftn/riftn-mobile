@@ -216,7 +216,7 @@ export default function Top100Screen() {
             ) : null
           }
           ListEmptyComponent={
-            search && all.length ? <PageEmpty icon="stats" title={t("top100.noSearchResults")} /> : <LoadErrorState onRetry={onRefresh} />
+            search && all.length ? <PageEmpty icon="stats" title={t("top100.noSearchResults")} /> : <LoadErrorState art="stats" onRetry={onRefresh} />
           }
         />
       )}

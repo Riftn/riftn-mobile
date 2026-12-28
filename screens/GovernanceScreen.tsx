@@ -16,9 +16,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import { theme } from "../theme";
 import { getAvatarUrl } from "../libs/misc";
@@ -130,7 +131,7 @@ export default function GovernanceScreen() {
     openProposal(linked);
   }, [route.params?.proposalId, navigation, openProposal]);
 
-  const { data: proposals = [], isLoading, isError, refetch, isRefetching } = useQuery({
+  const { data: proposals = [], isLoading, isLoadingError, refetch, isRefetching } = useQuery({
     queryKey: ["governance-proposals", tab],
     queryFn: () => getProposals(tab),
   });
@@ -166,12 +167,8 @@ export default function GovernanceScreen() {
 
       {isLoading ? (
         <PageContentSkeleton count={6} />
-      ) : isError ? (
-        <PageEmpty
-          icon="governance"
-          title={t("common.failedToLoad")}
-          action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-        />
+      ) : isLoadingError ? (
+        <LoadErrorState art="governance" onRetry={refetch} />
       ) : (
         <FlatList
           data={proposals}

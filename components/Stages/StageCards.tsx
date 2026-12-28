@@ -1,3 +1,4 @@
+import StatusWord from '../ui/StatusWord';
 import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '../../i18n/stage-room-copy';
 /**
  * Stage cards — one shape per state, shared by every stage surface
@@ -458,12 +459,9 @@ export const ScheduledStageCard: React.FC<{
 
       <View style={[styles.body, isMinimal && m.body]}>
         <View style={styles.topRow}>
-          <View style={[styles.chip, isMinimal && m.outline]}>
-            <Icon name="CalendarDays" size={12} color="#D4D4D8" />
-            <Text style={styles.chipText}>
-              {isOverdue || !countdown ? t("stages.startingSoon") : t("whenSheet.startsIn", { defaultValue: "Starts in {{time}}", time: countdown })}
-            </Text>
-          </View>
+          <StatusWord icon="CalendarDays">
+            {isOverdue || !countdown ? t("stages.startingSoon") : t("whenSheet.startsIn", { defaultValue: "Starts in {{time}}", time: countdown })}
+          </StatusWord>
           <View style={styles.topActions}>
             {/* The host is already going; a bell on your own stage is noise. */}
             {!isMine && <StageReminderBell spaceId={space.id} />}
@@ -727,20 +725,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.md,
-    backgroundColor: "rgba(255,255,255,0.1)",
-  },
-  chipText: {
-    color: "#D4D4D8",
-    fontSize: 11,
-    fontWeight: "600",
   },
   liveRow: {
     flexDirection: "row",

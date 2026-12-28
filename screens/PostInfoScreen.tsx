@@ -372,7 +372,7 @@ export default function PostInfoScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
-        {isError && !isMissing(error) ? <LoadErrorState onRetry={refetch} /> : (
+        {isError && !isMissing(error) ? <LoadErrorState art="posts" onRetry={refetch} /> : (
           <PageEmpty icon="posts" title={t("postInfo.notFound")} action={<KitButton label={t("postInfo.goBack")} onPress={() => navigation.goBack()} />} />
         )}
       </View>
@@ -644,7 +644,7 @@ export default function PostInfoScreen() {
             <Text style={[styles.label, { marginTop: 8 }]}>{t("postInfo.forSale")}</Text>
             {asks.isLoading || (fromOffer && asks.isFetching && !asks.isFetchedAfterMount) ? (
               <SkeletonBlock style={styles.waitingRow} />
-            ) : asks.isError && listings.length === 0 ? (
+            ) : asks.isLoadingError && listings.length === 0 ? (
               <Text style={styles.muted}>{t("postInfo.unavailable")}</Text>
             ) : listings.length === 0 ? (
               <Text style={styles.muted}>{t("fractions.noneForSale")}</Text>

@@ -206,7 +206,7 @@ export default function BooksScreen() {
   ) : null;
 
   const listBlock = list === null ? (
-    shelfFailed === tab ? <LoadErrorState gutter={12} onRetry={() => { setShelfFailed(null); setEpoch((e) => e + 1); }} /> : <RowsSkeleton />
+    shelfFailed === tab ? <LoadErrorState art="books" gutter={12} onRetry={() => { setShelfFailed(null); setEpoch((e) => e + 1); }} /> : <RowsSkeleton />
   ) : list.length ? (
     <ScenePane gutter={12} style={{ marginTop: 8 }}>
       {list.map(({ book: b, progress }) => bookRow(
@@ -224,9 +224,9 @@ export default function BooksScreen() {
 
   let body: React.ReactNode;
   if (failed && !home) {
-    body = <LoadErrorState gutter={12} onRetry={refresh} />;
+    body = <LoadErrorState art="books" gutter={12} onRetry={refresh} />;
   } else if (searchFailed) {
-    body = <LoadErrorState gutter={12} onRetry={() => setEpoch((e) => e + 1)} />;
+    body = <LoadErrorState art="books" gutter={12} onRetry={() => setEpoch((e) => e + 1)} />;
   } else if (found) {
     body = found.length
       ? <ScenePane gutter={12} style={{ marginTop: 8 }}>{found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`))}</ScenePane>

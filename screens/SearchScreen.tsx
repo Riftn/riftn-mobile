@@ -1044,7 +1044,7 @@ const SearchScreen: React.FC = () => {
     if (!scroller) return null;
     if (wall.loading) return <ScrollerWallLoading screenWidth={screenWidth} />;
     if (wall.failed) {
-      return <LoadErrorState onRetry={() => void wall.retry()} />;
+      return <LoadErrorState art="search" onRetry={() => void wall.retry()} />;
     }
     return browseCategory ? null : wallItems.slice(0, WALL_LEAD_ROWS).map((row) => (
       <ScrollerTileRow key={wallRowKey(row)} items={row} screenWidth={screenWidth} onOpen={openTile} onHold={holdTile} />
@@ -1439,7 +1439,7 @@ const SearchScreen: React.FC = () => {
             <FeedCardSkeleton count={3} />
           </View>
         ) : list.failed ? (
-          <LoadErrorState onRetry={() => void list.retry()} />
+          <LoadErrorState art="search" onRetry={() => void list.retry()} />
         ) : browseCategory ? (
           <PageEmpty icon="search" title={t("explorePage.noResults")} />
         ) : earnedRows ? (
@@ -1673,11 +1673,6 @@ const styles = StyleSheet.create({
   },
   closeKeyboardLight: { backgroundColor: "rgba(0,0,0,0.10)" },
   pillInput: { height: PILL_ROW_HEIGHT, paddingVertical: 0, paddingHorizontal: 6, fontSize: 15, backgroundColor: "transparent" },
-  minimalInput: {
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-  },
   minimalOutlineBtn: {
     backgroundColor: "transparent",
     borderWidth: 1,

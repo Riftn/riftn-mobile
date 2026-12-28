@@ -121,10 +121,10 @@ function Choice({ icon, title, detail, onPress }: { icon: IconName; title: strin
 
 function CoinList({ address, onPick }: { address: string; onPick?: (coin: ColdCoin) => void }) {
   const { t } = useTranslation();
-  const { data: coins, isError, refetch } = useQuery({
+  const { data: coins, isLoadingError, refetch } = useQuery({
     queryKey: ['cold-wallet', 'coins', address], queryFn: () => readBaseCoins(address), enabled: !!address, staleTime: 30_000,
   });
-  if (isError) return <Quiet label={t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')} onPress={() => { void refetch(); }} />;
+  if (isLoadingError) return <Quiet label={t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')} onPress={() => { void refetch(); }} />;
   if (!coins) return <PageContentSkeleton section round count={2} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />;
   return (
     <View>
@@ -283,7 +283,7 @@ export default function ColdWalletRow() {
   const { provider } = useProvider();
   const account = String(user?.address || user?.walletAddress || '').toLowerCase();
   const key = ['cold-wallet', account];
-  const { data, isError, refetch } = useQuery({ queryKey: key, queryFn: ColdWalletService.status, enabled: !!account, staleTime: 30_000 });
+  const { data, isLoadingError, refetch } = useQuery({ queryKey: key, queryFn: ColdWalletService.status, enabled: !!account, staleTime: 30_000 });
   const now = { ...EMPTY, ...data, recovery: data?.recovery ?? EMPTY.recovery };
 
   const [open, setOpen] = useState(false);
@@ -306,7 +306,7 @@ export default function ColdWalletRow() {
     if (next !== 'code' && next !== 'recover') setCode('');
   };
   const show = () => {
-    if (isError) { void refetch(); return; }
+    if (isLoadingError) { void refetch(); return; }
     if (!data) return;
     go(now.outgoing ? 'waiting' : now.wallet ? 'home' : 'link');
     setOpen(true);
@@ -522,7 +522,7 @@ export default function ColdWalletRow() {
       <SettingsLinkRow
         icon="Vault"
         label={t('coldWallet.title', 'Cold wallet')}
-        description={isError ? t('coldWallet.loadFailed', 'Couldn’t load this. Try again.')
+        description={isLoadingError ? t('coldWallet.loadFailed', 'Couldn’t load this. Try again.')
           : now.outgoing ? t('coldWallet.rowWaiting', 'Getting @{{username}} back', { username: now.outgoing.username ?? '' })
           : now.wallet ? shortAddress(now.wallet)
           : t('coldWallet.rowDesc', 'Link an outside wallet to move coins to and from it, and to get your account back if you lose your login.')}

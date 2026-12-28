@@ -164,7 +164,7 @@ function Connect({ provider }: { provider: ShopProvider }) {
       ))}
       <Text style={styles.body}>{t(moneyKey(provider), { shop })}</Text>
       {built ? <Text style={styles.body}>{t("printShop.siteLogins")}</Text> : null}
-      {site.isError ? (
+      {site.isLoadingError ? (
         <>
           <Text style={styles.body}>{errorLine(site.error)}</Text>
           <KitButton variant="quiet" label={t("common.retry")} disabled={site.isFetching} onPress={() => void site.refetch()} />
@@ -272,14 +272,14 @@ function Settings({ shop }: { shop: PrintShop }) {
 function Products({ storeId, provider, listings }: { storeId: string; provider: ShopProvider; listings: Listed }) {
   const { t } = useTranslation();
   const { name: shop, products: href } = SHOP_INFO[provider];
-  const { data, isPending, isError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = usePrintShopProducts(provider);
+  const { data, isPending, isLoadingError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = usePrintShopProducts(provider);
   const rows = useMemo(() => data?.pages.flatMap((page) => page.products) ?? [], [data]);
   return (
     <View style={{ gap: 12 }}>
       <Text style={styles.strong}>{t(shopText(provider, "products"), { shop })}</Text>
       {isPending ? (
         [0, 1, 2].map((i) => <View key={i} style={styles.bone} />)
-      ) : isError ? (
+      ) : isLoadingError ? (
         <>
           <Text style={styles.body}>{errorLine(error)}</Text>
           <KitButton variant="quiet" label={t("common.retry")} disabled={isFetching} onPress={() => void refetch()} />

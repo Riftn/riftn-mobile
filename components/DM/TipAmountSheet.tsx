@@ -299,11 +299,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     overflow: "hidden",
   },
-  overlay: {
-    backgroundColor: SHEET_GLASS_FILL,
-    borderTopWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
-  },
   handleWrap: {
     alignItems: "center",
     paddingVertical: 10,

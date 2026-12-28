@@ -16,6 +16,7 @@ import NftSheet from "./NftSheet";
 import { ChipRow, MarketChip } from "./MarketChips";
 import { ActionRow } from "../Fractions/FractionActionsSheet";
 import { FractionSheet } from "../Fractions/SheetParts";
+import LoadErrorState from "../ui/LoadErrorState";
 import { GlowTabs } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
 import { KitButton, PageEmpty, PageTabs, ScenePane } from "../page/PageKit";
@@ -409,12 +410,8 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
 
       {loading ? (
         <PageContentSkeleton section shape="tiles" count={4} style={styles.waiting} />
-      ) : q.isError ? (
-        <PageEmpty
-          icon="nfts"
-          title={t("collected.error", { defaultValue: "Could not read NFTs right now" })}
-          action={<KitButton label={t("common.retry")} variant="quiet" onPress={() => { void q.refetch(); }} />}
-        />
+      ) : q.isLoadingError ? (
+        <LoadErrorState art="nfts" onRetry={q.refetch} />
       ) : onHidden && !shown.length && !hasNextPage ? (
         <PageEmpty
           icon="nfts"

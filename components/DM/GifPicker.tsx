@@ -12,6 +12,7 @@ import { PackGrid, PackStrip, StickerPanel, useGifPacks } from '../packs/PackPic
 import SavedGifsPanel from './SavedGifsPanel';
 import { usePackWallet } from '../packs/PackGate';
 import { useKidsModeLock } from '../../hooks/useKidsModeLock';
+import LoadErrorState from '../ui/LoadErrorState';
 import { DrawerSurface } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import SheetModal from '../ui/SheetModal';
@@ -69,7 +70,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
   const [query, setQuery] = useSurfaceDraft("components/DM/GifPicker.tsx:query", '');
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<GiphyGif[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   // A slow trending response must not overwrite the search that replaced it.
   const requestSeq = useRef(0);
   const [tab, setTab] = useState<'gif' | 'sticker'>('gif');
@@ -84,7 +85,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
   const fetchGifs = useCallback(async (q?: string) => {
     const seq = ++requestSeq.current;
     setLoading(true);
-    setError(null);
+    setFailed(false);
     try {
       const trimmed = q?.trim() ?? '';
       const url = trimmed.length > 0
@@ -96,13 +97,13 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
       if (seq !== requestSeq.current) return;
       const results: GiphyGif[] = Array.isArray(json?.data) ? json.data : [];
       setItems(results.filter((g) => !!getGifUrl(g)));
-    } catch (e: any) {
+    } catch {
       if (seq !== requestSeq.current) return;
-      setError(t('dm.gifsLoadFailed'));
+      setFailed(true);
     } finally {
       if (seq === requestSeq.current) setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   const debouncedSearch = useDebouncedCallback((q) => fetchGifs(q), 450);
 
@@ -113,7 +114,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
       requestSeq.current++;
       setQuery.initialize('');
       setItems([]);
-      setError(null);
+      setFailed(false);
       setLoading(false);
       setTab('gif');
       setSavedOpen(false);
@@ -230,8 +231,8 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                         <View key={i} className="w-1/3 p-1"><SkeletonBlock className="w-full aspect-square rounded-lg" /></View>
                       ))}
                     </View>
-                  ) : error ? (
-                    <Text className="text-white/80 px-2 py-4">{error}</Text>
+                  ) : failed ? (
+                    <LoadErrorState compact onRetry={() => fetchGifs(query)} />
                   ) : (
                     <FlatList
                       data={items}

@@ -15,7 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Avatar from "../common/Avatar";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../page/PageKit";
+import LoadErrorState from "../ui/LoadErrorState";
+import { KitButton, PageSection, PageTabs } from "../page/PageKit";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
@@ -227,11 +228,7 @@ export function SupportersTab() {
             style={{ paddingHorizontal: 0 }}
           />
           {isLoading ? <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0 }} /> : !data ? (
-            <PageEmpty
-              icon="stats"
-              title={t("common.failedToLoad")}
-              action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void refetch()} />}
-            />
+            <LoadErrorState art="stats" onRetry={refetch} />
           ) : !people.length ? (
             <Text style={[styles.empty, rtl && RTL_ALIGN]}>{t("supporters.empty", { defaultValue: "Nobody tipped in this time." })}</Text>
           ) : (

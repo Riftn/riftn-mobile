@@ -95,7 +95,7 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
   }
 
   // Nothing known about this account yet: a sell form would be guessing.
-  if (!mine) return <LoadErrorState onRetry={refetch} />;
+  if (!mine) return <LoadErrorState art="accounts" onRetry={refetch} />;
 
   const minPrice = config?.minPriceDhb ?? 1000;
   const maxPrice = config?.maxPriceDhb ?? Number.MAX_SAFE_INTEGER;

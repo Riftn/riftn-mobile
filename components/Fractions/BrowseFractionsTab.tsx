@@ -122,7 +122,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
   const [search, setSearch] = useSurfaceDraft("components/Fractions/BrowseFractionsTab.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial(true);
   const debounced = useDebouncedValue(search, 300);
-  const { data: listings = NO_LISTINGS, isLoading, isError, refetch, isRefetching } = useMarketListings(sort, debounced, chains);
+  const { data: listings = NO_LISTINGS, isLoading, isLoadingError, refetch, isRefetching } = useMarketListings(sort, debounced, chains);
   const { data: sellerStats = NO_STATS } = useSellerStatsBatch(listings.map((l) => l.seller_address));
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
@@ -152,7 +152,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       />
     );
   }, [wallet, dhbUsd, sellerStats, onOpenListing, t]);
-  const rows = useMemo(() => (isLoading || isError ? NO_ROWS : padGrid(listings)), [isLoading, isError, listings]);
+  const rows = useMemo(() => (isLoading || isLoadingError ? NO_ROWS : padGrid(listings)), [isLoading, isLoadingError, listings]);
 
   const header = (
     <View style={styles.header}>
@@ -209,8 +209,8 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       ListEmptyComponent={
         isLoading ? (
           <PageContentSkeleton section shape="tiles" count={6} style={{ paddingHorizontal: 0 }} />
-        ) : isError ? (
-          <LoadErrorState gutter={side} onRetry={refetch} />
+        ) : isLoadingError ? (
+          <LoadErrorState art="fractions" gutter={side} onRetry={refetch} />
         ) : (
           <PageEmpty gutter={side}
             icon="fractions"
@@ -248,8 +248,6 @@ const styles = StyleSheet.create({
   price: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", flexShrink: 0 },
   unit: { color: "#808089", fontSize: 11, flexShrink: 0 },
   meta: { color: "#808089", fontSize: 11, lineHeight: 14 },
-  emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
-  emptyHint: { color: "#808089", fontSize: 12, textAlign: "center", paddingHorizontal: 24 },
 });
 
 export default BrowseFractionsTab;

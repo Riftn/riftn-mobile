@@ -125,8 +125,8 @@ export default function LaunchpadScreen() {
 
   const empty = tokensQuery.isLoading ? (
     <PageContentSkeleton round count={7} />
-  ) : tokensQuery.isError ? (
-    <LoadErrorState onRetry={() => tokensQuery.refetch()} />
+  ) : tokensQuery.isLoadingError ? (
+    <LoadErrorState art="buy" onRetry={() => tokensQuery.refetch()} />
   ) : (
     <PageEmpty icon="buy" title={t("launchpad.noCoins")} />
   );
@@ -170,34 +170,9 @@ export default function LaunchpadScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
-  tabsWrap: { flexGrow: 0 },
   line: { height: StyleSheet.hairlineWidth, marginHorizontal: 16, backgroundColor: "rgba(255,255,255,0.10)" },
   heroTitle: { color: "#FFFFFF", fontSize: 24, fontWeight: "800", marginTop: 6 },
   heroSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 19, marginTop: 4 },
-  createBtn: {
-    marginTop: 14,
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-    borderRadius: 14,
-    backgroundColor: "#FFFFFF",
-  },
-  createText: { color: "#000000", fontSize: 14, fontWeight: "700" },
-  chip: {
-    paddingHorizontal: 14,
-    height: 34,
-    justifyContent: "center",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    backgroundColor: "rgba(255,255,255,0.06)",
-  },
-  chipActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  chipText: { color: "#A1A1AA", fontSize: 13, fontWeight: "600" },
-  chipTextActive: { color: "#000000" },
   searchBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -210,16 +185,4 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14 },
-  emptyCard: {
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 36,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(0,0,0,0.6)",
-  },
-  emptyText: { color: "rgba(255,255,255,0.6)", fontSize: 14 },
-  linkBtn: { paddingHorizontal: 12, paddingVertical: 6 },
-  linkText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", textDecorationLine: "underline" },
 });

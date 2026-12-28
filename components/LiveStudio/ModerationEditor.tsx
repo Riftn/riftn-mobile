@@ -64,7 +64,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: delegatedBansKey }),
     onError: () => toastError(t("liveStudio.moderation.saveFailed")),
   });
-  const { data, isLoading, isError, refetch } = useQuery<MyStreamModeration>({
+  const { data, isLoading, refetch } = useQuery<MyStreamModeration>({
     queryKey: myModerationKey,
     queryFn: getMyStreamModeration,
     staleTime: 15_000,
@@ -129,7 +129,7 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
   });
 
   if (isLoading) return <PageContentSkeleton section shape="controls" count={4} style={{ paddingHorizontal: 0 }} />;
-  if (isError || !data || !settings) {
+  if (!data || !settings) {
     return <LoadErrorState compact onRetry={refetch} />;
   }
 
@@ -218,10 +218,10 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
         <People people={data.banned} empty={t("liveStudio.moderation.noBans")} actionLabel={t("liveStudio.moderation.unban")} showActionLabel disabled={unban.isPending} onAction={(a) => unban.mutate(a)} />
       </View>
 
-      {(delegated.isError || !!delegated.data?.bans?.length) && (
+      {(delegated.isLoadingError || !!delegated.data?.bans?.length) && (
         <View className="gap-2">
           <Label>{t("liveStudio.moderation.delegatedBans")}</Label>
-          {delegated.isError ? (
+          {delegated.isLoadingError ? (
             <LoadErrorState compact onRetry={delegated.refetch} />
           ) : delegated.data?.bans.map(({ creator, banned }) => (
             <View key={creator.address}>

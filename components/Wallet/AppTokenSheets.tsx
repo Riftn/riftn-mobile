@@ -389,7 +389,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
               accessibilityLabel={t("subscriptions.renewSetting")} onValueChange={() => void changeRenewal(sub)} />
           </View>
         ))}
-        {renewals.isError && <LoadErrorState compact onRetry={renewals.refetch} />}
+        {renewals.isLoadingError && <LoadErrorState compact onRetry={renewals.refetch} />}
         <Text className="text-xs text-white/50">{t("appTokens.history")}</Text>
         {isLoading ? <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} /> : data?.entries?.length ? (
           <ScrollView style={{ maxHeight: 360 }}>

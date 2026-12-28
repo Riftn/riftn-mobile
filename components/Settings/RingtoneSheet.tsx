@@ -360,7 +360,7 @@ function SongList({ preview, busy, onPick, onFail }: { preview: Preview; busy: b
         onEndReachedThreshold={PAGE_LEAD}
         onEndReached={() => { if (songs.hasNextPage && !songs.isFetchingNextPage) void songs.fetchNextPage(); }}
         ListEmptyComponent={songs.isLoading ? <PageContentSkeleton section round count={7} style={{ paddingHorizontal: 0, paddingVertical: 12 }} /> : (
-          songs.isError ? <LoadErrorState compact onRetry={songs.refetch} /> : (
+          songs.isLoadingError ? <LoadErrorState compact onRetry={songs.refetch} /> : (
             <View style={styles.note}><Text style={styles.help}>{t("ringtone.noMusic")}</Text></View>
           )
         )}

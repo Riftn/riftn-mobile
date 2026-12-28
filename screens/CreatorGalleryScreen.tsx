@@ -140,7 +140,7 @@ export default function CreatorGalleryScreen() {
         {iconButton('ChevronRight', t('common.next', { defaultValue: 'Next' }), () => goTo(items[index + 1]?.id), index < 0 || index >= items.length - 1)}</> : undefined} />
     <MenuViewport>
     {id ? <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: TAB_BAR_PAGE_END }}>
-      {detail.isLoading ? <View style={{ padding: gutter }}><GalleryCard style={{ height: width * 0.85, opacity: 0.6 }}><View /></GalleryCard></View> : detail.isError ? button(t('common.retry', { defaultValue: 'Retry' }), () => void detail.refetch()) : !item ? <View style={{ padding: gutter }}><GalleryCard><View style={{ padding: 24, alignItems: 'center', gap: 12 }}><Text style={styles.muted}>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</Text>{button(t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}</View></GalleryCard></View> : <>
+      {detail.isLoading ? <View style={{ padding: gutter }}><GalleryCard style={{ height: width * 0.85, opacity: 0.6 }}><View /></GalleryCard></View> : detail.isLoadingError ? button(t('common.retry', { defaultValue: 'Retry' }), () => void detail.refetch()) : !item ? <View style={{ padding: gutter }}><GalleryCard><View style={{ padding: 24, alignItems: 'center', gap: 12 }}><Text style={styles.muted}>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</Text>{button(t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}</View></GalleryCard></View> : <>
         <View style={{ paddingHorizontal: gutter, paddingTop: 4 }}><GalleryCard radius={22}>
         {index >= 0 ? <FlatList ref={pager} data={items} horizontal pagingEnabled initialScrollIndex={index} keyExtractor={row => row.id} showsHorizontalScrollIndicator={false}
           getItemLayout={(_, i) => ({ length: stageWidth, offset: stageWidth * i, index: i })} windowSize={3} initialNumToRender={3}
@@ -184,10 +184,11 @@ export default function CreatorGalleryScreen() {
     </ScrollView> : <ScrollView contentContainerStyle={{ padding: gutter, paddingTop: pageTop, paddingBottom: TAB_BAR_PAGE_END }} scrollEventThrottle={200}
       onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; if (list.hasNextPage && !list.isFetchingNextPage && contentOffset.y + layoutMeasurement.height > contentSize.height - 800) void list.fetchNextPage(); }}>
       {list.isLoading && <MosaicSkeleton />}
-      {list.isError && <LoadErrorState gutter={12} onRetry={list.refetch} />}
-      {!list.isLoading && !list.isError && !items.length && <PageEmpty gutter={12} icon="creator" title={t('creator.gallery.empty')} />}
+      {list.isLoadingError && <LoadErrorState art="creator" gutter={12} onRetry={list.refetch} />}
+      {!list.isLoading && !list.isLoadingError && !items.length && <PageEmpty gutter={12} icon="creator" title={t('creator.gallery.empty')} />}
       <View style={{ flexDirection: 'row', gap: 10 }}>{[0, 1].map(column => <View key={column} style={{ flex: 1 }}>{items.filter((_, i) => i % 2 === column).map(row => <MosaicImage key={row.id} item={row} onPress={() => nav.setParams({ id: row.id, commentId: undefined, comment: undefined })} />)}</View>)}</View>
       {list.isFetchingNextPage && <ActivityIndicator color="#A1A1AA" style={{ marginTop: 8 }} />}
+      {list.isFetchNextPageError && !list.isFetchingNextPage && <LoadErrorState compact onRetry={list.fetchNextPage} />}
     </ScrollView>}
     </MenuViewport>
     <ImageViewerModal images={fullscreen && item ? [item.image_url] : null} onClose={() => setFullscreen(false)} allowDownload />

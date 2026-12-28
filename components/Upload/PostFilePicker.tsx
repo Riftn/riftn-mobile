@@ -14,6 +14,7 @@ import { queueUploads, subscribeUploads, type UploadJob } from "../../libs/drive
 import { toastError } from "../../libs/toast";
 import { driveApi, formatBytes, isProgramFile, type DriveFile } from "../../services/drive.service";
 import { shownAs, type PostFileDraft } from "../../services/post-files.service";
+import LoadErrorState from "../ui/LoadErrorState";
 import SheetEmpty from "../ui/SheetEmpty";
 
 /** Bigger than this, a picture or video already in My Files stays a file: it would have to come down first. */
@@ -50,7 +51,7 @@ export default function PostFilePicker({ onClose, onPick, onMedia, first }: Prop
     const id = setTimeout(() => setQuery(q.trim()), 250);
     return () => clearTimeout(id);
   }, [q]);
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["post-file-picker", here, query],
     queryFn: () => driveApi.list({ folderId: query ? null : here, q: query, filter: "all", sort: "recent" }),
     staleTime: 0,
@@ -167,7 +168,7 @@ export default function PostFilePicker({ onClose, onPick, onMedia, first }: Prop
           );
         })}
         {isLoading ? <PageContentSkeleton section count={5} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
-          : isError ? <KitButton variant="quiet" label={t("postFile.retry")} style={{ marginTop: 16 }} onPress={() => void refetch()} />
+          : isLoadingError ? <LoadErrorState compact onRetry={refetch} />
             : !folders.length && !files.length ? <SheetEmpty icon={query ? "search" : "posts"} text={query ? t("postFile.noMatch") : t("postFile.empty")} /> : null}
       </View>
     </FilesSheet>
@@ -178,5 +179,4 @@ const styles = StyleSheet.create({
   line: { marginTop: 8, color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 16 },
   search: { marginTop: 12, height: 44, borderRadius: 12, borderWidth: 1, paddingHorizontal: 12, color: "#FFFFFF", fontSize: 15 },
   file: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  empty: { paddingVertical: 40, textAlign: "center", color: "rgba(255,255,255,0.7)", fontSize: 13 },
 });

@@ -343,7 +343,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       contentContainerStyle={contentContainerStyle}
       ListEmptyComponent={
         !loading && failed ? (
-          <LoadErrorState onRetry={() => { setLoading(true); void loadPage(0, true); }} />
+          <LoadErrorState art="videos" onRetry={() => { setLoading(true); void loadPage(0, true); }} />
         ) : !loading ? (
           <ProfileEmptyState
             kind={variant === "live" ? "live" : "videos"}

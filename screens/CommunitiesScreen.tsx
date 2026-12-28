@@ -281,7 +281,7 @@ const CommunitiesScreen: React.FC = () => {
               ))}
             </View>
           ) : listError ? (
-            <LoadErrorState onRetry={() => {
+            <LoadErrorState art="communities" onRetry={() => {
                     if (showGroups) { void directory.refetch(); return; }
                     setLoading(true);
                     load();

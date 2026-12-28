@@ -297,10 +297,12 @@ const LeaderboardScreen = () => {
   // Only the newest request may commit; a slow earlier one must not overwrite it.
   const requestSeq = useRef(0);
   const cooldownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The board that is on screen, so a refresh of it that fails leaves it there. */
+  const shownBoard = useRef<string | null>(null);
 
   const loadData = useCallback(
-    async (sort: SortCategory, nextPeriod: TimePeriod, opts: { isRefresh?: boolean; force?: boolean } = {}) => {
-      const { isRefresh = false, force = false } = opts;
+    async (sort: SortCategory, nextPeriod: TimePeriod, opts: { isRefresh?: boolean; force?: boolean; pulled?: boolean } = {}) => {
+      const { isRefresh = false, force = false, pulled = false } = opts;
       const seq = ++requestSeq.current;
       // Only show skeleton on very first load
       if (!hasLoadedOnce.current && !isRefresh) setLoading(true);
@@ -328,10 +330,12 @@ const LeaderboardScreen = () => {
         setPeriod(nextPeriod);
         setError(false);
         hasLoadedOnce.current = true;
+        shownBoard.current = `${sort}:${nextPeriod}`;
       } catch (err) {
         if (seq !== requestSeq.current) return;
         console.warn("[Leaderboard] load failed:", err);
-        setError(true);
+        if (!isRefresh || shownBoard.current !== `${sort}:${nextPeriod}`) setError(true);
+        else if (pulled) toastError(err, t("common.failedToLoad"));
       } finally {
         if (seq === requestSeq.current) {
           setLoading(false);
@@ -435,7 +439,7 @@ const LeaderboardScreen = () => {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    loadData(sortCategory, period, { isRefresh: true, force: true });
+    loadData(sortCategory, period, { isRefresh: true, force: true, pulled: true });
   }, [loadData, sortCategory, period]);
 
   const handleRetry = useCallback(() => {
@@ -635,7 +639,7 @@ const LeaderboardScreen = () => {
         </View>
       ) : error ? (
         <View style={standInStyle}>
-          <LoadErrorState onRetry={handleRetry} />
+          <LoadErrorState art="trophy" onRetry={handleRetry} />
         </View>
       ) : (
         <UnderHeader {...underProps}><Animated.FlatList

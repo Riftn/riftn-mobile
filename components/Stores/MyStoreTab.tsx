@@ -29,6 +29,7 @@ import {
   Platform,
   useWindowDimensions,
 } from "react-native";
+import LoadErrorState from "../ui/LoadErrorState";
 import CustomSwitch from "../ui/CustomSwitch";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
@@ -712,7 +713,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
   const {
     data: stores = [],
     isLoading: loadingStores,
-    isError: storesError,
+    isLoadingError: storesError,
     refetch: refetchStores,
     isRefetching: refetchingStores,
   } = useMyStores();
@@ -868,11 +869,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
   // seller to open a duplicate. Cached stores still win over a failed refresh.
   if (storesError && stores.length === 0) {
     return (
-      <PageEmpty
-        icon="stores"
-        title={t("common.failedToLoad")}
-        action={<KitButton label={t("common.retry")} onPress={() => refetchStores()} />}
-      />
+      <LoadErrorState art="stores" onRetry={refetchStores} />
     );
   }
 
@@ -1160,8 +1157,6 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
 };
 
 const styles = StyleSheet.create({
-  dim: { color: "#A1A1AA", fontSize: 13, textAlign: "center", marginTop: 6 },
-  emptyTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: 12 },
 
   storeHeader: {
     borderRadius: 12,
@@ -1336,18 +1331,6 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   primaryBtnText: { color: "#000000", fontSize: 14, fontWeight: "700" },
-  secondaryBtn: {
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    paddingVertical: 13,
-    paddingHorizontal: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 14,
-  },
-  secondaryBtnText: { color: "#E4E4E7", fontSize: 14, fontWeight: "600" },
   disabled: { opacity: 0.4 },
 });
 

@@ -23,7 +23,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const { data: people = [], isLoading, isError, refetch } = useFeatureRequestPeople();
+  const { data: people = [], isLoading, isLoadingError, refetch } = useFeatureRequestPeople();
   const q = query.trim().replace(/^@/, "").toLowerCase();
   const shown = q
     ? people.filter((p) => p.username?.toLowerCase().includes(q) || p.wallet.includes(q))
@@ -72,7 +72,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
                 </View>
               ))}
             </View>
-          ) : isError ? (
+          ) : isLoadingError ? (
             <LoadErrorState compact onRetry={refetch} />
           ) : (
             <Text className="py-3 text-sm text-theme-neutrals-500">{t("features.noPeople", "Nobody found")}</Text>

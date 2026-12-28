@@ -75,6 +75,14 @@ export function useAppTokensSettling(): boolean {
   return TOKEN_SPENDING_ENABLED && (config.isLoading || (on && mine.isLoading));
 }
 
+/** We asked and got no answer: the balance is a dash, never a 0. */
+export function useAppTokensUnknown(): boolean {
+  const config = useAppTokensConfig();
+  const on = useAppTokensEnabled();
+  const mine = useAppTokens(on);
+  return TOKEN_SPENDING_ENABLED && (on ? !mine.data : !config.data);
+}
+
 /** Everyone's staked tokens and how many people stake, for the staking tab. */
 export function useAppTokenStakingStats(enabled = true) {
   return useQuery({

@@ -288,7 +288,7 @@ export default function NetworkLists({
           {loading ? (
             <PageContentSkeleton section pane count={6} />
           ) : error ? (
-            <LoadErrorState onRetry={() => setReloadKey((k) => k + 1)} />
+            <LoadErrorState art="accounts" onRetry={() => setReloadKey((k) => k + 1)} />
           ) : (
             <FlatList
               data={shown}

@@ -15,6 +15,7 @@
  * reads every balance on-chain. Wallet moves (Sell, Trade, Accept) follow the
  * same store gate as the rest of the market.
  */
+import StatusWord from "../ui/StatusWord";
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -75,10 +76,7 @@ const SetRow: React.FC<{ set: CardSetData; active: boolean; onPick: () => void }
             {t("cards.setOf", { name: personName(set.creator), defaultValue: "{{name}}'s set" })}
           </Text>
           {set.complete && (
-            <View style={styles.completeChip}>
-              <Icon name="Award" size={11} color="#09090B" />
-              <Text style={styles.completeText}>{t("cards.complete", { defaultValue: "Complete" })}</Text>
-            </View>
+            <StatusWord icon="Award">{t("cards.complete", { defaultValue: "Complete" })}</StatusWord>
           )}
         </View>
         <View style={styles.progressRow}>
@@ -118,7 +116,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
   const live = useCardBinder(preview ? null : address);
   const data = preview?.binder ?? live.data;
   const isLoading = !preview && live.isLoading;
-  const isError = !preview && live.isError;
+  const failed = !preview && live.isLoadingError;
   const refetch = live.refetch;
   // Cards the owner took off this list stay owned, just not shown. The owner
   // can show them again (and bring each back from its menu).
@@ -200,11 +198,11 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     });
   }, []);
 
-  const noCards = isLoading || isError || !address || everything.length === 0;
+  const noCards = isLoading || failed || !address || everything.length === 0;
   const emptyComponent = isLoading ? (
     <View style={styles.underTabs}><ProfileTilesLoading columns={2} count={4} ratio={5 / 7} gap={12} radius={12} /></View>
-  ) : isError ? (
-    <ProfileTabError gutter={16} onRetry={() => refetch()} />
+  ) : failed ? (
+    <ProfileTabError art="fractions" gutter={16} onRetry={() => refetch()} />
   ) : noCards ? (
     <ProfileEmptyState
       gutter={16}
@@ -239,16 +237,15 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
         {badges.length > 0 && (
           <View style={styles.badges} testID="card-badges">
             {badges.slice(0, 6).map((b) => (
-              <View key={setKey(b)} style={styles.badge} accessibilityLabel={t("cards.badgeTitle", { name: personName(b.creator), defaultValue: "Completed {{name}}'s set" })}>
-                <Icon name="Award" size={11} color="#FFFFFF" />
-                <Text style={styles.badgeText} numberOfLines={1}>{personName(b.creator)}</Text>
+              <View key={setKey(b)} accessibilityLabel={t("cards.badgeTitle", { name: personName(b.creator), defaultValue: "Completed {{name}}'s set" })}>
+                <StatusWord icon="Award">{personName(b.creator)}</StatusWord>
               </View>
             ))}
           </View>
         )}
       </View>}
 
-      {isOwnProfile && !isLoading && !isError && (
+      {isOwnProfile && !isLoading && !failed && (
         <View style={noCards ? styles.underTabs : undefined}>
           <CardTradesList preview={preview?.trades} canAct={canWallet} />
         </View>
@@ -391,28 +388,13 @@ const styles = StyleSheet.create({
   countGrow: { flex: 1 },
   sort: { flexDirection: "row", alignItems: "center", gap: 6 },
   sortText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  badges: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    maxWidth: 160,
-  },
-  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "600", flexShrink: 1 },
+  badges: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 4 },
   heading: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", marginBottom: 2 },
   sets: { marginBottom: 14 },
   setRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
   setText: { flex: 1, minWidth: 0, gap: 6 },
   setHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   setName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
-  completeChip: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: "#FFFFFF" },
-  completeText: { color: "#09090B", fontSize: 10, fontWeight: "700" },
   progressRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   track: { flex: 1, height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.1)" },
   fill: { height: 4, borderRadius: 2, backgroundColor: "#FFFFFF" },

@@ -89,7 +89,7 @@ export function useScrollerWall(enabled: boolean, category: string | null, postT
   const loadMore = useCallback(() => {
     if (enabled && hasNextPage && !isFetchingNextPage) void fetchNextPage();
   }, [enabled, hasNextPage, isFetchingNextPage, fetchNextPage]);
-  return { items, loading: enabled && query.isPending, failed: query.isError && !items.length, retry: query.refetch, loadMore };
+  return { items, loading: enabled && query.isPending, failed: query.isLoadingError && !items.length, retry: query.refetch, loadMore };
 }
 
 /** Opens a post from its tile the way a card's caption does. */

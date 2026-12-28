@@ -232,7 +232,7 @@ export default function ActiveSessionsScreen() {
         >
           {sessions.length === 0 ? (
             loadError ? (
-              <LoadErrorState onRetry={handleRefresh} />
+              <LoadErrorState art="settings" onRetry={handleRefresh} />
             ) : (
               <PageEmpty icon="settings" title={t("sessions.noActive")} />
             )

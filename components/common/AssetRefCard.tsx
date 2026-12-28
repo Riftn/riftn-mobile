@@ -1,3 +1,4 @@
+import StatusWord from '../ui/StatusWord';
 import { tokenLabel } from '../../libs/token-label';
 import { IS_APP_STORE_BUILD } from '../../config/storefront';
 import SkeletonBlock from '../Feed/SkeletonBlock';
@@ -302,9 +303,7 @@ const OwnTokenComingSoonCard: React.FC = () => {
             <View style={styles.titleRow}>
               <Text style={styles.symbol}>$RIFT</Text>
               <Text style={styles.name} numberOfLines={1}>{OWN_TOKEN_NAME}</Text>
-              <View style={styles.soonBadge}>
-                <Text style={styles.soonBadgeText}>{t('hero.comingSoon', 'Coming soon')}</Text>
-              </View>
+              <StatusWord>{t('hero.comingSoon', 'Coming soon')}</StatusWord>
             </View>
             <Text style={styles.soonTitle}>{t('tokenLaunch.riftTitle', '$RIFT on-chain launch')}</Text>
             <Text style={styles.meta}>
@@ -426,14 +425,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  soonBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    alignSelf: 'center',
-  },
-  soonBadgeText: { color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: '700' },
   soonTitle: { color: '#fff', fontSize: 13, fontWeight: '600', marginTop: 4 },
   chipText: { color: 'rgba(255,255,255,0.6)', fontSize: 11, fontFamily: 'monospace' },
 });

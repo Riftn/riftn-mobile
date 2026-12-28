@@ -634,7 +634,7 @@ export default function StagesScreen() {
           <PageContentSkeleton count={activeTab === "live" ? 4 : 6} />
         </>
       ) : firstLoadFailed ? (
-        <LoadErrorState onRetry={activeTab === "hosting" ? refetchMine : refreshSpaces} />
+        <LoadErrorState art="stages" onRetry={activeTab === "hosting" ? refetchMine : refreshSpaces} />
       ) : (
         <FlatList
           data={rows}

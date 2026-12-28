@@ -1,3 +1,4 @@
+import StatusWord from "../components/ui/StatusWord";
 import GrowingInput from "../components/ui/GrowingInput";
 import { CharCount } from "../components/ui/CharCount";
 import { Modal as NightOfficeModal } from "react-native";
@@ -176,6 +177,7 @@ import { OnPaneContext } from "../components/page/openPage";
 import { SceneGlass, useTilePane } from "../components/page/tileGlass";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import EmptyArt from "../components/ui/EmptyArt";
+import LoadErrorState from "../components/ui/LoadErrorState";
 const TITLE_MAX = 100;
 const DEVICE_MAX = 300;
 
@@ -833,9 +835,7 @@ const FeatureCard: React.FC<{
             awaitingPick={awaitingPick}
             onPick={() => setShowComments(true)}
             categoryChip={
-              <View style={styles.catBadge}>
-                <Text style={styles.catBadgeText}>{categoryLabel(t, feature.category)}</Text>
-              </View>
+              <StatusWord>{categoryLabel(t, feature.category)}</StatusWord>
             }
           />
 
@@ -1870,9 +1870,7 @@ function FeatureRequestsBoard() {
                   {tabDef.label}
                 </Text>
                 {tabDef.count > 0 && (
-                  <View style={styles.tabBadge}>
-                    <Text numberOfLines={1} style={styles.tabBadgeText}>{formatCompactNumber(tabDef.count)}</Text>
-                  </View>
+                  <Text numberOfLines={1} style={styles.tabCount}>{formatCompactNumber(tabDef.count)}</Text>
                 )}
               </TouchableOpacity>
             );
@@ -1949,9 +1947,7 @@ function FeatureRequestsBoard() {
                 {t("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}
               </Text>
               {notFeasibleCount > 0 && (
-                <View style={styles.tabBadge}>
-                  <Text style={styles.tabBadgeText}>{formatCompactNumber(notFeasibleCount)}</Text>
-                </View>
+                <Text style={[styles.tabCount, category === NOT_FEASIBLE && chipTextOn]}>{formatCompactNumber(notFeasibleCount)}</Text>
               )}
             </Pressable>
           )}
@@ -2043,10 +2039,7 @@ function FeatureRequestsBoard() {
             ) : null
           }
           ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <BoardSkeleton /> : showListError ? (
-            <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
-              <Text style={styles.emptyTitle}>{t("common.failedToLoad")}</Text>
-              <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
-            </ThemePanel>
+            <LoadErrorState art="features" onRetry={onRefresh} />
           ) : <ThemePanel frost style={[styles.emptyBento, Platform.OS === "android" && skin?.card, flat]}>
               <EmptyArt icon="features" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
@@ -2141,8 +2134,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
     marginTop: 4,
   },
-  // Edge to edge; the 16pt padding is what keeps the header off the screen edge.
-  minimalBento: { ...minimalRow, marginHorizontal: 0 },
   scrollerBento: { borderRadius: 0, marginHorizontal: 0, marginTop: 0, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 },
   scrollerAction: { minWidth: 36, height: 36, alignItems: "center", justifyContent: "center" },
   scrollerActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
@@ -2222,14 +2213,7 @@ const styles = StyleSheet.create({
   // draws a label that has to shrink cut off first.
   tabText: { color: "#808089", fontSize: 12, fontWeight: "500" },
   tabTextActive: { color: "#FFFFFF" },
-  tabBadge: {
-    flexShrink: 0,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    borderRadius: 6,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  tabBadgeText: { color: "rgba(255,255,255,0.8)", fontSize: 10, fontWeight: "600" },
+  tabCount: { color: "#808089", fontSize: 12, fontWeight: "500", flexShrink: 0 },
 
   // Category pills + sort tabs.
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },
@@ -2310,15 +2294,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.6)",
   },
 
-  catBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.20)",
-  },
-  catBadgeText: { color: "#D4D4D8", fontSize: 10, fontWeight: "500", flexShrink: 0 },
 
   actionRow: {
     flexDirection: "row",
@@ -2355,33 +2330,7 @@ const styles = StyleSheet.create({
   ghostBtnText: { color: "#A1A1AA", fontSize: 14, fontWeight: "500", flexShrink: 0 },
   disabled: { opacity: 0.4 },
 
-  // Submit sheet.
-  // GlassModal draws the panel and caps its height; this only pads it and
-  // lets the form's ScrollView shrink inside that cap.
-  sheet: {
-    flexShrink: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 16,
-  },
-  sheetHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", flexShrink: 1 },
-  sheetClose: {
-    flexShrink: 0,
-    width: 32,
-    height: 32,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#27272A",
-  },
   fieldLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "500", marginBottom: 4, marginTop: 12 },
-  fieldLabelMuted: { color: "#52525B", fontWeight: "400" },
   editLabel: { color: "#808089", fontSize: 12, marginBottom: 4 },
   reasonBox: {
     gap: 8,
@@ -2406,8 +2355,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   textarea: { minHeight: 100, textAlignVertical: "top" },
-  textareaSm: { minHeight: 60, textAlignVertical: "top" },
-  counter: { color: "#808089", fontSize: 11, textAlign: "right", marginTop: 4 },
   catWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sheetChip: {
     paddingHorizontal: 12,
@@ -2421,16 +2368,6 @@ const styles = StyleSheet.create({
   // the picked one would read like the rest. The tick and weight survive it.
   sheetChipTextActive: { color: "#000000", fontWeight: "700" },
 
-  pickGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-  pickTile: {
-    width: "31%",
-    aspectRatio: 1,
-    borderRadius: 12,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
   // The buttons only place the chip: a dark-surface Pressable's own fill is
   // turned into see-through glass, which vanished over light screenshots.
   pickMarkup: {
@@ -2456,17 +2393,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  mediaAdd: {
-    height: 96,
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(24,24,27,0.5)",
-  },
-  mediaAddText: { color: "#808089", fontSize: 12, flexShrink: 0 },
 });

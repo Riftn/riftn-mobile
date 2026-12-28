@@ -25,6 +25,7 @@ import { Image } from 'expo-image';
 import Icon from '../components/ui/Icon';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection, ScenePane } from '../components/page/PageKit';
+import LoadErrorState from '../components/ui/LoadErrorState';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useUser } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs/toast';
@@ -323,7 +324,7 @@ const PlayCoinsScreen = () => {
         {isLoading ? (
           <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : error && !data ? (
-          <PageEmpty icon="wallet" title={errorText(error)} action={<KitButton label={t('common.retry', 'Retry')} onPress={() => void refetch()} />} />
+          <LoadErrorState art="wallet" onRetry={refetch} />
         ) : (
           <>
             {!wallet ? (

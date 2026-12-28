@@ -8,6 +8,7 @@
  */
 import React, { useMemo } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import StatusWord from "../ui/StatusWord";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
@@ -152,9 +153,7 @@ export default function OfferPanel({
                     {name}
                   </Text>
                   {quality && (
-                    <View style={styles.quality}>
-                      <Text style={styles.qualityText}>{quality}</Text>
-                    </View>
+                    <StatusWord>{quality}</StatusWord>
                   )}
                   <Text style={styles.price}>
                     {price ?? (section.key === "flatrate" ? t("cinema.subscription") : t("cinema.free"))}
@@ -222,14 +221,6 @@ const styles = StyleSheet.create({
   providerIcon: { width: 32, height: 32, borderRadius: 6 },
   providerIconEmpty: { backgroundColor: "rgba(255,255,255,0.10)" },
   providerName: { flex: 1, color: "#FFFFFF", fontSize: 14 },
-  quality: {
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.15)",
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-  },
-  qualityText: { color: "#A1A1AA", fontSize: 11 },
   price: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
   attribution: { color: "#52525B", fontSize: 11 },
   attributionBrand: { color: "#71717A", fontWeight: "600" },

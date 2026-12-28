@@ -148,6 +148,8 @@ const query = (over: Record<string, unknown> = {}) => ({
   data: undefined,
   isLoading: false,
   isError: false,
+  // Failed with nothing cached, the way the query library tells it.
+  isLoadingError: !!over.isError && over.data === undefined,
   isRefetching: false,
   refetch: jest.fn(() => Promise.resolve()),
   ...over,
@@ -201,7 +203,7 @@ describe('store detail load states', () => {
 
   it('shows a listings failure instead of an empty shop, and pull-to-refresh reloads the store too', () => {
     mockStore = query({ data: STORE });
-    mockListings = query({ data: [], isError: true });
+    mockListings = query({ isError: true });
     const tree = render(<StoreDetailScreen />);
     expect(texts(tree)).toContain('common.failedToLoad');
     expect(texts(tree)).not.toContain('stores.noActiveListings');

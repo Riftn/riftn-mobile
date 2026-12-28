@@ -1,14 +1,12 @@
 import React from "react";
 import { View } from "react-native";
-import { useTranslation } from "react-i18next";
-import { KitButton, PageEmpty } from "../page/PageKit";
+import LoadErrorState from "../ui/LoadErrorState";
 
-/** A feed that could not load and has nothing saved to show: the reason, and one way on. */
-export default function FeedLoadError({ message, onRetry, fill = true }: { message: string; onRetry: () => void; fill?: boolean }) {
-  const { t } = useTranslation();
+/** A feed that could not load and has nothing saved to show. */
+export default function FeedLoadError({ art, onRetry, fill = true }: { art: string; onRetry: () => unknown; fill?: boolean }) {
   return (
     <View accessibilityLiveRegion="polite" style={{ flex: fill ? 1 : undefined, justifyContent: "center" }}>
-      <PageEmpty title={message} action={<KitButton label={t("common.retry")} onPress={onRetry} />} />
+      <LoadErrorState art={art} onRetry={onRetry} />
     </View>
   );
 }

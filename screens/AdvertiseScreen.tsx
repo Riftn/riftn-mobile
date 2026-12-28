@@ -123,12 +123,12 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
     </View>
     <View style={s.section}>
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.Stats)}><Text style={s.title}>{copy.people} ↗{"\uFE0E"}</Text></Pressable>
-      {!stats.isError && stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
+      {stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
         <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{formatCount(n)}</Text><Text style={s.dim}>{labels[i]}</Text>
       </View>)}</View>}
-      {!stats.isError && stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
+      {stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
       {stats.isPending && <ActivityIndicator color="#A1A1AA" />}
-      {stats.isError && <Pressable onPress={() => void stats.refetch()}><Text style={s.light}>{t('common.retry')}</Text></Pressable>}
+      {stats.isLoadingError && <Pressable onPress={() => void stats.refetch()}><Text style={s.light}>{t('common.retry')}</Text></Pressable>}
     </View>
     <View style={s.section}>
       <Text style={s.title}>{copy.creative}</Text>

@@ -8,7 +8,7 @@ const examples = ['@orbit_x7', '@mint_v4', '@dusk_n8', '@fern_p2', '@luna_z6', '
 
 export function UsernameExamples({ query }: { query: ReturnType<typeof useBrowseUsernames> }) {
   const { t } = useTranslation();
-  if (!query.isSuccess || query.isPlaceholderData) return null;
+  if (!query.data || query.isPlaceholderData) return null;
   const { total, listings } = query.data;
   if (!Number.isInteger(total) || total < 0 || total >= 5 || listings.length >= 5) return null;
 

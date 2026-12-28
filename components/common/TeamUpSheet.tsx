@@ -1,3 +1,4 @@
+import StatusWord from "../ui/StatusWord";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import LoadErrorState from '../ui/LoadErrorState';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
@@ -66,10 +67,7 @@ function errorText(error: any, fallback: string) {
 
 function PrivateBadge({ label }: { label: string }) {
   return (
-    <View style={styles.badge}>
-      <Icon name="Lock" size={9} color="#D4D4D8" />
-      <Text style={styles.badgeText}>{label}</Text>
-    </View>
+    <StatusWord icon="Lock">{label}</StatusWord>
   );
 }
 
@@ -648,8 +646,6 @@ const styles = StyleSheet.create({
   teamTier: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
   description: { color: '#D4D4D8', fontSize: 12.5, lineHeight: 17 },
   cardDescription: { color: '#A1A1AA', fontSize: 12, lineHeight: 16 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
-  badgeText: { color: '#D4D4D8', fontSize: 12, fontWeight: '600' },
   sectionLabel: { color: '#71717A', fontSize: 12, fontWeight: '600', marginTop: 4 },
   sectionLabelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   memberRow: {

@@ -45,7 +45,7 @@ const numberIn = (raw: string, min: number, max: number) => Math.min(max, Math.m
 export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: { hasAlertWidget: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
   const [rules, setRules] = useState<LiveRule[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -98,7 +98,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
   });
 
   if (isLoading) return <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} />;
-  if (isError) return <LoadErrorState compact onRetry={refetch} />;
+  if (isLoadingError) return <LoadErrorState compact onRetry={refetch} />;
 
   const needsAlertWidget = !hasAlertWidget && rules.some((r) => r.enabled && r.actions.some((a) => a.type === "alert"));
 

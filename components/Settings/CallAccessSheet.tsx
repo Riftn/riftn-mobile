@@ -66,7 +66,7 @@ export default function CallAccessSheet({ visible, onClose, value, onPick }: {
             </Pressable>
           ))}
         </View>
-        {value === "chosen" ? <CallList onLeave={onClose} owner={owner} list={list.data} loading={list.isLoading} failed={list.isError} retry={() => void list.refetch()} /> : null}
+        {value === "chosen" ? <CallList onLeave={onClose} owner={owner} list={list.data} loading={list.isLoading} failed={list.isLoadingError} retry={() => void list.refetch()} /> : null}
       </View>
     </GlassModal>
   );
@@ -117,7 +117,7 @@ function CallList({ onLeave, owner, list, loading, failed, retry }: {
   const chosen = new Set((list ?? []).map(person => person.address.toLowerCase()));
   const people = searching ? (ready ? matches.data ?? [] : []) : list ?? [];
   const waiting = loading || (searching && term.length >= 2 && (!ready || matches.isLoading));
-  const broken = failed || (ready && matches.isError);
+  const broken = failed || (ready && matches.isLoadingError);
   const row = rtl ? styles.rowRtl : styles.row;
 
   return (

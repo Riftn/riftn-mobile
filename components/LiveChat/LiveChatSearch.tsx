@@ -19,6 +19,7 @@ import { formatCount } from '../../libs/format-count';
 import { personName } from "../../libs/person-name";
 import { PAGE_LEAD } from "../../libs/pageLead";
 import EmptyArt from "../ui/EmptyArt";
+import LoadErrorState from "../ui/LoadErrorState";
 /** Where a chat's search reads from: the public chat by default, or a group's table. */
 export type ChatSearchSource = (params: { q?: string; from?: string; before?: string }) => Promise<LiveChatSearchResponse>;
 
@@ -92,6 +93,7 @@ const EMPTY: SearchState = { results: [], people: [], total: null, hasMore: fals
 export function useChatSearch(enabled: boolean, text: string, from: string | null, source: ChatSearchSource = searchLiveChat) {
   const [state, setState] = useState<SearchState>(EMPTY);
   const run = useRef(0);
+  const [attempt, setAttempt] = useState(0);
   const q = text.trim();
 
   useEffect(() => {
@@ -121,7 +123,7 @@ export function useChatSearch(enabled: boolean, text: string, from: string | nul
       }
     }, q ? 260 : 0);
     return () => clearTimeout(timer);
-  }, [enabled, q, from, source]);
+  }, [enabled, q, from, source, attempt]);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -143,7 +145,9 @@ export function useChatSearch(enabled: boolean, text: string, from: string | nul
     }
   }, [q, from, source]);
 
-  return { ...state, loadMore };
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  return { ...state, loadMore, retry };
 }
 
 export type ChatSearch = ReturnType<typeof useChatSearch>;
@@ -265,11 +269,13 @@ export default function LiveChatSearch({ filters, text, person, search, activeId
     </>
   ) : waiting ? (
     <PageContentSkeleton section count={6} style={{ paddingVertical: 12 }} />
-  ) : search.failed || nothing ? (
+  ) : search.failed ? (
+    <LoadErrorState compact onRetry={search.retry} />
+  ) : nothing ? (
     <View className="items-center px-6 pt-16">
       <EmptyArt icon="search" />
       <Text className="text-white text-sm font-semibold mt-3">
-        {search.failed ? t("chatSearch.failed", { defaultValue: "Search could not load" }) : t("publicChat.noResults")}
+        {t("publicChat.noResults")}
       </Text>
     </View>
   ) : (

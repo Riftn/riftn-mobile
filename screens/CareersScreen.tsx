@@ -24,7 +24,7 @@ export default function CareersScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
-  const { data: companies = [], isSuccess } = useQuery({ queryKey: ["careers", "companies"], queryFn: getCompanies, staleTime: 60_000, retry: 1 });
+  const { data, data: companies = [] } = useQuery({ queryKey: ["careers", "companies"], queryFn: getCompanies, staleTime: 60_000, retry: 1 });
   const roles = (total: number) => t("careers.openRoles", { total });
   const open = (slug: string) => navigation.navigate(ScreenNames.CompanyCareers, { slug });
 
@@ -68,7 +68,7 @@ export default function CareersScreen() {
           </ShowShelf>
         ) : null}
         {/* Only once the server can take a job. */}
-        {isSuccess ? (
+        {data ? (
           <ShowLine action={<KitButton variant="quiet" label={t("careers.postJob")} onPress={() => navigation.navigate(ScreenNames.PostJob)} />}>
             <Text style={careersStyles.title}>{t("careers.hiringLine")}</Text>
           </ShowLine>

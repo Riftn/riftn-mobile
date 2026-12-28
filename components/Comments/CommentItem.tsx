@@ -21,6 +21,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import Icon from "../ui/Icon";
+import StatusWord from "../ui/StatusWord";
 import TranslateButton, { type TranslateToggle } from "../ui/TranslateButton";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
@@ -737,68 +738,20 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
                 same question a reader is asking — is this really them — so
                 they sit next to the name rather than anywhere cleverer. */}
             {isCreator && (
-              <View
-                style={{
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 6,
-                  backgroundColor: "rgba(255,255,255,0.12)",
-                  borderWidth: 1,
-                  borderColor: "rgba(255,255,255,0.12)",
-                  ...(isMinimal ? MINIMAL_UNFILLED : null),
-                }}
-              >
-                <Text style={{ fontSize: 10, fontWeight: "600", color: "rgba(255,255,255,0.75)" }}>
-                  {t("postInfo.creator")}
-                </Text>
-              </View>
+              <StatusWord>{t("postInfo.creator")}</StatusWord>
             )}
             {/* Why this comment is at the top. Without it a pinned comment
                 just looks like the newest one, and the creator's choice reads
                 as an accident of ordering. */}
             {/* Only the creator sees this: the writer is never told. */}
             {onHide && comment.hiddenByCreator && (
-              <View
-                accessibilityLabel={t("hideReply.hiddenTitle")}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 2,
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 6,
-                  backgroundColor: "rgba(255,255,255,0.12)",
-                  borderWidth: 1,
-                  borderColor: "rgba(255,255,255,0.12)",
-                  ...(isMinimal ? MINIMAL_UNFILLED : null),
-                }}
-              >
-                <Icon name="EyeOff" size={10} color="rgba(255,255,255,0.75)" />
-                <Text style={{ fontSize: 10, fontWeight: "600", color: "rgba(255,255,255,0.75)" }}>
-                  {t("hideReply.hiddenBadge")}
-                </Text>
+              <View accessibilityLabel={t("hideReply.hiddenTitle")}>
+                <StatusWord icon="EyeOff">{t("hideReply.hiddenBadge")}</StatusWord>
               </View>
             )}
             {comment.isPinned && (
-              <View
-                accessibilityLabel={t("comments.pinnedByCreator")}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 2,
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 6,
-                  backgroundColor: "rgba(255,255,255,0.12)",
-                  borderWidth: 1,
-                  borderColor: "rgba(255,255,255,0.12)",
-                  ...(isMinimal ? MINIMAL_UNFILLED : null),
-                }}
-              >
-                <Icon name="Pin" size={10} color="rgba(255,255,255,0.75)" />
-                <Text style={{ fontSize: 10, fontWeight: "600", color: "rgba(255,255,255,0.75)" }}>
-                  {t("comments.pinnedBadge")}
-                </Text>
+              <View accessibilityLabel={t("comments.pinnedByCreator")}>
+                <StatusWord icon="Pin">{t("comments.pinnedBadge")}</StatusWord>
               </View>
             )}
             {comment.tip && comment.tip.amount > 0 && (
@@ -809,42 +762,15 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
             {/* Same name, different account. Said plainly, and never by hiding
                 the comment — the reader decides, this only removes the doubt. */}
             {isImpersonating && (
-              <View
-                accessibilityLabel={t("comments.notCreator")}
-                style={{
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 6,
-                  backgroundColor: "rgba(255,255,255,0.15)",
-                  borderWidth: 1,
-                  borderColor: "rgba(255,255,255,0.30)",
-                  ...(isMinimal ? MINIMAL_UNFILLED : null),
-                }}
-              >
-                <Text style={{ fontSize: 10, fontWeight: "600", color: "#F4F4F5" }}>
-                  {t("comments.notCreatorBadge")}
-                </Text>
+              <View accessibilityLabel={t("comments.notCreator")}>
+                <StatusWord tone="bad">{t("comments.notCreatorBadge")}</StatusWord>
               </View>
             )}
             <NewMemberChip address={comment.address} />
             {/* The bot comments under a normal account, so without this it is
                 indistinguishable from a user who picked the handle. */}
             {isAssistantAddress(user?.address || comment.address) && (
-              <View
-                style={{
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 6,
-                  backgroundColor: "rgba(255,255,255,0.12)",
-                  borderWidth: 1,
-                  borderColor: "rgba(255,255,255,0.12)",
-                  ...(isMinimal ? MINIMAL_UNFILLED : null),
-                }}
-              >
-                <Text style={{ fontSize: 10, fontWeight: "600", color: "rgba(255,255,255,0.75)" }}>
-                  {t("editor.rail.agent", "AI")}
-                </Text>
-              </View>
+              <StatusWord>{t("editor.rail.agent", "AI")}</StatusWord>
             )}
             <Text style={{ fontSize: 13, lineHeight: 18, color: "#8B8D90" }}>{timeAgo}</Text>
           </View>

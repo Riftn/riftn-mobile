@@ -38,11 +38,12 @@ jest.mock('../../components/Wallet/TradeSheet', () => 'TradeSheet');
 jest.mock('../../components/Wallet/StorageBillRow', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/Wallet/SendCoinSheets', () => ({ COIN_ICONS: {}, SendCoinPicker: 'SendCoinPicker', SendCoinSheet: 'SendCoinSheet' }));
 jest.mock('../../components/Wallet/AppTokenSheets', () => ({ AppTokenSendSheet: 'AppTokenSendSheet', AppTokenHistorySheet: 'AppTokenHistorySheet' }));
-const mockAppTokens = { enabled: false, settling: false, symbol: undefined as string | undefined };
+const mockAppTokens = { enabled: false, settling: false, unknown: false, symbol: undefined as string | undefined };
 
 jest.mock('../../hooks/useAppTokens', () => ({
   useAppTokensEnabled: () => mockAppTokens.enabled,
   useAppTokensSettling: () => mockAppTokens.settling,
+  useAppTokensUnknown: () => mockAppTokens.unknown,
   useAppTokens: () => ({
     data: mockAppTokens.enabled || mockAppTokens.symbol
       ? { symbol: mockAppTokens.symbol ?? 'DHB', balance: '1500', entries: [] }
@@ -70,7 +71,7 @@ import WalletOverview from '../../components/Wallet/WalletOverview';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 const press = (tree: ReactTestRenderer, label: string) => act(() => tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === label)[0].props.onPress());
-afterEach(() => { jest.clearAllMocks(); mockAccount.isBanned = false; mockAppTokens.enabled = false; mockAppTokens.symbol = undefined; mockWallet.failedChains = []; mockWallet.tokens = []; mockWallet.prices = {}; mockStorefront.DIGITAL_PURCHASES_ENABLED = true; });
+afterEach(() => { jest.clearAllMocks(); mockAccount.isBanned = false; mockAppTokens.enabled = false; mockAppTokens.symbol = undefined; mockAppTokens.unknown = false; mockWallet.failedChains = []; mockWallet.tokens = []; mockWallet.prices = {}; mockStorefront.DIGITAL_PURCHASES_ENABLED = true; });
 
 it('offers no buying, staking, bridging or trading in the App Store build', () => {
   mockStorefront.DIGITAL_PURCHASES_ENABLED = false; let tree!: ReactTestRenderer;
@@ -167,6 +168,13 @@ it('draws a placeholder, never the old holdings or a zero, until the balance is 
   mockAppTokens.settling = false;
   act(() => { tree.update(<WalletOverview onBuy={jest.fn()} onStake={() => undefined} />); });
   expect(numbers().length).toBeGreaterThan(0);
+  act(() => tree.unmount());
+});
+
+it('shows a dash, never a zero, when the balance could not be read', () => {
+  mockAppTokens.unknown = true; let tree!: ReactTestRenderer;
+  act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
+  expect(tree.root.findAll((node) => node.props.children === '—').length).toBeGreaterThan(0);
   act(() => tree.unmount());
 });
 

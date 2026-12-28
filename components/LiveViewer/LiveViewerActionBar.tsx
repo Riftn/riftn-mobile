@@ -728,14 +728,6 @@ const styles = StyleSheet.create({
    * The count rides the circle rather than sitting under it, so the row keeps
    * one height whether or not a stream has any likes yet.
    */
-  badge: {
-    position: "absolute",
-    bottom: -3,
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 10,
-    fontWeight: "700",
-    ...TEXT_SHADOW,
-  },
   reactionStrip: {
     alignSelf: "flex-end",
     flexDirection: "row",

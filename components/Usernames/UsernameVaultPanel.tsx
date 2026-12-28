@@ -68,7 +68,7 @@ const UsernameVaultPanel: React.FC<Props> = ({ isAuthed, onSignIn, onSell }) => 
     );
   }
 
-  if (!held) return <LoadErrorState onRetry={refetch} />;
+  if (!held) return <LoadErrorState art="usernames" onRetry={refetch} />;
 
   const names = held || [];
   const owned = names.filter(h => h.acquiredVia !== 'original').length;
@@ -198,16 +198,6 @@ const VaultRow: React.FC<{ holding: UsernameHolding; onSell: (username: string) 
 const styles = StyleSheet.create({
   scroll: {},
 
-  emptyText: { color: '#A1A1AA', fontSize: 13, textAlign: 'center', paddingHorizontal: 32 },
-  primaryBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.20)',
-  },
-  primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
 
   explainer: { color: '#808089', fontSize: 11, lineHeight: 16, paddingTop: 4, paddingHorizontal: 16, paddingBottom: 10 },
 

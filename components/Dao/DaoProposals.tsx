@@ -404,7 +404,7 @@ export function ProposeSheet({ visible, onClose }: { visible: boolean; onClose: 
 export default function DaoProposals({ focusedId }: { focusedId?: string } = {}) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
-  const { proposals: listed, myVotes, myEligibility, isLoading, isError, refetch } = useDaoProposals();
+  const { proposals: listed, myVotes, myEligibility, isLoading, isLoadingError, refetch } = useDaoProposals();
   const proposals = useMemo(
     () => (focusedId ? [...listed].sort((a, b) => Number(b.id === focusedId) - Number(a.id === focusedId)) : listed),
     [focusedId, listed],
@@ -422,7 +422,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
         </Text>
         {isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
-        ) : isError ? (
+        ) : isLoadingError ? (
           <LoadErrorState compact onRetry={refetch} />
         ) : proposals.length === 0 ? (
           <SheetEmpty icon="dao" text={t("copy.1f5440e72187", { defaultValue: "No proposals yet" })} />

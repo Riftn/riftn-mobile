@@ -293,7 +293,7 @@ function Rankings({
       ListEmptyComponent={loading ? (
         <PageContentSkeleton count={8} />
       ) : error ? (
-        <LoadErrorState onRetry={refresh} />
+        <LoadErrorState art="nftmarket" onRetry={refresh} />
       ) : (
         <PageEmpty icon="nftmarket" title={board === "saved" ? t("nftPro.watchEmpty", { defaultValue: "Tap a star to keep a collection here." })
           : t("nftPro.noResults", { defaultValue: "Nothing matches this yet." })} />
@@ -485,7 +485,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
           ListEmptyComponent={desk.loading ? (
             <View style={[styles.skelGrid, { paddingHorizontal: gutter }]}>{Array.from({ length: 9 }, (_, i) => <TileWaiting key={i} width={tile} />)}</View>
           ) : desk.error ? (
-            <LoadErrorState onRetry={desk.refetch} />
+            <LoadErrorState art="nftmarket" onRetry={desk.refetch} />
           ) : (
             <PageEmpty icon="nftmarket" title={t("nftPro.noneListed", { defaultValue: "Nothing for sale right now." })} />
           )}
@@ -669,7 +669,7 @@ function Tape({ active }: { active: boolean }) {
           </View>
         </Pressable></PaneRow>
       )}
-      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton count={8} /> : tape.isLoadingError ? <LoadErrorState onRetry={tape.refetch} /> : <PageEmpty icon="nftmarket" title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
+      ListEmptyComponent={tape.isLoading ? <PageContentSkeleton count={8} /> : tape.isLoadingError ? <LoadErrorState art="nftmarket" onRetry={tape.refetch} /> : <PageEmpty icon="nftmarket" title={t("nftPro.tapeEmpty", { defaultValue: "Quiet right now." })} />}
     />
   );
 }

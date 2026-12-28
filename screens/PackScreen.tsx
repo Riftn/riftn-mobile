@@ -106,7 +106,7 @@ export default function PackScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("creatorPacks.title")} />
-        {isLoadingError ? <LoadErrorState onRetry={refetch} /> : <PageEmpty icon="images"
+        {isLoadingError ? <LoadErrorState art="images" onRetry={refetch} /> : <PageEmpty icon="images"
           title={t("creatorPacks.notFound")}
           action={<KitButton label={t("creatorPacks.browse")} onPress={openPacks} />}
         />}

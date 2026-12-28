@@ -28,7 +28,8 @@ import LendBadgeSheet from "./LendBadgeSheet";
 import type { ProfileAsk } from "./useProfileChat";
 import ProfileAskAiRows, { AskAiMenuRow } from "./ProfileAskAiRows";
 import Icon from "../ui/Icon";
-import { KitButton, PageEmpty } from "../page/PageKit";
+import { PageEmpty } from "../page/PageKit";
+import LoadErrorState from "../ui/LoadErrorState";
 import { copyToClipboard } from "../../libs";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { getAvatarUrl, getProfileBadgeStyle, PINNED_BADGE_SIZE } from "../../libs/misc";
@@ -454,11 +455,12 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     const failed = error === "failed";
     return (
       <View className="flex-1 justify-center py-20">
-        <PageEmpty
-          icon="profile"
-          title={failed ? t("profile.unableToLoad") : taken ? t("profile.unavailable") : t("profile.notFound")}
-          action={failed && onRetry ? <KitButton label={t("common.tryAgain")} onPress={onRetry} /> : undefined}
-        />
+        {failed && onRetry ? <LoadErrorState art="profile" onRetry={onRetry} /> : (
+          <PageEmpty
+            icon="profile"
+            title={failed ? t("common.failedToLoad") : taken ? t("profile.unavailable") : t("profile.notFound")}
+          />
+        )}
       </View>
     );
   }

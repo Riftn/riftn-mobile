@@ -571,20 +571,6 @@ const styles = StyleSheet.create({
     borderRadius: NAV_PILL_RADIUS,
     overflow: "hidden",
   },
-  androidBlurFallback: {
-    ...StyleSheet.absoluteFillObject,
-    // Android has no safe blur, so its pill is solid: a translucent wash
-    // without a blur lets post text read through the tab labels.
-    backgroundColor: "rgb(16, 16, 20)",
-    borderRadius: 12,
-  },
-  glassOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(10, 10, 12, 0.30)",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.12)",
-  },
   glassIndicator: {
     position: "absolute",
     top: "50%",

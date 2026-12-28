@@ -105,7 +105,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
           <Text style={dim}>{t("builderSpace.signIn", "Sign in to see your builds.")}</Text>
         ) : builds.isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0, paddingTop: 12 }} />
-        ) : builds.isError ? (
+        ) : builds.isLoadingError ? (
           <LoadErrorState compact onRetry={builds.refetch} />
         ) : projects.length === 0 ? (
           <View style={{ gap: 4 }}>

@@ -1,3 +1,4 @@
+import StatusWord from "../ui/StatusWord";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { Trans, useTranslation } from "react-i18next";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -315,9 +316,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
               ) : null}
             </View>
             {isSubscribed && (
-              <View style={s.subscribedBadge}>
-                <Text style={s.subscribedText}>{t("filters.subscribed")}</Text>
-              </View>
+              <StatusWord>{t("filters.subscribed")}</StatusWord>
             )}
           </View>
 
@@ -584,18 +583,6 @@ const s = StyleSheet.create({
     color: "#a1a1aa",
     fontSize: 13,
     marginTop: 4,
-  },
-  subscribedBadge: {
-    backgroundColor: "rgba(255,255,255,0.2)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    marginLeft: 8,
-  },
-  subscribedText: {
-    color: "#F4F4F5",
-    fontSize: 11,
-    fontWeight: "600",
   },
   priceRow: {
     flexDirection: "row",

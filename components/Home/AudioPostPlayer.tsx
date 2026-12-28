@@ -326,7 +326,6 @@ const StylePicker: React.FC<StylePickerProps> = memo(({ style: activeStyle, onSt
 });
 
 const pickerStyles = StyleSheet.create({
-  studioChip: { height: 36, paddingHorizontal: 6, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   studioLabel: { color: "#fff", fontSize: 12, fontWeight: "500" },
   previewTile: { width: "33.33%", padding: 6, paddingBottom: 10, borderRadius: 12 },
   previewPicture: { width: "100%", height: "100%" },

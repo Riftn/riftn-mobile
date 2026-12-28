@@ -16,7 +16,9 @@ import type { TFunction } from "i18next";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import StatusWord from "../components/ui/StatusWord";
 import ScreenHeader from "../components/ScreenHeader";
+import LoadErrorState from "../components/ui/LoadErrorState";
 import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors, ScenePane } from "../components/page/PageKit";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { DeHubLoader } from "../components/DeHubLoader";
@@ -319,7 +321,7 @@ function Calendar({ tz, since }: { tz: string; since: string | null }) {
   const today = localDay(new Date());
   const [month, setMonth] = useState(today.slice(0, 7));
   const range = monthRange(month, today);
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["earnings", range, tz], queryFn: () => getEarnings(range, tz), staleTime: 60_000 });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ["earnings", range, tz], queryFn: () => getEarnings(range, tz), staleTime: 60_000 });
   return (
     <EarningsCalendar
       month={month}
@@ -328,7 +330,7 @@ function Calendar({ tz, since }: { tz: string; since: string | null }) {
       firstMonth={since?.slice(0, 7)}
       days={data?.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
       loading={isLoading}
-      failed={isError}
+      failed={isLoadingError}
       onRetry={() => void refetch()}
       format={money}
       formatCell={cellMoney}
@@ -502,7 +504,7 @@ function TxRow({ tx, first, onOpen }: { tx: EarningsTx; first: boolean; onOpen: 
           <View style={styles.titleLine}>
             <Text style={styles.rowTitle} numberOfLines={1}>{sourceLabel(t, tx.source)}</Text>
             {tx.status === "pending" ? (
-              <View style={styles.pendingChip}><Text style={styles.pendingText}>{t("earnings.statusPending", { defaultValue: "Pending" })}</Text></View>
+              <StatusWord>{t("earnings.statusPending", { defaultValue: "Pending" })}</StatusWord>
             ) : null}
           </View>
           <Text style={styles.rowMeta} numberOfLines={1}>{what ? `${what} · ${when}` : when}</Text>
@@ -738,7 +740,7 @@ function Audience({ tz, enabled }: { tz: string; enabled: boolean }) {
         {q.isLoading ? (
           <PageContentSkeleton section shape="figures" count={3} style={{ paddingHorizontal: 0 }} />
         ) : (
-          <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
+          <AudienceWeeks data={q.data} failed={q.isLoadingError} onRetry={() => void q.refetch()} />
         )}
       </PageSection>
       <CommandSections parts={["engagement", "stats"]} />
@@ -846,11 +848,7 @@ export default function EarningsScreen() {
         {isLoading ? (
           <PageContentSkeleton shape="figures" count={6} />
         ) : !data ? (
-          <PageEmpty
-            icon="stats"
-            title={t("common.failedToLoad")}
-            action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => refetch()} />}
-          />
+          <LoadErrorState art="stats" onRetry={refetch} />
         ) : tab === "overview" ? (
           <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} tz={tz} onPost={(id, mine) => (mine
             ? navigation.navigate(ScreenNames.PostInfo, { tokenId: String(id) })
@@ -907,13 +905,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
   hero: { color: "#FFFFFF", fontSize: 30, fontWeight: "700", lineHeight: 38, marginTop: 2 },
-  change: { color: MUTED, fontSize: 12, fontWeight: "600", marginTop: 2 },
   tileLabel: { color: MUTED, fontSize: 12, fontWeight: "600" },
-  chart: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: CHART_HEIGHT },
-  barCol: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "flex-end", height: CHART_HEIGHT },
-  bar: { width: "100%", maxWidth: 28, borderRadius: 4 },
-  chartAxis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
-  axisText: { color: MUTED, fontSize: 11.5 },
   emptyLine: { color: MUTED, fontSize: 13, paddingVertical: 8 },
   mixBar: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", gap: 2, marginBottom: 8, backgroundColor: "rgba(255,255,255,0.1)" },
   mixRow: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
@@ -930,8 +922,6 @@ const styles = StyleSheet.create({
   factValue: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
   amountStrong: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   thumb: { width: 48, height: 48, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
-  pendingChip: { borderRadius: 6, backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 6, paddingVertical: 2 },
-  pendingText: { color: "#FFFFFF", fontSize: 11, fontWeight: "600" },
   details: { paddingHorizontal: 16, paddingBottom: 12, gap: 4 },
   detailLine: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
   detailValue: { color: "#FFFFFF", fontSize: 12.5, flexShrink: 1, textAlign: "right" },

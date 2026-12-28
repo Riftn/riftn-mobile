@@ -12,7 +12,6 @@ import ProfileEmptyState from "./ProfileEmptyState";
 import { PlansLoading, ProfileTabError } from "./ProfileTabNote";
 import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { ProfileHeaderBleed } from "./profileHeaderBleed";
-import { errorLine } from "../../libs/friendly-error";
 
 interface SubscribersRouteProps {
   address?: string;
@@ -27,23 +26,23 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
   const { t } = useTranslation();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingPlan, setEditingPlan] = useState<SubscriptionPlan | null>(null);
 
   const fetchPlans = useCallback(async () => {
     if (!address) return;
     setLoading(true);
-    setError(null);
+    setFailed(false);
     try {
       const result = await getPlans(address);
       setPlans(result);
-    } catch (e: any) {
-      setError(errorLine(e, t("subscriptions.loadPlansFailed")));
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [address, t]);
+  }, [address]);
 
   useEffect(() => {
     fetchPlans();
@@ -86,7 +85,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
   return (
     <>
       <PaneAnimatedFlatList
-        data={loading || error ? NO_PLANS : plans}
+        data={loading || failed ? NO_PLANS : plans}
         keyExtractor={(item) => String(item._id || item.id || Math.random())}
         renderItem={renderItem}
         contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 12, paddingBottom: TAB_BAR_PAGE_END }}
@@ -96,8 +95,8 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
         ListEmptyComponent={
           loading ? (
             <PlansLoading />
-          ) : error ? (
-            <ProfileTabError gutter={8} message={error} onRetry={fetchPlans} />
+          ) : failed ? (
+            <ProfileTabError art="subscriptions" gutter={8} onRetry={fetchPlans} />
           ) : isOwnProfile ? (
             <ProfileEmptyState
               gutter={8}
@@ -117,7 +116,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
         ListHeaderComponent={
           <>
             <ProfileHeaderBleed side={8} top={12}>{listHeader}</ProfileHeaderBleed>
-            {isOwnProfile && !loading && !error && plans.length > 0 && DIGITAL_PURCHASES_ENABLED ? (
+            {isOwnProfile && !loading && !failed && plans.length > 0 && DIGITAL_PURCHASES_ENABLED ? (
               <KitButton variant="quiet" icon={<Icon name="Plus" size={16} color="#FFFFFF" />} label={t("subscriptions.addNewPlan")} onPress={handleCreatePress} style={{ marginBottom: 12 }} />
             ) : null}
           </>

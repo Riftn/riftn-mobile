@@ -84,7 +84,7 @@ function Branch({ node, kids, supply, known, onLeave, isCreator }: {
 export default function FractionHistorySheet({ tokenId, visible, onClose }: { tokenId: number | string; visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const rootStyle = useThemeRootStyle();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["fraction-history", String(tokenId)],
     queryFn: () => getFractionHistory(tokenId),
     enabled: visible,
@@ -113,7 +113,7 @@ export default function FractionHistorySheet({ tokenId, visible, onClose }: { to
         <Text style={styles.title}>{t("fractionHistory.title")}</Text>
         {isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
-        ) : isError || !data || !root ? (
+        ) : !data || !root ? (
           <Text style={[styles.sub, { textAlign: "center", paddingVertical: 20 }]}>{t("fractionHistory.unavailable")}</Text>
         ) : (
           <>

@@ -132,6 +132,8 @@ import { DrawerSurface, GLASS_PANEL_CLEAR } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import KeyboardSpace, { useKeyboardSpace } from "../ui/KeyboardSpace";
 import { KitButton } from "../page/PageKit";
+import LoadErrorState from "../ui/LoadErrorState";
+import SheetEmpty from "../ui/SheetEmpty";
 
 
 const resolveAudioUrl = (audioUrl?: string | null, tokenId?: string | number): string => {
@@ -263,6 +265,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   const [results, setResults] = useState<SoundCandidate[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [heightPct, setHeightPct] = useState(initialPicked ? MAX_PCT : MIN_PCT);
   const [next, setNext] = useState<number | undefined>(undefined);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
@@ -329,7 +332,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
       .catch((e) => { if (!cancelled) setFailed(true); console.warn("[SoundPicker] Fetch error:", e?.message); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [visible, load]);
+  }, [visible, load, attempt]);
 
   const loadMore = useCallback(async () => {
     if (loading || next == null) return;
@@ -770,12 +773,10 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
               ListEmptyComponent={
                 loading ? (
                   <PageContentSkeleton section count={6} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
+                ) : failed ? (
+                  <LoadErrorState compact onRetry={() => setAttempt((n) => n + 1)} />
                 ) : (
-                  <Text style={styles.emptyText}>
-                    {failed
-                      ? t("copy.d0c1a3684775", { defaultValue: "Songs didn't load. Try again in a moment." })
-                      : debouncedSearch ? t("upload.noSoundsFound") : t("upload.noAudioPosts")}
-                  </Text>
+                  <SheetEmpty icon={debouncedSearch ? "search" : "audio"} text={debouncedSearch ? t("upload.noSoundsFound") : t("upload.noAudioPosts")} />
                 )
               }
               onEndReached={loadMore}
@@ -875,7 +876,6 @@ const styles = StyleSheet.create({
   trackInfo: { flex: 1 },
   trackTitle: { fontSize: 14, fontWeight: "600", color: "#fff" },
   trackCreator: { fontSize: 12, color: "#A6A9AC", marginTop: 2 },
-  emptyText: { textAlign: "center", color: "#6F7174", marginTop: 40, fontSize: 14 },
 });
 
 export default React.memo(SoundPickerSheet);

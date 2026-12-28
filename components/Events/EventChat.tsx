@@ -365,7 +365,6 @@ const styles = StyleSheet.create({
   chipMine: { borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(255,255,255,0.1)" },
   chipText: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
   anchoredActions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 14, padding: 16 },
-  actions: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "rgba(255,255,255,0.05)" },
   banner: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },
   input: { flex: 1, color: "#fff", fontSize: 14, maxHeight: 100, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)" },

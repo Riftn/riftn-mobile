@@ -290,7 +290,7 @@ export default function LiveStudioScreen() {
     return (
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("liveStudio.title")} canGoBack />
-        <LoadErrorState onRetry={refetch} />
+        <LoadErrorState art="live" onRetry={refetch} />
       </View>
     );
   }

@@ -258,14 +258,14 @@ const CommunityCardEmbed: React.FC<{ slug: string; onOpen: () => void; fallback:
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'community', slug],
     queryFn: () => getCommunityBySlug(slug),
     staleTime: 5 * 60_000,
   });
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   return (
     <RowCard
@@ -289,7 +289,7 @@ const InviteCardEmbed: React.FC<{ code: string; onOpen: () => void; fallback: Re
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'invite', code],
     queryFn: () => previewCommunityInvite(code),
     staleTime: 30_000,
@@ -297,7 +297,7 @@ const InviteCardEmbed: React.FC<{ code: string; onOpen: () => void; fallback: Re
   });
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   // An invite that has been revoked, has expired or has hit its cap looks
   // identical to a live one until it is tapped. Say so on the card instead.
@@ -347,10 +347,10 @@ const StoreCardEmbed: React.FC<{ storeId: string; onOpen: () => void; fallback: 
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useStoreById(storeId);
+  const { data, isLoading } = useStoreById(storeId);
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   return (
     <RowCard
@@ -372,10 +372,10 @@ const ListingCardEmbed: React.FC<{ listingId: string; onOpen: () => void; fallba
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useStoreListing(listingId);
+  const { data, isLoading } = useStoreListing(listingId);
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   const images = Array.isArray(data.images) ? (data.images as string[]) : [];
   const price = Number(data.price) || 0;
@@ -400,7 +400,7 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'event', eventNumber],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -415,7 +415,7 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
   });
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   const starts = data.starts_at ? new Date(data.starts_at) : null;
   const when = starts
@@ -452,10 +452,10 @@ const ProposalCardEmbed: React.FC<{ proposalId: string; onOpen: () => void; fall
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useGovernanceProposal(proposalId);
+  const { data, isLoading } = useGovernanceProposal(proposalId);
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   const forW = data.like_count || 0;
   const againstW = data.dislike_count || 0;
@@ -495,7 +495,7 @@ const StageCardEmbed: React.FC<{
 }> = ({ stageId, stageShortId, onOpen, fallback }) => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'stage', stageId ?? `short:${stageShortId}`],
     enabled: !!stageId || !!stageShortId,
     queryFn: async () => {
@@ -513,7 +513,7 @@ const StageCardEmbed: React.FC<{
   });
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   const starts = data.scheduled_at ? new Date(data.scheduled_at) : null;
   const isLive = data.status === 'live';
@@ -606,10 +606,10 @@ const BountyCardEmbed: React.FC<{ jobKey: string; onOpen: () => void; fallback: 
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data: job, isLoading, isError } = useWorkJob(jobKey);
+  const { data: job, isLoading } = useWorkJob(jobKey);
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !job) return fallback;
+  if (!job) return fallback;
 
   const budget = Number(job.total_budget) || 0;
   const deadline = job.deadline ? new Date(job.deadline) : null;
@@ -648,7 +648,7 @@ const FilmCardEmbed: React.FC<{
   fallback: React.ReactElement;
 }> = ({ filmId, objectType, onOpen, fallback }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'film', objectType, filmId],
     queryFn: async () => fetchTitleOffers(filmId, await detectLocale(), objectType),
     staleTime: 30 * 60_000,
@@ -657,7 +657,7 @@ const FilmCardEmbed: React.FC<{
 
   if (isLoading) return <SkeletonCard />;
   const title = data?.title;
-  if (isError || !title) return fallback;
+  if (!title) return fallback;
 
   const streams = title.offers.filter((o) => o.monetizationType === 'flatrate').length;
   return (
@@ -682,7 +682,7 @@ const ProfileCardEmbed: React.FC<{ username: string; playlistId?: string; onOpen
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'profile', username.toLowerCase()],
     queryFn: () => getAccount(username),
     staleTime: 5 * 60_000,
@@ -703,7 +703,7 @@ const ProfileCardEmbed: React.FC<{ username: string; playlistId?: string; onOpen
   // since been renamed arrives here looking like a person who does not exist.
   // The link is better than a card claiming a stranger.
   const user: any = (data as any)?.result ?? data;
-  if (isError || !user || (!user.username && !user.address)) return fallback;
+  if (!user || (!user.username && !user.address)) return fallback;
 
   const handle = String(user.username || username).replace('@', '');
   const followers =
@@ -760,10 +760,10 @@ const FeatureRequestCardEmbed: React.FC<{ id: string; onOpen: () => void; fallba
   fallback,
 }) => {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useFeatureRequest(id);
+  const { data, isLoading } = useFeatureRequest(id);
 
   if (isLoading) return <SkeletonCard />;
-  if (isError || !data) return fallback;
+  if (!data) return fallback;
 
   const image = featureAttachments(data).find((url) => !isVideoAttachment(url)) ?? null;
   const status = t(REQUEST_STATUS_I18N[data.status] ?? 'features.statusOpen', STATUS_LABELS[data.status] ?? '');

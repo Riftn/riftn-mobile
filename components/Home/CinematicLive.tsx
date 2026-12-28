@@ -322,7 +322,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
   const [gameId, setGameId] = useState<string | null>(null);
   const game = LIVE_GAMES.find((g) => g.id === gameId) || null;
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["dehub-live-streams", LIVE_UNIT, "recent"],
     queryFn: () => getLiveVideos({ unit: LIVE_UNIT, sortMode: "recent" }),
     enabled: active,
@@ -484,8 +484,8 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
         </View>
       ))}
     </View>
-  ) : streams.length === 0 && isError ? (
-    <LoadErrorState onRetry={refetch} />
+  ) : streams.length === 0 && isLoadingError ? (
+    <LoadErrorState art="live" onRetry={refetch} />
   ) : streams.length === 0 ? (
     <View style={styles.emptyState}>
       <EmptyArt icon="live" />

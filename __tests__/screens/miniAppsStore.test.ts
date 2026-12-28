@@ -27,7 +27,7 @@ describe('mini app store', () => {
 
   it('shows a failed load with a retry, and can be pulled to refresh', () => {
     expect(store).toContain('apps.length === 0 && failed ? (');
-    expect(store).toContain('<LoadErrorState onRetry={retry} />');
+    expect(store).toContain('<LoadErrorState art="arcade" onRetry={retry} />');
     expect(store).toContain('refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={() => load(true)}');
     expect(store).toContain('setApps((prev) => prev ?? []);');
   });

@@ -42,6 +42,7 @@ function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
 }
 
 export function AgentWorkspacePanel({ wallet }: { wallet: string }) {
+  const client = useQueryClient();
   const capability = useQuery({
     queryKey: ['agent-workspace-capabilities', wallet],
     queryFn: async () => {
@@ -50,7 +51,8 @@ export function AgentWorkspacePanel({ wallet }: { wallet: string }) {
       } catch {
         // Production may still run the older function, or its migration may
         // not be available yet. Existing agent/task controls remain mounted.
-        return null;
+        // Once it did answer, a refresh that fails keeps the workspace.
+        return client.getQueryData<{ workspace: boolean; version: number }>(['agent-workspace-capabilities', wallet]) ?? null;
       }
     },
     retry: false,

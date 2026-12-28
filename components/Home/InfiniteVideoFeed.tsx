@@ -1225,7 +1225,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     : 0;
 
   const endReached = hasNextPage === false;
-  const error = queryError ? (queryError as Error).message || t("copy.3d2301d732a7", { defaultValue: "Couldn't load" }) : null;
+  // A list known to be empty stays that way when only its refresh failed.
+  const failed = !!queryError && !data;
 
   // The rows the list is handed (see rowsForList).
   // An inactive pager can retain a previous account's grid or Following rows.
@@ -1247,7 +1248,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   });
   // Mirrors the early returns below: the skeleton and the error screen
   // unmount the list, and the next one may mount off screen.
-  const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !error));
+  const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !failed));
   useEffect(() => {
     if (listMounted) return;
     listRowsRef.current = NO_ROWS;
@@ -1649,14 +1650,14 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const followingOnly = !!params?.followingOnly;
   const listEmpty = useMemo(
     () =>
-      !initialLoading && !error ? (
+      !initialLoading && !failed ? (
         <EmptyFeedState
           message={followingOnly ? t("feed.followingEmpty") : narrowed ? t("feed.noFilterMatches") : t("feed.noPostsYet")}
           onClear={narrowed ? onClearFilters : undefined}
           clearLabel={t("feed.clearFilters")}
         />
       ) : null,
-    [initialLoading, error, onClearFilters, followingOnly, narrowed, t],
+    [initialLoading, failed, onClearFilters, followingOnly, narrowed, t],
   );
   // A list still waiting for its first layout draws nothing, not a header
   // over an empty state that is not true. An empty feed has no header row, so
@@ -1702,8 +1703,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // measuring `feedItems` let a boost mask a completely failed feed — the
   // viewer got the paid post and "No more content", with no error and no
   // retry, which turns an outage into a page that is only an advert.
-  if (error && cappedItems.length === 0) {
-    return <FeedLoadError message={error} onRetry={handleRetry} />;
+  if (failed && cappedItems.length === 0) {
+    return <FeedLoadError art="videos" onRetry={handleRetry} />;
   }
 
   // The feed of written posts waits on rows without pictures.

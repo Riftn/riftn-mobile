@@ -506,9 +506,9 @@ describe('home feed on FlashList: pages off screen', () => {
     expect(laidOut).toContain('if (laidOutRef.current || e.nativeEvent.layout.height <= 0) return;');
     expect(laidOut).toContain('if (!activeRef.current) drawRows();');
     // listMounted mirrors the two early returns that replace the list.
-    expect(feed).toContain('const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !error));');
+    expect(feed).toContain('const listMounted = !holdForBoost && !emptyPending && (cappedItems.length > 0 || (!initialLoading && !failed));');
     expect(feed).toContain('const waiting = holdForBoost || emptyPending || (initialLoading && cappedItems.length === 0);');
-    expect(feed).toContain('if (error && cappedItems.length === 0) {');
+    expect(feed).toContain('if (failed && cappedItems.length === 0) {');
     expect(feed).toMatch(
       /if \(listMounted\) return;\s*listRowsRef\.current = NO_ROWS;[\s\S]*?laidOutRef\.current = false;\s*setPainted\(false\);\s*\}, \[listMounted\]\);/,
     );

@@ -198,7 +198,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick,
         );
       })}
       {archive.isLoading && <ActivityIndicator color="#A1A1AA" accessibilityLabel={t('common.loading')} style={{ alignSelf: 'center' }} />}
-      {!items.length && archive.isSuccess && <Text style={{ color: textColor, alignSelf: 'center' }}>{t('nftMarket.noActivity')}</Text>}
+      {!items.length && !!archive.data && <Text style={{ color: textColor, alignSelf: 'center' }}>{t('nftMarket.noActivity')}</Text>}
       {(archive.isError || archive.hasNextPage) && (
         <Pressable accessibilityRole="button" disabled={archive.isFetching} className="px-3 py-2" style={{ alignSelf: 'center' }}
           onPress={() => archive.hasNextPage ? void archive.fetchNextPage() : void archive.refetch()}>

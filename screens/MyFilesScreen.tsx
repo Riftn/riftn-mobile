@@ -543,7 +543,7 @@ function MyFilesSignedIn() {
             {trashHead}
             {loading && !listing && filter !== "with-me" ? <PageContentSkeleton count={6} /> : null}
             {failed ? (
-              <LoadErrorState onRetry={() => { setLoading(true); void load(); }} />
+              <LoadErrorState art="files" onRetry={() => { setLoading(true); void load(); }} />
             ) : null}
             {withMeRows}
             {folderRows}

@@ -54,7 +54,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading, isError, refetch } = useQuery({
+  const { data: rows = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled,
@@ -99,7 +99,7 @@ export const DestinationsSection = React.memo(function DestinationsSection({ ena
         </TouchableOpacity>
       )}
 
-      {isLoading ? <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} /> : isError ? (
+      {isLoading ? <PageContentSkeleton section shape="controls" count={2} style={{ paddingHorizontal: 0 }} /> : isLoadingError ? (
         <LoadErrorState compact onRetry={refetch} />
       ) : rows.length === 0 ? (
         adding ? null : <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.destinations.empty")}</Text>

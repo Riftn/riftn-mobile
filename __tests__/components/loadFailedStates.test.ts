@@ -16,7 +16,7 @@ describe("SuperPowers allowance panel", () => {
   const src = readSource("screens/SuperPowersScreen.tsx");
 
   it("reads the status query's error flag", () => {
-    expect(src).toMatch(/isError:\s*statusFailed/);
+    expect(src).toMatch(/isLoadingError:\s*statusFailed/);
   });
 
   it("shows load-failed with a retry between the tier panel and the no-badge panel", () => {
@@ -28,7 +28,7 @@ describe("SuperPowers allowance panel", () => {
     expect(noBadge).toBeGreaterThan(failed);
 
     const branch = src.slice(failed, noBadge);
-    expect(branch).toContain("<LoadErrorState onRetry=");
+    expect(branch).toContain("<LoadErrorState art=");
     expect(branch).toContain("refetchStatus()");
   });
 });
@@ -49,7 +49,7 @@ describe("Active sessions", () => {
   });
 
   it("renders the retry state instead of 'No active sessions' on failure", () => {
-    expect(src).toContain("<LoadErrorState onRetry={handleRefresh} />");
+    expect(src).toContain('<LoadErrorState art="settings" onRetry={handleRefresh} />');
     expect(src.indexOf("loadError ? (")).toBeLessThan(src.indexOf('t("sessions.noActive")'));
   });
 });
@@ -58,7 +58,7 @@ describe("Fractions portfolio tab", () => {
   const src = readSource("components/Fractions/PortfolioTab.tsx");
 
   it("shows load-failed with a retry before the 'none held' copy, only when nothing is cached", () => {
-    const failed = src.indexOf("portfolio.isError && allPositions.length === 0 ? (");
+    const failed = src.indexOf("portfolio.isLoadingError && allPositions.length === 0 ? (");
     const none = src.indexOf('t("fractions.noneHeldYet")');
     expect(failed).toBeGreaterThan(-1);
     expect(none).toBeGreaterThan(failed);
@@ -73,7 +73,7 @@ describe("Fractions activity tab", () => {
   const src = readSource("components/Fractions/ActivityTab.tsx");
 
   it("reads the error flag and shows load-failed with a retry in the empty slot", () => {
-    const failed = src.indexOf(") : feed.isError ? (");
+    const failed = src.indexOf(") : feed.isLoadingError ? (");
     const none = src.indexOf('t("fractions.feed.empty"');
     expect(failed).toBeGreaterThan(-1);
     expect(none).toBeGreaterThan(failed);

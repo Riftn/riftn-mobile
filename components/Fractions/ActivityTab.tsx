@@ -97,8 +97,8 @@ const ActivityTab: React.FC<Props> = ({ only, includePayments, onOpenPost, onOpe
           <View style={styles.rowWrap} testID="activity-loading">
             {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} index={i} />)}
           </View>
-        ) : feed.isError ? (
-          <LoadErrorState onRetry={feed.refetch} />
+        ) : feed.isLoadingError ? (
+          <LoadErrorState art="fractions" onRetry={feed.refetch} />
         ) : (
           <PageEmpty icon="stats" title={t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })} />
         )
