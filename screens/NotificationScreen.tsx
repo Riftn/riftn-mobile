@@ -2049,6 +2049,8 @@ const NotificationScreen = () => {
       case 'system':
         if (type === NotificationType.SYSTEM && metadata?.kind === 'team_invite') {
           leaveTo(ScreenNames.AccountSettings, { initialTab: 'team' });
+        } else if (metadata?.moderationType === 'age_check') {
+          leaveTo(ScreenNames.AccountSettings, { initialTab: 'content' });
         } else if (type === NotificationType.SYSTEM && metadata?.kind === 'earnings_alert') {
           leaveTo(IS_APP_STORE_BUILD ? ScreenNames.MyWeek : ScreenNames.Earnings, { initialTab: 'insights' });
         } else if (type === NotificationType.SYSTEM && metadata?.articleUrl === 'https://riftn.com/app/wallet') {

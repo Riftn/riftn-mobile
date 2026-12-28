@@ -22,13 +22,15 @@ jest.mock('../../components/AgeCheck/AgeCheckSteps', () => {
   const { Text, TouchableOpacity } = jest.requireActual('react-native');
   return ({ onPassed }: { onPassed: () => void }) => <TouchableOpacity onPress={onPassed}><Text>face ok</Text></TouchableOpacity>;
 });
+const mockStanding: { status?: string } = {};
+jest.mock('../../hooks/useAgeCheckStatus', () => ({ useAgeCheckStatus: () => ({ data: mockStanding.status ? mockStanding : undefined, refetch: async () => ({}) }) }));
 jest.mock('../../hooks/useMatureContent', () => ({
   needsAgeCheck: (error: { code?: string }) => error?.code === 'MATURE_AGE_CHECK_NEEDED',
   useMatureContent: () => ({ turnOnMatureContent: mockOn }),
 }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xABC' }) }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'scroller' }) }));
-jest.mock('../../libs/toast', () => ({ toastError: jest.fn() }));
+jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('../../components/ui/GlassModal', () => ({ visible, children }: { visible: boolean; children: React.ReactNode }) => (visible ? children : null));
 jest.mock('../../components/ui/PrimaryButton', () => {
@@ -57,6 +59,7 @@ const pick = async (date: Date) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockStanding.status = undefined;
   mockRead.mockResolvedValue({});
   mockSave.mockResolvedValue(undefined);
   mockOn.mockResolvedValue(undefined);
@@ -102,6 +105,14 @@ it('asks for the age check when the server wants one, then turns it on', async (
   fireEvent.press(await screen.findByText('face ok'));
   await waitFor(() => expect(onClose).toHaveBeenCalled());
   expect(mockOn).toHaveBeenCalledTimes(2);
+});
+
+it('goes straight to the ID that is waiting', async () => {
+  mockRead.mockResolvedValue({ birthDate: '1988-02-03' });
+  mockStanding.status = 'review';
+  render(<MatureAgeSheet visible onClose={jest.fn()} />);
+  expect(await screen.findByText('face ok')).toBeTruthy();
+  expect(mockOn).not.toHaveBeenCalled();
 });
 
 it('keeps it off when the date cannot be saved', async () => {

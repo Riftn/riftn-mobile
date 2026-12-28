@@ -233,6 +233,8 @@ export interface NotificationItem {
      * nobody chose a lapse, so nobody should be blamed for it.
      */
     reason?: string;
+    /** Set to `age_check` when the row is about the reader's own age check. */
+    moderationType?: string;
   };
 }
 

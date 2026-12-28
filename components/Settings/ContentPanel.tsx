@@ -18,6 +18,7 @@ import { SettingsScrollView } from './SettingsAnchor';
 import { useStoriesEnabled } from '../../hooks/useStoriesEnabled';
 import { setTodayBarHidden, useTodayBarHidden } from '../../libs/today-bar';
 import { useAppPrefs, setAppPref } from '../../hooks/useAppPrefs';
+import { useAgeCheckStatus } from '../../hooks/useAgeCheckStatus';
 import { useMatureContent } from '../../hooks/useMatureContent';
 import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
 import { useKidsMode } from '../../hooks/useKidsMode';
@@ -34,6 +35,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
   const todayHidden = useTodayBarHidden();
   const prefs = useAppPrefs();
   const { showMatureContent, turnOffMatureContent } = useMatureContent();
+  const { data: ageCheck } = useAgeCheckStatus(MATURE_CONTENT_ENABLED && !showMatureContent);
   const [ageOpen, setAgeOpen] = React.useState(false);
   const { isKidsMode, enable: enableKids, disable: disableKids, saving: savingKids } = useKidsMode();
   const [kidsPadOpen, setKidsPadOpen] = React.useState(false);
@@ -77,7 +79,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         <SettingsToggleRow
           icon="EyeOff"
           label={t('settings.matureContent', 'Show mature content')}
-          description={t(
+          description={!showMatureContent && ageCheck?.status === 'review' ? t('ageCheck.waiting', 'We are checking your ID. You will get a notification when it is done.') : t(
             'settings.matureContentDesc',
             'Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.',
           )}
