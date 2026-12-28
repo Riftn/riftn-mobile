@@ -6536,7 +6536,7 @@
     "postJob": "Pasang Pekerjaan",
     "types": {
       "all": "Semua",
-      "shill": "Shill",
+      "shill": "Komentar",
       "clipping": "Klip",
       "contract": "Kontrak"
     },
@@ -6552,7 +6552,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentar",
         "description": "Bayar per komentar terverifikasi di X, YouTube, IG, atau TikTok."
       },
       "clipping": {

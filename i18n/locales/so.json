@@ -6489,7 +6489,7 @@
     "postJob": "Dhig shaqo",
     "types": {
       "all": "Dhammaan",
-      "shill": "Shill",
+      "shill": "Faallooyin",
       "clipping": "Jarid",
       "contract": "Heshiisyo"
     },
@@ -6505,7 +6505,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Faallooyin",
         "description": "Bixi faallo kasta oo la xaqiijiyay oo ku taal X, YouTube, IG ama TikTok."
       },
       "clipping": {

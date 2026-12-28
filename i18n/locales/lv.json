@@ -6491,7 +6491,7 @@
     "postJob": "Ievietot darbu",
     "types": {
       "all": "Visi",
-      "shill": "Shill",
+      "shill": "Komentāri",
       "clipping": "Klipu veidošana",
       "contract": "Līgumi"
     },
@@ -6507,7 +6507,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentāri",
         "description": "Maksā par katru apstiprinātu komentāru X, YouTube, IG vai TikTok."
       },
       "clipping": {

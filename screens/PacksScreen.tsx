@@ -233,7 +233,7 @@ export default function PacksScreen() {
                           disabled={busy || !name.trim()}
                           onPress={create}
                           accessibilityRole="button"
-                          style={[styles.createBtn, (busy || !name.trim()) && { opacity: 0.4 }]}
+                          style={[styles.createBtn, (busy || !name.trim()) && { opacity: 0.5 }]}
                         >
                           {busy ? <ActivityIndicator size="small" color="#000" /> : <Icon name="Plus" size={16} color="#000" />}
                           <Text style={styles.primaryText}>{t("creatorPacks.createPack")}</Text>

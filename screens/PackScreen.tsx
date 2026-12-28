@@ -380,7 +380,7 @@ export default function PackScreen() {
                     onPress={addFromLink}
                     accessibilityRole="button"
                     accessibilityLabel={t("creatorPacks.addFromLink")}
-                    style={[styles.addBtn, (busy || !link.trim()) && { opacity: 0.4 }]}
+                    style={[styles.addBtn, (busy || !link.trim()) && { opacity: 0.5 }]}
                   >
                     <Icon name="Plus" size={16} color="#000000" />
                   </Pressable>

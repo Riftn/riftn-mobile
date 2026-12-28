@@ -6490,7 +6490,7 @@
     "postJob": "خىزمەت يوللاش",
     "types": {
       "all": "ھەممىسى",
-      "shill": "Shill",
+      "shill": "باھا",
       "clipping": "پارچىلاش",
       "contract": "كېلىشىملەر"
     },
@@ -6506,7 +6506,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "باھا",
         "description": "X، YouTube، IG ياكى TikTok دىكى ھەر بىر دەلىللەنگەن باھا ئۈچۈن تۆلەڭ."
       },
       "clipping": {

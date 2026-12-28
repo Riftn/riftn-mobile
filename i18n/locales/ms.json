@@ -6749,7 +6749,7 @@
     "postJob": "Siarkan Kerja",
     "types": {
       "all": "Semua",
-      "shill": "Shill",
+      "shill": "Komen",
       "clipping": "Klip",
       "contract": "Kontrak"
     },
@@ -6765,7 +6765,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komen",
         "description": "Bayar setiap komen disahkan di X, YouTube, IG atau TikTok."
       },
       "clipping": {

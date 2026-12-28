@@ -6505,7 +6505,7 @@
     "postJob": "Plaas 'n werk",
     "types": {
       "all": "Alles",
-      "shill": "Shill",
+      "shill": "Kommentaar",
       "clipping": "Snitwerk",
       "contract": "Kontrakte"
     },
@@ -6521,7 +6521,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentaar",
         "description": "Betaal per geverifieerde kommentaar op X, YouTube, IG of TikTok."
       },
       "clipping": {

@@ -6429,7 +6429,7 @@
     "postJob": "Publicar trabalho",
     "types": {
       "all": "Todas",
-      "shill": "Shill",
+      "shill": "Comentários",
       "clipping": "Clipes",
       "contract": "Contratos"
     },
@@ -6445,7 +6445,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Comentários",
         "description": "Pague por comentário verificado no X, YouTube, IG ou TikTok."
       },
       "clipping": {

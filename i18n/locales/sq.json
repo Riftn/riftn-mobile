@@ -6517,7 +6517,7 @@
     "postJob": "Publiko një punë",
     "types": {
       "all": "Të gjitha",
-      "shill": "Shill",
+      "shill": "Komente",
       "clipping": "Klipe",
       "contract": "Kontrata"
     },
@@ -6533,7 +6533,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komente",
         "description": "Paguaj për çdo koment të verifikuar në X, YouTube, IG ose TikTok."
       },
       "clipping": {

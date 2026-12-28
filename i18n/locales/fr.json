@@ -7063,7 +7063,7 @@
     "postJob": "Publier une mission",
     "types": {
       "all": "Toutes",
-      "shill": "Shill",
+      "shill": "Commentaires",
       "clipping": "Clips",
       "contract": "Contrats"
     },
@@ -7079,7 +7079,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Commentaires",
         "description": "Payez par commentaire vérifié sur X, YouTube, IG ou TikTok."
       },
       "clipping": {
@@ -20150,10 +20150,10 @@
     "addCold": "Ajouter votre portefeuille froid {{address}}",
     "another": "Lier un autre portefeuille",
     "first": "Lier un portefeuille",
-    "rules": "Un nouveau portefeuille compte après {{days}} jours, et sur un seul profil. Jusqu’à {{limit}} portefeuilles.",
+    "rules": "Un nouveau portefeuille compte après {{hours}} heures, et sur un seul profil. Jusqu’à {{limit}} portefeuilles.",
     "intro": "Signez un message pour montrer que le portefeuille est à vous. C’est gratuit et vos jetons ne bougent pas.",
     "privacy": "Les autres voient combien de portefeuilles vous avez liés, jamais lesquels.",
-    "added": "Portefeuille lié. Il comptera dans {{days}} jours",
+    "added": "Portefeuille lié. Il comptera dans {{hours}} heures",
     "unlinkBody": "Il cesse de compter tout de suite. Pour l’utiliser sur un autre profil, il faudra attendre {{days}} jours.",
     "cooling": "Ce portefeuille était lié à un autre profil il y a moins de 30 jours.",
     "already": "Ce portefeuille est déjà lié ici.",

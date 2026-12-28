@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { MediaControlIcon } from "../common/MediaControlGlyph";
-import Icon from "../ui/Icon";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getNFT } from "../../services/nft.service";
 import { postVideoSet } from "../../libs/video-set";
+import { usePagerGestureRef } from "../../context/PagerGestureContext";
 
 /**
  * Which video of a carousel post is showing (features: libs/video-set).
@@ -24,7 +25,7 @@ export function useVideoSetIndex(post: unknown) {
     enabled: slideId != null,
     staleTime: 5 * 60_000,
   });
-  const go = (step: -1 | 1) => setIndex((i) => Math.min(total - 1, Math.max(0, i + step)));
+  const go = useCallback((step: -1 | 1) => setIndex((i) => Math.min(total - 1, Math.max(0, i + step))), [total]);
   return { index, total, setIndex, go, slide: index > 0 ? slide.data : undefined };
 }
 
@@ -48,18 +49,31 @@ export function withVideoSlide<T extends Record<string, any>>(post: T, slide: an
   };
 }
 
+/** Swipe the video sideways for the next one. Inside Home the page swipe waits for it. */
+export function VideoSetSwipe({ onStep, children }: { onStep: (step: -1 | 1) => void; children: React.ReactNode }) {
+  const pager = usePagerGestureRef();
+  const pan = useMemo(() => {
+    const gesture = Gesture.Pan().runOnJS(true).maxPointers(1).activeOffsetX([-14, 14]).failOffsetY([-12, 12])
+      .onEnd(({ translationX, velocityX }) => {
+        if (Math.abs(translationX) > 48 || Math.abs(velocityX) > 500) onStep(translationX < 0 ? 1 : -1);
+      });
+    return pager ? gesture.blocksExternalGesture(pager as any) : gesture;
+  }, [pager, onStep]);
+  return <GestureDetector gesture={pan}><View collapsable={false}>{children}</View></GestureDetector>;
+}
+
 interface Props {
   index: number;
   total: number;
   onPick: (index: number) => void;
   onStep: (step: -1 | 1) => void;
-  /** On the picture (full-screen player) or in a row under the card. */
+  /** On the picture (full-screen player) or in a row right under the video. */
   overlay: boolean;
   /** Overlay only: how far down the dots sit. */
   top?: number;
 }
 
-/** Dots for each video and bare arrows to step through them. */
+/** Dots for each video. The full-screen player adds arrows; in the feed the video is swiped. */
 export default function VideoSetControls({ index, total, onPick, onStep, overlay, top = 72 }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -75,9 +89,7 @@ export default function VideoSetControls({ index, total, onPick, onStep, overlay
         accessibilityLabel={step < 0 ? t("videoSet.previous", { defaultValue: "Previous video" }) : t("videoSet.next", { defaultValue: "Next video" })}
         style={{ opacity: off ? 0.3 : 1, padding: 2 }}
       >
-        {overlay
-          ? <MediaControlIcon name={step < 0 ? "ChevronLeft" : "ChevronRight"} size={28} />
-          : <Icon name={step < 0 ? "ChevronLeft" : "ChevronRight"} size={18} color={colors.foreground} />}
+        <MediaControlIcon name={step < 0 ? "ChevronLeft" : "ChevronRight"} size={28} />
       </Pressable>
     );
   };
@@ -102,10 +114,8 @@ export default function VideoSetControls({ index, total, onPick, onStep, overlay
   );
   if (!overlay) {
     return (
-      <View testID="video-set-nav" style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 8 }}>
-        {arrow(-1)}
+      <View testID="video-set-nav" style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", paddingTop: 10, paddingBottom: 2 }}>
         {dots}
-        {arrow(1)}
       </View>
     );
   }

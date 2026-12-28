@@ -6487,7 +6487,7 @@
     "postJob": "Iş iber",
     "types": {
       "all": "Hemmesi",
-      "shill": "Shill",
+      "shill": "Teswirler",
       "clipping": "Kliplemek",
       "contract": "Şertnamalar"
     },
@@ -6503,7 +6503,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Teswirler",
         "description": "X, YouTube, IG ýa-da TikTok-da tassyklanan her teswir üçin töläň."
       },
       "clipping": {

@@ -33,6 +33,7 @@
     "menuLabel": "Xelata Mezin"
   },
   "books": {
+    "tabForYou": "Ji bo te",
     "tabSerials": "Rêzefîlm",
     "tabLibrary": "Pirtûkxaneya Min",
     "tabClassics": "Klasîkên Belaş",
@@ -8065,7 +8066,7 @@
     "postJob": "Karekî biweşîne",
     "types": {
       "all": "Hemû",
-      "shill": "Shill",
+      "shill": "Şîrove",
       "clipping": "Klîpkirin",
       "contract": "Peyman"
     },
@@ -8081,7 +8082,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Şîrove",
         "description": "Ji bo her şîroveya pejirandî li X, YouTube, IG an TikTok bide."
       },
       "clipping": {
@@ -10674,6 +10675,7 @@
     "viewReposts": "Ji nû ve weşandinan bibîne"
   },
   "dm": {
+    "newPeople": "Peyamên kesên nû",
     "savedMessages": "Peyamên Tomarkirî",
     "online": "Serhêl",
     "attachFailed": "Ew pel nehat pêvekirin.",

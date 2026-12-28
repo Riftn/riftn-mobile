@@ -13,6 +13,7 @@ import { usePurchaseOfferVisible } from "../config/storefront";
 import { useCommentCount } from '../libs/comment-count-store';
 import RemixCredits from "../components/Post/RemixCredits";
 import { useTranslation as _useCopy } from 'react-i18next';
+import { formatPostAge, parsePostTimestamp } from "../i18n/post-timestamp";
 import { useVideoDownload } from "../context/VideoDownloadContext";
 import { soundPart, soundWindow, soundWindowCorrection } from "../libs/soundWindow";
 import { useDirectStream } from "../hooks/useDirectStream";
@@ -849,7 +850,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const isActive = (activeItem && playbackAllowed) || pipPlayer === player;
   // Live window size, not a module-level snapshot: on iPad the pager cells
   // and tap zones were sized for the launch orientation.
-  const { t } = useCopy();
+  const { t, i18n } = useCopy();
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useUprightWindow();
   const immersivePhone = appTheme.theme === "immersive" && item.postType !== "short" && !onFeedMenu && !noVideo && SCREEN_WIDTH < 640;
   const navigation = useNavigation<any>();
@@ -992,6 +993,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     return resolved && resolved !== "default-avatar" ? resolved : undefined;
   })();
   const username = item.minterUser?.username || item.minterUsername || "";
+  const createdAt = (item as any).createdAt;
+  // Scroller has no post row of its own, so the creator's line says when it was posted.
+  const postAge = useMemo(() => (scroller ? formatPostAge(parsePostTimestamp(createdAt), i18n.language, t) : ""), [scroller, createdAt, i18n.language, t]);
   const subQuote = subLocked && DIGITAL_PURCHASES_ENABLED ? cheapestSubscriberQuote((item as any).plansDetails) : undefined;
   // The creator's badge after their name, the same lookup FeedCard uses.
   const badgeImg = item.minterUser?.hideBadgeAndBalance ? undefined : getBadgeUrlFor(item.minterUser || item);
@@ -3718,8 +3722,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
                   </View>
                   {(!scroller || (onFeedMenu && displayName !== username)) && username ? (
                     <Text numberOfLines={1} style={styles.creatorHandle}>
-                      @{username}
+                      @{username}{postAge ? ` · ${postAge}` : ""}
                     </Text>
+                  ) : postAge ? (
+                    <Text numberOfLines={1} style={styles.creatorHandle}>{postAge}</Text>
                   ) : null}
                 </View>
               </View>

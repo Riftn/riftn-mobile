@@ -6511,7 +6511,7 @@
     "postJob": "Publică o lucrare",
     "types": {
       "all": "Toate",
-      "shill": "Shill",
+      "shill": "Comentarii",
       "clipping": "Decupare clipuri",
       "contract": "Contracte"
     },
@@ -6527,7 +6527,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Comentarii",
         "description": "Plătește pe fiecare comentariu verificat pe X, YouTube, IG sau TikTok."
       },
       "clipping": {

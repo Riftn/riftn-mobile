@@ -6491,7 +6491,7 @@
     "postJob": "କାମ ପୋଷ୍ଟ କରନ୍ତୁ",
     "types": {
       "all": "ସବୁ",
-      "shill": "Shill",
+      "shill": "ମନ୍ତବ୍ୟ",
       "clipping": "କ୍ଲିପିଂ",
       "contract": "ଚୁକ୍ତି"
     },
@@ -6507,7 +6507,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "ମନ୍ତବ୍ୟ",
         "description": "X, YouTube, IG କିମ୍ବା TikTok ରେ ପ୍ରତ୍ୟେକ ଯାଞ୍ଚିତ ମନ୍ତବ୍ୟ ପାଇଁ ଦିଅନ୍ତୁ।"
       },
       "clipping": {

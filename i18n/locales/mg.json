@@ -6496,7 +6496,7 @@
     "postJob": "Handefa asa",
     "types": {
       "all": "Rehetra",
-      "shill": "Shill",
+      "shill": "Hevitra",
       "clipping": "Fanapahana",
       "contract": "Fifanarahana"
     },
@@ -6512,7 +6512,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Hevitra",
         "description": "Mandoa isaky ny hevitra voamarina ao amin'ny X, YouTube, IG na TikTok."
       },
       "clipping": {

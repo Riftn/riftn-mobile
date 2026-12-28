@@ -77,7 +77,7 @@ export default function LinkedWalletsRow() {
   };
   const added = (next: LinkedWallets) => {
     queryClient.setQueryData(key, next);
-    toastSuccess(t('linkedWallets.added', 'Wallet linked. It counts in {{days}} days', { days: next.waitDays }));
+    toastSuccess(t('linkedWallets.added', 'Wallet linked. It counts in {{hours}} hours', { hours: next.waitDays * 24 }));
     go('home');
   };
 
@@ -121,7 +121,7 @@ export default function LinkedWalletsRow() {
         {!full && (
           <KitButton variant="quiet" disabled={busy} label={data.wallets.length ? t('linkedWallets.another', 'Link another wallet') : t('linkedWallets.first', 'Link a wallet')} onPress={() => go('link')} />
         )}
-        <Small>{t('linkedWallets.rules', 'A new wallet counts after {{days}} days, and only on one profile. Up to {{limit}} wallets.', { days: data.waitDays, limit: data.limit })}</Small>
+        <Small>{t('linkedWallets.rules', 'A new wallet counts after {{hours}} hours, and only on one profile. Up to {{limit}} wallets.', { hours: data.waitDays * 24, limit: data.limit })}</Small>
       </>
     );
   } else if (data && step === 'link') {

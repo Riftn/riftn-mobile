@@ -6468,7 +6468,7 @@
     "postJob": "Auftrag einstellen",
     "types": {
       "all": "Alle",
-      "shill": "Shill",
+      "shill": "Kommentare",
       "clipping": "Clipping",
       "contract": "Verträge"
     },
@@ -6484,7 +6484,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentare",
         "description": "Zahle pro verifiziertem Kommentar auf X, YouTube, IG oder TikTok."
       },
       "clipping": {

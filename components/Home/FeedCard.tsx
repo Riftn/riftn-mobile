@@ -1,7 +1,7 @@
 import EntityCover from "../covers/EntityCover";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { TokenText, TokenWord } from "../common/TokenAmount";
-import VideoSetControls, { useVideoSetIndex, withVideoSlide } from "./VideoSetControls";
+import VideoSetControls, { useVideoSetIndex, VideoSetSwipe, withVideoSlide } from "./VideoSetControls";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { ppvTokenLabel, tokenLabel, tokenSlot } from '../../libs/token-label';
 import { useIsNotInterested } from "../../libs/not-interested-store";
@@ -306,6 +306,8 @@ export function resolveContentType(item: UnifiedFeedItem): PostContentType {
 
 interface FeedCardProps {
   item: UnifiedFeedItem;
+  /** The post holds several videos: which one shows, and how to change it. */
+  videoSet?: ReturnType<typeof useVideoSetIndex>;
   /** Dedicated post navigation, rendered beside the player's volume control. */
   onBack?: () => void;
   /** The retained feed pill already provides the post page\'s back control. */
@@ -517,6 +519,7 @@ const CardSheets = memo(function CardSheets({
 
 const FeedCardComponent: React.FC<FeedCardProps> = ({
   item,
+  videoSet,
   onBack,
   retainFeedNav = false,
   onCategorySelect,
@@ -2331,7 +2334,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     );
   };
 
-  const renderVideoThumbnail = () => (
+  const renderSingleVideo = () => (
     <FeedScrubContext.Provider value={stage ? null : scrubBoundary.controller}>
     <FeedVideoPlayer
       // A recycled Home cell keeps the card but gets a fresh player per post.
@@ -2391,6 +2394,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     />
     </FeedScrubContext.Provider>
   );
+
+  // Several videos in one post: swipe the video, dots right under it.
+  const renderVideoThumbnail = () => videoSet ? (
+    <>
+      <VideoSetSwipe onStep={videoSet.go}>{renderSingleVideo()}</VideoSetSwipe>
+      <VideoSetControls index={videoSet.index} total={videoSet.total} onPick={videoSet.setIndex} onStep={videoSet.go} overlay={false} />
+    </>
+  ) : renderSingleVideo();
 
   // What a live card says when there is no picture to show — behind the player
   // while it opens, and alone when there is nothing to play. The stream's own
@@ -3980,15 +3991,14 @@ const styles = StyleSheet.create({
  */
 /**
  * A post with more than one video (libs/video-set): the card stays the post's
- * own, and only the video and its picture swap to the one picked below it.
+ * own, and only the video and its picture swap to the one picked.
  */
 function VideoSetFeedCard(props: FeedCardProps) {
   const set = useVideoSetIndex(props.item);
   const item = useMemo(() => withVideoSlide(props.item as any, set.slide), [props.item, set.slide]);
   return (
     <View testID="video-set-card">
-      <FeedCardComponent key={set.index} {...props} item={item} />
-      <VideoSetControls index={set.index} total={set.total} onPick={set.setIndex} onStep={set.go} overlay={false} />
+      <FeedCardComponent key={set.index} {...props} item={item} videoSet={set} />
     </View>
   );
 }

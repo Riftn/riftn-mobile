@@ -64,6 +64,7 @@ import ContentPanel from "../components/Settings/ContentPanel";
 import AssetsPanel from "../components/Settings/AssetsPanel";
 import MessagesPanel from "../components/Settings/MessagesPanel";
 import TeamPanel from "../components/Settings/TeamPanel";
+import { useLiveTeamSession } from "../libs/team-session";
 import ProfilesSection from "../components/Settings/ProfilesSection";
 import BadgeMuseumSection from "../components/Settings/BadgeMuseumSection";
 import AccountTypeSection from "../components/Profile/AccountTypeSection";
@@ -130,6 +131,8 @@ function restoredTab(): TabKey | null {
 const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const { t: _copy } = _useCopy();
   const user = useUser();
+  // Helping run someone's account: closing it is the owner's alone (the server refuses it too).
+  const helping = !!useLiveTeamSession(user?.address ?? user?.walletAddress ?? null);
   const { isSignedIn, needsUsername } = useAuthState();
   const { signOut } = useAuthActions();
   const [activeTab, setActiveTab] = useState<TabKey>(() =>
@@ -406,22 +409,24 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
       {/* On the tab Settings opens on. At the foot of Support, the last tab in
           the strip, App Review did not find it and rejected the app for
           having no account deletion (Guideline 5.1.1(v)). */}
-      <SettingsSection label={t("settings.account")} icon="UserMinus" anchor="delete-account">
-        <SettingsLinkRow
-          icon="Pause"
-          label={t("accountDeactivation.title")}
-          description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
-          onPress={handleDeactivateAccount}
-        />
-        <Divider />
-        <SettingsLinkRow
-          icon="Trash2"
-          destructive
-          label={t("accountDeletion.title")}
-          description={deletingAccount ? t("accountDeletion.busy") : undefined}
-          onPress={handleDeleteAccount}
-        />
-      </SettingsSection>
+      {helping ? null : (
+        <SettingsSection label={t("settings.account")} icon="UserMinus" anchor="delete-account">
+          <SettingsLinkRow
+            icon="Pause"
+            label={t("accountDeactivation.title")}
+            description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
+            onPress={handleDeactivateAccount}
+          />
+          <Divider />
+          <SettingsLinkRow
+            icon="Trash2"
+            destructive
+            label={t("accountDeletion.title")}
+            description={deletingAccount ? t("accountDeletion.busy") : undefined}
+            onPress={handleDeleteAccount}
+          />
+        </SettingsSection>
+      )}
     </SettingsScrollView>
   );
 
@@ -473,23 +478,27 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           external
           onPress={() => openInApp(PRIVACY_POLICY_LINK)}
         />
-        <Divider />
         {/* Also on the Profile tab. Kept here because the deletion recording
             attached to the App Review notes walks this path. */}
-        <SettingsLinkRow
-          icon="Pause"
-          label={t("accountDeactivation.title")}
-          description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
-          onPress={handleDeactivateAccount}
-        />
-        <Divider />
-        <SettingsLinkRow
-          icon="Trash2"
-          destructive
-          label={t("accountDeletion.title")}
-          description={deletingAccount ? t("accountDeletion.busy") : undefined}
-          onPress={handleDeleteAccount}
-        />
+        {helping ? null : (
+          <>
+            <Divider />
+            <SettingsLinkRow
+              icon="Pause"
+              label={t("accountDeactivation.title")}
+              description={deactivatingAccount ? t("accountDeactivation.busy") : undefined}
+              onPress={handleDeactivateAccount}
+            />
+            <Divider />
+            <SettingsLinkRow
+              icon="Trash2"
+              destructive
+              label={t("accountDeletion.title")}
+              description={deletingAccount ? t("accountDeletion.busy") : undefined}
+              onPress={handleDeleteAccount}
+            />
+          </>
+        )}
       </SettingsSection>
 
       <SettingsSection label={t("settings.about")} icon="Info" anchor="about">

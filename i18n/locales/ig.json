@@ -6472,7 +6472,7 @@
     "postJob": "Zipụ ọrụ",
     "types": {
       "all": "Niile",
-      "shill": "Shill",
+      "shill": "Nkwupụta",
       "clipping": "Ibipụ",
       "contract": "Nkwekọrịta"
     },
@@ -6488,7 +6488,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Nkwupụta",
         "description": "Kwụọ ụgwọ kwa nkwupụta akwadoro na X, YouTube, IG ma ọ bụ TikTok."
       },
       "clipping": {

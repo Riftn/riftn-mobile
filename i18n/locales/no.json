@@ -6491,7 +6491,7 @@
     "postJob": "Legg ut en jobb",
     "types": {
       "all": "Alle",
-      "shill": "Shill",
+      "shill": "Kommentarer",
       "clipping": "Klipping",
       "contract": "Kontrakter"
     },
@@ -6507,7 +6507,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentarer",
         "description": "Betal per verifisert kommentar på X, YouTube, IG eller TikTok."
       },
       "clipping": {

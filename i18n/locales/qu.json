@@ -6522,7 +6522,7 @@
     "postJob": "Llamk'ayta churay",
     "types": {
       "all": "Llapan",
-      "shill": "Shill",
+      "shill": "Rimay",
       "clipping": "K'utuy",
       "contract": "Rimanakuykuna"
     },
@@ -6538,7 +6538,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Rimay",
         "description": "X, YouTube, IG icha TikTok ukhupi sapa takyachisqa rimaymanta quy."
       },
       "clipping": {

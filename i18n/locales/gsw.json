@@ -6502,7 +6502,7 @@
     "postJob": "Uftrag poschte",
     "types": {
       "all": "Alli",
-      "shill": "Shill",
+      "shill": "Kommentär",
       "clipping": "Clippe",
       "contract": "Verträg"
     },
@@ -6518,7 +6518,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentär",
         "description": "Zahl pro bstätigte Kommentar uf X, YouTube, IG oder TikTok."
       },
       "clipping": {

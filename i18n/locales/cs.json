@@ -6497,7 +6497,7 @@
     "postJob": "Vypsat zakázku",
     "types": {
       "all": "Vše",
-      "shill": "Shill",
+      "shill": "Komentáře",
       "clipping": "Střih klipů",
       "contract": "Smlouvy"
     },
@@ -6513,7 +6513,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Komentáře",
         "description": "Plať za každý ověřený komentář na X, YouTube, IG nebo TikToku."
       },
       "clipping": {

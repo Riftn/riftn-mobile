@@ -7246,7 +7246,7 @@
     "postJob": "Opdracht plaatsen",
     "types": {
       "all": "Alle",
-      "shill": "Shill",
+      "shill": "Reacties",
       "clipping": "Knippen",
       "contract": "Contracten"
     },
@@ -7262,7 +7262,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Reacties",
         "description": "Betaal per geverifieerde reactie op X, YouTube, IG of TikTok."
       },
       "clipping": {
@@ -10014,10 +10014,10 @@
     "createFirstPlan": "Maak je eerste abonnement",
     "addNewPlan": "Nieuw abonnement toevoegen",
     "durations": {
-      "oneMonth": "1 Maand",
-      "threeMonths": "3 Maanden",
-      "sixMonths": "6 Maanden",
-      "oneYear": "1 Jaar",
+      "oneMonth": "1 maand",
+      "threeMonths": "3 maanden",
+      "sixMonths": "6 maanden",
+      "oneYear": "1 jaar",
       "lifetime": "Levenslang"
     },
     "planNameRequired": "Abonnementsnaam is verplicht",
@@ -20396,10 +20396,10 @@
     "addCold": "Voeg je cold wallet {{address}} toe",
     "another": "Nog een wallet koppelen",
     "first": "Wallet koppelen",
-    "rules": "Een nieuwe wallet telt na {{days}} dagen mee, en maar op één profiel. Maximaal {{limit}} wallets.",
+    "rules": "Een nieuwe wallet telt na {{hours}} uur mee, en maar op één profiel. Maximaal {{limit}} wallets.",
     "intro": "Onderteken een bericht om te laten zien dat de wallet van jou is. Het is gratis en je tokens blijven waar ze zijn.",
     "privacy": "Anderen zien hoeveel wallets je hebt gekoppeld, nooit welke.",
-    "added": "Wallet gekoppeld. Telt over {{days}} dagen mee",
+    "added": "Wallet gekoppeld. Telt over {{hours}} uur mee",
     "unlinkBody": "Hij telt meteen niet meer mee. Voor een ander profiel moet je {{days}} dagen wachten.",
     "cooling": "Die wallet was minder dan 30 dagen geleden aan een ander profiel gekoppeld.",
     "already": "Die wallet is hier al gekoppeld.",

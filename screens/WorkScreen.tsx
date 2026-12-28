@@ -2,13 +2,15 @@ import StatusWord from "../components/ui/StatusWord";
 import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { ppvTokenLabel, tokenLabel } from '../libs/token-label';
+import { jobUsd } from '../libs/job-usd';
+import { useTranslation as useAutoTranslate } from '../hooks/useTranslation';
 /**
  * WorkScreen
  * ==========
  * Native port of the web WorkPage (/work). Same tabs, filters, sort options,
  * empty-state logic and the "recently completed" fallback.
  */
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -65,6 +67,11 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
   const isBoosted = !!job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
   const deadline = job.deadline ? parseDateOnly(job.deadline).toLocaleDateString(appLocale(), { day: "numeric", month: "short", year: "numeric" }) : "";
   const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
+  const usd = jobUsd(job.total_budget, job.currency);
+  // Bounties are public, so their words read in the reader's language like posts do.
+  const texts = useMemo(() => ({ title: job.title || "", description: (job.description ?? "").replace(/\s+/g, " ").trim() }), [job.title, job.description]);
+  const translation = useAutoTranslate(texts, undefined, true, true, job.id, { showSuccessToast: false });
+  const shown = translation.isTranslated ? { ...texts, ...translation.translatedTexts } : texts;
 
   return (
     <View style={styles.card}>
@@ -83,6 +90,7 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
           <Text style={styles.budget}>
             {num(job.total_budget)} {tokenLabel(job.currency)}
           </Text>
+          {usd ? <Text style={styles.perUnit}>{usd}</Text> : null}
           {job.job_type !== "contract" && (
             <Text style={styles.perUnit}>
               {job.price_per_unit} {tokenLabel(job.currency)}/
@@ -93,10 +101,10 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
       </View>
 
       <Text style={styles.cardTitle} numberOfLines={1}>
-        {job.title}
+        {shown.title}
       </Text>
       <Text style={styles.cardDesc} numberOfLines={2}>
-        {(job.description ?? "").replace(/\s+/g, " ").trim()}
+        {shown.description}
       </Text>
 
     </Pressable>

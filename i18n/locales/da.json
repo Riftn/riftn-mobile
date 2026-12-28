@@ -6477,7 +6477,7 @@
     "postJob": "Slå et job op",
     "types": {
       "all": "Alle",
-      "shill": "Shill",
+      "shill": "Kommentarer",
       "clipping": "Klipning",
       "contract": "Kontrakter"
     },
@@ -6493,7 +6493,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Kommentarer",
         "description": "Betal pr. verificeret kommentar på X, YouTube, IG eller TikTok."
       },
       "clipping": {

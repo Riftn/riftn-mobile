@@ -1,3 +1,4 @@
+import { jobUsd } from '../libs/job-usd';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { tokenLabel } from '../libs/token-label';
 /**
@@ -70,10 +71,11 @@ import { useRiseFocus } from "../hooks/useRiseFocus";
 const num = (n: number, max = 4) =>
   (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: max });
 
-const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+const Stat: React.FC<{ label: string; value: string; sub?: string | null }> = ({ label, value, sub }) => (
   <View style={{ flex: 1 }}>
     <Text style={styles.statLabel}>{label}</Text>
     <Text style={styles.statValue}>{value}</Text>
+    {sub ? <Text style={styles.statLabel}>{sub}</Text> : null}
   </View>
 );
 
@@ -118,7 +120,7 @@ export default function WorkJobDetailScreen() {
     title: contract?.title ?? "",
     description: contract?.description ?? "",
   }), [contract?.title, contract?.description]);
-  const translation = useTextTranslation(jobText, undefined, false, false, contract?.id, { showSuccessToast: false });
+  const translation = useTextTranslation(jobText, undefined, true, true, contract?.id, { showSuccessToast: false });
   const translatedText = translation.isTranslated ? translation.translatedTexts : undefined;
   // A shared link (dehub.io/bounty/7) carries the job_number, but the child
   // tables key on the job's uuid, so they wait for the job when given a number.
@@ -316,7 +318,7 @@ export default function WorkJobDetailScreen() {
             )}
 
             <View style={styles.statRow}>
-              <Stat label={t("work.detail.total")} value={`${num(job.total_budget)} ${tokenLabel(job.currency)}`} />
+              <Stat label={t("work.detail.total")} value={`${num(job.total_budget)} ${tokenLabel(job.currency)}`} sub={jobUsd(job.total_budget, job.currency)} />
               {job.job_type !== "contract" ? (
                 <Stat label={t("work.detail.perUnit")} value={`${job.price_per_unit} ${tokenLabel(job.currency)}`} />
               ) : (

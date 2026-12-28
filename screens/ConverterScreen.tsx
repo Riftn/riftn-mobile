@@ -60,6 +60,7 @@ import GlassModal from '../components/ui/GlassModal';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import StatusNote from '../components/ui/StatusNote';
+import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 
 /** Tiles a creator has waved off, per install. Finished and failed imports
  * stay on the server for a day and a week respectively — long enough to be
@@ -562,13 +563,16 @@ function ConverterSession() {
                 >
                   <Text className="text-theme-neutrals-50 text-xs underline">{t('converter.viewPost')}</Text>
                 </Pressable>
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId), mint: true })}
-                  hitSlop={6}
-                >
-                  <Text className="text-theme-neutrals-50 text-xs underline">{t('postInfo.mintPost')}</Text>
-                </Pressable>
+                {/* The iPhone app can't mint (App Store 3.1.1). */}
+                {DIGITAL_PURCHASES_ENABLED && (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId), mint: true })}
+                    hitSlop={6}
+                  >
+                    <Text className="text-theme-neutrals-50 text-xs underline">{t('postInfo.mintPost')}</Text>
+                  </Pressable>
+                )}
               </View>
             )}
             {job.state === 'failed' && job.url && (previous.has(id) ? (

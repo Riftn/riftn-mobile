@@ -6491,7 +6491,7 @@
     "postJob": "โพสต์งาน",
     "types": {
       "all": "ทั้งหมด",
-      "shill": "Shill",
+      "shill": "ความเห็น",
       "clipping": "การตัดคลิป",
       "contract": "สัญญา"
     },
@@ -6507,7 +6507,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "ความเห็น",
         "description": "จ่ายต่อความเห็นที่ยืนยันแล้วแต่ละอันอยู่ X, YouTube, IG หรือ TikTok"
       },
       "clipping": {

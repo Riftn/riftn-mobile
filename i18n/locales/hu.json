@@ -6503,7 +6503,7 @@
     "postJob": "Munka kiírása",
     "types": {
       "all": "Összes",
-      "shill": "Shill",
+      "shill": "Hozzászólások",
       "clipping": "Klipvágás",
       "contract": "Szerződések"
     },
@@ -6519,7 +6519,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Hozzászólások",
         "description": "Fizess minden ellenőrzött hozzászólás után az X-en, YouTube-on, IG-n vagy TikTokon."
       },
       "clipping": {

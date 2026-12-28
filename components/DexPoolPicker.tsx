@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { listPools, POOL_CHAIN_INFO, type DexPool } from '../libs/dex-pools';
 import DexAddPoolSheet from './DexAddPoolSheet';
+import Icon from './ui/Icon';
 import WhenOpened from './ui/WhenOpened';
 import LoadErrorState from "./ui/LoadErrorState";
 import SheetEmpty from "./ui/SheetEmpty";
@@ -54,7 +55,7 @@ export default function DexPoolPicker({ current, rightContent }: { current: DexP
     <DexPoolAvatar pool={current} />
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('dex.pools.title')} style={s.pairButton} onPress={() => setOpen(true)}>
       <Text style={s.pair}>{current ? current.symbol : tokenLabel()} <Text style={s.muted}>/</Text> USD</Text>
-      <Text style={s.chevron}>▾</Text>
+      <Icon name="ChevronDown" size={16} color="#919ca9" />
     </TouchableOpacity>
     {rightContent}
     <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
@@ -88,7 +89,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   pairButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pair: { color: '#edf1f6', fontSize: 23, fontWeight: '600' },
-  chevron: { color: '#919ca9', fontSize: 16 },
   muted: { color: '#919ca9', fontSize: 11 },
   avatarBg: { backgroundColor: '#1d232b' },
   initials: { alignItems: 'center', justifyContent: 'center' },

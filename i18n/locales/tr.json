@@ -7918,7 +7918,7 @@
     "postJob": "İşi Yayınla",
     "types": {
       "all": "Tümü",
-      "shill": "Shill",
+      "shill": "Yorum Yazma",
       "clipping": "Klip Hazırlama",
       "contract": "Sözleşmeli İşler"
     },
@@ -7934,7 +7934,7 @@
     },
     "postTypes": {
       "shill": {
-        "label": "Shill",
+        "label": "Yorum Yazma",
         "description": "X, YouTube, Instagram veya TikTok'taki doğrulanmış yorum başına ödeme yapın."
       },
       "clipping": {
@@ -21011,10 +21011,10 @@
     "addCold": "Soğuk cüzdanını ekle {{address}}",
     "another": "Başka bir cüzdan bağla",
     "first": "Cüzdan bağla",
-    "rules": "Yeni bir cüzdan {{days}} gün sonra ve yalnızca tek profilde sayılır. En fazla {{limit}} cüzdan.",
+    "rules": "Yeni bir cüzdan {{hours}} saat sonra ve yalnızca tek profilde sayılır. En fazla {{limit}} cüzdan.",
     "intro": "Cüzdanın senin olduğunu göstermek için bir mesaj imzala. Ücretsizdir ve token’ların yerinde kalır.",
     "privacy": "Başkaları kaç cüzdan bağladığını görür, hangileri olduğunu asla görmez.",
-    "added": "Cüzdan bağlandı. {{days}} gün sonra sayılacak",
+    "added": "Cüzdan bağlandı. {{hours}} saat sonra sayılacak",
     "unlinkBody": "Hemen sayılmayı bırakır. Başka bir profilde kullanmak için {{days}} gün beklemen gerekir.",
     "cooling": "Bu cüzdan son 30 gün içinde başka bir profile bağlıydı.",
     "already": "Bu cüzdan zaten burada bağlı.",
