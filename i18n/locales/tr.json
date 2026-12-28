@@ -16511,6 +16511,68 @@
     "skippedOtherToast": "{{platforms}} atlandı: Bu gönderiyi alamadılar."
   },
   "builder": {
+    "studioTitle": "Ne yapmak istiyorsun?",
+    "describeOwn": "Ya da kendin anlat",
+    "build": "Yap",
+    "changeSomething": "Bir şeyi değiştir",
+    "yourApps": "Uygulamaların",
+    "newApp": "Yeni uygulama",
+    "building": "Uygulaman yapılıyor…",
+    "updating": "Değişiklik yapılıyor…",
+    "buildFailed": "Yapılamadı. Tekrar iste ya da başka türlü anlat.",
+    "done": "Tamam.",
+    "fullScreen": "Tam ekran",
+    "backToChat": "Sohbete dön",
+    "category": {
+      "all": "Tümü",
+      "games": "Oyunlar",
+      "tools": "Araçlar",
+      "shops": "Dükkanlar",
+      "quizzes": "Quizler",
+      "money": "Para"
+    },
+    "example": {
+      "jump": {
+        "name": "Zıplama oyunu",
+        "prompt": "Kaktüslerden kaçılan, rekor tutan bir zıplama oyunu"
+      },
+      "focus": {
+        "name": "Odak sayacı",
+        "prompt": "Günlük seri tutan bir odak sayacı"
+      },
+      "shop": {
+        "name": "Kupa dükkanı",
+        "prompt": "Kupalarım için fotoğraflı ve fiyatlı küçük bir dükkan sayfası"
+      },
+      "films": {
+        "name": "Film quizi",
+        "prompt": "En sevdiğim filmler hakkında bir quiz"
+      },
+      "bill": {
+        "name": "Hesabı bölüş",
+        "prompt": "Bahşişi ekleyip hesabı bölen bir hesap makinesi"
+      },
+      "memory": {
+        "name": "Hafıza oyunu",
+        "prompt": "Kartları çevirip eşlerini bulduğun bir hafıza oyunu"
+      },
+      "steps": {
+        "name": "Adım takibi",
+        "prompt": "Günlük adımlarım için haftalık grafikli bir takip"
+      },
+      "bakery": {
+        "name": "Fırın menüsü",
+        "prompt": "Fırınım için fotoğraflı ve sipariş listeli bir menü sayfası"
+      },
+      "flags": {
+        "name": "Bayrak quizi",
+        "prompt": "Bayrağından ülkeyi tahmin ettiğin bir quiz"
+      },
+      "savings": {
+        "name": "Birikim hedefi",
+        "prompt": "Hedefime ne kadar kaldığını gösteren bir birikim sayfası"
+      }
+    },
     "liveChip": "Yaklaşık bir dakikada adın.dhb.gg adresinde yayında",
     "tierFast": "Hızlı",
     "tierBalanced": "Dengeli",

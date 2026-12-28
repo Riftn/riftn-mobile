@@ -15651,6 +15651,68 @@
     "skippedOtherToast": "{{platforms}} : ils n'ont pas pu accepter cette publication."
   },
   "builder": {
+    "studioTitle": "Que voulez-vous créer ?",
+    "describeOwn": "Ou décrivez la vôtre",
+    "build": "Créer",
+    "changeSomething": "Changer quelque chose",
+    "yourApps": "Vos apps",
+    "newApp": "Nouvelle app",
+    "building": "Création de votre app…",
+    "updating": "Modification en cours…",
+    "buildFailed": "La création a échoué. Redemandez, ou dites-le autrement.",
+    "done": "C'est fait.",
+    "fullScreen": "Plein écran",
+    "backToChat": "Retour au chat",
+    "category": {
+      "all": "Tout",
+      "games": "Jeux",
+      "tools": "Outils",
+      "shops": "Boutiques",
+      "quizzes": "Quiz",
+      "money": "Argent"
+    },
+    "example": {
+      "jump": {
+        "name": "Jeu de saut",
+        "prompt": "Un jeu de saut où l'on évite des cactus, avec un meilleur score"
+      },
+      "focus": {
+        "name": "Minuteur",
+        "prompt": "Un minuteur de concentration avec une série quotidienne"
+      },
+      "shop": {
+        "name": "Boutique de mugs",
+        "prompt": "Une petite boutique pour mes mugs, avec photos et prix"
+      },
+      "films": {
+        "name": "Quiz cinéma",
+        "prompt": "Un quiz sur mes films préférés"
+      },
+      "bill": {
+        "name": "Partager l'addition",
+        "prompt": "Une calculatrice qui ajoute le pourboire et partage l'addition"
+      },
+      "memory": {
+        "name": "Memory",
+        "prompt": "Un jeu de mémoire où l'on retourne des cartes pour trouver les paires"
+      },
+      "steps": {
+        "name": "Suivi des pas",
+        "prompt": "Un suivi de mes pas quotidiens, avec un graphique par semaine"
+      },
+      "bakery": {
+        "name": "Carte de boulangerie",
+        "prompt": "Une carte pour ma boulangerie, avec photos et liste de commande"
+      },
+      "flags": {
+        "name": "Quiz drapeaux",
+        "prompt": "Un quiz où l'on devine le pays d'après son drapeau"
+      },
+      "savings": {
+        "name": "Objectif d'épargne",
+        "prompt": "Un objectif d'épargne qui montre où j'en suis"
+      }
+    },
     "liveChip": "En ligne en une minute environ sur tonnom.dhb.gg",
     "tierFast": "Rapide",
     "tierBalanced": "Équilibré",

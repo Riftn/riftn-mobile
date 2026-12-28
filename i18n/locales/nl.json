@@ -15897,6 +15897,68 @@
     "skippedOtherToast": "Overgeslagen {{platforms}}: ze konden dit bericht niet aannemen."
   },
   "builder": {
+    "studioTitle": "Wat wil je maken?",
+    "describeOwn": "Of beschrijf je eigen app",
+    "build": "Bouwen",
+    "changeSomething": "Iets veranderen",
+    "yourApps": "Jouw apps",
+    "newApp": "Nieuwe app",
+    "building": "Je app wordt gebouwd…",
+    "updating": "De wijziging wordt gemaakt…",
+    "buildFailed": "Het bouwen lukte niet. Vraag het opnieuw of zeg het anders.",
+    "done": "Klaar.",
+    "fullScreen": "Volledig scherm",
+    "backToChat": "Terug naar de chat",
+    "category": {
+      "all": "Alles",
+      "games": "Games",
+      "tools": "Handig",
+      "shops": "Winkels",
+      "quizzes": "Quizzen",
+      "money": "Geld"
+    },
+    "example": {
+      "jump": {
+        "name": "Springspel",
+        "prompt": "Een springspel waarin je cactussen ontwijkt, met een topscore"
+      },
+      "focus": {
+        "name": "Focustimer",
+        "prompt": "Een focustimer met een dagelijkse reeks"
+      },
+      "shop": {
+        "name": "Mokkenwinkel",
+        "prompt": "Een kleine winkelpagina voor mijn mokken, met foto's en prijzen"
+      },
+      "films": {
+        "name": "Filmquiz",
+        "prompt": "Een quiz over mijn favoriete films"
+      },
+      "bill": {
+        "name": "Rekening delen",
+        "prompt": "Een rekenmachine die de fooi optelt en de rekening verdeelt"
+      },
+      "memory": {
+        "name": "Memory",
+        "prompt": "Een memoryspel waarin je kaarten omdraait en paren zoekt"
+      },
+      "steps": {
+        "name": "Stappenteller",
+        "prompt": "Een overzicht van mijn dagelijkse stappen, met een grafiek per week"
+      },
+      "bakery": {
+        "name": "Bakkerijmenu",
+        "prompt": "Een menupagina voor mijn bakkerij, met foto's en een bestellijst"
+      },
+      "flags": {
+        "name": "Vlaggenquiz",
+        "prompt": "Een quiz waarin je het land raadt aan de vlag"
+      },
+      "savings": {
+        "name": "Spaardoel",
+        "prompt": "Een spaardoel dat laat zien hoe ver ik ben"
+      }
+    },
     "liveChip": "Binnen een minuut live op jouwnaam.dhb.gg",
     "tierFast": "Snel",
     "tierBalanced": "Gebalanceerd",

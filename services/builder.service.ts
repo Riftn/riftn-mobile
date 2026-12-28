@@ -1,11 +1,9 @@
 /**
  * Where Riftn Builder apps live, and how to render one.
  *
- * Builds are started from Messages now — @assistant calls dehubweb's
- * `builder-api` function on the user's behalf — so the app no longer talks to it.
- * What is left is the public address a generated app is served from and the
- * renderer the /builder/preview/:id screen uses, which is where the links the
- * bot sends land.
+ * Apps are built and changed on the Builder screens, or by asking @assistant in
+ * Messages; both go through the site's `builder-api` function. A finished app
+ * opens on /builder/preview/:id, where the links the bot sends land.
  */
 import env from "../config/env";
 import { SHARE_ORIGIN } from "../libs/dehub-links";
@@ -140,8 +138,30 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data?.error) throw new Error(data?.error || `Builder request failed (${res.status})`);
+  if (!res.ok || data?.error) throw Object.assign(new Error(data?.error || `Builder request failed (${res.status})`), { status: res.status });
   return data as T;
+}
+
+/** One line of the conversation about an app: what its owner asked, what came back. */
+export interface BuilderMessage {
+  id: string;
+  role: 'user' | 'agent' | 'log';
+  content: string;
+}
+
+/** Statuses while a build or a change is running. */
+export const BUILDER_BUSY = new Set(['queued', 'generating', 'publishing', 'updating']);
+
+/** An answer without its status emoji, link and price tag: `cost` is what stood in brackets at the end. */
+export function readBuilderAnswer(content: string): { text: string; cost: string | null; failed: boolean } {
+  const failed = content.startsWith('❌');
+  const cost = failed ? null : content.match(/\s\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/)?.[1] ?? null;
+  const text = (cost ? content.slice(0, content.lastIndexOf(`(${cost})`)) : content)
+    .replace(/^[✅❌]\s*/u, '')
+    .replace(/^Updated!\s*/, '')
+    .replace(/^.{0,80}? is live at https?:\/\/\S+\s*/, '')
+    .trim();
+  return { text, cost, failed };
 }
 
 export interface BuilderProjectSummary extends BuilderProject {
@@ -152,10 +172,14 @@ export interface BuilderProjectSummary extends BuilderProject {
 export const builderApi = {
   /** Every app the signed-in wallet built, newest change first. */
   list: () => call<{ projects: BuilderProjectSummary[] }>({ action: "list" }),
+  /** Start a new app. Private until its owner makes it public. */
+  create: (prompt: string, model?: string) => call<{ projectId: string }>({ action: "create", prompt, ...(model ? { model } : {}) }),
+  /** Ask for a change to an app. */
+  send: (projectId: string, content: string, model?: string) => call<{ ok: boolean }>({ action: "send", projectId, content, ...(model ? { model } : {}) }),
   remove: (projectId: string) => call<{ ok: boolean }>({ action: "remove", projectId }),
   /** The project, if the signed-in wallet owns it. Throws otherwise. */
   get: (projectId: string) =>
-    call<{ project: BuilderProject; url: string | null; listing: BuilderListing | null }>({ action: "get", projectId }),
+    call<{ project: BuilderProject; url: string | null; listing: BuilderListing | null; messages: BuilderMessage[] }>({ action: "get", projectId }),
   versions: (projectId: string) => call<{ current: number; versions: BuilderVersion[] }>({ action: "versions", projectId }),
   restore: (projectId: string, version: number) => call<{ version: number }>({ action: "restore", projectId, version }),
   setVisibility: (projectId: string, isPublic: boolean) => call<{ isPublic: boolean }>({ action: "set_visibility", projectId, isPublic }),

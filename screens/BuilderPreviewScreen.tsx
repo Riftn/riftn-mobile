@@ -5,21 +5,25 @@
  * sign-in-free renderer for a Builder app. This is where a shared link lands.
  * The app loads from its own origin (<slug>.dhb.gg) once that answers;
  * private apps open only for their owner, through a signed address. Owners
- * get a Manage sheet (address, visibility, app store, versions).
+ * get the conversation about the app under it (BuilderWorkshop), and a Manage
+ * sheet (address, visibility, app store, versions).
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, StyleSheet, View } from "react-native";
 import { shareWithRef } from "../libs/shareRef";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import Icon from "../components/ui/Icon";
 import { BuilderAppView } from "../components/Builder/BuilderParts";
+import BuilderWorkshop, { useBuilderProject } from "../components/Builder/BuilderWorkshop";
+import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import BuilderManageSheet from "../components/Builder/BuilderManageSheet";
 import { openInApp } from "../libs/links.utils";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
-import { useAuth } from "../context/AuthContext";
+import { useUser } from "../context/AuthContext";
 import {
   appHostReachable,
   builderApi,
@@ -34,12 +38,14 @@ export default function BuilderPreviewScreen() {
   const { t } = useTranslation();
   const { params } = useRoute<RouteProp<AppStackParamList, ScreenNames.BuilderPreview>>();
   const id = params.id;
-  const { user } = useAuth();
+  const user = useUser();
   const [nonce, setNonce] = useState(0);
   const [uri, setUri] = useState<string | null | undefined>(undefined);
   const [owned, setOwned] = useState<{ project: BuilderProject; listing: BuilderListing | null } | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [full, setFull] = useState(false);
+  const keyboardOffset = useKeyboardOffset();
   const shareUrl = builderShareUrl(id);
 
   const load = useCallback(async () => {
@@ -63,10 +69,21 @@ export default function BuilderPreviewScreen() {
     void load();
   }, [load]);
 
+  // The owner's copy is asked again while a build runs; a new version loads by itself.
+  const { data: live } = useBuilderProject(id, !!owned);
+  const project = live?.project ?? owned?.project;
+  const version = live?.project.version;
+  const shown = owned?.project.version;
+  useEffect(() => {
+    if (version !== undefined && shown !== undefined && version !== shown) void load();
+  }, [version, shown, load]);
+  const ready = !project || project.version > 0;
+
   const buttons = [
     ...(owned ? [{ key: "manage", icon: "Settings" as const, label: t("builder.manage.open"), run: () => setManageOpen(true) }] : []),
     { key: "reload", icon: "RefreshCw" as const, label: t("builder.reload"), run: () => setNonce((n) => n + 1) },
-    { key: "open", icon: "Compass" as const, label: t("builder.openInBrowser"), run: () => void openInApp(shareUrl) },
+    ...(owned && ready ? [{ key: "full", icon: full ? ("Minimize2" as const) : ("Maximize2" as const), label: t(full ? "builder.backToChat" : "builder.fullScreen"), run: () => setFull(!full) }] : []),
+    ...(owned ? [] : [{ key: "open", icon: "Compass" as const, label: t("builder.openInBrowser"), run: () => void openInApp(shareUrl) }]),
     {
       key: "share",
       icon: "Share2" as const,
@@ -78,8 +95,8 @@ export default function BuilderPreviewScreen() {
   return (
     <View className="flex-1 bg-theme-background">
       <ScreenHeader
-        title={t("builder.preview")}
-        subtitle={t("builder.previewHint")}
+        title={project ? (ready ? project.name : t("builder.newApp")) : t("builder.preview")}
+        subtitle={project ? undefined : t("builder.previewHint")}
         rightContent={
           <View style={{ flexDirection: "row", gap: 14 }}>
             {buttons.map((b) => (
@@ -91,9 +108,12 @@ export default function BuilderPreviewScreen() {
         }
       />
       {/* No insets.bottom here: the root SafeAreaView in App.tsx already pays it. */}
-      <View style={{ flex: 1 }}>
-        {failed ? <LoadErrorState onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={!!owned} keyboardVerticalOffset={keyboardOffset}>
+      <View style={!project || full ? { flex: 1 } : styles.app}>
+        {!ready ? <PageContentSkeleton section shape="article" count={2} /> : failed ? <LoadErrorState onRetry={load} /> : uri !== undefined && <BuilderAppView projectId={id} nonce={nonce} uri={uri} version={owned?.project.version} />}
       </View>
+      {project && !full && <BuilderWorkshop project={project} />}
+      </KeyboardAvoidingView>
       {owned && (
         <BuilderManageSheet
           visible={manageOpen}
@@ -106,3 +126,7 @@ export default function BuilderPreviewScreen() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  app: { height: "46%", marginHorizontal: 12, borderRadius: 12, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
+});

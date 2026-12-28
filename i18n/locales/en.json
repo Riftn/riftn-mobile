@@ -16318,6 +16318,68 @@
     "skippedOtherToast": "Skipped {{platforms}}: they couldn't take this post."
   },
   "builder": {
+    "studioTitle": "What do you want to make?",
+    "describeOwn": "Or describe your own",
+    "build": "Build",
+    "changeSomething": "Change something",
+    "yourApps": "Your apps",
+    "newApp": "New app",
+    "building": "Building your app…",
+    "updating": "Making the change…",
+    "buildFailed": "It didn't build. Ask again, or say it another way.",
+    "done": "Done.",
+    "fullScreen": "Full screen",
+    "backToChat": "Back to the chat",
+    "category": {
+      "all": "All",
+      "games": "Games",
+      "tools": "Tools",
+      "shops": "Shops",
+      "quizzes": "Quizzes",
+      "money": "Money"
+    },
+    "example": {
+      "jump": {
+        "name": "Jump game",
+        "prompt": "A jumping game where you dodge cactuses, with a high score"
+      },
+      "focus": {
+        "name": "Focus timer",
+        "prompt": "A focus timer with a daily streak"
+      },
+      "shop": {
+        "name": "Mug shop",
+        "prompt": "A small shop page for my mugs, with photos and prices"
+      },
+      "films": {
+        "name": "Film quiz",
+        "prompt": "A quiz about my favourite films"
+      },
+      "bill": {
+        "name": "Split the bill",
+        "prompt": "A calculator that adds the tip and splits the bill"
+      },
+      "memory": {
+        "name": "Memory cards",
+        "prompt": "A memory game where you flip cards and find the pairs"
+      },
+      "steps": {
+        "name": "Step tracker",
+        "prompt": "A tracker for my daily steps, with a chart for each week"
+      },
+      "bakery": {
+        "name": "Bakery menu",
+        "prompt": "A menu page for my bakery, with photos and an order list"
+      },
+      "flags": {
+        "name": "Flag quiz",
+        "prompt": "A quiz where you guess the country from its flag"
+      },
+      "savings": {
+        "name": "Savings goal",
+        "prompt": "A savings goal that shows how close I am"
+      }
+    },
     "liveChip": "Live in about a minute at yourname.dhb.gg",
     "tierFast": "Fast",
     "tierBalanced": "Balanced",

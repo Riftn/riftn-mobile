@@ -15647,6 +15647,68 @@
     "skippedOtherToast": "Omitió {{platforms}}: no pudo aceptar esta publicación."
   },
   "builder": {
+    "studioTitle": "¿Qué quieres crear?",
+    "describeOwn": "O describe la tuya",
+    "build": "Crear",
+    "changeSomething": "Cambia algo",
+    "yourApps": "Tus apps",
+    "newApp": "Nueva app",
+    "building": "Creando tu app…",
+    "updating": "Haciendo el cambio…",
+    "buildFailed": "No se pudo crear. Pídelo otra vez o dilo de otra forma.",
+    "done": "Listo.",
+    "fullScreen": "Pantalla completa",
+    "backToChat": "Volver al chat",
+    "category": {
+      "all": "Todo",
+      "games": "Juegos",
+      "tools": "Útiles",
+      "shops": "Tiendas",
+      "quizzes": "Quizzes",
+      "money": "Dinero"
+    },
+    "example": {
+      "jump": {
+        "name": "Juego de saltos",
+        "prompt": "Un juego de saltos para esquivar cactus, con récord"
+      },
+      "focus": {
+        "name": "Temporizador",
+        "prompt": "Un temporizador de concentración con racha diaria"
+      },
+      "shop": {
+        "name": "Tienda de tazas",
+        "prompt": "Una pequeña tienda para mis tazas, con fotos y precios"
+      },
+      "films": {
+        "name": "Quiz de cine",
+        "prompt": "Un quiz sobre mis películas favoritas"
+      },
+      "bill": {
+        "name": "Dividir la cuenta",
+        "prompt": "Una calculadora que suma la propina y divide la cuenta"
+      },
+      "memory": {
+        "name": "Juego de memoria",
+        "prompt": "Un juego de memoria para girar cartas y encontrar las parejas"
+      },
+      "steps": {
+        "name": "Contador de pasos",
+        "prompt": "Un registro de mis pasos diarios, con un gráfico por semana"
+      },
+      "bakery": {
+        "name": "Menú de panadería",
+        "prompt": "Un menú para mi panadería, con fotos y lista de pedido"
+      },
+      "flags": {
+        "name": "Quiz de banderas",
+        "prompt": "Un quiz para adivinar el país por su bandera"
+      },
+      "savings": {
+        "name": "Meta de ahorro",
+        "prompt": "Una meta de ahorro que muestra cuánto me falta"
+      }
+    },
     "liveChip": "En línea en un minuto en tunombre.dhb.gg",
     "tierFast": "Rápido",
     "tierBalanced": "Equilibrado",

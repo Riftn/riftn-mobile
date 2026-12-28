@@ -57,6 +57,9 @@ jest.mock('../../config/storefront', () => ({ DIGITAL_PURCHASES_ENABLED: true, T
 jest.mock('../../config/links', () => ({ WEBSITE_LINK: 'https://dehub.io' }));
 jest.mock('../../libs/links.utils', () => ({ openInApp: jest.fn() }));
 jest.mock('../../components/Builder/BuilderModelCard', () => 'BuilderModelCard');
+jest.mock('../../components/Builder/BuilderComposer', () => 'BuilderComposer');
+jest.mock('../../components/SubscriptionCreditsTopUpSheet', () => 'SubscriptionCreditsTopUpSheet');
+jest.mock('react-native-svg', () => ({ SvgXml: 'SvgXml' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }), useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
 jest.mock('../../services/builder.service', () => ({ builderApi: { pricing: jest.fn(), setModel: jest.fn() } }));
