@@ -1,9 +1,15 @@
 import subprocess as sp, sys, time, re, os, xml.etree.ElementTree as ET
 os.makedirs('out', exist_ok=True)
 P='io.dehub.mobile'
+_run=sp.run
+def _r(*a,**k):
+    k.setdefault('timeout',150)
+    try: return _run(*a,**k)
+    except sp.TimeoutExpired:
+        print('TIMEOUT',a[0][:4],flush=True); return sp.CompletedProcess(a[0],1,b'' if not k.get('text') else '',b'' if not k.get('text') else '')
 import pathlib; LOG=pathlib.Path('/tmp/logcat.txt'); sp.Popen('adb logcat -b main,crash -v time | grep --line-buffered -E "AndroidRuntime|ReactNativeJS|SharedInbox|ShareTargets|lowmemory|ANR in" > /tmp/logcat.txt',shell=True)
 def sh(c, t=60):
-    try: return sp.run(['adb','shell',c],capture_output=True,text=True,timeout=t).stdout
+    try: return _run(['adb','shell',c],capture_output=True,text=True,timeout=t).stdout
     except sp.TimeoutExpired: return ''
 def dump():
     open('out/log.txt','w').write(log())
@@ -29,7 +35,7 @@ def tap(rx, hold=False):
     x,y=(b[0]+b[2])//2,(b[1]+b[3])//2
     sh(f'input swipe {x} {y} {x} {y} 900' if hold else f'input tap {x} {y}'); time.sleep(2); return True
 def say(n):
-    shot(n); print(n, texts()[:40], flush=True)
+    shot(n); print(time.strftime('%X'), n, texts()[:40], flush=True)
 sp.run('ffmpeg -loglevel error -y -f lavfi -i testsrc=s=800x600:d=1 -frames:v 1 beach.jpg; ffmpeg -loglevel error -y -f lavfi -i mandelbrot=s=800x600 -frames:v 1 pier.jpg; ffmpeg -loglevel error -y -f lavfi -i testsrc=s=480x640:d=3 -pix_fmt yuv420p clip.mp4; printf "%%PDF-1.4 test" > tickets.pdf',shell=True)
 sh('settings put global hide_error_dialogs 1; settings put secure show_first_crash_dialog 0'); sh('wm density 280')
 for k in range(6):
@@ -62,7 +68,6 @@ def series(n):
     open(f'out/{n}-top.txt','w').write(sh(f'dumpsys activity {P} | grep -E "Screen|Fragment|ReactModal" | cut -c1-200 | head -80'))
 
 CH='com.android.chrome'
-sp.run(['adb','root']); time.sleep(4); sp.run(['adb','wait-for-device'])
 sh('echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line; am set-debug-app --persistent '+CH)
 os.makedirs('site',exist_ok=True)
 open('site/index.html','w').write('<title>Skate park opens Saturday</title><meta name=viewport content="width=device-width"><h1>Skate park opens Saturday</h1><button style="font-size:28px;padding:24px" onclick="navigator.share({title:document.title,url:location.href})">Share this page</button>')
