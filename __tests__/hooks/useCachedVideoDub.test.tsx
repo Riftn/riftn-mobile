@@ -50,7 +50,7 @@ it.each(['video', 'stage'])('keeps realtime completion ahead of a late %s reques
   hook.unmount(); client.clear();
 });
 
-type Row = { status: string; audio_url: string | null; provider: string } | null;
+type Row = { status: string; audio_url: string | null; provider: string | null; last_attempt_at?: string | null } | null;
 function setup(row: Row) {
   const db: any = { select: () => db, eq: () => db, maybeSingle: async () => ({ data: row }) };
   (supabase.from as jest.Mock).mockReturnValue(db);
@@ -131,7 +131,7 @@ it('keeps defaults and Stage previews read-only until an audio choice has transl
 });
 
 it.each(['pending', 'processing', 'ready'])('shares a %s Stage track without starting another', async (status) => {
-  const { client, wrapper } = setup({ status, audio_url: 'shared.m4a', provider: 'chatterbox-multilingual-v3' });
+  const { client, wrapper } = setup({ status, last_attempt_at: '2026-01-01T00:00:00Z', audio_url: 'shared.m4a', provider: 'chatterbox-multilingual-v3' });
   requestStageRecordingDub(status, 'fr');
   const { request } = getStageRecordingLanguage(status);
   const hook = renderHook(() => useCachedVideoDub(status, 'fr', true, { stage: true, request }), { wrapper });
@@ -152,4 +152,27 @@ it('rejects a stale choice and keeps the request on its own replay and language'
   const next = getStageRecordingLanguage('a').request;
   expect(next?.claim('fr')).toBe(true);
   expect(next?.claim('fr')).toBe(false);
+});
+
+it('recovers unattempted Stage rows only after a deliberate choice', async () => {
+  const { client, wrapper } = setup({ status: 'pending', last_attempt_at: null, audio_url: null, provider: null });
+  const useTrack = () => useCachedVideoDub('stranded', 'es', true, {
+    stage: true, request: getStageRecordingLanguage('stranded').request,
+  });
+  const preview = renderHook(useTrack, { wrapper });
+  await waitFor(() => expect(preview.result.current?.status).toBe('not-asked'));
+  expect(supabase.functions.invoke).not.toHaveBeenCalled();
+  preview.unmount();
+  requestStageRecordingDub('stranded', 'es');
+  const player = renderHook(useTrack, { wrapper });
+  await waitFor(() => expect(player.result.current?.status).toBe('processing'));
+  expect(supabase.functions.invoke).toHaveBeenCalledWith('auto-dub', expect.objectContaining({
+    body: { action: 'request', transcriptId: 'stranded', lang: 'es', stageDubRequested: true },
+  }));
+  player.unmount();
+  const again = renderHook(useTrack, { wrapper });
+  await waitFor(() => expect(again.result.current?.status).toBe('processing'));
+  expect(supabase.functions.invoke).toHaveBeenCalledTimes(1);
+  again.unmount();
+  client.clear();
 });

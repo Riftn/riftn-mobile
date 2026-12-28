@@ -39,12 +39,13 @@ export function useCachedVideoDub(transcriptId: string | null, language: string 
   /** The video/language a render was last asked for from this player. */
   const askedFor = useRef<string | null>(null);
   const read = async (): Promise<CachedDub | null> => {
-    const { data, error } = await supabase.from('video_dubs').select('status, audio_url, provider')
+    const { data, error } = await supabase.from('video_dubs').select('status, audio_url, provider, last_attempt_at')
       .eq('transcript_id', transcriptId!).eq('language', lang).maybeSingle();
     if (error) throw error;
     if (stage && data && ['pending', 'processing', 'queued'].includes(data.status)) {
-      // A pending row can exist before a worker assigns its provider.
-      return { status: data.status };
+      // The queue only drains pending rows with an attempt timestamp.
+      // A preview stays read-only. An explicit choice can recover a stranded row.
+      return data.status === 'pending' && !data.last_attempt_at ? null : { status: data.status };
     }
     return data?.provider === PROVIDER ? { status: data.status, audioUrl: data.status === 'ready' ? data.audio_url ?? undefined : undefined } : null;
   };
@@ -75,8 +76,9 @@ export function useCachedVideoDub(transcriptId: string | null, language: string 
     let alive = true;
     const channel = supabase.channel(`cached-dub:${transcriptId}:${lang}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'video_dubs', filter: `transcript_id=eq.${transcriptId}` }, (event) => {
-        const row = event.new as { language?: string; provider?: string; status: string; audio_url?: string };
+        const row = event.new as { language?: string; provider?: string; status: string; audio_url?: string; last_attempt_at?: string | null };
         if (!alive || row.language !== lang || row.provider !== PROVIDER) return;
+        if (stage && row.status === 'pending' && !row.last_attempt_at) return;
         client.setQueryData(key, { status: row.status, audioUrl: row.status === 'ready' ? row.audio_url : undefined });
       }).subscribe((status) => {
         // Recover a completion missed while this player was paused/off screen.
@@ -90,7 +92,7 @@ export function useCachedVideoDub(transcriptId: string | null, language: string 
     return () => { alive = false; void supabase.removeChannel(channel); };
     // The identity is the transcript and normalized language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, transcriptId, lang, client]);
+  }, [active, transcriptId, lang, client, stage]);
   const settled = query.isFetched && !query.isFetching;
   useEffect(() => {
     if (!active || !request || !settled || query.isError) return;
