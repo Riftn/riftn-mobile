@@ -14,7 +14,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useSelectedCrossPosts, selectCrossPostAccount } from "../../libs/crosspost-store";
 import { MULTIPOST_PLATFORMS, PLATFORM_NAMES, type SocialAccount } from "../../services/multipost.service";
 import {
-  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
+  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundlePriceUsd, creditsFor,
 } from "../../libs/social-pricing";
 import { useMultipostSetup } from "../Settings/MultiPostPanel";
 
@@ -72,7 +72,6 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
   const connected = new Set(accounts.filter((a) => !a.pending).map((a) => a.platform));
   const toConnect = MULTIPOST_PLATFORMS.filter((p) => !connected.has(p));
   const credits = BUNDLE_STOPS[stopIndex];
-  const discount = bundleDiscount(credits);
   const total = bundlePriceUsd(credits);
   const using = accounts.filter((a) => !a.pending && selected.includes(a.id)).reduce((sum, a) => sum + creditsFor(a.platform), 0);
 
@@ -163,10 +162,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
           {TOKEN_SPENDING_ENABLED ? (
             <>
               <View className="flex-row justify-between items-baseline">
-                <Text className="text-sm" style={{ color: colors.foreground }}>{t("multiPost.topUpTitle")}</Text>
-                <Text className="text-emerald-400 text-sm">
-                  {discount > 0 ? t("multiPost.discount", { percent: Math.round(discount * 100) }) : ""}
-                </Text>
+                <Text className="text-sm" style={{ color: colors.foreground }}>{t("multiPost.addCredits")}</Text>
               </View>
               <Slider
                 minimumValue={0}
@@ -177,7 +173,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
                 minimumTrackTintColor={colors.foreground}
                 maximumTrackTintColor="rgba(127,127,127,0.3)"
                 thumbTintColor={colors.foreground}
-                accessibilityLabel={t("multiPost.topUpTitle")}
+                accessibilityLabel={t("multiPost.addCredits")}
               />
               <View className="flex-row justify-between">
                 {BUNDLE_STOPS.map((s) => (
@@ -188,7 +184,7 @@ export const MultiPostSheetView: React.FC<MultiPostSheetViewProps> = ({
                 <View className="flex-1 mr-3">
                   <Text className="font-semibold" style={{ color: colors.foreground }}>{t("multiPost.topUpCredits", { count: credits })}</Text>
                   <Text className="text-xs mt-0.5" style={{ color: colors.mutedForeground }}>
-                    {t("multiPost.total", { usd: total.toFixed(2) })} · {t("multiPost.perCredit", { price: (total / credits).toFixed(3) })}
+                    {t("multiPost.total", { usd: total.toFixed(2) })} · {t("multiPost.perCredit", { price: CREDIT_PRICE_USD.toFixed(2) })}
                   </Text>
                 </View>
                 <TouchableOpacity

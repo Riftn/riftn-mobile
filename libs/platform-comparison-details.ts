@@ -444,6 +444,5 @@ export const DETAIL_GROUPS: DetailGroup[] = [
     ['event-pages', 'Dedicated event pages', 'Open supported event detail, timing and agenda information.'],
     ['event-community', 'Community event discovery', 'Discover supported events linked to platform communities.'],
     ['careers', 'In-app careers listings', 'Browse available Riftn team roles.'],
-    ['prize-draws', 'Prize draw directory', 'View published prize draws and their applicable entry conditions.'],
   ] },
 ];

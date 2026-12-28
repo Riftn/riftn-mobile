@@ -44,3 +44,19 @@ it('keeps a new tap made while migration is pending', async () => {
   await loading;
   expect(state.getCachedMuted()).toBe(true);
 });
+
+it('keeps feed videos silent until their speaker is tapped, then for the ones that follow', () => {
+  const state = restart();
+  expect(state.getFeedSound()).toBe(false);
+  state.setFeedSound(true);
+  expect([state.getFeedSound(), state.getCachedMuted()]).toEqual([true, false]);
+  expect(restart().getFeedSound()).toBe(false);
+});
+
+it('turns the feed sound off when a video is muted anywhere', () => {
+  const state = restart();
+  state.setFeedSound(true);
+  state.setMutedState(true);
+  state.setMutedState(false);
+  expect(state.getFeedSound()).toBe(false);
+});

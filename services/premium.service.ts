@@ -28,7 +28,7 @@ export interface PremiumMe {
     nextPlan: PremiumPlanId | null;
   };
   seats: { limit: number; people: PremiumPerson[] };
-  /** The blue tick of a paid base plan. `canPick`: an animal badge can show instead. */
+  /** The blue tick of a paid base plan. `canPick`: an animal badge can show instead. Without one it is only on or off. */
   tick?: null | { worn: boolean; canPick: boolean };
 }
 

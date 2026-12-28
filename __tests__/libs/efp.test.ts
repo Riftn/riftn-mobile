@@ -18,6 +18,9 @@ jest.mock('../../libs/wallets.local', () => ({ getLocalAccountDetails: async () 
 jest.mock('../../libs/wallet-core/smart-account', () => ({ setupAAProvider: async () => ({ request: async () => ['0x' + '1'.repeat(40)] }) }));
 jest.mock('../../libs/aa.write', () => ({ writeBatchAA: (...a: any[]) => (mockBatch as any)(...a) }));
 
+const mockSend = jest.fn(async (..._: any[]) => ({ wait: async () => ({ status: 1 }) }));
+
+import { Wallet } from 'ethers';
 import { turnOnEfp } from '../../libs/efp';
 
 const calls = [{ to: '0xmint', data: '0x01' }, { to: '0xrec', data: '0x02' }];
@@ -41,4 +44,25 @@ it('an existing EFP list sends nothing', async () => {
   mockSetup = { ok: false, error: 'already-has-list' };
   expect(await turnOnEfp(W)).toBe('already-has-list');
   expect(mockBatch).not.toHaveBeenCalled();
+});
+
+describe('an account that is the plain key itself', () => {
+  const plain = new Wallet('0x' + '2'.repeat(64)).address.toLowerCase();
+  beforeEach(() => {
+    mockSetup = { ok: true, status: 'pending', calls };
+    mockSend.mockClear();
+    jest.spyOn(Wallet.prototype, 'sendTransaction').mockImplementation((tx: any) => mockSend(tx) as any);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('sends the two calls itself, in order', async () => {
+    expect(await turnOnEfp(plain)).toBe('on');
+    expect(mockSend.mock.calls.map(([tx]) => tx)).toEqual(calls);
+    expect(mockBatch).not.toHaveBeenCalled();
+  });
+
+  it('says so when it has no ETH for the fee', async () => {
+    mockSend.mockRejectedValueOnce(new Error('insufficient funds for intrinsic transaction cost'));
+    expect(await turnOnEfp(plain)).toBe('no-gas');
+  });
 });

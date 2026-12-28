@@ -291,6 +291,10 @@ const composeContent = (row: CustomNotificationRow, resolvedUsername?: string | 
   return sentence;
 };
 
+/** Fraction rows name a post by its number; that is what a tap on them opens. */
+const referencedPost = (row: Pick<CustomNotificationRow, 'type' | 'reference_id'>): number | undefined =>
+  row.type?.startsWith('fraction_') && /^[1-9]\d{0,14}$/.test(row.reference_id ?? '') ? Number(row.reference_id) : undefined;
+
 const toNotificationItem = (row: CustomNotificationRow): CustomNotificationItem => {
   const resolved = actorProfileCache.get(row.actor_address?.toLowerCase() || "");
   return {
@@ -305,6 +309,7 @@ const toNotificationItem = (row: CustomNotificationRow): CustomNotificationItem 
     actorAddress: row.actor_address,
     actorUsername: row.actor_username || resolved?.username || undefined,
     actorAvatar: row.actor_avatar || resolved?.avatar || undefined,
+    ...(referencedPost(row) ? { tokenId: referencedPost(row) } : {}),
     ...(row.reference_id ? { customReferenceId: row.reference_id } : {}),
     ...(row.reference_title ? { customReferenceTitle: row.reference_title } : {}),
     ...(row.reference_comment_id ? { customCommentId: row.reference_comment_id } : {}),

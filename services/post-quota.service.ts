@@ -4,7 +4,7 @@
  * Mirror of dehubweb's `lib/api/dehub/content.ts` quota half.
  *
  * Everyone gets ten text posts and a gigabyte of media a day; a staking badge
- * buys more of both and a discount on whatever runs over. All of it is quoted
+ * buys more of both. All of it is quoted
  * by the server — the ladder is a table on the backend, and a second copy in
  * the app would be wrong the first time it moved and would price a paywall
  * differently from the charge that follows it.

@@ -366,8 +366,6 @@ export const DeepLinkPaths = {
   CREATOR_FLOW_VIEW: 'creator/flow/:id',
   CREATOR_FLOW: 'creator/flow',
 
-  // Prize draws — dehub.io/raffle, where the retired prize-draw sites redirect.
-  RAFFLE: 'raffle',
 
   // Cinema — dehub.io/cinema is the search, /cinema/film/:id and
   // /cinema/series/:id one title. Both optional segments land on one screen,
@@ -641,7 +639,6 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.CreatorLearning]: 'creator/learn',
           [ScreenNames.CreatorStudio]: { path: 'creator', parse: { workflow: (value: string) => value === 'swap' || value === 'motion' ? value : undefined, mode: (mode: string) => ['image', 'video', 'audio', '3d'].includes(mode) ? mode : 'image' } },
 
-          [ScreenNames.Raffle]: DeepLinkPaths.RAFFLE,
 
           [ScreenNames.Cinema]: {
             path: DeepLinkPaths.CINEMA,
@@ -1058,6 +1055,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     if (segments.length === 2 && segments[0] === 'app' && segments[1] === 'jackpot') {
       return getStateFromPath(`/${DeepLinkPaths.JACKPOT}${queryString ? `?${queryString}` : ''}`, options);
     }
+    // Prize draws are gone: old links open the arcade, as they do on the web.
+    const retired = segments[0] === 'app' ? segments.slice(1) : segments;
+    if (retired[0] === 'raffle' && retired.length === 1) {
+      return getStateFromPath(`/${DeepLinkPaths.ARCADE}`, options);
+    }
     // The NFT market is a tab of Fractions, and account and username sales are
     // pages of their own. Going there first and being sent on drew two pages.
     const sales = segments[0] === 'app' ? segments.slice(1) : segments;
@@ -1406,8 +1408,6 @@ export const ShareLinks = {
   /** One film or series — dehub.io/cinema/film/:id or /cinema/series/:id */
   film: (objectType: 'movie' | 'show', id: string | number) =>
     `${SHARE_BASE}/cinema/${objectType === 'show' ? 'series' : 'film'}/${encodeURIComponent(String(id))}`,
-  /** Prize draws — dehub.io/raffle */
-  raffle: () => `${SHARE_BASE}/raffle`,
   /** A shared Creator Flow — dehub.io/creator/flow/:id */
   creatorFlow: (id: string) => `${SHARE_BASE}/creator/flow/${encodeURIComponent(id)}`,
   /** Arcade grid — dehub.io/arcade */
@@ -1525,9 +1525,9 @@ export const parseDeepLink = (url: string): { type: string; params: Record<strin
         : { type: 'cinema', params: qp };
     }
 
-    // /raffle — prize draws
+    // Prize draws are gone: old links open the arcade.
     if (pathParts[0] === 'raffle' && pathParts.length === 1) {
-      return { type: 'raffle', params: qp };
+      return { type: 'arcade', params: qp };
     }
 
     if (pathParts[0] === 'creator' && pathParts[1] === 'gallery') {

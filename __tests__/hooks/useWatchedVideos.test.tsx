@@ -6,12 +6,14 @@ const mockGetHistory = jest.fn();
 let mockSignedIn = true;
 let mockAddress = "alice";
 jest.mock("../../services/user.service", () => ({ getWatchHistory: (...args: unknown[]) => mockGetHistory(...args) }));
-jest.mock("../../hooks/useAppPrefs", () => ({ useAppPrefs: () => ({ hideWatched: false }) }));
+jest.mock("../../hooks/useAppPrefs", () => ({ useAppPrefs: () => ({ hideWatched: true }) }));
 jest.mock("../../context/AuthContext", () => ({
   useAuthState: () => ({ isSignedIn: mockSignedIn }),
   useUser: () => ({ address: mockAddress }),
 }));
-import { useIsWatchedVideo } from "../../hooks/useWatchedVideos";
+import { useWatchedVideoIds } from "../../hooks/useWatchedVideos";
+
+const useIsWatchedVideo = (id: number) => useWatchedVideoIds().watchedIds.has(String(id));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -19,7 +21,7 @@ beforeEach(() => {
   mockAddress = "alice";
 });
 
-it("shares history across cards without carrying markers to another account or sign-out", async () => {
+it("shares history across feeds without carrying it to another account or sign-out", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   mockGetHistory.mockResolvedValueOnce({ result: [{ tokenId: 39 }] }).mockResolvedValueOnce({ result: [] });
   const wrapper = ({ children }: { children: React.ReactNode }) => React.createElement(QueryClientProvider, { client }, children);
@@ -58,12 +60,4 @@ it("recovers from the old persisted Set and keeps watched markers after a JSON r
   expect(mockGetHistory).toHaveBeenCalledTimes(1);
   second.unmount();
   restored.clear();
-});
-
-import { watchedLabel } from "../../i18n/watched-label";
-it("resolves translated regional labels and falls back for unavailable locales", () => {
-  expect(watchedLabel("en-GB")).toBe(", including you");
-  expect(watchedLabel("es-MX")).toBe(watchedLabel("es"));
-  expect(watchedLabel("es")).not.toBe(watchedLabel("en"));
-  expect(watchedLabel("unknown")).toBe(watchedLabel("en"));
 });

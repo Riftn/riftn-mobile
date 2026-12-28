@@ -10,13 +10,14 @@ import { useTranslation } from 'react-i18next';
 import { SettingsAnchor } from './SettingsAnchor';
 import { Divider, SettingsToggleRow } from './SettingsPrimitives';
 import { toastError, toastSuccess } from '../../libs/toast';
-import { useUser } from '../../context/AuthContext';
+import { useProvider, useUser } from '../../context/AuthContext';
 import { followSigningOn, turnOffFollowSigning, turnOnFollowSigning } from '../../libs/follow-graph';
 import { efpState, turnOffEfp, turnOnEfp, type EfpState } from '../../libs/efp';
 
 export default function SignedFollowsSection() {
   const { t } = useTranslation();
   const user = useUser();
+  const { provider } = useProvider();
   const wallet = String(user?.address || '').toLowerCase();
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -40,6 +41,7 @@ export default function SignedFollowsSection() {
         const result = await turnOnEfp(wallet);
         if (result === 'on') toastSuccess(t('signedFollows.efpDone'));
         else if (result === 'already-has-list') toastError(null, t('signedFollows.efpHasList'));
+        else if (result === 'no-gas') toastError(null, t('signedFollows.efpNoGas'));
         else if (result === 'use-web') toastError(null, t('signedFollows.efpUseWeb'));
         else if (result !== 'unlock') toastError(null, t('signedFollows.efpFailed'));
       }
@@ -57,7 +59,7 @@ export default function SignedFollowsSection() {
         await turnOffFollowSigning(wallet);
         setOn(false);
         toastSuccess(t('signedFollows.turnedOff'));
-      } else if (await turnOnFollowSigning(wallet)) {
+      } else if (await turnOnFollowSigning(wallet, provider)) {
         setOn(true);
         toastSuccess(t('signedFollows.turnedOn'));
       } else {

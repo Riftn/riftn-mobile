@@ -8,6 +8,7 @@ import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import ThemePanel from '../components/ui/ThemePanel';
 import { FrostCard } from '../components/theme/CardFrost';
+import { SwipeBackList } from '../components/common/SwipeBackScroll';
 import RequestComments from '../components/FeatureRequests/RequestComments';
 import RequestVideoEditor from '../components/FeatureRequests/RequestVideoEditor';
 import { openMessageReport } from '../components/common/MessageReportHost';
@@ -1267,8 +1268,11 @@ function FeatureRequestsBoard() {
     }, () => {});
   }, [isIOS]);
   const onListLayout = useCallback((event: LayoutChangeEvent) => {
+    const before = listViewportHeight.current;
     listViewportHeight.current = event.nativeEvent.layout.height;
-    revealListInput();
+    // Only when the keyboard takes room. As it leaves, the drag that lowers it
+    // is still scrolling the list, and this threw the writer back to the top.
+    if (listViewportHeight.current < before || !before) revealListInput();
   }, [revealListInput]);
   const scrollToFocusedComment = React.useCallback((windowY: number, height: number) => {
     const target = scrollOffsetRef.current + windowY - Dimensions.get("window").height * 0.35 + height / 2;
@@ -1962,6 +1966,7 @@ function FeatureRequestsBoard() {
       {/* Content */}
       <MenuViewport>
       <KeyboardAvoidingView style={styles.root} enabled={isIOS} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
+        <SwipeBackList>
         <FlatList
           ref={listRef}
           {...panelEvents}
@@ -2068,6 +2073,7 @@ function FeatureRequestsBoard() {
             </ThemePanel>
           }
         />
+        </SwipeBackList>
       </KeyboardAvoidingView>
       </MenuViewport>
       <DeHubRefreshMark refreshing={refreshing} />

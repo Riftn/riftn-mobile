@@ -8,6 +8,7 @@ import { RouteBusyMark } from '../context/RouteBusyContext';
 import { useCommentCount, updateCommentCount } from '../libs/comment-count-store';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SwipeBackList } from "../components/common/SwipeBackScroll";
 import { View, FlatList, Keyboard, Platform, StyleSheet, Alert, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute, useNavigation, useIsFocused, CommonActions } from "@react-navigation/native";
@@ -1018,6 +1019,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
       <MenuViewport>
       <FrostedContent>
       <Reanimated.View ref={holdLift.ref} collapsable={false} style={[{ flex: 1 }, holdLift.style]}>
+      <SwipeBackList>
       <FlatList
         ref={listRef}
         scrollEnabled={!commentMenu.lifting}
@@ -1041,6 +1043,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset: embe
         onLayout={handleListLayout}
         onContentSizeChange={handleContentSize}
       />
+      </SwipeBackList>
       </Reanimated.View>
       </FrostedContent>
       </MenuViewport>

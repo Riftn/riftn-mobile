@@ -8,6 +8,10 @@ const MUTED_KEY = 'video-muted';
 let _muted = false;
 try { _muted = storage.getString(MUTED_KEY) === 'true'; } catch {}
 let _loaded = false;
+// Sound for videos that start by themselves in a feed. Off at every launch, so
+// opening the app somewhere quiet stays quiet. A tap on a feed video's speaker
+// turns it on for the videos that follow, until the viewer mutes one again.
+let _feedSound = false;
 const listeners = new Set<() => void>();
 
 export function getCachedMuted(): boolean {
@@ -15,11 +19,22 @@ export function getCachedMuted(): boolean {
 }
 
 export function setMutedState(muted: boolean): void {
-  const changed = _muted !== muted;
+  const changed = _muted !== muted || (muted && _feedSound);
   _muted = muted;
+  if (muted) _feedSound = false;
   if (changed) listeners.forEach(fn => fn());
   _loaded = true;
   try { storage.set(MUTED_KEY, String(muted)); } catch {}
+}
+
+export const getFeedSound = (): boolean => _feedSound && !_muted;
+
+/** The viewer's tap on a feed video's own speaker. */
+export function setFeedSound(on: boolean): void {
+  const changed = _feedSound !== on;
+  _feedSound = on;
+  if (_muted === on) setMutedState(!on);
+  else if (changed) listeners.forEach(fn => fn());
 }
 
 export async function loadMutedState(): Promise<void> {
@@ -36,3 +51,4 @@ export async function loadMutedState(): Promise<void> {
 
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => listeners.delete(fn); };
 export const useMediaMuted = () => useSyncExternalStore(subscribe, getCachedMuted, () => false);
+export const useFeedSound = () => useSyncExternalStore(subscribe, getFeedSound, () => false);

@@ -141,8 +141,6 @@ export enum ScreenNames {
   CompanyCareers = 'CompanyCareers',
   Job = 'Job',
   PostJob = 'PostJob',
-  // Prize draws explainer — dehub.io/raffle.
-  Raffle = 'Raffle',
   // Where to watch any film or series — dehub.io/cinema[/film|series/:id].
   Cinema = 'Cinema',
   // The creator application form — dehub.io/creators.

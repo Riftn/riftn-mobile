@@ -1,22 +1,23 @@
 /**
  * DAO treasury
  * ============
- * Mirror of web's `src/lib/dao-treasury.ts`. One wallet anyone can send DHB
- * to; the balance is `balanceOf` on each chain and the contributor table is
- * every ERC-20 Transfer into it, summed per sender. Nothing is stored
- * server-side, so the two clients cannot disagree.
- *
- * Contributions count on Base and BNB. Those are the chains the app can pay
- * on and the only ones with an archive RPC behind them: the public Ethereum
- * nodes refuse a full-history log query, so Ethereum shows a balance only.
+ * Mirror of web's `src/lib/dao-treasury.ts`. Contributions are made in Tokens
+ * from the in-app balance. The ones made on chain before that still count, one
+ * for one, so the treasury is two readings added together: on chain, the
+ * balance and every ERC-20 Transfer into it on Base and BNB; in-app, the same
+ * totals from `/app-tokens/dao`. The vote snapshot adds the same two.
  */
 
 import { ChainId, DHB_ADDRESSESS } from '../config/constants';
+import { getDaoTokenContributions } from '../services/app-tokens.service';
 import { NETWORK_URLS } from '../config/web3.constants';
 import env from '../config/env';
 
 /** Same address as web's DAO treasury and the EVM line on dehub.io/docs/donate. Change all together. */
 export const DAO_TREASURY_ADDRESS = '0xb6FCACda06676B775188Dfc9c4D7C4AEb564d3c4';
+
+/** Stands where a chain id goes on a contribution made in Tokens. */
+export const IN_APP_CHAIN_ID = 0;
 
 export const DAO_CONTRIBUTION_CHAINS: number[] = [ChainId.BASE_MAINNET, ChainId.BSC_MAINNET];
 export const DAO_BALANCE_CHAINS: number[] = [ChainId.BASE_MAINNET, ChainId.BSC_MAINNET, ChainId.MAINNET];
@@ -45,6 +46,8 @@ export interface DaoContribution {
   from: string;
   amount: number;
   timestamp: number;
+  /** Set when one row stands for several contributions. */
+  txCount?: number;
 }
 
 export interface DaoContributor {
@@ -268,7 +271,7 @@ export function rankContributors(transfers: DaoContribution[]): DaoContributor[]
       chainIds: [],
     };
     row.amount += t.amount;
-    row.txCount += 1;
+    row.txCount += t.txCount ?? 1;
     row.lastAt = Math.max(row.lastAt, t.timestamp);
     if (!row.chainIds.includes(t.chainId)) row.chainIds.push(t.chainId);
     byAddress.set(t.from, row);
@@ -279,25 +282,42 @@ export function rankContributors(transfers: DaoContribution[]): DaoContributor[]
     .sort((a, b) => b.amount - a.amount);
 }
 
+const seconds = (iso: string) => Math.floor(Date.parse(iso) / 1000) || 0;
+
+async function readInApp(): Promise<{ balance: DaoChainBalance; people: DaoContribution[]; recent: DaoContribution[] }> {
+  const dao = await getDaoTokenContributions();
+  return {
+    balance: { chainId: IN_APP_CHAIN_ID, name: 'Riftn', explorerUrl: '', amount: Number(dao.balance) },
+    people: dao.contributors.map((c) => ({
+      txHash: '', chainId: IN_APP_CHAIN_ID, from: c.address, amount: Number(c.amount), timestamp: seconds(c.lastAt), txCount: c.count,
+    })),
+    recent: dao.recent.map((r) => ({
+      txHash: r.id, chainId: IN_APP_CHAIN_ID, from: r.from, amount: Number(r.amount), timestamp: seconds(r.at),
+    })),
+  };
+}
+
 export async function fetchDaoTreasury(): Promise<DaoTreasurySnapshot> {
   let partial = false;
   const missed = (): DaoContribution[] => { partial = true; return []; };
-  const [balances, incoming] = await Promise.all([
+  const [onChain, incoming, inApp] = await Promise.all([
     Promise.all(DAO_BALANCE_CHAINS.map(readBalance)),
     Promise.all([
       ...DAO_CONTRIBUTION_CHAINS.map((id) => readIncoming(id).catch(missed)),
       ...MISROUTED_CONTRIBUTIONS.map((e) => readMisrouted(e).catch(missed)),
     ]),
+    readInApp().catch(() => { partial = true; return null; }),
   ]);
-  if (balances.every((b) => b.failed)) throw new Error('balance unavailable');
-  const transfers = incoming.flat().sort((a, b) => b.timestamp - a.timestamp);
-  const contributors = rankContributors(transfers);
+  const balances = inApp ? [...onChain, inApp.balance] : onChain;
+  if (onChain.every((b) => b.failed)) throw new Error('balance unavailable');
+  const transfers = incoming.flat();
+  const contributors = rankContributors([...transfers, ...(inApp?.people ?? [])]);
   return {
     balances,
     totalBalance: balances.reduce((sum, b) => sum + b.amount, 0),
     totalContributed: contributors.reduce((sum, c) => sum + c.amount, 0),
     contributors,
-    recent: transfers.slice(0, 20),
+    recent: [...transfers, ...(inApp?.recent ?? [])].sort((a, b) => b.timestamp - a.timestamp).slice(0, 20),
     partial,
     fetchedAt: Date.now(),
   };

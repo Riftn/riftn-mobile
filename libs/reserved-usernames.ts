@@ -28,7 +28,7 @@ const ROUTE_SEGMENTS = [
   "auth", "bounty", "bridge", "build", "builder", "cinema", "clip", "communities", "compare", "connect", "converter",
   "creator", "creators",
   "dehub-app", "delete-account", "depin", "desktop", "desktop-logo-preview", "developer", "developers", "dex", "docs", "download", "editor", "events", "explore", "features", "feedback", "filter", "filters",
-  "careers", "dao", "governance", "guide", "guides", "jobs", "launchpad", "leaderboard", "link", "live-studio",
+  "careers", "dao", "governance", "gpu", "guide", "guides", "jobs", "launchpad", "leaderboard", "link", "live-studio",
   "maintenance", "mcp", "mobile-preview", "music", "newpost", "overlay", "packs", "podcasters", "posts", "premium", "pricing", "prompt", "feedbuilder", "r", "f",
   "radio", "raffle", "requests", "shorts", "square", "stage", "stages", "stake", "stats", "top-100", "tv", "tv-app", "tvapk", "tv-apk",
   "nfts", "usernames", "videos", "images", "playcoins", "week", "earnings", "fraction-earnings", "activity", "work", "yt-dlp", "books", "book", "christmasjackpot", "moderation", "botcheck", "share",

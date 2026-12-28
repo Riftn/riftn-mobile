@@ -39,12 +39,11 @@ export default function AgentFeeSheet({
   overview: AgentFeeOverview;
   wallet?: string | null;
   /** Harness only: show a state, never pay. */
-  preview?: { ladderOpen?: boolean; anyCoin?: boolean; coins?: AnyCoin[] };
+  preview?: { anyCoin?: boolean; coins?: AnyCoin[] };
 }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<AgentFeeMethod | null>(null);
-  const [ladderOpen, setLadderOpen] = useState(!!preview?.ladderOpen);
   const [anyCoin, setAnyCoin] = useState(!!preview?.anyCoin);
   const [autoRenew, setAutoRenew] = useState(agent.autoRenew);
 
@@ -54,7 +53,6 @@ export default function AgentFeeSheet({
   const held = overview.tokenBalance ?? 0;
   const tokensOk = overview.tokensEnabled && overview.tokenBalance !== null && held >= price.tokens;
   const studioOk = overview.studioUsd * 100 >= price.usdCents;
-  const tierLabel = price.tier ?? t("agents.fee.noBadge", { defaultValue: "No badge" });
   const usdNeeded = Math.max(0.01, price.usdCents / 100 - overview.studioUsd);
 
   const pay = async (method: AgentFeeMethod) => {
@@ -145,25 +143,6 @@ export default function AgentFeeSheet({
           </View>
         ) : (
           <>
-            <Pressable onPress={() => setLadderOpen((v) => !v)} style={s.tierBtn} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: ladderOpen }}>
-              <Text style={s.tierText}>{t("agents.fee.tierPrice", { defaultValue: "{{tier}} price · bigger badges pay less", tier: tierLabel })}</Text>
-              <Icon name={ladderOpen ? "ChevronUp" : "ChevronDown"} size={14} color="rgba(255,255,255,0.75)" />
-            </Pressable>
-
-            {ladderOpen && (
-              <View style={s.ladder}>
-                {overview.ladder.map((row) => {
-                  const mine = row.tier === price.tier;
-                  return (
-                    <View key={row.tier ?? "none"} style={[s.ladderCell, mine && s.ladderMine]}>
-                      <Text style={[s.ladderName, mine && s.ladderStrong]} numberOfLines={1}>{row.tier ?? t("agents.fee.noBadge", { defaultValue: "No badge" })}</Text>
-                      <Text style={[s.ladderValue, mine && s.ladderStrong]}>{feeTokens(row.tokens)}</Text>
-                    </View>
-                  );
-                })}
-              </View>
-            )}
-
             <View style={s.included}>
               {included.map((line) => (
                 <View key={line} style={s.includedRow}>
@@ -226,14 +205,6 @@ const s = StyleSheet.create({
   coin: { width: 28, height: 28 },
   price: { color: "#FFFFFF", fontSize: 30, fontWeight: "800", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   priceNote: { flexShrink: 1, color: "rgba(255,255,255,0.68)", fontSize: 13 },
-  tierBtn: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginTop: 8, minHeight: 28 },
-  tierText: { color: "rgba(255,255,255,0.85)", fontSize: 12, fontWeight: "600" },
-  ladder: { flexDirection: "row", flexWrap: "wrap", marginTop: 8 },
-  ladderCell: { width: "50%", flexDirection: "row", justifyContent: "space-between", gap: 6, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 8 },
-  ladderMine: { backgroundColor: "rgba(255,255,255,0.12)" },
-  ladderName: { flexShrink: 1, color: "rgba(255,255,255,0.75)", fontSize: 12 },
-  ladderValue: { color: "rgba(255,255,255,0.75)", fontSize: 12, fontVariant: ["tabular-nums"] },
-  ladderStrong: { color: "#FFFFFF", fontWeight: "700" },
   included: { marginTop: 16, gap: 6 },
   includedRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   includedText: { color: "rgba(255,255,255,0.88)", fontSize: 13 },

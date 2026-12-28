@@ -197,6 +197,8 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   const sheetSurface = route.name === ScreenNames.Notifications;
   // Nor to a page opened over a video, a live or sign-in.
   const overWindow = Platform.OS === "ios" && state.type === 'stack' && standsOverWindow(state.routes, route.key);
+  // Nor to a post opened from the notifications or a Moment.
+  const postOverSheet = Platform.OS === "ios" && isPostOverSheet(route);
   const page = (
     <ScreenErrorBoundary name={String(route.name)} navigation={navigation as unknown as PageNavigation} routeKey={route.key} presentation={(options as any)?.presentation}>
       {children}
@@ -218,7 +220,7 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
-    allowIOS={photoSurface || editorSurface || sheetSurface || overWindow}
+    allowIOS={photoSurface || editorSurface || sheetSurface || overWindow || postOverSheet}
     protectSideways={photoSurface || editorSurface}
 ><MediaSteadyPage name={String(route.name)} routeKey={route.key} presentation={(options as any)?.presentation} overWindow={overWindow} onSheet={isPostOverSheet(route)} navigation={navigation}>{body}</MediaSteadyPage></SwipeBackBoundary>;
 }

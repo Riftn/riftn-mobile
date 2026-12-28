@@ -11,14 +11,7 @@ export function creditsFor(platform: string): number {
 
 export const BUNDLE_STOPS = [30, 100, 300, 600, 1000, 2500, 5000] as const;
 
-export function bundleDiscount(credits: number): number {
-  if (credits >= 2500) return 0.40;
-  if (credits >= 1000) return 0.30;
-  if (credits >= 300) return 0.20;
-  if (credits >= 100) return 0.10;
-  return 0;
-}
-
+/** Every credit costs the same, however many are bought. */
 export function bundlePriceUsd(credits: number): number {
-  return Math.round(credits * CREDIT_PRICE_USD * (1 - bundleDiscount(credits)) * 100) / 100;
+  return Math.round(credits * CREDIT_PRICE_USD * 100) / 100;
 }

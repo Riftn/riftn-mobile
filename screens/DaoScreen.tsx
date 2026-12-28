@@ -4,8 +4,7 @@ import LoadErrorState from "../components/ui/LoadErrorState";
 /**
  * DAO Screen
  * ==========
- * Native twin of web's /dao. The treasury wallet, its live balance, who has
- * funded it and the share of the pool each contributor holds — the weight
+ * Native twin of web's /dao. The treasury's balance, who has funded it and the share of the pool each contributor holds — the weight
  * their vote carries when the DAO decides how the treasury is spent.
  */
 
@@ -16,7 +15,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   TextInput,
   Linking,
   KeyboardAvoidingView,
@@ -28,7 +26,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import * as Clipboard from "expo-clipboard";
 import Icon from "../components/ui/Icon";
 import GlassModal from "../components/ui/GlassModal";
 import ScreenHeader from "../components/ScreenHeader";
@@ -40,11 +37,14 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { getAccount } from "../services/user.service";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { useDaoTreasury, useContributeToDao } from "../hooks/useDaoTreasury";
+import { useAppTokens, useAppTokensConfig } from "../hooks/useAppTokens";
+import { openBuyTokens, toastTokensShort } from "../libs/riftn-pay";
+import { ButtonLoader } from "../components/DeHubLoader";
 import { appLocale } from "../libs/date.util";
 import { DhbCoin } from "../components/common/DhbCoin";
 import DaoProposals from "../components/Dao/DaoProposals";
 import {
-  DAO_TREASURY_ADDRESS,
+  IN_APP_CHAIN_ID,
   daoTxUrl,
   formatDhb,
   formatShare,
@@ -113,11 +113,18 @@ const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: bool
 const RecentRow: React.FC<{ item: DaoContribution }> = ({ item }) => {
   const profile = useContributorProfile(item.from);
   const when = item.timestamp ? new Date(item.timestamp * 1000).toLocaleDateString(appLocale()) : "";
-  return (
-    <Pressable onPress={() => Linking.openURL(daoTxUrl(item.chainId, item.txHash))} style={styles.recentRow}>
+  const cells = (
+    <>
       <Text style={styles.recentName} numberOfLines={1}>{profile.name}</Text>
       <Text style={styles.recentWhen}>{when}</Text>
       <Text style={styles.recentAmount}>+{formatDhb(item.amount)}</Text>
+    </>
+  );
+  // Only the ones made on chain have a transaction page to open.
+  if (item.chainId === IN_APP_CHAIN_ID) return <View style={[styles.recentRow, styles.recentPlain]}>{cells}</View>;
+  return (
+    <Pressable onPress={() => Linking.openURL(daoTxUrl(item.chainId, item.txHash))} style={styles.recentRow}>
+      {cells}
       <Icon name="ExternalLink" size={13} color="#71717A" />
     </Pressable>
   );
@@ -146,7 +153,9 @@ export default function DaoScreen() {
   const { data, isLoading, isError, refetch, isRefetching } = useDaoTreasury();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [amount, setAmount] = useSurfaceDraft("screens/DaoScreen.tsx:amount", "");
-  const pay = useContributeToDao(sheetOpen && signedIn);
+  const { mutateAsync: contribute, isPending } = useContributeToDao();
+  const { data: config } = useAppTokensConfig(sheetOpen);
+  const { data: tokens } = useAppTokens(sheetOpen && signedIn);
 
   const self = (user?.walletAddress || user?.address || "").toLowerCase() || null;
   const ownRow = useMemo(
@@ -158,41 +167,36 @@ export default function DaoScreen() {
     requireAuth(() => setSheetOpen(true));
   }, [requireAuth]);
 
-  const copyAddress = useCallback(async () => {
-    await Clipboard.setStringAsync(DAO_TREASURY_ADDRESS);
-    toastSuccess(t("dao.addressCopied"));
-  }, [t]);
-
   const parsed = Math.floor(Number(amount));
   const valid = Number.isFinite(parsed) && parsed > 0;
 
-  // A synchronous latch, not the button's disabled state: `pay.isPending` is
-  // React state, so the second tap of a double tap runs this callback from a
-  // closure that still reads false and sends a second transfer. Same fix as
-  // the live-gift sheet.
+  const held = tokens ? Math.floor(Number(tokens.balance)) : null;
+  const short = valid && held !== null && parsed > held;
+  const ready = config?.dao === true;
+
+  // A latch, not the button's disabled state: the second tap of a double tap
+  // runs this from a closure that still reads false.
   const sendingRef = useRef(false);
 
   const handleSend = useCallback(async () => {
-    if (!valid || sendingRef.current) return;
+    if (short) {
+      setSheetOpen(false);
+      openBuyTokens();
+      return;
+    }
+    if (!valid || !ready || sendingRef.current) return;
     sendingRef.current = true;
     try {
-      const result = await pay.contribute(parsed);
-      toastSuccess(
-        t("dao.sentDesc", { amount: parsed.toLocaleString(), chain: pay.chainName || "" }),
-      );
+      await contribute(parsed);
+      toastSuccess(t("dao.yourContribution", { amount: parsed.toLocaleString() }));
       setAmount.complete(amount, "");
       setSheetOpen(false);
-      // The transfer is out; only a revert is still worth saying, and it
-      // arrives long after the sheet has gone.
-      result.confirmed.then((ok) => {
-        if (!ok) toastError(null, t("dao.sendFailed"));
-      });
     } catch (err) {
-      toastError(err, t("dao.sendFailed"));
+      if (!toastTokensShort(err)) toastError(err, t("dao.sendFailed"));
     } finally {
       sendingRef.current = false;
     }
-  }, [valid, parsed, pay, t, setAmount, amount]);
+  }, [short, valid, ready, parsed, contribute, t, setAmount, amount]);
 
   const header = (
     <>
@@ -212,34 +216,6 @@ export default function DaoScreen() {
             </Pressable>
           </View>
           {isError && !data ? <LoadErrorState compact onRetry={refetch} /> : null}
-
-          {data && (
-            <View style={styles.chainGrid}>
-              {data.balances.map((b) => (
-                <Pressable
-                  key={b.chainId}
-                  onPress={() => Linking.openURL(`${b.explorerUrl}/address/${DAO_TREASURY_ADDRESS}`)}
-                  style={styles.chainCell}
-                >
-                  <Text style={styles.chainName}>{b.name}</Text>
-                  <Text style={styles.chainAmount}>{formatDhb(b.amount)}</Text>
-                </Pressable>
-              ))}
-            </View>
-          )}
-
-          {DIGITAL_PURCHASES_ENABLED && (
-            <>
-              <Text style={[styles.label, { marginTop: 14 }]}>{t("dao.treasuryAddress")}</Text>
-              <View style={styles.addressRow}>
-                <Text style={styles.address} numberOfLines={1} ellipsizeMode="middle">{DAO_TREASURY_ADDRESS}</Text>
-                <Pressable onPress={copyAddress} hitSlop={8} style={styles.copyBtn}>
-                  <Icon name="Copy" size={15} color="#FAFAFA" />
-                </Pressable>
-              </View>
-              <Text style={styles.hint}>{t("dao.sendAnyWallet")}</Text>
-            </>
-          )}
 
           {/* iOS reads the DAO here; contributing stays on riftn.com (US link-out only). */}
           {DIGITAL_PURCHASES_ENABLED ? (
@@ -342,34 +318,22 @@ export default function DaoScreen() {
                   <Text style={styles.quickText}>{q.toLocaleString()}</Text>
                 </Pressable>
               ))}
-              {pay.walletDhb > 0 && (
-                <Pressable onPress={() => setAmount(String(Math.floor(pay.walletDhb)))} style={{ marginLeft: "auto" }}>
-                  <Text style={styles.hint}>{t("dao.youHold", { amount: formatDhb(pay.walletDhb) })}</Text>
+              {held !== null && (
+                <Pressable onPress={() => setAmount(String(held))} hitSlop={8} style={{ marginLeft: "auto" }}>
+                  <Text style={styles.hint}>{t("dao.youHold", { amount: formatDhb(held) })}</Text>
                 </Pressable>
               )}
             </View>
 
-            {pay.unsupportedChain && (
-              <Text style={styles.error}>{t("dao.switchChain", { chains: pay.unsupportedChain })}</Text>
-            )}
-            <Text style={styles.hint}>{t("dao.irreversible")}</Text>
+            <Text style={styles.hint}>{config && !ready ? t("stores.tokensSoon") : t("dao.irreversible")}</Text>
 
-            <Pressable
+            <KitButton
+              label={short ? t("badgeShowcase.buyTokens") : valid ? t("dao.sendAmount", { amount: parsed.toLocaleString() }) : t("dao.contribute")}
               onPress={handleSend}
-              disabled={!valid || pay.isPending || !!pay.unsupportedChain}
-              style={[styles.primaryBtn, (!valid || pay.isPending || !!pay.unsupportedChain) && { opacity: 0.5 }]}
-            >
-              {pay.isPending ? (
-                <ActivityIndicator color="#09090B" />
-              ) : (
-                <>
-                  <Icon name="HeartHandshake" size={16} color="#09090B" />
-                  <Text style={styles.primaryBtnText}>
-                    {valid ? t("dao.sendAmount", { amount: parsed.toLocaleString() }) : t("dao.contribute")}
-                  </Text>
-                </>
-              )}
-            </Pressable>
+              disabled={isPending || !valid || (!short && !ready)}
+              icon={isPending ? <ButtonLoader /> : undefined}
+              style={{ marginTop: 12 }}
+            />
           </View>
         </KeyboardAvoidingView>
       </GlassModal>
@@ -386,36 +350,8 @@ const styles = StyleSheet.create({
   balanceBones: { width: 150, height: 30, borderRadius: 8, marginTop: 6 },
   balance: { color: "#FFFFFF", fontSize: 30, fontWeight: "800", marginTop: 2, fontVariant: ["tabular-nums"] },
   iconBtn: { padding: 6 },
-  chainGrid: { flexDirection: "row", gap: 8, marginTop: 10 },
-  chainCell: {
-    flex: 1,
-    paddingVertical: 4,
-  },
-  chainName: { color: "#71717A", fontSize: 11 },
-  chainAmount: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
-  addressRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
-  address: {
-    flex: 1,
-    color: "#D4D4D8",
-    fontSize: 12,
-    minWidth: 0,
-    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
-  },
-  copyBtn: { padding: 9 },
   hint: { color: "#71717A", fontSize: 12, lineHeight: 17 },
-  error: { color: "#F87171", fontSize: 12, marginTop: 4 },
   body: { color: "#A1A1AA", fontSize: 13, lineHeight: 19 },
-  primaryBtn: {
-    marginTop: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    paddingVertical: 11,
-  },
-  primaryBtnText: { color: "#09090B", fontSize: 14, fontWeight: "700" },
   power: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
   sectionTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 2, paddingTop: 6 },
@@ -448,6 +384,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
+  // Keeps the columns in line with the rows that end in a link icon.
+  recentPlain: { paddingRight: 33 },
   // Fixed date and amount columns so every row lines up whatever the name length.
   recentName: { flex: 1, minWidth: 0, color: "#D4D4D8", fontSize: 13 },
   recentWhen: { width: 76, textAlign: "right", color: "#71717A", fontSize: 11, fontVariant: ["tabular-nums"] },

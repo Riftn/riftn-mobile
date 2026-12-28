@@ -107,6 +107,14 @@ export async function topUpStudio(wallet: string, tokens: number, wait?: Wait): 
   storage.delete(slot);
 }
 
+/** Give Tokens to the DAO treasury. Given once, however often the answer gets lost. */
+export async function contributeToDao(wallet: string, tokens: number, wait?: Wait): Promise<void> {
+  const slot = slotKey([wallet.toLowerCase(), "dao", tokens]);
+  await sendOnce(slot, tokens, async () => (await getAppTokensConfig()).dao === true,
+    (key) => apiClient.post("/app-tokens/dao", { amount: toTokenAmount(tokens), key }), wait);
+  storage.delete(slot);
+}
+
 /** For a short balance: say so with a way to buy more. False for any other error, which the caller words itself. */
 export function toastTokensShort(error: unknown): boolean {
   if (!(error instanceof TokensShortError)) return false;

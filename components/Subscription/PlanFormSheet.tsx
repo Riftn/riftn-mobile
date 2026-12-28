@@ -1,5 +1,5 @@
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -22,18 +22,7 @@ import {
   type SubscriptionPlan,
 } from "../../services/subscription.service";
 import { toastError, toastSuccess } from "../../libs/toast";
-import { useAuthActions, useProvider } from "../../context/AuthContext";
-import { useSubscriptionContract } from "../../hooks/use-web3";
-import { isWalletStarting } from "../../hooks/usePostingChain";
-import { writeContractAA } from "../../libs/aa.write";
-import { parseTxError } from "../../libs/web3.util";
-import { ethers } from "ethers";
-import { ChainId, chainIcons } from "../../config/constants";
-import ChainSelector, {
-  SOLANA_CHAIN_OPTION,
-  type ChainOption,
-} from "../common/ChainSelector";
-import { SOLANA_MAINNET_CHAIN_ID } from "../../config/solana.constants";
+import { ChainId } from "../../config/constants";
 import {
   DHB_PRELISTING_USD,
   dhbForUsd,
@@ -48,16 +37,15 @@ interface PlanFormSheetProps {
   visible: boolean;
   onClose: () => void;
   onSuccess: (plan: SubscriptionPlan) => void;
-  /** Called only after a newly created plan is confirmed on chain. */
+  /** Called only after a newly created plan is on sale. */
   onPublished?: () => void;
   /** If provided, we're editing an existing plan */
   editPlan?: SubscriptionPlan | null;
 }
 
 /**
- * Whole months, and **lifetime is 0** — the contract's range, not ours. It
- * reverts outside 0–12, so the old day counts (30/90/180/365) produced plans
- * nobody could ever buy.
+ * Whole months, and **lifetime is 0**. The server refuses anything outside
+ * 0 to 12.
  */
 const DURATION_OPTIONS = [
   { labelKey: "subscriptions.durations.oneMonth", months: 1 },
@@ -65,33 +53,6 @@ const DURATION_OPTIONS = [
   { labelKey: "subscriptions.durations.sixMonths", months: 6 },
   { labelKey: "subscriptions.durations.oneYear", months: 12 },
   { labelKey: "subscriptions.durations.lifetime", months: 0 },
-];
-
-const SUBSCRIPTION_CHAIN_OPTIONS: ChainOption[] = [
-  {
-    id: ChainId.BASE_MAINNET,
-    name: "Base",
-    symbol: "BASE",
-    icon: chainIcons[ChainId.BASE_MAINNET],
-  },
-  {
-    id: ChainId.BSC_MAINNET,
-    name: "BNB",
-    symbol: "BNB",
-    icon: chainIcons[ChainId.BSC_MAINNET],
-  },
-  {
-    id: ChainId.ROBINHOOD_MAINNET,
-    name: "Robinhood",
-    symbol: "RHC",
-    icon: chainIcons[ChainId.ROBINHOOD_MAINNET],
-  },
-  SOLANA_CHAIN_OPTION,
-];
-
-const UNAVAILABLE_SUBSCRIPTION_CHAINS = [
-  ChainId.ROBINHOOD_MAINNET,
-  SOLANA_MAINNET_CHAIN_ID,
 ];
 
 const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
@@ -102,25 +63,15 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
   editPlan,
 }) => {
   const { t } = useTranslation();
-  const wallet = useProvider();
-  const { chainId } = wallet;
-  const { switchChain } = useAuthActions();
-  const walletStarting = isWalletStarting(wallet);
-  const walletRef = useRef({ chainId, switchChain });
-  walletRef.current = { chainId, switchChain };
-  const subscriptionContract = useSubscriptionContract();
   const isEditing = !!editPlan;
 
   const [name, setName] = useSurfaceDraft("components/Subscription/PlanFormSheet.tsx:name", "", draftIdentity(editPlan) ?? "new");
   const [description, setDescription] = useSurfaceDraft("components/Subscription/PlanFormSheet.tsx:description", "", draftIdentity(editPlan) ?? "new");
   const [price, setPrice] = useSurfaceDraft("components/Subscription/PlanFormSheet.tsx:price", "", draftIdentity(editPlan) ?? "new");
   const [duration, setDuration] = useState(1);
-  const [stage, setStage] = useState("");
   const [benefitInput, setBenefitInput] = useSurfaceDraft("components/Subscription/PlanFormSheet.tsx:benefitInput", "", draftIdentity(editPlan) ?? "new");
   const [benefits, setBenefits] = useSurfaceDraft<string[]>("subscription:benefits", [], draftIdentity(editPlan) ?? "new");
   const [saving, setSaving] = useState(false);
-  const [switchingChain, setSwitchingChain] = useState(false);
-  const [selectedChainId, setSelectedChainId] = useState<number>(ChainId.BASE_MAINNET);
 
   const existingChain = editPlan ? primaryPlanChain(editPlan) : undefined;
   const priceCurrency = (
@@ -142,43 +93,15 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
       // Legacy 999 lifetime plans fold onto 0 so the preset lights up.
       setDuration(normaliseDuration(editPlan.duration) ?? 1);
       setBenefits.initialize(editPlan.benefits || []);
-      setSelectedChainId(primaryPlanChain(editPlan)?.chainId || ChainId.BASE_MAINNET);
     } else {
       setName.initialize("");
       setDescription.initialize("");
       setPrice.initialize("");
       setDuration(1);
       setBenefits.initialize([]);
-      setSelectedChainId(ChainId.BASE_MAINNET);
     }
     setBenefitInput.initialize("");
   }, [editPlan, visible, originalDollarPrice, setBenefitInput, setDescription, setName, setPrice, setBenefits]);
-
-  // The subscription contract hook follows the active wallet chain. Keep it
-  // aligned with the network selected in the header before the publish step.
-  // A switch changes the wallet's chain on its way, so the chain is read here,
-  // not listened to: that dropped the result and asked again after a failure.
-  useEffect(() => {
-    if (!visible || isEditing || walletStarting || selectedChainId === walletRef.current.chainId
-      || UNAVAILABLE_SUBSCRIPTION_CHAINS.includes(selectedChainId)) {
-      setSwitchingChain(false);
-      return;
-    }
-
-    let active = true;
-    setSwitchingChain(true);
-    walletRef.current.switchChain(selectedChainId, { quiet: true })
-      .catch((error) => {
-        if (active) toastError(error, t("subscriptions.switchFailed"));
-      })
-      .finally(() => {
-        if (active) setSwitchingChain(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [visible, isEditing, selectedChainId, walletStarting, t]);
 
   const addBenefit = useCallback(() => {
     const trimmed = benefitInput.trim();
@@ -202,20 +125,10 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
       return;
     }
 
-    const targetChain = selectedChainId;
+    // Every plan is stored in dollars under one entry and paid in Tokens.
+    const targetChain = existingChain?.chainId ?? ChainId.BASE_MAINNET;
     const paymentToken = subscriptionPaymentToken(targetChain);
-    if (!paymentToken || UNAVAILABLE_SUBSCRIPTION_CHAINS.includes(targetChain)) {
-      toastError(null, t("subscriptions.availableChains"));
-      return;
-    }
-    if (!isEditing && (switchingChain || chainId !== targetChain)) {
-      toastError(null, t("subscriptions.waitForSwitch"));
-      return;
-    }
-    if (!isEditing && !subscriptionContract) {
-      toastError(null, t("subscriptions.connectAndWait"));
-      return;
-    }
+    if (!paymentToken) return;
 
     setSaving(true);
     try {
@@ -242,7 +155,6 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
         });
         toastSuccess(t("subscriptions.planUpdated"));
       } else {
-        setStage(t("subscriptions.creating"));
         result = await createPlan({
           name: name.trim(),
           description: description.trim() || undefined,
@@ -251,40 +163,21 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           benefits,
           chains: [{
             chainId: targetChain,
-            token: paymentToken!.address,
+            token: paymentToken.address,
             price: parsedPrice,
-            currency: paymentToken!.symbol,
-            decimals: paymentToken!.decimals,
+            currency: paymentToken.symbol,
+            decimals: paymentToken.decimals,
           }],
         });
 
         const planId = result?.id || result?._id;
         if (!planId) throw new Error(t("copy.801658c8e591", { defaultValue: "The plan was not created. Try again" }));
 
-        // A plan only becomes buyable once it is listed on chain. If this leg
-        // fails the plan survives unpublished and can be published later,
-        // rather than silently reverting for every buyer.
-        setStage(t("upload.stageConfirming"));
-        const tx = await writeContractAA(
-          subscriptionContract,
-          "createPlan",
-          [
-            ethers.BigNumber.from(String(planId)),
-            duration,
-            name.trim(),
-            description.trim() || "",
-            ethers.utils.parseUnits(String(parsedPrice), paymentToken!.decimals),
-            true,
-            paymentToken!.address,
-          ],
-          { context: "send" },
-        );
-        setStage(t("subscriptions.waitingTx"));
-        await tx.wait(1);
-        setStage(t("subscriptions.finishing"));
-        await confirmPlanPublished(String(planId), targetChain);
-        toastSuccess(t("subscriptions.planPublished"));
-        onPublished?.();
+        // The plan is saved by now. If this half fails it waits as a draft
+        // with its own Publish button, and creating it again would be refused.
+        const published = await confirmPlanPublished(String(planId), targetChain).then(() => true, () => false);
+        toastSuccess(t(published ? "subscriptions.planPublished" : "subscriptions.draftNoticeOwner"));
+        if (published) onPublished?.();
       }
       if (result) {
         setName.complete(name, name); setDescription.complete(description, description);
@@ -293,12 +186,11 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
       }
       onClose();
     } catch (e) {
-      toastError(null, parseTxError(e, "send"));
+      toastError(e, t(isEditing ? "copy.eabb5c136be4" : "copy.801658c8e591"));
     } finally {
       setSaving(false);
-      setStage("");
     }
-  }, [name, description, price, duration, benefits, isEditing, editPlan, existingIsUsdPriced, originalDollarPrice, selectedChainId, switchingChain, chainId, subscriptionContract, onSuccess, onPublished, onClose, t, setBenefitInput, setBenefits, setDescription, setName, setPrice]);
+  }, [name, description, price, duration, benefits, isEditing, editPlan, existingIsUsdPriced, originalDollarPrice, existingChain?.chainId, onSuccess, onPublished, onClose, t, setBenefitInput, setBenefits, setDescription, setName, setPrice]);
 
   return (
     <GlassModal
@@ -314,20 +206,9 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <Text className="text-white font-bold text-base">
             {isEditing ? t("subscriptions.editPlan") : t("subscriptions.createPlanTitle")}
           </Text>
-          <View className="flex-row items-center gap-1">
-            <ChainSelector
-              selectedChainId={selectedChainId}
-              onChange={setSelectedChainId}
-              variant="settings"
-              title={t("subscriptions.network")}
-              options={SUBSCRIPTION_CHAIN_OPTIONS}
-              unavailableChainIds={UNAVAILABLE_SUBSCRIPTION_CHAINS}
-              disabled={isEditing || saving}
-            />
-            <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-              <Icon name="X" size={20} color="#A1A1AA" />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+            <Icon name="X" size={20} color="#A1A1AA" />
+          </TouchableOpacity>
         </View>
 
         <SheetScrollView
@@ -455,14 +336,9 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <KitButton
             label={isEditing ? t("common.saveChanges") : t("subscriptions.createAndPublish")}
             onPress={handleSave}
-            disabled={saving || switchingChain || (!isEditing && (chainId !== selectedChainId || !subscriptionContract))}
-            icon={saving || switchingChain ? <ButtonLoader /> : undefined}
+            disabled={saving}
+            icon={saving ? <ButtonLoader /> : undefined}
           />
-          {/* Publishing opens the wallet, so the button alone leaves people
-              wondering what it is waiting for. */}
-          <Text className="text-theme-neutrals-400 text-xs text-center mt-2">
-            {stage || (isEditing ? " " : t("subscriptions.publishingOnChain"))}
-          </Text>
         </View>
       </View>
     </GlassModal>
@@ -472,8 +348,8 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
 const GatedPlanFormSheet = storefrontSheet(PlanFormSheet, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/app/command-centre" }));
 
 // Held back until it is first opened. The composer and the plans page keep it
-// mounted closed, where it still read five saved drafts and built the
-// subscription contract while that page was opening, and ran on every render.
+// mounted closed, where it still read five saved drafts while that page was
+// opening, and ran on every render.
 const PlanFormSheetWhenOpened: React.FC<PlanFormSheetProps> = (props) =>
   useOpenedOnce(props.visible) ? <GatedPlanFormSheet {...props} /> : null;
 
