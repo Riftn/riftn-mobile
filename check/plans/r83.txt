@@ -1,0 +1,4 @@
+h01-home | stop ; start ; wait 80 ; shot home
+h02-post | xy 360 600 ; wait 34 ; shot post ; back ; wait 8
+h03-down | swipe 360 1100 360 500 300 ; wait 30 ; shot down
+h04-down | swipe 360 1200 360 300 300 ; wait 30
