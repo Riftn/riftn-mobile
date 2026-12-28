@@ -115,10 +115,9 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
                     backgroundColor: mine ? (isLight ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.1)") : "transparent",
                   }}
                 >
-                  <Text style={{ width: 28, fontSize: 20, textAlign: "center" }}>{["👑", "🥈", "🥉"][i]}</Text>
+                  <Text style={{ width: 28, fontSize: 15, fontWeight: "600", textAlign: "center", color: sub }}>{i + 1}</Text>
                   <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, fontWeight: mine ? "700" : "600", color: ink }}>
                     {row ? `@${row.username ?? row.key.slice(0, 6)}` : "…"}
-                    <Text style={{ fontSize: 12, fontWeight: "500", color: sub }}>{`  ${placeLabel(i)}`}</Text>
                   </Text>
                   {row ? (
                     <Text style={{ fontSize: 13, fontWeight: "600", color: sub }}>

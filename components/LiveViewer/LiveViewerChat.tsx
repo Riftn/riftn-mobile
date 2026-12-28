@@ -283,7 +283,6 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
             <Avatar uri={avatarUrl} size={16} name={displayName} />
           </TouchableOpacity>
           <Text className="text-white/40 text-[11px]">
-            👋{" "}
             <Text onPress={handlePress} className="font-medium">
               {displayName}
             </Text>{" "}
@@ -328,7 +327,6 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
           </TouchableOpacity>
           <View className="flex-1 flex-shrink">
             <Text className="text-white text-[12px] font-semibold">
-              🎁{" "}
               <Text onPress={handlePress}>
                 {displayName}
               </Text>{" "}

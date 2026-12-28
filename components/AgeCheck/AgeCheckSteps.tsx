@@ -330,7 +330,7 @@ function IdStep({ note, onSent, onFace }: { note?: string; onSent: (s: AgeCheckS
 }
 
 const styles = StyleSheet.create({
-  panel: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, gap: 10 },
+  panel: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, gap: 10 },
   wait: { alignItems: 'center', justifyContent: 'center', minHeight: 180, gap: 14 },
   note: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.06)' },
   noteText: { color: 'rgba(255,255,255,0.92)', fontSize: 14, lineHeight: 19, textAlign: 'center' },

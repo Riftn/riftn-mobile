@@ -124,6 +124,9 @@ export interface PillHeaderProps {
   children?: React.ReactNode;
   /** No box: a larger title and bare icons straight on the page. */
   plain?: boolean;
+  /** The header sits on a sheet that paints its own ground, so it adds none:
+   *  its own page colour left a black or white strip over the sheet's grey. */
+  onSheet?: boolean;
 }
 
 /**
@@ -150,6 +153,7 @@ export default function PillHeader({
   onRestHeight,
   children,
   plain,
+  onSheet,
 }: PillHeaderProps) {
   const { t } = useTranslation();
   const { theme, skin, isLight, pageColors } = useAppTheme();
@@ -200,7 +204,7 @@ export default function PillHeader({
   const corner = bare ? 0 : skin ? Number(skin.strip.borderRadius ?? FEED_PILL_RADIUS) : FEED_PILL_RADIUS;
   // The light pass turns Scroller's page colour white and the title dark.
   const scrollerFill = isLight && skin ? skin.page : "#000000";
-  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : "#0f0f0f" } : page ? { backgroundColor: pageColors?.background ?? "#000000" } : solidTop ? { backgroundColor: solidTop } : null;
+  const pageFill = media ? { backgroundColor: theme === "scroller" ? scrollerFill : "#0f0f0f" } : onSheet ? null : page ? { backgroundColor: pageColors?.background ?? "#000000" } : solidTop ? { backgroundColor: solidTop } : null;
   // The open drawer reaches up behind the pill past its rounded bottom
   // corners, so its top corners hide under the pill's curve and the two meet
   // cleanly instead of leaving a notch at each corner.

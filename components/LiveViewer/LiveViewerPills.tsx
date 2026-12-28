@@ -149,9 +149,10 @@ const LiveViewerPills: React.FC<Props> = ({
               ) : (
                 <Icon name="Users" size={12} color="rgba(255,255,255,0.85)" strokeWidth={2} />
               )}
-              <Text style={styles.value}>
-                {t("liveViewer.hereCount", { formatted: formatCompactNumber(Math.max(0, viewerCount ?? 0)) })}
-              </Text>
+              {/* Nobody counted yet (still connecting): no "0 here" for a room you are in. */}
+              {(viewerCount ?? 0) > 0 ? (
+                <Text style={styles.value}>{t("liveViewer.hereCount", { formatted: formatCompactNumber(viewerCount ?? 0) })}</Text>
+              ) : null}
               <Icon name="ChevronRight" size={11} color="rgba(255,255,255,0.6)" strokeWidth={2.4} />
             </Pill>
           </Pressable>
@@ -166,10 +167,10 @@ const LiveViewerPills: React.FC<Props> = ({
         ) : null}
       </ScrollView>
       <View style={styles.counters}>
-        {giftTotal != null ? (
+        {(giftTotal ?? 0) > 0 ? (
           <Pill>
             <DhbCoin size={11} />
-            <Text style={styles.value}>{formatCompactNumber(Math.max(0, giftTotal))}</Text>
+            <Text style={styles.value}>{formatCompactNumber(giftTotal ?? 0)}</Text>
           </Pill>
         ) : null}
         {isLive && likeTotal != null && likesFor ? <LikesPill count={likeTotal} streamId={likesFor} /> : null}

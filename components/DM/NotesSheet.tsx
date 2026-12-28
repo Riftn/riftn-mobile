@@ -737,10 +737,13 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
 function cloudText(note: Note | null): string {
   if (!note) return "";
   if (note.text) return note.text;
-  if (note.song) return `🎧 ${note.song.title}`;
-  if (note.location) return `📍 ${note.location}`;
+  if (note.song) return note.song.title;
+  if (note.location) return note.location;
   return "";
 }
+
+/** What a status without words is about: a song or a place. */
+const cloudIcon = (note: Note | null) => !note || note.text ? null : note.song ? "musical-notes" as const : note.location ? "location" as const : null;
 
 const CLOUD = { shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 } as const;
 
@@ -754,6 +757,7 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
   const said = useNoteWords(note?.text, own).shown;
   const gif = note?.gifUrl || null;
   const left = useNoteLeft(note);
+  const cue = cloudIcon(note);
   const words = gif ? "" : (note?.text ? said : cloudText(note)) || (own ? t("notes.whatsUp", { defaultValue: "What\u2019s up?" }) : "");
   const tileLabel = gif ? author.username || nameOf(author) : label;
   const cloud = { ...CLOUD, backgroundColor: pageColors.foreground };
@@ -766,8 +770,9 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
       <View className="dark-surface" style={{ minHeight: 60, paddingTop: 2, width: "100%", alignItems: "center", justifyContent: "flex-end" }}>
         {words ? (
           <>
-            <View style={[cloud, hair, { maxWidth: 84, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 }]}>
-              <Text numberOfLines={2} style={{ fontSize: 11.5, lineHeight: 14, fontWeight: "600", textAlign: "center", color: pageColors.background }}><BoldText text={words} heavy /></Text>
+            <View style={[cloud, hair, { maxWidth: 84, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, flexDirection: "row", alignItems: "center", gap: 4 }]}>
+              {cue ? <Ionicons name={cue} size={12} color={pageColors.background} /> : null}
+              <Text numberOfLines={2} style={{ flexShrink: 1, fontSize: 11.5, lineHeight: 14, fontWeight: "600", textAlign: "center", color: pageColors.background }}><BoldText text={words} heavy /></Text>
             </View>
             <View style={{ width: "100%", paddingLeft: 26 }}>
               <View style={[cloud, hair, { width: 8, height: 8, borderRadius: 4, marginTop: 2 }]} />

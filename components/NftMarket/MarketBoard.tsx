@@ -13,7 +13,6 @@ import Icon from "../ui/Icon";
 import { MediaControlIcon } from "../common/MediaControlGlyph";
 import { NftArt, formatPrice } from "./NftTile";
 import { GlowTabButton, GlowTabs } from "../ui/GlowTabs";
-import { useMetaGrey } from "../../theme/metaGrey";
 import { usePersonName } from "../../hooks/usePersonName";
 import { shortWallet } from "../../libs/person-name";
 import { SceneGlass } from "../page/tileGlass";
@@ -201,7 +200,6 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
   const name = order.isCollection ? t("nftMarket.anyInCollection", { defaultValue: "Any in collection" }) : order.nftName || "#" + order.tokenId;
   // Who listed it, like the creator line on a fraction tile.
   const creator = order.makerProfile?.username ? "@" + order.makerProfile.username : order.makerProfile?.displayName || order.collectionName || null;
-  const metaGrey = useMetaGrey();
   // On a sale the seller is the listing's maker, or the taker of a filled offer.
   const seller = book.section === "sales" ? (order.kind === "offer" ? order.taker : order.maker) : null;
   const pick = canTrade && !own && book.section === "items" && (selecting || book.pro);
@@ -233,8 +231,8 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
         {lot ? <KeepDarkScope><Text style={s.badge}>{lot}</Text></KeepDarkScope> : null}
         <Text numberOfLines={1} style={[s.heading, s.name]}>{name}</Text>
         {seller ? (
-          <SellerLines address={seller} known={order.kind === "offer" ? null : order.makerProfile} grey={metaGrey} chain={CHAIN_LABEL[order.chainId]} />
-        ) : <Text numberOfLines={1} style={[s.creator, { color: metaGrey }]}>{[creator, CHAIN_LABEL[order.chainId]].filter(Boolean).join(" · ")}</Text>}
+          <SellerLines address={seller} known={order.kind === "offer" ? null : order.makerProfile} grey={s.muted.color} chain={CHAIN_LABEL[order.chainId]} />
+        ) : <Text numberOfLines={1} style={s.creator}>{[creator, CHAIN_LABEL[order.chainId]].filter(Boolean).join(" · ")}</Text>}
         <View style={[s.line, s.meta]}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={[s.heading, s.grow]}>{price(order)}</Text>
           {canTrade && !own && !selecting && <View style={s.buy}><Text style={s.text}>{t("nftMarket.buy", { defaultValue: "Buy" })}</Text></View>}
@@ -261,7 +259,7 @@ const s = StyleSheet.create({
   dark: { color: "#09090b", fontSize: 14, fontWeight: "700" },
   text: { color: "#fff", fontSize: 13, fontWeight: "500", fontVariant: ["tabular-nums"] },
   muted: { color: "#a1a1aa", fontSize: 12 },
-  creator: { fontSize: 12, marginHorizontal: 9, marginTop: 2 },
+  creator: { color: "#a1a1aa", fontSize: 12, marginHorizontal: 9, marginTop: 2 },
   seller: { color: "#fff", fontWeight: "600" },
   wallet: { fontSize: 11, marginHorizontal: 9, marginTop: 1, fontVariant: ["tabular-nums"] },
   heading: { color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] },

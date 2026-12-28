@@ -31,20 +31,19 @@ export type VideoLookId =
 
 export interface VideoLook {
   id: VideoLookId;
-  emoji: string;
 }
 
 export const VIDEO_LOOKS: VideoLook[] = [
-  { id: "none", emoji: "🚫" },
-  { id: "soft", emoji: "✨" },
-  { id: "mono", emoji: "⚫" },
-  { id: "noir", emoji: "🎞️" },
-  { id: "warm", emoji: "🌇" },
-  { id: "cool", emoji: "🧊" },
-  { id: "vivid", emoji: "🌈" },
-  { id: "neon", emoji: "🌃" },
-  { id: "vhs", emoji: "📼" },
-  { id: "pixelate", emoji: "🟪" },
+  { id: "none" },
+  { id: "soft" },
+  { id: "mono" },
+  { id: "noir" },
+  { id: "warm" },
+  { id: "cool" },
+  { id: "vivid" },
+  { id: "neon" },
+  { id: "vhs" },
+  { id: "pixelate" },
 ];
 
 /**

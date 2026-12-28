@@ -3095,6 +3095,7 @@ const NotificationScreen = () => {
       grab={
         <ScreenHeader
           icon="notifications"
+          onSheet
           onBackPress={closeDrawer}
           title={t("notifications.title")}
           // A page with its title on a line of its own keeps the tools beside
