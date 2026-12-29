@@ -1,0 +1,91 @@
+name: TV app Play bundle
+
+# Builds the signed Android TV bundle (AAB) for Riftn TV (Riftn/riftn-tv,
+# package com.riftn.tv) on EAS. It lives here because this repo holds the
+# Expo token; the TV code is checked out from riftn-tv.
+# The upload key lives in the Expo project's credentials (EXPO_TOKEN).
+# Play App Signing re-signs it for TVs.
+#
+# The very first bundle of a new Play app has to be uploaded in Play Console
+# by hand (download the "riftn-tv-play-bundle" artifact from this run).
+# After that, submit_track sends new builds straight to a Play track.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: riftn-tv branch, tag or commit to build
+        default: main
+        type: string
+      submit_track:
+        description: Send the bundle to this Play track after it builds (needs the Play service account on the Expo project)
+        type: choice
+        default: none
+        options:
+          - none
+          - internal
+          - production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tv-play-bundle
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Riftn/riftn-tv
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build the signed bundle on EAS
+        run: eas build --platform android --profile production --non-interactive --wait --json > play-build.json
+
+      - name: Download and check the bundle
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const result = JSON.parse(fs.readFileSync('play-build.json', 'utf8'));
+          const build = Array.isArray(result) ? result[0] : result;
+          if (build.status !== 'FINISHED' || build.platform !== 'ANDROID' || !build.artifacts?.buildUrl) {
+            throw new Error('EAS did not return a finished Android bundle');
+          }
+          fs.writeFileSync('build-id.txt', build.id);
+          fs.writeFileSync('aab-url.txt', build.artifacts.buildUrl);
+          NODE
+          curl --fail --location --retry 3 --silent "$(cat aab-url.txt)" --output riftn-tv.aab
+          unzip -t riftn-tv.aab > /dev/null
+          jarsigner -verify riftn-tv.aab
+          sha256sum riftn-tv.aab
+          ls -l riftn-tv.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftn-tv-play-bundle
+          path: riftn-tv.aab
+          retention-days: 30
+
+      - name: Send to Google Play
+        if: inputs.submit_track != 'none'
+        env:
+          TRACK: ${{ inputs.submit_track }}
+        run: |
+          eas submit --platform android --profile "$TRACK" --id "$(cat build-id.txt)" \
+            --non-interactive --wait

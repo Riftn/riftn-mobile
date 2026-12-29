@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1046495997210",
+    "project_id": "dehub-ca4d8",
+    "storage_bucket": "dehub-ca4d8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1046495997210:android:1398575d8d5158f28090a3",
+        "android_client_info": {
+          "package_name": "io.dehub.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCusm6oeGBelvdobc-8i4K97fcZ1dLrFPs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
