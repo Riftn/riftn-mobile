@@ -52,7 +52,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import VideoSoundButton from "../components/Upload/VideoSoundButton";
-import { canMuteCameraVideo, muteCameraVideo } from "../modules/media-bridge";
+import { canMuteCameraVideo, gameScreenShareSupported, muteCameraVideo } from "../modules/media-bridge";
 import * as ImagePicker from "expo-image-picker";
 import { pickWithVideoExport } from "../libs/video-pick-export";
 import * as DocumentPicker from "expo-document-picker";
@@ -3649,6 +3649,8 @@ export default function UploadScreen() {
                     ? ""
                     : liveGame && !liveSettings.useEncoder
                       ? t("live.screenShare.anyApp")
+                      : liveSettings.screenOn && picksLiveDevices(liveSettings)
+                        ? t("live.screenShare.anyApp")
                       : !liveSettings.cameraOn
                         ? liveSettings.micOn ? t("upload.liveTiming.nowHintMic") : t("goLive.selectDevice")
                         : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
@@ -3656,10 +3658,12 @@ export default function UploadScreen() {
               {isLiveMode && picksLiveDevices({ ...liveSettings, scheduleEnabled: false }, liveGame) && (
                 // Dimmed, not removed, once a time is picked, so nothing below
                 // moves. A scheduled live asks for its devices when it starts.
-                <View className="flex-row mt-2" style={{ gap: 8, opacity: composerSchedule ? 0.45 : 1 }}>
+                <View className="flex-row flex-wrap mt-2" style={{ gap: 8, opacity: composerSchedule ? 0.45 : 1 }}>
                   {([
                     { key: "cameraOn", icon: "Video", label: t("goLive.camera") },
                     { key: "micOn", icon: "Mic", label: t("goLive.microphone") },
+                    // One picture at a time: turning the screen on turns the camera off.
+                    ...(gameScreenShareSupported() ? [{ key: "screenOn", icon: "Monitor", label: t("live.screenShare.start") }] as const : []),
                   ] as const).map(({ key, icon, label }) => (
                     <View
                       key={key}
@@ -3672,7 +3676,7 @@ export default function UploadScreen() {
                         accessibilityLabel={label}
                         value={!!liveSettings[key]}
                         disabled={!!composerSchedule}
-                        onValueChange={on => setLiveSettings(prev => ({ ...prev, [key]: on }))}
+                        onValueChange={on => setLiveSettings(prev => ({ ...prev, [key]: on, ...(key !== "micOn" && on ? { [key === "cameraOn" ? "screenOn" : "cameraOn"]: false } : null) }))}
                       />
                     </View>
                   ))}

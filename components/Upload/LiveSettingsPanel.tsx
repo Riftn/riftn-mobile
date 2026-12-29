@@ -53,6 +53,8 @@ export type LiveSettingsState = {
   /** Which camera opens the live. Unset means the front one. */
   cameraSide?: "front" | "back";
   micOn?: boolean;
+  /** Go live with the phone's screen and no camera. */
+  screenOn?: boolean;
 };
 
 export const INITIAL_LIVE_SETTINGS: LiveSettingsState = {

@@ -63,6 +63,20 @@ test("coming back to Home neither reads the menu again nor redraws the app", asy
   expect(getNavOrder("bar")).toEqual([]);
 });
 
+test("a Home built again keeps the menu that is on", async () => {
+  mockServer = { menuLayout: "folders" };
+  mockWallet.current = "0xccc";
+  let tree: ReturnType<typeof create>;
+  await act(async () => { tree = create(page(false)); });
+  await settle();
+  expect(getAppPrefs().menuLayout).toBe("folders");
+  seen.length = 0;
+  await act(async () => tree.unmount());
+  await act(async () => { create(page(false)); });
+  await settle();
+  expect(new Set(seen)).toEqual(new Set(["folders"]));
+});
+
 test("picking the choice that is already on tells nobody", async () => {
   await act(async () => { create(<Reader />); });
   const drawn = seen.length;

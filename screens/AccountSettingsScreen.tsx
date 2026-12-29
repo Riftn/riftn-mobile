@@ -79,6 +79,7 @@ import SignedFollowsSection from "../components/Settings/SignedFollowsSection";
 import ConnectedAppsSection from "../components/Settings/ConnectedAppsSection";
 import OwnAiKeysSection from "../components/Settings/OwnAiKeysSection";
 import SignInMethodsSection from "../components/Settings/SignInMethodsSection";
+import DailyAllowanceSection from "../components/Settings/DailyAllowanceSection";
 import StreamKeySection from "../components/Settings/StreamKeySection";
 import { TwitchMirrorSection } from "../components/Settings/TwitchMirrorSection";
 import GettingStartedRow from "../components/Settings/GettingStartedRow";
@@ -335,6 +336,8 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           <BadgeMuseumSection />
         </SettingsSection>
       ) : null}
+
+      {isSignedIn ? <DailyAllowanceSection /> : null}
 
       {/* How you get back in. An ENS name is an alias on the profile, proven
           with the wallet that holds it. */}

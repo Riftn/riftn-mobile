@@ -1645,6 +1645,7 @@ function FeatureRequestsBoard() {
             <NightOffice ref={officeView} source={{uri:officeUrl}}
               style={{flex:1,backgroundColor:"#080e23"}} startInLoadingState
               overScrollMode="never" bounces={false} scrollEnabled={true} allowsBackForwardNavigationGestures={false}
+              allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
               onError={() => setOfficeReady(false)}
               renderLoading={() => <View style={[StyleSheet.absoluteFill, {backgroundColor:"#080e23",justifyContent:"center",alignItems:"center"}]}>
                 <ActivityIndicator color="#90eaff" size="large" />

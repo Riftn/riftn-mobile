@@ -21,6 +21,8 @@ export interface PostQuotaStatus {
   badgeBalance: number;
   textPostsUsed: number;
   textPostsPerDay: number;
+  /** Today's posts that still reach Home. Optional: an older API does not send it. */
+  homePostsRemaining?: number;
   mediaBytesUsed: number;
   mediaBytesPerDay: number;
   /**

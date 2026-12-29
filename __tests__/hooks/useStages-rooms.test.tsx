@@ -91,6 +91,8 @@ jest.mock('react-native-agora', () => ({
   ChannelProfileType: { ChannelProfileLiveBroadcasting: 1 },
   ClientRoleType: { ClientRoleBroadcaster: 1, ClientRoleAudience: 2 },
   AudioEffectPreset: { AudioEffectOff: 0 },
+  AudioProfileType: { AudioProfileMusicHighQuality: 4 },
+  AudioScenarioType: { AudioScenarioDefault: 0 },
   RemoteVideoState: {},
   VideoStreamType: { VideoStreamLow: 1 },
   UserOfflineReasonType: {},
@@ -100,7 +102,7 @@ import { useStages } from '../../hooks/useStages';
 
 const ENGINE_METHODS = [
   'registerEventHandler', 'initialize', 'enableVideo', 'enableLocalVideo', 'muteLocalVideoStream',
-  'setRemoteDefaultVideoStreamType', 'setChannelProfile', 'setClientRole', 'enableAudio',
+  'setRemoteDefaultVideoStreamType', 'setChannelProfile', 'setClientRole', 'setAudioProfile', 'enableAudio',
   'enableAudioVolumeIndication', 'muteLocalAudioStream', 'joinChannel', 'leaveChannel',
   'startAudioRecording', 'stopAudioRecording', 'setAudioEffectPreset', 'stopAudioMixing', 'startAudioMixing', 'updateChannelMediaOptions',
 ];

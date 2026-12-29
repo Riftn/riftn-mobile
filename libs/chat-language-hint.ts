@@ -18,14 +18,14 @@
  */
 
 const MARKERS: Record<string, string> = {
-  en: 'the and is are was were of to it that this with for you your on be have has not but what will my we they just from at so if can do about there their been would should some every works yes hello hi hey thanks thank good morning evening night everyone guys all welcome happy',
-  es: 'el la los las que y es por una para con se del al lo como más pero su muy está hay ser yo mi tu esto esta hola buenos buenas días dias gracias todos amigos noche tarde qué cómo bien hermano',
-  pt: 'o os as que e do da dos das em um uma para com não é se na no mais mas seu sua muito está isso eu você bom boa dia noite tarde obrigado obrigada galera pessoal tudo bem irmão olá oi',
-  fr: 'le la les des et est une du que pour dans pas qui sur avec ce il je vous nous sont mais très cette au aux bonjour bonsoir merci salut tout monde tous ça oui',
-  de: 'der die das und ist nicht ich du zu mit den ein eine es auf für von sich auch dem wir sie sind aber noch hallo guten morgen danke abend leute',
-  it: 'il lo gli le di che è una per con non sono del della mi ma anche questo come più io tu ci ciao buongiorno buonasera grazie tutti',
+  en: 'the and is are was were of to it that this with for you your on be have has not but what will my we they just from at so if can do about there their been would should some every works yes hello hi hey thanks thank good morning evening night everyone guys all welcome happy i him her his she us am im did does had don didn doesn isn wasn out now here too how when why who which where think want need get got going see seen said say make made take still only then than because really right back more much many any other could again before never always someone something anything nothing people please sorry today tomorrow yesterday tonight look looks love let lets yeah yep nope great nice cool ask asked question room anyone',
+  es: 'el la los las que y es por una para con se del al lo como más pero su muy está hay ser yo mi tu esto esta hola buenos buenas días dias gracias todos amigos noche tarde qué cómo bien hermano tiene tengo tienes grupo también porque cuando donde dónde cuándo quién nada todo bueno ahora aquí ya sí eso ese esa fue hace puede quiero sin desde hasta nosotros ellos usted vamos gente mejor tío llegar estoy están',
+  pt: 'o os as que e do da dos das em um uma para com não é se na no mais mas seu sua muito está isso eu você bom boa dia noite tarde obrigado obrigada galera pessoal tudo bem irmão olá oi vocês também aqui agora então foi tem vai vou estou quando porque nada ele ela meu minha pra né gente nós são',
+  fr: 'le la les des et est une du que pour dans pas qui sur avec ce il je vous nous sont mais très cette au aux bonjour bonsoir merci salut tout monde tous ça oui suis moi toi elle ils être avoir fait aussi quand pourquoi comment où ici maintenant rien bien alors parce aujourd',
+  de: 'der die das und ist nicht ich du zu mit den ein eine es auf für von sich auch dem wir sie sind aber noch hallo guten morgen danke abend leute bin bist habe haben wird kann wenn oder nur schon wie warum wo hier jetzt heute mal mir dir uns kein',
+  it: 'il lo gli le di che è una per con non sono del della mi ma anche questo come più io tu ci ciao buongiorno buonasera grazie tutti ho hai perché quando dove adesso oggi bene molto tutto niente anch sei siamo abbiamo',
   id: 'yang dan di ini itu dengan untuk tidak ada saya kamu aku kita kami apa akan sudah bisa juga dari selamat pagi siang malam semua terima kasih teman',
-  nl: 'de het een en van ik je niet dat zijn op te met voor er maar ook wat goedemorgen hallo dank allemaal',
+  nl: 'de het een en van ik je niet dat zijn op te met voor er maar ook wat goedemorgen hallo dank allemaal heb hebt heeft wel nog dan als waar hoe waarom nu vandaag goed gaat deze jij mij',
   tr: 've bir bu da de için çok ne var ben sen merhaba günaydın teşekkürler teşekkür ederim iyi akşamlar geceler herkese selam selamlar naber nasılsın nasılsınız evet hayır tamam sağol sağolun kardeşim abi kanka güzel değil ama gibi daha şey yok olan oldu lütfen hoş geldin geldiniz olsun hepimize hepinize harika bugün yarın şimdi bence neden nasıl hadi artık sadece hepsi herkes',
   tl: 'ang ng mga sa na ako ka ikaw siya kayo tayo hindi salamat po magandang umaga gabi lahat',
 };

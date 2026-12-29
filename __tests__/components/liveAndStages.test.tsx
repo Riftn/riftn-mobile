@@ -166,17 +166,17 @@ describe('Go Live without camera permission', () => {
   const overlay = between(source, '{/* Permission overlay', '{/* Overlay container */}');
 
   it('skips camera permission for games and encoders', () => {
-    expect(overlay).toContain('{streamChecked && previewRequested && cameraEnabled && !game && !externalMode && !permission?.granted ? (');
+    expect(overlay).toContain('{streamChecked && previewRequested && cameraEnabled && !onScreen && !externalMode && !permission?.granted ? (');
     expect(source).toContain('if (cameraEnabled && permission?.status === "undetermined")');
-    expect(source).toContain('onGameReady={game ? onStart : undefined}');
-    expect(source).toContain('onScreenShareEnded={game ? stopGame : handleScreenShareEnded}');
+    expect(source).toContain('onGameReady={onScreen ? onStart : undefined}');
+    expect(source).toContain('onScreenShareEnded={onScreen ? stopGame : handleScreenShareEnded}');
     // A stream already on air from other software never mounts the camera.
-    expect(source).toContain('mountPublisher && streamChecked && !externalMode && (game ? gameRequested : canPreview) ? (');
+    expect(source).toContain('mountPublisher && streamChecked && !externalMode && (onScreen ? gameRequested : canPreview) ? (');
   });
 
   it('captures only picked devices, through the post screen, preview, permission refusal and fallback', () => {
     expect(source).toContain('cameraOn = false, micOn = false,');
-    expect(source).toContain('[cameraEnabled, setCameraEnabled] = useState(!game && cameraOn)');
+    expect(source).toContain('[cameraEnabled, setCameraEnabled] = useState(!onScreen && cameraOn)');
     expect(source).toContain('[micEnabled, setMicEnabled] = useState(micOn)');
     expect(source).toContain('[previewRequested, setPreviewRequested] = useState(!!autoStart)');
     expect(source).toContain('previewRequested && hasInput && (!cameraEnabled || !choosingDevices || permission?.granted)');

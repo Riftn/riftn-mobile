@@ -97,6 +97,7 @@ import NotificationCommentCard, { notificationHasComment } from "../components/N
 import NotificationRequestCard from "../components/Notifications/NotificationRequestCard";
 import { notificationHasRequestCard } from "../libs/notification-request";
 import QuickSettingsSheet from "../components/Notifications/QuickSettingsSheet";
+import ThumbReadButton from "../components/Notifications/ThumbReadButton";
 import ConfirmModal from "../components/common/ConfirmModal";
 import { useOpenedOnce } from "../components/ui/WhenOpened";
 import { MOTION } from "../theme/motion";
@@ -3201,6 +3202,7 @@ const NotificationScreen = () => {
         />
       )}
       <DeHubRefreshMark refreshing={refreshing} />
+      <ThumbReadButton show={hasUnread && !selection} top={insets.top + 64} bottom={insets.bottom + TAB_BAR_CONTENT_INSET} onPress={handleMarkAllRead} />
       {quickSettingsMounted ? <QuickSettingsSheet
         visible={quickSettingsOpen}
         onClose={() => setQuickSettingsOpen(false)}

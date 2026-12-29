@@ -32,6 +32,7 @@ import {
   type CreatorPack,
   type PackKind,
 } from "../libs/creator-packs/api";
+import { packName } from "../libs/creator-packs/name";
 import { PACK_KINDS, PACK_TIER_ORDER, packLimitsFor } from "../libs/creator-packs/limits";
 import { PackCover } from "../components/packs/PackPickerParts";
 import { KitButton, PageSection, PageTabs, ScenePane } from "../components/page/PageKit";
@@ -63,7 +64,7 @@ function PackCard({ pack, action }: { pack: CreatorPack; action?: React.ReactNod
         <PackCover pack={pack} size={40} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={styles.cardTitle}>{pack.name}</Text>
+        <Text numberOfLines={1} style={styles.cardTitle}>{packName(t, pack)}</Text>
         <Text style={styles.cardMeta}>
           {t("creatorPacks.itemCount", { count: pack.item_count })}{pack.save_count > 0 ? ` · ${t("creatorPacks.saveCount", { count: pack.save_count })}` : null}
         </Text>

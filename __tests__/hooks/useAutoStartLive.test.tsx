@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react-native";
 import { useAutoStartLive } from "../../hooks/useAutoStartLive";
-import { picksLiveDevices } from "../../libs/live-devices";
+import { picksLiveDevices, sharesScreen } from "../../libs/live-devices";
 import type { LiveSettingsState } from "../../components/Upload/LiveSettingsPanel";
 
 const NOW: LiveSettingsState = { enableChat: true, scheduleEnabled: false, scheduledDate: null, minTip: "", useEncoder: false };
@@ -52,4 +52,12 @@ it("picks devices on the post screen only for a live from this phone, now", () =
   expect(picksLiveDevices({ ...NOW, externalHls: "" })).toBe(false);
   expect(picksLiveDevices({ ...NOW, scheduleEnabled: true, scheduledDate: new Date() })).toBe(false);
   expect(picksLiveDevices(NOW, { slug: "x" })).toBe(false);
+});
+
+it("starts with the screen only for a live from this phone, now", () => {
+  const screen = { ...NOW, cameraOn: false, screenOn: true };
+  expect(sharesScreen(screen)).toBe(true);
+  expect(sharesScreen(NOW)).toBe(false);
+  expect(sharesScreen({ ...screen, useEncoder: true })).toBe(false);
+  expect(sharesScreen({ ...screen, scheduleEnabled: true, scheduledDate: new Date() })).toBe(false);
 });

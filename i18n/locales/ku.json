@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Mafê rojane",
+    "posts": "Şandiyên li Malê",
+    "uploads": "Barkirin û dubarekirin",
+    "left": "{{left}} ji {{total}} maye",
+    "resets": "Di {{time}} de nû dibe"
+  },
   "coldWallet": {
     "title": "Cüzdana Sar"
   },
@@ -387,7 +394,8 @@
     "topLevel": "Pelên Min",
     "title": "Pelên Min",
     "navTile": "Pelên Min",
-    "clear": "Paqij bike"
+    "clear": "Paqij bike",
+    "create": "Biafirîne"
   },
   "chatHold": {
     "gifCopied": "GIF hat kopîkirin"
@@ -3909,7 +3917,7 @@
     "placeholderPronouns": "they/them",
     "placeholderLocation": "Şar, welat",
     "presets": {
-      "website": "Website",
+      "website": "Malper",
       "blog": "Blog",
       "portfolio": "Portfolio",
       "shop": "Shop",
@@ -5779,6 +5787,10 @@
     }
   },
   "notifications": {
+    "readButton": "Bişkoka hemûyan wek xwendî nîşan bide",
+    "readButtonLeft": "Çep",
+    "readButtonRight": "Rast",
+    "readButtonMove": "Bilivîne",
     "communityChatTwo": "{{name}} û {{second}} di “{{community}}” de peyam şandin",
     "communityChatMany": "{{name}} + {{others}} yên din di “{{community}}” de peyam şandin",
     "communityChatOne": "{{name}} di “{{community}}” de peyamek şand",
@@ -8737,7 +8749,7 @@
     "noListingsYet": "Hîn lîste tune",
     "noOrdersYet": "Hîn siparîş tune",
     "noPurchasesYet": "Hîn kirîn tune",
-    "listingRemoved": "Lîste hate rakirin",
+    "listingRemoved": "Berhem hat rakirin.",
     "noActiveListings": "Lîsteyên çalak ên vê firoşgehê tune ne",
     "storeNotFound": "Firoşgeh nehat dîtin",
     "detail": {
@@ -8821,7 +8833,13 @@
     "addProduct": "Hilberekê zêde bike",
     "addProductNoStoreHint": "Pêşî dikana xwe saz bike, paşê wê lê zêde bike",
     "shareStore": "Dikanê parve bike",
-    "shareItem": "Berhemê parve bike"
+    "shareItem": "Berhemê parve bike",
+    "justDropped": "Nû hatiye",
+    "moreToSee": "Zêdetir bibîne",
+    "newFrom": "Nû ji {{store}}",
+    "buyNow": "Niha bikire",
+    "myStores": "Dikanên min",
+    "sortBy": "Rêz bike li gorî"
   },
   "accounts": {
     "browse": "Bigere",
@@ -10064,6 +10082,26 @@
     "source": "Dîroka hesaban a tomarkirî ji endpointa statîstîkên giştî yên Riftn. Di vê grafîkê de tu nirxên texmînî nayên bikaranîn.",
     "community": {
       "openNewMembers": "Lîsteya endamên nû veke"
+    },
+    "dev": {
+      "shippedTitle": "Daxwazên hatine şandin",
+      "shippedLast30": "{{n}} di 30 rojên dawî de",
+      "shippedChart": "Di rojê de hatine şandin",
+      "justShipped": "Nû hatine şandin",
+      "askedBy": "{{name}} xwest",
+      "openBuild": "Build veke",
+      "makers": "Afirînerên ramanên herî baş",
+      "makersHint": "Ramanên ku di 30 rojên dawî de hatine şandin",
+      "statusOk": "Her tişt dixebite",
+      "statusBad": "Tiştek bersiv nade",
+      "statusChecking": "Tê kontrolkirin",
+      "site": "Malper",
+      "api": "API",
+      "mcp": "Girêdana ajanê AI (MCP)",
+      "working": "Dixebite · {{ms}} ms",
+      "down": "Bersiv nade",
+      "checking": "Tê kontrolkirin",
+      "latestRelease": "Weşana herî nû"
     }
   },
   "solana": {
@@ -16131,6 +16169,28 @@
       "fileType": "Wêneyek PNG, GIF, WebP an JPEG bikar bîne",
       "fileSize": "Divê pel {{mb}} MB an kêmtir bin",
       "generic": "Tiştek çewt çû. Dîsa biceribîne."
+    },
+    "names": {
+      "riftn-reactions": "Reaksiyonên Riftn",
+      "riftn-moves": "Tevgerên Riftn",
+      "love-and-magic": "Evîn û Sêhr",
+      "snack-bar": "Bufeya Xwarinê",
+      "money-moves": "Tevgerên Pereyan",
+      "love-struck": "Evîndar",
+      "daily-hellos": "Silavên Rojane",
+      "crypto-mood": "Rewşa Krîpto",
+      "animal-club": "Klûba Ajalan",
+      "love-notes": "Notên Evînê",
+      "party-mode": "Moda Şahiyê",
+      "hype-crew": "Tîma Coşê",
+      "party-time": "Dema Şahiyê",
+      "game-on": "Lîstik Dest Pê Dike",
+      "main-characters": "Kesayetên Sereke",
+      "deep-sea-crew": "Tîma Binê Deryayê",
+      "game-day": "Roja Lîstikê",
+      "space-trip": "Gera Fezayê",
+      "pet-parade": "Defîleya Heywanên Malê",
+      "big-reactions": "Reaksiyonên Mezin"
     }
   },
   "multiPost": {
@@ -20517,7 +20577,7 @@
     "photo": "Wêne",
     "music": "Muzîk",
     "text": "Nivîs",
-    "bestTime": "Dema herî baş ji bo postê",
+    "bestTime": "Dema herî baş ji bo postkirinê",
     "alerts": "Agahdarî",
     "tellMe": "Dema çêbû ji min re bêje",
     "tellMeSub": "Rojê herî zêde yek agahdarî",
@@ -20533,7 +20593,28 @@
     "comments": "Şîrove",
     "likes": "Ecibandin",
     "thank": "Spas",
-    "usualRange": "Rêza te ya herdemî"
+    "usualRange": "Rêza te ya herdemî",
+    "bestSlot": "Ji bo te, roja {{day}} nêzîkî saet {{time}} demê herî baş e",
+    "slotsNote": "Dema ku mirov di 90 rojên dawî de postên te temaşe kirine",
+    "slotsEmpty": "Ji bo navkirina dema herî baş hîn têra xwe temaşekirin tune.",
+    "worksEarned": "Qezenca navînî ya her postê. {{kind}} = 1x",
+    "worksViews": "Temaşekirinên navînî yên her postê. {{kind}} = 1x",
+    "worksEmpty": "Du an zêdetir postên cuda parve bike û bibîne kîjan herî baş dixebite.",
+    "alertsFailed": "Agahdarî nehatin guhertin",
+    "earnedUpToday": "Qezenc îro {{times}} zêde bû",
+    "viewsUpToday": "Temaşekirin îro {{times}} zêde bûn",
+    "earnedUpDay": "Qezenc roja {{day}} {{times}} zêde bû",
+    "viewsUpDay": "Temaşekirin roja {{day}} {{times}} zêde bûn",
+    "earnedDown": "Qezenc ji ya herdemî kêmtir e",
+    "viewsDown": "Temaşekirin ji yên herdemî kêmtir in",
+    "noPostSince": "Ji {{day}} ve postek nû tune",
+    "calm": "Vê hefteyê zêdebûn an kêmbûnek mezin tune.",
+    "spike": "{{times}} roja te ya herdemî",
+    "dip": "{{pct}}% di bin roja te ya herdemî de",
+    "pushUpEarned": "Te roja {{day}} {{times}} roja xwe ya herdemî qezenc kir",
+    "pushUpViews": "Postên te roja {{day}} {{times}} temaşekirinên herdemî girtin",
+    "pushDownEarned": "Di 3 rojên dawî de qezenca te {{pct}}% di bin ya herdemî de ye",
+    "pushDownViews": "Di 3 rojên dawî de temaşekirinên te {{pct}}% di bin yên herdemî de ne"
   },
   "earningsView": {
     "stoodOut": "Çi bal kişand?",
