@@ -4,6 +4,7 @@ import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ArcadeScreen from '../../screens/ArcadeScreen';
 
+const mockInject = jest.fn();
 const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn(), mockOptions = jest.fn();
 let mockKids = false;
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -52,7 +53,7 @@ jest.mock('../../libs/misc', () => ({ getAvatarUrl: (url: string) => url }));
 
 let tree: ReactTestRenderer;
 const all = (type: string) => tree.root.findAll((node) => (node.type as unknown) === type);
-const open = async () => { await act(async () => { tree = create(<ArcadeScreen />, { createNodeMock: () => ({ injectJavaScript: jest.fn(), reload: jest.fn() }) }); }); };
+const open = async () => { await act(async () => { tree = create(<ArcadeScreen />, { createNodeMock: () => ({ injectJavaScript: mockInject, reload: jest.fn() }) }); }); };
 const say = (data: string, url = 'https://riftn.com/arcade/street?top=47') => act(() => { all('WebView')[0].props.onMessage({ nativeEvent: { url, data } }); });
 
 beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); mockKids = false; });
@@ -121,9 +122,26 @@ it('restores moonlight on renderer recovery without starting a second street', a
   expect(all('Svg')).toHaveLength(0);
 });
 
+it.each(['https://riftn.com', 'https://riftn.com/'])('accepts Android street events from %s before the timeout', async (origin) => {
+  await open();
+  const page = all('WebView')[0];
+  expect(page.props.onShouldStartLoadWithRequest({ url: origin })).toBe(false);
+  expect(page.props.onShouldStartLoadWithRequest({ url: page.props.source.uri })).toBe(true);
+  say('arcade:lights', origin);
+  expect(all('Svg')).toHaveLength(0);
+  say('arcade:ready', origin);
+  act(() => { jest.advanceTimersByTime(21_000); });
+  expect(all('WebView')[0]).toBe(page);
+  say('arcade:game:square:/square', origin);
+  expect(mockInject).toHaveBeenLastCalledWith("window.dispatchEvent(new Event('blur'));true;");
+});
+
 it('only listens to its own page', async () => {
   await open();
   say('arcade:game:tide-crown:/arcade/tide-crown', 'https://example.com/arcade/street');
+  say('arcade:game:tide-crown:/arcade/tide-crown', 'https://riftn.com.example.com');
+  say('arcade:game:tide-crown:/arcade/tide-crown', 'https://riftn.com/arcade/street-other');
+  say('arcade:game:tide-crown:/arcade/tide-crown', 'http://riftn.com');
   expect(mockNavigate).not.toHaveBeenCalled();
 });
 
