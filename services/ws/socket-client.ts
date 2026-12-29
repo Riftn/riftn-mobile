@@ -1,3 +1,4 @@
+import { noteWork } from "../../libs/workNotes";
 import { io, Socket } from "socket.io-client";
 import { Platform } from "react-native";
 import Constants from "expo-constants";
@@ -471,6 +472,7 @@ export class WebSocketClient {
   }
 
   private emitInternal(event: string, data?: any) {
+    noteWork(`socket ${event}`);
     if (event === LivestreamEvents.StreamReaction && data) {
       data = { ...data, isOwnReaction: !!data.sourceSocketId && data.sourceSocketId === this.socket?.id };
     }

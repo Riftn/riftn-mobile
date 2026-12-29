@@ -53,7 +53,7 @@ function video(spec: VideoSpec): CreatorFalVideoModel {
   };
 }
 
-export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
+const ALL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
   'kling-avatar-v2': {
     ...video({ id: 'kling-avatar-v2', name: 'Kling Avatar v2', description: 'A square portrait animated by 5-30 seconds of WAV speech',
       vendor: 'Kling', emoji: 'Video', tier: 'standard', family: 'avatar',
@@ -265,6 +265,21 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
     resolutions: ['1080p'], aspectRatios: ['16:9', '9:16'], hasAudio: true, supportsEndFrame: true,
   }),
 };
+
+/**
+ * Models that are down at their maker but not gone: hidden, and a setup saved
+ * with one opens on the default. Delete the id and the model is back. Web keeps
+ * the same list in supabase/functions/_shared/retired-models.ts.
+ */
+export const PAUSED_VIDEO_MODELS: readonly string[] = [
+  // Luma's status page: down for maintenance since 26 December 2026.
+  'luma-ray3.2',
+];
+
+/** The ones people can pick. */
+export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = Object.fromEntries(
+  Object.entries(ALL_VIDEO_MODELS).filter(([id]) => !PAUSED_VIDEO_MODELS.includes(id)),
+);
 
 export interface CreatorFalImageModel {
   id: string;

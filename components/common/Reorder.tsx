@@ -473,7 +473,12 @@ export function ReorderItem({ id, ctx, children, style, live = true, restLayout 
       const ord = order.value;
       const all = layouts.value;
       const s: Rect[] = [];
-      for (let i = 0; i < ord.length; i += 1) s.push(all[ord[i]] ?? { x: 0, y: 0, w: 0, h: 0 });
+      for (let i = 0; i < ord.length; i += 1) {
+        // A row's far end may not be built yet (the bottom bar): its slots are
+        // the same size, so they follow on from the one before.
+        const before = horizontal && !packed ? s[i - 1] : undefined;
+        s.push(all[ord[i]] ?? (before ? { ...before, x: before.x + before.w } : { x: 0, y: 0, w: 0, h: 0 }));
+      }
       slots.value = s;
       startIndex.value = ord.indexOf(id);
       scrollStart.value = scroll.value;

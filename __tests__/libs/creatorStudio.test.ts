@@ -1,5 +1,6 @@
 import { VIDEO_MODELS } from '../../config/ai-models.constants';
 import { CREATOR_VIDEO_RULES } from '../../config/creator-video-rules';
+import { PAUSED_VIDEO_MODELS } from '../../config/creator-fal-catalog';
 import { CREATOR_DEFAULTS, creatorDurations, creatorInputIssue, creatorVideoOptions, creatorVideoQuoteHints, normalizeCreatorSettings, prepareCreatorPrompt, creatorSettingsForEditorDraft } from '../../libs/creatorStudio';
 import { getTemplate } from '../../libs/creatorTemplates';
 
@@ -8,6 +9,13 @@ describe('native Creator jobs', () => {
     expect(normalizeCreatorSettings({ ...CREATOR_DEFAULTS['3d'], model: 'tripo-2.5' }).model).toBe('tripo-3.1');
     for (const model of ['luma-ray2', 'luma-ray2-flash']) expect(VIDEO_MODELS).toHaveProperty([normalizeCreatorSettings({ ...CREATOR_DEFAULTS.video, model }).model]);
     for (const model of ['hidream-i1-dev', 'sd-3.5-medium', 'lumina-2', 'qwen-image-max']) expect(normalizeCreatorSettings({ ...CREATOR_DEFAULTS.image, model }).model).toBe(CREATOR_DEFAULTS.image.model);
+  });
+  it('hides a model that is down at its maker, and opens a setup saved with it on the default', () => {
+    for (const model of PAUSED_VIDEO_MODELS) {
+      expect(VIDEO_MODELS).not.toHaveProperty([model]);
+      expect(CREATOR_VIDEO_RULES).not.toHaveProperty([model]);
+      expect(normalizeCreatorSettings({ ...CREATOR_DEFAULTS.video, model }).model).toBe(CREATOR_DEFAULTS.video.model);
+    }
   });
   it('submits zero seeds and end frames, and clears incompatible options on model switches', () => {
     const endFrame = { uri: 'https://example.com/end.jpg', label: 'Finish', kind: 'image' as const };

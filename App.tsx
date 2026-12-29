@@ -90,6 +90,7 @@ import { createLogger } from "./libs/logger";
 import { armPerfTraceForLaunch, perfNote } from "./libs/perfTrace";
 import { flushNavigationTiming, markLaunchPhase, markNavigationSettled, reportLaunchRevealed, trackNavigationTiming } from "./libs/launchTiming";
 import { installJsStallMonitor } from "./libs/jsStallMonitor";
+import { noteWork } from "./libs/workNotes";
 import { forceFlushBatchViews } from "./services/view.service";
 import PermissionModalProvider from "./components/ui/PermissionModal";
 import UpdateGate from "./components/UpdateGate";
@@ -570,6 +571,7 @@ const BootGate: React.FC = () => {
         // screen are not a change of place.
         const focusedKey = focusedRouteKey(state);
         if (focusedKey !== focusedKeyRef.current) {
+          noteWork(`open ${navigationRef.getCurrentRoute()?.name}`);
           // Retained screens can lose their native drag-end when covered.
           if (focusedKeyRef.current) interruptScrolling();
           focusedKeyRef.current = focusedKey;

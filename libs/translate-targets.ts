@@ -57,9 +57,11 @@ export function targetLanguages(all: readonly LanguageEntry[], readerLang: strin
       mark: baseLanguage(l.code).slice(0, 3).toUpperCase(),
     };
   });
-  return list.sort((a, b) => {
-    try { return a.name.localeCompare(b.name, readerLang.replace('_', '-')); } catch { return a.name < b.name ? -1 : 1; }
-  });
+  // One collator for the whole sort: localeCompare sets up its own on every
+  // call, which held a slow phone up for a second.
+  let compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+  try { compare = new Intl.Collator(readerLang.replace('_', '-')).compare; } catch { /* no Intl: plain order */ }
+  return list.sort((a, b) => compare(a.name, b.name));
 }
 
 export function readRecentTargets(known?: ReadonlySet<string>): string[] {

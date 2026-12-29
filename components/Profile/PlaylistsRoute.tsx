@@ -1,5 +1,6 @@
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FOLDER_NAME_MAX } from "../../libs/folder-name";
 import * as DocumentPicker from "expo-document-picker";
 import { getPostQuota } from "../../services/post-quota.service";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -400,7 +401,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
               <TextInput
                 autoFocus
                 value={name}
-                maxLength={50}
+                maxLength={FOLDER_NAME_MAX}
                 editable={!creating}
                 onChangeText={setName}
                 placeholder={t("bookmarks.playlist.name", { defaultValue: "Playlist name" })}

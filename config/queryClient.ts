@@ -3,6 +3,7 @@ import { QueryClient, dehydrate, focusManager } from "@tanstack/react-query";
 import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
 import { interruptScrolling, isAnyListScrolling, remainingListQuietMs, subscribeListsIdle } from "../libs/scrollActivity";
 import { isOfflineNow } from "../libs/network-online";
+import { noteWork } from "../libs/workNotes";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dropSavedQueryCache, readSavedQueryCache, savedQueryCacheExists, writeSavedQueryCache } from "../libs/queryCacheStore";
 
@@ -63,6 +64,21 @@ function holdsMapOrSet(data: unknown): boolean {
   return Object.values(data as Record<string, unknown>).some((value) => value instanceof Map || value instanceof Set);
 }
 
+/** The first page of a paged entry, the same object for the same data, so its text is only written once. */
+const firstPages = new WeakMap<object, InfiniteData>();
+function firstPageOf(data: InfiniteData): InfiniteData {
+  let first = firstPages.get(data);
+  if (!first) {
+    first = {
+      ...data,
+      pages: data.pages!.slice(0, 1),
+      pageParams: Array.isArray(data.pageParams) ? data.pageParams.slice(0, 1) : data.pageParams,
+    };
+    firstPages.set(data, first);
+  }
+  return first;
+}
+
 function trimPersistedClient(client: PersistedClient): PersistedClient {
   return {
     ...client,
@@ -81,16 +97,7 @@ function trimPersistedClient(client: PersistedClient): PersistedClient {
         ) {
           return {
             ...q,
-            state: {
-              ...q.state,
-              data: {
-                ...data,
-                pages: data.pages.slice(0, 1),
-                pageParams: Array.isArray(data.pageParams)
-                  ? data.pageParams.slice(0, 1)
-                  : data.pageParams,
-              },
-            },
+            state: { ...q.state, data: firstPageOf(data) },
           };
         }
         return q;
@@ -109,25 +116,86 @@ function trimPersistedClient(client: PersistedClient): PersistedClient {
 export const SAVED_CACHE_BUDGET = 1_500_000;
 const FIRST_SCREEN_KEYS = new Set(["home-feed", "home-shorts"]);
 
-function fitSavedCache(client: PersistedClient): string {
-  const entries = client.clientState.queries
-    .map((query, index) => {
-      let text: string | null = null;
-      try {
-        text = JSON.stringify(query);
-      } catch {
-        /* left out below, like any entry JSON cannot write */
-      }
-      return { index, text, first: FIRST_SCREEN_KEYS.has(String(query.queryKey?.[0])), at: query.state?.dataUpdatedAt ?? 0 };
-    })
-    .filter((entry): entry is { index: number; text: string; first: boolean; at: number } => entry.text !== null)
-    .sort((a, b) => Number(b.first) - Number(a.first) || b.at - a.at);
+/**
+ * What each answer reads as on disk. Writing the whole cache out as text took
+ * over a second on a slow phone, twice when it was over the budget, and nearly
+ * all of it was answers that had not changed since the last save.
+ */
+const dataTexts = new WeakMap<object, string>();
+
+/** An answer as text. Throws where JSON cannot write it. */
+function dataText(data: unknown): string | undefined {
+  if (!data || typeof data !== "object") return JSON.stringify(data);
+  let text = dataTexts.get(data);
+  if (text === undefined) {
+    text = JSON.stringify(data);
+    dataTexts.set(data, text);
+  }
+  return text;
+}
+
+type SavedQuery = PersistedClient["clientState"]["queries"][number];
+
+function queryText({ state, ...query }: SavedQuery): string {
+  const { data, ...rest } = state;
+  const text = dataText(data);
+  const about = JSON.stringify(rest);
+  const stateText = text === undefined ? about : `${about.slice(0, -1)}${about.length > 2 ? "," : ""}"data":${text}}`;
+  const shell = JSON.stringify(query);
+  return `${shell.slice(0, -1)}${shell.length > 2 ? "," : ""}"state":${stateText}}`;
+}
+
+let saveFailureReported = false;
+
+function reportLeftOut(dropped: string[], error: unknown): void {
+  if (saveFailureReported) return;
+  saveFailureReported = true;
+  const names = Array.from(new Set(dropped)).slice(0, 12).join(", ");
+  const message = String((error as Error)?.message);
+  // eslint-disable-next-line no-console
+  console.warn(`[cache] save skipped ${dropped.length} entries: ${names || "mutations"} (${message.slice(0, 120)})`);
+  try {
+    require("../libs/errorReporter").reportError("QueryCache", ["Saved cache left entries out"], {
+      level: "warn",
+      metadata: { dropped: names, count: dropped.length, message: message.slice(0, 200) },
+    });
+  } catch {
+    /* reporting is best effort */
+  }
+}
+
+/**
+ * One value JSON cannot write (a BigInt from a chain read, a circular object)
+ * used to throw away the whole save, silently, every time: nothing was ever on
+ * disk, and every cold start waited on the network for its first feed. Entries
+ * that cannot be written are now left out and the rest is saved.
+ */
+export function serializePersistedClient(client: PersistedClient): string {
+  const dropped: string[] = [];
+  let failure: unknown;
   let mutations = "[]";
   try {
     mutations = JSON.stringify(client.clientState.mutations ?? []);
-  } catch {
-    /* mutations are only replayed when they can be written */
+  } catch (error) {
+    failure = error; // mutations are only replayed when they can be written
   }
+  const entries: { index: number; text: string; first: boolean; at: number }[] = [];
+  client.clientState.queries.forEach((query, index) => {
+    try {
+      entries.push({
+        index,
+        text: queryText(query),
+        first: FIRST_SCREEN_KEYS.has(String(query.queryKey?.[0])),
+        at: query.state?.dataUpdatedAt ?? 0,
+      });
+    } catch (error) {
+      failure = error;
+      dropped.push(String(query.queryKey?.[0]));
+    }
+  });
+  if (failure) reportLeftOut(dropped, failure);
+  // The home feeds first, then the newest, while there is room.
+  entries.sort((a, b) => Number(b.first) - Number(a.first) || b.at - a.at);
   let room = SAVED_CACHE_BUDGET - mutations.length - 200;
   const kept: typeof entries = [];
   for (const entry of entries) {
@@ -137,49 +205,6 @@ function fitSavedCache(client: PersistedClient): string {
   }
   kept.sort((a, b) => a.index - b.index);
   return `{"buster":${JSON.stringify(client.buster)},"timestamp":${JSON.stringify(client.timestamp)},"clientState":{"mutations":${mutations},"queries":[${kept.map((entry) => entry.text).join(",")}]}}`;
-}
-
-let saveFailureReported = false;
-
-/**
- * One value JSON cannot write (a BigInt from a chain read, a circular object)
- * used to throw away the whole save, silently, every time: nothing was ever on
- * disk, and every cold start waited on the network for its first feed. Entries
- * that cannot be written are now left out and the rest is saved.
- */
-export function serializePersistedClient(client: PersistedClient): string {
-  try {
-    const text = JSON.stringify(client);
-    return text.length <= SAVED_CACHE_BUDGET ? text : fitSavedCache(client);
-  } catch (error) {
-    const dropped: string[] = [];
-    const queries = client.clientState.queries.filter((query) => {
-      try {
-        JSON.stringify(query);
-        return true;
-      } catch {
-        dropped.push(String(query.queryKey?.[0]));
-        return false;
-      }
-    });
-    if (!saveFailureReported) {
-      saveFailureReported = true;
-      const names = Array.from(new Set(dropped)).slice(0, 12).join(", ");
-      // eslint-disable-next-line no-console
-      console.warn(`[cache] save skipped ${dropped.length} entries: ${names || "mutations"} (${String((error as Error)?.message).slice(0, 120)})`);
-      try {
-        require("../libs/errorReporter").reportError("QueryCache", ["Saved cache left entries out"], {
-          level: "warn",
-          metadata: { dropped: names, count: dropped.length, message: String((error as Error)?.message).slice(0, 200) },
-        });
-      } catch {
-        /* reporting is best effort */
-      }
-    }
-    const kept = { ...client, clientState: { ...client.clientState, mutations: [], queries } };
-    const text = JSON.stringify(kept);
-    return text.length <= SAVED_CACHE_BUDGET ? text : fitSavedCache(kept);
-  }
 }
 
 let savedNoted = false;
@@ -257,9 +282,43 @@ export const PERSIST_MAX_AGE = 24 * 60 * 60 * 1000;
 // (e.g. feed item structure changes between app versions).
 export const PERSIST_BUSTER = "v1";
 
+/** How long one step of getting the save ready may hold the app up. */
+const WARM_STEP_MS = 8;
+
+/**
+ * Writes the answers out as text a few at a time, so the save after it finds
+ * them ready and nothing on screen waits. Returns a stop.
+ */
+function readyTexts(done: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const queries = queryClient.getQueryCache().getAll().slice();
+  let at = 0;
+  const step = () => {
+    const until = Date.now() + WARM_STEP_MS;
+    while (at < queries.length) {
+      const { status, data } = queries[at++].state;
+      if (status !== "success" || !data || typeof data !== "object" || holdsMapOrSet(data)) continue;
+      const pages = (data as InfiniteData).pages;
+      try {
+        dataText(Array.isArray(pages) && pages.length > 1 ? firstPageOf(data as InfiniteData) : data);
+      } catch {
+        /* the save leaves it out and says so */
+      }
+      if (Date.now() >= until) {
+        timer = setTimeout(step, 16);
+        return;
+      }
+    }
+    done();
+  };
+  step();
+  return () => clearTimeout(timer);
+}
+
 /** Read the current client only at flush time. Never hold a saved account's
  * snapshot in a timer after clearing the cache or switching profiles. */
 export function saveQueryCacheNow(reason: string): void {
+  noteWork("save cache");
   try {
     const text = serializePersistedClient(
       trimPersistedClient({ buster: PERSIST_BUSTER, timestamp: Date.now(), clientState: dehydrate(queryClient) }),
@@ -275,7 +334,10 @@ export function startQueryCachePersistence(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let waiting = false;
   let stopped = false;
+  let stopReadying: (() => void) | undefined;
   const cancel = () => {
+    stopReadying?.();
+    stopReadying = undefined;
     if (timer !== undefined) clearTimeout(timer);
     timer = undefined;
     waiting = false;
@@ -291,7 +353,10 @@ export function startQueryCachePersistence(): () => void {
       // A short follow-up flick can fit entirely inside the pending timer.
       const remaining = remainingListQuietMs(400);
       if (remaining > 0) schedule(remaining);
-      else saveQueryCacheNow("timer");
+      else {
+        stopReadying?.();
+        stopReadying = readyTexts(() => saveQueryCacheNow("timer"));
+      }
     }, delay);
   };
   // Give the final frame and fast follow-up swipes priority over JSON and I/O.
@@ -300,7 +365,8 @@ export function startQueryCachePersistence(): () => void {
     waiting = false;
     schedule(400);
   });
-  const changed = (event: { type: string }) => {
+  const changed = (event: { type: string; query?: { queryKey: readonly unknown[] }; action?: { type: string } }) => {
+    if (event.type === "updated" && event.action?.type === "success") noteWork(`data ${String(event.query?.queryKey[0])}`);
     if (event.type === "added" || event.type === "updated" || event.type === "removed") schedule(30_000);
   };
   const offQueries = queryClient.getQueryCache().subscribe(changed);
