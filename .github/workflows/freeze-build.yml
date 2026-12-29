@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main, path: app }
+      - uses: actions/checkout@v4
+        with: { path: prof }
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
@@ -27,12 +29,7 @@ jobs:
         with: { path: ~/.gradle/caches/build-cache-1, key: 'freeze-${{ github.run_id }}', restore-keys: freeze- }
       - name: Install
         working-directory: app
-        run: npm ci --legacy-peer-deps && npx patch-package --error-on-fail && npm i --legacy-peer-deps --no-audit --no-fund react-native-release-profiler@0.4.5
-      - name: Native switches to try
-        working-directory: app
-        run: |
-          node -e "const f='package.json',p=require('./'+f);p.reanimated={staticFeatureFlags:{FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS:true,USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS:true}};require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
-          rm -rf node_modules/react-native-reanimated/android/.cxx
+        run: cp ../prof/extra/rea.patch patches/react-native-reanimated+4.2.1.patch && npm ci --legacy-peer-deps && npx patch-package --error-on-fail && npm i --legacy-peer-deps --no-audit --no-fund react-native-release-profiler@0.4.5
       - name: Build the app
         working-directory: app/android
         run: |
