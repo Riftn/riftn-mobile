@@ -353,8 +353,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
   },
   symbol: { color: "#F9FBFF", fontSize: 20, fontWeight: "700" },
   content: { flex: 1 },

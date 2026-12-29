@@ -64,11 +64,11 @@ describe("placing a widget", () => {
 });
 
 describe("tipGoalSizes", () => {
-  it("leaves custom sizes unselected and offers four increasing sizes in either layout", () => {
+  it("leaves custom sizes unselected and offers five increasing sizes in either layout", () => {
     const goal = widget({ settings: { metric: "tips", target: 42, title: "Coffee" } });
     for (const portrait of [false, true]) {
       const sizes = tipGoalSizes(goal, portrait);
-      expect(sizes.map((size) => size.label)).toEqual(["S", "M", "L", "XL"]);
+      expect(sizes.map((size) => size.label)).toEqual(["XS", "S", "M", "L", "XL"]);
       let height = 0;
       for (const { label, selected, rect } of sizes) {
         expect(selected).toBe(false);
@@ -86,7 +86,7 @@ describe("tipGoalSizes", () => {
   });
 
   it("supports legacy tip goals and skips follower goals and other widgets", () => {
-    expect(tipGoalSizes(widget(), false)).toHaveLength(4);
+    expect(tipGoalSizes(widget(), false)).toHaveLength(5);
     expect(tipGoalSizes(widget({ settings: { metric: "followers" } }), false)).toEqual([]);
     expect(tipGoalSizes(widget({ kind: "text" }), false)).toEqual([]);
   });

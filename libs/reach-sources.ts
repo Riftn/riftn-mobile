@@ -2,38 +2,32 @@
 import type { PostEngagedTotals, PostReachRange, PostStats } from "../services/post-stats.service";
 
 
-/** How many named places to list before the rest fold into Other. */
-const TOP = 4;
 const KNOWN = new Set(["feed", "shorts", "profile", "search", "link", "notification", "chat", "community", "other"]);
 
 export interface SourceRow { key: string; n: number; pct: number }
 
-/** Biggest places first, the rest folded into Other; percents add up to 100.
- * `known` is the whole life of the post: a place used before but not in this range stays listed with 0. */
+/** Every place the post was ever seen, in the same order whatever the range (busiest over the
+ * whole life of the post first, Other last), with 0 where the range has none; percents add up to 100. */
 export function sourceRows(bySource: Record<string, number>, known: Record<string, number> = {}): SourceRow[] {
-  const total = Object.values(bySource).reduce((sum, n) => sum + Math.max(0, n || 0), 0);
-  const unused = (keys: Array<string | undefined>) => keys.flatMap(key => (key ? [{ key, n: 0, pct: 0 }] : []));
-  const before = Object.entries(known).filter(([k, n]) => k !== "other" && KNOWN.has(k) && n > 0 && !(bySource[k] > 0)).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([k]) => k);
-  const hadOther = known.other > 0 ? "other" : undefined;
-  if (total <= 0) return unused([...before, hadOther]);
-  const named = Object.entries(bySource)
-    .filter(([k, n]) => k !== "other" && KNOWN.has(k) && n > 0)
-    .sort((a, b) => b[1] - a[1]);
-  const top = named.slice(0, TOP);
-  const rest = total - top.reduce((sum, [, n]) => sum + n, 0);
-  const rows = top.map(([key, n]) => ({ key, n }));
-  if (rest > 0) rows.push({ key: "other", n: rest });
+  const n = (list: Record<string, number>, key: string) => Math.max(0, list[key] || 0);
+  const total = Object.keys(bySource).reduce((s, key) => s + n(bySource, key), 0);
+  const rows = [...new Set([...Object.keys(known), ...Object.keys(bySource)])]
+    .filter(key => key !== "other" && KNOWN.has(key) && n(known, key) + n(bySource, key) > 0)
+    .sort((a, b) => n(known, b) - n(known, a) || n(bySource, b) - n(bySource, a))
+    .map(key => ({ key, n: n(bySource, key) }));
+  const rest = total - rows.reduce((s, r) => s + r.n, 0);
+  const everOther = Object.keys(known).some(key => (key === "other" || !(KNOWN.has(key))) && n(known, key) > 0);
+  if (rest > 0 || everOther) rows.push({ key: "other", n: rest });
+  if (total <= 0) return rows.map(r => ({ ...r, pct: 0 }));
   // Largest-remainder rounding, so the list never adds to 99% or 101%.
   const exact = rows.map(r => (r.n / total) * 100);
   const pct = exact.map(Math.floor);
-  let left = 100 - pct.reduce((sum, n) => sum + n, 0);
+  let left = 100 - pct.reduce((s, v) => s + v, 0);
   exact
     .map((v, i) => [v - Math.floor(v), i] as const)
     .sort((a, b) => b[0] - a[0])
     .forEach(([, i]) => { if (left > 0) { pct[i] += 1; left -= 1; } });
-  const used = rows.map((r, i) => ({ ...r, pct: pct[i] }));
-  const other = used.filter(r => r.key === "other");
-  return [...used.filter(r => r.key !== "other"), ...unused(before), ...(other.length ? other : unused([hadOther]))];
+  return rows.map((r, i) => ({ ...r, pct: pct[i] }));
 }
 
 // ── Date ranges ─────────────────────────────────────────────────────────

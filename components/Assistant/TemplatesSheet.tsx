@@ -228,8 +228,6 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.08)',
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { color: '#F9FBFF', fontSize: 18, fontWeight: '700' },

@@ -26,7 +26,7 @@ import {
 } from "@shopify/react-native-skia";
 import * as FileSystem from "expo-file-system/legacy";
 import { Asset } from "expo-asset";
-import { placeWidget } from "../live-overlay/layout";
+import { isSlimGoal, placeWidget } from "../live-overlay/layout";
 import { layoutCard, pixelRect, type CardSpec, type FrameRect } from "./scenes";
 import type { PlacedDrawing, WidgetDrawing } from "./widgets";
 
@@ -352,10 +352,12 @@ function paintBanner(canvas: SkCanvas, d: Extract<WidgetDrawing, { type: "banner
 }
 
 function paintGoal(canvas: SkCanvas, d: Extract<WidgetDrawing, { type: "goal" }>, x: number, y: number, w: number, h: number) {
-  glass(canvas, x, y, w, h, h * 0.22);
-  const pad = h * 0.2;
-  const font = h * 0.22;
-  const barH = h * 0.2;
+  // Size XS: one bigger line of text over a slim track.
+  const slim = isSlimGoal(w, h);
+  glass(canvas, x, y, w, h, h * (slim ? 0.3 : 0.22));
+  const pad = h * (slim ? 0.42 : 0.2);
+  const font = h * (slim ? 0.42 : 0.22);
+  const barH = h * (slim ? 0.12 : 0.2);
   const textCy = y + h / 2 - barH * 0.5 - h * 0.05;
   const innerW = w - pad * 2;
   const coinW = d.coin ? Math.max(10, font) + font * 0.3 : 0;
@@ -366,7 +368,7 @@ function paintGoal(canvas: SkCanvas, d: Extract<WidgetDrawing, { type: "goal" }>
   if (d.coin) coin(canvas, vx + valueW + font * 0.3, textCy, Math.max(10, font));
   text(canvas, d.title, x + pad, textCy, Math.max(1, vx - (x + pad) - 8), { size: font, weight: FontWeight.Bold });
 
-  const by = textCy + font * 0.7 + h * 0.06;
+  const by = textCy + font * (slim ? 0.58 : 0.7) + h * (slim ? 0.08 : 0.06);
   const track = Skia.RRectXY(Skia.XYWHRect(x + pad, by, innerW, barH), barH / 2, barH / 2);
   const tp = Skia.Paint();
   tp.setAntiAlias(true);

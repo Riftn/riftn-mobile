@@ -1968,6 +1968,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       contentType === "live" ||
       (contentType === "image" && hasImages));
   const overlayTitle = (isTranslated ? translatedTexts.title : localTitle) || "";
+  // A song in the feed is one short row; the opened post keeps the big cover and player.
+  const audioRow = isAudioPost && !!audioSource && tokenId != null && !postPage && !fullContent && !audioDeck
+    && !immersive && !flat && !desk && !isActuallyGated && !isBounty;
   const tabletCandidate = isTabletPortraitFeed(SCREEN_WIDTH, SCREEN_HEIGHT, tabletColumnWidth, tabletColumnWidth < SCREEN_WIDTH - 40)
     && isVideo && !fullContent && !immersive && !flat && !stageProp && !localArticleBody;
   const storedAspect = storedVideoAspect(item.videoInfo);
@@ -2574,7 +2577,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         return bleed(renderVideoThumbnail());
       case "audio": {
         const audio = (
-          <FeedAudioContent gated={isActuallyGated} cover={audioDeck && !isActuallyGated ? null : bleed(renderImageContent())}>
+          <FeedAudioContent gated={isActuallyGated} cover={audioRow || (audioDeck && !isActuallyGated) ? null : bleed(renderImageContent())}>
             {tokenId != null && !!audioSource && (
               // Keyed on the post: a fresh player per post rather than a
               // reset of its progress, duration, style, mute, lock-screen
@@ -2587,7 +2590,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 tokenId={tokenId}
                 isVisible={isVisible}
                 isSignedIn={isSignedIn}
-                title={title}
+                title={audioRow ? overlayTitle || title : title}
+                row={audioRow ? { onOpen: disablePress ? undefined : handleCaptionPress } : undefined}
                 artist={displayName}
                 artworkUrl={item.imageUrl || item.thumbnailUrl ? getImageUrl(item.imageUrl || item.thumbnailUrl || '', FETCH_WIDTH) : undefined}
                 topLeftAction={isBounty ? (
@@ -2614,7 +2618,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         );
         // The cinematic feed runs the player edge to edge like other media;
         // the rest of the post keeps its text inset.
-        return cinematicFeed ? <View style={{ marginHorizontal: -CINEMATIC_TEXT_INSET }}>{audio}</View> : audio;
+        return audioRow ? <View style={{ marginTop: 12 }}>{audio}</View> : cinematicFeed ? <View style={{ marginHorizontal: -CINEMATIC_TEXT_INSET }}>{audio}</View> : audio;
       }
       case "image":
       default: {
@@ -3081,6 +3085,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <View style={{ flex: 1, minWidth: 0 }}>
               <FeedCardHeader
                 postPage={postPage}
+                onFollowChange={handleFollowChange}
                 coAuthors={coAuthorState.users}
                 shopTokenId={tokenId}
                 boosted={isBoosted}
@@ -3354,6 +3359,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: firstImageHeaderBelow ? 10 : leadInset }}>
               <FeedCardHeader
                 postPage={postPage}
+                onFollowChange={handleFollowChange}
                 coAuthors={coAuthorState.users}
                 shopTokenId={tokenId}
                 boosted={isBoosted}
@@ -3483,6 +3489,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: leadInset }}>
             <FeedCardHeader
               postPage={postPage}
+              onFollowChange={handleFollowChange}
                 coAuthors={coAuthorState.users}
               shopTokenId={tokenId}
               boosted={isBoosted}
@@ -3532,7 +3539,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                   <FeedCaption
                     tapExpand={captionTapExpand} resetKey={postKey}
                     statsTokenId={tokenId}
-                    title={localArticleBody ? undefined : overlayTitle || undefined}
+                    title={localArticleBody || audioRow ? undefined : overlayTitle || undefined}
                     description={displayCaption || undefined}
                     categories={localCategories}
                     onCategoryPress={onCategorySelect}
@@ -3736,6 +3743,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       {!retainFeedNav && postVideo && matureGate.isGated && <PostStageChrome overMedia={false} />}
       {!desk && <FeedCardHeader
         postPage={postPage}
+        onFollowChange={handleFollowChange}
                 coAuthors={coAuthorState.users}
         shopTokenId={postVideo ? undefined : tokenId}
         boosted={isBoosted}
@@ -3828,7 +3836,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       <FeedCaption
         tapExpand={captionTapExpand} resetKey={postKey}
         statsTokenId={tokenId}
-        title={localArticleBody ? undefined : (isTranslated ? translatedTexts.title : localTitle) || undefined}
+        title={localArticleBody || audioRow ? undefined : (isTranslated ? translatedTexts.title : localTitle) || undefined}
         // A chart card is captioned by its title alone, like web's music items.
         description={desk && localTitle ? undefined : displayCaption || undefined}
         variant={desk ? "chart" : undefined}

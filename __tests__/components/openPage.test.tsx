@@ -15,7 +15,7 @@ jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => mockApp }));
 
 import { KitButton, PageSection, PageTabs } from '../../components/page/PageKit';
-import { useFlatStyles, useSolidTop } from '../../components/page/openPage';
+import { useFlatCards, useFlatStyles, useSolidTop } from '../../components/page/openPage';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { DarkRoom } from '../../libs/jsx/tone';
 
@@ -77,6 +77,15 @@ it('gives a screen its open rows and icon tiles on dark System only', () => {
   const minimal = read(useFlatStyles);
   expect(minimal.row).toMatchObject({ backgroundColor: 'transparent' });
   expect(minimal.tile).toBeUndefined();
+});
+
+it('takes the box off a card on light System too, and leaves a picture theme its glass', () => {
+  expect(read(useFlatCards).flat).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
+  mockApp = { ...system, themeChoice: 'system-light', isLight: true };
+  expect(read(useFlatCards).flat).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
+  expect(read(useFlatCards).row).toMatchObject({ backgroundColor: 'transparent', borderBottomWidth: 1 });
+  mockApp = { ...system, theme: 'winter', themeChoice: 'winter', skin: { card: {} } };
+  expect(read(useFlatCards)).toEqual({ row: undefined, flat: undefined });
 });
 
 it('draws a page search field as a line and leaves a sheet its field', () => {
