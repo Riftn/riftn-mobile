@@ -1,0 +1,6 @@
+-home | wait 20 ; link dehub://app ; wait 12 ; swipe 360 1200 360 300 200 ; wait 6 ; swipe 360 300 360 1300 150 ; wait 4
+-shorts | link dehub://app/shorts ; wait 10 ; shot k1 ; xy 360 800 ; wait 10 ; shot k2
+-s1 | swipe 360 1200 360 300 150 ; wait 7 ; swipe 360 1200 360 300 150 ; wait 7 ; shot k3 ; swipe 360 1200 360 300 150 ; wait 7
+-s2 | swipe 360 1200 360 300 150 ; wait 3 ; swipe 360 1200 360 300 150 ; wait 3 ; swipe 360 1200 360 300 150 ; wait 7 ; shot k4
+-out | back ; wait 6 ; shot k5
+-idle | wait 12
