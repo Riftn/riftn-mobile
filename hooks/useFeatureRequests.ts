@@ -379,6 +379,9 @@ export function useFeatureRequest(id: string | null | undefined) {
       return (data as FeatureRequest | null) ?? null;
     },
     enabled: !!id,
+    // One card is all a link asks for: keep trying through a weak connection.
+    retry: 4,
+    retryDelay: (failures) => Math.min(500 * 2 ** failures, 4000),
     staleTime: 60_000,
   });
 }

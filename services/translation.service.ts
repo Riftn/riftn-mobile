@@ -6,7 +6,7 @@ import i18n from '../i18n';
 import { normalizeLanguageCode } from '../i18n/language-code';
 import { storage } from '../libs/storage';
 import { hasUnexpectedHan } from '../libs/translation-target-script';
-import { TranslationCooldown } from '../libs/translation-cooldown';
+import { awaitPrepared, TranslationCooldown } from '../libs/translation-cooldown';
 import { chatLineMatchesLanguage } from '../libs/chat-language-hint';
 import { supabase } from './supabase';
 import { cdnImageSource } from '../libs/cdnImage';
@@ -208,13 +208,13 @@ function requestTranslation(
 
   const request = (async () => {
     translationCooldown.assertReady(key);
-    const { data, error } = await supabase.functions.invoke('translate-text', {
+    const { data, error } = await awaitPrepared(() => supabase.functions.invoke('translate-text', {
       body: {
         text, targetLang, sourceLang,
         ...(isPublic && { public: true }),
         ...(isChat && { purpose: 'chat' }),
       } satisfies TranslateRequest,
-    });
+    }));
     if (error) {
       await translationCooldown.observe(key, error);
       // `FunctionsHttpError` says only "returned a non-2xx status code", which

@@ -110,7 +110,7 @@ import { useFlatCards, useFlatStyles } from "../components/page/openPage";
 import { themePageIcon } from "../theme/pageIcons";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
-import { BACK_TO_TOP_SCREENS, BackToTop } from '../components/ui/BackToTop';
+import { backToTopShown, BackToTop } from '../components/ui/BackToTop';
 import NavPillSurface from '../components/ui/NavPillSurface';
 import {
   MINIMAL_TAB_TEXT,
@@ -1347,7 +1347,7 @@ function FeatureRequestsBoard() {
     (row: FeatureRequest) => mayShow(row) && (seesEveryone || !muted.has(row.author_wallet_address.toLowerCase())),
     [mayShow, seesEveryone, muted],
   );
-  const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? undefined : focusedRequestId);
+  const { data: linkedRequest, isLoading: linkLoading, isLoadingError: linkFailed, refetch: refetchLink } = useFeatureRequest(authorWallet || savedOnly ? undefined : focusedRequestId);
   const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : undefined;
   const { data: privateData, refetch: refreshPrivate } = usePrivateFeatureRequests();
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
@@ -2008,8 +2008,9 @@ function FeatureRequestsBoard() {
           onContentSizeChange={() => revealListInput(true)}
           onScroll={(e) => {
             const { contentOffset, layoutMeasurement } = e.nativeEvent;
+            const from = scrollOffsetRef.current;
             scrollOffsetRef.current = contentOffset.y;
-            setFarDown(contentOffset.y > layoutMeasurement.height * BACK_TO_TOP_SCREENS);
+            setFarDown((shown) => backToTopShown(shown, contentOffset.y, from, layoutMeasurement.height));
           }}
           scrollEventThrottle={16}
           keyboardDismissMode="on-drag"
@@ -2024,6 +2025,12 @@ function FeatureRequestsBoard() {
             gap: flat ? 0 : 12,
           }}
           ListHeaderComponent={<>
+            {/* What a link opened comes first, and keeps its place while it loads. */}
+            {linkLoading && <View style={{ marginBottom: 12 }}><BoardSkeleton count={1} /></View>}
+            {linkFailed && <LoadErrorState art="features" onRetry={refetchLink} />}
+            {showLinked && focusedRequest && <View style={{ marginBottom: flat ? 0 : 12 }}><FeatureCard feature={focusedRequest}
+              authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} nameLoading={nameLoading(focusedRequest.author_wallet_address)} myVote={votes?.[focusedRequest.id]}
+              onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} onPostedMeasured={showPostedComment} /></View>}
             <View collapsable={false} style={tab !== "requests" || showNotFeasible ? PUT_AWAY : undefined}>
               <PromptComposer focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
                 const result = await submitMutation.mutateAsync(v);
@@ -2049,9 +2056,6 @@ function FeatureRequestsBoard() {
                 ))}
               </View>
             )}
-            {showLinked && focusedRequest && <FeatureCard feature={focusedRequest}
-              authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} nameLoading={nameLoading(focusedRequest.author_wallet_address)} myVote={votes?.[focusedRequest.id]}
-              onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} onPostedMeasured={showPostedComment} />}
           </>}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

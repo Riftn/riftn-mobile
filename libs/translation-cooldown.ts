@@ -22,3 +22,18 @@ export class TranslationCooldown {
     } else this.globalUntil = Math.max(this.globalUntil, until);
   }
 }
+
+/** Another reader asked for the same line a moment earlier: wait for that answer instead of failing. */
+const PREPARING_WAITS = [2000, 3000, 5000, 8000];
+export async function awaitPrepared<T extends { error: unknown }>(ask: () => Promise<T>): Promise<T> {
+  let answer = await ask();
+  for (const wait of PREPARING_WAITS) {
+    const response = (answer.error as { context?: Response } | null)?.context;
+    if (response?.status !== 503) break;
+    const body = await response.clone().json().catch(() => null);
+    if (body?.code !== 'TRANSLATION_IN_PROGRESS') break;
+    await new Promise(resolve => setTimeout(resolve, wait));
+    answer = await ask();
+  }
+  return answer;
+}

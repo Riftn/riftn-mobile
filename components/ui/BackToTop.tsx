@@ -9,8 +9,11 @@ import { useAppTheme } from "../../context/ThemeContext";
 const LIGHT = { fill: "hsla(0,0%,100%,1)", rim: "hsla(0,0%,0%,0.1)", ink: "hsla(240,6%,10%,1)" };
 const DARK = { fill: "hsla(240,6%,12%,1)", rim: "hsla(0,0%,100%,0.16)", ink: "hsla(240,5%,96%,1)" };
 
-/** How many screens down a long list the arrow shows. */
-export const BACK_TO_TOP_SCREENS = 2;
+/** The arrow shows two screens down a long list, on the way back up. */
+export function backToTopShown(shown: boolean, y: number, lastY: number, height: number) {
+  if (y <= height * 2) return false;
+  return Math.abs(y - lastY) < 2 ? shown : y < lastY;
+}
 
 /** Arrow in the corner of a long list, twin of riftn-web's BackToTop. The screen owns the scrolling. */
 export const BackToTop = memo(function BackToTop({ show, bottom, onPress }: { show: boolean; bottom: number; onPress: () => void }) {
@@ -29,10 +32,10 @@ export const BackToTop = memo(function BackToTop({ show, bottom, onPress }: { sh
         accessibilityLabel={t("profile.backToTop")} accessibilityElementsHidden={!show}
         importantForAccessibility={show ? "auto" : "no-hide-descendants"}>
         <Animated.View className="dark-surface" style={{
-          width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: c.rim, backgroundColor: c.fill,
+          width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: c.rim, backgroundColor: c.fill,
           alignItems: "center", justifyContent: "center",
         }}>
-          <Icon name="ArrowUp" size={20} color={c.ink} />
+          <Icon name="ArrowUp" size={18} color={c.ink} />
         </Animated.View>
       </Pressable>
     </Animated.View>
