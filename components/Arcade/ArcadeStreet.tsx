@@ -43,10 +43,12 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
   failed.current = onFailed;
 
   useEffect(() => {
-    if (ready) return;
+    // A real progress event gives the renderer one fresh deadline. Repeated
+    // messages cannot keep a stalled page alive. Pause while off screen.
+    if (ready || !focused || covered) return;
     const timer = setTimeout(() => failed.current(), PATIENCE_MS);
     return () => clearTimeout(timer);
-  }, [ready, attempt]);
+  }, [ready, attempt, lit, focused, covered]);
 
   // Leaving a game puts you back outside its building.
   const showing = focused && !covered;

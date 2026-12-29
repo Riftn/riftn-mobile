@@ -155,15 +155,25 @@ it('remembers who prefers the list, and has a way back to the street', async () 
   expect(all('WebView')).toHaveLength(1);
 });
 
-it('shows the list, and no way back, when the street cannot run or takes too long', async () => {
+it('allows a retry after a transient failure without saving a list preference', async () => {
   await open();
   say('arcade:list');
   expect(all('WebView')).toHaveLength(0);
   expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-  expect(all('PrimaryButton').some((node) => node.props.title === 'arcade.walkStreet')).toBe(false);
-  act(() => tree.unmount());
-  await open();
+  act(() => { all('PrimaryButton').find((node) => node.props.title === 'arcade.walkStreet')!.props.onPress(); });
+  expect(all('WebView')).toHaveLength(1);
   act(() => { jest.advanceTimersByTime(21_000); });
+  expect(all('WebView')).toHaveLength(0);
+});
+
+it('allows time for the first frame after the lights appear but bounds the wait', async () => {
+  await open();
+  act(() => { jest.advanceTimersByTime(15_000); });
+  say('arcade:lights');
+  act(() => { jest.advanceTimersByTime(10_000); });
+  expect(all('WebView')).toHaveLength(1);
+  say('arcade:lights');
+  act(() => { jest.advanceTimersByTime(11_000); });
   expect(all('WebView')).toHaveLength(0);
 });
 
