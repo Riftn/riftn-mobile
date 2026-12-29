@@ -26,6 +26,7 @@ import {
 import Icon, { type IconName } from '../components/ui/Icon';
 import CustomSwitch from '../components/ui/CustomSwitch';
 import { setShowMessagesCount, setShowNotificationCount, useShowMessagesCount, useShowNotificationCount } from '../libs/notification-count-setting';
+import { READ_BUTTON_PLACES, setReadButtonPlace, useReadButtonPlace, type ReadButtonPlace } from '../libs/readButton';
 import { useUser, useAuthState, useAuthActions } from '../context/AuthContext';
 import { syncEmailLinkStatus } from '../services/email-link.service';
 import { getAccountProfile } from '../services/user.service';
@@ -254,6 +255,11 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   const publicChatPerHour = usePublicChatAlertsPerHour();
   /** Whether the cards-per-hour picker is open. */
   const [ratePicker, setRatePicker] = useState(false);
+  const [readButtonPicker, setReadButtonPicker] = useState(false);
+  const readButton = useReadButtonPlace();
+  const readButtonLabels: Record<ReadButtonPlace, string> = {
+    off: t('autoTranslate.off'), left: t('notifications.readButtonLeft'), right: t('notifications.readButtonRight'), move: t('notifications.readButtonMove'),
+  };
 
   const { buyBotHidden, coach: coachEnabled } = useAppPrefs();
   const buyBotAlerts = !buyBotHidden;
@@ -566,6 +572,14 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               )}
               </>
               )}
+              <SettingsAnchor id="notify-read-button">
+                <SettingsLinkRow
+                  icon="CheckCheck"
+                  label={t('notifications.readButton')}
+                  value={readButtonLabels[readButton]}
+                  onPress={() => setReadButtonPicker(true)}
+                />
+              </SettingsAnchor>
             </View>
           </View>
         </SettingsAnchor>
@@ -790,6 +804,15 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           label: t('settings.publicChatAlertsRateOption', { count: n }),
         }))}
         onSelect={(value) => setPublicChatAlertsPerHour(Number(value))}
+      />
+
+      <SettingsOptionModal
+        visible={readButtonPicker}
+        onClose={() => setReadButtonPicker(false)}
+        title={t('notifications.readButton')}
+        value={readButton}
+        options={READ_BUTTON_PLACES.map((place) => ({ value: place, label: readButtonLabels[place] }))}
+        onSelect={(value) => setReadButtonPlace(value as ReadButtonPlace)}
       />
 
       {/* The one control that narrows what the paid channel is for. Its
