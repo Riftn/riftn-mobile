@@ -9,7 +9,7 @@ import SwipeBackBoundary from '../common/SwipeBackBoundary';
 import SwipeBackScroll from '../common/SwipeBackScroll';
 import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
-import { BACK_TO_TOP_SCREENS, BackToTop } from '../ui/BackToTop';
+import { backToTopShown, BackToTop } from '../ui/BackToTop';
 import Animated from 'react-native-reanimated';
 import { ReorderItem, useReorder } from '../common/Reorder';
 import Avatar from '../common/Avatar';
@@ -128,6 +128,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [farDown, setFarDown] = useState(false);
+  const lastY = useRef(0);
   const { isLight, pageColors, skin } = useAppTheme();
   const queryClient = useQueryClient();
   /** The folder being looked at; null = the top level. */
@@ -390,7 +391,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           } />
         {/* Linked to the swipe back: on iOS the list's own pan would cancel it. */}
         <SwipeBackScroll>
-        <Animated.ScrollView ref={reorder.scrollRef} onLayout={reorder.onViewportLayout} scrollEnabled={!reorder.draggingId} scrollEventThrottle={32} onScroll={({ nativeEvent: e }) => setFarDown(e.contentOffset.y > e.layoutMeasurement.height * BACK_TO_TOP_SCREENS)} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
+        <Animated.ScrollView ref={reorder.scrollRef} onLayout={reorder.onViewportLayout} scrollEnabled={!reorder.draggingId} scrollEventThrottle={32} onScroll={({ nativeEvent: e }) => { const y = e.contentOffset.y, from = lastY.current; lastY.current = y; setFarDown((shown) => backToTopShown(shown, y, from, e.layoutMeasurement.height)); }} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
           {!folderId && !naming && (
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 8, marginBottom: 8, borderRadius: 16, backgroundColor: isLight ? '#0000000D' : '#FFFFFF12' }}>
               <TextInput testID="saved-message-input" accessibilityLabel={title} multiline maxLength={4000}
