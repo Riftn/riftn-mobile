@@ -6025,6 +6025,7 @@
     "passkeySignIn": "Sign in with bio",
     "passkeyCreate": "Create a new account",
     "passkeyNotLinked": "No account is linked to that fingerprint yet. Create a new account instead.",
+    "passkeyNotSetUp": "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do.",
     "passkeyAlreadyRegistered": "That fingerprint already has an account. Use Sign in instead.",
     "passkeyFailed": "Fingerprint sign-in failed. Try again.",
     "passkeyBackupHint": "Your account lives in this device's passkey. On most phones it syncs with your Google or Apple account, and you can add a password backup in Settings."

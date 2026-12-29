@@ -5816,6 +5816,7 @@
     "passkeySignIn": "Inloggen met biometrie",
     "passkeyCreate": "Maak een nieuw account aan",
     "passkeyNotLinked": "Er is nog geen account gekoppeld aan die vingerafdruk. Maak in plaats daarvan een nieuw account aan.",
+    "passkeyNotSetUp": "Deze vingerafdruk is nog niet ingesteld om in te loggen. Log in zoals je normaal doet.",
     "passkeyAlreadyRegistered": "Die vingerafdruk heeft al een account. Gebruik in plaats daarvan Inloggen.",
     "passkeyFailed": "Inloggen met vingerafdruk mislukt. Probeer het opnieuw.",
     "passkeyBackupHint": "Je account staat in de passkey van dit apparaat. Op de meeste telefoons synchroniseert deze met je Google- of Apple-account, en je kunt een back-upwachtwoord toevoegen in Instellingen."

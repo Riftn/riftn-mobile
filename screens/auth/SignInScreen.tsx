@@ -139,7 +139,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const { t } = useTranslation();
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [passkeyError, setPasskeyError] = useState<string | null>(null);
-  const [passkeySuggestCreate, setPasskeySuggestCreate] = useState(false);
+  const [passkeyNotSetUp, setPasskeyNotSetUp] = useState(false);
   const [authStep, setAuthStep] = useState<"main" | "email-code" | "phone-code">("main");
   const insets = useSafeAreaInsets();
   // The whole window: Android's own window height leaves a bar out of it, and
@@ -755,8 +755,8 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         if (e instanceof PasskeyCancelledError) return;
         log.error("Passkey login error", e?.stack || e);
         if (e instanceof PasskeyLoginError && e.code === "UNKNOWN_CREDENTIAL") {
-          setPasskeySuggestCreate(true);
-          setPasskeyError(t("loginModal.passkeyNotLinked", "No account is linked to that fingerprint yet. Create a new account instead."));
+          setPasskeyNotSetUp(true);
+          setPasskeyError(t("loginModal.passkeyNotSetUp", "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do."));
         } else if (e instanceof PasskeyLoginError && e.code === "ALREADY_REGISTERED") {
           setPasskeyError(t("loginModal.passkeyAlreadyRegistered", "That fingerprint already has an account. Use Sign in instead."));
         } else {
@@ -874,7 +874,9 @@ function SignInFlow({ navigation, isFocused, onClose }: {
       await sendPhoneOtp(phone, proof);
       setPhoneResendAt(Date.now() + PHONE_RESEND_MS);
       setCodeByEmail(false);
-      setAddPhonePasskey(false);
+      // Someone whose fingerprint only opens their wallet asked to sign in
+      // with it: this sign-in can add it.
+      setAddPhonePasskey(passkeyNotSetUp && canLinkPhone);
       setCodeRevision((value) => value + 1);
       setPendingPhone(phone);
       setAuthStep("phone-code");
@@ -888,7 +890,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         setCurrentProvider("");
       }
     }
-  }, [t, checkPhone, pendingPhone, phoneResendAt]);
+  }, [t, checkPhone, pendingPhone, phoneResendAt, passkeyNotSetUp, canLinkPhone]);
 
   const handlePhoneByEmail = useCallback(async () => {
     const phone = failedPhone || pendingPhone;
@@ -1054,7 +1056,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   onPasskeySignIn={() => void handlePasskey("signin")}
                   onPasskeySignUp={() => void handlePasskey("signup")}
                   passkeyError={passkeyError}
-                  passkeySuggestCreate={passkeySuggestCreate}
+                  passkeyNotSetUp={passkeyNotSetUp}
                   onEmailSubmit={handleEmailSubmit}
                   onPhoneSubmit={handlePhoneSubmit}
                   onConnectWallet={handleWalletConnect}
