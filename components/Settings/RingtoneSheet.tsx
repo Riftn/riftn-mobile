@@ -333,7 +333,7 @@ function SongList({ preview, busy, onPick, onFail }: { preview: Preview; busy: b
   const term = useDebouncedValue(search.trim(), 350);
   const songs = useInfiniteQuery({
     queryKey: ["ringtone-songs", term],
-    queryFn: ({ pageParam }) => fetchRiftn(term, pageParam, true),
+    queryFn: ({ pageParam }) => fetchRiftn(term, pageParam),
     initialPageParam: 1,
     getNextPageParam: page => page.next,
     staleTime: 5 * 60_000,

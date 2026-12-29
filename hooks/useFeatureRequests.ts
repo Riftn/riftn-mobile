@@ -186,6 +186,18 @@ function invalidateFeatureRows(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ["feature-request-people"] });
 }
 
+/**
+ * The assistant may have moved the request itself ("mark this as shipped"), so
+ * the lists show it where it is now. Options keeps its cards until it is opened
+ * again: a card must not vanish from under the reader who just replied.
+ */
+export function refreshMovedRequests(queryClient: ReturnType<typeof useQueryClient>) {
+  for (const queryKey of FEATURE_ROW_KEYS) {
+    if (queryKey[0] !== "feature-requests-options") void queryClient.invalidateQueries({ queryKey });
+  }
+  void queryClient.invalidateQueries({ queryKey: ["feature-requests-total-count"] });
+}
+
 /** Shipped items are pulled out into their own section, as on web. */
 const SHIPPED_STATUSES: FeatureStatus[] = ["completed", "shipped"];
 

@@ -120,6 +120,7 @@ jest.mock('../../hooks/useStores', () => ({
   STORE_SORTS: [],
   useBrowseListings: () => ({ data: [], refetch: jest.fn() }),
   useStoreById: () => mockStore,
+  useStoreListing: () => ({ data: undefined, isLoading: false }),
   useStoreListings: () => mockListings,
   useMyStores: () => mockMyStores,
   useMyListings: () => ({ data: [] }),

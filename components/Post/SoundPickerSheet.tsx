@@ -179,12 +179,12 @@ const toMusicVideoCandidate = (item: UnifiedFeedItem): SoundCandidate => ({
 const openToEveryone = (item: UnifiedFeedItem) =>
   !item.streamInfo?.isPayPerView && !item.streamInfo?.isLockContent && (item.videoDuration ?? 0) <= MUSIC_VIDEO_MAX_SECONDS;
 
-/** Songs on Riftn. `musicVideos` adds the ones posted as videos, open to everyone. */
-export async function fetchRiftn(q: string, page: number, musicVideos = false) {
+/** Songs on Riftn, and the music videos open to everyone. */
+export async function fetchRiftn(q: string, page: number) {
   const params = { sortBy: "likes" as const, page, limit: 20, search: q || undefined };
   const [songs, videos] = await Promise.all([
     getUnifiedFeed({ ...params, postType: "feed-audio" }),
-    musicVideos ? getUnifiedFeed({ ...params, postType: "video", category: "music" }).catch(() => null) : null,
+    getUnifiedFeed({ ...params, postType: "video", category: "music" }).catch(() => null),
   ]);
   return {
     items: [

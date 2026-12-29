@@ -32,7 +32,7 @@ export function ListingTile({ listing, width, onPress, showStore }: { listing: S
       label={`${listing.title}, ${price}`}
       width={width}
       onPress={onPress}
-      onLongPress={() => holdPage({ title: listing.title, sub: listing.stores?.name || price, image: photo, url: ShareLinks.listing(listing.store_id, listing.id), open: onPress })}
+      onLongPress={() => holdPage({ title: listing.title, sub: listing.stores?.name || price, image: photo, url: ShareLinks.listing(listing), open: onPress })}
       art={
         <>
           {photo && photo !== broken ? (

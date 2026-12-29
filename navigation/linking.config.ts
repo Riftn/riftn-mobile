@@ -1,3 +1,4 @@
+import { isShortKey, listingPath, storePath } from "../libs/store-links";
 import { publicReplyUrl } from "../config/links";
 import * as Linking from 'expo-linking';
 import { parseChatMessageLink, setPendingChatLink } from '../libs/chatMessageLink';
@@ -1024,6 +1025,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'launchpad',
       'governance', 'books', 'book', 'jobs', 'careers',
     ]);
+    // Short item link /stores/<shop>/<item>: the store screen opens the item itself.
+    const shop = segments[0] === 'app' ? segments.slice(1) : segments;
+    if (DIGITAL_PURCHASES_ENABLED && shop[0] === 'stores' && shop.length === 3 && isShortKey(shop[2])) {
+      return getStateFromPath(`/app/stores/${shop[1]}?listing=${shop[2]}`, options);
+    }
     // The App Store build has no Earnings page (its menu opens the week instead).
     if (!DIGITAL_PURCHASES_ENABLED && (segments[0] === 'app' ? segments[1] : segments[0]) === 'earnings') {
       return homeState();
@@ -1364,16 +1370,9 @@ export const ShareLinks = {
   /** Community invite — dehub.io/app/communities/join/:code */
   communityInvite: (code: string) => `${SHARE_BASE}/app/communities/join/${encodeURIComponent(code)}`,
   /** Share the public store URL used by the sitemap and Android app links. */
-  store: (storeId: string) => `${SHARE_BASE}/stores/${encodeURIComponent(storeId)}`,
-  /**
-   * Shop item — riftn.com/stores/:storeId?listing=:listingId
-   *
-   * The item id rides in the query rather than the path because that is the
-   * URL the web app builds and the one its store page reads. A link shared
-   * from mobile has to open on web, so the shape is not ours to choose.
-   */
-  listing: (storeId: string, listingId: string) =>
-    `${ShareLinks.store(storeId)}?listing=${encodeURIComponent(listingId)}`,
+  store: (store: Parameters<typeof storePath>[0]) => `${SHARE_BASE}${storePath(store)}`,
+  /** Shop item — riftn.com/stores/<shop name>/<item name>-a1b2c3, the same link web shares. */
+  listing: (listing: Parameters<typeof listingPath>[0]) => `${SHARE_BASE}${listingPath(listing)}`,
   // Use the HTTPS prefix claimed by installed Android builds. Bare links remain readable.
   usernameListing: (handle: string) =>
     `${SHARE_BASE}/app/usernames?handle=${encodeURIComponent(handle.replace(/^@/, ''))}`,
@@ -1472,6 +1471,9 @@ export const parseDeepLink = (url: string): { type: string; params: Record<strin
     // /app/stores/:storeId — with ?listing= it is one item, without it the shop
     if (appParts[0] === 'stores' && appParts.length === 1) {
       return { type: 'stores', params: qp };
+    }
+    if (DIGITAL_PURCHASES_ENABLED && appParts[0] === 'stores' && isShortKey(appParts[2])) {
+      return { type: 'listing', params: { storeId: appParts[1], ...qp, listing: appParts[2] } };
     }
     if (DIGITAL_PURCHASES_ENABLED && appParts[0] === 'stores' && appParts[1]) {
       return qp.listing

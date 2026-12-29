@@ -802,7 +802,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       if (!l) return;
       if (action === "share") {
         // The OS share sheet can't open while this sheet is still closing on iOS.
-        setTimeout(() => shareLink(ShareLinks.listing(l.store_id, l.id), l.title), 300);
+        setTimeout(() => shareLink(ShareLinks.listing({ ...l, stores: activeStore }), l.title), 300);
         return;
       }
       if (action === "archive") return archive(l.id);
@@ -963,7 +963,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
           </View>
           {!!activeStore && (
             <Pressable
-              onPress={() => shareLink(ShareLinks.store(activeStore.id), activeStore.name || undefined)}
+              onPress={() => shareLink(ShareLinks.store(activeStore), activeStore.name || undefined)}
               hitSlop={8}
               style={styles.iconBtn}
               accessibilityRole="button"
