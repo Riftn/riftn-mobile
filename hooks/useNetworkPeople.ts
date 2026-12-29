@@ -19,7 +19,7 @@ export interface PeopleView {
   tab: PeopleTab;
   sort: NetworkSort;
   search: string;
-  filter?: "notFollowingBack" | "notFollowedBack";
+  filter?: "notFollowingBack" | "notFollowedBack" | "inactive";
 }
 
 type PersonPatch = Partial<Pick<FollowListUser, "isFollowing" | "followsYou" | "isPending">>;
@@ -129,6 +129,20 @@ export function useNetworkPeople(viewer: string | null | undefined, profile: str
     isLoadingMore: query.isFetchingNextPage,
     loadMore,
   };
+}
+
+/** Everyone behind a view, not only the pages scrolled to so far. */
+export async function readWholeView(profile: string, view: PeopleView): Promise<string[]> {
+  const found = new Set<string>();
+  for (let page = 1; ; page += 1) {
+    const { result } = await getFollowList({
+      address: profile, type: view.tab, filter: view.filter, page, limit: 100, search: view.search || undefined, ...SORT_API[view.sort],
+    });
+    const items = result?.items ?? [];
+    items.forEach((item) => found.add(lower(item.user?.address)));
+    found.delete("");
+    if (!items.length || !result?.pagination?.hasMore) return [...found];
+  }
 }
 
 /** Reads the first page of tabs nobody has opened yet, so the first look is instant too. */

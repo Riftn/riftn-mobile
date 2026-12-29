@@ -49,6 +49,8 @@ export interface FollowListUser {
 export interface FollowListItem {
   followedAt: string;
   user: FollowListUser;
+  /** Their last post, on the inactive filter. Null when they never posted. */
+  lastPostAt?: string | null;
 }
 
 /** Pagination info for follow list */
@@ -81,7 +83,7 @@ export interface GetFollowListParams {
   sortBy?: 'createdAt' | 'username' | 'displayName' | 'joined';
   sortOrder?: 'asc' | 'desc';
   /** Own lists only: following who don't follow back, or followers you don't follow back. */
-  filter?: 'notFollowingBack' | 'notFollowedBack';
+  filter?: 'notFollowingBack' | 'notFollowedBack' | 'inactive';
   /** Only these addresses (max 100), used to page a saved list's members. */
   only?: string[];
 }
@@ -91,6 +93,8 @@ export interface NetworkCounts {
   friends: number | null;
   following: number | null;
   followers: number | null;
+  /** People you follow with no post for 90 days. Only on your own. */
+  inactive?: number;
 }
 
 /** Post type for notification content */
@@ -802,6 +806,21 @@ export async function unfollowUser(followerAddress: string, followingAddress: st
     isPrivateAccount: !!payload?.isPrivateAccount,
     wasPending,
   };
+}
+
+/** Unfollows up to 100 people picked in the Following list. Nobody is told. Answers who could not be. */
+export async function unfollowUsersBatch(followerAddress: string, picked: string[]): Promise<string[]> {
+  const addresses = picked.map((address) => address.toLowerCase());
+  const res: any = await apiClient.post<any>('/unfollow_batch', { addresses }, { isAuthRequired: true });
+  const body = res?.data ?? res;
+  if (!body?.result) throw new Error(body?.error || 'Could not unfollow');
+  const failed: string[] = (body.failed ?? []).map((address: string) => address.toLowerCase());
+  for (const address of addresses) {
+    if (failed.includes(address)) continue;
+    signFollow('unfollow', followerAddress, address);
+    noteFollowStatus(followerAddress, address, 'unfollowed');
+  }
+  return failed;
 }
 
 export interface NonFollowerJob {

@@ -201,6 +201,7 @@ import { minimalFlat } from "../theme/minimal";
 import { uploadLocalFileToBucket, fileExtension, contentTypeForExtension } from "../libs/storage-upload";
 
 import { formatCount } from '../libs/format-count';
+import { HomePostsWarning, ReplayKeepsLine } from "../components/Allowance/AllowanceWarnings";
 import MintHomeAllowance from "../components/common/MintHomeAllowance";
 /** Same key web writes to localStorage — see hooks/useAppPrefs.ts on naming. */
 const SHOULD_MINT_KEY = "post_should_mint";
@@ -4413,6 +4414,8 @@ export default function UploadScreen() {
           />
         </Animated.View>
       )}
+      {isLiveMode ? <ReplayKeepsLine quota={postQuota} whole={effectiveShouldMint} /> : null}
+      {!isLiveMode && !isStageMode && visibility === "public" ? <HomePostsWarning quota={postQuota} /> : null}
 
 
       {/* People (@) and ticker ($) picks sit just above the toolbar, so they

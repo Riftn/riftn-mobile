@@ -110,6 +110,8 @@ type RouteParams = {
   game?: LiveGame;
   /** The phone's screen instead of a camera, picked on the post screen. */
   screenOnly?: boolean;
+  /** Minted: the replay is kept whole. Unset when opened again, where nobody knows. */
+  keepsWhole?: boolean;
 };
 
 /*
@@ -148,7 +150,7 @@ const LiveProducerScreen: React.FC = () => {
   );
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
-  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, screenOnly, autoStart, cameraOn = false, micOn = false, cameraSide = "front" } =
+  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game, screenOnly, keepsWhole = true, autoStart, cameraOn = false, micOn = false, cameraSide = "front" } =
     (route.params || {}) as RouteParams;
   // A game or a picked screen: the screen is the picture, the camera never opens.
   const onScreen = !!game || !!screenOnly;
@@ -1772,6 +1774,7 @@ const LiveProducerScreen: React.FC = () => {
                 <ProducerHeader
                   stage={stage}
                   startTimestamp={startedAt}
+                  keepsWhole={keepsWhole}
                   viewers={
                     typeof liveViewers === "number" ? liveViewers : 0
                   }

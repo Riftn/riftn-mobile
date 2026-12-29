@@ -19,6 +19,7 @@ import { Video } from "../ui/cut-icons";
 import { VideoOff } from "../ui/cut-icons";
 import Zap from "lucide-react-native/dist/esm/icons/zap";
 
+import { ReplayRoomText } from '../Allowance/AllowanceWarnings';
 import { formatCount } from '../../libs/format-count';
 type Stage =
   | "idle"
@@ -32,6 +33,7 @@ type Stage =
 interface ProducerHeaderProps {
   stage: Stage;
   startTimestamp: number | null;
+  keepsWhole: boolean;
   viewers: number;
   peakViewers: number;
   likes: number;
@@ -52,6 +54,8 @@ interface ProducerHeaderProps {
 
 const ProducerHeader: React.FC<ProducerHeaderProps> = ({
   stage,
+  startTimestamp,
+  keepsWhole,
   viewers,
   peakViewers,
   likes,
@@ -189,6 +193,7 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
 
       {isLive ? (
         <View className="flex-row items-center mt-1 ml-12 gap-3">
+          <ReplayRoomText since={startTimestamp} kbps={bitrateKbps} whole={keepsWhole} />
           {peakViewers > 0 ? (
             <Text className="text-white/40 text-[10px]">
               {t("live.peak", { count: peakViewers })}
