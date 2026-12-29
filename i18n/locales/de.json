@@ -9616,9 +9616,7 @@
     "continue": "Zurück zu Riftn",
     "none": "Keine",
     "noBadgeYet": "Noch kein Abzeichen",
-    "next": "Weiter",
     "topTier": "Höchste Stufe",
-    "everyTierUnlocked": "Alle Stufen freigeschaltet",
     "yourBalance": "Dein Guthaben · {{amount}} Token",
     "toNextTier": "Noch {{amount}} Token bis {{tier}}",
     "holdNote": "Ein freigeschaltetes Abzeichen gehört dir, solange du deine Tokens behältst. Wie viele Tokens du für ein neues Abzeichen brauchst, kann sich mit dem Token-Preis ändern."

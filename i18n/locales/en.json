@@ -392,7 +392,7 @@
     "mission": "One Community. One Mission.",
     "growth": "Together We Grow",
     "subtitle": "Public platform & ecosystem analytics",
-    "title": "RIFTN Insights"
+    "title": "Riftn Insights"
   },
   "externalLive": {
     "privacy": "This video connects directly to {{host}}. The provider can see your IP address.",
@@ -1840,7 +1840,7 @@
     "pro": "Pro",
     "review": "Review sweep",
     "sales": "Sale prices",
-    "search": "Search loaded items and creators",
+    "search": "Search items and creators",
     "title": "Market",
     "topBid": "Top bid",
     "watch": "Watchlist",
@@ -7204,7 +7204,7 @@
       "revoked": "This invite link was revoked.",
       "expired": "This invite link has expired.",
       "exhausted": "This invite link has reached its member limit.",
-      "notFound": "This invite link is not valid.",
+      "notFound": "This invite link doesn't work.",
       "requestToJoin": "Request to join",
       "approvalNote": "An admin has to approve your request before you can join."
     },
@@ -11134,10 +11134,8 @@
     "continue": "Back to Riftn",
     "none": "None",
     "noBadgeYet": "No badge yet",
-    "next": "Next",
     "topTier": "Top tier",
     "toNextTier": "{{amount}} tokens to {{tier}}",
-    "everyTierUnlocked": "Every tier unlocked",
     "holdNote": "Once a badge is unlocked, it is yours for as long as you hold your tokens. The number of tokens needed to unlock a new badge can change with the token price."
   },
   "badgeShowcase": {

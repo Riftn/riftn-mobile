@@ -130,7 +130,7 @@ export function BoardHeader({ book, collections, current, onChange, listings, im
           <SceneGlass />
           <Icon name="Search" size={15} color="#a1a1aa" />
           <TextInput value={book.search} onChangeText={book.setSearch} autoCorrect={false} autoCapitalize="none"
-            placeholder={t("market.search", { defaultValue: "Search loaded items and creators" })} placeholderTextColor="#a1a1aa"
+            placeholder={t("market.search", { defaultValue: "Search items and creators" })} placeholderTextColor="#a1a1aa"
             style={[s.text, s.grow, { paddingVertical: 8 }]} />
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={watchLabel} accessibilityState={{ selected: book.savedOnly }}

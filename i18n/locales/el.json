@@ -9180,9 +9180,7 @@
     "continue": "Επιστροφή στο Riftn",
     "none": "Κανένα",
     "noBadgeYet": "Χωρίς σήμα ακόμα",
-    "next": "Επόμενο",
     "topTier": "Κορυφαία βαθμίδα",
-    "everyTierUnlocked": "Κάθε βαθμίδα ξεκλειδωμένη",
     "yourBalance": "Το υπόλοιπό σας · {{amount}} tokens",
     "toNextTier": "{{amount}} tokens σε {{tier}}",
     "holdNote": "Μόλις ξεκλειδωθεί ένα badge, είναι δικό σας για όσο διάστημα κατέχετε τα tokens σας. Ο αριθμός των tokens που απαιτούνται για να ξεκλειδώσετε ένα νέο badge μπορεί να αλλάξει με την τιμή του token."

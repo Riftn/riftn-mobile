@@ -12355,9 +12355,7 @@
   "badgeAscension": {
     "none": "کوئی نہیں",
     "noBadgeYet": "کوئی بیج نہیں",
-    "next": "اگلا",
     "topTier": "ٹاپ ٹائر",
-    "everyTierUnlocked": "ہر ٹائر ان لاک کیا گیا",
     "reached": "آپ {{tier}} تک پہنچ گئے ہیں",
     "lines": {
       "crab": "آپ جگہوں پر جا رہے ہیں",

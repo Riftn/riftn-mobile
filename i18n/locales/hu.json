@@ -9212,9 +9212,7 @@
     "continue": "Vissza a Riftnra",
     "none": "Egyik sem",
     "noBadgeYet": "Még nincs jelvény",
-    "next": "Következő",
     "topTier": "Legfelső szint",
-    "everyTierUnlocked": "Minden szint feloldva",
     "yourBalance": "Az egyenleged · {{amount}} token",
     "toNextTier": "{{amount}} token {{tier}} -nek",
     "holdNote": "Ha egy badge fel van oldva, az a tiéd, amíg a tokenjeidet tartod. Egy új badge feloldásához szükséges tokenek száma a token árfolyamával változhat."

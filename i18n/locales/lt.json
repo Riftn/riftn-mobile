@@ -9211,9 +9211,7 @@
     "continue": "Grįžti į Riftn",
     "none": "Nėra",
     "noBadgeYet": "Dar nėra ženklelio",
-    "next": "Kitas",
     "topTier": "Aukščiausias lygis",
-    "everyTierUnlocked": "Kiekvienas atrakintas lygis",
     "yourBalance": "Jūsų balansas · {{amount}} žetonų",
     "toNextTier": "{{amount}} žetonų į {{tier}}",
     "holdNote": "Kai ženkliukas atrakinamas, jis lieka jūsų tol, kol turite savo žetonus. Žetonų skaičius, reikalingas naujam ženkliukui atrakinti, gali keistis priklausomai nuo žetono kainos."

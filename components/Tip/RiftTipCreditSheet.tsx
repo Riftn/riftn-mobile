@@ -90,7 +90,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target, onSent }:
         ) : data ? (
           <>
             <Text className="text-white/80">
-              {t("riftTipCredits.balance", { defaultValue: "{{amount}} Tokens available", amount: data.balance.toLocaleString() })}
+              {t("riftTipCredits.balance", { defaultValue: "{{amount}} tokens available", amount: data.balance.toLocaleString() })}
             </Text>
             <Text className="text-sm text-white/70">
               {t("tokenStore.terms", { defaultValue: "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out." })}

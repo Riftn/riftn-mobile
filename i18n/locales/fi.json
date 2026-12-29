@@ -9182,9 +9182,7 @@
     "continue": "Takaisin Riftniin",
     "none": "Ei mitään",
     "noBadgeYet": "Ei vielä merkkiä",
-    "next": "Seuraava",
     "topTier": "Huipputaso",
-    "everyTierUnlocked": "Jokainen taso avattu",
     "yourBalance": "Saldo · {{amount}} tokenia",
     "toNextTier": "{{amount}} tokenia kohteeseen {{tier}}",
     "holdNote": "Kun merkki on avattu, se on sinun niin kauan kuin pidät tokeneitasi. Uuden merkin avaamiseen tarvittavien tokenien määrä voi muuttua tokenin hinnan mukaan."

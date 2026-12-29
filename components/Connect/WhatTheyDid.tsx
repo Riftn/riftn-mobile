@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
 import { openExternalLink } from "../../libs/links.utils";
 import { getConnectorActivity, type ConnectorActivity } from "../../services/connector.service";
+import { errorLine } from '../../libs/friendly-error';
 
 const SHOWN = 20;
 
@@ -17,7 +18,7 @@ export default function WhatTheyDid() {
     let active = true;
     getConnectorActivity(wallet).then(
       (rows) => { if (active) setActivity(rows); },
-      (e) => { if (active) setError(e instanceof Error ? e.message : t("accountConnect.failed")); },
+      (e) => { if (active) setError(errorLine(e, t("accountConnect.failed"))); },
     );
     return () => { active = false; };
   }, [t, wallet]);

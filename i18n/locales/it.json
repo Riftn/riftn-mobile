@@ -9674,9 +9674,7 @@
     "continue": "Torna a Riftn",
     "none": "Nessuno",
     "noBadgeYet": "Ancora nessun badge",
-    "next": "Avanti",
     "topTier": "Livello superiore",
-    "everyTierUnlocked": "Tutti i livelli sbloccati",
     "yourBalance": "Il tuo saldo · {{amount}} token",
     "toNextTier": "Ancora {{amount}} token per {{tier}}",
     "holdNote": "Una volta sbloccato un badge, è tuo finché detieni i tuoi token. Il numero di token necessari per sbloccare un nuovo badge può cambiare con il prezzo del token."

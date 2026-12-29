@@ -88,7 +88,7 @@ export function BadgeProgress({ balance, lock, username, compact = false }: Badg
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value}%` }));
 
   return (
-    <View className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 overflow-hidden">
+    <View>
       <View className="flex-row items-center gap-3">
         <View className="w-14 h-14 items-center justify-center">
           {standing.image ? (
@@ -114,22 +114,11 @@ export function BadgeProgress({ balance, lock, username, compact = false }: Badg
           </Text>
         </View>
 
-        <View className="items-end">
-          {standing.nextTier ? (
-            <>
-              <Text className="text-xs text-white/55">
-                {t("badgeAscension.next")}
-              </Text>
-              <Text numberOfLines={1} className="text-sm font-medium text-white/80">
-                {tierLabel(standing.nextTier)}
-              </Text>
-            </>
-          ) : (
-            <Text className="text-xs text-white/55">
-              {t("badgeAscension.topTier")}
-            </Text>
-          )}
-        </View>
+        {!standing.nextTier ? (
+          <Text className="text-xs text-white/55">
+            {t("badgeAscension.topTier")}
+          </Text>
+        ) : null}
       </View>
 
       {/* The bar fills across the current tier, not across the whole ladder —
@@ -148,14 +137,14 @@ export function BadgeProgress({ balance, lock, username, compact = false }: Badg
         />
       </View>
 
-      <View className="mt-2 flex-row items-center justify-between">
-        <Text className="text-[11px] text-white/40">{percent}%</Text>
-        <Text numberOfLines={1} className="text-[11px] text-white/60 flex-1 text-right ml-2">
-          {standing.nextTier
-            ? t("badgeAscension.toNextTier", { amount: formatDhb(standing.remaining), tier: tierLabel(standing.nextTier) })
-            : t("badgeAscension.everyTierUnlocked")}
-        </Text>
-      </View>
+      {standing.nextTier ? (
+        <View className="mt-2 flex-row items-center justify-between">
+          <Text className="text-[11px] text-white/40">{percent}%</Text>
+          <Text numberOfLines={1} className="text-[11px] text-white/60 flex-1 text-right ml-2">
+            {t("badgeAscension.toNextTier", { amount: formatDhb(standing.remaining), tier: tierLabel(standing.nextTier) })}
+          </Text>
+        </View>
+      ) : null}
 
       {!compact && (
         <ScrollView

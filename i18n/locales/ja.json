@@ -9518,9 +9518,7 @@
     "continue": "Riftnに戻る",
     "none": "なし",
     "noBadgeYet": "バッジなし",
-    "next": "次へ",
     "topTier": "トップティア",
-    "everyTierUnlocked": "すべてのティアがアンロックされます",
     "yourBalance": "残高 · {{amount}} トークン",
     "toNextTier": "{{tier}}まであと{{amount}}トークン",
     "holdNote": "バッジがアンロックされると、トークンを保有している限り、そのバッジはあなたのものになります。新しいバッジをアンロックするために必要なトークン数は、トークン価格によって変動する可能性があります。"

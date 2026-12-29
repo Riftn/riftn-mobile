@@ -501,7 +501,7 @@
     "mission": "Una comunidad. Una misión.",
     "growth": "Crecemos juntos",
     "subtitle": "Análisis público de la plataforma y su ecosistema",
-    "title": "RIFTN Estadísticas"
+    "title": "Riftn Estadísticas"
   },
   "externalLive": {
     "privacy": "Este vídeo se conecta directamente a {{host}}. El proveedor puede ver tu dirección IP.",
@@ -10893,9 +10893,7 @@
     "continue": "Volver a Riftn",
     "none": "Ninguno",
     "noBadgeYet": "Aún no hay insignia",
-    "next": "Siguiente",
     "topTier": "Nivel superior",
-    "everyTierUnlocked": "Cada nivel desbloqueado",
     "yourBalance": "Tu saldo · {{amount}} tokens",
     "toNextTier": "Faltan {{amount}} tokens para {{tier}}",
     "holdNote": "Una vez que se desbloquea una insignia, es tuya mientras poseas tus tokens. El número de tokens necesarios para desbloquear una nueva insignia puede cambiar con el precio del token."

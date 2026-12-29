@@ -1249,7 +1249,7 @@
     "mission": "Civateke Yek. Mîsyonek Yek.",
     "growth": "Bi hev re em mezin dibin",
     "subtitle": "Analîtîkên Platforma Giştî û Ekosîstemê",
-    "title": "Nêrînên RIFTN",
+    "title": "Nêrînên Riftn",
     "developers": "Ekosîstema pêşdebirê"
   },
   "dmVideo": {
@@ -15065,9 +15065,7 @@
   "badgeAscension": {
     "none": "Tune",
     "noBadgeYet": "Hîn nîşanek tune ye",
-    "next": "Pêşve",
     "topTier": "Asta jorîn",
-    "everyTierUnlocked": "Hemû ast vebûn",
     "reached": "Tu gihîştî {{tier}}",
     "lines": {
       "crab": "Tu yê pir pêş de herî",

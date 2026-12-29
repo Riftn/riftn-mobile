@@ -170,7 +170,7 @@ const CommunityInviteScreen: React.FC = () => {
             ? t("communities.invite.exhausted", {
                 defaultValue: "This invite link has reached its member limit.",
               })
-            : t("communities.invite.notFound", { defaultValue: "This invite link is not valid." });
+            : t("communities.invite.notFound", { defaultValue: "This invite link doesn't work." });
 
     return (
       <View className="flex-1 bg-theme-neutrals-900">

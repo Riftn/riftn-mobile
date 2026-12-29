@@ -108,7 +108,7 @@ import { usePersonName } from "../../hooks/usePersonName";
 import SocialAvatar from "../common/SocialAvatar";
 import AccountBadge from "../common/AccountBadge";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
-import { tokensWord } from "../../libs/token-label";
+import { tokenLabel } from "../../libs/token-label";
 import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
 import TipVoiceNote from "./TipVoiceNote";
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from "../../libs/tipVoice";
@@ -949,7 +949,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   if (!visible && isFullyClosed) return null;
 
   const recipientLabel = recipientPersonName;
-  const unitWord = isSolanaTip ? "SOL" : directToken?.symbol ?? tokensWord();
+  const unitWord = isSolanaTip ? "SOL" : directToken?.symbol ?? tokenLabel();
   const heldLine = payerUnknown || (useApp && appBalance == null)
     ? payerUnknown || appQuery.isFetching
       ? "\u00a0"

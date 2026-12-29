@@ -36,7 +36,7 @@ import { storedAvatarSources } from "../libs/misc";
 import { personName } from "../libs/person-name";
 import { shareWithRef } from "../libs/shareRef";
 import { toastError, toastSuccess } from "../libs/toast";
-import { tokensWord } from "../libs/token-label";
+import { tokenLabel } from "../libs/token-label";
 import { holdPerson } from "../libs/item-menu";
 import {
   formatChance,
@@ -324,7 +324,7 @@ export default function JackpotScreen() {
       },
       onError: (err: any) => {
         const code = err?.code;
-        if (code === "INSUFFICIENT") toastError(tx("notEnough", { amount: `${entryText} ${tokensWord()}` }));
+        if (code === "INSUFFICIENT") toastError(tx("notEnough", { amount: `${entryText} ${tokenLabel()}` }));
         else if (code === "CLOSED") toastError(tx("closed"));
         else if (code === "KIDS") toastError(tx("kids"));
         else if (code === "NOT_ELIGIBLE") toastError(tx("notEligible"));
@@ -400,7 +400,7 @@ export default function JackpotScreen() {
             ) : (
               <>
                 <Text style={styles.potLabel}>{tx("potLabel").toUpperCase()}</Text>
-                <Text style={styles.pot} accessibilityLabel={`${formatTokens(data.pot, lang)} ${tokensWord()}`}>
+                <Text style={styles.pot} accessibilityLabel={`${formatTokens(data.pot, lang)} ${tokenLabel()}`}>
                   {formatTokens(data.pot, lang)} <DhbCoin size={34} label="" />
                 </Text>
                 <View style={styles.stats}>
@@ -477,7 +477,7 @@ export default function JackpotScreen() {
                 {tx("yourBalance")}: {formatTokens(balance, lang)} <DhbCoin size={14} label="" />
               </Text>
               {!enough ? (
-                <Text className="text-theme-neutrals-100" style={[styles.sectionBody, { marginTop: 6 }]}>{tx("notEnough", { amount: `${entryText} ${tokensWord()}` })}</Text>
+                <Text className="text-theme-neutrals-100" style={[styles.sectionBody, { marginTop: 6 }]}>{tx("notEnough", { amount: `${entryText} ${tokenLabel()}` })}</Text>
               ) : null}
               <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
                 <KitButton variant="quiet" label={tx("cancel")} onPress={() => setConfirming(false)} style={{ flex: 1 }} />
@@ -560,7 +560,7 @@ export default function JackpotScreen() {
         </PageSection>
 
         <PageSection title={tx("rulesTitle")}>
-          {[tx("rule1", { amount: `${entryText} ${tokensWord()}` }), tx("rule2"), tx("rule3"), tx("rule4"), tx("rule5"), tx("rule6"), ...(Platform.OS === "ios" || IS_APP_STORE_BUILD ? [tx("storeNote")] : [])].map((line, i) => (
+          {[tx("rule1", { amount: `${entryText} ${tokenLabel()}` }), tx("rule2"), tx("rule3"), tx("rule4"), tx("rule5"), tx("rule6"), ...(Platform.OS === "ios" || IS_APP_STORE_BUILD ? [tx("storeNote")] : [])].map((line, i) => (
             <View key={i} style={{ flexDirection: "row", gap: 8, marginBottom: 6 }}>
               <Text style={{ color: GOLD, fontSize: 14 }}>•</Text>
               <Text className="text-theme-neutrals-200" style={[styles.sectionBody, { flex: 1 }]}>{line}</Text>

@@ -474,7 +474,7 @@
     "monthlyPeriod": "Son 30 gün",
     "allMembers": "Tüm üyeler",
     "targetMet": "Güncel anlık görüntüde hedefe ulaşıldı",
-    "title": "RIFTN İstatistikleri",
+    "title": "Riftn İstatistikleri",
     "subtitle": "Herkese açık platform ve ekosistem analizleri",
     "growth": "Birlikte büyüyoruz",
     "mission": "Tek topluluk. Tek amaç.",
@@ -11750,9 +11750,7 @@
     "continue": "Riftn'a geri dön",
     "none": "Yok",
     "noBadgeYet": "Henüz rozet yok",
-    "next": "Sonraki",
     "topTier": "En üst seviye",
-    "everyTierUnlocked": "Her seviye kilidi açıldı",
     "yourBalance": "Bakiyen · {{amount}} token",
     "toNextTier": "{{tier}} için {{amount}} token daha",
     "holdNote": "Bir rozet kilidi açıldığında, tokenlerini tuttuğun sürece sizindir. Yeni bir rozet kilidini açmak için gereken token sayısı, token fiyatıyla değişebilir."

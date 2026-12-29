@@ -9186,9 +9186,7 @@
     "continue": "Atpakaļ uz Riftn",
     "none": "Nav",
     "noBadgeYet": "Vēl nav emblēmas",
-    "next": "Tālāk",
     "topTier": "Augstākā līmeņa",
-    "everyTierUnlocked": "Katra atbloķētā līmeņa emblēma",
     "yourBalance": "Jūsu bilance · {{amount}} žetoni",
     "toNextTier": "{{amount}} žetoni uz {{tier}}",
     "holdNote": "Kad badge ir atbloķēts, tas ir jūsu, kamēr vien turat savus žetonus. Žetonu skaits, kas nepieciešams jauna badge atbloķēšanai, var mainīties atkarībā no žetonu cenas."

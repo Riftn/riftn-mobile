@@ -474,7 +474,7 @@
     "monthlyPeriod": "30 derniers jours",
     "allMembers": "Tous les membres",
     "targetMet": "Objectif atteint dans l'instantané actuel",
-    "title": "Statistiques RIFTN",
+    "title": "Statistiques Riftn",
     "subtitle": "Statistiques publiques de la plateforme et de son écosystème",
     "growth": "Grandissons ensemble",
     "mission": "Une communauté. Une mission.",
@@ -10893,9 +10893,7 @@
     "continue": "Retour à Riftn",
     "none": "Aucun",
     "noBadgeYet": "Aucun badge pour l'instant",
-    "next": "Suivant",
     "topTier": "Meilleur niveau",
-    "everyTierUnlocked": "Chaque niveau débloqué",
     "yourBalance": "Votre solde · {{amount}} tokens",
     "toNextTier": "Encore {{amount}} tokens pour {{tier}}",
     "holdNote": "Une fois qu'un badge est débloqué, il est à vous tant que vous détenez vos tokens. Le nombre de tokens nécessaires pour débloquer un nouveau badge peut changer avec le prix du token."

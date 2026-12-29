@@ -9126,9 +9126,7 @@
     "continue": "Go back to Riftn",
     "none": "Nothing",
     "noBadgeYet": "No badge dey yet",
-    "next": "Di next one",
     "topTier": "Di highest level",
-    "everyTierUnlocked": "You don unlock every level",
     "reached": "You don reach {{tier}}",
     "yourBalance": "Balance · {{amount}} tokenu",
     "toNextTier": "{{amount}} wey dey tok, na {{tier}}."

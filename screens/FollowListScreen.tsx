@@ -624,6 +624,8 @@ const FollowListScreen: React.FC = () => {
     return base;
   }, [isOwner, isPrivateAccount, counts, groups.length, groupsReady, t]);
 
+  const emptyTab = !searchQuery && listFilter === "all" && tabs.find((tab) => tab.key === activeTab)?.count === 0;
+
   // Debounce search
   const [debouncedSearch, setDebouncedSearch] = useState("");
   useEffect(() => {
@@ -1296,8 +1298,8 @@ const FollowListScreen: React.FC = () => {
       {/* Content */}
       {showsPeople && canViewList ? (
         <>
-          {/* Search and Sort Row */}
-          <View className="py-3 flex-row items-center gap-3" style={side}>
+          {/* Search and Sort Row: nothing to look through in an empty list. */}
+          {!emptyTab && <View className="py-3 flex-row items-center gap-3" style={side}>
             <View className="flex-1 flex-row items-center border border-white/10 bg-white/5 rounded-xl px-4 h-10" style={searchMaterial.surface}>
               <SceneGlass />
               <Icon name="Search" size={18} color="#A1A1AA" />
@@ -1338,7 +1340,7 @@ const FollowListScreen: React.FC = () => {
                 color={showSortPicker ? kit.activeInk : "#fff"}
               />
             </TouchableOpacity>
-          </View>
+          </View>}
 
           {filterOptions && (
             <View style={{ flexGrow: 0, flexShrink: 0, paddingBottom: 8 }}>
@@ -1366,7 +1368,7 @@ const FollowListScreen: React.FC = () => {
           )}
 
           {/* Sort Picker Dropdown */}
-          {showSortPicker && (
+          {showSortPicker && !emptyTab && (
             <View className="pb-3" style={side}>
               <ThemePanel frost={10.5} className="bg-theme-neutrals-800 rounded-xl overflow-hidden">
                 {SORT_OPTIONS.map((option, index) => (

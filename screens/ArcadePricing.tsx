@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { playQuote, savePlayPrice, type PlayRule } from '../services/games.service';
+import { errorLine } from '../libs/friendly-error';
 
 export function ArcadePricing({ slug }: { slug: string }) {
   const { t } = useTranslation();
@@ -34,7 +35,7 @@ export function ArcadePricing({ slug }: { slug: string }) {
         setOpen(true);
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not update pricing.');
+      setMessage(errorLine(error, 'Could not update pricing.'));
     } finally {
       setBusy(false);
     }

@@ -9189,9 +9189,7 @@
     "continue": "Riftnga qaytish",
     "none": "Yo'q",
     "noBadgeYet": "Hali belgi yo'q",
-    "next": "Keyingi",
     "topTier": "Eng yuqori daraja",
-    "everyTierUnlocked": "Har bir daraja ochildi",
     "yourBalance": "Sizning balansingiz · {{amount}} ta token",
     "toNextTier": "{{amount}} ta token {{tier}} ga",
     "holdNote": "Belgi ochilgandan so'ng, tokenlaringizni saqlab turganingizcha u sizniki bo'ladi. Yangi belgi ochish uchun kerak bo'lgan tokenlar miqdori token narxi bilan o'zgarishi mumkin."

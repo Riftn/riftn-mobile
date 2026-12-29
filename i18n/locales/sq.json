@@ -9217,9 +9217,7 @@
     "continue": "Kthehu në Riftn",
     "none": "Asnjë",
     "noBadgeYet": "Asnjë shenjë akoma",
-    "next": "Tjetra",
     "topTier": "Niveli më i lartë",
-    "everyTierUnlocked": "Çdo nivel i zhbllokuar",
     "yourBalance": "Bilanci yt · {{amount}} tokenë",
     "toNextTier": "{{amount}} tokenë për {{tier}}",
     "holdNote": "Pasi një shenjë të zhbllokohet, ajo është e jotja për aq kohë sa të mbash tokenët e tu. Numri i tokenëve të nevojshëm për të zhbllokuar një shenjë të re mund të ndryshojë me çmimin e tokenit."

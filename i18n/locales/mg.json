@@ -9161,9 +9161,7 @@
     "continue": "Bumalik sa Riftn",
     "none": "Tsy misy",
     "noBadgeYet": "Tsy misy mari-pankasitrahana mbola",
-    "next": "Manaraka",
     "topTier": "Ambaratonga ambony indrindra",
-    "everyTierUnlocked": "Ny ambaratonga rehetra voahohana",
     "yourBalance": "Ny volanao · {{amount}} marika",
     "toNextTier": "{{amount}} marika ho an'ny {{tier}}",
     "holdNote": "Raha vao misokatra ny badge, dia anao izany raha mbola mitazona ny marikao ianao. Ny isan'ny marika ilaina mba hisokafan'ny badge vaovao dia mety miova miaraka amin'ny vidin'ny marika."

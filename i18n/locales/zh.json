@@ -9193,9 +9193,7 @@
     "continue": "返回Riftn",
     "none": "无",
     "noBadgeYet": "暂无徽章",
-    "next": "下一步",
     "topTier": "顶级",
-    "everyTierUnlocked": "所有等级均已解锁",
     "yourBalance": "你的余额 · {{amount}} 个代币",
     "toNextTier": "距 {{tier}} 还差 {{amount}} 代币",
     "holdNote": "一旦解锁徽章，只要你持有代币，徽章就属于你。解锁新徽章所需的代币数量会随着代币价格而变化。"

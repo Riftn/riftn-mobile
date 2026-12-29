@@ -42,6 +42,8 @@ interface PostsInfiniteListProps {
   sort?: (a: GetNFTsResult, b: GetNFTsResult) => number;
   /** Shown instead of the usual empty state when a filter leaves nothing. */
   filteredEmptyMessage?: string;
+  /** Tells the page whether the list has nothing at all, so it can put its search away. */
+  onNothing?: (nothing: boolean) => void;
 }
 
 interface PostItem extends GetNFTsResult {}
@@ -64,6 +66,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   filter,
   sort,
   filteredEmptyMessage,
+  onNothing,
 }) => {
   const { t } = useTranslation();
   // Immersive posts run edge to edge here like on Home and profiles.
@@ -158,6 +161,9 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
     if (!landed.current.more || pageError || items.length === 0 || loadingRef.current) return;
     loadPage(landed.current.page + 1);
   }, [pageError, items.length, loadPage]);
+
+  const nothing = !loading && items.length === 0;
+  useEffect(() => { onNothing?.(nothing); }, [nothing, onNothing]);
 
   const searchingMore = !!filter && hasMore && !pageError && !error && items.length > 0 && shownItems.length < MIN_FILTERED_ROWS;
   useEffect(() => {

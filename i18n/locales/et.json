@@ -9182,9 +9182,7 @@
     "continue": "Tagasi Riftni",
     "none": "Mitte ühtegi",
     "noBadgeYet": "Märki pole veel",
-    "next": "Järgmine",
     "topTier": "Tipptase",
-    "everyTierUnlocked": "Iga avatud tase",
     "yourBalance": "Sinu bilanss · {{amount}} tokenit",
     "toNextTier": "{{amount}} tokenit kuni {{tier}}",
     "holdNote": "Kui badge on avatud, on see sinu seni, kuni sa oma tokeneid hoiad. Uue badge'i avamiseks vajalike tokenite arv võib muutuda koos tokeni hinnaga."

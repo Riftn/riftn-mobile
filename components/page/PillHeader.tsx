@@ -168,7 +168,7 @@ export default function PillHeader({
   // typed search survives closing it.
   const [built, setBuilt] = useState(drawerOpen);
   if (drawerOpen && !built) setBuilt(true);
-  const hasDrawer = !!children;
+  const hasDrawer = React.Children.toArray(children).length > 0;
   const showSearchButton = hasDrawer && !controlled;
   // Scroller's title is centred between the two sides. Close guesses first, so
   // it does not step sideways once they are measured.

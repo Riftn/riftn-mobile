@@ -9159,9 +9159,7 @@
     "continue": "ወደ Riftn ተመለስ",
     "none": "ምንም",
     "noBadgeYet": "ምንም ባጅ የለም",
-    "next": "ቀጣይ",
     "topTier": "ከፍተኛ ደረጃ",
-    "everyTierUnlocked": "እያንዳንዱ ደረጃ ተከፍቷል።",
     "yourBalance": "የእርስዎ ሚዛን · {{amount}} ማስመሰያ",
     "toNextTier": "{{amount}} ማስመሰያ ወደ {{tier}}",
     "holdNote": "ባጅ ከተከፈተ በኋላ፣ ማስመሰያዎን እስካሉ ድረስ የእርስዎ ነው። አዲስ ባጅ ለመክፈት የሚያስፈልጉት ማስመሰያዎች ብዛት ከማስመሰያው ዋጋ ጋር ሊለወጥ ይችላል።"

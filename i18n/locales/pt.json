@@ -9555,9 +9555,7 @@
     "continue": "Voltar ao Riftn",
     "none": "Nenhum",
     "noBadgeYet": "Ainda sem distintivo",
-    "next": "Próximo",
     "topTier": "Nível superior",
-    "everyTierUnlocked": "Todos os níveis desbloqueados",
     "yourBalance": "Seu saldo · {{amount}} tokens",
     "toNextTier": "Faltam {{amount}} tokens para {{tier}}",
     "holdNote": "Uma vez que um distintivo é desbloqueado, ele é seu enquanto você possuir seus tokens. O número de tokens necessários para desbloquear um novo distintivo pode mudar com o preço do token."

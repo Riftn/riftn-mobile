@@ -125,7 +125,7 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
         if (!cancelled) setCheck(result);
       })
       .catch((err: Error) => {
-        if (!cancelled) setCheck({ receiveAddress: debouncedAddress, ok: false, problem: err.message });
+        if (!cancelled) setCheck({ receiveAddress: debouncedAddress, ok: false, problem: errorLine(err) });
       });
     return () => {
       cancelled = true;

@@ -61,7 +61,7 @@ import StagesChart from "./StagesChart";
 import TalksChart from "./TalksChart";
 import { useStages } from "../../context/StageContext";
 import { isTalk } from "../../libs/music-talks";
-import ChartShelf, { type ChartShelfRow } from "./ChartShelf";
+import ChartShelf, { ChartOrders, type ChartShelfRow } from "./ChartShelf";
 import { useChartSearch } from "../../hooks/useChartSearch";
 import RadioStage from "./RadioStage";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
@@ -91,7 +91,7 @@ import PageContentSkeleton from "../common/PageContentSkeleton";
 import CompactVideoCardSkeleton from "../Home/CompactVideoCardSkeleton";
 import { SceneGlass } from "../page/tileGlass";
 import LoadErrorState from "../ui/LoadErrorState";
-import { PageEmpty, useSideGap } from "../page/PageKit";
+import { PageEmpty, PageTabs, PaneRow, useFlatPage, useSideGap } from "../page/PageKit";
 
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
@@ -137,6 +137,8 @@ export interface MusicFeedProps {
   onScrollEnd?: () => void;
   onRefresh?: () => void;
   feedRef?: React.MutableRefObject<MusicFeedHandle | null>;
+  /** On a page of its own: the tabs every other page has, not Home's chips. */
+  page?: boolean;
 }
 
 // ── Shelves ─────────────────────────────────────────────────────────────────
@@ -161,8 +163,9 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   onScrollEnd,
   onRefresh,
   feedRef,
+  page = false,
 }) => {
-  const scroller = useAppTheme().theme === "scroller", side = useSideGap();
+  const scroller = useAppTheme().theme === "scroller", side = useSideGap(), flat = useFlatPage();
   const reading = useRef(false);
   const beginScroll = useCallback(() => {
     reading.current = true;
@@ -289,6 +292,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   );
 
   const stations: RadioStation[] = isSearchingRadio ? searchedStations : genreStations;
+  const noStations = stations.length === 0;
   const loadingStations = isSearchingRadio ? loadingSearch : loadingGenre;
   const retryStations = isSearchingRadio ? (searchFailed ? refetchSearch : undefined) : genreFailed ? refetchGenre : undefined;
 
@@ -446,10 +450,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         return {
           data: stations as any[],
           keyExtractor: (item: any) => item.stationuuid,
-          renderItem: ({ item }: ListRenderItemInfo<any>) => (
-            <View style={[styles.rowWrap, { paddingHorizontal: side }]}>
-              <RadioStationCard station={item} variant="row" />
-            </View>
+          renderItem: ({ item, index }: ListRenderItemInfo<any>) => (
+            <PaneRow first={index === 0 && isSearchingRadio} last={index === stations.length - 1}>
+              <View style={{ paddingHorizontal: flat ? 16 : 12 }}>
+                <RadioStationCard station={item} variant="row" />
+              </View>
+            </PaneRow>
           ),
         };
       case "talks":
@@ -475,7 +481,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       default:
         return { data: [] as any[], keyExtractor: (_: any, i: number) => String(i), renderItem: () => null };
     }
-  }, [tab, videoItems, stations, renderShelf, videoDrawn, side, stagesOn, renderTalk]);
+  }, [tab, videoItems, stations, renderShelf, videoDrawn, flat, isSearchingRadio, stagesOn, renderTalk]);
 
   const listHeader = useMemo(
     () => (
@@ -486,6 +492,14 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
         {/* Guarded like the shelves: these rows overflow the screen, and a drag
             along them would otherwise turn the feed page instead. */}
+        {page ? (
+          <PageTabs<MusicSubTab>
+            tabs={SUB_TABS.map((item) => ({ id: item.value, label: t(item.label) }))}
+            value={tab}
+            onChange={setTab}
+            style={styles.pageTabs}
+          />
+        ) : (
         <GuardedRow>
         <FlatList
           data={SUB_TABS}
@@ -518,9 +532,10 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           }}
         />
         </GuardedRow>
+        )}
 
         {tab === "radio" && (
-          <View style={styles.radioChrome}>
+          <View style={isSearchingRadio && styles.radioChrome}>
             <View style={[styles.searchWrap, { marginHorizontal: side }, searchMaterial.surface]}>
               <SceneGlass />
               <Icon name="Search" size={15} color="rgba(255,255,255,0.4)" />
@@ -542,40 +557,25 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               )}
             </View>
 
-            {!isSearchingRadio && (
-              <GuardedRow>
-              <FlatList
-                data={RADIO_GENRES as unknown as { id: RadioGenreId; label: string }[]}
-                keyExtractor={(g) => g.id}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[styles.genreRow, { paddingHorizontal: side }]}
-                renderItem={({ item }) => {
-                  const active = genre === item.id;
-                  return (
-                    <TouchableOpacity
-                      onPress={() => setGenre(item.id)}
-                      style={[styles.genrePill, active && styles.genrePillOn]}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                    >
-                      <Text style={[styles.genreText, active && styles.genreTextOn]}>
-                        {item.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                }}
-              />
-              </GuardedRow>
-            )}
-
             {/* Hearted stations first; hidden while searching and until the first heart. */}
             {!isSearchingRadio && <RadioFavoritesRow style={styles.favorites} inset={side} />}
+
+            {/* Over a picture the genres stand on the same pane as the stations. */}
+            {!isSearchingRadio && (
+              <View style={styles.genres}>
+                <PaneRow first last={noStations}>
+                  <View style={{ paddingTop: flat ? 0 : 10, paddingHorizontal: (flat ? 16 : 12) - FEED_SIDE }}>
+                    <ChartOrders sorts={RADIO_GENRES.map((g) => ({ value: g.id, label: g.label }))} sort={genre} onSort={setGenre} />
+                  </View>
+                </PaneRow>
+              </View>
+            )}
+
           </View>
         )}
       </View>
     ),
-    [headerInset, tab, search, genre, isSearchingRadio, t, setSearch],
+    [headerInset, tab, search, genre, isSearchingRadio, t, setSearch, page, noStations, flat],
   );
 
   const listEmpty = useMemo(() => {
@@ -785,9 +785,6 @@ const styles = StyleSheet.create({
   listContent: {
     paddingBottom: TAB_BAR_PAGE_END,
   },
-  rowWrap: {
-    paddingHorizontal: FEED_SIDE,
-  },
   // Web: `px-2 pb-2` around `flex gap-1.5 pl-1 py-1`.
   subTabRow: {
     gap: 6,
@@ -819,11 +816,11 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
   favorites: {
-    paddingTop: 4,
+    paddingTop: 14,
     paddingBottom: 8,
   },
   radioChrome: {
-    paddingBottom: 6,
+    paddingBottom: 12,
   },
   searchWrap: {
     marginHorizontal: FEED_SIDE,
@@ -844,29 +841,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     padding: 0,
   },
-  genreRow: {
-    gap: 8,
-    paddingHorizontal: FEED_SIDE,
-    paddingVertical: 10,
+  pageTabs: {
+    marginBottom: 12,
   },
-  genrePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
-  genrePillOn: {
-    borderColor: "rgba(255,255,255,0.22)",
-    backgroundColor: "rgba(255,255,255,0.12)",
-  },
-  genreText: {
-    color: "rgba(255,255,255,0.5)",
-    fontSize: 12,
-  },
-  genreTextOn: {
-    color: "#FFFFFF",
+  genres: {
+    paddingTop: 12,
+    marginBottom: 0,
   },
   loader: {
     paddingVertical: 24,

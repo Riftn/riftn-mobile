@@ -9,6 +9,7 @@ import { useSilenceOnRelease } from '../../hooks/useSilenceOnRelease';
 import { useTranslation } from 'react-i18next';
 import { shouldSendSupportProgress, supportedWatchDelta } from '../../libs/support-watch';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
+import { errorLine } from '../../libs/friendly-error';
 
 interface SupportAd { supportSessionId: string; mediaUrl: string; headline: string; advertiser: string; creatorShareUsd: number }
 
@@ -89,7 +90,7 @@ function CreatorSupportAd({ postId, wallet, quiet = false }: { postId: number; w
         setMessage(t('creatorSupport.noAds')); return;
       }
       setAd(next);
-    } catch (error) { setMessage(error instanceof Error ? error.message : t('creatorSupport.loadError')); }
+    } catch (error) { setMessage(errorLine(error, t('creatorSupport.loadError'))); }
     finally { setLoading(false); }
   };
   if (!open) return <Pressable accessibilityRole="button" hitSlop={6} onPress={() => { setOpen(true); void start(); }} style={{ minHeight: 40, justifyContent: 'center' }}>
