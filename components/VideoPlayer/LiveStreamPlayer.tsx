@@ -2074,9 +2074,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const handle = (creator?.username as string | undefined) || "";
     return {
       streamId,
-      // The light copy is kept running by this screen's asks, which stop
-      // when it closes, so the small window takes the full stream.
-      url: lightOn ? buildHlsFromPlayback(playbackId, streamEntity?.provider) || effectiveVideoUrl : effectiveVideoUrl,
+      // A weak line that needed the light copy here needs it there too; the
+      // small window keeps asking for it.
+      url: effectiveVideoUrl,
+      otherUrl: lightOn ? buildHlsFromPlayback(playbackId, streamEntity?.provider) : lightPick === "source" ? null : lightUrl,
       title: resolvedTitle,
       host: handle ? `@${handle}` : ((creator?.displayName as string | undefined) || ""),
       avatar: getAvatarUrl(creator?.avatarImageUrl) || undefined,

@@ -19,6 +19,12 @@ export interface LiveMini {
   streamId: string;
   /** HLS ladder for this phone (AAC copy on iPhone). */
   url: string;
+  /**
+   * The same live at the other weight: the full stream while `url` is the light
+   * copy, the light copy while it is the full one. The window moves to it when
+   * `url` gives no picture.
+   */
+  otherUrl?: string | null;
   title: string;
   host: string;
   avatar?: string;
@@ -51,6 +57,10 @@ const notify = () => { version++; listeners.forEach(listener => listener()); };
 
 export const getLiveMini = () => current;
 export const liveMiniOwnsPlayer = (url: string | null | undefined) => !!url && current?.url === url;
+/** The broadcast behind a live's address, whichever of its copies it names. */
+const broadcastOf = (url: string | null | undefined) => url?.replace(/-(?:lo|aac)(?=\/[^/]+\.m3u8)/, "");
+/** Whether the small window shows this live, in any of its copies. */
+export const liveMiniShows = (url: string | null | undefined) => !!url && broadcastOf(current?.url) === broadcastOf(url);
 export const getLiveMiniVersion = () => version;
 export const subscribeLiveMini = (listener: () => void) => {
   listeners.add(listener);
@@ -124,6 +134,15 @@ export function trackSteadyPlayback() {
 
 export function setLiveMiniPlayer(url: string, next: VideoPlayer): void {
   if (liveMiniOwnsPlayer(url)) player = next;
+}
+
+/** `from` gives no picture: go on with the other copy of the same live. */
+export function swapLiveMiniCopy(from: string): void {
+  if (!current?.otherUrl || current.url !== from) return;
+  try { player?.pause(); } catch {}
+  player = null;
+  current = { ...current, url: current.otherUrl, otherUrl: from };
+  notify();
 }
 
 /** Hands the audience seat back to a viewer that is taking over again. */

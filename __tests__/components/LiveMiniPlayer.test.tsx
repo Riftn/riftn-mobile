@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, render } from '@testing-library/react-native';
 import LiveMiniPlayerHost from '../../components/LiveViewer/LiveMiniPlayer';
-import { closeLiveMini, openLiveMini } from '../../libs/live-mini';
+import { closeLiveMini, getLiveMini, openLiveMini } from '../../libs/live-mini';
 
 const mockPlayer = {
   playing: false, status: 'loading', currentTime: 0, muted: true, staysActiveInBackground: false,
@@ -52,6 +52,12 @@ jest.mock('../../libs/audioFocus', () => ({ requestAudioFocus: jest.fn(), releas
 jest.mock('../../libs/visualActivity', () => ({ useCallInProgress: () => false, visualActivity: { isCallBusy: () => false } }));
 jest.mock('../../libs/stream-presence', () => ({}));
 jest.mock('../../libs/sharedLivePlayer', () => ({ useSharedLivePlayer: () => mockPlayer }));
+const mockReady = jest.fn((_url: string) => Promise.resolve(true));
+const mockKeep = jest.fn((_url: string) => () => {});
+jest.mock('../../libs/liveLightCopy', () => ({
+  isLightCopyUrl: (url: string) => url.includes('-lo/'),
+  keepLightCopy: (url: string) => mockKeep(url), waitForLightCopy: (url: string) => mockReady(url),
+}));
 jest.mock('../../libs/live-source', () => ({ pendingLiveSource: () => undefined }));
 jest.mock('../../libs/pictureInPicture', () => ({ isPictureInPicturePlayer: () => false }));
 jest.mock('../../libs/in-app-video-mini', () => ({ closeInAppVideoMini: jest.fn() }));
@@ -106,4 +112,40 @@ it('leaves WebRTC alone for a viewer whose own player already runs', () => {
   expect(mockWhep.mock.calls.some(([options]) => options.enabled)).toBe(false);
   expect(bridging()).toBe(false);
   expect(mockPlayer.muted).toBe(false);
+});
+
+const full = 'https://x/abc/index.m3u8';
+const light = 'https://x/abc-lo/index.m3u8';
+const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+it('keeps the light copy running for a weak line', () => {
+  open({ url: light, otherUrl: full });
+  expect(mockKeep).toHaveBeenCalledWith(light);
+  pass(20, true);
+  expect(getLiveMini()?.url).toBe(light);
+});
+
+it('moves to the light copy when the full stream gives no picture', async () => {
+  mockPicture = false;
+  open({ url: full, otherUrl: light });
+  pass(9, false);
+  await settle();
+  expect(mockReady).toHaveBeenCalledWith(light);
+  expect(getLiveMini()?.url).toBe(light);
+  expect(getLiveMini()?.otherUrl).toBe(full);
+});
+
+it('goes back to the full stream when the light copy stops', async () => {
+  mockPicture = false;
+  open({ url: light, otherUrl: full });
+  pass(9, false);
+  await settle();
+  expect(getLiveMini()?.url).toBe(full);
+});
+
+it('stays put while the live over WebRTC carries the picture', async () => {
+  open({ url: full, otherUrl: light, webrtcOnScreen: true });
+  pass(12, false);
+  await settle();
+  expect(getLiveMini()?.url).toBe(full);
 });
