@@ -7637,7 +7637,6 @@
     "kindImage": "Quadri",
     "tileSourceKind": "{{source}} · {{kind}}",
     "reviewTitle": "Controlla prima di pubblicare",
-    "reviewSubtitle": "Da {{source}}, come {{kind}}",
     "reviewName": "Titolo",
     "reviewNamePlaceholder": "Lascia vuoto per mantenere il titolo originale",
     "reviewDescription": "Descrizione",

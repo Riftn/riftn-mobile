@@ -58,7 +58,7 @@ import {
   queueConverterImport,
   type ConverterImport,
 } from '../services/converter.service';
-import CustomSwitch from '../components/ui/CustomSwitch';
+import { SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import GlassModal from '../components/ui/GlassModal';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
@@ -143,7 +143,6 @@ function ConverterSession() {
   const [reviewRotation, setReviewRotation] = useState<0 | 90 | 180 | 270>(0);
   const [reviewMuted, setReviewMuted] = useState(false);
   const [reviewMusic, setReviewMusic] = useState(false);
-  const [reviewSource, setReviewSource] = useState<string | null>(null);
   const [reviewIsLive, setReviewIsLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [imports, setImports] = useState<ConverterImport[]>([]);
@@ -390,14 +389,12 @@ function ConverterSession() {
       setReviewRotation(0);
       setReviewMuted(false);
       setReviewMusic(isYouTubeMusicLink(rawUrl));
-      setReviewSource(null);
       setReviewIsLive(false);
       setReviewLoading(true);
       previewConverterImport(rawUrl)
         .then(p => {
           setReviewName(p.title || '');
           setReviewDescription(p.description || '');
-          setReviewSource(p.sourceLabel || null);
           setReviewIsLive(Boolean(p.isLive));
         })
         // Deliberately silent: the sheet is already usable and a toast about
@@ -772,19 +769,12 @@ function ConverterSession() {
             down to a strip at the bottom of the screen (just the spinner
             showing) the moment Import was pressed. */}
         <View>
-          <View className="px-5 pt-4 pb-3 flex-row items-center justify-between border-b border-white/10">
-            <Text className="text-white font-bold text-base">{t('converter.reviewTitle')}</Text>
+          <View className="px-5 pt-4 flex-row items-center justify-between">
+            <Text className="text-white font-bold text-lg">{t('converter.reviewTitle')}</Text>
             {reviewLoading && <ActivityIndicator size="small" color="#F4F4F5" />}
           </View>
 
-          <View className="px-5 pt-3 gap-3">
-            <Text className="text-theme-neutrals-500 text-xs">
-              {t('converter.reviewSubtitle', {
-                source: reviewSource || t('converter.thatSource'),
-                kind: t(`converter.kind${mediaKind[0].toUpperCase()}${mediaKind.slice(1)}`),
-              })}
-            </Text>
-
+          <View className="px-5 pt-3 pb-4 gap-3">
             <View className="gap-1.5">
               <Text className="text-theme-neutrals-400 text-xs">{t('converter.reviewName')}</Text>
               <TextInput
@@ -816,26 +806,16 @@ function ConverterSession() {
               <View className="flex-row items-center gap-2">
                 <Icon name="RotateCw" size={18} color="#a1a1aa" />
                 {([0, 90, 180, 270] as const).map(degrees => (
-                  <Pressable key={degrees} onPress={() => setReviewRotation(degrees)} accessibilityRole="button" accessibilityLabel={`${degrees}°`} accessibilityState={{ selected: reviewRotation === degrees }} className="flex-1 h-11 rounded-[10px] items-center justify-center" style={{ backgroundColor: reviewRotation === degrees ? 'rgba(255,255,255,0.15)' : 'transparent' }}>
-                    <Text className="text-theme-neutrals-50">{degrees}°</Text>
+                  <Pressable key={degrees} onPress={() => setReviewRotation(degrees)} accessibilityRole="button" accessibilityLabel={`${degrees}°`} accessibilityState={{ selected: reviewRotation === degrees }} className="flex-1 h-11 rounded-[10px] items-center justify-center" style={{ backgroundColor: reviewRotation === degrees ? '#ffffff' : 'transparent' }}>
+                    <Text className="text-sm font-medium" style={{ color: reviewRotation === degrees ? '#000000' : '#d4d4d8' }}>{degrees}°</Text>
                   </Pressable>
                 ))}
               </View>
             )}
             {mediaKind === 'video' && (
-              <Pressable
-                onPress={() => setReviewMuted(!reviewMuted)}
-                accessibilityRole="button"
-                accessibilityLabel={reviewMuted ? t('converter.keepSound') : t('converter.removeSound')}
-                className="w-11 h-11 rounded-[10px] items-center justify-center"
-              >
-                <Icon name={reviewMuted ? "VolumeX" : "Volume2"} size={20} color="#a1a1aa" />
-              </Pressable>
-            )}
-            {mediaKind === 'video' && (
-              <View className="flex-row items-center justify-between min-h-[44px]">
-                <Text className="text-theme-neutrals-50 text-sm font-medium">{t('converter.musicVideo')}</Text>
-                <CustomSwitch value={reviewMusic} onValueChange={setReviewMusic} accessibilityLabel={t('converter.musicVideo')} />
+              <View className="-mx-4">
+                <SettingsToggleRow icon="Volume2" label={t('converter.keepSound')} value={!reviewMuted} onValueChange={(on) => setReviewMuted(!on)} />
+                <SettingsToggleRow icon="Music" label={t('converter.musicVideo')} value={reviewMusic} onValueChange={setReviewMusic} />
               </View>
             )}
             {reviewIsLive && (

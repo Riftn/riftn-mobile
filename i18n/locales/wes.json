@@ -7449,7 +7449,6 @@
     "kindImage": "Picha",
     "tileSourceKind": "{{source}} · {{kind}}",
     "reviewTitle": "Check am bifo you post",
-    "reviewSubtitle": "From {{source}}, as {{kind}}",
     "reviewName": "Title",
     "reviewNamePlaceholder": "Leave am empty fo keep di original title",
     "reviewDescription": "Description",

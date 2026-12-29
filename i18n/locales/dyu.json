@@ -1583,7 +1583,6 @@
     "0adb88e2f237": "Ka ban",
     "0bc4fc1e0442": "Jaa-kɛlɛn fila-naani n'a fɔ ka nɔgɔya",
     "0c08345acca1": "Mɔgɔ minw be se ka filɛli kɛ, ka kuma ani ka kuma, olu be se ka to ka filɛli kɛ. O la, a be se ka kɛ ko a be se ka fanga sɔrɔ ka tɛmɛ a ka fanga kan.",
-    "0d59864b14b3": " kbps ka koo",
     "0db04baa8422": "O ye ka mɔgɔ caaman dɛmɛ u ka se ka koo caaman faamu.",
     "0dbd9ab3c07a": "Kala Lagaw Ya - Tokens",
     "0dc33a06c7ba": "Video ni kumakanw ani a daminɛ ka taga a laban",
@@ -1652,7 +1651,6 @@
     "31b471215872": "Ɲɛminɛbaga",
     "31fbef162594": "Ka to ka taga",
     "32bb1a843217": "Mɔgɔw wele link fɛ",
-    "3325c2b56f2b": "O ye",
     "3356505b6f4d": "Dɔnkili bɛɛ ni kan ni dɔnkili fɔli",
     "3385bf19ecf6": "Jatew n’u bɛ taga (a bɛ ni jatew ye)",
     "344b4271ca01": "Bɛɛw bɛ i kɔ",
@@ -1883,7 +1881,6 @@
     "93100fc44c0a": "Mɔgɔtɔgɔ",
     "93355a336fb2": "O kɛnɛ bɔli tora ka teli",
     "942087cc2d41": "Ka segi ka na",
-    "94a6a84d8cbc": "Solscan ka koo",
     "94ea9b1d33a0": "Fɛɛn min ka di mɔgɔ ye, o ye",
     "970971377727": "Hailuo ka teli, a ka fɔɔ",
     "97ab5d0657d3": "Spam wala walasa kɔnɔko",
@@ -1960,7 +1957,6 @@
     "b534bb26caf1": "Cyberpunk ka sira",
     "b5893515b61f": "Typographie kɛrɛmafɛn kɔrɔbɔlen poster kɔnɔ",
     "b5b2b23163a8": "Russie ka mafiyɛndenw",
-    "b602b7029be6": "Pt ka koo",
     "b64ac05f17e6": "A be to niin na",
     "b6c1d862f9f7": "Bɔt",
     "b6ce788d9786": "Kɔrɔbɔ",
@@ -2002,7 +1998,6 @@
     "c1cc166082bf": "Fisiki ni mɔgɔ hakili cogo",
     "c21bea0c6d59": "Ɲɛtaa fɛ",
     "c2e1e173fbc9": "Sɛbɛnni daminɛna",
-    "c40c747ee79e": "Fari",
     "c553678c42d5": "O jaabi ye {{value1}}",
     "c5a1d3b9268d": "ByteDance model kura, a ka fisa ani kan fɔlen ka fisa",
     "c5bf66554c8f": "Sɛbɛnni daminɛ tɛ se ka kɛ",
@@ -2014,7 +2009,6 @@
     "c72a1f046be5": "Ka fɛɛn dɔ dilan",
     "c749c07a8785": "Fara n’a kan bɔ tɛ se ka kɛ",
     "c75004c6a69c": "I ka kaan min ka di i ye, i ka lɛtɛrɛw, biosw ani kumaden dɔw bayɛlɛma o kaan na. I be se k'i ka kaan lɔn i yɛrɛ ma wala i be se k'a bila a la i yɛrɛ ma.",
-    "c7bf4bbdbcd8": "O ye kooba ye.",
     "c7d6eda2cce9": "Ne tɛ se ka o kɛ",
     "c7ea1b9c02fb": "N'tɛ se ka fɛɛri ɲinini lasigi",
     "c86fdb55e2fa": "O ye kumakanw ye.",
@@ -2625,7 +2619,7 @@
     "market": "Sugu",
     "earnings": "Tɔnɔw",
     "activity": "Kɛcogo",
-    "playcoins": "Tulon wari",
+    "playcoins": "PlayCoins",
     "nfts": "NFT",
     "fractions": "Tilaw",
     "home": "Kɛnɛ",
@@ -5263,7 +5257,6 @@
     "yourApplication": "I ka baara ɲinini",
     "fullName": "Tɔgɔ dafalen",
     "email": "E-mail fɛ",
-    "telegram": "Telewisɔn",
     "instagram": "Instagram",
     "linkedin": "LinkedIn",
     "otherSocials": "Social wɛrɛw",
@@ -6980,7 +6973,6 @@
   "liveChat": {
     "attachTitle": "I ka ci dɔ fara i ka ci dɔ kan",
     "attachPhoto": "O ye foto ɲuman ye",
-    "attachGif": "GIF ka koo",
     "attachEmoji": "Emoji ka koo",
     "removeAttachment": "Ka taga ni a ye",
     "attachFailed": "Ne tɛ se ka n ka fotogwɛlɛsi to yen.",
@@ -7270,7 +7262,6 @@
     "kindAudio": "Aw ye mɛnni kɛ",
     "tileSourceKind": "{{source}} · {{kind}}",
     "reviewTitle": "Ka kɔn ka sɛbɛri kɛ",
-    "reviewSubtitle": "{{source}}, as {{kind}}",
     "reviewName": "O ye tɔgɔ ye",
     "reviewNamePlaceholder": "A to a ka kɛ yɔrɔ lakolon ye walisa a ka to a ka sɛbɛ fɔlɔ kɔnɔ",
     "reviewDescription": "Ɲɛjiracogo",
@@ -9957,8 +9948,7 @@
     },
     "rail": {
       "elements": "Fɛnw",
-      "layers": "Kɔrɔw",
-      "agent": "O ye"
+      "layers": "Kɔrɔw"
     },
     "blend": {
       "normal": "Cogo gansan",
@@ -12504,7 +12494,6 @@
     "transferredConfirming": "I ka tagamasiɲɛw yɛlɛmana. An bena a fɔ ko an ye wari min sara, an bena o sara joona joona."
   },
   "emojiPicker": {
-    "tabGif": "GIF ka koo",
     "searchEmoji": "Emoji ɲini",
     "noEmoji": "Emoji si ma sɔrɔ",
     "searchResults": "Ɲinini jaabiw",
@@ -13297,7 +13286,6 @@
     "statusGraduating": "Kalanfaw ka kalanw",
     "submitting": "A bɛ ci…",
     "supplySold": "Fɛɛn min be feere",
-    "telegram": "Telewisɔn",
     "tickerHint": "2–8 chars, A–Z, 0–9",
     "tradeFailed": "Tɔɔrɔ min be sɔrɔ o la",
     "trending": "Kɔrɔbɔ",
@@ -13410,7 +13398,6 @@
     "seats_one": "{{count}} ijoko",
     "seats_other": "{{count}} ijoko",
     "earlyAccess": "O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka",
-    "sso": "O ye kooba ye.",
     "seePremiumPlans": "O la, an ka kan ka wari caaman sɔrɔ."
   },
   "connect": {
