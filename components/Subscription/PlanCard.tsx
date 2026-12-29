@@ -1,4 +1,5 @@
 import StatusWord from "../ui/StatusWord";
+import { WebPurchaseWords } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { Trans, useTranslation } from "react-i18next";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -422,10 +423,13 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
             </View>
           ) : !DIGITAL_PURCHASES_ENABLED && !tokenPay.on ? (
             /* The App Store build shows the plan but cannot sell it (3.1.1). */
-            <View style={[s.editBtn, { opacity: 0.6 }]}>
-              <Icon name="Clock" size={14} color="#808089" />
-              <Text style={[s.editBtnText, { color: "#808089" }]}>{t("storefront.unavailable")}</Text>
-            </View>
+            <>
+              <View style={[s.editBtn, { opacity: 0.6 }]}>
+                <Icon name="Clock" size={14} color="#808089" />
+                <Text style={[s.editBtnText, { color: "#808089" }]}>{t("storefront.unavailable")}</Text>
+              </View>
+              {creatorAddress ? <WebPurchaseWords path={`/${creatorAddress}`} style={{ textAlign: "center" }} /> : null}
+            </>
           ) : !published || !isBuyable ? (
             /* A draft can't be bought, so say so instead of offering a button
                that fails. */

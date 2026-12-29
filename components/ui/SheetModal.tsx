@@ -1,3 +1,4 @@
+import { noteWork } from "../../libs/workNotes";
 import React, { useEffect, useRef, useState } from "react";
 import { Modal, Platform, StyleSheet, useWindowDimensions, View, type ModalProps } from "react-native";
 import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -45,6 +46,7 @@ export default function SheetModal({ visible = false, dim, backdrop, onRise, chi
   const last = useRef(children);
   if (visible) last.current = children;
 
+  useEffect(() => { if (visible) noteWork("open sheet"); }, [visible]);
   useEffect(() => {
     if (!slides) {
       if (!visible) setMounted(false);

@@ -16,6 +16,7 @@ import { ChromeFill } from "../common/ViewerChrome";
 import { TokenText } from "../common/TokenAmount";
 import { useAuthActions } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
+import { WebPurchaseWords } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { tokenSlot } from "../../libs/token-label";
@@ -101,6 +102,7 @@ export default function ReelLockSlide({ item, cover, isActive, action, onOpen }:
         <View style={styles.badge}><ChromeFill top radius={16} /><Icon name="Lock" size={24} color="#fff" /></View>
         <Text style={styles.title}>{t("profile.lockedPost", "Locked post")}</Text>
         <Text style={styles.line}><TokenText size={14} text={line} /></Text>
+        {!sellable && <WebPurchaseWords path={`/app/post/${tokenId}`} />}
         {sellable && <View style={{ marginTop: 16 }}>
           {action(subscribers ? t("subscriptions.subscribe") : t("walletSetup.unlock"), press)}
         </View>}

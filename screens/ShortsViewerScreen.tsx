@@ -1774,8 +1774,11 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     // while it was already playing (dragged in) could run with none arriving,
     // its bar parked at the start under a moving picture. Read the clock
     // directly whenever the ticks go quiet.
+    // Twice in a row: after a busy moment the waiting ticks come in first.
+    let quiet = 0;
     const fallback = setInterval(() => {
-      if (Date.now() - heardAt < CLOCK_QUIET_MS) return;
+      quiet = Date.now() - heardAt < CLOCK_QUIET_MS ? 0 : quiet + 1;
+      if (quiet < 2) return;
       try { if (player.playing) show(player.currentTime); } catch {}
     }, 300);
     return () => {

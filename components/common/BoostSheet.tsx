@@ -45,6 +45,7 @@ import { superpowerErrorText } from "../../libs/superpower-error-text";
 import SuperPowerIcon from "./SuperPowerIcon";
 import { appLocale, formatShortAgo } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
+import { WebPurchaseWords } from "./WebPurchaseLink";
 import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { localizeSuperPower } from "../../i18n/superpower-copy";
 import PageContentSkeleton from "./PageContentSkeleton";
@@ -216,6 +217,7 @@ export default function BoostSheet({
             <Text className="text-center text-sm text-white">
               {TOKEN_SPENDING_ENABLED ? t("superpowers.intro") : t("storefront.unavailable")}
             </Text>
+            {!TOKEN_SPENDING_ENABLED && <WebPurchaseWords path="/superpowers" />}
             {TOKEN_SPENDING_ENABLED && <Pressable
               onPress={() => setBuyOpen(true)}
               className="rounded-[10px] border border-white/20 px-5 py-3"

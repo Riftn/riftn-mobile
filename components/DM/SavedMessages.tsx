@@ -9,6 +9,7 @@ import SwipeBackBoundary from '../common/SwipeBackBoundary';
 import SwipeBackScroll from '../common/SwipeBackScroll';
 import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
+import { BACK_TO_TOP_SCREENS, BackToTop } from '../ui/BackToTop';
 import Avatar from '../common/Avatar';
 import { getAvatarUrl } from '../../libs/misc';
 import { SAVED_SORT_KEY, moveSavedChat, orderSavedChats, parseSavedSort, type SavedSort } from '../../libs/saved-sort';
@@ -129,6 +130,8 @@ const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justify
 export default function SavedMessages({ address, chats, open, onClose, onMessage, initialText }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const page = useRef<ScrollView>(null);
+  const [farDown, setFarDown] = useState(false);
   const { isLight, pageColors, skin } = useAppTheme();
   const queryClient = useQueryClient();
   /** The folder being looked at; null = the top level. */
@@ -384,7 +387,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           } />
         {/* Linked to the swipe back: on iOS the list's own pan would cancel it. */}
         <SwipeBackScroll>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
+        <ScrollView ref={page} scrollEventThrottle={32} onScroll={({ nativeEvent: e }) => setFarDown(e.contentOffset.y > e.layoutMeasurement.height * BACK_TO_TOP_SCREENS)} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
           {!folderId && !naming && (
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 8, marginBottom: 8, borderRadius: 16, backgroundColor: isLight ? '#0000000D' : '#FFFFFF12' }}>
               <TextInput testID="saved-message-input" accessibilityLabel={title} multiline maxLength={4000}
@@ -452,6 +455,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
         </ScrollView>
         </SwipeBackScroll>
+        <BackToTop show={farDown} bottom={insets.bottom + 24} onPress={() => page.current?.scrollTo({ y: 0, animated: true })} />
         <GlassModal visible={!!sheet} onClose={() => setSheet(null)} presentation="bottom" surface="theme">
           <View testID="saved-sheet" style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 12 }}>
             {!!sheet && <Text style={{ color: MUTED, fontSize: 13, fontWeight: '600', paddingBottom: 4 }} numberOfLines={1}>{sheet.title}</Text>}

@@ -16,6 +16,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Blur, Canvas, ColorMatrix, Group, Image, LinearGradient, Paint, Rect, rect, useImage, vec, type SkImage } from '@shopify/react-native-skia';
 import { Easing, makeMutable, withTiming, type SharedValue } from 'react-native-reanimated';
+import { toldPlace } from '../../libs/playerPlace';
 import { storyboardOffset, type Storyboard } from '../../libs/storyboard';
 
 export type WideFillLook = 'glow' | 'floor';
@@ -78,7 +79,7 @@ interface Props {
   poster?: string | null;
   storyboard?: Storyboard;
   /** The player to follow; only read while `live`. */
-  player?: { currentTime?: number } | null;
+  player?: { currentTime: number } | null;
   live: boolean;
 }
 
@@ -92,7 +93,7 @@ export default function WideVideoFill({ look, width, height, picture, poster, st
     if (!live || !player || !(step > 0)) return;
     const read = () => {
       let now = 0;
-      try { now = player.currentTime ?? 0; } catch {}
+      try { now = toldPlace(player) ?? 0; } catch {}
       const slot = Math.floor(now / step) * step;
       setSecond(prev => (prev === slot ? prev : slot));
     };
