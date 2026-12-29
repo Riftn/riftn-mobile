@@ -1,6 +1,6 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import BaseIcon from "../assets/chains/base-icon.png";
-import EthIcon from "../assets/chains/ethereum-icon.png";
+import EthIcon from "../assets/tokens/ETH.png";
 import BnbIcon from "../assets/chains/bnb-icon.png";
 import BnbTestnet from "../assets/chains/bnb-icon.png";
 import GorliTestnet from "../assets/chains/gorli-icon.png";

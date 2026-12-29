@@ -387,7 +387,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
                 <View style={[styles.swatch, empty && styles.swatchNone, on && styles.swatchOn]}>
                   {item?.kind === "photo" && !photoSrc ? <Icon name="Plus" size={22} color="#FFFFFF" /> : <PostBgLayer bg={look} active={on} />}
                 </View>
-                <Text numberOfLines={1} style={styles.tileText}>{item ? t(`postBg.names.${item.id}`, item.name) : scope === "post" ? t("postBg.sameAsProfile") : t("postBg.none", "None")}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.tileText}>{item ? t(`postBg.names.${item.id}`, item.name) : scope === "post" ? t("postBg.sameAsProfile") : t("postBg.none", "None")}</Text>
               </Pressable>
             );
           }}

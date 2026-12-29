@@ -54,6 +54,7 @@ let lastShown: Shown | null = null;
 
 type Row = Community & { _section?: string; _role?: string; _beside?: Row };
 const NO_ROWS: Row[] = [];
+const TOP_GAP = <View style={{ height: 12 }} />;
 const shownFor = (wallet: string): Shown | null => (lastShown && lastShown.wallet === wallet ? lastShown : null);
 
 const CommunitiesScreen: React.FC = () => {
@@ -250,6 +251,8 @@ const CommunitiesScreen: React.FC = () => {
         // on a result only dismissed the keyboard.
         keyboardShouldPersistTaps="handled"
         removeClippedSubviews={false}
+        // The first row stands clear of the line under the tabs.
+        ListHeaderComponent={TOP_GAP}
         refreshControl={
           <DeHubRefreshControl
             refreshing={refreshing}
@@ -271,8 +274,8 @@ const CommunitiesScreen: React.FC = () => {
           listLoading ? (
             <View accessibilityLabel={t("common.loading", "Loading")}>
               {tiles ? <CommunityTilesLoading /> : [0, 1, 2, 3, 4].map((i) => (
-                <View key={i} className="flex-row items-center bg-theme-neutrals-800 rounded-2xl p-3 mb-3" style={[{ opacity: 0.6 }, openRow]}>
-                  <View className="bg-theme-neutrals-700 rounded-xl" style={{ width: 52, height: 52 }} />
+                <View key={i} className="flex-row items-center bg-theme-neutrals-800 rounded-xl p-3 mb-2" style={[{ opacity: 0.6 }, openRow]}>
+                  <View className="bg-theme-neutrals-700 rounded-xl" style={{ width: 48, height: 48 }} />
                   <View className="flex-1 ml-3">
                     <View className="bg-theme-neutrals-700 rounded" style={{ height: 12, width: "55%", marginBottom: 8 }} />
                     <View className="bg-theme-neutrals-700 rounded" style={{ height: 10, width: "80%" }} />

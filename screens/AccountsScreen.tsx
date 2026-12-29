@@ -105,7 +105,7 @@ const AccountCard: React.FC<{
           price off the right edge. */}
       <View style={styles.cardMain}>
         <View style={styles.handleRow}>
-          <Text style={styles.handle} numberOfLines={1}>
+          <Text style={styles.handle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
             <Text style={styles.at}>@</Text>
             {listing.username}
           </Text>

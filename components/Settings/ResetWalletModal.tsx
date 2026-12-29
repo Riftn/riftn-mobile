@@ -103,7 +103,7 @@ const ResetWalletModal: React.FC<Props> = ({ visible, onClose, currentAddress })
             <AuthField
               value={password}
               onChangeText={setPassword}
-              placeholder={t("resetWallet.password", { defaultValue: "New wallet password (min {{count}} chars)", count: MIN_PASSWORD_LENGTH })}
+              placeholder={t("resetWallet.password", { defaultValue: "New password ({{count}}+ characters)", count: MIN_PASSWORD_LENGTH })}
               autoCapitalize="none"
               autoCorrect={false}
               secureTextEntry

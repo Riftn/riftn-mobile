@@ -1,6 +1,7 @@
 import React, { memo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import StatusWord from "../ui/StatusWord";
 import EntityCover from "../covers/EntityCover";
 import { storageImageSource } from "../../libs/cdnImage";
@@ -14,6 +15,7 @@ import CommunityDescription from "./CommunityDescription";
 import { ShareLinks } from "../../navigation/linking.config";
 import { holdPage } from "../../libs/item-menu";
 import { SceneGlass } from "../page/tileGlass";
+import { useFlatStyles, useSolidTop } from "../page/openPage";
 
 interface Props {
   community: Community;
@@ -26,6 +28,11 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
   const { t } = useTranslation();
   const { isMinimal, isLight, themeChoice, theme } = useAppTheme();
   const darkCover = theme === "immersive" && isLight;
+  // Legacy: the picture comes in from the right, so the words stand on the page.
+  // Dark Legacy has no box around a row either.
+  const { openRow } = useFlatStyles();
+  const page = useSolidTop();
+  const cover = [styles.bannerBg, page && styles.fadingCover, darkCover && { opacity: 1 }];
   const isOwner = role === "owner";
   // The banner fills the full-width row behind the text.
   const { width: rowWidth } = useWindowDimensions();
@@ -37,6 +44,7 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
       styles.card,
       darkCover && { backgroundColor: "#101010" },
       isMinimal && styles.minimalCard,
+      openRow,
       themeChoice === "colourful" && (grouped ? styles.group : styles.colourful),
     ]}>
       <SceneGlass />
@@ -46,13 +54,17 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
         {community.banner_url ? (
           <Image
             source={storageImageSource(community.banner_url, rowWidth)}
-            style={[styles.bannerBg, darkCover && { opacity: 1 }]}
+            style={cover}
             contentFit="cover"
           />
         ) : (
-          <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={[styles.bannerBg, darkCover && { opacity: 1 }]} />
+          <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" style={cover} />
         )}
-        <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
+        {page ? (
+          <LinearGradient colors={[page, page, isLight ? "hsla(0,0%,100%,0)" : "rgba(0,0,0,0)"]} locations={FADE_AT} start={FADE_FROM} end={FADE_TO} style={StyleSheet.absoluteFill} />
+        ) : (
+          <View style={[styles.bannerScrim, darkCover ? styles.coverShade : isLight && styles.bannerScrimLight]} />
+        )}
       </View>
       <View style={[styles.avatarWrap, themeChoice === "colourful" && styles.avatarRim]}>
         {community.avatar_url ? (
@@ -85,6 +97,10 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
   );
 };
 
+const FADE_AT = [0, 0.3, 0.75] as const;
+const FADE_FROM = { x: 0, y: 0.5 };
+const FADE_TO = { x: 1, y: 0.5 };
+
 const styles = StyleSheet.create({
   colourful: { borderRadius: 18, borderColor: "#56458a", borderWidth: 1, backgroundColor: "#251d4a" },
   group: { borderRadius: 17, borderWidth: 0, marginBottom: 0, backgroundColor: "transparent" },
@@ -112,6 +128,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     opacity: 0.35,
   },
+  fadingCover: { opacity: 0.42 },
   bannerScrim: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.45)",

@@ -123,6 +123,8 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
     if (flow !== "phone" || openFlow === flow) Keyboard.dismiss();
     setOpenFlow((f) => (f === flow ? null : flow));
   };
+  // "I already have an account" was tapped: Bio offers sign-in again.
+  const [hasAccount, setHasAccount] = useState(false);
   const [importVisible, setImportVisible] = useState(false);
   const [importUsed, setImportUsed] = useState(false);
   useEffect(() => { if (importVisible) setImportUsed(true); }, [importVisible]);
@@ -170,7 +172,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
         </View>
       )}
       {openFlow === "passkey" && passkeyReady && (
-        <PasskeyLoginFlow startOpen compact onSignIn={onPasskeySignIn!} onSignUp={onPasskeySignUp!} busy={busyProvider === "passkey-signin" ? "signin" : busyProvider === "passkey-signup" ? "signup" : null} disabled={disabled} error={passkeyError} notSetUp={passkeyNotSetUp} />
+        <PasskeyLoginFlow startOpen compact onSignIn={() => { setHasAccount(false); onPasskeySignIn!(); }} onSignUp={onPasskeySignUp!} busy={busyProvider === "passkey-signin" ? "signin" : busyProvider === "passkey-signup" ? "signup" : null} disabled={disabled} error={passkeyError} notSetUp={passkeyNotSetUp && !hasAccount} onHaveAccount={() => { setHasAccount(true); setOpenFlow(null); }} />
       )}
       </View>
 

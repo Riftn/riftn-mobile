@@ -138,6 +138,8 @@ function RepostShareSheetComponent({
     });
   }, [later, shareUrl, shareText, reportShare, liveShare, canRepost]);
 
+  const noRepost = !isReposted && !canRepost;
+
   return (
     <>
     <GlassModal visible={shot.menuVisible} onClose={onClose} onDismiss={shot.onMenuDismiss} presentation="bottom" scrollable maxHeight="80%" blurIntensity={50}>
@@ -163,7 +165,7 @@ function RepostShareSheetComponent({
               <Icon name="Repeat2" size={20} color={TEXT} strokeWidth={isReposted ? 2.6 : 2} />
               <Text style={styles.tileTitle}>{isReposted ? t("feedCard.undoRepost") : t("feedCard.repost")}</Text>
             </View>
-            {isReposted || canRepost ? null : <Text style={styles.tileHint}>{t("postVisibility.noRepost")}</Text>}
+            {noRepost && canQuote ? <Text style={styles.tileHint}>{t("postVisibility.noRepost")}</Text> : null}
           </Pressable>
           <Pressable
             onPress={() => later(onQuote, QUOTE_WAIT_MS)}
@@ -177,9 +179,11 @@ function RepostShareSheetComponent({
               <Icon name="Quote" size={20} color={TEXT} />
               <Text style={styles.tileTitle}>{t("transcript.quote")}</Text>
             </View>
-            {canQuote ? null : <Text style={styles.tileHint}>{canRepost ? t("quotePolicy.off") : t("postVisibility.noRepost")}</Text>}
+            {canQuote || noRepost ? null : <Text style={styles.tileHint}>{canRepost ? t("quotePolicy.off") : t("postVisibility.noRepost")}</Text>}
           </Pressable>
         </View>
+        {/* One reason for both, said once. */}
+        {noRepost && !canQuote ? <Text style={[styles.tileHint, { marginTop: 8, paddingHorizontal: 12 }]}>{t("postVisibility.noRepost")}</Text> : null}
 
         <Text style={styles.section}>{t("feedCard.shareTo")}</Text>
         <View style={styles.targets}>

@@ -1,4 +1,4 @@
-import { tokenLabel } from '../../libs/token-label';
+import { tokenLabel, tokenName } from '../../libs/token-label';
 /**
  * "Pay with" for anything paid in tokens: tips, gifts, pay-per-view,
  * subscriptions. Mirror of web's TipPayWith.
@@ -204,7 +204,7 @@ function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requir
           {!requireSource && (
             <TouchableOpacity style={[styles.item, !value && styles.itemActive]} onPress={() => pick(null)}>
               <Image source={DEHUB_COIN} style={styles.coin} resizeMode="contain" />
-              <Text style={styles.itemText}>{tokenLabel()}</Text>
+              <Text style={styles.itemText}>{tokenName()}</Text>
               <Text style={styles.itemValue}>{tokenLabelAmount}</Text>
             </TouchableOpacity>
           )}

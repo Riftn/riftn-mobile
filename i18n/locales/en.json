@@ -4926,7 +4926,7 @@
     "loginFailedRetry": "Couldn't sign you in. Try again.",
     "sendCodeFailedRetry": "Could not send code. Try again.",
     "invalidCodeRetry": "That code doesn't work. Try again.",
-    "importSecretPlaceholder": "12 or 24 words, or a private key",
+    "importSecretPlaceholder": "12 or 24 words, or a key",
     "invalidImportSecret": "That isn't a valid 12/24-word phrase or private key",
     "walletSignupBlocked": "This wallet is brand new. New wallets need a balance or a past transaction to open an account. Sign up with one of the options below, then connect this wallet from Settings.",
     "signInPageWouldNotOpen": "The sign-in page closed before it opened. Try again, or continue with email."
@@ -6025,7 +6025,7 @@
     "passkeySignIn": "Sign in with bio",
     "passkeyCreate": "Create a new account",
     "passkeyNotLinked": "No account is linked to that fingerprint yet. Create a new account instead.",
-    "passkeyNotSetUp": "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do.",
+    "haveAccount": "I already have an account",
     "passkeyAlreadyRegistered": "That fingerprint already has an account. Use Sign in instead.",
     "passkeyFailed": "Fingerprint sign-in failed. Try again.",
     "passkeyBackupHint": "Your account lives in this device's passkey. On most phones it syncs with your Google or Apple account, and you can add a password backup in Settings."
@@ -20380,7 +20380,7 @@
     "logOut": "Log out",
     "intro": "Makes a new Riftn wallet and moves your username, posts, followers and messages onto it. Use this if your wallet is lost or someone else has its key. The old wallet stops working for sign-in.",
     "funds": "Tokens, NFTs and other balances do not move. They stay at the old address. If you can still open the old wallet, send them out first.",
-    "password": "New wallet password (min {{count}} chars)",
+    "password": "New password ({{count}}+ characters)",
     "confirm": "Confirm password",
     "twoFactorPlaceholder": "Authenticator code",
     "ack": "I understand my old funds stay in the old wallet.",
