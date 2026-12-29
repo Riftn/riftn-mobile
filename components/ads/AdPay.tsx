@@ -9,6 +9,8 @@ import { TokenAmount } from "../common/TokenAmount";
 import { KitButton } from "../page/PageKit";
 import { APP_TOKENS_QUERY_KEY, useAppTokens, useAppTokensConfig } from "../../hooks/useAppTokens";
 import { MIN_PAY_USD, TOKENS_PER_USD } from "../../libs/adsManager";
+import { adTransfer, forgetTransfer, paidForAds, type AdTransfer } from "../../libs/adPayment";
+import { useUser } from "../../context/AuthContext";
 import { useAdPayWith } from "../../libs/adsPrefs";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { newAppTokenKey, topUpAdsWithAppTokens } from "../../services/app-tokens.service";
@@ -19,6 +21,7 @@ const AMOUNTS = [5, 10, 25, 50, 100];
 const whole = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 interface Props { need?: number; onPaid: () => void; onBusy?: (busy: boolean) => void; onLater?: () => void }
+type StoreOrder = { wallet: string; usd: number };
 
 export function AdPay(props: Props) {
   const { t } = useTranslation();
@@ -37,42 +40,75 @@ function TokenPay({ need, onPaid, onBusy, onLater, open }: Props & { open: boole
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data: account, refetch } = useAppTokens();
+  const user = useUser();
+  const wallet = (user?.walletAddress || user?.address)?.toLowerCase();
   const [payWith, setPayWith] = useAdPayWith();
   const least = Math.max(MIN_PAY_USD, Math.ceil(need ?? 25));
   const [amount, setAmount] = useState(least);
-  const [buying, setBuying] = useState(false);
-  // Buying pays the ad by itself, so nobody has to come back and press Pay.
-  const bought = async () => {
-    const { data: fresh } = await refetch();
-    if (Number(fresh?.balance ?? 0) >= tokens) send();
-  };
+  const [buying, setBuying] = useState<StoreOrder | null>(null);
+  const [checking, setChecking] = useState(false);
+  const purchase = useRef<{ order: StoreOrder; delivered: boolean } | null>(null);
+  const sending = useRef(false);
+  const currentWallet = useRef(wallet);
+  currentWallet.current = wallet;
+  useEffect(() => () => { purchase.current = null; }, [wallet, amount, open]);
   const options = need ? [...new Set([least, ...AMOUNTS.filter((value) => value > least)])] : AMOUNTS;
   const have = account ? Number(account.balance) : null;
   const tokens = amount * TOKENS_PER_USD;
   const short = have === null ? 0 : Math.max(0, Math.ceil(tokens - have));
-  // One key per amount, so a retry after a lost answer never pays twice.
-  const key = useRef<{ amount: number; key: string } | null>(null);
   const pay = useMutation({
-    mutationFn: (input: { usd: number; key: string }) => topUpAdsWithAppTokens(input),
-    onSuccess: (done) => {
-      key.current = null;
+    mutationFn: ({ usd, key }: AdTransfer) => topUpAdsWithAppTokens({ usd, key }),
+    onSuccess: (done, input) => {
       void queryClient.invalidateQueries({ queryKey: ["ads"] });
       void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
-      toastSuccess(done.state === "pending" ? t("ads.payPending") : t("ads.payAdded", { amount: `$${done.usd}` }));
+      if (currentWallet.current !== input.wallet) return;
+      if (!paidForAds(input, done)) {
+        if (done.state === "pending") toastSuccess(t("ads.payPending"));
+        else toastError(null, t("ads.loadFailed"));
+        return;
+      }
+      forgetTransfer(input);
+      toastSuccess(t("ads.payAdded", { amount: `$${done.usd}` }));
       onPaid();
     },
-    onError: (error: any) => {
-      // A firm answer frees the key. No answer keeps it for the next try.
+    onError: (error: any, input) => {
       const status = Number(error?.status ?? error?.response?.status ?? 0);
-      if (status >= 400 && status < 500) key.current = null;
+      if (status === 402 || status === 409) forgetTransfer(input);
       toastError(error, t("ads.loadFailed"));
     },
+    onSettled: () => { sending.current = false; },
   });
-  const busy = pay.isPending;
+  const busy = checking || pay.isPending;
   useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
   const send = () => {
-    if (key.current?.amount !== amount) key.current = { amount, key: newAppTokenKey() };
-    pay.mutate({ usd: amount, key: key.current!.key });
+    if (!wallet || currentWallet.current !== wallet || sending.current) return;
+    sending.current = true;
+    pay.mutate(adTransfer(wallet, amount, newAppTokenKey));
+  };
+  const buy = () => {
+    if (!wallet || purchase.current || sending.current) return;
+    const order = { wallet, usd: amount };
+    purchase.current = { order, delivered: false };
+    setBuying(order);
+  };
+  const closeBuy = () => {
+    if (buying && buying === purchase.current?.order && !purchase.current.delivered) purchase.current = null;
+    setBuying(active => active === buying ? null : active);
+  };
+  const bought = async () => {
+    const order = buying;
+    if (!order || order !== purchase.current?.order || purchase.current.delivered || order.wallet !== wallet || order.usd !== amount) return;
+    purchase.current.delivered = true;
+    setChecking(true);
+    try {
+      const fresh = await refetch();
+      if (order !== purchase.current?.order || currentWallet.current !== wallet) return;
+      if (!fresh.isSuccess) toastError(fresh.error, t("ads.loadFailed"));
+      else if (Number(fresh.data.balance) >= tokens) send();
+    } finally {
+      if (purchase.current?.order === order) purchase.current = null;
+      setChecking(false);
+    }
   };
 
   if (!open) {
@@ -100,13 +136,13 @@ function TokenPay({ need, onPaid, onBusy, onLater, open }: Props & { open: boole
       {short > 0 || payWith === "usd" ? (
         <>
           {short > 0 && payWith === "tokens" ? <Text style={adStyles.muted}>{t("stores.needMoreTokens", { amount: whole(short) })}</Text> : null}
-          <KitButton label={busy ? t("ads.paying") : payWith === "tokens" ? t("ads.payAnotherWay") : t("ads.getTokens")} disabled={busy || have === null} onPress={() => setBuying(true)} />
+          <KitButton label={busy ? t("ads.paying") : payWith === "tokens" ? t("ads.payAnotherWay") : t("ads.getTokens")} disabled={busy || have === null} onPress={buy} />
         </>
       ) : (
         <KitButton label={busy ? t("ads.paying") : t("ads.payAmountTokens", { amount: whole(tokens) })} disabled={busy || have === null} onPress={send} />
       )}
       {onLater ? <KitButton variant="quiet" label={t("ads.payLater")} disabled={busy} onPress={onLater} /> : null}
-      <BuyDhbSheet visible={buying} atLeast={short || tokens} onClose={() => setBuying(false)} onDelivered={() => void bought()} />
+      <BuyDhbSheet visible={!!buying} atLeast={short || tokens} onClose={closeBuy} onDelivered={() => void bought()} />
     </View>
   );
 }
