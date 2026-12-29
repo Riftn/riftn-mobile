@@ -7183,8 +7183,6 @@
     "buyDhb": "شراء توكنز",
     "total": "المجموع",
     "pricing": "نحسب سعر هالتشغيل…",
-    "generateFree_one": "مجاني · {{count}} يسار",
-    "generateFree_other": "مجاني · {{count}} يسار",
     "freeImagesLeft_one": "معاك {{count}} صورة مجانية باقي. ما يحتاج تدفع.",
     "freeImagesLeft_other": "معاك {{count}} صورة مجانية باقية. ما يحتاج تدفع.",
     "payAmount": "ادفع {{amount}} توكن و {{action}}",

@@ -7715,7 +7715,6 @@
       "payments": "{{n}} Zahlungen an diesem Tag",
       "paymentOne": "1 Zahlung an diesem Tag",
       "private": "off-line-Eintrag",
-      "more": "Weitere Einträge anzeigen ({{left}} links)",
       "addresses": "Adressen zum Überprüfen",
       "footnote": "On-chain-Einträge verlinken auf die Transaktion selbst. Kartenzahlungen und Planrechnungen haben keine öffentliche Aufzeichnung, daher erscheinen sie als Gesamtbetrag für den Tag und wie viele Zahlungen ihn aufgebaut haben. Beträge in USD verwenden den Kurs für den Tag der Zahlung für die Geschichte und den heutigen Kurs für live Tokens, wie unter „Was wird gezählt“ beschrieben.",
       "missing": "Nicht in diesem Blatt derzeit, weil sie nicht gelesen werden konnten: {{sources}}."

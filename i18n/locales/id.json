@@ -7809,7 +7809,7 @@
       "payments": "{{n}} pembayaran pada hari itu",
       "paymentOne": "1 pembayaran pada hari itu",
       "private": "rekaman off-chain",
-      "more": "Tampilkan lebih banyak ({{left}} kiri)",
+      "more": "Tampilkan lagi (sisa {{left}})",
       "addresses": "Alamat untuk memeriksa",
       "footnote": "Entri on-chain terkait ke transaksi itu sendiri. Pembayaran kartu dan faktur rekening memiliki catatan publik, sehingga muncul sebagai total setiap hari dan berapa banyak pembayaran yang membentuknya. Jumlah dalam USD menggunakan harga pada hari itu untuk sejarah dan harga hari ini untuk pembayaran token hidup, seperti yang dijelaskan di bawah \"Apa yang dihitung\".",
       "missing": "Tidak ada dalam buku penerimaan ini sekarang karena mereka tidak dapat dibaca: {{sources}}."

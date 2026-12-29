@@ -7707,7 +7707,6 @@
       "payments": "{{n}} pembayaran pada hari itu",
       "paymentOne": "1 bayaran pada hari itu",
       "private": "rekod luar talian",
-      "more": "Tunjukkan lebih banyak ({{left}} kiri)",
       "addresses": "Alamat untuk diperiksa",
       "footnote": "Pengenalan talian memautkan ke transaksi itu sendiri. Bayaran kad dan nota pembayaran rancangan tidak ada rekod awam, jadi mereka muncul sebagai jumlah harian dan berapa bayaran yang membentuknya. Jumlah dalam USD menggunakan harga pada hari itu untuk sejarah dan harga hari ini untuk pembayaran token, seperti yang dijelaskan di bawah \"Apa yang dihitung\".",
       "missing": "Tidak ada dalam buku ini pada masa ini kerana mereka tidak dapat dibaca: {{sources}}."
