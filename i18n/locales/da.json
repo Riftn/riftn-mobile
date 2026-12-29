@@ -9191,9 +9191,7 @@
     "continue": "Tilbage til Riftn",
     "none": "Ingen",
     "noBadgeYet": "Intet mærke endnu",
-    "next": "Næste",
     "topTier": "Top niveau",
-    "everyTierUnlocked": "Hvert niveau låst op",
     "yourBalance": "Din saldo · {{amount}} tokens",
     "toNextTier": "{{amount}} tokens til {{tier}}",
     "holdNote": "Når et badge er låst op, er det dit, så længe du beholder dine tokens. Antallet af tokens, der er nødvendigt for at låse et nyt badge op, kan ændre sig med token-prisen."

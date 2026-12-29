@@ -269,7 +269,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
     const lines = missions
       .filter(mission => mission.value != null)
       .map(mission => t(MISSION_LABELS[mission.key]) + " " + formatCount(mission.value) + " / " + formatCount(mission.target));
-    void Share.share({ message: ["RIFTN · " + t("insights.boardTitle"), ...lines, url].join("\n") }).catch(() => undefined);
+    void Share.share({ message: ["Riftn · " + t("insights.boardTitle"), ...lines, url].join("\n") }).catch(() => undefined);
   };
   return (
     <>

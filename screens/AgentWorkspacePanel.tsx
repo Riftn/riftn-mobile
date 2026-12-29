@@ -38,7 +38,7 @@ function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
       <KitButton label={t('common.save', 'Save')} disabled={save.isPending} onPress={() => save.mutate()} />
       {save.isSuccess && <Text accessibilityRole="alert" style={styles.text}>{t('agents.workspace.saved', 'Settings saved.')}</Text>}
     </>}
-    {(save.error || settings.error) && <Text accessibilityRole="alert" style={styles.error}>{(save.error || settings.error)?.message}</Text>}
+    {(save.error || settings.error) && <Text accessibilityRole="alert" style={styles.error}>{errorLine(save.error || settings.error)}</Text>}
   </View>;
 }
 

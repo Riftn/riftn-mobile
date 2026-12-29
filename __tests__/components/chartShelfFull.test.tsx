@@ -58,3 +58,11 @@ it("runs on down the page when it has the page to itself, a few rows at a time",
   act(() => keys[keys.length - 1].props.onPress());
   expect(onPick).toHaveBeenCalledTimes(1);
 });
+
+it("leaves its own name to the tab when it has the page to itself, and keeps the search", () => {
+  const head = (view: ReactTestRenderer) => view.root.findAll(node => (node.type as unknown) === "SectionHeader").length;
+  expect(head(draw({ onSearchChange: jest.fn() }))).toBe(1);
+  const view = draw({ full: true, onSearchChange: jest.fn() });
+  expect(head(view)).toBe(0);
+  expect(view.root.findAll(node => node.props.accessibilityLabel === "Search: Talks").length).toBeGreaterThan(0);
+});

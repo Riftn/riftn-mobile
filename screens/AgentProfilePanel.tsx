@@ -81,7 +81,7 @@ function ProfileForm({ wallet, agentId, profile, onClose }: { wallet: string; ag
       <KitButton label={save.isPending ? t('common.saving') : t('common.save')} disabled={!dirty || disabled || (usernameChanged && !/^[a-z0-9_-]{1,30}$/.test(normalizedUsername)) || (name !== (profile.display_name || '') && !name.trim())} onPress={() => save.mutate()} />
       <KitButton variant="quiet" label={t('common.cancel')} disabled={disabled} onPress={onClose} />
     </View>
-    {(save.error || pickError) && <Text accessibilityRole="alert" style={styles.error}>{save.error?.message || pickError}</Text>}
+    {(save.error || pickError) && <Text accessibilityRole="alert" style={styles.error}>{save.error ? errorLine(save.error) : pickError}</Text>}
     {save.isSuccess && <Text accessibilityRole="alert" style={styles.text}>{t('agents.profile.saved')}</Text>}
   </View>;
 }

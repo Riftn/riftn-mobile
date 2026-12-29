@@ -1,4 +1,4 @@
-import { ppvTokenLabel, tokensWord } from '../../libs/token-label';
+import { ppvTokenLabel, tokenLabel } from '../../libs/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is a DHB offer that meets the auction's
  * minimum, so the money stays in the bidder's wallet until the seller accepts
@@ -149,7 +149,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
     return (
       <View style={{ gap: 12 }}>
         <Text style={styles.title}>{t("collect.startAuction", { defaultValue: "Start an auction" })}</Text>
-        <NumberField label={t("collect.startPrice", { defaultValue: "Lowest bid you accept (Tokens)" })} value={price} onChange={setPrice} decimal unit={<Text style={styles.unit}>{tokensWord()}</Text>} />
+        <NumberField label={t("collect.startPrice", { defaultValue: "Lowest bid you accept (Tokens)" })} value={price} onChange={setPrice} decimal unit={<Text style={styles.unit}>{tokenLabel()}</Text>} />
         <View style={styles.chips}>
           {DURATIONS.map((h) => (
             <GlowTabButton key={h} on={hours === h} onPress={() => setHours(h)} label={h === 24 ? t("postSpacing.oneDay", { defaultValue: "1 day" }) : t("collect.nDays", { n: h / 24, defaultValue: "{{n}} days" })} />

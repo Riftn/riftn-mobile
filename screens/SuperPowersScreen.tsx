@@ -198,13 +198,12 @@ export default function SuperPowersScreen() {
                   <Image source={badgeImage(status.tier)} style={{ width: orbitSize * 0.2, height: orbitSize * 0.2 }} resizeMode="contain" />
                 ) : null}
                 <Text style={[styles.coreTier, onScene]} numberOfLines={1}>{badgeLabel(status.tier)}</Text>
-                <Text style={[styles.coreBig, onScene]} numberOfLines={1} adjustsFontSizeToFit>
-                  {status.boostsLeft}
-                </Text>
-                <Text style={[styles.coreSub, onScene]} numberOfLines={2}>
+                <Text style={[styles.coreCount, onScene]} numberOfLines={1} adjustsFontSizeToFit>
                   {t("superpowers.boostsLeftOf", { left: status.boostsLeft, total: status.boostsPerCycle })}
-                  {refillsOn ? ` · ${t("superpowers.refillsShort", { date: refillsOn })}` : ""}
                 </Text>
+                {refillsOn ? (
+                  <Text style={[styles.coreSub, onScene]} numberOfLines={1}>{t("superpowers.refillsShort", { date: refillsOn })}</Text>
+                ) : null}
               </>
             ) : (
               <>
@@ -252,7 +251,7 @@ export default function SuperPowersScreen() {
                 </View>
               </View>
               <Text style={styles.detailSummary}>{power.summary}</Text>
-              {!isTeamUp && usable && allowance !== undefined ? (
+              {!isTeamUp && usable && allowance !== undefined && allowance !== status?.boostsLeft ? (
                 <Text style={styles.detailUses}>{t("superpowers.usesLeft", { count: allowance })}</Text>
               ) : null}
               {!DIGITAL_PURCHASES_ENABLED && !isTeamUp && usable ? (
@@ -445,23 +444,12 @@ const styles = StyleSheet.create({
 
 
   coreTier: { color: systemColors.foreground, fontSize: 17, fontWeight: "800", marginTop: 4 },
-  coreBig: { color: systemColors.foreground, fontSize: 32, fontWeight: "800", letterSpacing: -1, marginTop: 2 },
   coreCount: { color: systemColors.foreground, fontSize: 18, fontWeight: "700", marginTop: 4 },
   coreSub: { color: systemColors.mutedForeground, fontSize: 11, textAlign: "center", marginTop: 4, lineHeight: 14 },
 
-  // On the glass pane it needs no box of its own.
-  detailOnPane: { borderWidth: 0, backgroundColor: "transparent", marginHorizontal: 0, marginTop: 0, marginBottom: 0, paddingBottom: 4 },
-  detail: {
-    marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 12,
-    padding: 16,
-    gap: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
-    backgroundColor: "rgba(255,255,255,0.03)",
-  },
+  // Never a box of its own: the page or the glass pane carries it.
+  detail: { marginHorizontal: 16, marginTop: 8, marginBottom: 12, gap: 10 },
+  detailOnPane: { marginTop: 16, marginBottom: 4 },
   detailTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   detailIcon: { width: 52, height: 52 },
   detailText: { flex: 1, minWidth: 0, gap: 4 },

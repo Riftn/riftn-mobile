@@ -217,6 +217,10 @@ const CATEGORY_KEYS = Object.keys(CATEGORY_LABELS) as FeatureCategory[];
  * build has never heard of. Fall back to `other` rather than handing `t()` an
  * undefined key.
  */
+/** The key behind "My prompts" and "Saved"; a flat page shows the words alone. */
+const FilterBox: React.FC<React.ComponentProps<typeof AccentButtonGradient> & { bare: boolean }> = ({ bare, ...box }) =>
+  bare ? <View style={box.style}>{box.children}</View> : <AccentButtonGradient {...box} />;
+
 function categoryLabel(t: TFunction, category: FeatureCategory): string {
   const key = CATEGORY_I18N[category] ?? CATEGORY_I18N.other;
   return t(key, CATEGORY_LABELS[category] ?? CATEGORY_LABELS.other);
@@ -1208,10 +1212,14 @@ function FeatureRequestsBoard() {
   const { isMinimal, skin, theme: themeName } = useAppTheme();
   const scroller = themeName === "scroller";
   // Scroller fills the picked chip, like every other filter row there.
-  const chipOn = scroller && skin ? { backgroundColor: skin.centre.backgroundColor } : styles.chipActive;
-  const chipTextOn = scroller && skin ? { color: skin.centreIcon } : styles.chipTextActive;
-  const savedInk = scroller && skin ? skin.centreIcon : "#FFFFFF";
   const { flat } = useFlatStyles();
+  // Flat pages and Scroller share the title row and underlined tabs of every
+  // other page. The rest keep the head on one pane.
+  const sharedHead = scroller || !!flat;
+  const chipOn = scroller && skin ? { backgroundColor: skin.centre.backgroundColor } : flat ? styles.chipPicked : styles.chipActive;
+  const chipTextOn = scroller && skin ? { color: skin.centreIcon } : flat ? styles.chipTextPicked : styles.chipTextActive;
+  const savedInk = scroller && skin ? skin.centreIcon : "#FFFFFF";
+  const pickedInk = scroller && skin ? skin.centreIcon : flat ? "#000000" : "#FFFFFF";
   const insets = useSafeAreaInsets();
   // A small phone has no room for a box around Riftn Git with both sorts whole.
   const narrow = useWindowDimensions().width < 380;
@@ -1725,9 +1733,8 @@ function FeatureRequestsBoard() {
     </>
   );
   return (
-    <View className="bg-theme-background" style={[styles.root, { paddingTop: scroller ? 0 : 6 }]}>
-      {/* Scroller: the shared title row and underlined tabs. */}
-      {scroller && <>
+    <View className="bg-theme-background" style={[styles.root, { paddingTop: sharedHead ? 0 : 6 }]}>
+      {sharedHead && <>
         <ScreenHeader
           title={t("features.promptPageTitle", "Build")}
           rightContent={<>
@@ -1746,7 +1753,7 @@ function FeatureRequestsBoard() {
           back affordance in its own chrome; folding it into the title row here
           cost ~40pt and left "Feature Requests" one device width from
           truncating. */}
-      {canPop && !scroller && (
+      {canPop && !sharedHead && (
         <Pressable
           onPress={() => navigation.goBack()}
           hitSlop={10}
@@ -1759,10 +1766,10 @@ function FeatureRequestsBoard() {
       )}
 
       {/* Header bento — the whole page header on web at this width. */}
-      <View style={[styles.bento, { backgroundColor: 'transparent', overflow: 'hidden' }, scroller && styles.scrollerBento]}>
-        {scroller ? null : scenePane ? <SceneGlass radius={16} /> : <NavPillSurface borderRadius={16} />}
+      <View style={[styles.bento, { backgroundColor: 'transparent', overflow: 'hidden' }, sharedHead && styles.scrollerBento, !!flat && styles.flatBento]}>
+        {sharedHead ? null : scenePane ? <SceneGlass radius={16} /> : <NavPillSurface borderRadius={16} />}
         <OnPaneContext.Provider value={!!scenePane}>
-        {!scroller && <View style={styles.bentoTop}>
+        {!sharedHead && <View style={styles.bentoTop}>
           {iconFailed ? (
             <View style={styles.headerIconFallback}>
               <Icon name="Lightbulb" size={26} color="#FAFAFA" />
@@ -1830,12 +1837,12 @@ function FeatureRequestsBoard() {
               onPress={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
               style={styles.mineFilter}
             >
-              <AccentButtonGradient neutral={!skin || mineOnly} style={[styles.searchFilter, mineOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+              <FilterBox bare={!!flat} neutral={!skin || mineOnly} style={[styles.searchFilter, mineOnly && !flat && (scroller ? chipOn : styles.searchFilterActive)]}>
                 <Text numberOfLines={1} style={[styles.searchFilterText, scroller && mineOnly && chipTextOn]}>
                   {t("features.myRequests", "My prompts")}
                 </Text>
                 {mineOnly && <View pointerEvents="none" style={[styles.searchFilterLine, { backgroundColor: savedInk }]} />}
-              </AccentButtonGradient>
+              </FilterBox>
             </Pressable>
           )}
           <Pressable
@@ -1844,18 +1851,18 @@ function FeatureRequestsBoard() {
             onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
             style={styles.savedFilter}
           >
-            <AccentButtonGradient neutral={!skin || savedOnly} style={[styles.searchFilter, savedOnly && (scroller ? chipOn : styles.searchFilterActive)]}>
+            <FilterBox bare={!!flat} neutral={!skin || savedOnly} style={[styles.searchFilter, savedOnly && !flat && (scroller ? chipOn : styles.searchFilterActive)]}>
               <Text numberOfLines={1} style={[styles.searchFilterText, scroller && savedOnly && chipTextOn]}>
                 {t("buildSaved.chip")}
               </Text>
               {savedOnly && <View pointerEvents="none" style={[styles.searchFilterLine, { backgroundColor: savedInk }]} />}
-            </AccentButtonGradient>
+            </FilterBox>
           </Pressable>
         </View>
 
         {/* Keep the row style static. An active-only class becomes a style
             callback that can lose its layout in the light theme. */}
-        {!scroller && <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
+        {!sharedHead && <View style={[styles.tabStrip, isMinimal && styles.minimalTabStrip]}>
           <ScrollView ref={tabScroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}
             onLayout={(e) => { tabView.current = e.nativeEvent.layout.width; revealTab(false); }}>
           {TABS.map((tabDef) => {
@@ -1906,9 +1913,9 @@ function FeatureRequestsBoard() {
             accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : t("features.byPerson", "By person")}
             accessibilityState={{ selected: !!person }}
             testID="build-by-person"
-            style={[styles.chip, styles.chipRow, styles.personFilter, !!person && chipOn]}
+            style={[styles.chip, styles.chipRow, styles.personFilter, !!flat && styles.edgeWord, !!person && [chipOn, !!flat && styles.edgePicked]]}
           >
-            {!!person && <Icon name="X" size={13} color={scroller && skin ? skin.centreIcon : "#FFFFFF"} />}
+            {!!person && <Icon name="X" size={13} color={pickedInk} />}
             <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && chipTextOn]}>
               {person ? personHandle(person, someone()) : t("features.byPerson", "By person")}
             </Text>
@@ -1972,7 +1979,7 @@ function FeatureRequestsBoard() {
             </Pressable>
           )}
         </FadeEdgeRow>
-          <Pressable onPress={() => setSourceOpen(true)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }} style={[styles.chip, styles.sourceLink, narrow && styles.sourceLinkBare]}>
+          <Pressable onPress={() => setSourceOpen(true)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }} style={[styles.chip, styles.sourceLink, (narrow || !!flat) && styles.sourceLinkBare]}>
             <Text style={styles.chipText}>{t('nav.riftnGit')}</Text>
           </Pressable>
         </View>
@@ -2161,6 +2168,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   scrollerBento: { borderRadius: 0, marginHorizontal: 0, marginTop: 0, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 8 },
+  flatBento: { paddingHorizontal: 16, paddingTop: 8 },
   scrollerAction: { minWidth: 36, height: 36, alignItems: "center", justifyContent: "center" },
   scrollerActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   bentoTop: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
@@ -2254,6 +2262,9 @@ const styles = StyleSheet.create({
   // The same key as "By person" at the other end, on the same line as the chips between them.
   sourceLink: { marginBottom: 4, paddingHorizontal: 8, borderColor: "rgba(255,255,255,0.18)" },
   sourceLinkBare: { paddingHorizontal: 0, borderWidth: 0 },
+  // On a flat page "By person" is a word that starts on the title's line.
+  edgeWord: { paddingHorizontal: 0, borderColor: "transparent" },
+  edgePicked: { paddingHorizontal: 8 },
   chip: {
     flexShrink: 0,
     paddingHorizontal: 12,
@@ -2269,6 +2280,8 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: GLASS_BG, borderColor: GLASS_BORDER },
   chipText: { color: "#A1A1AA", fontSize: 13.5, lineHeight: 18, fontWeight: "500", flexShrink: 0 },
   chipTextActive: { color: "#FFFFFF" },
+  chipPicked: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
+  chipTextPicked: { color: "#000000" },
 
   // Cards.
   card: {

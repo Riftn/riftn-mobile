@@ -222,7 +222,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && riftCredits.balance > 0 && (
           <View style={s.sectionGap}>
             <Text style={s.label}>{tokensWord()}</Text>
-            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} Tokens available', amount: format(riftCredits.balance) })}</Text>
+            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} tokens available', amount: format(riftCredits.balance) })}</Text>
           </View>
         )}
         <View style={[s.search, tile]}>

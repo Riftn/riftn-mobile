@@ -42,6 +42,7 @@ import {
 import { getSubscriptionCredits } from '../services/credits.service';
 import { appTokensToAiCredits, getAppTokensConfig, getMyAppTokens, newAppTokenKey } from '../services/app-tokens.service';
 import { createLogger } from '../libs/logger';
+import { errorLine } from '../libs/friendly-error';
 
 const log = createLogger('useAiPayment');
 
@@ -144,7 +145,7 @@ export function useJobQuote(request: AiQuoteRequest | null, enabled = true) {
         setPriceDhb(0);
         setPriceUsd(0);
         setSettledKey(key);
-        setError(err instanceof Error ? err.message : _copy("copy.c5f61bfe1310", { defaultValue: "Could not price this run" }));
+        setError(errorLine(err, _copy("copy.c5f61bfe1310", { defaultValue: "Could not price this run" })));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);

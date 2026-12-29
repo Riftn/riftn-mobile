@@ -19,6 +19,7 @@ import { PermissionSwitches, SignedInAs, TokenLimit } from "../components/Connec
 import { useAuthActions, useAuthState, useUser } from "../context/AuthContext";
 import type { AppStackParamList } from "../navigation/types";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { errorLine } from '../libs/friendly-error';
 import {
   TOKEN_LIMIT,
   answerConnection,
@@ -89,7 +90,7 @@ function ApproveConnection({ id }: { id: string }) {
       const redirect = await answerConnection(request, wallet, { request_id: id, approve, scopes: on, daily_tokens: limit });
       setSent(approve ? "yes" : "no");
       await Linking.openURL(redirect);
-    } catch (e) { setError(e instanceof Error ? e.message : t("accountConnect.failed")); } finally { setBusy(false); }
+    } catch (e) { setError(errorLine(e, t("accountConnect.failed"))); } finally { setBusy(false); }
   }
 
   if (expired) return (
@@ -151,7 +152,7 @@ function ApprovePayment({ id }: { id: string }) {
   const send = useCallback(async (approve?: boolean) => {
     setBusy(true);
     setError("");
-    try { setPayment(await connectorPayment(wallet, id, approve)); } catch (e) { setError(e instanceof Error ? e.message : t("accountConnect.failed")); } finally { setBusy(false); }
+    try { setPayment(await connectorPayment(wallet, id, approve)); } catch (e) { setError(errorLine(e, t("accountConnect.failed"))); } finally { setBusy(false); }
   }, [id, t, wallet]);
   useEffect(() => { if (isSignedIn) void send(); }, [isSignedIn, send]);
 

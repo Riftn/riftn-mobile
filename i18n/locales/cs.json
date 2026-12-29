@@ -9228,9 +9228,7 @@
     "continue": "Zpět na Riftn",
     "none": "Žádný",
     "noBadgeYet": "Zatím žádný odznak",
-    "next": "Další",
     "topTier": "Nejvyšší úroveň",
-    "everyTierUnlocked": "Každá úroveň odemčena",
     "yourBalance": "Váš zůstatek · {{amount}} tokenů",
     "toNextTier": "{{amount}} tokenů pro {{tier}}",
     "holdNote": "Jakmile je odznak odemčen, je váš po celou dobu, co držíte své tokeny. Počet tokenů potřebných k odemčení nového odznaku se může měnit s cenou tokenu."

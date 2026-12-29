@@ -9205,9 +9205,7 @@
     "continue": "Rudi kwenye Riftn",
     "none": "Hakuna",
     "noBadgeYet": "Hakuna beji bado",
-    "next": "Ifuatayo",
     "topTier": "Daraja la juu",
-    "everyTierUnlocked": "Kila daraja limefunguliwa",
     "yourBalance": "Salio lako · {{amount}} tokeni",
     "toNextTier": "{{amount}} tokeni kwa {{tier}}",
     "holdNote": "Mara tu beji inapofunguliwa, inakuwa yako kwa muda mrefu tu utakaposhikilia tokeni zako. Idadi ya tokeni zinazohitajika kufungua beji mpya inaweza kubadilika kulingana na bei ya tokeni."

@@ -9252,9 +9252,7 @@
     "continue": "Tillbaka till Riftn",
     "none": "Ingen",
     "noBadgeYet": "Inget märke än",
-    "next": "Nästa",
     "topTier": "Toppskikt",
-    "everyTierUnlocked": "Varje nivå upplåst",
     "yourBalance": "Ditt saldo · {{amount}} tokens",
     "toNextTier": "{{amount}} tokens till {{tier}}",
     "holdNote": "När en badge har låsts upp är den din så länge du innehar dina tokens. Antalet tokens som behövs för att låsa upp en ny badge kan ändras med tokenpriset."

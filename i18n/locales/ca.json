@@ -9187,9 +9187,7 @@
     "continue": "Torna a Riftn",
     "none": "Cap",
     "noBadgeYet": "Cap insígnia encara",
-    "next": "Següent",
     "topTier": "Màxim nivell",
-    "everyTierUnlocked": "Cada nivell desbloquejat",
     "yourBalance": "El teu saldo · {{amount}} toquens",
     "toNextTier": "{{amount}} toquens a {{tier}}",
     "holdNote": "Un cop s'hagi desbloquejat un distintiu, serà teu mentre tinguis els teus toquens. El nombre de toquens necessaris per desbloquejar un nou distintiu pot canviar amb el preu del toquen."

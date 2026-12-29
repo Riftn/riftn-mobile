@@ -9585,9 +9585,7 @@
     "continue": "Quay lại Riftn",
     "none": "Không có",
     "noBadgeYet": "Chưa có huy hiệu",
-    "next": "Tiếp theo",
     "topTier": "Cấp cao nhất",
-    "everyTierUnlocked": "Mở khóa mọi cấp độ",
     "yourBalance": "Số dư của bạn · {{amount}} token",
     "toNextTier": "Còn {{amount}} token nữa đến {{tier}}",
     "holdNote": "Khi một huy hiệu được mở khóa, nó sẽ thuộc về bạn miễn là bạn giữ token của mình. Số lượng token cần thiết để mở khóa một huy hiệu mới có thể thay đổi theo giá token."

@@ -9576,9 +9576,7 @@
     "continue": "Powrót do Riftn",
     "none": "Brak",
     "noBadgeYet": "Brak odznaki",
-    "next": "Dalej",
     "topTier": "Najwyższa ranga",
-    "everyTierUnlocked": "Każda ranga odblokowana",
     "yourBalance": "Twoje saldo · {{amount}} tokenów",
     "toNextTier": "Jeszcze {{amount}} tokenów do {{tier}}",
     "holdNote": "Gdy odznaka zostanie odblokowana, jest Twoja tak długo, jak długo będziesz posiadać swoje tokeny. Liczba tokenów potrzebnych do odblokowania nowej odznaki może się zmieniać wraz z ceną tokena."

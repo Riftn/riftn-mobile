@@ -4,6 +4,7 @@ import { View, Text, TextInput, Pressable } from 'react-native';
 import { useState } from 'react';
 import { readProducts } from '../../libs/store-csv';
 import { useStoreImport } from '../../hooks/useStores';
+import { errorLine } from '../../libs/friendly-error';
 
 export function StoreImport({ store, listings }: {
   store: { id: string; name: string; wallet_address: string };
@@ -30,7 +31,7 @@ export function StoreImport({ store, listings }: {
       setPreview(products);
       setMessage('');
     } catch (error) {
-      setMessage((error as Error).message);
+      setMessage(errorLine(error));
     }
   };
   const publish = () => {
@@ -40,7 +41,7 @@ export function StoreImport({ store, listings }: {
         change('');
         setMessage('Published ' + count + ' products in ' + store.name + '.');
       },
-      onError: error => setMessage(error.message),
+      onError: error => setMessage(errorLine(error)),
     });
   };
   const help = 'New physical products only. Use USD prices. Leave stock blank for unlimited availability. Up to 100 rows.';

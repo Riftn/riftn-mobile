@@ -9192,9 +9192,7 @@
     "continue": "返回Riftn",
     "none": "無",
     "noBadgeYet": "暫無徽章",
-    "next": "下一步",
     "topTier": "頂級",
-    "everyTierUnlocked": "所有等級均已解鎖",
     "yourBalance": "你的餘額 · {{amount}} 個代幣",
     "toNextTier": "距 {{tier}} 還差 {{amount}} 代幣",
     "holdNote": "一旦解鎖徽章，只要你持有代幣，徽章就屬於你。解鎖新徽章所需的代幣數量會隨著代幣價格而變化。"

@@ -9181,9 +9181,7 @@
     "continue": "回到 Riftn",
     "none": "無",
     "noBadgeYet": "暫時無徽章",
-    "next": "下一個",
     "topTier": "頂級",
-    "everyTierUnlocked": "每個等級解鎖",
     "yourBalance": "你的余额 · {{amount}} 令牌",
     "toNextTier": "距 {{tier}} 还差 {{amount}} 代币",
     "holdNote": "一旦解锁徽章，它将是你持有令牌的时间。解锁新徽章所需的令牌数量可以随令牌价格而改变。"

@@ -9201,9 +9201,7 @@
     "continue": "返去 Riftn",
     "none": "無",
     "noBadgeYet": "尚未獲得徽章",
-    "next": "下一個",
     "topTier": "頂級",
-    "everyTierUnlocked": "所有等級均已解鎖",
     "yourBalance": "你嘅餘額 · {{amount}} 個代幣",
     "toNextTier": "仲差 {{amount}} 代幣到 {{tier}}",
     "holdNote": "一旦解鎖徽章，只要你持有代幣，該徽章就屬於你。解鎖新徽章所需嘅代幣數量會隨住代幣價格而改變。"

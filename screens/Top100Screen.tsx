@@ -156,7 +156,7 @@ export default function Top100Screen() {
         icon="stats"
       />
 
-      <View style={[styles.searchWrap, { marginHorizontal: side }]}>
+      {(isLoading || all.length > 0) && <View style={[styles.searchWrap, { marginHorizontal: side }]}>
         <Icon name="Search" size={15} color="#808089" />
         <TextInput
           value={search}
@@ -180,7 +180,7 @@ export default function Top100Screen() {
             <Icon name="X" size={15} color="#808089" />
           </Pressable>
         )}
-      </View>
+      </View>}
 
       {isLoading && all.length === 0 ? (
         <PageContentSkeleton count={10} />

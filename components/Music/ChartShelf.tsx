@@ -66,6 +66,44 @@ function useRowsSoFar(full: boolean, total: number): number {
   return full ? count : total;
 }
 
+/** A chart's orders in one row of words, the pick with a line under it. Radio's genres use it too. */
+export function ChartOrders<S extends string>({ sorts, sort, onSort }: {
+  sorts: { value: NoInfer<S>; label: string }[];
+  sort: S;
+  onSort: (sort: NoInfer<S>) => void;
+}) {
+  const { theme } = useAppTheme();
+  return theme === "scroller" ? (
+    <PageTabs
+      size="sm"
+      wrap
+      tabs={sorts.map(option => ({ id: option.value, label: option.label }))}
+      value={sort}
+      onChange={onSort}
+      style={styles.pills}
+    />
+  ) : (
+    <FadeEdgeRow fadeWidth={CHIP_FADE} style={styles.chipsRow} contentContainerStyle={styles.chips}>
+      {sorts.map(option => {
+        const current = option.value === sort;
+        return (
+          <TouchableOpacity
+            key={option.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: current }}
+            onPress={() => onSort(option.value)}
+            style={[styles.chip, !current && styles.chipIdle]}
+          >
+            <Text style={styles.chipText}>{option.label}</Text>
+            {/* "Beam", as on profile tabs: a short glowing line under the pick. */}
+            {current && <View pointerEvents="none" style={[styles.beam, glowLine("#fff", 8)]} />}
+          </TouchableOpacity>
+        );
+      })}
+    </FadeEdgeRow>
+  );
+}
+
 function ChartShelf<S extends string>({
   icon,
   title,
@@ -178,35 +216,10 @@ function ChartShelf<S extends string>({
     listRef.current?.scrollTo({ y: 0, animated: false });
   }, [sort]);
 
-  const chips = theme === "scroller" ? (
-    <PageTabs
-      size="sm"
-      wrap
-      tabs={sorts.map(option => ({ id: option.value, label: option.label }))}
-      value={sort}
-      onChange={onSort}
-      style={styles.pills}
-    />
-  ) : (
-    <FadeEdgeRow fadeWidth={CHIP_FADE} style={styles.chipsRow} contentContainerStyle={styles.chips}>
-      {sorts.map(option => {
-        const current = option.value === sort;
-        return (
-          <TouchableOpacity
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: current }}
-            onPress={() => onSort(option.value)}
-            style={[styles.chip, !current && styles.chipIdle]}
-          >
-            <Text style={styles.chipText}>{option.label}</Text>
-            {/* "Beam", as on profile tabs: a short glowing line under the pick. */}
-            {current && <View pointerEvents="none" style={[styles.beam, glowLine("#fff", 8)]} />}
-          </TouchableOpacity>
-        );
-      })}
-    </FadeEdgeRow>
-  );
+  const chips = <ChartOrders sorts={sorts} sort={sort} onSort={onSort} />;
+  const toggleSearch = onSearchChange ? () => { setSearching(!searching); onSearchChange(""); } : undefined;
+  // On a tab of its own the tab already names the chart: the search goes to the end of the orders.
+  const named = !full || theme === "scroller" || theme === "immersive";
 
   const rowsDrawn = (rowsSoFar < listRows.length ? listRows.slice(0, rowsSoFar) : listRows).map(row => {
     const current = (!compact || opened) && row.id === selected?.id;
@@ -236,11 +249,17 @@ function ChartShelf<S extends string>({
 
   return (
     <ScenePane style={styles.section} openStyle={styles.open}>
-      <SectionHeader
-        icon={icon}
-        title={title}
-        onSearch={onSearchChange ? () => { setSearching(!searching); onSearchChange(""); } : undefined}
-      />
+      {named ? <SectionHeader icon={icon} title={title} onSearch={toggleSearch} /> : (
+        <View style={styles.ordersRow}>
+          <View style={styles.orders}>{chips}</View>
+          {toggleSearch && (
+            <TouchableOpacity onPress={toggleSearch} hitSlop={12} style={styles.ordersSearch}
+              accessibilityRole="button" accessibilityLabel={`${searchLabel}: ${title}`} accessibilityState={{ expanded: searching }}>
+              <Icon name="Search" size={18} color="rgba(255,255,255,0.7)" />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
       {onSearchChange && searching && (
         <View style={[styles.search, searchField.surface]}>
           <TextInput
@@ -265,7 +284,7 @@ function ChartShelf<S extends string>({
           )}
         </View>
       )}
-      {chips}
+      {named && chips}
       {loading ? (
         skeleton
       ) : onRetry && !selected && !query ? (
@@ -339,6 +358,9 @@ const styles = StyleSheet.create({
   // `[data-audio-chart-sort]`: wraps, gap 2, margin -4 0 14 -10.
   chipsRow: { flexGrow: 0, marginTop: -4, marginBottom: 14 },
   chips: { gap: 2, paddingLeft: FEED_SIDE - 10, paddingRight: FEED_SIDE },
+  ordersRow: { flexDirection: "row", alignItems: "center" },
+  orders: { flex: 1, minWidth: 0 },
+  ordersSearch: { paddingLeft: 12, paddingRight: FEED_SIDE, marginTop: -18 },
   pills: { gap: 8, marginBottom: 8, paddingHorizontal: FEED_SIDE },
   chip: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 11 },
   chipIdle: { opacity: 0.6 },

@@ -1,7 +1,7 @@
 import StatusWord from "../components/ui/StatusWord";
 import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
-import { ppvTokenLabel, tokenLabel } from '../libs/token-label';
+import { tokenLabel, tokenName } from '../libs/token-label';
 import { jobUsd } from '../libs/job-usd';
 import { useTranslation as useAutoTranslate } from '../hooks/useTranslation';
 /**
@@ -123,6 +123,9 @@ export const JobCard: React.FC<{ job: WorkJob; onPress: () => void }> = ({ job, 
   );
 };
 
+/** From this many bounties on, search and sort wait behind the header's search button. */
+const LONG_LIST = 4;
+
 export default function WorkScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -228,6 +231,7 @@ export default function WorkScreen() {
           />
         }
       >
+        {(jobs.length >= LONG_LIST || currency !== "all" || !!search) ? <>
         <View style={[styles.searchWrap, { marginHorizontal: 0 }]}>
         <Icon name="Search" size={15} color="#808089" />
         <TextInput
@@ -263,7 +267,7 @@ export default function WorkScreen() {
             style={[styles.chip, currency === currencyKey && styles.chipActive]}
           >
             <Text style={[styles.chipText, currency === currencyKey && styles.chipTextActive]}>
-              {currencyKey === "all" ? t("work.allCurrencies") : ppvTokenLabel(currencyKey)}
+              {currencyKey === "all" ? t("work.allCurrencies") : tokenName(currencyKey)}
             </Text>
           </Pressable>
         ))}
@@ -280,6 +284,7 @@ export default function WorkScreen() {
           </Pressable>
         ))}
       </FadeEdgeRow>
+        </> : null}
       </ScreenHeader>
 
       {isLoading || (showCompletedFallback && completedLoading) ? (

@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { getLiveStream, getStreamKey, LiveStreamEntity } from '../services/live.service';
 import { streamRefreshInterval } from '../libs/live-status';
 import { prefetchedLiveStream } from '../libs/live-stream-prefetch';
+import { errorLine } from '../libs/friendly-error';
 
 export interface UseStreamDetailsResult {
   streamEntity: LiveStreamEntity | null;
@@ -50,7 +51,7 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
       .catch((e: any) => {
         if (requestGeneration !== generation.current) return;
         setFailures((n) => n + 1);
-        setStreamError(e?.message || _copy("copy.9dca8ee026ff", { defaultValue: "Couldn't load stream" }));
+        setStreamError(errorLine(e, _copy("copy.9dca8ee026ff", { defaultValue: "Couldn't load stream" })));
       })
       .finally(() => { if (requestGeneration === generation.current) setStreamLoading(false); });
   }, [streamId, _copy]);
@@ -68,7 +69,7 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
       })
       .catch((e: any) => {
         if (requestGeneration !== generation.current) return;
-        setStreamKeyError(e?.message || _copy("copy.cbda24306ce8", { defaultValue: "Couldn't load the key" }));
+        setStreamKeyError(errorLine(e, _copy("copy.cbda24306ce8", { defaultValue: "Couldn't load the key" })));
       })
       .finally(() => { if (requestGeneration === generation.current) setStreamKeyLoading(false); });
   };

@@ -16,6 +16,7 @@ import { CONNECT_APPS, CONNECT_SWITCHES, connectRows, isOn, switched, type Conne
 import { formatCount } from "../../libs/format-count";
 import { openExternalLink } from "../../libs/links.utils";
 import { TOKEN_LIMIT, endConnection, getConnections, paysWithTokens, setConnectionLimit, setConnectionPermissions, type Connection } from "../../services/connector.service";
+import { errorLine } from '../../libs/friendly-error';
 
 const PAGE = "https://riftn.com/connect";
 const LABEL: Record<ConnectSwitch["id"], string> = {
@@ -45,7 +46,7 @@ export default function PlugIn() {
   const current = useRef(wallet);
   current.current = wallet;
 
-  const explain = useCallback((e: unknown) => setError(e instanceof Error ? e.message : t("accountConnect.failed")), [t]);
+  const explain = useCallback((e: unknown) => setError(errorLine(e, t("accountConnect.failed"))), [t]);
   const load = useCallback(async () => {
     if (!isSignedIn) return;
     try {

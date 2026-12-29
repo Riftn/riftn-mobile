@@ -24,7 +24,6 @@ import Icon from "../ui/Icon";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { stationLogo } from "../../libs/radio-logo";
 import { RadioFavoriteButton } from "./RadioFavorites";
-import { useFlatPage } from "../page/PageKit";
 import {
   formatBitrate,
   getCountryFlag,
@@ -41,7 +40,6 @@ export interface RadioStationCardProps {
 
 const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = "row", wide = false }) => {
   const { theme } = useAppTheme();
-  const flat = useFlatPage();
   const { t: _copy } = _useCopy();
   const { station: current, isPlaying, isLoading } = useRadioPlayer();
   const [failedLogoUri, setFailedLogoUri] = useState<string | null>(null);
@@ -62,12 +60,12 @@ const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = 
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.85}
-      style={[styles.base, isCard ? styles.card : styles.row, !isCard && flat && styles.open, wide && { width: "100%" }, isCurrent && styles.current]}
+      style={[styles.base, isCard ? styles.card : styles.row, !isCard && styles.open, wide && { width: "100%" }, isCurrent && (isCard ? styles.current : styles.currentRow)]}
       accessibilityRole="button"
       accessibilityState={{ selected: isCurrent }}
       accessibilityLabel={isThisPlaying ? _copy("copy.7a4ebea4b617", { defaultValue: "Pause {{value1}}", value1: station.name }) : _copy("copy.f2598220db3e", { defaultValue: "Play {{value1}}", value1: station.name })}
     >
-      <View style={[styles.logoWrap, isCard && styles.logoWrapCard]}>
+      <View style={[styles.logoWrap, styles.logoWrapCard]}>
         {logo && failedLogoUri !== logo ? (
           <Image
             source={{ uri: logo }}
@@ -98,12 +96,12 @@ const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = 
           {flag}
           {tags.length > 0 ? `  ${tags.join(", ")}` : ""}
         </Text>
-        {!!bitrate && <Text style={styles.bitrate}>{bitrate}</Text>}
+        {isCard && !!bitrate && <Text style={styles.bitrate}>{bitrate}</Text>}
       </View>
 
       <RadioFavoriteButton station={station} size={isCard ? 18 : 20} style={styles.heart} />
 
-      <View style={[styles.playBtn, isCurrent && styles.playBtnOn, theme === 'glass' && GLASS_PLAYBACK_CONTROL]}>
+      <View style={[styles.playBtn, isCard ? styles.playBtnCard : styles.playBtnRow, isCard && isCurrent && styles.playBtnOn, isCard && theme === 'glass' && GLASS_PLAYBACK_CONTROL]}>
         {isThisLoading ? (
           <ActivityIndicator size="small" color="#FFFFFF" />
         ) : (
@@ -136,12 +134,20 @@ const styles = StyleSheet.create({
   row: {
     marginBottom: 8,
   },
-  // On an open page a list row stands on the page, not in a box of its own.
+  // A list row stands on the page or the list's pane, not in a box of its own.
   open: {
     marginBottom: 0,
+    paddingVertical: 10,
     paddingHorizontal: 0,
+    borderRadius: 0,
     borderColor: "transparent",
+    borderBottomColor: "rgba(255,255,255,0.06)",
     backgroundColor: "transparent",
+  },
+  currentRow: {
+    borderRadius: 10,
+    borderBottomColor: "transparent",
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
   current: {
     borderColor: "rgba(255,255,255,0.22)",
@@ -201,7 +207,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
+  },
+  playBtnCard: {
     backgroundColor: "rgba(255,255,255,0.1)",
+  },
+  playBtnRow: {
+    marginRight: -11,
   },
   playBtnOn: {
     backgroundColor: "rgba(255,255,255,0.2)",

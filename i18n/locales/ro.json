@@ -9217,9 +9217,7 @@
     "continue": "Înapoi la Riftn",
     "none": "Niciuna",
     "noBadgeYet": "Nicio insignă încă",
-    "next": "Următorul",
     "topTier": "Cel mai înalt nivel",
-    "everyTierUnlocked": "Fiecare nivel deblocat",
     "yourBalance": "Soldul tău · {{amount}} tokenuri",
     "toNextTier": "{{amount}} tokenuri către {{tier}}",
     "holdNote": "Odată ce o insignă este deblocată, ea îți aparține atâta timp cât deții tokenurile tale. Numărul de tokenuri necesare pentru a debloca o nouă insignă se poate schimba odată cu prețul tokenului."

@@ -474,7 +474,7 @@
     "monthlyPeriod": "Laatste 30 dagen",
     "allMembers": "Alle leden",
     "targetMet": "Doel gehaald in de huidige momentopname",
-    "title": "RIFTN-inzichten",
+    "title": "Riftn-inzichten",
     "subtitle": "Openbare statistieken over het platform en ecosysteem",
     "growth": "Samen groeien we",
     "mission": "Eén community. Eén missie.",
@@ -10844,9 +10844,7 @@
     "continue": "Terug naar Riftn",
     "none": "Geen",
     "noBadgeYet": "Nog geen badge",
-    "next": "Volgende",
     "topTier": "Topniveau",
-    "everyTierUnlocked": "Elke tier ontgrendeld",
     "yourBalance": "Je saldo · {{amount}} tokens",
     "toNextTier": "Nog {{amount}} tokens tot {{tier}}",
     "holdNote": "Zodra een badge is ontgrendeld, is deze van jou zolang je je tokens aanhoudt. Het aantal tokens dat nodig is om een nieuwe badge te ontgrendelen, kan veranderen met de tokenprijs."

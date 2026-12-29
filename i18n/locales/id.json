@@ -9667,9 +9667,7 @@
     "continue": "Kembali ke Riftn",
     "none": "Tidak ada",
     "noBadgeYet": "Belum ada lencana",
-    "next": "Berikutnya",
     "topTier": "Tingkat teratas",
-    "everyTierUnlocked": "Setiap tingkatan terbuka",
     "yourBalance": "Saldo Anda · {{amount}} token",
     "toNextTier": "{{amount}} token lagi ke {{tier}}",
     "holdNote": "Setelah lencana dibuka, lencana itu menjadi milik Anda selama Anda memegang token Anda. Jumlah token yang dibutuhkan untuk membuka lencana baru dapat berubah seiring dengan harga token."

@@ -28,7 +28,7 @@ export default function MusicScreen() {
     <View className="bg-theme-background" style={styles.screen}>
       <ScreenHeader title={t("nav.music")} icon="audio" />
       <View style={styles.screen}>
-        {cinematic ? <ImmersiveMusic active={focused} /> : <MusicFeed active={focused} />}
+        {cinematic ? <ImmersiveMusic active={focused} /> : <MusicFeed active={focused} page />}
       </View>
     </View>
   );

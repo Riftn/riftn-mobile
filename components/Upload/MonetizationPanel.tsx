@@ -1,7 +1,7 @@
 import { TokenText, TokenWord } from "../common/TokenAmount";
 import { PaymentBalance } from '../common/PaymentBalance';
 import { validateMonetization } from '../../libs/monetization';
-import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
+import { ppvTokenLabel, tokenSlot, tokenName } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
@@ -110,7 +110,7 @@ const SplTokenSelector: React.FC<{
           }`}
         >
           <Text className={active ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
-            {ppvTokenLabel(t.symbol)}
+            {tokenName(t.symbol)}
           </Text>
         </TouchableOpacity>
       );
@@ -518,7 +518,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     }`}
                   >
                     <Text className={active ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
-                      {ppvTokenLabel(sym)}
+                      {tokenName(sym)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -767,7 +767,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                       }`}
                     >
                       <Text className={active ? "text-black text-xs font-medium" : "text-theme-neutrals-400 text-xs font-medium"}>
-                        {ppvTokenLabel(tok.symbol)}
+                        {tokenName(tok.symbol)}
                       </Text>
                     </TouchableOpacity>
                   );

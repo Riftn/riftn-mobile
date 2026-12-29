@@ -7,6 +7,7 @@ import {
 } from '../services/translation.service';
 import { ensureAiConsent, hasAiConsent } from '../libs/ai-consent';
 import { cdnImageSource } from '../libs/cdnImage';
+import { errorLine } from '../libs/friendly-error';
 
 const cache = new Map<string, ImageTranslateResponse>();
 
@@ -66,7 +67,7 @@ export function useImageTranslation() {
       if (id === reqRef.current) setResult(res);
       return res;
     } catch (err) {
-      if (id === reqRef.current) setError(err instanceof Error ? err.message : _copy("copy.f99f7b6a0421", { defaultValue: "Image translation failed" }));
+      if (id === reqRef.current) setError(errorLine(err, _copy("copy.f99f7b6a0421", { defaultValue: "Image translation failed" })));
       return null;
     } finally {
       if (id === reqRef.current) setIsLoading(false);

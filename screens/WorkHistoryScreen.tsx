@@ -58,6 +58,9 @@ const TxLink: React.FC<{ label: string; txHash: string; chain?:number }> = ({ la
   </Pressable>
 );
 
+/** From this many bounties on, search and status wait behind the header's search button. */
+const LONG_LIST = 4;
+
 export default function WorkHistoryScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -208,7 +211,7 @@ export default function WorkHistoryScreen() {
           />
         ) : undefined}
       >
-        {isSignedIn ? (<>
+        {isSignedIn && (hasFilters || (tab === "posted" ? posted : submissions).length >= LONG_LIST) ? (<>
         <View style={[styles.searchWrap, { marginHorizontal: 0 }]}>
             <Icon name="Search" size={15} color="#808089" />
             <TextInput

@@ -13,8 +13,8 @@ function isOne(count?: number | string | null): boolean {
 }
 
 /**
- * The unit word after an amount of our token: "Tokens" (translated, first letter up).
- * Pass the amount to get "Token" for exactly one.
+ * Our token standing alone, on a chip or as a row's name: "Tokens" (translated,
+ * first letter up). Pass the amount to get "Token" for exactly one.
  */
 export function tokensWord(count?: number | string | null): string {
   const word = isOne(count)
@@ -23,9 +23,18 @@ export function tokensWord(count?: number | string | null): string {
   return word.charAt(0).toLocaleUpperCase() + word.slice(1);
 }
 
-/** Prices and balances in our token say "Tokens"; any other token keeps its symbol. */
+/** The unit right after an amount: "1,000 tokens", "1 token"; any other token keeps its symbol. */
 export function ppvTokenLabel(symbol?: string | null, count?: number | string | null): string {
-  return !symbol?.trim() || isDhbSymbol(symbol) ? tokensWord(count) : symbol;
+  const many = tokenLabel(symbol);
+  if (!isOne(count) || (symbol?.trim() && !isDhbSymbol(symbol))) return many;
+  const one = tokensWord(count);
+  // German writes both with a capital, the others neither.
+  return many.charAt(0) === many.charAt(0).toLocaleLowerCase() ? one.charAt(0).toLocaleLowerCase() + one.slice(1) : one;
+}
+
+/** The same choice standing alone, on a chip or in a list: "Tokens", or the symbol. */
+export function tokenName(symbol?: string | null): string {
+  return !symbol?.trim() || isDhbSymbol(symbol) ? tokensWord() : symbol;
 }
 
 /**

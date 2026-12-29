@@ -112,6 +112,7 @@ const SavedPostsScreen: React.FC = () => {
   const [historyKey, setHistoryKey] = useState(0);
   const [savedKind, setSavedKind] = useState<SavedKind>("all");
   const [savedOrder, setSavedOrder] = useState<SavedOrder>("saved");
+  const [noSaved, setNoSaved] = useState(false);
   // Paid posts come from purchases, which have one order.
   const paid = savedKind === "paid";
   const postOrder = paid || savedOrder === "saved" ? undefined : savedOrder;
@@ -392,6 +393,8 @@ const SavedPostsScreen: React.FC = () => {
 
       {activeTab === "saved" ? (
         <View style={{ flex: 1 }}>
+          {/* Search, type and order only help once something is saved. */}
+          {noSaved && !savedSearch && savedKind === "all" && !postOrder ? null : <>
           <View style={[styles.savedSearchWrap, searchMaterial.surface, { marginHorizontal: side }]}>
             <SceneGlass />
             <Icon name="Search" size={15} color="#808089" />
@@ -436,9 +439,11 @@ const SavedPostsScreen: React.FC = () => {
               </View>
             )}
           </View>
+          </>}
           <GestureDetector gesture={tabSwipe}>
             <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
               <PostsInfiniteList
+                onNothing={setNoSaved}
                 key={paid ? "paid" : postOrder ?? "default"}
                 variant={paid ? "unlocked" : "saved"}
                 bottomPadding={TAB_BAR_PAGE_END}

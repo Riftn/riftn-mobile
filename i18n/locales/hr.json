@@ -9209,9 +9209,7 @@
     "continue": "Natrag na Riftn",
     "none": "Nijedno",
     "noBadgeYet": "Nema značke",
-    "next": "Dalje",
     "topTier": "Najviša razina",
-    "everyTierUnlocked": "Svaka otključana razina",
     "yourBalance": "Vaše stanje · {{amount}} tokena",
     "toNextTier": "{{amount}} tokena na {{tier}}",
     "holdNote": "Jednom kada se bedž otključa, on je vaš onoliko dugo koliko posjedujete svoje tokene. Broj tokena potrebnih za otključavanje novog bedža može se promijeniti s cijenom tokena."

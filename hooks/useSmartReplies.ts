@@ -6,6 +6,7 @@ import {
   type SmartReplyTurn,
 } from "../services/ai.service";
 import { createLogger } from "../libs/logger";
+import { errorLine } from '../libs/friendly-error';
 
 const log = createLogger("useSmartReplies");
 
@@ -81,7 +82,7 @@ export function useSmartReplies(thread: SmartReplyTurn[], peerName?: string) {
       setStatus("ready");
     } catch (e) {
       log.error("suggestReplies failed", e);
-      setError(e instanceof Error ? e.message : _copy("copy.c242c60db16c", { defaultValue: "Could not draft replies" }));
+      setError(errorLine(e, _copy("copy.c242c60db16c", { defaultValue: "Could not draft replies" })));
       setStatus("error");
     } finally {
       inFlight.current = false;
