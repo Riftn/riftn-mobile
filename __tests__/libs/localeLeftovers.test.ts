@@ -107,3 +107,27 @@ it("speaks German to people as du", () => {
     .map(([key, value]) => `${key}: ${value.slice(0, 60)}`);
   expect(found.slice(0, 40)).toEqual([]);
 });
+
+/**
+ * Names and symbols are the same everywhere. "Rift" was a crack in the ground,
+ * "Au" (gold) the word "to", "PEPE" pepper and "HUD" skin.
+ */
+const NAMES = new Set(
+  ("Au Ag Pt Cu HUD NG TSMC ENS EVM ESC DAO DePIN DePin SRT YAML XXL XL XS VHS PEPE kbps DexScreener Solscan Livepeer " +
+    "DLive JustWatch BadgeShowcase Chartopia PlayCoins Rift Hive ALT GIF Telegram SSO ETF LinkedIn iPhone OpenCut P/E " +
+    "eCPM CTR R&B REC Tx Shorts").split(" "),
+);
+
+it("keeps names and symbols as they are in every language", () => {
+  const english = [...read("en.json")].filter(([, value]) => NAMES.has(value.trim()));
+  const found: string[] = [];
+  for (const file of readdirSync(DIR)) {
+    if (!FILE.test(file) || file === "en.json") continue;
+    const other = read(file);
+    for (const [key, value] of english) {
+      const here = other.get(key);
+      if (here !== undefined && here.trim() !== value.trim()) found.push(`${file} ${key}: ${here.slice(0, 40)}`);
+    }
+  }
+  expect(found.slice(0, 40)).toEqual([]);
+}, 30_000);

@@ -479,7 +479,6 @@
     "3c171ed76bc5": "付款钱包无效。",
     "3c4b8232041c": "幻灯片“专注的人的5个习惯”之一",
     "3c6fe9ad4d75": "对方已断开连接",
-    "3c784a16cf27": "短视频",
     "3cb89ca24818": "使用邀请码{{value1}}加入Riftn —视频、音乐、社交、工作和Web3的去中心化创作者网络。",
     "3d15eadafc08": "实时编辑结果恢复不可用。您的当地草稿已保留。",
     "3d8282d5d00a": "地球缩放",
@@ -1655,7 +1654,6 @@
     "a4d1abed0b2b": "管理者",
     "3d393bf19a86": "正在回覆 ",
     "77af58cd3096": " 将在聊天中回复",
-    "0d59864b14b3": " 千比特/秒",
     "831df2f1931a": "已发送 ",
     "6b963cc1c2d7": "已加入",
     "a0dd21b20df0": "商店· ",
@@ -1665,7 +1663,6 @@
     "f05c0acaa8fa": "用户名# 0000",
     "53e6cdc30765": "你@example.com",
     "419f1a83fab2": "你的名字.eth",
-    "50a45e647dbb": "恢复",
     "02a867e195e5": "音板",
     "bd9e3879bc60": "付费电视",
     "3892dc9387d3": "输入发送至的验证码",
@@ -1674,7 +1671,6 @@
     "18fdd549b2ed": "新",
     "f53b52ad6d21": "应用",
     "ae16d3d53b5c": "编辑器",
-    "e63ffac3f5e5": "佩佩",
     "a4282e4b2298": " 的 ",
     "214371ade41e": "（未显示在公开订阅源中）",
     "1445799c033a": "了解更多",
@@ -1878,7 +1874,6 @@
     "dd05b3bca137": "统一的订阅",
     "269ad0d90f5a": "社区",
     "50c8afc2eec1": "故事",
-    "365075d796de": "短视频",
     "db9897e168fa": "多次发布",
     "63cede5fbee6": "直播",
     "3098854985e6": "流媒体聚合",
@@ -1909,7 +1904,6 @@
     "b3b61e24c8f8": "用户技能",
     "4d675ad7e188": "20% 代理",
     "1925f0dffb3b": "游戏中心",
-    "5b560f273940": "德國人",
     "226d010f636d": "开发者 SDK",
     "4f97987243b4": "广告堆栈",
     "104272ba3fd3": "博客",
@@ -1966,7 +1960,6 @@
     "8c13f73ba145": "蜂群",
     "3d7c798e9203": "熔岩灯",
     "b88cbc323a57": "降雪",
-    "c40c747ee79e": "皮肤",
     "d868ce481da1": "霓虹城",
     "fed12611d2d8": "海洋",
     "ee57d0b55039": "代码雨",
@@ -2125,7 +2118,6 @@
     "7242e3ca17b3": "第一人称射击游戏，什么也没有运输：每个网格、纹理、武器和声音都是在你机器上生成的，而地图正在加载。",
     "b4c84bb16148": "丛林小径",
     "96b3207d2940": "第一人称穿越一个程序生成的雨林——一百万植物、天气和日夜周期，所有在你来到时在你机器上生长。",
-    "d9bac180ccc1": "图表狂潮",
     "a61d44ba33d5": "所有竞技场的母亲。像时间旅行者一样进行交易， dozens 个屏幕。享受来自Binance、Dexscreener或任何视频、浏览器标签和所有之间的实时流。",
     "71b386d38529": "街头杀手",
     "7a56c707abec": "侧向滚动的打击游戏穿过一条闪亮的街区：选择三种战斗者之一，然后用拳头、踢腿和扔过去打倒街区中的所有东西。",
@@ -2298,9 +2290,6 @@
     "e3be5bc43d91": "将帖子固定在您的个人资料顶部，以便访问者首先看到它。",
     "e3e2d15aa3c2": "浏览器",
     "2405f38579b8": "打开区块链资源管理器(BaseScan) ，查看POST或转账的链上交易详细信息。",
-    "3325c2b56f2b": "至",
-    "b62c681738d1": "你",
-    "b602b7029be6": "葡萄牙",
     "6ff9754d0ec3": "费用（ {{value1}} × $ {{value2}} ）",
     "c553678c42d5": "选项{{value1}}",
     "8fe1a08e1a39": "下载{{value1}}",
@@ -2575,7 +2564,6 @@
     "show": "显示帖子"
   },
   "altText": {
-    "badge": "替代",
     "add": "添加描述",
     "edit": "编辑描述",
     "titleImage": "描述这张图片",
@@ -2672,7 +2660,7 @@
     "market": "市场",
     "earnings": "收益",
     "activity": "动态",
-    "playcoins": "游戏币",
+    "playcoins": "PlayCoins",
     "launchpad": "发射台",
     "findWords": {
       "home": "首页、动态、最新帖子、为你推荐、关注、头版",
@@ -2850,7 +2838,6 @@
     "home": "首页",
     "videos": "视频",
     "images": "图片",
-    "shorts": "短视频",
     "music": "音乐",
     "live": "直播",
     "newPosts_one": "{{count}} 条新帖",
@@ -2905,7 +2892,6 @@
       "desc": "账号加载时、头像落到页面之前播放的效果。仅此设备。",
       "trace": "描边",
       "tune": "调台",
-      "rift": "裂隙",
       "deck": "卡牌",
       "glass": "玻璃水滴"
     },
@@ -4063,8 +4049,7 @@
     "solanaAddressLabel": "索拉纳",
     "solanaAddressHint": "仅限SOL和SPL代币",
     "solanaAddressCopied": "索拉纳地址已复制",
-    "chooseNetwork": "选择网络",
-    "evmAddressLabel": "電子投票機"
+    "chooseNetwork": "选择网络"
   },
   "bookmarks": {
     "title": "我的收藏",
@@ -4866,7 +4851,6 @@
     "impressions": "曝光",
     "clicks": "点击",
     "spend": "支出",
-    "ecpm": "每千次展示的广告收入",
     "campaigns": "广告系列",
     "noCampaigns": "暂无广告系列",
     "createCampaign": "创建广告系列",
@@ -5382,7 +5366,6 @@
     "yourApplication": "你的申请",
     "fullName": "全名",
     "email": "邮箱",
-    "linkedin": "领英",
     "otherSocials": "其他社交媒体",
     "otherSocialsPlaceholder": "TikTok、YouTube、Discord 等",
     "pastExperience": "过往经验",
@@ -7187,7 +7170,6 @@
     "image": "已发送图片"
   },
   "liveChat": {
-    "attachGif": "GIF动图",
     "attach": "添加照片、GIF或表情符号",
     "attachTitle": "添加至您的消息",
     "attachPhoto": "照片",
@@ -7491,7 +7473,6 @@
     "kindAudio": "音频",
     "kindImage": "图片",
     "reviewTitle": "发帖前请检查",
-    "reviewSubtitle": "来自{{source}} ，为{{kind}}",
     "reviewName": "标题",
     "reviewNamePlaceholder": "留空以保留原始标题",
     "reviewDescription": "描述",
@@ -10046,8 +10027,7 @@
       "strength": "滤波强度：{{value}}%",
       "fadedFilm": "褪色胶片",
       "technicolor": "特艺七彩",
-      "newsreel": "新闻短片",
-      "vhs": "录像带"
+      "newsreel": "新闻短片"
     },
     "layer": {
       "crop": "裁剪",
@@ -12889,7 +12869,6 @@
     "transferIncomplete": "令牌传输未完成。在下一篇付费帖子之前，系统会再次询问您。"
   },
   "emojiPicker": {
-    "tabGif": "GIF动图",
     "searchEmoji": "搜索表情",
     "noEmoji": "未找到表情",
     "searchResults": "搜索结果",
@@ -13604,7 +13583,6 @@
     }
   },
   "depin": {
-    "title": "德平",
     "becomeANode": "成为节点",
     "faqHeading": "把问题讲清楚。",
     "footerNote": "参与 DePin 是一项贡献服务，而非投资产品。可用性、资格条件与奖励都可能变化。",
@@ -13833,7 +13811,6 @@
     "seats_one": "{{count}} 个席位",
     "seats_other": "{{count}} 个席位",
     "earlyAccess": "抢先体验高级 AI 功能",
-    "sso": "单点登录",
     "lookingForPremium": "正在寻找Riftn Extra会员资格？",
     "seePremiumPlans": "查看Premium版方案"
   },
@@ -15392,7 +15369,6 @@
       "tide": "潮汐",
       "ember": "余烬",
       "holo": "全息箔",
-      "rift": "裂隙",
       "mesh": "网格",
       "grain": "胶片颗粒",
       "ripple": "涟漪",

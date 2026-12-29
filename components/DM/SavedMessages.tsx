@@ -73,7 +73,7 @@ function GroupHead({ name, count, open, onToggle, photo, icon, onMove, first, la
       ) : <Avatar uri={photo ? getAvatarUrl(photo, 28) : undefined} size={28} name={name} />}
       <Text style={{ color: INK, fontSize: 16, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
       <Text style={{ color: MUTED, fontSize: 13, flexGrow: 1 }}>{formatCount(count)}</Text>
-      <View style={{ transform: [{ rotate: open ? '0deg' : '-90deg' }] }}><Icon name="ChevronDown" size={18} color={MUTED} /></View>
+      {onMove ? null : <View style={{ transform: [{ rotate: open ? '0deg' : '-90deg' }] }}><Icon name="ChevronDown" size={18} color={MUTED} /></View>}
     </TouchableOpacity>
     {onMove ? (
       <>
@@ -435,7 +435,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {!closed.includes('pins') && pinned.map(line)}
             </View>
           )}
-          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSheet({
+          {items.length > 1 && <TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSheet({
             title: t('savedFolders.sort', { defaultValue: 'Sort' }),
             actions: SORTS.map(by => ({ key: by, icon: 'Check' as IconName, picked: sort.by === by, label: sortNames[by], onPress: () => saveSort({ ...sort, by }) })),
           })}>
@@ -446,7 +446,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             <View key={id} style={{ marginTop: 12 }}>
               <GroupHead name={chatName(id)} icon={id === 'saved' ? 'Bookmark' : undefined} photo={face(id)} count={items.filter(item => groupId(item) === id).length}
                 open={!closed.includes(id)} onToggle={() => toggleClosed(id)} first={at === 0} last={at === chatIds.length - 1}
-                onMove={sort.by === 'mine' ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} />
+                onMove={sort.by === 'mine' && chatIds.length > 1 ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} />
               {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
