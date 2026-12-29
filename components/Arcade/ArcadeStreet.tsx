@@ -37,10 +37,10 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onBuild, o
   const { i18n } = useTranslation(), focused = useIsFocused();
   const page = useRef<WebView>(null);
   const [ready, setReady] = useState(false), [lit, setLit] = useState(false), [attempt, setAttempt] = useState(0);
-  const without = [...WITHHELD_GAMES, ...(kids ? ["square"] : [])].join(",");
+  const without = [...WITHHELD_GAMES, ...(kids ? ["square", "hq"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
   // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&make=${kids ? 0 : 1}&without=${without}`);
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&hq=1&make=${kids ? 0 : 1}&without=${without}`);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 

@@ -192,10 +192,17 @@ it('allows time for the first frame after the lights appear but bounds the wait'
 it('keeps the square off the street in Kids Mode', async () => {
   mockKids = true;
   await open();
-  expect(all('WebView')[0].props.source.uri).toContain('without=square');
+  expect(all('WebView')[0].props.source.uri).toContain('without=square,hq');
   expect(all('WebView')[0].props.source.uri).toContain('&make=0&');
   say('arcade:build');
   say('arcade:submit');
   expect(mockNavigate).not.toHaveBeenCalled();
   expect(Linking.openURL).not.toHaveBeenCalled();
+});
+
+it('walks into HQ from the street', async () => {
+  await open();
+  expect(all('WebView')[0].props.source.uri).toContain('&hq=1&');
+  say('arcade:game:hq:/build?hq=1');
+  expect(mockNavigate).toHaveBeenCalledWith('FeatureRequests', { hqFrom: 'arcade' });
 });

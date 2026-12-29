@@ -8576,6 +8576,7 @@
     "gameCount_one": "{{count}} oyun",
     "gameCount_other": "{{count}} oyun",
     "walkStreet": "Sokakta yürü",
+    "hqLine": "3B ofisimizde dolaş, neler geliştirildiğini gör ve içeridekilerle konuş.",
     "submitAccessibility": "Bir oyunu arcade'e gönder",
     "submitTitle": "Bir oyun mu yaptın?",
     "buildGame": "Oyun oluştur",

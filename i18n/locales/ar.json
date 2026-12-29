@@ -7745,6 +7745,7 @@
     "gameCount_many": "{{count}} لعبة",
     "gameCount_other": "{{count}} لعبة",
     "walkStreet": "تمشَّ في الشارع",
+    "hqLine": "تجوّل في مكتبنا ثلاثي الأبعاد، وشاهد ما يجري بناؤه، وتحدث مع الموجودين فيه.",
     "submitAccessibility": "إرسال لعبة إلى الأركيد",
     "submitTitle": "صنعت لعبة؟",
     "buildGame": "أنشئ لعبة",
