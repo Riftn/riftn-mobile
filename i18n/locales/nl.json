@@ -938,7 +938,7 @@
     "title": "Builder",
     "signIn": "Log in om je builds te zien.",
     "loading": "Je builds laden…",
-    "emptyHint": "Probeer \"maak een slangenspel voor me\" in deze chat.",
+    "emptyHint": "Plaats je idee op Bouwen.",
     "state": {
       "building": "Bouwen…",
       "failed": "Niet gelukt",
@@ -955,7 +955,7 @@
     "arcadeTitle": "Arcade",
     "arcadeOn": "Iedereen kan het vinden en spelen op de Arcade.",
     "arcadeHint": "Iedereen kan het spelen. Hiermee wordt het openbaar.",
-    "shelfTitle": "Gemaakt met Builder"
+    "shelfTitle": "Games van de community"
   },
   "autoTranslate": {
     "chatHeld": "Deze berichten blijven in de originele taal. Tik bij twee op Vertalen om terug te gaan.",
@@ -4547,7 +4547,7 @@
     "promptHeading": "Wat moeten we hierna bouwen?",
     "promptHint": "Beschrijf het. Voeg een screenshot toe. Maak het mogelijk.",
     "promptLabel": "Je prompt",
-    "promptPlaceholder": "Beschrijf een idee, verbetering of fout",
+    "promptPlaceholder": "Een nieuwe functie nodig? Een idee voor een game? Een fout gevonden? Typ hier wat je wilt en zie de magie gebeuren.",
     "promptAttach": "Afbeeldingen bijvoegen",
     "promptPost": "Prompt plaatsen",
     "promptDetails": "Optionele details",
@@ -7720,6 +7720,7 @@
     "walkStreet": "Loop door de straat",
     "submitAccessibility": "Dien een spel in bij de speelhal",
     "submitTitle": "Een spel gemaakt?",
+    "buildGame": "Game bouwen",
     "submitDescription": "Stuur ons een speelbare link ter beoordeling.",
     "submitAction": "Een spel indienen",
     "intro": "Spellen die je hier in de app speelt.",
