@@ -1,0 +1,48 @@
+name: Android TV games check
+on:
+  push:
+    branches: ['tv-check/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 33, mode: games, gpu: swiftshader_indirect }
+          - { api: 33, mode: idle, gpu: swiftshader_indirect }
+          - { api: 33, mode: games, gpu: swangle_indirect }
+          - { api: 34, mode: games, gpu: swiftshader_indirect }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: riftn-tv-test-apk
+          run-id: 52517819276
+          github-token: ${{ github.token }}
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 3072M
+          disable-animations: false
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          script: timeout 700 bash .github/scripts/tv-games.sh ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-games-${{ matrix.api }}-${{ matrix.mode }}-${{ matrix.gpu }}
+          path: shots/
+          retention-days: 14
