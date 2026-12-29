@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { canPreview, isReadmeOnly } from "./sourcePreview";
 
 export const clients = ["Web", "Mobile", "TV", "Xbox"] as const;
 export type Client = typeof clients[number];
@@ -18,7 +19,7 @@ export function useClientTree() {
     const file = current?.type === "file";
     const url = root + (file ? "/raw/" : "/contents" + (filename ? "/" : "")) + filename + "?ref=main";
     async function read(): Promise<View> {
-      if (file && (current.size > 256000 || !/\.(tsx?|jsx?|json|md|css|html|swift|kt|java|mjs|cjs|xml|gradle|h|cpp|m|mm|rb|txt|scss|yml|yaml|properties|patch|sh)$/i.test(filename))) {
+      if (file && !canPreview(filename, current.size)) {
         return { text: "Preview unavailable for this file type or size." };
       }
       const response = await fetch(url, { credentials: "omit", signal: controller.signal });
@@ -33,7 +34,8 @@ export function useClientTree() {
       .catch(() => { if (!controller.signal.aborted) show({ error: true }); });
     return () => controller.abort();
   }, [root, filename, current, retry]);
-  return { client, path, view, up: () => setPath(path.slice(0, -1)),
+  const docsOnly = client === "Xbox" && !path.length && isReadmeOnly(view.rows);
+  return { client, path, view, docsOnly, up: () => setPath(path.slice(0, -1)),
     open: (row: Entry) => setPath([...path, row]), retry: () => refresh(n => n + 1),
     select: (name: Client) => { setClient(name); setPath([]); } };
 }

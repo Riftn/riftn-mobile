@@ -45,7 +45,7 @@ export function ClientSource({ close }: { close: () => void }) {
           <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 32 }}>
             {view.error ? <LoadErrorState art="features" gutter={12} onRetry={tree.retry} />
               : view.rows ? <ScenePane gutter={12}>
-                {!path.length && client === "Xbox" ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
+                {tree.docsOnly ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
                 {view.rows.map((row, i) => <Pressable key={row.name} accessibilityRole="button" onPress={() => tree.open(row)}
                   style={({ pressed }) => [s.row, i < view.rows!.length - 1 && line, pressed && { opacity: 0.85 }]}>
                   <Icon name={row.type === "dir" ? "Folder" : "FileText"} size={16} color="#a1a1aa" />
