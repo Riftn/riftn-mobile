@@ -91,7 +91,7 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
       />
       {!ready && (
         <Animated.View exiting={FadeOut.duration(220)} style={StyleSheet.absoluteFill}>
-          <StreetWait onBack={onBack} lit={lit} />
+          <StreetWait moonlight onBack={onBack} lit={lit} />
         </Animated.View>
       )}
     </View>

@@ -42,6 +42,11 @@ jest.mock('../../components/Settings/SettingsPrimitives', () => ({ SettingsToggl
 jest.mock('../../components/ui/StatusNote', () => 'StatusNote');
 jest.mock('../../components/ui/GlassModal', () => () => null);
 jest.mock('../../components/auth/SignInGate', () => ({ SignInPrompt: 'Prompt' }));
+jest.mock('../../components/common/MintChainSheet', () => () => null);
+jest.mock('../../hooks/useConverterMint', () => ({
+  markForMint: jest.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null }),
+}));
+jest.mock('../../libs/defaultChain', () => ({ getDefaultChainId: () => 8453 }));
 jest.mock('../../components/Converter/PodcastImportSection', () => 'Podcast');
 
 const get = apiClient.get as jest.Mock;
