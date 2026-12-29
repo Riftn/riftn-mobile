@@ -4,7 +4,7 @@ mkdir -p shots
 P=com.riftn.tv
 key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.6; done; }
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
-adb install -r riftn-tv-test.apk || exit 1
+adb install -r riftn-tv-amazon.apk || exit 1
 adb logcat -c
 adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1
 sleep 30; shot 01-home

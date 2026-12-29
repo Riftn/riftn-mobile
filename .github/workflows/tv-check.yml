@@ -1,0 +1,44 @@
+name: TV Amazon check
+on:
+  push:
+    branches: ['tv-check/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 30]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: riftn-tv-amazon
+          run-id: 52572117122
+          github-token: ${{ github.token }}
+      - run: ls -l riftn-tv-amazon.apk && sha256sum riftn-tv-amazon.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 3072M
+          disable-animations: false
+          script: bash .github/scripts/tv-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-shots-${{ matrix.api }}
+          path: shots/
+          retention-days: 30
