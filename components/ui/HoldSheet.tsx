@@ -371,7 +371,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
             const label = (
               <>
                 <Icon name={tile.icon} size={20} color={fg} />
-                <Text numberOfLines={1} style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{tile.label}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{tile.label}</Text>
               </>
             );
             return (

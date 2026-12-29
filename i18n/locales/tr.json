@@ -6674,7 +6674,7 @@
     "passkeySignIn": "Biyometriyle giriş yap",
     "passkeyCreate": "Yeni hesap oluştur",
     "passkeyNotLinked": "Henüz o parmak izine bağlı bir hesap yok. Bunun yerine yeni bir hesap oluştur.",
-    "passkeyNotSetUp": "Bu parmak izi henüz oturum açmak için ayarlanmadı. Her zamanki yolunla oturum aç.",
+    "haveAccount": "Zaten bir hesabım var",
     "passkeyAlreadyRegistered": "Bu parmak izi zaten bir hesaba sahip. Bunun yerine Oturum Aç'ı kullan.",
     "passkeyFailed": "Parmak iziyle oturum açma başarısız oldu. Tekrar dene.",
     "passkeyBackupHint": "Hesabın bu cihazın parolası içinde yaşar. Çoğu telefonda Google veya Apple hesabınla eşitlenir ve Ayarlar'da bir şifre yedeği ekleyebilirsin."

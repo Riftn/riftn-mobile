@@ -756,8 +756,8 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         log.error("Passkey login error", e?.stack || e);
         if (e instanceof PasskeyLoginError && e.code === "UNKNOWN_CREDENTIAL") {
           setPasskeyNotSetUp(true);
-          setPasskeyError(t("loginModal.passkeyNotSetUp", "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do."));
         } else if (e instanceof PasskeyLoginError && e.code === "ALREADY_REGISTERED") {
+          setPasskeyNotSetUp(false);
           setPasskeyError(t("loginModal.passkeyAlreadyRegistered", "That fingerprint already has an account. Use Sign in instead."));
         } else {
           setPasskeyError(errorLine(e, t("loginModal.passkeyFailed", "Fingerprint sign-in failed. Try again.")));

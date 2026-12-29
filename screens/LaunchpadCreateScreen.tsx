@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
-import { tokenLabel } from '../libs/token-label';
+import { tokenLabel, tokenName } from '../libs/token-label';
 /**
  * LaunchpadCreateScreen
  * =====================
@@ -288,7 +288,7 @@ export default function LaunchpadCreateScreen() {
             <View style={styles.infoBox}>
               <Text style={styles.infoText}>
                 {`${t("launchpad.basePair")} `}
-                <Text style={styles.infoStrong}>{tokenLabel()}</Text>
+                <Text style={styles.infoStrong}>{tokenName()}</Text>
               </Text>
               <Text style={styles.infoText}>
                 {`${t("launchpad.graduationTarget")} `}

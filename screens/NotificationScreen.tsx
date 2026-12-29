@@ -324,7 +324,7 @@ interface TypeTabsProps {
   actions?: React.ReactNode;
 }
 
-const toolbarButton = { width: 40, height: 36, alignItems: 'center', justifyContent: 'center' } as const;
+const toolbarButton = { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' } as const;
 
 const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, counts, activityCounts, actions }) => {
   const { t } = useTranslation();

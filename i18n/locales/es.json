@@ -5816,7 +5816,7 @@
     "passkeySignIn": "Entrar con huella",
     "passkeyCreate": "Crear una cuenta nueva",
     "passkeyNotLinked": "Aún no hay ninguna cuenta vinculada a esa huella dactilar. Crea una cuenta nueva en su lugar.",
-    "passkeyNotSetUp": "Esta huella aún no está configurada para iniciar sesión. Entra como lo haces siempre.",
+    "haveAccount": "Ya tengo una cuenta",
     "passkeyAlreadyRegistered": "Esa huella dactilar ya tiene una cuenta. Usa Iniciar sesión en su lugar.",
     "passkeyFailed": "No se pudo iniciar sesión con huella dactilar. Inténtalo de nuevo.",
     "passkeyBackupHint": "Tu cuenta reside en la clave de acceso de este dispositivo. En la mayoría de los teléfonos se sincroniza con tu cuenta de Google o Apple, y puedes añadir una copia de seguridad de contraseña en Configuración."

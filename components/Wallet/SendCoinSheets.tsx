@@ -11,7 +11,7 @@ import { sanitizeAmountInput } from '../../libs/amount-input';
 import { amountUnits, heldUnits, maxSendable, networkFeeCovered, networkFeeSymbol, recipientProblem } from '../../libs/coin-send';
 import { getAvatarUrl } from '../../libs/misc';
 import { personHandle, personName } from '../../libs/person-name';
-import { tokenLabel, tokensWord } from '../../libs/token-label';
+import { tokenLabel, tokenName, tokensWord } from '../../libs/token-label';
 import { WALLET_CHAINS, type WalletToken } from '../../libs/wallet-tokens';
 import { isSolanaChain } from '../../config/solana.constants';
 import type { SearchAccountResult } from '../../services/search.service';
@@ -24,7 +24,7 @@ import { errorLine } from '../../libs/friendly-error';
 
 export const COIN_ICONS: Record<string, any> = {
   DHB: require('../../assets/web-icons/dehub-coin.png'),
-  ETH: require('../../assets/chains/ethereum-icon.png'),
+  ETH: require('../../assets/tokens/ETH.png'),
   BNB: require('../../assets/chains/bnb-icon.png'),
   USDC: require('../../assets/tokens/USDC.png'),
   USDT: require('../../assets/tokens/USDT.png'),
@@ -34,7 +34,7 @@ export const COIN_ICONS: Record<string, any> = {
 const CHAIN_ICONS: Record<number, any> = {
   8453: require('../../assets/chains/base-icon.png'),
   56: require('../../assets/chains/bnb-icon.png'),
-  1: require('../../assets/chains/ethereum-icon.png'),
+  1: require('../../assets/tokens/ETH.png'),
   4663: require('../../assets/chains/robinhood-icon.png'),
   5042: require('../../assets/chains/arc-icon.png'),
   101: require('../../assets/tokens/SOL.png'),
@@ -87,7 +87,7 @@ export function SendCoinPicker({ visible, onClose, coins, tokensBalance, onPick,
         </Pressable>}
         {coins.map((coin, index) => <Pressable key={`${coin.chainId}:${coin.address}:${index}`} accessibilityRole="button" accessibilityLabel={`${tokenLabel(coin.symbol)}, ${chainName(coin.chainId)}, ${fmt(coin.balance ?? '0')}`} onPress={() => onPick(coin)} style={s.row}>
           <CoinLogo coin={coin} />
-          <View style={s.grow}><Text numberOfLines={1} style={s.label}>{tokenLabel(coin.symbol)}</Text><Text numberOfLines={1} style={s.muted}>{chainName(coin.chainId)}</Text></View>
+          <View style={s.grow}><Text numberOfLines={1} style={s.label}>{tokenName(coin.symbol)}</Text><Text numberOfLines={1} style={s.muted}>{chainName(coin.chainId)}</Text></View>
           <Text style={s.label}>{fmt(coin.balance ?? '0')}</Text>
         </Pressable>)}
       </View>
@@ -267,7 +267,7 @@ export function SendCoinSheet({ coin, evmAddress, solanaAddress, sendTo, onClose
       {step === 'details' && <>
         <View style={s.held}>
           <CoinLogo coin={coin} />
-          <View style={s.grow}><Text numberOfLines={1} style={s.label}>{symbol}</Text><Text style={s.muted}>{chainName(coin.chainId)}</Text></View>
+          <View style={s.grow}><Text numberOfLines={1} style={s.label}>{tokenName(coin.symbol)}</Text><Text style={s.muted}>{chainName(coin.chainId)}</Text></View>
           <Text style={s.label}>{fmt(coin.balance ?? '0')}</Text>
         </View>
 

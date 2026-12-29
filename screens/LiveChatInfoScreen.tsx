@@ -1,6 +1,6 @@
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import LoadErrorState from "../components/ui/LoadErrorState";
-import { personName } from "../libs/person-name";
+import { personName, shortWallet } from "../libs/person-name";
 import { linkWords } from "../libs/link-words";
 import { useTranslation as _useCopy } from 'react-i18next';
 import SmartImage from "../components/common/SmartImage";
@@ -63,7 +63,7 @@ const UserRow: React.FC<{
 }> = ({ user, trailing, onPress }) => {
   const { t } = useTranslation();
   const avatarUrl = getAvatarUrl(user.avatarUrl || "");
-  const displayName = personName(user);
+  const displayName = personName(user, shortWallet(user.address));
   const badgeImg = getBadgeUrlFor(user);
 
   return (

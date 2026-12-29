@@ -42,7 +42,7 @@ import BuyTokensSheet from './BuyTokensSheet';
 import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled, useAppTokensSettling, useAppTokensUnknown } from '../../hooks/useAppTokens';
-import { tokenLabel, tokensWord } from '../../libs/token-label';
+import { tokenLabel, tokenName, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 
@@ -192,7 +192,8 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}
         </View>}
       </PageSection>
-      <View style={[s.inset, { paddingHorizontal: side }, !flat && { gap: 10 }]}>
+      {/* On the plain themes a line ends the balance above: the buttons stand clear of it. */}
+      <View style={[s.inset, { paddingHorizontal: side }, flat ? { paddingTop: 16 } : { gap: 10 }]}>
         <View style={s.actions}>
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
           <Action label={t('wallet.send')} icon="Send" onPress={() => openSend(sendable, appTokensOn)} />
@@ -216,7 +217,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>
-        {peerAddress && <View style={s.sectionGap}>
+        {peerAddress && <View>
           <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={() => setPeerOwner(peerAddress)} />
         </View>}
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && riftCredits.balance > 0 && (
@@ -235,7 +236,6 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Text style={s.muted}>{t('common.failedToLoad')}: {wallet.failedChains.map(chain => chain.name).join(', ')}</Text>
           <KitButton label={t('common.retry')} variant="quiet" onPress={() => { void wallet.refresh(); }} />
         </View>}
-        {wallet.loading && wallet.tokens.length === 0 ? <PageContentSkeleton section count={4} style={s.loading} /> : null}
         {showAppTokens && !query && <StorageBillRow address={wallet.address} />}
         {(showAppTokens || settling) && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <Pressable accessibilityRole="button" accessibilityLabel={appTokens ? `${appTokenLabel}, ${format(appDhb)}` : appTokenLabel} onPress={() => setAppHistory(true)} style={s.tokenRow}>
           <TokenIcon symbol="DHB" />
@@ -243,9 +243,11 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <View style={s.tokenValue}>{settling ? <SkeletonBlock style={s.valueBar} /> : <Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{appTokens ? format(appDhb) : '—'}</Text>}<Text style={s.muted}>{appTokens && wallet.prices.DHB ? dollars(appDhb * wallet.prices.DHB) : '—'}</Text></View>
           <Icon name="ChevronRight" size={16} color="#999" />
         </Pressable>}
+        {/* Where the coins will land, so nothing above moves when they come. */}
+        {wallet.loading && wallet.tokens.length === 0 ? <PageContentSkeleton section count={4} style={s.loading} /> : null}
         {visible.map(item => <Pressable key={item.symbol} accessibilityRole="button" accessibilityLabel={`${tokenLabel(item.symbol)}, ${item.unknown ? t('common.failedToLoad') : format(item.amount)}`} onPress={() => setGroup(item)} style={s.tokenRow}>
           <TokenIcon symbol={item.symbol} />
-          <View style={s.tokenName}><Text style={s.label}>{tokenLabel(item.symbol)}</Text><Text numberOfLines={1} style={s.muted}>{[...new Set(item.tokens.filter(token => Number(token.balance) > 0 || token.isCustom).map(token => networkName(token.chainId)))].join(' · ') || item.name}</Text></View>
+          <View style={s.tokenName}><Text style={s.label}>{tokenName(item.symbol)}</Text><Text numberOfLines={1} style={s.muted}>{[...new Set(item.tokens.filter(token => Number(token.balance) > 0 || token.isCustom).map(token => networkName(token.chainId)))].join(' · ') || item.name}</Text></View>
           <View style={s.tokenValue}><Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{item.unknown ? (item.amount > 0 ? `≈ ${format(item.amount)}` : '—') : format(item.amount)}</Text><Text style={s.muted}>{!item.unknown && wallet.prices[item.symbol] ? dollars(item.amount * wallet.prices[item.symbol]) : '—'}</Text></View>
           <Icon name="ChevronRight" size={16} color="#999" />
         </Pressable>)}
@@ -308,7 +310,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     </GlassModal>
     <GlassModal visible={!!group} onClose={() => setGroup(null)} presentation="bottom" scrollable>
       {group && <View style={s.sheet}>
-        <Text style={s.title}>{tokenLabel(group.symbol)} · {format(group.amount)}</Text>
+        <Text style={s.title}>{tokenName(group.symbol)} · {format(group.amount)}</Text>
         {group.tokens.map(token => <View key={`${token.chainId}:${token.address}`} style={s.listRow}><Text style={s.label}>{networkName(token.chainId)}</Text><Text style={s.muted}>{token.balance === null ? '—' : format(Number(token.balance))}</Text></View>)}
         <View style={s.actions}>
           <Action label={t('wallet.send')} icon="Send" onPress={() => openSend(group.tokens)} />
