@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -11,9 +11,5 @@ export default function BuilderScreen() {
   useEffect(() => {
     navigation.replace(ScreenNames.FeatureRequests, { composeRequest: true });
   }, [navigation]);
-  return (
-    <View className="flex-1 bg-theme-background" style={{ justifyContent: "center" }}>
-      <ActivityIndicator />
-    </View>
-  );
+  return <View className="flex-1 bg-theme-background" style={{ pointerEvents: "none" }} />;
 }
