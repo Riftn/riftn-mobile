@@ -1,11 +1,11 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { setActivityBarHidden, setActivityItemsHidden, setActivityTagsHidden, setActivityView, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { blockUser } from "../../services/block.service";
-import { muteUser } from "../../services/mute.service";
+import HidePersonSheet from "../Hide/HidePersonSheet";
 import HoldSheet, { type HoldTile } from "../ui/HoldSheet";
 
 export type ActivityTarget = {
@@ -33,6 +33,7 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
   const user = useUser();
   const queryClient = useQueryClient();
   const me = (user?.walletAddress || user?.address || "").toLowerCase();
+  const [hiding, setHiding] = useState<string | null>(null);
   const pending = useRef<(() => void) | null>(null);
   const run = (action: () => void) => () => {
     if (pending.current) return;
@@ -89,26 +90,32 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
 
   const creator = target?.creator;
   if (creator && creator.toLowerCase() !== me) {
-    const moderate = (action: typeof muteUser | typeof blockUser, message: string) => run(() => {
+    const block = run(() => {
       requireAuth(() => {
-        void action(creator).then(result => {
+        void blockUser(creator).then(result => {
           if (!result.status) throw new Error();
           void queryClient.invalidateQueries({ queryKey: ["story-shelf"] });
           onModerated?.();
-          toastSuccess(message);
+          toastSuccess(t("stories.activity.creatorBlocked", { defaultValue: "Creator blocked" }));
         }).catch(() => toastError(t("common.tryAgain", { defaultValue: "Try again" })));
       });
     });
     tiles.push({
       key: "mute", icon: "VolumeX", secondary: true,
-      label: t("postOptions.muteCreator", { defaultValue: "Mute creator" }),
-      onPress: moderate(muteUser, t("stories.activity.creatorMuted", { defaultValue: "Creator muted" })),
+      label: t("hidePerson.menu"),
+      onPress: run(() => requireAuth(() => setHiding(creator))),
     }, {
       key: "block", icon: "Ban", secondary: true, destructive: true,
       label: t("postOptions.blockCreator", { defaultValue: "Block creator" }),
-      onPress: moderate(blockUser, t("stories.activity.creatorBlocked", { defaultValue: "Creator blocked" })),
+      onPress: block,
     });
   }
 
-  return <HoldSheet visible={visible} onClose={onClose} onDismiss={onDismiss} layout={null} reactions={null} tiles={tiles} />;
+  return (
+    <>
+      <HoldSheet visible={visible} onClose={onClose} onDismiss={onDismiss} layout={null} reactions={null} tiles={tiles} />
+      <HidePersonSheet person={hiding ? { address: hiding } : null} onClose={() => setHiding(null)}
+        onChange={change => { if (change.theirStories === false || change.theirPosts === false) onModerated?.(); }} />
+    </>
+  );
 }

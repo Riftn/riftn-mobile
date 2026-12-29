@@ -13,14 +13,14 @@ import { getAvatarUrl } from "../../libs/misc";
 import { isRawId, personName, personUsername } from "../../libs/person-name";
 import { shareWithRef, withShareRef } from "../../libs/shareRef";
 import { reportActionError } from "../../libs/error-feedback";
-import { toastSuccess, toastWithAction } from "../../libs/toast";
+import { toastSuccess } from "../../libs/toast";
 import { haptic } from "../../libs/haptics";
 import type { HeldItem, HeldPage, HeldPerson } from "../../libs/item-menu";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { ShareLinks } from "../../navigation/linking.config";
 import type { RootStackParamList } from "../../navigation/types";
 import { blockUser } from "../../services/block.service";
-import { muteUser, unmuteUser } from "../../services/mute.service";
+import HidePersonSheet from "../Hide/HidePersonSheet";
 import { followUser, unfollowUser, type IsFollowingResult } from "../../services/user.service";
 
 type MenuProps<T> = { item: T; visible: boolean; nested: boolean; onClose: () => void };
@@ -82,6 +82,7 @@ function PersonMenu({ item, visible, nested, onClose }: MenuProps<HeldPerson>) {
   const { requireAuth } = useAuthActions();
   const viewer = useUser();
   const { run, onDismiss } = useAfterClose(onClose);
+  const [hiding, setHiding] = useState(false);
   const [blocking, setBlocking] = useState(false);
   const [blockBusy, setBlockBusy] = useState(false);
 
@@ -113,13 +114,6 @@ function PersonMenu({ item, visible, nested, onClose }: MenuProps<HeldPerson>) {
       queryClient.setQueryData<IsFollowingResult>(followStatus.queryKey, next);
       haptic.success();
       toastSuccess(followed ? t("network.unfollowed", { name }) : next.isFollowRequestPending ? t("follow.requested") : t("postOptions.nowFollowing", { name }));
-    } catch (error) { failed(error); }
-  };
-  const mute = async () => {
-    try {
-      await muteUser(address);
-      void queryClient.invalidateQueries({ queryKey: ["mute-list"] });
-      toastWithAction("success", t("network.muted", { name }), t("common.undo"), () => { unmuteUser(address).catch(failed); });
     } catch (error) { failed(error); }
   };
   const block = async () => {
@@ -158,7 +152,7 @@ function PersonMenu({ item, visible, nested, onClose }: MenuProps<HeldPerson>) {
   });
   tiles.push({ ...link.share, secondary: true });
   if (address && !mine) {
-    tiles.push({ key: "mute", icon: "VolumeX", label: t("network.mute"), secondary: true, onPress: run(() => requireAuth(() => { if (me) void mute(); })) });
+    tiles.push({ key: "mute", icon: "VolumeX", label: t("hidePerson.menu"), secondary: true, onPress: run(() => requireAuth(() => { if (me) setHiding(true); })) });
     tiles.push({ key: "block", icon: "Ban", label: t("network.block"), secondary: true, destructive: true, onPress: run(() => requireAuth(() => { if (me) setBlocking(true); })) });
   }
 
@@ -174,6 +168,7 @@ function PersonMenu({ item, visible, nested, onClose }: MenuProps<HeldPerson>) {
         onClose={onClose}
         onDismiss={onDismiss}
       />
+      <HidePersonSheet person={hiding ? { address, name } : null} onClose={() => setHiding(false)} />
       <ConfirmBlockModal
         visible={blocking}
         mode="block"

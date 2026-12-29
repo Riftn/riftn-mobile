@@ -8,7 +8,6 @@ const mockCopy = jest.fn();
 const mockFollow = jest.fn(async (_me: string, _address: string) => ({ status: "following" }));
 const mockUnfollow = jest.fn(async (_me: string, _address: string) => ({ status: "none" }));
 let mockStatus: { isFollowing: boolean } | undefined;
-const mockMute = jest.fn(async (_address: string) => ({}));
 const mockBlock = jest.fn(async (_address: string) => ({}));
 let mockUser: { address: string } | null = { address: "0xme" };
 const mockRequireAuth = jest.fn((action: () => void) => { if (mockUser) action(); });
@@ -37,7 +36,7 @@ jest.mock("../../libs/error-feedback", () => ({ reportActionError: jest.fn() }))
 jest.mock("../../libs/toast", () => ({ toastSuccess: jest.fn(), toastWithAction: jest.fn() }));
 jest.mock("../../libs/haptics", () => ({ haptic: { press: jest.fn(), success: jest.fn() } }));
 jest.mock("../../navigation/linking.config", () => ({ ShareLinks: { profile: (name: string) => `https://riftn.com/@${name}` } }));
-jest.mock("../../services/mute.service", () => ({ muteUser: (a: string) => mockMute(a), unmuteUser: jest.fn() }));
+jest.mock("../../components/Hide/HidePersonSheet", () => "HidePersonSheet");
 jest.mock("../../services/block.service", () => ({ blockUser: (a: string) => mockBlock(a) }));
 
 const ella = { address: "0xe11a", username: "ella", displayName: "Ella" };
@@ -73,7 +72,7 @@ test("follow, copy, message and mute act on the held person", async () => {
   again(); await press("follow"); expect(mockFollow).toHaveBeenCalledWith("0xme", "0xe11a");
   again(); await press("copy-link"); expect(mockCopy).toHaveBeenLastCalledWith("https://riftn.com/@ella");
   again(); await press("copy-username"); expect(mockCopy).toHaveBeenLastCalledWith("@ella");
-  again(); await press("mute"); expect(mockMute).toHaveBeenCalledWith("0xe11a");
+  again(); await press("mute"); expect(tree.root.findByType("HidePersonSheet" as any).props.person).toEqual({ address: "0xe11a", name: "Ella" });
   again(); await press("message");
   expect(mockNavigate.mock.calls[0][1].params.targetAddress).toBe("0xe11a");
 });

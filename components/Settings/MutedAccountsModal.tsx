@@ -1,173 +1,87 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import LoadErrorState from '../ui/LoadErrorState';
-import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRenderItemInfo } from 'react-native';
-import PageContentSkeleton from '../common/PageContentSkeleton';
+import React, { useState } from 'react';
+import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import GlassModal from '../ui/GlassModal';
-import { SheetScrollView } from '../ui/DraggableSheet';
-import PersonAvatar from '../common/PersonAvatar';
-import { getMuteList, unmuteUser, type MuteListItem } from '../../services/mute.service';
-import { getAvatarUrl } from '../../libs/misc';
-import { toastSuccess, toastError } from '../../libs';
-import { personName } from "../../libs/person-name";
-import { PAGE_LEAD } from '../../libs/pageLead';
-import { useOnOpen } from '../../hooks/useOnOpen';
 import EmptyArt from '../ui/EmptyArt';
+import GlassModal from '../ui/GlassModal';
+import LoadErrorState from '../ui/LoadErrorState';
+import { SheetScrollView } from '../ui/DraggableSheet';
+import NameBadge from '../common/NameBadge';
+import PageContentSkeleton from '../common/PageContentSkeleton';
+import PersonAvatar from '../common/PersonAvatar';
+import HidePersonSheet from '../Hide/HidePersonSheet';
+import type { HidePerson } from '../Hide/HidePersonPanel';
+import { getAvatarUrl } from '../../libs/misc';
+import { personName } from '../../libs/person-name';
+import { getHiddenPeople, HIDDEN_PEOPLE_KEY, type HiddenPerson } from '../../services/person-view.service';
 
-export type MutedAccountsModalProps = {
-  visible: boolean;
-  onClose: () => void;
-};
-
-const ITEMS_PER_PAGE = 20;
+const NOBODY: HiddenPerson[] = [];
 
 /**
- * Settings > Privacy > Muted Accounts: everyone you muted from a profile,
- * post or story menu, each with Unmute. Mutes are private, so there is no
- * confirm step: unmuting only brings their posts back into your feeds.
+ * Settings > Privacy: everyone you hide something of, or something from, muted
+ * people included. Each opens the same sheet as the Hide row in the menus.
  */
-const MutedAccountsModal: React.FC<MutedAccountsModalProps> = ({ visible, onClose }) => {
+export default function MutedAccountsModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const [items, setItems] = useState<MuteListItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const fetchMuted = useCallback(async (pageNum: number, append = false) => {
-    if (pageNum === 1) setLoading(true);
-    else setLoadingMore(true);
-    try {
-      const res = await getMuteList(pageNum, ITEMS_PER_PAGE);
-      const newItems = res?.items || [];
-      setItems(prev => (append ? [...prev, ...newItems] : newItems));
-      setHasMore(pageNum < (res?.pages || 1));
-      setPage(pageNum);
-      if (pageNum === 1) setLoadError(false);
-    } catch (e) {
-      console.error('[MutedAccountsModal] fetch error', e);
-      if (pageNum === 1) setLoadError(true);
-      else toastError(t('settings.failedLoadMuted'));
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }, [t]);
-
-  useOnOpen(visible, () => {
-    setItems([]);
-    setPage(1);
-    setHasMore(false);
-    setLoadError(false);
-    setLoading(true);
+  const [person, setPerson] = useState<HidePerson | null>(null);
+  const { data: people = NOBODY, isLoading, isLoadingError, refetch } = useQuery({
+    queryKey: [HIDDEN_PEOPLE_KEY],
+    queryFn: getHiddenPeople,
+    enabled: visible,
+    refetchOnMount: 'always',
   });
-  useEffect(() => {
-    if (visible) fetchMuted(1);
-  }, [visible, fetchMuted]);
 
-  const handleLoadMore = useCallback(() => {
-    if (!hasMore || loadingMore) return;
-    fetchMuted(page + 1, true);
-  }, [hasMore, loadingMore, page, fetchMuted]);
-
-  const handleUnmute = useCallback(async (item: MuteListItem) => {
-    setBusy(item.address);
-    try {
-      await unmuteUser(item.address);
-      setItems(prev => prev.filter(i => i.address !== item.address));
-      toastSuccess(t('settings.unmutedUser', { name: personName(item) }));
-    } catch (e) {
-      console.error('[MutedAccountsModal] unmute error', e);
-      toastError(t('settings.failedUnmute'));
-    } finally {
-      setBusy(null);
-    }
-  }, [t]);
-
-  const renderItem = useCallback(({ item }: ListRenderItemInfo<MuteListItem>) => {
-    const avatar = getAvatarUrl(item.avatarImageUrl || '');
-    const label = personName(item);
+  const renderItem = ({ item }: { item: HiddenPerson }) => {
+    const picture = getAvatarUrl(item.avatarImageUrl || '');
+    const name = personName(item as any);
     return (
-      <View className="px-5 py-3 border-b border-white/[0.06] flex-row items-center">
-        <PersonAvatar
-          person={item}
-          onLeave={onClose}
-          uri={avatar && avatar !== 'default-avatar' ? avatar : undefined}
-          size={36}
-          className="mr-3"
-          name={label}
-        />
+      <View className="px-4 py-3 flex-row items-center">
+        <PersonAvatar person={item as any} onLeave={onClose} uri={picture && picture !== 'default-avatar' ? picture : undefined} size={36} className="mr-3" name={name} />
         <View className="flex-1 min-w-0 mr-3">
-          <Text className="text-white text-sm font-medium" numberOfLines={1}>{label}</Text>
-          {item.username && (
-            <Text className="text-theme-neutrals-400 text-[11px] mt-0.5" numberOfLines={1}>@{item.username}</Text>
-          )}
+          <View className="flex-row items-center">
+            <Text className="text-white text-sm font-medium shrink" numberOfLines={1}>{name}</Text>
+            <NameBadge address={item.address} size={14} />
+          </View>
+          {item.username ? <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>@{item.username}</Text> : null}
         </View>
         <TouchableOpacity
-          onPress={() => handleUnmute(item)}
-          disabled={busy === item.address}
+          onPress={() => setPerson({ address: item.address, name })}
           activeOpacity={0.8}
           hitSlop={{ top: 8, bottom: 8 }}
           accessibilityRole="button"
-          className="bg-white/[0.06] border border-white/10 px-3 py-1.5 rounded-lg"
+          accessibilityLabel={`${t('hidePerson.change')} ${name}`}
+          className="bg-white/[0.06] border border-white/10 px-3 h-9 justify-center rounded-lg"
         >
-          {busy === item.address
-            ? <ActivityIndicator size="small" color="#F4F4F5" />
-            : <Text className="text-white/80 text-xs font-semibold">{t('settings.unmute')}</Text>}
+          <Text className="text-white/80 text-xs font-semibold">{t('hidePerson.change')}</Text>
         </TouchableOpacity>
       </View>
     );
-  }, [handleUnmute, busy, t]);
-
-  const keyExtractor = useCallback((item: MuteListItem) => item.muteId || item.address, []);
+  };
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
-      <View className="px-5 pt-4 pb-3 border-b border-white/10">
-        <Text className="text-white font-bold text-lg">{t('settings.mutedAccounts')}</Text>
-        <Text className="text-theme-neutrals-400 text-xs mt-1">
-          {t('settings.mutedAccountsModalDesc')}
-        </Text>
+      <Text className="text-white font-bold text-lg px-4 pt-4 pb-3">{t('hidePerson.list')}</Text>
+      <View style={{ height: 400 }}>
+        {isLoading ? (
+          <PageContentSkeleton section count={4} style={{ paddingVertical: 12 }} />
+        ) : isLoadingError ? (
+          <LoadErrorState compact onRetry={() => void refetch()} />
+        ) : people.length === 0 ? (
+          <View className="px-4 py-8 items-center justify-center">
+            <EmptyArt icon="accounts" />
+            <Text className="text-theme-neutrals-400 text-sm mt-2">{t('hidePerson.nobody')}</Text>
+          </View>
+        ) : (
+          <FlatList
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
+            data={people}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.address}
+          />
+        )}
       </View>
-      <View className="pb-6">
-        <View style={{ maxHeight: 400 }}>
-          {loading ? (
-            <PageContentSkeleton section round count={4} style={{ paddingVertical: 16 }} />
-          ) : loadError && items.length === 0 ? (
-            <LoadErrorState compact onRetry={() => fetchMuted(1)} />
-          ) : items.length === 0 ? (
-            <View className="px-4 py-8 items-center justify-center">
-              <EmptyArt icon="accounts" />
-              <Text className="text-theme-neutrals-400 text-sm mt-2">{t('settings.noMutedUsers')}</Text>
-            </View>
-          ) : (
-            <FlatList
-              renderScrollComponent={(props) => <SheetScrollView {...props} />}
-              data={items}
-              renderItem={renderItem}
-              keyExtractor={keyExtractor}
-              onEndReached={handleLoadMore}
-              onEndReachedThreshold={PAGE_LEAD}
-              ListFooterComponent={
-                loadingMore ? (
-                  <PageContentSkeleton section round count={1} style={{ paddingVertical: 12 }} />
-                ) : null
-              }
-            />
-          )}
-        </View>
-        <Text className="text-theme-neutrals-500 text-xs mt-3 px-5">{t('settings.mutedAlertsLink')}</Text>
-
-        <View className="mt-4 px-5 flex-row justify-end">
-          <TouchableOpacity onPress={onClose} className="px-4 h-11 rounded-[10px] bg-theme-neutrals-700 items-center justify-center active:opacity-80">
-            <Text className="text-theme-neutrals-100">{t('common.close')}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <Text className="text-theme-neutrals-400 text-xs px-4 pt-3 pb-6">{t('settings.mutedAlertsLink')}</Text>
+      <HidePersonSheet person={person} onClose={() => setPerson(null)} />
     </GlassModal>
   );
-};
-
-export default MutedAccountsModal;
+}

@@ -22544,6 +22544,19 @@
     "replacedToast": "Your book has the new text",
     "leftOut": "Left out: {{names}}"
   },
+  "hidePerson": {
+    "menu": "Hide or mute",
+    "youSee": "What you see",
+    "theySee": "What they see",
+    "theirStories": "Their stories",
+    "theirPosts": "Their posts",
+    "myStories": "Your stories",
+    "myPosts": "Your posts",
+    "paying": "They pay for your plan, so they keep seeing your posts.",
+    "list": "Hidden and muted",
+    "nobody": "Nobody",
+    "change": "Change"
+  },
   "hiddenAccounts": {
     "title": "Muted, blocked and not interested",
     "notInterested": "Not interested",

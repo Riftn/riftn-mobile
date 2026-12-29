@@ -35,7 +35,7 @@ import {
   FollowBatchResult,
   unfollowUser,
 } from "../services/user.service";
-import { muteUser, unmuteUser } from "../services/mute.service";
+import HidePersonSheet from "../components/Hide/HidePersonSheet";
 import { blockUser } from "../services/block.service";
 import ReportModal from "../components/common/ReportModal";
 import NetworkPersonSheet, { type NetworkPersonAction } from "../components/Follow/NetworkPersonSheet";
@@ -595,6 +595,7 @@ const FollowListScreen: React.FC = () => {
   const [requestsCount, setRequestsCount] = useState(authUser?.pendingFollowRequests || 0);
 
   // Remove follower modal state
+  const [hideTarget, setHideTarget] = useState<{ address: string; name: string } | null>(null);
   const [removeTarget, setRemoveTarget] = useState<{ address: string; displayName: string } | null>(null);
 
   const isOwnFollowingList = isOwner && activeTab === "following";
@@ -1144,14 +1145,7 @@ const FollowListScreen: React.FC = () => {
           return;
         case "mute":
           close();
-          try {
-            await muteUser(target.address);
-            toastWithAction("success", t("network.muted", { name }), t("common.undo"), () => {
-              unmuteUser(target.address).catch((e) => reportActionError(e, t("network.actionFailed")));
-            });
-          } catch (e) {
-            reportActionError(e, t("network.actionFailed"));
-          }
+          setHideTarget({ address: target.address, name });
           return;
         case "unfollow":
           close();
@@ -1548,6 +1542,8 @@ const FollowListScreen: React.FC = () => {
         onConfirm={confirmFollowBackAll}
         onClose={closeFollowBackSheet}
       />
+
+      <HidePersonSheet person={hideTarget} onClose={() => setHideTarget(null)} />
 
       {/* Remove Follower confirmation modal */}
       <GlassModal

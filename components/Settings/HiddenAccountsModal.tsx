@@ -29,7 +29,7 @@ const HiddenAccountsModal: React.FC<Props> = ({ visible, onClose, onPick, blocke
       <View className="px-4 pt-2 pb-6">
         <SettingsLinkRow
           icon="VolumeX"
-          label={t('settings.mutedAccounts')}
+          label={t('hidePerson.list')}
           onPress={() => onPick('muted')}
         />
         <Divider />

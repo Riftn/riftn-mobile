@@ -60,7 +60,9 @@ import { stopActivePreview } from "../../libs/previewRegistry";
 import { visualActivity } from "../../libs/visualActivity";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { isContentModerator } from "../../libs/content-moderator";
-import { muteUser } from "../../services/mute.service";
+import HidePersonPanel from "../Hide/HidePersonPanel";
+import { KeepDarkScope } from "../../libs/jsx/tone";
+import type { PersonView } from "../../services/person-view.service";
 import { followUser, unfollowUser } from "../../services/user.service";
 import { useSearchFollowStates } from "../../hooks/useSearchFollowState";
 import {
@@ -126,7 +128,7 @@ const POST_EDGE = 0.18;
 const GlassTipSheet = React.lazy(() => import("../Tip/GlassTipSheet"));
 const ImageTranslationSheet = React.lazy(() => import("../common/ImageTranslationSheet"));
 
-type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate" | "tip";
+type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm" | "translate" | "tip" | "hide";
 
 /** The post a Story shares: whose it is and what it says. */
 const sharedPostQuery = (tokenId: number | null | undefined, me: string | undefined) => ({
@@ -258,6 +260,7 @@ export default function StoryViewer({
   // The tip window stays mounted after its first use, so closing it can animate.
   const [tipUsed, setTipUsed] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(openComments ? "comments" : null);
+  const hidAuthor = useRef(false);
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: ImageTranslateResponse | null } | null>(null);
   // The same sound switch as the feed and Shorts: a viewer who turned video
   // sound off there gets silent Moments too, until they unmute one, and that
@@ -1315,7 +1318,11 @@ export default function StoryViewer({
             viewsLabel={viewsLabel}
             own={own}
             canModerate={!own && isContentModerator(me)}
-            onClose={() => setSheet(null)}
+            onClose={() => {
+              setSheet(null);
+              // Their stories were just hidden: on to the next person.
+              if (hidAuthor.current) { hidAuthor.current = false; goAuthor(1); }
+            }}
             onPick={setSheet}
             onDelete={remove}
             onRemix={shareable ? remix : undefined}
@@ -1326,18 +1333,8 @@ export default function StoryViewer({
             onShareToDm={shareable && me ? () => setSheet("share-dm") : undefined}
             authorAddress={entry.author.address}
             onViewProfile={onOpenProfile}
-            onMute={me && !house ? () => {
-              setSheet(null);
-              const address = entry.author.address;
-              void muteUser(address)
-                .then((r: any) => {
-                  if (r && r.status === false) throw new Error("mute failed");
-                  void queryClient.invalidateQueries({ queryKey: ["story-shelf"] });
-                  toastSuccess(t("stories.mutedToast", { defaultValue: "Muted. You won't see their Stories or posts." }));
-                  goAuthor(1);
-                })
-                .catch(() => toastError(t("common.tryAgain", { defaultValue: "Try again" })));
-            } : undefined}
+            onMute={me && !house ? () => setSheet("hide") : undefined}
+            onHideChange={(change) => { if (change.theirStories !== undefined) hidAuthor.current = !change.theirStories; }}
             onUnfollow={me && following ? () => {
               setSheet(null);
               const address = entry.author.address;
@@ -1407,6 +1404,7 @@ function ViewerSheet({
   onShare,
   onViewProfile,
   onMute,
+  onHideChange,
   onUnfollow,
   authorAddress,
   onReport,
@@ -1436,6 +1434,7 @@ function ViewerSheet({
   authorAddress: string;
   onViewProfile: (address: string) => void;
   onMute?: () => void;
+  onHideChange: (change: Partial<PersonView>) => void;
   onUnfollow?: () => void;
   onReport: (reason: string) => void;
   bottom: number;
@@ -1461,7 +1460,7 @@ function ViewerSheet({
             {hideText && onHide ? <SheetRow icon="EyeOff" label={hideText} onPress={onHide} /> : null}
             {!own && !house ? <SheetRow icon="User" label={t("stories.viewProfile", { defaultValue: "View profile" })} onPress={() => onViewProfile(authorAddress)} /> : null}
             {onHideBar ? <SheetRow icon="EyeOff" label={t("stories.activity.hideBar", { defaultValue: "Hide activity bar" })} onPress={onHideBar} /> : null}
-            {!own && onMute ? <SheetRow icon="VolumeX" label={t("stories.play.muteCreator", { defaultValue: "Mute creator" })} onPress={onMute} /> : null}
+            {!own && onMute ? <SheetRow icon="VolumeX" label={t("hidePerson.menu")} onPress={onMute} /> : null}
             {!own && onBlock ? <SheetRow icon="Ban" label={t("stories.play.blockCreator", { defaultValue: "Block creator" })} danger onPress={onBlock} /> : null}
           </>
         ) : null}
@@ -1481,7 +1480,7 @@ function ViewerSheet({
               <>
                 <SheetRow icon="User" label={t("stories.viewProfile", { defaultValue: "View profile" })} onPress={() => onViewProfile(authorAddress)} />
                 {onUnfollow ? <SheetRow icon="UserMinus" label={t("stories.unfollow", { defaultValue: "Unfollow" })} onPress={onUnfollow} /> : null}
-                {onMute ? <SheetRow icon="VolumeX" label={t("stories.muteAccount", { defaultValue: "Mute" })} onPress={onMute} /> : null}
+                {onMute ? <SheetRow icon="VolumeX" label={t("hidePerson.menu")} onPress={onMute} /> : null}
                 <SheetRow icon="Flag" label={t("stories.report", { defaultValue: "Report" })} danger onPress={() => onPick("report")} />
                 {canModerate ? <SheetRow icon="Trash2" label={t("stories.delete", { defaultValue: "Delete story" })} danger onPress={() => onPick("delete")} /> : null}
               </>
@@ -1496,6 +1495,7 @@ function ViewerSheet({
             <SheetRow icon="X" label={t("common.cancel", { defaultValue: "Cancel" })} onPress={onClose} />
           </>
         ) : null}
+        {kind === "hide" ? <KeepDarkScope><HidePersonPanel person={{ address: authorAddress }} onChange={onHideChange} /></KeepDarkScope> : null}
         {kind === "report" ? (
           <>
             <Text style={styles.sheetTitle}>{t("stories.reportWhy", { defaultValue: "Why are you reporting this?" })}</Text>

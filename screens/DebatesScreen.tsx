@@ -56,6 +56,16 @@ function Face({ person, size = 36, open }: { person: Person; size?: number; open
   return <PersonAvatar person={open ? { username: person.username, address: person.wallet } : null} {...storedAvatarSources(person.avatar, person.wallet, size)} size={size} name={nameOf(person).replace('@', '')} />;
 }
 
+/** The whole line flips its switch; a screen reader meets only the switch. */
+function SwitchRow({ label, value, onChange }: { label: string; value: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <Pressable accessible={false} onPress={() => onChange(!value)} style={styles.switchRow}>
+      <Text className="text-theme-neutrals-100" style={[styles.rowText, { flex: 1 }]}>{label}</Text>
+      <CustomSwitch value={value} onValueChange={onChange} accessibilityLabel={label} />
+    </Pressable>
+  );
+}
+
 /** A small kit chip: fill on an inner View so the press repaint keeps it. */
 function Chip({ label, active, onPress, disabled, trailing }: { label: string; active?: boolean; onPress?: () => void; disabled?: boolean; trailing?: string }) {
   const c = useKitColors();
@@ -183,18 +193,8 @@ function CreateForm({ me, onDone, onSignIn, onType, topic, preview, hideCancel, 
         </View>
       </View>
       <Text className="text-theme-neutrals-100" style={styles.label}>{t('debates.options')}</Text>
-      <View style={styles.switchRow}>
-        <View style={{ flex: 1 }}>
-          <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.optModerator')}</Text>
-        </View>
-        <CustomSwitch value={moderator} onValueChange={setModerator} />
-      </View>
-      <View style={styles.switchRow}>
-        <View style={{ flex: 1 }}>
-          <Text className="text-theme-neutrals-100" style={styles.rowText}>{t('debates.optVotes')}</Text>
-        </View>
-        <CustomSwitch value={votes} onValueChange={setVotes} />
-      </View>
+      <SwitchRow label={t('debates.optModerator')} value={moderator} onChange={setModerator} />
+      <SwitchRow label={t('debates.optVotes')} value={votes} onChange={setVotes} />
       <Text className="text-theme-neutrals-100" style={styles.label}>{t('debates.optTime')}</Text>
       <View style={styles.wrap}>
         <Chip label={t('debates.noLimit')} active={timeLimit === null} onPress={() => setTimeLimit(null)} />

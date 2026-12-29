@@ -11,7 +11,7 @@ import UserProfileSkeleton from "./UserProfileSkeleton";
 import type { ProfileIdentitySeed } from "../../hooks/useUserProfileData";
 import UserProfileHeader from "./UserProfileHeader";
 import { ProfileSongProvider } from "../Profile/ProfileSongRow";
-import { ProfileMuteRow } from "./ProfileMuteRow";
+import HidePersonSheet from "../Hide/HidePersonSheet";
 import { BioTagRemoveRow } from "./BioTagRemoveRow";
 import PinnedCommunities from "../Communities/PinnedCommunities";
 import UserProfileBottomContentTabs from "./UserProfileBottomContentTabs";
@@ -155,6 +155,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
   const [showLendBadge, setShowLendBadge] = useState(false);
   const [menuAskAi, setMenuAskAi] = useState(false);
   useEffect(() => { if (!showProfileMenu) setMenuAskAi(false); }, [showProfileMenu]);
+  const [showHide, setShowHide] = useState(false);
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const [showReportUser, setShowReportUser] = useState(false);
   const [showRemoveFollowerConfirm, setShowRemoveFollowerConfirm] = useState(false);
@@ -660,7 +661,16 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
             )}
 
             {showProfileMenu && !isOwnProfile && !isBlocked && viewer && profileAddress && (
-              <ProfileMuteRow address={profileAddress} viewerAddress={viewer.walletAddress || viewer.address || ""} />
+              <TouchableOpacity
+                onPress={() => closeMenuThen(() => setShowHide(true))}
+                activeOpacity={0.7}
+                className="mx-3 flex-row items-center rounded-xl px-3 py-3.5 active:bg-white/10"
+              >
+                <View className="w-5 h-5 items-center justify-center mr-3">
+                  <Icon name="VolumeX" size={18} color="#F4F4F5" />
+                </View>
+                <Text className="flex-1 text-white text-[15px] font-medium">{t("hidePerson.menu")}</Text>
+              </TouchableOpacity>
             )}
 
             {showProfileMenu && !isOwnProfile && viewer && profileAddress && (
@@ -722,6 +732,10 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
           onCancel={() => setShowRemoveFollowerConfirm(false)}
         />
       )}</WhenOpened>
+
+      {profileAddress ? (
+        <HidePersonSheet person={showHide ? { address: profileAddress, name: profileData?.displayName } : null} onClose={() => setShowHide(false)} />
+      ) : null}
 
       <WhenOpened open={showBlockConfirm}>
         {() => (

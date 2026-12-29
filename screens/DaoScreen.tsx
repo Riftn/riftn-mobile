@@ -30,12 +30,14 @@ import Icon from "../components/ui/Icon";
 import GlassModal from "../components/ui/GlassModal";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageSection, usePageTop } from "../components/page/PageKit";
-import PersonAvatar from "../components/common/PersonAvatar";
+import Avatar from "../components/common/Avatar";
 import { theme } from "../theme";
 import { getAvatarUrl } from "../libs/misc";
 import { toastError, toastSuccess } from "../libs/toast";
 import { getAccount } from "../services/user.service";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
+import { useMaybeUserProfileSheet } from "../context/UserProfileSheetContext";
+import { holdPerson } from "../libs/item-menu";
 import { useDaoTreasury, useContributeToDao } from "../hooks/useDaoTreasury";
 import { useAppTokens, useAppTokensConfig } from "../hooks/useAppTokens";
 import { openBuyTokens, toastTokensShort } from "../libs/riftn-pay";
@@ -86,10 +88,18 @@ function useContributorProfile(address: string) {
 const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: boolean }> = ({ row, rank, isSelf }) => {
   const { t } = useTranslation();
   const profile = useContributorProfile(row.address);
+  const sheet = useMaybeUserProfileSheet();
+  const open = () => sheet?.showUserProfile(row.address);
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={open}
+      onLongPress={() => holdPerson({ address: row.address }, open)}
+      delayLongPress={450}
+      accessibilityRole="button"
+      style={styles.row}
+    >
       <Text style={styles.rank}>{rank}</Text>
-      <PersonAvatar person={{ address: row.address }} uri={profile.avatar} size={32} name={profile.name} />
+      <Avatar uri={profile.avatar} size={32} name={profile.name} />
       <View style={styles.rowBody}>
         <View style={styles.rowTitle}>
           <Text style={styles.rowName} numberOfLines={1}>{profile.name}</Text>
@@ -106,7 +116,7 @@ const ContributorRow: React.FC<{ row: DaoContributor; rank: number; isSelf: bool
         <Text style={styles.rowAmount}>{formatDhb(row.amount)} <DhbCoin /></Text>
         <Text style={styles.rowShare}>{formatShare(row.share)} {t("dao.power")}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 };
 

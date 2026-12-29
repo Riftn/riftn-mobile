@@ -28,6 +28,8 @@ export function useHoldLaunchForFeed(): void {
     const cache = queryClient.getQueryCache();
     const claimedAt = Date.now();
     let first = true;
+    let unsubscribe = () => {};
+    let done = false;
     const check = () => {
       const shown = cache.getAll().find(query => isShownFeed(query) && hasFirstPage(query));
       if (shown) {
@@ -37,6 +39,10 @@ export function useHoldLaunchForFeed(): void {
         const unused = cache.getAll().filter(query => FEED_FAMILIES.has(String(query.queryKey?.[0])) && query.getObserversCount() === 0 && query.state.data !== undefined);
         noteLaunch("feed", `${first ? "at once" : `${Date.now() - claimedAt}ms`} ${saved ? "saved" : "fetched"} ${JSON.stringify(shown.queryKey)}${unused.length ? ` unused ${unused.length} ${JSON.stringify(unused[0].queryKey)}` : ""}`);
         release();
+        // Done with. Left on, it went through every saved answer again on every
+        // change to any of them, for as long as the app was open.
+        done = true;
+        unsubscribe();
       }
       first = false;
     };
@@ -44,10 +50,12 @@ export function useHoldLaunchForFeed(): void {
       if (!cache.getAll().some(isShownFeed)) {
         noteLaunch("feed", "none shown");
         release();
+        done = true;
+        unsubscribe();
       }
     }, NO_FEED_GRACE_MS);
-    const unsubscribe = cache.subscribe(check);
     check();
+    if (!done) unsubscribe = cache.subscribe(check);
     return () => {
       unsubscribe();
       clearTimeout(grace);

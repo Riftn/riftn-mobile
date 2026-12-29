@@ -16,6 +16,7 @@ import {
   Platform,
 } from 'react-native';
 import { useFlatStyles } from '../components/page/openPage';
+import { useAppTheme } from '../context/ThemeContext';
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import ScreenHeader from '../components/ScreenHeader';
 import {
@@ -59,7 +60,7 @@ import {
   usePublicChatAlertsEnabled,
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
-import { SettingTitle, SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
+import { SettingsLinkRow, SettingsOptionModal, SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import { useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('NotificationSettings');
@@ -90,7 +91,6 @@ type NotificationTypeConfig = {
   label: string;
   /** What the name alone does not say. */
   icon: IconName;
-  iconColor: string;
   category: 'engagement' | 'social' | 'monetization' | 'content';
 };
 
@@ -105,38 +105,38 @@ type TypeRowProps = {
 };
 
 /** In-app and push line up in two columns; the words sit once above them. */
-const switchColumn = { width: 62, alignItems: 'center' } as const;
+const switchColumn = { width: 62, alignItems: 'flex-end' } as const;
+/** A word over a switch: as wide as the switch, centred on it. */
+const switchWord = { width: 46, alignItems: 'center' } as const;
 
 const TypeRow: React.FC<TypeRowProps> = ({
   config, inAppValue, pushValue, onInAppToggle, onPushToggle, inAppDisabled, pushDisabled,
 }) => {
   const { t } = useTranslation();
-  const { tile } = useFlatStyles();
+  const { colors } = useAppTheme();
   const inAppLabel = t('settings.notifInApp');
   const pushLabel = t('settings.notifPush');
   return (
-    <View className="px-4 py-3">
-      <View className="flex-row items-center">
-        <View className="mr-3 w-6 h-8 items-center justify-center">
-          <Icon name={config.icon} size={16} color={config.iconColor} />
-        </View>
-        <Text className="flex-1 text-sm font-medium text-white">{config.label}</Text>
-        <View style={switchColumn}>
-          <CustomSwitch
-            value={inAppDisabled ? false : inAppValue}
-            onValueChange={onInAppToggle}
-            disabled={inAppDisabled}
-            accessibilityLabel={`${config.label}, ${inAppLabel}`}
-          />
-        </View>
-        <View style={switchColumn}>
-          <CustomSwitch
-            value={pushDisabled ? false : pushValue}
-            onValueChange={onPushToggle}
-            disabled={pushDisabled}
-            accessibilityLabel={`${config.label}, ${pushLabel}`}
-          />
-        </View>
+    <View className="min-h-[46px] px-4 py-2 flex-row items-center">
+      <View className="mr-3 w-5 h-5 items-center justify-center">
+        <Icon name={config.icon} size={20} color={colors.neutrals[500]} />
+      </View>
+      <Text className="flex-1 text-base leading-5 font-medium text-white">{config.label}</Text>
+      <View style={switchColumn}>
+        <CustomSwitch
+          value={inAppDisabled ? false : inAppValue}
+          onValueChange={onInAppToggle}
+          disabled={inAppDisabled}
+          accessibilityLabel={`${config.label}, ${inAppLabel}`}
+        />
+      </View>
+      <View style={switchColumn}>
+        <CustomSwitch
+          value={pushDisabled ? false : pushValue}
+          onValueChange={onPushToggle}
+          disabled={pushDisabled}
+          accessibilityLabel={`${config.label}, ${pushLabel}`}
+        />
       </View>
     </View>
   );
@@ -152,7 +152,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
   const { t } = useTranslation();
-  const { openRow, tile } = useFlatStyles();
+  const { openRow } = useFlatStyles();
   const rtl = useRtlRows();
   const isFocused = useIsFocused();
   const queryClient = useQueryClient();
@@ -188,25 +188,25 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   });
 
   const NOTIFICATION_TYPES: NotificationTypeConfig[] = useMemo(() => [
-    { key: 'likes', label: t('settings.likes'), icon: 'Heart', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'comments', label: t('settings.comments'), icon: 'MessageCircle', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'commentReplies', label: t('settings.notifReplies'), icon: 'MessageSquare', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'mentions', label: t('settings.notifMentions'), icon: 'AtSign', iconColor: '#9ca3af', category: 'engagement' },
-    { key: 'newFollowers', label: t('settings.newFollowers'), icon: 'UserPlus', iconColor: '#9ca3af', category: 'social' },
-    { key: 'livestreamStart', label: t('settings.notifLiveStreams'), icon: 'Radio', iconColor: '#9ca3af', category: 'social' },
-    { key: 'tips', label: t('settings.notifTips'), icon: 'Banknote', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'subscriptions', label: t('settings.notifSubscriptions'), icon: 'Star', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'ppvPurchases', label: t('settings.notifPurchases'), icon: 'LockOpen', iconColor: '#9ca3af', category: 'monetization' },
-    { key: 'milestones', label: t('settings.notifMilestones'), icon: 'Trophy', iconColor: '#9ca3af', category: 'content' },
-    { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), icon: 'ShieldCheck', iconColor: '#9ca3af', category: 'content' },
-    { key: 'announcements', label: t('settings.notifAnnouncements'), icon: 'Megaphone', iconColor: '#9ca3af', category: 'content' },
+    { key: 'likes', label: t('settings.likes'), icon: 'Heart', category: 'engagement' },
+    { key: 'comments', label: t('settings.comments'), icon: 'MessageCircle', category: 'engagement' },
+    { key: 'commentReplies', label: t('settings.notifReplies'), icon: 'MessageSquare', category: 'engagement' },
+    { key: 'mentions', label: t('settings.notifMentions'), icon: 'AtSign', category: 'engagement' },
+    { key: 'newFollowers', label: t('settings.newFollowers'), icon: 'UserPlus', category: 'social' },
+    { key: 'livestreamStart', label: t('settings.notifLiveStreams'), icon: 'Radio', category: 'social' },
+    { key: 'tips', label: t('settings.notifTips'), icon: 'Banknote', category: 'monetization' },
+    { key: 'subscriptions', label: t('settings.notifSubscriptions'), icon: 'Star', category: 'monetization' },
+    { key: 'ppvPurchases', label: t('settings.notifPurchases'), icon: 'LockOpen', category: 'monetization' },
+    { key: 'milestones', label: t('settings.notifMilestones'), icon: 'Trophy', category: 'content' },
+    { key: 'accountAlerts', label: t('settings.notifAccountAlerts'), icon: 'ShieldCheck', category: 'content' },
+    { key: 'announcements', label: t('settings.notifAnnouncements'), icon: 'Megaphone', category: 'content' },
   ], [t]);
 
-  const CATEGORIES: { key: string; label: string; icon: IconName }[] = useMemo(() => [
-    { key: 'engagement', label: t('settings.categoryEngagement'), icon: 'Heart' },
-    { key: 'social', label: t('settings.categorySocial'), icon: 'Users' },
-    { key: 'monetization', label: t('settings.categoryEarnings'), icon: 'Wallet' },
-    { key: 'content', label: t('settings.categoryContent'), icon: 'Video' },
+  const CATEGORIES: { key: string; label: string }[] = useMemo(() => [
+    { key: 'engagement', label: t('settings.categoryEngagement') },
+    { key: 'social', label: t('settings.categorySocial') },
+    { key: 'monetization', label: t('settings.categoryEarnings') },
+    { key: 'content', label: t('settings.categoryContent') },
   ], [t]);
 
   const known = lastChannels?.address === userAddress ? lastChannels : null;
@@ -470,7 +470,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             className="mt-4 px-4 py-3 flex-row items-center"
             style={openRow}
           >
-            <View className="mr-3 w-6 items-center justify-center">
+            <View className="mr-3 w-5 items-center justify-center">
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1">
@@ -483,7 +483,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
 
         {pushUnreachable && (
           <View className="mt-4 px-4 py-3 flex-row items-center" style={openRow}>
-            <View className="mr-3 w-6 items-center justify-center">
+            <View className="mr-3 w-5 items-center justify-center">
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1">
@@ -497,58 +497,32 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           <View className="mt-4">
             <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.masterControls')}</Text>
             <View className="-mx-4">
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Bell" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.inAppNotificationsLabel')}</Text>
-                  </View>
-                </View>
-                <CustomSwitch value={prefs.inAppEnabled} onValueChange={(v) => updatePrefs({ inAppEnabled: v })} />
-              </View>
-              <Divider />
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Smartphone" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.pushNotifications')}</Text>
-                  </View>
-                </View>
-                <CustomSwitch
-                  value={prefs.pushEnabled}
-                  onValueChange={(v) => updatePrefs({ pushEnabled: v })}
-                  disabled={!pushPermissionGranted}
-                />
-              </View>
-              <Divider />
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Mail" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.emailNotifications')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {notifyEmail === undefined ? ' ' : notifyEmail
-                        ? t('settings.emailNotificationsDescLinked', { email: notifyEmail })
-                        : t('settings.emailNotificationsNoAddressMobile')}
-                    </Text>
-                  </View>
-                </View>
-                <CustomSwitch
-                  value={prefs.emailEnabled}
-                  onValueChange={(v) => updatePrefs({ emailEnabled: v })}
-                  disabled={!notifyEmail}
-                />
-              </View>
+              <SettingsToggleRow
+                icon="Bell"
+                label={t('settings.inAppNotificationsLabel')}
+                value={prefs.inAppEnabled}
+                onValueChange={(v) => updatePrefs({ inAppEnabled: v })}
+              />
+              <SettingsToggleRow
+                icon="Smartphone"
+                label={t('settings.pushNotifications')}
+                value={prefs.pushEnabled}
+                onValueChange={(v) => updatePrefs({ pushEnabled: v })}
+                disabled={!pushPermissionGranted}
+              />
+              <SettingsToggleRow
+                icon="Mail"
+                label={t('settings.emailNotifications')}
+                description={notifyEmail === undefined ? undefined : notifyEmail
+                  ? t('settings.emailNotificationsDescLinked', { email: notifyEmail })
+                  : t('settings.emailNotificationsNoAddressMobile')}
+                value={prefs.emailEnabled}
+                onValueChange={(v) => updatePrefs({ emailEnabled: v })}
+                disabled={!notifyEmail}
+              />
               {/* Text alerts run on token credit, so the App Store build leaves them out. */}
               {!IS_APP_STORE_BUILD && smsStatus?.available !== false && (
               <>
-              <Divider />
               {/*
                 The only switch on this screen that spends money. It stays
                 disabled until the channel is unlocked and a number is proven,
@@ -556,7 +530,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 a toggle that turns on over a channel that cannot deliver is
                 worse than one that will not turn on.
               */}
-              <View className="px-4 py-2 flex-row items-center justify-between">
+              <View className="min-h-[46px] px-4 py-2 flex-row items-center justify-between">
                 <TouchableOpacity
                   className="flex-row items-center flex-1 pr-3"
                   activeOpacity={0.7}
@@ -583,24 +557,12 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 need the reader's attention more.
               */}
               {smsReady && prefs.smsEnabled && smsScopeOptions.length > 0 && (
-                <>
-                  <Divider />
-                  <TouchableOpacity
-                    className="px-4 py-2 flex-row items-center justify-between"
-                    activeOpacity={0.7}
-                    onPress={() => setSmsScopePicker(true)}
-                  >
-                    <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                      <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                        <Icon name="ListFilter" size={20} color="#8B8D90" />
-                      </View>
-                      <Text className="flex-1 text-white text-base leading-5 font-medium">{t('settings.smsScopeLabel')}</Text>
-                    </View>
-                    <Text className="text-theme-neutrals-400 text-sm" numberOfLines={1}>
-                      {t(`settings.smsScope.${smsScope}`, smsScope)}
-                    </Text>
-                  </TouchableOpacity>
-                </>
+                <SettingsLinkRow
+                  icon="ListFilter"
+                  label={t('settings.smsScopeLabel')}
+                  value={t(`settings.smsScope.${smsScope}`, smsScope)}
+                  onPress={() => setSmsScopePicker(true)}
+                />
               )}
               </>
               )}
@@ -611,62 +573,45 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         {CATEGORIES.map(category => (
           <SettingsAnchor key={category.key} id={'notify-' + category.key}>
             <View className="mt-6">
-              <View className="flex-row items-center mb-2 ml-1">
-                <Icon name={category.icon} size={13} color="#9ca3af" />
-                <Text className="text-theme-neutrals-500 text-xs ml-1.5 font-semibold">{category.label}</Text>
+              <View className="flex-row items-center mb-2">
+                <Text className="text-theme-neutrals-400 text-sm font-medium">{category.label}</Text>
                 <View className="flex-1" />
-                <View style={switchColumn}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View>
-                <View style={switchColumn}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View>
+                <View style={switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View></View>
+                <View style={switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View></View>
               </View>
               <View className="-mx-4">
-                {typesByCategory[category.key]?.map((type, i) => (
-                  <React.Fragment key={type.key}>
-                    {i > 0 && <Divider />}
-                    <TypeRow
-                      config={type}
-                      inAppValue={prefs.inApp[type.key] ?? true}
-                      pushValue={prefs.push[type.key] ?? true}
-                      onInAppToggle={(v) => toggleInApp(type.key, v)}
-                      onPushToggle={(v) => togglePush(type.key, v)}
-                      inAppDisabled={!prefs.inAppEnabled}
-                      pushDisabled={!prefs.pushEnabled || !pushPermissionGranted}
-                    />
-                  </React.Fragment>
+                {typesByCategory[category.key]?.map(type => (
+                  <TypeRow
+                    key={type.key}
+                    config={type}
+                    inAppValue={prefs.inApp[type.key] ?? true}
+                    pushValue={prefs.push[type.key] ?? true}
+                    onInAppToggle={(v) => toggleInApp(type.key, v)}
+                    onPushToggle={(v) => togglePush(type.key, v)}
+                    inAppDisabled={!prefs.inAppEnabled}
+                    pushDisabled={!prefs.pushEnabled || !pushPermissionGranted}
+                  />
                 ))}
                 {category.key === 'engagement' && (
                   <SettingsAnchor id="notify-liked-request-completion">
-                    <Divider />
-                    <View className="px-4 py-3 flex-row items-center">
-                      <View className="mr-3 w-6 h-8 items-center justify-center">
-                        <Icon name="CircleCheck" size={16} color="#9ca3af" />
-                      </View>
-                      <Text className="flex-1 pr-3 text-sm font-medium text-white">{completionLabel}</Text>
-                      <CustomSwitch
-                        value={completionPreference.data === true}
-                        onValueChange={enabled => updateCompletionPreference.mutate({ wallet: completionWallet, enabled })}
-                        disabled={typeof completionPreference.data !== 'boolean' || updateCompletionPreference.isPending}
-                        accessibilityLabel={completionLabel}
-                      />
-                    </View>
+                    <SettingsToggleRow
+                      icon="CircleCheck"
+                      label={completionLabel}
+                      value={completionPreference.data === true}
+                      onValueChange={enabled => updateCompletionPreference.mutate({ wallet: completionWallet, enabled })}
+                      disabled={typeof completionPreference.data !== 'boolean' || updateCompletionPreference.isPending}
+                    />
                   </SettingsAnchor>
                 )}
                 {category.key === 'social' && (
                   <SettingsAnchor id="private-message-push-only">
-                    <Divider />
-                    <View className="px-4 py-3 flex-row items-center">
-                      <View className="mr-3 w-6 h-8 items-center justify-center">
-                        <Icon name="Mail" size={16} color="#9ca3af" />
-                      </View>
-                      <Text className="flex-1 pr-3 text-sm font-medium text-white">
-                        {t('settings.privateMessagePushOnly', 'Private messages: push only')}
-                      </Text>
-                      <CustomSwitch
-                        value={privateMessagePreference?.address === userAddress && privateMessagePreference.enabled}
-                        onValueChange={togglePrivateMessagePushOnly}
-                        disabled={privateMessagePreference?.address !== userAddress || savingPrivateMessagePreference}
-                        accessibilityLabel={t('settings.privateMessagePushOnly', 'Private messages: push only')}
-                      />
-                    </View>
+                    <SettingsToggleRow
+                      icon="Mail"
+                      label={t('settings.privateMessagePushOnly', 'Private messages: push only')}
+                      value={privateMessagePreference?.address === userAddress && !!privateMessagePreference?.enabled}
+                      onValueChange={togglePrivateMessagePushOnly}
+                      disabled={privateMessagePreference?.address !== userAddress || savingPrivateMessagePreference}
+                    />
                   </SettingsAnchor>
                 )}
               </View>
@@ -680,95 +625,45 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
 
         <SettingsAnchor id="chat">
           <View className="mt-6">
-            <View className="flex-row items-center mb-2 ml-1">
-              <Icon name="MessageSquare" size={13} color="#9ca3af" />
-              <Text className="text-theme-neutrals-500 text-xs ml-1.5 font-semibold">{t('settings.chatSection')}</Text>
-            </View>
+            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.chatSection')}</Text>
             <View className="-mx-4">
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-6 h-8 items-center justify-center">
-                    <Icon name="MessagesSquare" size={16} color="#9ca3af" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.publicChatAlerts')}</Text>
-                  </View>
-                </View>
-                <CustomSwitch value={publicChatAlerts} onValueChange={setPublicChatAlertsEnabled} />
-              </View>
+              <SettingsToggleRow
+                icon="MessagesSquare"
+                label={t('settings.publicChatAlerts')}
+                value={publicChatAlerts}
+                onValueChange={setPublicChatAlertsEnabled}
+              />
               {publicChatAlerts && (
-                <>
-                  <Divider />
-                  <TouchableOpacity
-                    onPress={() => setRatePicker(true)}
-                    activeOpacity={0.7}
-                    className="px-4 py-2 flex-row items-center justify-between"
-                  >
-                    <View className="flex-1 pr-3">
-                      <SettingTitle label={t('settings.publicChatAlertsRate')} />
-                    </View>
-                    <View className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]">
-                      <Text className="text-white text-sm">
-                        {t('settings.publicChatAlertsRateOption', { count: publicChatPerHour })}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </>
+                <SettingsLinkRow
+                  icon="Clock"
+                  label={t('settings.publicChatAlertsRate')}
+                  value={t('settings.publicChatAlertsRateOption', { count: publicChatPerHour })}
+                  onPress={() => setRatePicker(true)}
+                />
               )}
               {/* Token buy alerts: not in the App Store build. */}
               {!IS_APP_STORE_BUILD && (
-              <>
-              <Divider />
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-6 h-8 items-center justify-center">
-                    <Icon name="Bot" size={16} color="#9ca3af" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.buyBotAlerts')}</Text>
-                  </View>
-                </View>
-                <CustomSwitch value={buyBotAlerts} onValueChange={onToggleBuyBot} />
-              </View>
-              </>
+                <SettingsToggleRow icon="Bot" label={t('settings.buyBotAlerts')} value={buyBotAlerts} onValueChange={onToggleBuyBot} />
               )}
-              <Divider />
-              <View className="px-4 py-2 flex-row items-center justify-between" testID="bell-count-row">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-6 h-8 items-center justify-center">
-                    <Icon name="Bell" size={16} color="#9ca3af" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.notificationShowCount', { defaultValue: 'Show the number on the bell' })}</Text>
-                  </View>
-                </View>
-                <CustomSwitch value={showBellCount} onValueChange={setShowNotificationCount} />
-              </View>
-              <Divider />
-              <View className="px-4 py-2 flex-row items-center justify-between" testID="messages-count-row">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-6 h-8 items-center justify-center">
-                    <Icon name="MessageEnvelope" size={16} color="#9ca3af" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.messagesShowCount', { defaultValue: 'Show the number on Messages' })}</Text>
-                  </View>
-                </View>
-                <CustomSwitch value={showMessagesCount} onValueChange={setShowMessagesCount} />
-              </View>
-              <Divider />
-              <View className="px-4 py-2 flex-row items-center justify-between" testID="coach-suggestions-row">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-6 h-8 items-center justify-center">
-                    <Icon name="Sparkles" size={16} color="#9ca3af" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('conversation.coach.settingLabel')}</Text>
-                    <Text className="text-theme-neutrals-500 text-xs">{t('conversation.coach.settingHint')}</Text>
-                  </View>
-                </View>
-                <CustomSwitch value={coachEnabled} onValueChange={onToggleCoach} />
-              </View>
+              <SettingsToggleRow
+                icon="Bell"
+                label={t('settings.notificationShowCount', { defaultValue: 'Show the number on the bell' })}
+                value={showBellCount}
+                onValueChange={setShowNotificationCount}
+              />
+              <SettingsToggleRow
+                icon="MessageEnvelope"
+                label={t('settings.messagesShowCount', { defaultValue: 'Show the number on Messages' })}
+                value={showMessagesCount}
+                onValueChange={setShowMessagesCount}
+              />
+              <SettingsToggleRow
+                icon="Sparkles"
+                label={t('conversation.coach.settingLabel')}
+                description={t('conversation.coach.settingHint')}
+                value={coachEnabled}
+                onValueChange={onToggleCoach}
+              />
             </View>
           </View>
         </SettingsAnchor>
@@ -776,52 +671,41 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         <SettingsAnchor id="quiet-hours">
           <View className="mt-6">
             <View className="-mx-4">
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Moon" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <SettingTitle label={t('settings.quietHours')} />
-                  </View>
-                </View>
-                <CustomSwitch
-                  value={prefs.quietHours?.enabled ?? false}
-                  onValueChange={(v) => updatePrefs({ quietHours: { ...prefs.quietHours, enabled: v } })}
-                  disabled={!prefs.pushEnabled || !pushPermissionGranted}
-                />
-              </View>
+              <SettingsToggleRow
+                icon="Moon"
+                label={t('settings.quietHours')}
+                value={prefs.quietHours?.enabled ?? false}
+                onValueChange={(v) => updatePrefs({ quietHours: { ...prefs.quietHours, enabled: v } })}
+                disabled={!prefs.pushEnabled || !pushPermissionGranted}
+              />
               {prefs.quietHours?.enabled && prefs.pushEnabled && (
-                <>
-                  <Divider />
-                  <View className="px-4 py-3">
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-1">
-                        <Text className="text-theme-neutrals-400 text-xs mb-1">{t('settings.quietHoursFrom')}</Text>
-                        <TouchableOpacity
-                          onPress={() => setHourPicker('start')}
-                          activeOpacity={0.7}
-                          className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]"
-                        >
-                          <Text className="text-white text-sm">{formatHour(prefs.quietHours.start)}</Text>
-                        </TouchableOpacity>
-                      </View>
-                      <View className="px-4">
-                        <Icon name="ArrowRight" size={16} color="#6b7280" />
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-theme-neutrals-400 text-xs mb-1">{t('settings.quietHoursTo')}</Text>
-                        <TouchableOpacity
-                          onPress={() => setHourPicker('end')}
-                          activeOpacity={0.7}
-                          className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]"
-                        >
-                          <Text className="text-white text-sm">{formatHour(prefs.quietHours.end)}</Text>
-                        </TouchableOpacity>
-                      </View>
+                <View className="px-4 py-3">
+                  <View className="flex-row items-center justify-between">
+                    <View className="flex-1">
+                      <Text className="text-theme-neutrals-400 text-xs mb-1">{t('settings.quietHoursFrom')}</Text>
+                      <TouchableOpacity
+                        onPress={() => setHourPicker('start')}
+                        activeOpacity={0.7}
+                        className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]"
+                      >
+                        <Text className="text-white text-sm">{formatHour(prefs.quietHours.start)}</Text>
+                      </TouchableOpacity>
+                    </View>
+                    <View className="px-4">
+                      <Icon name="ArrowRight" size={16} color="#6b7280" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-theme-neutrals-400 text-xs mb-1">{t('settings.quietHoursTo')}</Text>
+                      <TouchableOpacity
+                        onPress={() => setHourPicker('end')}
+                        activeOpacity={0.7}
+                        className="bg-theme-neutrals-700 px-4 py-2.5 rounded-[10px]"
+                      >
+                        <Text className="text-white text-sm">{formatHour(prefs.quietHours.end)}</Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
-                </>
+                </View>
               )}
             </View>
           </View>
@@ -858,19 +742,13 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 </View>
               </View>
             ))}
-            <TouchableOpacity
-              onPress={() => rootNavigation.push(ScreenNames.Notifications, { filtered: true })}
-              accessibilityRole="button"
-              testID="filtered-notifications-link"
-              className="mt-2 flex-row items-center justify-between rounded-xl bg-white/5 px-4 py-3"
-              style={openRow}
-            >
-              <View className="flex-row items-center">
-                <Icon name="Funnel" size={16} color="#8B8D90" />
-                <Text className="ml-2 text-white text-sm">{t('notificationFilters.filteredTitle')}</Text>
-              </View>
-              <Icon name="ChevronRight" size={16} color="#8B8D90" />
-            </TouchableOpacity>
+            <View className="-mx-4 mt-1">
+              <SettingsLinkRow
+                icon="Funnel"
+                label={t('notificationFilters.filteredTitle')}
+                onPress={() => rootNavigation.push(ScreenNames.Notifications, { filtered: true })}
+              />
+            </View>
           </View>
         </SettingsAnchor>
       </SettingsScrollView>

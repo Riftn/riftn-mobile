@@ -34,6 +34,7 @@ import BellOffIcon from "lucide-react-native/dist/esm/icons/bell-off";
 import BellRingIcon from "lucide-react-native/dist/esm/icons/bell-ring";
 import BitcoinIcon from "lucide-react-native/dist/esm/icons/bitcoin";
 import BlendIcon from "lucide-react-native/dist/esm/icons/blend";
+import BlocksIcon from "lucide-react-native/dist/esm/icons/blocks";
 import BoldIcon from "lucide-react-native/dist/esm/icons/bold";
 import BookIcon from "lucide-react-native/dist/esm/icons/book";
 import BookOpenIcon from "lucide-react-native/dist/esm/icons/book-open";
@@ -68,6 +69,7 @@ import CircleIcon from "lucide-react-native/dist/esm/icons/circle";
 import CircleAlertIcon from "lucide-react-native/dist/esm/icons/circle-alert";
 import CircleCheckIcon from "lucide-react-native/dist/esm/icons/circle-check";
 import CircleCheckBigIcon from "lucide-react-native/dist/esm/icons/circle-check-big";
+import CircleDashedIcon from "lucide-react-native/dist/esm/icons/circle-dashed";
 import CircleMinusIcon from "lucide-react-native/dist/esm/icons/circle-minus";
 import CirclePlayIcon from "lucide-react-native/dist/esm/icons/circle-play";
 import CircleXIcon from "lucide-react-native/dist/esm/icons/circle-x";
@@ -210,7 +212,6 @@ import MoonIcon from "lucide-react-native/dist/esm/icons/moon";
 import MoveIcon from "lucide-react-native/dist/esm/icons/move";
 import MoveVerticalIcon from "lucide-react-native/dist/esm/icons/move-vertical";
 import MusicIcon from "lucide-react-native/dist/esm/icons/music";
-import Music2Icon from "lucide-react-native/dist/esm/icons/music-2";
 import NavigationIcon from "lucide-react-native/dist/esm/icons/navigation";
 import NetworkIcon from "lucide-react-native/dist/esm/icons/network";
 import NewspaperIcon from "lucide-react-native/dist/esm/icons/newspaper";
@@ -318,7 +319,6 @@ import TrophyIcon from "lucide-react-native/dist/esm/icons/trophy";
 import TruckIcon from "lucide-react-native/dist/esm/icons/truck";
 import TvIcon from "lucide-react-native/dist/esm/icons/tv";
 import TwitchIcon from "lucide-react-native/dist/esm/icons/twitch";
-import TwitterIcon from "lucide-react-native/dist/esm/icons/twitter";
 import TypeIcon from "lucide-react-native/dist/esm/icons/type";
 import UnderlineIcon from "lucide-react-native/dist/esm/icons/underline";
 import UndoIcon from "lucide-react-native/dist/esm/icons/undo";
@@ -384,6 +384,7 @@ export const iconRegistry = {
   BellRing: BellRingIcon,
   Bitcoin: BitcoinIcon,
   Blend: BlendIcon,
+  Blocks: BlocksIcon,
   Bold: BoldIcon,
   Book: BookIcon,
   BookOpen: BookOpenIcon,
@@ -418,6 +419,7 @@ export const iconRegistry = {
   CircleAlert: CircleAlertIcon,
   CircleCheck: CircleCheckIcon,
   CircleCheckBig: CircleCheckBigIcon,
+  CircleDashed: CircleDashedIcon,
   CircleMinus: CircleMinusIcon,
   CirclePlay: CirclePlayIcon,
   CircleX: CircleXIcon,
@@ -560,7 +562,6 @@ export const iconRegistry = {
   Move: MoveIcon,
   MoveVertical: MoveVerticalIcon,
   Music: MusicIcon,
-  Music2: Music2Icon,
   Navigation: NavigationIcon,
   Network: NetworkIcon,
   Newspaper: NewspaperIcon,
@@ -668,7 +669,6 @@ export const iconRegistry = {
   Truck: TruckIcon,
   Tv: TvIcon,
   Twitch: TwitchIcon,
-  Twitter: TwitterIcon,
   Type: TypeIcon,
   Underline: UnderlineIcon,
   Undo: UndoIcon,
