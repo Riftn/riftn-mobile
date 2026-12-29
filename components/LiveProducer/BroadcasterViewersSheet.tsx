@@ -15,6 +15,7 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   live?: boolean;
+  summary?: React.ReactNode;
 }
 
 function ViewerList({ streamId, address, live }: { streamId: string; address: string; live: boolean }) {
@@ -109,7 +110,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
   );
 }
 
-export default function BroadcasterViewersSheet({ streamId, visible, onClose, live = false }: Props) {
+export default function BroadcasterViewersSheet({ streamId, visible, onClose, live = false, summary }: Props) {
   const { t } = useTranslation();
   const { isSignedIn } = useAuthState();
   const user = useUser();
@@ -121,6 +122,7 @@ export default function BroadcasterViewersSheet({ streamId, visible, onClose, li
         <Text accessibilityRole="header" className="text-lg font-bold text-white">
           {live ? t("liveAudience.viewers", "Viewers") : t("liveAudience.wasHere", "Was here")}
         </Text>
+        {visible && summary}
         <Text className="pb-3 pt-1 text-sm text-theme-neutrals-400">
           {t("liveAudience.presencePrivacy", "Only viewers who share their presence appear here.")}
         </Text>

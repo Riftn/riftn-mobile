@@ -55,6 +55,7 @@ import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import ProducerFloatingChat from "../components/LiveProducer/ProducerFloatingChat";
 import ProducerBottomBar from "../components/LiveProducer/ProducerBottomBar";
 import ProducerShopButton from "../components/LiveProducer/ProducerShopButton";
+import CoHostButton from "../components/LiveProducer/CoHostButton";
 import StreamWichMeterChip from "../components/games/StreamWichMeterChip";
 import PetInvite from "../components/Pet/PetInvite";
 import StreamDetailsTooltip from "../components/LiveProducer/StreamDetailsTooltip";
@@ -157,6 +158,7 @@ const LiveProducerScreen: React.FC = () => {
   // console.log("LiveProducers", { connected });
   const [showEndConfirm, setShowEndConfirm] = useState(false);
   const [viewersOpen, setViewersOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
 
   // Legacy simulated messages removed; real chat handled inside ProducerFloatingChat
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -1605,8 +1607,14 @@ const LiveProducerScreen: React.FC = () => {
       ? { onOpenStudio: () => setStudioOpen(true), studioActive: studio.anyOn }
       : null),
   };
-  // Live: the tools ride the chat box's row as round keys (TikTok style).
-  const liveRow = !uiHidden && (stage === "live" || stage === "ending");
+  // Keep the composer and its actions in place as the other overlays time out.
+  const liveRow = stage === "live" || stage === "ending";
+  const productToken = tokenId ?? streamEntity?.tokenId;
+  const liveId = String(streamId || streamEntity?._id || "");
+  const canHostGuests = allow && stage === "live" && localPublisher && !game && !externalMode
+    && !streamEntity?.privateLive && !!liveId && !!me && streamEntity?._id === liveId
+    && streamEntity.address?.toLowerCase() === me;
+  const roomLikes = postLikes ?? liveLikes;
 
   return (
     <Pressable
@@ -1754,7 +1762,7 @@ const LiveProducerScreen: React.FC = () => {
           {/* Main layout */}
           <View className="flex-1" pointerEvents="box-none">
             <View className="flex-1" pointerEvents="box-none">
-              {/* Header: LIVE status, timer, viewers, close */}
+              {/* The audience opens stats. Closing a local broadcast still asks first. */}
               {!uiHidden || stage === "live" ? (
                 <ProducerHeader
                   stage={stage}
@@ -1762,11 +1770,7 @@ const LiveProducerScreen: React.FC = () => {
                   viewers={
                     typeof liveViewers === "number" ? liveViewers : 0
                   }
-                  peakViewers={
-                    typeof peakViewers === "number" ? peakViewers : 0
-                  }
-                  likes={postLikes ?? liveLikes}
-                  bitrateKbps={publishStats.bitrateKbps || 0}
+                  monitor={!localPublisher}
                   starved={starved}
                   micMuted={micMuted}
                   cameraOff={cameraOff}
@@ -1894,34 +1898,35 @@ const LiveProducerScreen: React.FC = () => {
                 {/* TikTok-style join/gift banners */}
                 <LiveEventBanner joinEvent={joinEvent} giftEvent={giftEvent} />
 
-                {/* Shop controls — attach listings and put one on air without
-                    leaving the broadcast. Right-aligned above the chat so it
-                    stays clear of the message column. */}
-                <View className="flex-row justify-between items-end px-3 mb-2" pointerEvents="box-none">
-                  {/* StreamWich meter: coins this stream earns, paid each minute. */}
-                  {stage === "live" && !uiHidden ? <StreamWichMeterChip /> : <View />}
-                  <ProducerShopButton
-                    tokenId={tokenId || (streamEntity as any)?.tokenId}
-                    visible={!uiHidden}
-                  />
-                </View>
+                {liveRow ? (
+                  shopOpen && <ProducerShopButton tokenId={productToken}
+                    controlled={{ open: true, onClose: () => setShopOpen(false) }} />
+                ) : (
+                  <View className="flex-row justify-end px-3 mb-2" pointerEvents="box-none">
+                    <ProducerShopButton tokenId={productToken} visible={!uiHidden} />
+                  </View>
+                )}
 
                 {/* Floating chat messages + input */}
                 <ProducerFloatingChat
                   draftScope={`stream:${streamId || (streamEntity as any)?._id}:producer`}
                   activities={mergedChatActivities}
                   isLive={stage === "live"}
-                  chatEnabled={liveChatEnabled}
                   canSend={stage === "live" && liveChatEnabled}
                   onSendMessage={handleSendChatMessage}
-                  onToggleChatEnabled={
-                    stage === "live" ? handleToggleLiveChat : undefined
-                  }
-                  settingsUpdating={settingsUpdating}
                   onHold={chatTokenId != null && me ? openHeldLine : undefined}
                   onShowReactors={setReactorsFor}
                   me={me}
-                  trailing={liveRow ? <ProducerBottomBar {...bottomBarProps} compact /> : undefined}
+                  trailing={liveRow ? (
+                    <ProducerBottomBar {...bottomBarProps} compact
+                      monitor={!localPublisher}
+                      liveChat={{ enabled: liveChatEnabled, updating: settingsUpdating, toggle: handleToggleLiveChat }}
+                      onOpenShop={productToken != null ? () => setShopOpen(true) : undefined}
+                      coHost={canHostGuests ? (
+                        <CoHostButton host={{ wallet: me, streamId: liveId, username: user?.username ?? null }} />
+                      ) : null}
+                    />
+                  ) : undefined}
                 />
                 <CommentLikersSheet visible={!!reactorsFor} onClose={() => setReactorsFor(null)} commentId={null} chatMessageId={reactorsFor} />
 
@@ -2060,8 +2065,18 @@ const LiveProducerScreen: React.FC = () => {
           />
         ) : null}
 
-        {streamId && <BroadcasterViewersSheet streamId={String(streamId)} visible={viewersOpen}
-          onClose={() => setViewersOpen(false)} live />}
+        {!!liveId && <BroadcasterViewersSheet streamId={liveId} visible={viewersOpen}
+          onClose={() => setViewersOpen(false)} live
+          summary={stage === "live" ? (
+            <View className="flex-row flex-wrap items-center gap-3 py-2">
+              {peakViewers > 0 && <Text className="text-sm text-white">{t("live.peak", { count: peakViewers })}</Text>}
+              {roomLikes > 0 && <Text className="text-sm text-white">{t("live.likes", { count: roomLikes })}</Text>}
+              {!!publishStats.bitrateKbps && publishStats.bitrateKbps > 0 && (
+                <Text className="text-sm text-white">{publishStats.bitrateKbps}{t("copy.0d59864b14b3", { defaultValue: " kbps" })}</Text>
+              )}
+              <StreamWichMeterChip />
+            </View>
+          ) : undefined} />}
 
         {/* The phone studio, only where this binary has it. */}
         {studio.supported ? (
