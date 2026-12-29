@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { Linking } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
@@ -22,7 +22,7 @@ export function useTopTv(enabled: boolean): ShelfTv | null {
     refetchInterval: 30_000,
   });
   // The channel is always on air, so nothing waits for the number.
-  return enabled ? shelfTv(data) : null;
+  return useMemo(() => enabled ? shelfTv(data) : null, [enabled, data]);
 }
 
 /** Live TV's tile in the activity bar. */
