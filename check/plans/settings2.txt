@@ -1,0 +1,12 @@
+-home | wait 20 ; link dehub://app ; wait 8 ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 300 360 1300 150 ; wait 3 ; link dehub://build ; wait 10
+-open | link dehub://app/settings ; wait 9 ; shot s1 ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 300 360 1300 150 ; wait 4
+-look | xy 360 195 ; wait 8 ; shot s2
+-theme | xy 501 848 ; wait 12 ; shot s3 ; xy 238 848 ; wait 12 ; shot s4
+-back | xy 122 848 ; wait 12 ; shot s5
+-light | xy 588 112 ; wait 12 ; shot s6 ; xy 588 112 ; wait 12 ; shot s7
+-scroll | swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 1200 360 300 200 ; wait 4 ; shot s8 ; swipe 360 300 360 1300 150 ; wait 3
+-t1 | xy 451 195 ; wait 7 ; shot s9 ; swipe 360 1200 360 300 200 ; wait 4
+-t2 | xy 640 195 ; wait 7 ; shot s10 ; swipe 360 1200 360 300 200 ; wait 4
+-t3 | xy 640 195 ; wait 7 ; shot s11 ; xy 640 195 ; wait 7 ; shot s12 ; xy 640 195 ; wait 7 ; shot s13
+-out | back ; wait 6
+-idle | wait 15
