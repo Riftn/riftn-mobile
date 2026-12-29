@@ -144,7 +144,7 @@
   },
   "maintenance": {
     "title": "He mahi iti.\nHe Riftn pai ake.",
-    "brand": "Ko Riftn",
+    "brand": "Riftn",
     "checkFailed": "Kaore e taea e matou te tirotiro i te waatea. Tena koa tamata ano.",
     "checking": "Tirohia...",
     "community": "Ko te hapori tuatahi. i nga wa katoa.",
@@ -649,7 +649,6 @@
     "4a7a008f12a2": "he waka hiko SUV taurikura",
     "4ac29e43f631": "He ingoa tēnei i tukuna mo te whakaputanga whakaatu",
     "4aeadee78066": "E tēnei ake tētahi rere whakahau e pā ana ki te whakamutunga i te wā nei.",
-    "4af83339a6f1": "Ko te kirimana e tautoko ana",
     "4b54a74e0a54": "Resuming video generation…",
     "4b6b806e9540": "E toru nga toa huarahi e kati ana i te ahua o te kaitakaro i waho o te toa neon-lit i Street Slayer",
     "4c236daafb44": "Whakaputa",
@@ -1681,7 +1680,7 @@
     "2695e9e3ae52": "Tangohia tētahi pou i te whāngai mō ake tonu atu. Ka noho tonu te rekoata ā-mekameka, engari e kore te ihirangi e whakaaturia anō.",
     "269ad0d90f5a": "Ngā hapori",
     "26c4675bcba1": "Tuhi whakautu hou",
-    "273655f6d663": "Riftn.io Pūkoro",
+    "273655f6d663": "Riftn Pūkoro",
     "27873a08f25d": "He tono ā-ringa i tukuna",
     "27c7325ba6f7": "Ko enei utu ",
     "28411e5e86b6": "Kua tāruatia te īmēra",
@@ -2819,7 +2818,7 @@
     "groups": {
       "create": "Waihanga",
       "discover": "Kimihia",
-      "riftn": "Ko Riftn",
+      "riftn": "Riftn",
       "main": "Matua",
       "money": "Moni"
     },
@@ -14529,7 +14528,6 @@
   },
   "nftMarket": {
     "createNft": "NFT",
-    "dehubPostsName": "Tēnā koe",
     "latestMints": "Ngā whakapau o te mutunga",
     "tapToOffer": "Tapia tētahi hei whakapau",
     "collections": "Ngā kohinga",

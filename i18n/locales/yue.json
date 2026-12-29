@@ -141,7 +141,7 @@
   },
   "maintenance": {
     "title": "少少工作。\n一個更好嘅 Riftn 。",
-    "brand": "去中心",
+    "brand": "Riftn",
     "checkFailed": "我哋查唔到有冇位。唔該再試多次。",
     "checking": "檢查中...",
     "community": "社區先。不嬲。",
@@ -213,6 +213,7 @@
   },
   "copy": {
     "4708d98a07eb": "新角色",
+    "aece76552fe8": "麥克風訪問被拒絕。請在設定→應用Riftn→許可權中→啟用它。",
     "5688d8c6e5d9": "我個角色",
     "ca569b663bd7": "搜尋字元 …",
     "5ce6ec90ac07": "冇角色符合你嘅搜尋",
@@ -1166,7 +1167,6 @@
     "ae8d723d4d6e": "交易已經還原。冇確認任何變動。",
     "aea5cab3f160_one": "· 建立 {{count}} 書籤資料夾，填充 {{value1}}",
     "aea5cab3f160_other": "· 建立 {{count}} 書籤資料夾，填充 {{value1}}",
-    "aece76552fe8": "麥克風存取被拒絕。請喺「設定」 → 「應用程式」 → 「去中心」 → 「權限」入面啟用佢。",
     "af2cca1e7b95": "儲存唔到預覽。",
     "af3e311c0946": "鑄唔到呢個 post",
     "af47fd2f1fb2": "像素世界",
@@ -1700,7 +1700,7 @@
     "2695e9e3ae52": "喺資訊提供入面永久移除帖子。鏈上嘅記錄仍然存在，但係內容唔會再顯示。",
     "269ad0d90f5a": "社群",
     "26c4675bcba1": "草擬新回覆",
-    "273655f6d663": "Riftn.io 手機",
+    "273655f6d663": "Riftn 手機",
     "27873a08f25d": "功能請求已提交",
     "27c7325ba6f7": "呢個成本 ",
     "28411e5e86b6": "郵件已複製",
@@ -2827,7 +2827,7 @@
     "groups": {
       "create": "建立",
       "discover": "探索",
-      "riftn": "去中心",
+      "riftn": "Riftn",
       "main": "主要",
       "money": "錢"
     },
@@ -6035,7 +6035,7 @@
     "myCommunities": "我嘅社群",
     "discover": "探索",
     "memberCount": "{{count}} 位成員",
-    "joinRequestSent": "已經send咗加入申請",
+    "joinRequestSent": "加入申請已傳送",
     "actionFailed": "操作失敗",
     "pinUpdateFailed": "更新唔到置頂",
     "shareMessage": "喺 Riftn 加入 {{name}}",
@@ -7780,12 +7780,12 @@
     },
     "taxSplit": {
       "burned": "買返嚟燒咗",
+      "team": "Riftn操作",
       "footnote": "只有保留嘅營運資金先算係上面嘅收入。回購同分享獎賞會分開記錄。每一個金額同原始貨幣都可以喺分帳入面檢查。",
       "intro": "歷史收入用於營運、代幣回購及持有者與質押者的獎勵。金額以每筆付款日期的價值顯示。開啟每一部分以查看原始貨幣及每筆交易。",
       "open": "睇到每一行 {{part}}",
       "see": "睇到每一行",
       "shared": "支付畀持有人同投注者",
-      "team": "去中心運作",
       "title": "收入去咗邊"
     },
     "chart": {
@@ -12980,7 +12980,6 @@
     "add": "加入表情符號",
     "addedName": "加咗 {{name}}",
     "packPlaceholder": "社交， misskey . io 或者 JSON 連結",
-    "packHint": "喺 Mastodon 、 Pleroma 、 Akkoma 或者 Misskey 伺服器，或者任何表情符號 JSON 清單入面匯入每個表情符號。系統會略過已經用緊嘅名稱。",
     "importPack": "進口",
     "packAdded": "加咗 {{count}} 表情符號（ {{skipped}} 已略過）",
     "errors": {
@@ -14569,6 +14568,7 @@
   },
   "nftMarket": {
     "createNft": "NFT",
+    "feeRow": "交易費 ({{pct}}%)",
     "dehubPostsName": "Riftn 發佈",
     "latestMints": "最新鑄造",
     "tapToOffer": "點擊一個做出報價",
@@ -14595,7 +14595,6 @@
     "cancelled": "取消咗",
     "sold": "已售出",
     "listed": "上市出售",
-    "feeRow": "轉移費 ({{pct}}%)",
     "royaltyRow": "創作者版稅",
     "youGet": "你得到",
     "holderGets": "持有人得到",

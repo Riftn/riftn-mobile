@@ -350,7 +350,7 @@
     "2695e9e3ae52": "Menghapuskan post secara kekal dari feed. Rekod di blockchain masih ada tetapi kandungan tidak lagi dipaparkan.",
     "269ad0d90f5a": "Komuniti",
     "26c4675bcba1": "Draf jawapan baharu",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27873a08f25d": "Permintaan ciri diserahkan",
     "27c7325ba6f7": "Harga ini ",
     "28411e5e86b6": "E-mel disalin",
@@ -3496,7 +3496,6 @@
     "smsPricesHeading": "Kos mesej",
     "smsBand": {
       "europe": "Eropah",
-      "global": "costa_ rica. kgm",
       "premium": "Di tempat lain",
       "domestic": "United Kingdom"
     },

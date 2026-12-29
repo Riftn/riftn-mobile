@@ -350,7 +350,7 @@
     "2695e9e3ae52": "Poista pysyvästi posti syötteenä. On-chain-tiedot pysyvät, mutta sisältö ei enää näy.",
     "269ad0d90f5a": "Yhteisöt",
     "26c4675bcba1": "Luo uudet vastaukset",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27873a08f25d": "Toivekysely lähetetty",
     "27c7325ba6f7": "Tämä maksaa ",
     "28411e5e86b6": "Sähköposti kopioitu",
@@ -4978,7 +4978,6 @@
   },
   "agents": {
     "agentDisplayName": "Nimi",
-    "agentDisplayNamePlaceholder": "Tällä agentilla näytetään",
     "agentUsername": "Käyttäjänimi",
     "capacity": "{{used}} {{limit}} agentista · {{badge}}",
     "noBadge": "Ei tunnusta",

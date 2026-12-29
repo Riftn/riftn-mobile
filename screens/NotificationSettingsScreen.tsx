@@ -467,7 +467,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         {!pushPermissionGranted && (
           <TouchableOpacity
             onPress={openSystemSettings}
-            className="mt-4 px-4 py-3 flex-row items-center"
+            className="mt-4 py-3 flex-row items-center"
             style={openRow}
           >
             <View className="mr-3 w-5 items-center justify-center">
@@ -482,7 +482,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         )}
 
         {pushUnreachable && (
-          <View className="mt-4 px-4 py-3 flex-row items-center" style={openRow}>
+          <View className="mt-4 py-3 flex-row items-center" style={openRow}>
             <View className="mr-3 w-5 items-center justify-center">
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>

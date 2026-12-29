@@ -1717,7 +1717,7 @@
     "25d36bfae913": "Gäbe es noch kei Live-Streams.",
     "269ad0d90f5a": "Communities",
     "26c4675bcba1": "Neue Antworten",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27873a08f25d": "Feature-Anfrage eingereicht",
     "27c7325ba6f7": "Das kostet ",
     "28411e5e86b6": "E-Mail kopiert",
@@ -14553,13 +14553,13 @@
   },
   "githubLink": {
     "hint": "Logg dich bei GitHub ein, um zu beweisen, dass das Konto dir gehört. Riftn sieht nur dein öffentliches GitHub-Profil.",
+    "taken": "Dieses GitHub-Konto befindet sich bereits in einem anderen Riftn-Profil.",
     "verified": "Bestätigt",
     "verifiedAria": "Verifiziert",
     "connect": "Verifiziertes GitHub-Konto",
     "disconnect": "GitHub verbinden",
     "connected": "Trennen",
     "disconnected": "GitHub verbunden",
-    "taken": "GitHub getrennt",
     "failed": "Dieses GitHub-Konto ist bereits mit einem anderen Riftn-Profil verbunden."},
   "comic": {
     "showAll": "Alli {{count}} Siite zeige",

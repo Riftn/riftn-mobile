@@ -144,7 +144,7 @@
   },
   "maintenance": {
     "title": "Huk chikan llamk'ay.\nAswan allin Riftn.",
-    "brand": "Riftn sutiyuq runa",
+    "brand": "Riftn",
     "checkFailed": "Manam atirqaykuchu tarikuyninta qawayta. Ama hina kaspa, hukmanta kallpachakuy.",
     "checking": "K'ancha k'ancha.",
     "community": "Comunidad ñawpaqta. Sapa kuti.",
@@ -1290,7 +1290,7 @@
     "c6e54a2ced80": "\"{{value1}}\" manam chaskisqa archivu laya kanchu.",
     "c7210ddd1ede": "Hitchcock Dolly Zoom",
     "c72157d428e9": "huch'uy tram huch'uy llaqta chawpinta pasachkaq",
-    "c73083d55dae": "Riftn.io nisqata llamk'achiy huk yanapakuypi, waqaychasqa passkeyniykiwan kay qullqi waqaychanaykita (wallet) kutichinaykipaq.",
+    "c73083d55dae": "riftn.com nisqata llamk'achiy huk yanapakuypi, waqaychasqa passkeyniykiwan kay qullqi waqaychanaykita (wallet) kutichinaykipaq.",
     "c76e6790bc5b": "Apasqa",
     "c77a1e1b8085": "matiz yana ch'uya rumi (ceramic) café q'ipina",
     "c7b51fecb62d": "Manam allinchu kawsay qillqasqa (live draft) kutichiy icha mañakuy",
@@ -1688,7 +1688,7 @@
     "2695e9e3ae52": "Wiñaypaq huk poste mikhuymanta hurquy. Cadena nisqapi registroqa qhepan ichaqa manañan chaypi kaqchu rikuchikun.",
     "269ad0d90f5a": "Ayllu llaqtakuna",
     "26c4675bcba1": "Musuq kutichiykunata qillqay",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27873a08f25d": "Musuq ruway mañakuyqa chaskisqam",
     "27c7325ba6f7": "Kayqa chaninmi ",
     "28411e5e86b6": "Correo copiado",
@@ -2821,7 +2821,7 @@
     "groups": {
       "create": "Kamariy",
       "discover": "Tariy",
-      "riftn": "Riftn sutiyuq runa",
+      "riftn": "Riftn",
       "main": "Hatun",
       "money": "Qullqi"
     },

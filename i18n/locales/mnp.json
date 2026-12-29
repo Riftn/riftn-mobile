@@ -93,6 +93,7 @@
   },
   "accountConnect": {
     "body": "链接您的账户管理您的资料、发布帖子和从聊天创建内容。连接有效期为24小时。您可以随时断开连接。",
+    "profilePrompt": "更新我的 Riftn 个性简介为：独立创作者，制作电影和音乐。",
     "deny": "取消",
     "generate": "使用您的积分、确认支付或符合条件的免费图片生成媒体",
     "intro": "在ChatGPT中浏览Riftn，或者链接您的账户更新您的资料、发布帖子并使用创作者工作室。添加https://riftn.com/mcp作为OAuth连接器进行账户控制。",
@@ -108,7 +109,6 @@
     "empty": "无活跃账户连接。",
     "failed": "请重新登录。",
     "manage": "管理帳號連結",
-    "profilePrompt": "獨立創作者，做電影跟音樂。",
     "social": "發布文章和评论，跟随用户，保存书签"
   },
   "creatorSupport": {
@@ -141,7 +141,7 @@
   },
   "maintenance": {
     "title": "小小维护一下。\n让 Riftn 更好。",
-    "brand": "德赫布",
+    "brand": "Riftn",
     "community": "始终以社区为先。",
     "mode": "维护模式",
     "retry": "再试一下",
@@ -1031,7 +1031,7 @@
     "757bcf3b6e5a": "没有足够的{{value1}}在基数上覆盖这个订单后滑动",
     "75b03e8682a9": "复制 ID 必须是唯一的",
     "75b344eed348": "无需生成媒体。",
-    "75e00cb10442": "支付签名返回无交易哈希。 reconcile 预订之前重试。",
+    "75e00cb10442": "支付签名未返回交易哈希。在重试前核对预留。",
     "75e57e102fa2": "让·菲利普 - 咖啡馆露台",
     "75fc0cb4b6e9": "我的未来是无限的",
     "762560719ce5": "大炮天使舞蹈",
@@ -1828,7 +1828,6 @@
     "24d07162713c": "低成本的FLUX.2预览",
     "25d36bfae913": "暂无直播",
     "269ad0d90f5a": "社区",
-    "273655f6d663": "德胡比（Riftn）移动",
     "27c7325ba6f7": "这个花费 ",
     "291f54d83723": "多样化的风格和可访问的创意草图",
     "29e67c672ae2": "鏈上鑄造帖子時賦予的唯一識別碼。",
@@ -1991,7 +1990,7 @@
     "7b1fd32345ce": "没有视频",
     "7bd95b4a1993": "低成本的快速视觉探索",
     "7c058e0ece4e": "在手机设置中首先设置指纹、面部解锁或屏幕锁定。",
-    "7cd63b610e6d": "德赫布令牌",
+    "7cd63b610e6d": "Riftn令牌",
     "7d2a89979970": "无法验证充值",
     "7d78e5a5d486": "科幻艺术",
     "7e9ecb6a5eff": "管理治理",
@@ -2826,7 +2825,7 @@
     "groups": {
       "create": "创建",
       "discover": "寻寻看",
-      "riftn": "德赫布",
+      "riftn": "Riftn",
       "main": "主要",
       "money": "资金"
     },
@@ -7534,7 +7533,7 @@
     "reviewConfirm": "导入",
     "podcast": {
       "tab": "播客",
-      "feedUrlLabel": "播客 RSS feed URL",
+      "feedUrlLabel": "播客RSS源网址",
       "fetchFeed": "抓取 feed",
       "fetching": "抓取 feed 中…",
       "showBy": "作者：{{author}}",
@@ -12971,7 +12970,6 @@
     "add": "添加表情符号",
     "addedName": "添加了 {{name}}",
     "packPlaceholder": "mastodon.social、misskey.io 或 JSON 链接",
-    "packHint": "导入 Mastodon、Pleroma、Akkoma 或 Misskey 服务器，或任何表情符号 JSON 列表中的所有表情符号。已使用的名称将被跳过。",
     "importPack": "导入",
     "packAdded": "已添加 {{count}} 个表情符号（跳过 {{skipped}} 个）",
     "errors": {

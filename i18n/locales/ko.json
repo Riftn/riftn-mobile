@@ -170,7 +170,7 @@
   },
   "maintenance": {
     "title": "잠시 손보는 중.\n더 나은 Riftn를 위해.",
-    "brand": "디허브",
+    "brand": "Riftn",
     "checkFailed": "접근할 수 없습니다. 다시 시도해 주세요.",
     "checking": "확인 중...",
     "community": "커뮤니티가 최우선입니다. 항상.",
@@ -204,7 +204,7 @@
     "error": "반사면이 주의가 필요합니다",
     "failed": "Twitch 미러링을 업데이트할 수 없습니다. 다시 시도해주세요.",
     "intro": "스트리밍을 Twitch에서 정상적으로 진행하세요. 방송은 Riftn에서 자동으로 표시되며, 별도의 스트리밍 도구가 필요하지 않습니다.",
-    "live": "디허브에서 살아보기",
+    "live": "Riftn에서 살아보기",
     "open": "Riftn에서 시청하기",
     "refresh": "상태 새로 고침",
     "retry": "미러링 다시 시도",
@@ -397,7 +397,7 @@
     "2695e9e3ae52": "게시물은 영구적으로 피드에서 삭제되며, 블록체인 기록은 남아 있지만 내용은 더 이상 표시되지 않습니다.",
     "269ad0d90f5a": "커뮤니티",
     "26c4675bcba1": "새로운 답변 작성",
-    "273655f6d663": "Riftn.io 모바일",
+    "273655f6d663": "Riftn 모바일",
     "27873a08f25d": "기능 요청이 제출되었습니다",
     "27c7325ba6f7": "이것은 비용입니다. ",
     "28411e5e86b6": "이메일 복사 완료",
@@ -2219,7 +2219,6 @@
     "e883739208ae": "PPV 가격은 유효한 양의 숫자여야 합니다.",
     "e8a6062c5c37": "필리핀어",
     "e8df30b3017f": "라이브 시에 채팅이 열립니다",
-    "e9087037ce05": "애플 로그인 세션Establish 실패",
     "e909b235b40e": "책인 The Quiet Coast에 관한 해안 산책에 관한 책",
     "e9301bb3bd6c": "{{value1}} 승인 확인이 되지 않았습니다",
     "e933b5ecd316": "위치 승인이 보냈지만 아직 확인되지 않았습니다. 지갑을 확인하고 다시 시도하세요.",
@@ -6468,8 +6467,7 @@
       "any": "모든 금액",
       "enabled": "구매 알림 게시",
       "minUsd": "게시할 최소 구매 금액",
-      "noToken": "그룹 헤더에서 토큰을 연결하면(수정 후 티커) 모든 구매가 이 채팅에 표시됩니다.",
-      "unsupported": "${{symbol}}은(는) 구매 봇이 아직 감시하지 않는 체인 또는 풀 유형에 있습니다. 지원: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism, Avalanche(Uniswap v2/v3 방식 풀)."
+      "noToken": "그룹 헤더에서 토큰을 연결하면(수정 후 티커) 모든 구매가 이 채팅에 표시됩니다."
     }
   },
   "work": {
@@ -9824,7 +9822,6 @@
       "openOrders": "진행 중인 주문",
       "myOrders": "내 주문",
       "noOrders": "아직 {{symbol}} 에 대한 미결 주문이 없습니다. 첫 번째 것을 놓습니다.",
-      "noMyOrders": "이 UberPool에는 진행 중인 주문이 없습니다.",
       "cancel": "취소",
       "cancelled": "주문 취소됨",
       "bought": "{{amount}} {{symbol}} 구매",
@@ -10370,7 +10367,7 @@
       "downloadTimeline": "전체 타임라인",
       "downloadSelection": "선택한 동영상 클립 ({{count}})",
       "downloadClips": "모든 동영상 클립 ({{count}})",
-      "rangeHint": "각 파일에는 2.2초 디허브 엔딩이 추가됩니다.",
+      "rangeHint": "각 파일에는 2.2초 Riftn 엔딩이 추가됩니다.",
       "exportingClips": "{{total}} 의 {{current}} 클립 내보내기",
       "archiveTooLarge": "다운로드가 512MiB를 초과합니다. 더 적은 수의 클립을 내보내거나 더 낮은 해상도를 선택하세요.",
       "gifHint": "소리 없이 애니메이션을 반복합니다. 최대 60초, 640픽셀 및 15fps. 로고 엔딩이 포함되어 있습니다.",
@@ -13104,7 +13101,6 @@
     "add": "새로운 이모티콘 추가",
     "addedName": "{{name}} 추가됨",
     "packPlaceholder": "mastodon.social, misskey.io 또는 JSON 링크",
-    "packHint": "Mastodon, Pleroma, Akkoma 또는 Misskey 서버 또는 이모티콘 JSON 목록에서 모든 이모티콘을 가져옵니다.",
     "importPack": "가져오기",
     "packAdded": "{{count}} 이모티콘 추가됨 ({{skipped}} 건너뜀)",
     "errors": {
@@ -13873,7 +13869,6 @@
     "liveActivity": "라이브 활동",
     "max5mb": "최대 5MB",
     "mcap": "시가총액",
-    "mcapToGraduation": "졸업까지 {{current}}/{{target}} mcap",
     "mockNote": "1단계 모의고사 — 온체인 트랜잭션이 전송되지 않습니다.",
     "mockTradeNote": "모의 거래",
     "namePlaceholder": "예: 페페 코인",
@@ -14022,7 +14017,7 @@
     "seats_other": "{{count}} 좌석",
     "earlyAccess": "고급 AI 기능에 대한 조기 액세스",
     "sso": "SSO",
-    "lookingForPremium": "대신 디허브 엑스트라 멤버십을 찾고 계신가요?",
+    "lookingForPremium": "대신 Riftn 엑스트라 멤버십을 찾고 계신가요?",
     "seePremiumPlans": "Premium 요금제 보기"
   },
   "connect": {

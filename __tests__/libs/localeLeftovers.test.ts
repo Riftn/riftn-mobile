@@ -23,6 +23,8 @@ const LEFTOVERS: [string, RegExp][] = [
   ["answer from the machine", /\b(I cannot (help|provide|create|generate|translate)|anything else I can help|here is the translation|ready to translate|like me to translate|professional translator|assistant can(not|['’]t))\b/i],
   ["\"no text to translate\"", /لا (يوجد|توجد) (نص|نصوص|شيء) ل+ترجم|مترجم محترف|পেশাদার অনুবাদক|पेशेवर अनुवादक/],
   ["a link", /https?:\/\/|www\./],
+  ["the old name in local letters", /dehub|ديهوب|ديهب|دي هاب|دېھۇب|ДеЮб|ДеХаб|ДеХъб|Дехъб|デハブ|デヒューブ|डीहब|डिहब|डेहब|देहुब|ডিহাব|ডিহব|德赫布|德胡比|디허브|ดีฮับ|เดฮับ|דיהאב|דהאב|დეჰაბ|Դեհաբ|டிஹப்|டெஹப்|డిహబ్|ಡಿಹಬ್|ಡೀಹಬ್|ഡിഹബ്|ഡീഹബ്|ડીહબ|ડિહબ|ਡੀਹਬ|ਡਿਹਬ|ଡିହବ/i],
+  ["scraps of other programs", /action: ?inmenu|costa_ ?rica|\bFa-facebook|Undo-type|editor-action|\bDNA: ?WhatsApp/i],
   ["an emoji", /[\ud83c-\ud83e]/],
 ];
 // One look at each of the two million values, not ten.
