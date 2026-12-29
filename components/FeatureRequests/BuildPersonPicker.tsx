@@ -39,9 +39,9 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder={t("features.findPerson", "Find a person…")}
+          placeholder={t("features.findPerson", "Find a person")}
           placeholderTextColor="#71717A"
-          accessibilityLabel={t("features.findPerson", "Find a person…")}
+          accessibilityLabel={t("features.findPerson", "Find a person")}
           autoCapitalize="none"
           autoCorrect={false}
           style={{ height: 40, flexShrink: 0, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", marginBottom: 8 }}

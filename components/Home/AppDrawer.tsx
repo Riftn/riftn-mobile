@@ -77,6 +77,7 @@ import { saveMenuFavorites, toggleMenuFavorite, useMenuFavorites } from "../../l
 import { moveMenuTile, saveMenuGroupMoves, useMenuGroupMoves } from "../../libs/menuGroupMoves";
 import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../../libs/menuGroupOrder";
 import NameBadge from "../common/NameBadge";
+import { countWord } from '../../libs/count-word';
 
 // The menu is a bottom sheet: grab handle, who is signed in, the search field,
 // then a four-column grid of the same glossy 3D icons the web menu uses. It
@@ -1754,7 +1755,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           testID="drawer-followers"
                         >
                           <Text style={styles.headerCountText} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>
-                            <Text style={styles.headerCountNumber}>{formatCompactNumber(user.followers ?? 0)}</Text> {t("profile.followers")}
+                            <Text style={styles.headerCountNumber}>{formatCompactNumber(user.followers ?? 0)}</Text> {countWord(t("profile.followers"), user.followers)}
                           </Text>
                         </TouchableOpacity>
                         <TouchableOpacity

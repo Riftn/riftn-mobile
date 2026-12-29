@@ -1079,7 +1079,7 @@ const PromptComposer: React.FC<{
       <Text style={styles.promptHeading}>{t("features.promptHeading", "What should we build next?")}</Text>
       <TextInput ref={inputRef} value={description} onChangeText={setDescription}
         accessibilityLabel={t("features.promptLabel", "Your prompt")}
-        placeholder={t("features.promptPlaceholder", "Describe an idea, improvement, or bug…")}
+        placeholder={t("features.promptPlaceholder", "Describe an idea, improvement, or bug")}
         placeholderTextColor="#808089" multiline maxLength={DESC_MAX} editable={!submitting}
         onFocus={onInputFocus} scrollEnabled
         style={[styles.input, styles.promptInput]} textAlignVertical="top" />
@@ -1690,7 +1690,7 @@ function FeatureRequestsBoard() {
               <Text style={{color:"#aff"}}>{recipient}</Text>
               <View style={{padding:10, backgroundColor:"#142636",borderRadius:12}}>
                 <GrowingInput value={officeText} onChangeText={setOfficeText} maxLength={DESC_MAX} line={22}
-                  placeholder={t("hq.prompt","Describe a change for the team…")} placeholderTextColor="#adbcca"
+                  placeholder={t("hq.prompt","Describe a change for the team")} placeholderTextColor="#adbcca"
                   style={{color:"#fff", fontSize:16}} />
               </View>
               <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center"}}>

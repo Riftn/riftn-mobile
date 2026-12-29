@@ -3871,7 +3871,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           replyPolicy={(item as any).replyPolicy}
           forKids={!!(item as any).forKids}
           postCreator={{ address: minterAddress, displayName, username }}
-          placeholder={t("comments.shortsPlaceholder", { defaultValue: "Say something..." })}
+          placeholder={t("comments.shortsPlaceholder", { defaultValue: "Say something…" })}
         />
       )}
 

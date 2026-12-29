@@ -192,7 +192,7 @@ function BulkReplySheet({ open, onClose, count, onSend }: {
           onChangeText={setText}
           multiline
           maxLength={4000}
-          placeholder={t("chatBulk.replyPlaceholder", { defaultValue: "Write a message…" })}
+          placeholder={t("chatBulk.replyPlaceholder", { defaultValue: "Write a message" })}
           placeholderTextColor="#71717A"
           style={[FIELD_TEXT, {
             minHeight: 96, maxHeight: 180, padding: 12, borderRadius: 12,

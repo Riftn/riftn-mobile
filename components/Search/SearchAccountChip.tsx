@@ -13,6 +13,7 @@ import type { SearchAccountResult } from "../../services/search.service";
 import { parseFollowLists } from "../../libs/profile-privacy";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
+import { countWord } from '../../libs/count-word';
 
 interface SearchAccountChipProps {
   account: SearchAccountResult;
@@ -89,7 +90,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
       </Text>
       {showCount ? (
       <Text className="text-theme-neutrals-400 text-[11px] mt-0.5">
-        {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
+        {formatCompactNumber(followers)}{countWord(_copy("copy.916a8b871759", { defaultValue: " followers" }), followers)}</Text>
       ) : null}
 
       {!isOwnAccount && (

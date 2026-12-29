@@ -13,6 +13,7 @@ import { useTranscript, type TranscriptSegment } from "../../hooks/useTranscript
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { Collapsible, CollapsibleChevron } from "../ui/Collapsible";
+import { countWord } from '../../libs/count-word';
 
 function unreadableAudio(error?: string | null) {
   return /invalid_audio|corrupt|no audio|audio stream|playable audio/i.test(error || "");
@@ -94,7 +95,7 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
           {status === "ready" && (
             <Text style={styles.faint}>
               · {segments.length}
-              {t("copy.d91fca0e24bb", { defaultValue: " lines" })}
+              {countWord(t("copy.d91fca0e24bb", { defaultValue: " lines" }), segments.length)}
             </Text>
           )}
           {inFlight && <ActivityIndicator size="small" color="rgba(255,255,255,0.6)" />}
@@ -185,7 +186,7 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
-                  placeholder={t("copy.2baeddfdc699", { defaultValue: "Search transcript…" })}
+                  placeholder={t("copy.2baeddfdc699", { defaultValue: "Search transcript" })}
                   placeholderTextColor="rgba(255,255,255,0.4)"
                   style={styles.searchInput}
                   autoCorrect={false}

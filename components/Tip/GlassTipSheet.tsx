@@ -1432,9 +1432,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                               {phase === "funding"
                                 ? fundingLabel || t("tip.payQuoting", "Getting the best price…")
                                 : phase === "approving"
-                                ? t("tip.approving", "Approving...")
+                                ? t("tip.approving", "Approving…")
                                 : phase === "sending"
-                                  ? t("tip.sending", "Sending...")
+                                  ? t("tip.sending", "Sending…")
                                   : phase === "pending"
                                     ? t('toasts.confirming_transaction')
                                   : phase === "error"

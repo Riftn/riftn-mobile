@@ -48,10 +48,10 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
     t('copy.d1a0c7e2f307', { defaultValue: 'Anything on your mind today?' }),
     t('copy.d1a0c7e2f308', { defaultValue: "What's on your mind this time?" }),
   ];
-  const statusLine = status === 'listening' ? t('copy.c9f2a4e7d1b5', { defaultValue: 'Listening... tap the ball to send' })
-    : status === 'transcribing' ? t('copy.4e9a93669648', { defaultValue: 'Transcribing...' })
-    : status === 'speaking' ? t('copy.f2ef1cac7f88', { defaultValue: 'Speaking...' })
-    : t('copy.b4739a4f0865', { defaultValue: 'Thinking...' });
+  const statusLine = status === 'listening' ? t('copy.c9f2a4e7d1b5', { defaultValue: 'Listening… tap the ball to send' })
+    : status === 'transcribing' ? t('copy.4e9a93669648', { defaultValue: 'Transcribing…' })
+    : status === 'speaking' ? t('copy.f2ef1cac7f88', { defaultValue: 'Speaking…' })
+    : t('copy.b4739a4f0865', { defaultValue: 'Thinking…' });
   const tiles: { icon: string; label: string; action: QuickAction }[] = [
     { icon: 'images', label: t('creator.navImage'), action: { kind: 'prompt', text: 'Generate an image of ' } },
     { icon: 'videos', label: t('creator.navVideo'), action: { kind: 'prompt', text: 'Generate a video of ' } },
@@ -74,7 +74,7 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
         label={!voiceMode ? t('copy.a7c1e0f4b2d9', { defaultValue: 'Tap to talk' })
           : status === 'listening' ? t('copy.b3e8d1c6f0a2', { defaultValue: 'Tap to send' })
           : status === 'speaking' ? t('copy.28d03596d24e', { defaultValue: 'Skip' })
-          : t('copy.b4739a4f0865', { defaultValue: 'Thinking...' })}
+          : t('copy.b4739a4f0865', { defaultValue: 'Thinking…' })}
       />
       {voiceMode ? (
         <View style={s.text}>

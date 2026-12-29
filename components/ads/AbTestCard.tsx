@@ -6,6 +6,7 @@ import { useAbTestsReady, useUpdateCampaign, type AdCampaign, type AdCreative, t
 import { AB_TEST_DAYS, abPair, abState, adTotals, ctrText } from "../../libs/adsManager";
 import { formatCount } from "../../libs/format-count";
 import { AdPicture, AdSwitchRow, adStyles } from "./AdsParts";
+import { countWord } from '../../libs/count-word';
 
 export function AbTestCard({ campaign, creatives, stats, showName }: {
   campaign: AdCampaign;
@@ -37,7 +38,7 @@ export function AbTestCard({ campaign, creatives, stats, showName }: {
               <AdPicture creative={creative} wide />
               <Text style={[adStyles.label, { marginTop: 4 }]}>{names[index]}{share}</Text>
               <Text numberOfLines={1} style={adStyles.muted}>{creative.headline}</Text>
-              <Text numberOfLines={1} style={adStyles.muted}>{formatCount(totals.views)} {t("ads.viewsWord")} · {ctrText(totals)}</Text>
+              <Text numberOfLines={1} style={adStyles.muted}>{formatCount(totals.views)} {countWord(t("ads.viewsWord"), totals.views)} · {ctrText(totals)}</Text>
             </View>
           );
         })}

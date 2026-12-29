@@ -160,8 +160,8 @@ export default function SwapActionCard({ action }: { action: AssistantSwapAction
           >
             {busy && <ActivityIndicator size="small" color="#061410" />}
             <Text style={s.primaryText}>
-              {status === 'quoting' ? t('copy.2eef6c9af0ae', { defaultValue: 'Getting quote...' })
-                : status === 'swapping' ? t('copy.24df132b16d3', { defaultValue: 'Swapping...' })
+              {status === 'quoting' ? t('copy.2eef6c9af0ae', { defaultValue: 'Getting quote…' })
+                : status === 'swapping' ? t('copy.24df132b16d3', { defaultValue: 'Swapping…' })
                 : status === 'quoted' ? t('copy.220277ae54c6', { defaultValue: 'Confirm swap' })
                 : status === 'error' ? t('copy.df0fe9e00d35', { defaultValue: 'Try again' })
                 : t('copy.85249a6f8dd5', { defaultValue: 'Get quote' })}

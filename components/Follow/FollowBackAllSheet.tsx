@@ -150,7 +150,7 @@ export function FollowBackAllButton({ onPress, finding, working, completed, tota
             {working && total > 0
               ? t("follow.followingBackProgress", { defaultValue: "Following back {{completed}} of {{total}}", completed, total })
               : finding
-                ? t("follow.findingFollowers", "Finding followers...")
+                ? t("follow.findingFollowers", "Finding followers…")
                 : t("follow.followBackAll", "Follow back all")}
           </Text>
         </AccentButtonGradient>

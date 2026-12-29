@@ -1786,7 +1786,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                 if (v.length <= MAX_LEN) mentions.handleChangeText(v);
               }}
               onSelectionChange={mentions.handleSelectionChange}
-              placeholder={t("communities.typeMessage", { defaultValue: "Type a message..." })}
+              placeholder={t("communities.typeMessage", { defaultValue: "Type a message" })}
               placeholderTextColor="#8B8D90"
               style={styles.input}
               multiline

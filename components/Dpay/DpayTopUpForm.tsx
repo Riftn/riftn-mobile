@@ -230,7 +230,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
       );
     } catch (e) {
       setTokenPrice(null);
-      // Silent failure here to avoid spam; users will see "Loading..."
+      // Silent failure here to avoid spam; users will see "Loading…"
     } finally {
       setLoadingPrice(false);
     }
@@ -435,7 +435,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
             {typeof tokenPrice === "number"
               ? `${tokenPrice.toFixed(7)} ${currency.toUpperCase()}`
               : loadingPrice
-              ? _copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })
+              ? _copy("copy.47d2a515ef2f", { defaultValue: "Loading…" })
               : priceUsd
               ? `${priceUsd.toFixed?.(7) ?? priceUsd} ${currency.toUpperCase()}`
               : "—"}
@@ -590,7 +590,7 @@ const DpayTopUpForm: React.FC<DpayTopUpFormProps> = ({
                 </View>
                 <View className="flex-1 ml-2">
                   <PrimaryButton
-                    title={loadingCheckout ? _copy("copy.f40a853e58a1", { defaultValue: "Processing..." }) : _copy("copy.f47bd0deae98", { defaultValue: "Confirm & pay" })}
+                    title={loadingCheckout ? _copy("copy.f40a853e58a1", { defaultValue: "Processing…" }) : _copy("copy.f47bd0deae98", { defaultValue: "Confirm & pay" })}
                     onPress={onConfirmCheckout}
                     disabled={loadingCheckout}
                   />

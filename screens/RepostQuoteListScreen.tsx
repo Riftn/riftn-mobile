@@ -31,7 +31,8 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { parseFollowLists } from "../libs/profile-privacy";
 import { holdPerson } from "../libs/item-menu";
 import { PAGE_LEAD } from "../libs/pageLead";
-import { personName } from "../libs/person-name";
+import { personName } from "../libs/person-name";
+import { countWord } from '../libs/count-word';
 
 
 type RouteParams = {
@@ -89,7 +90,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = React.memo(
           )}
           {item.followers !== undefined && parseFollowLists((item as any).customs).showCounts && (
             <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-              {formatCompactNumber(item.followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
+              {formatCompactNumber(item.followers)}{countWord(_copy("copy.916a8b871759", { defaultValue: " followers" }), item.followers)}</Text>
           )}
         </View>
       </TouchableOpacity>

@@ -15,6 +15,7 @@ import { AbTestCard } from "./AbTestCard";
 import { AdBar, AdMoney, AdPicture, AdsFailed, adStyles } from "./AdsParts";
 import { AdTopUpSheet } from "./AdTopUpSheet";
 import type { PromoteDraft } from "./PromoteSheet";
+import { countWord } from '../../libs/count-word';
 
 const ORDER: AdCampaign["status"][] = ["active", "pending_review", "draft", "paused", "rejected", "completed"];
 
@@ -91,7 +92,7 @@ export function AdsEasyView({ data, onOpen, onPromote, onPrices }: { data: AdsDa
             >
               <Text style={tileStyles.title} numberOfLines={1}>{campaign.name}</Text>
               <Text style={adStyles.muted} numberOfLines={1}>
-                {campaign.status === "draft" && TOKEN_SPENDING_ENABLED ? t("ads.draftNext") : `${formatCount(views)} ${t("ads.viewsWord")}${left !== null ? `, ${t("ads.daysLeft", { count: left })}` : ""}`}
+                {campaign.status === "draft" && TOKEN_SPENDING_ENABLED ? t("ads.draftNext") : `${formatCount(views)} ${countWord(t("ads.viewsWord"), views)}${left !== null ? `, ${t("ads.daysLeft", { count: left })}` : ""}`}
               </Text>
               {campaign.status === "rejected" && campaign.review_note ? <Text style={adStyles.muted}>{campaign.review_note}</Text> : null}
               <AdBar style={{ marginTop: 6 }} part={Number(campaign.spent_usd) / Math.max(Number(campaign.total_budget_usd), 0.01)} />

@@ -16,6 +16,7 @@ import { parseFollowLists } from "../../libs/profile-privacy";
 import type { FollowState } from "./SearchAccountChip";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
+import { countWord } from '../../libs/count-word';
 
 interface SearchAccountCardProps {
   account: SearchAccountResult;
@@ -105,7 +106,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
           <NameBadge address={account.address} badge={badgeImg} size={14} lineHeight={20} />
         </View>
         <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
-          @{username}{showCount && !brief ? ` · ${formatCompactNumber(followers)}${_copy("copy.916a8b871759", { defaultValue: " followers" })}` : ""}
+          @{username}{showCount && !brief ? ` · ${formatCompactNumber(followers)}${countWord(_copy("copy.916a8b871759", { defaultValue: " followers" }), followers)}` : ""}
         </Text>
         {aboutMe && !brief ? (
           <Text className="text-theme-neutrals-400 text-xs mt-1" numberOfLines={2}>

@@ -279,7 +279,7 @@ export default function PostInfoScreen() {
     queryKey: ["token-holders", tokenId, chainId],
     enabled: isMinted && postFractions && tokenId != null,
     staleTime: 0,
-    // A slow chain node used to hold this row on "Loading..." for ages: give
+    // A slow chain node used to hold this row on "Loading" for ages: give
     // it ten seconds, then say the owners are unavailable.
     retry: 0,
     queryFn: () =>
