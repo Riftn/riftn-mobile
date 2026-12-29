@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
 import { memoryFootprintMB } from '../modules/media-bridge';
+import { placeOf, toldPlace } from '../libs/playerPlace';
 import { postMediaStats } from '../libs/post-media-session';
 
 /**
@@ -65,7 +66,7 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
     if (!active || !player || !options.source) return;
     const swipe = ++scroll.swipes;
     const startedAt = Date.now();
-    let lastClock = read(() => player.currentTime, NaN);
+    let lastClock = read(() => placeOf(player), NaN);
     let reportedAt = 0;
     let gaveUp = false;
     let quietMs = 0;
@@ -104,7 +105,7 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
       // A suspended JS thread cannot tell us how long playback was stuck.
       const step = Math.min(TICK_MS * 2, now - lastTick);
       lastTick = now;
-      const clock = read(() => player.currentTime, NaN);
+      const clock = read(() => toldPlace(player), NaN);
       // Any move counts, a loop back to the start included.
       const moved = Number.isFinite(clock) && Number.isFinite(lastClock) && Math.abs(clock - lastClock) > 0.05;
       lastClock = clock;

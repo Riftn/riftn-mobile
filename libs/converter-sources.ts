@@ -103,6 +103,11 @@ export function detectConverterSource(rawUrl: string): ConverterSource | null {
   return null;
 }
 
+/** A song's page: it opens the import with "Music video" already on. */
+export function isYouTubeMusicLink(rawUrl: string): boolean {
+  try { return new URL(rawUrl.trim()).hostname.toLowerCase() === 'music.youtube.com'; } catch { return false; }
+}
+
 /** The list as a sentence: "YouTube, TikTok, Instagram…". Used in the empty
  * state and in the error a bad paste gets. */
 export function converterSourceList(): string {

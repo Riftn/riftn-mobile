@@ -47,15 +47,18 @@ import {
   converterSourceList,
   defaultMediaKind,
   detectConverterSource,
+  isYouTubeMusicLink,
   type MediaKind,
 } from '../libs/converter-sources';
 import {
   cancelConverterImport,
   listConverterImports,
+  MUSIC_CATEGORY,
   previewConverterImport,
   queueConverterImport,
   type ConverterImport,
 } from '../services/converter.service';
+import CustomSwitch from '../components/ui/CustomSwitch';
 import GlassModal from '../components/ui/GlassModal';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
@@ -139,6 +142,7 @@ function ConverterSession() {
   const [reviewDescription, setReviewDescription] = useSurfaceDraft("screens/ConverterScreen.tsx:reviewDescription", '');
   const [reviewRotation, setReviewRotation] = useState<0 | 90 | 180 | 270>(0);
   const [reviewMuted, setReviewMuted] = useState(false);
+  const [reviewMusic, setReviewMusic] = useState(false);
   const [reviewSource, setReviewSource] = useState<string | null>(null);
   const [reviewIsLive, setReviewIsLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -330,7 +334,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean }, retryId?: string) => {
+    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean }, retryId?: string) => {
       if (!mounted.current || submittingRef.current) return;
       submittingRef.current = true;
       setSubmitting(true);
@@ -347,6 +351,7 @@ function ConverterSession() {
           description: details?.description || undefined,
           rotation: details?.rotation,
           removeAudio: details?.removeAudio,
+          category: details?.isMusic ? MUSIC_CATEGORY : undefined,
         });
         if (!mounted.current) return;
         if (retryId !== undefined && String(jobId) !== retryId) {
@@ -384,6 +389,7 @@ function ConverterSession() {
       setReviewDescription.complete(reviewDescription, '');
       setReviewRotation(0);
       setReviewMuted(false);
+      setReviewMusic(isYouTubeMusicLink(rawUrl));
       setReviewSource(null);
       setReviewIsLive(false);
       setReviewLoading(true);
@@ -584,7 +590,7 @@ function ConverterSession() {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: submitting }}
                 disabled={submitting}
-                onPress={() => void queueImport(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio }, id)}
+                onPress={() => void queueImport(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio, isMusic: job.isMusic }, id)}
                 hitSlop={6}
                 className="mt-1.5"
               >
@@ -826,6 +832,12 @@ function ConverterSession() {
                 <Icon name={reviewMuted ? "VolumeX" : "Volume2"} size={20} color="#a1a1aa" />
               </Pressable>
             )}
+            {mediaKind === 'video' && (
+              <View className="flex-row items-center justify-between min-h-[44px]">
+                <Text className="text-theme-neutrals-50 text-sm font-medium">{t('converter.musicVideo')}</Text>
+                <CustomSwitch value={reviewMusic} onValueChange={setReviewMusic} accessibilityLabel={t('converter.musicVideo')} />
+              </View>
+            )}
             {reviewIsLive && (
               <StatusNote>{t('converter.reviewLiveWarning')}</StatusNote>
             )}
@@ -850,6 +862,7 @@ function ConverterSession() {
                       description: reviewDescription.trim(),
                       rotation: mediaKind === 'video' ? reviewRotation : 0,
                       removeAudio: mediaKind === 'video' && reviewMuted,
+                      isMusic: mediaKind === 'video' && reviewMusic,
                     });
                   }
                 }}

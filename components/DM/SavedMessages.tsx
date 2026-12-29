@@ -11,6 +11,7 @@ import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
 import Avatar from '../common/Avatar';
 import { getAvatarUrl } from '../../libs/misc';
+import { SAVED_SORT_KEY, moveSavedChat, orderSavedChats, parseSavedSort, type SavedSort } from '../../libs/saved-sort';
 import { storage } from '../../libs/storage';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import { KitButton, PageEmpty } from '../page/PageKit';
@@ -57,10 +58,16 @@ const readClosed = (): string[] => {
 };
 
 /** Who a block of saved messages is from: photo, bold name, how many. Tap it to fold the block away. */
-function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string; count: number; open: boolean; onToggle: () => void; photo?: string; icon?: IconName }) {
+function GroupHead({ name, count, open, onToggle, photo, icon, onMove, first, last }: {
+  name: string; count: number; open: boolean; onToggle: () => void; photo?: string; icon?: IconName;
+  /** Only in your own order: one place up or down. */
+  onMove?: (step: -1 | 1) => void; first?: boolean; last?: boolean;
+}) {
+  const { t } = useTranslation();
   return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' }}>
     <TouchableOpacity testID="saved-group" accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={name} onPress={onToggle}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' }}>
+      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 6 }}>
       {icon ? (
         <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={INK} /></View>
       ) : <Avatar uri={photo ? getAvatarUrl(photo, 28) : undefined} size={28} name={name} />}
@@ -68,6 +75,13 @@ function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string;
       <Text style={{ color: MUTED, fontSize: 13, flexGrow: 1 }}>{formatCount(count)}</Text>
       <View style={{ transform: [{ rotate: open ? '0deg' : '-90deg' }] }}><Icon name="ChevronDown" size={18} color={MUTED} /></View>
     </TouchableOpacity>
+    {onMove ? (
+      <>
+        <TouchableOpacity testID="saved-up" style={[ICON_BTN, first && { opacity: 0.3 }]} disabled={first} accessibilityRole="button" accessibilityLabel={`${t('savedFolders.moveUp', { defaultValue: 'Move up' })}: ${name}`} onPress={() => onMove(-1)}><Icon name="ArrowUp" size={18} color={INK} /></TouchableOpacity>
+        <TouchableOpacity testID="saved-down" style={[ICON_BTN, last && { opacity: 0.3 }]} disabled={last} accessibilityRole="button" accessibilityLabel={`${t('savedFolders.moveDown', { defaultValue: 'Move down' })}: ${name}`} onPress={() => onMove(1)}><Icon name="ArrowDown" size={18} color={INK} /></TouchableOpacity>
+      </>
+    ) : null}
+    </View>
   );
 }
 
@@ -98,11 +112,12 @@ function FolderRow({ address, folder, count, onOpen, onMenu }: { address: string
   );
 }
 
+const SORTS = ['chat', 'name', 'mine', 'date'] as const;
 const byName = (a: SavedFolder, b: SavedFolder) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
 
 /** One row of the menu sheet (a saved message's or a folder's). */
 /** `later`: it opens another sheet, so wait for this one to close first (iOS shows one at a time). */
-interface SheetAction { key: string; icon: IconName; label: string; onPress: () => void; danger?: boolean; later?: boolean }
+interface SheetAction { key: string; icon: IconName; label: string; onPress: () => void; danger?: boolean; later?: boolean; /** In a list to pick from: the tick shows on the chosen one only. */ picked?: boolean }
 const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
 
 /**
@@ -132,7 +147,11 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const placements = useMemo(() => foldersQuery.data?.placements ?? {}, [foldersQuery.data]);
   const pins = useMemo(() => new Set(foldersQuery.data?.pins ?? []), [foldersQuery.data]);
   const pinned = list.data?.pages[0]?.pinned ?? [];
-  const [sortByDate, setSortByDate] = useState(false);
+  const [sort, setSort] = useState(() => parseSavedSort(storage.getString(SAVED_SORT_KEY)));
+  const saveSort = (next: SavedSort) => {
+    setSort(next);
+    storage.set(SAVED_SORT_KEY, JSON.stringify(next));
+  };
   const [closed, setClosed] = useState(readClosed);
   const toggleClosed = (id: string) => {
     const next = closed.includes(id) ? closed.filter(c => c !== id) : [...closed, id];
@@ -258,6 +277,13 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const back = () => { if (folderId) go(null); else close(); };
   const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
   const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
+  const chatIds = orderSavedChats(Array.from(new Set(items.map(groupId))), sort, chatName);
+  const sortNames = {
+    chat: t('savedFolders.byChat', { defaultValue: 'Group by chat' }),
+    name: t('savedFolders.byName', { defaultValue: 'Chats A to Z' }),
+    mine: t('savedFolders.myOrder', { defaultValue: 'My order' }),
+    date: t('savedFolders.byDate', { defaultValue: 'Newest first' }),
+  };
 
   /** The other person's photo in a 1:1 chat; group chats keep a letter. */
   const face = (id: string) => {
@@ -409,14 +435,18 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {!closed.includes('pins') && pinned.map(line)}
             </View>
           )}
-          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSortByDate(v => !v)}>
+          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSheet({
+            title: t('savedFolders.sort', { defaultValue: 'Sort' }),
+            actions: SORTS.map(by => ({ key: by, icon: 'Check' as IconName, picked: sort.by === by, label: sortNames[by], onPress: () => saveSort({ ...sort, by }) })),
+          })}>
             <Icon name="ArrowUpDown" size={16} color={INK} />
-            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}</Text>
+            <Text style={{ color: INK, fontSize: 14 }}>{sortNames[sort.by]}</Text>
           </TouchableOpacity>}
-          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(groupId))).map(id =>
+          {sort.by === 'date' ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : chatIds.map((id, at) =>
             <View key={id} style={{ marginTop: 12 }}>
               <GroupHead name={chatName(id)} icon={id === 'saved' ? 'Bookmark' : undefined} photo={face(id)} count={items.filter(item => groupId(item) === id).length}
-                open={!closed.includes(id)} onToggle={() => toggleClosed(id)} />
+                open={!closed.includes(id)} onToggle={() => toggleClosed(id)} first={at === 0} last={at === chatIds.length - 1}
+                onMove={sort.by === 'mine' ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} />
               {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
@@ -427,7 +457,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             {!!sheet && <Text style={{ color: MUTED, fontSize: 13, fontWeight: '600', paddingBottom: 4 }} numberOfLines={1}>{sheet.title}</Text>}
             {sheet?.actions.map(a => (
               <TouchableOpacity key={a.key} accessibilityRole="button" style={ROW} disabled={busy} onPress={() => { setSheet(null); if (a.later) setTimeout(a.onPress, 320); else a.onPress(); }}>
-                <Icon name={a.icon} size={20} color={a.danger ? '#F87171' : INK} />
+                <View style={{ opacity: a.picked === false ? 0 : 1 }}><Icon name={a.icon} size={20} color={a.danger ? '#F87171' : INK} /></View>
                 <Text style={{ color: a.danger ? '#F87171' : INK, fontSize: 15, fontWeight: '500' }}>{a.label}</Text>
               </TouchableOpacity>
             ))}
