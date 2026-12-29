@@ -1,24 +1,79 @@
 {
   "acm": {
-    "boost": {"summary": "ضع منشورًا حديثًا في الفتحة الموجودة في أعلى خلاصة الصفحة الرئيسية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "acw": {
-    "boost": {"summary": "أضف منشورًا حديثًا إلى الجزء العلوي من feed المنزلية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "aec": {
-    "boost": {"summary": "ضع منشورًا حديثًا في المكان في أعلى feed المنزلية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "af": {
     "boost": {"summary": "Sit 'n onlangse pos in die slot aan die bokant van die huis voer."}
   },
   "ajp": {
-    "boost": {"summary": "ضع منشورًا حديثًا في الفتحة الموجودة في أعلى خلاصة الصفحة الرئيسية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "am": {
     "boost": {"summary": "በቅርብ ጊዜ ያልተነበበ መልእክት አሳይ በቤትዎ ምግብ አናት ላይ ባለው ማስገቢያ ውስጥ ።"}
   },
   "apd": {
-    "boost": {"summary": "ضع منشورًا حديثًا في الفتحة الموجودة في أعلى خلاصة الصفحة الرئيسية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "ar": {
     "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
@@ -35,13 +90,46 @@
     "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "ary": {
-    "boost": {"summary": "ضع منشورًا حديثًا في الخانة الموجودة أعلى الخلاصة الرئيسية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "arz": {
-    "boost": {"summary": "ضع منشورًا حديثًا في الخانة الموجودة أعلى الخلاصة الرئيسية."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "ayn": {
-    "boost": {"summary": "ضعِ نشرَةٍ جديدَةٍ مُستَخدَمَةٍ في أعلى مُعْجَمِك المُبَاشَرَةِ."}
+    "boost": {"summary": "يضع منشورًا حديثًا في أعلى الخلاصة الرئيسية."},
+    "second_wind": {"summary": "يعيد منشورًا مضى عليه أكثر من 14 يومًا إلى أعلى الخلاصة."},
+    "comment_anchor": {"summary": "يبقى تعليقك في الأعلى تحت منشور شخص آخر."},
+    "trend_jacker": {"summary": "يضع إحدى فئاتك في قائمة الأكثر رواجًا."},
+    "timeline_bomber": {"summary": "يرى متابعوك منشورك قبل أي تعزيز لشخص آخر."},
+    "signal_flare": {"summary": "إشعار واحد لمتابعيك عن منشور واحد."},
+    "flak_jacket": {"summary": "لا يمكن دفن منشورك بالتصويت السلبي خلال هذه المدة."},
+    "precision_strike": {"summary": "اوصل إلى متابعي حساب تختاره."},
+    "harpoon": {"summary": "يُبلغ عن منشور واحد كل من يحمل مستويات الشارات التي تختارها."},
+    "team_up": {"summary": "اجمع محفظتك مع محافظ سبعة أشخاص آخرين كحد أقصى. يحصل الجميع على شارة الفريق."},
+    "front_row": {"summary": "تبقى غرفتك الصوتية المباشرة في الأعلى ما دامت مفتوحة."},
+    "deep_current": {"summary": "امنح أحد تعزيزاتك لمنشور شخص آخر."}
   },
   "az": {
     "boost": {"summary": "Son yazını ev lentinin yuxarısındakı aralıqda yerləşdirin."}
@@ -53,7 +141,18 @@
     "boost": {"summary": "Поставете скорошна публикация в слота в горната част на началната емисия."}
   },
   "bho": {
-    "boost": {"summary": "होम फीड के ऊपरी भाग में हाल के पोस्ट लिखें ।"}
+    "boost": {"summary": "हाल की एक पोस्ट को होम फ़ीड में सबसे ऊपर रखता है।"},
+    "second_wind": {"summary": "14 दिन से पुरानी पोस्ट को फिर से फ़ीड में सबसे ऊपर लाता है।"},
+    "comment_anchor": {"summary": "किसी और की पोस्ट पर आपका कमेंट सबसे ऊपर रहता है।"},
+    "trend_jacker": {"summary": "आपकी एक कैटेगरी को ट्रेंडिंग लिस्ट में डालता है।"},
+    "timeline_bomber": {"summary": "आपके फ़ॉलोअर्स आपकी पोस्ट को किसी भी दूसरे के बूस्ट से पहले देखते हैं।"},
+    "signal_flare": {"summary": "एक पोस्ट के बारे में आपके फ़ॉलोअर्स को एक नोटिफ़िकेशन।"},
+    "flak_jacket": {"summary": "इस दौरान आपकी पोस्ट को डाउनवोट से दबाया नहीं जा सकता।"},
+    "precision_strike": {"summary": "आपके चुने हुए अकाउंट के फ़ॉलोअर्स तक पहुँचें।"},
+    "harpoon": {"summary": "आपके चुने हुए बैज लेवल वाले सभी लोगों को एक पोस्ट के बारे में बताता है।"},
+    "team_up": {"summary": "अपना वॉलेट ज़्यादा से ज़्यादा सात और लोगों के साथ मिलाएँ। सबको टीम का बैज मिलता है।"},
+    "front_row": {"summary": "आपका लाइव ऑडियो रूम चलने तक सबसे ऊपर रहता है।"},
+    "deep_current": {"summary": "अपना एक बूस्ट किसी और की पोस्ट को दें।"}
   },
   "bn": {
     "boost": {"summary": "হোম ফিডের উপরে স্লটে সাম্প্রতিক একটি পোস্ট রাখুন ।"}
@@ -68,7 +167,18 @@
     "boost": {"summary": "Ibutang ang usa ka bag-o nga post sa slot sa ibabaw sa feed sa balay."}
   },
   "cjy": {
-    "boost": {"summary": "将一条最近的帖子置顶至主页首位。"}
+    "boost": {"summary": "把最近的帖子放到主页动态的最顶部。"},
+    "second_wind": {"summary": "把超过 14 天的帖子重新送回动态顶部。"},
+    "comment_anchor": {"summary": "让你的评论排在别人帖子评论区的最上面。"},
+    "trend_jacker": {"summary": "把你的一个分类放上热门榜。"},
+    "timeline_bomber": {"summary": "你的粉丝会先看到你的帖子，排在所有人的加推前面。"},
+    "signal_flare": {"summary": "就一条帖子给你的粉丝发一次通知。"},
+    "flak_jacket": {"summary": "生效期间，你的帖子不会被踩下去。"},
+    "precision_strike": {"summary": "触达你指定账号的粉丝。"},
+    "harpoon": {"summary": "就一条帖子通知你所选徽章等级的所有人。"},
+    "team_up": {"summary": "最多八人合并钱包，所有人都获得团队徽章。"},
+    "front_row": {"summary": "你的语音房直播时一直排在最前面。"},
+    "deep_current": {"summary": "把你的一次加推送给别人的帖子。"}
   },
   "cs": {
     "boost": {"summary": "Umístěte nedávný příspěvek do slotu v horní části domovské stránky."}
@@ -140,7 +250,18 @@
     "deep_current": {"summary": "Offrez l'un de vos boosts à la publication de quelqu'un d'autre."}
   },
   "gsw": {
-    "boost": {"summary": "Setz einen aktuellen Post ganz oben in der Startseite."}
+    "boost": {"summary": "Setzt einen neuen Beitrag ganz oben in den Home-Feed."},
+    "second_wind": {"summary": "Bringt einen Beitrag, der älter als 14 Tage ist, zurück an die Spitze des Feeds."},
+    "comment_anchor": {"summary": "Dein Kommentar steht ganz oben unter dem Beitrag von jemand anderem."},
+    "trend_jacker": {"summary": "Setzt eine deiner Kategorien auf die Trendliste."},
+    "timeline_bomber": {"summary": "Deine Follower sehen deinen Beitrag vor jedem Boost von anderen."},
+    "signal_flare": {"summary": "Eine Benachrichtigung an deine Follower über einen Beitrag."},
+    "flak_jacket": {"summary": "Dein Beitrag kann in dieser Zeit nicht heruntergewählt werden."},
+    "precision_strike": {"summary": "Erreiche die Leute, die einem Konto folgen, das du auswählst."},
+    "harpoon": {"summary": "Benachrichtigt alle mit den Abzeichen-Stufen, die du wählst, über einen Beitrag."},
+    "team_up": {"summary": "Legt die Wallets von bis zu acht Leuten zusammen. Alle bekommen das Team-Abzeichen."},
+    "front_row": {"summary": "Dein Live-Audioraum steht ganz oben, solange er läuft."},
+    "deep_current": {"summary": "Gib einen deiner Boosts dem Beitrag von jemand anderem."}
   },
   "ha": {
     "boost": {"summary": "Sanya sakon kwanan nan a cikin Ramin a saman abincin gida."}
@@ -163,7 +284,18 @@
     "deep_current": {"summary": "अपना एक बूस्ट किसी और की पोस्ट को दें।"}
   },
   "hne": {
-    "boost": {"summary": "घर के फीड के शीर्ष म स्लॉट म एक हालिया पोस्ट डालें ।"}
+    "boost": {"summary": "हाल की एक पोस्ट को होम फ़ीड में सबसे ऊपर रखता है।"},
+    "second_wind": {"summary": "14 दिन से पुरानी पोस्ट को फिर से फ़ीड में सबसे ऊपर लाता है।"},
+    "comment_anchor": {"summary": "किसी और की पोस्ट पर आपका कमेंट सबसे ऊपर रहता है।"},
+    "trend_jacker": {"summary": "आपकी एक कैटेगरी को ट्रेंडिंग लिस्ट में डालता है।"},
+    "timeline_bomber": {"summary": "आपके फ़ॉलोअर्स आपकी पोस्ट को किसी भी दूसरे के बूस्ट से पहले देखते हैं।"},
+    "signal_flare": {"summary": "एक पोस्ट के बारे में आपके फ़ॉलोअर्स को एक नोटिफ़िकेशन।"},
+    "flak_jacket": {"summary": "इस दौरान आपकी पोस्ट को डाउनवोट से दबाया नहीं जा सकता।"},
+    "precision_strike": {"summary": "आपके चुने हुए अकाउंट के फ़ॉलोअर्स तक पहुँचें।"},
+    "harpoon": {"summary": "आपके चुने हुए बैज लेवल वाले सभी लोगों को एक पोस्ट के बारे में बताता है।"},
+    "team_up": {"summary": "अपना वॉलेट ज़्यादा से ज़्यादा सात और लोगों के साथ मिलाएँ। सबको टीम का बैज मिलता है।"},
+    "front_row": {"summary": "आपका लाइव ऑडियो रूम चलने तक सबसे ऊपर रहता है।"},
+    "deep_current": {"summary": "अपना एक बूस्ट किसी और की पोस्ट को दें।"}
   },
   "hr": {
     "boost": {"summary": "Stavite nedavnu objavu u utor na vrhu početnog feeda."}
@@ -261,7 +393,18 @@
     "boost": {"summary": "Ievietojiet neseno ierakstu slotā mājas plūsmas augšpusē."}
   },
   "mag": {
-    "boost": {"summary": "अगले पेज पर, आपको रसोई के उद्घाटन पर एक नए गेटवे के बारे में बताये?"}
+    "boost": {"summary": "हाल की एक पोस्ट को होम फ़ीड में सबसे ऊपर रखता है।"},
+    "second_wind": {"summary": "14 दिन से पुरानी पोस्ट को फिर से फ़ीड में सबसे ऊपर लाता है।"},
+    "comment_anchor": {"summary": "किसी और की पोस्ट पर आपका कमेंट सबसे ऊपर रहता है।"},
+    "trend_jacker": {"summary": "आपकी एक कैटेगरी को ट्रेंडिंग लिस्ट में डालता है।"},
+    "timeline_bomber": {"summary": "आपके फ़ॉलोअर्स आपकी पोस्ट को किसी भी दूसरे के बूस्ट से पहले देखते हैं।"},
+    "signal_flare": {"summary": "एक पोस्ट के बारे में आपके फ़ॉलोअर्स को एक नोटिफ़िकेशन।"},
+    "flak_jacket": {"summary": "इस दौरान आपकी पोस्ट को डाउनवोट से दबाया नहीं जा सकता।"},
+    "precision_strike": {"summary": "आपके चुने हुए अकाउंट के फ़ॉलोअर्स तक पहुँचें।"},
+    "harpoon": {"summary": "आपके चुने हुए बैज लेवल वाले सभी लोगों को एक पोस्ट के बारे में बताता है।"},
+    "team_up": {"summary": "अपना वॉलेट ज़्यादा से ज़्यादा सात और लोगों के साथ मिलाएँ। सबको टीम का बैज मिलता है।"},
+    "front_row": {"summary": "आपका लाइव ऑडियो रूम चलने तक सबसे ऊपर रहता है।"},
+    "deep_current": {"summary": "अपना एक बूस्ट किसी और की पोस्ट को दें।"}
   },
   "mi": {
     "boost": {"summary": "Tuhia he pou hou i roto i te mokamoka i te tihi o te kai kāinga."}
@@ -273,7 +416,18 @@
     "boost": {"summary": "Нүүр хуудасны дээд талд байрлах нүдэнд сүүлийн үеийн бичлэгийг байрлуул."}
   },
   "mnp": {
-    "boost": {"summary": "共你最近的一篇貼文放佇首頁頂懸的位。"}
+    "boost": {"summary": "把最近的帖子放到主页动态的最顶部。"},
+    "second_wind": {"summary": "把超过 14 天的帖子重新送回动态顶部。"},
+    "comment_anchor": {"summary": "让你的评论排在别人帖子评论区的最上面。"},
+    "trend_jacker": {"summary": "把你的一个分类放上热门榜。"},
+    "timeline_bomber": {"summary": "你的粉丝会先看到你的帖子，排在所有人的加推前面。"},
+    "signal_flare": {"summary": "就一条帖子给你的粉丝发一次通知。"},
+    "flak_jacket": {"summary": "生效期间，你的帖子不会被踩下去。"},
+    "precision_strike": {"summary": "触达你指定账号的粉丝。"},
+    "harpoon": {"summary": "就一条帖子通知你所选徽章等级的所有人。"},
+    "team_up": {"summary": "最多八人合并钱包，所有人都获得团队徽章。"},
+    "front_row": {"summary": "你的语音房直播时一直排在最前面。"},
+    "deep_current": {"summary": "把你的一次加推送给别人的帖子。"}
   },
   "mr": {
     "boost": {"summary": "नवीनतम पोस्ट होम फीडच्या शीर्षस्थानी स्लॉटमध्ये ठेवा."}
@@ -368,7 +522,18 @@
     "deep_current": {"summary": "Отдайте один из своих бустов чужому посту."}
   },
   "sck": {
-    "boost": {"summary": "एगो हाल कर पोस्ट होम फीड कर सबले ऊपर वाला जगह में रखा।"}
+    "boost": {"summary": "हाल की एक पोस्ट को होम फ़ीड में सबसे ऊपर रखता है।"},
+    "second_wind": {"summary": "14 दिन से पुरानी पोस्ट को फिर से फ़ीड में सबसे ऊपर लाता है।"},
+    "comment_anchor": {"summary": "किसी और की पोस्ट पर आपका कमेंट सबसे ऊपर रहता है।"},
+    "trend_jacker": {"summary": "आपकी एक कैटेगरी को ट्रेंडिंग लिस्ट में डालता है।"},
+    "timeline_bomber": {"summary": "आपके फ़ॉलोअर्स आपकी पोस्ट को किसी भी दूसरे के बूस्ट से पहले देखते हैं।"},
+    "signal_flare": {"summary": "एक पोस्ट के बारे में आपके फ़ॉलोअर्स को एक नोटिफ़िकेशन।"},
+    "flak_jacket": {"summary": "इस दौरान आपकी पोस्ट को डाउनवोट से दबाया नहीं जा सकता।"},
+    "precision_strike": {"summary": "आपके चुने हुए अकाउंट के फ़ॉलोअर्स तक पहुँचें।"},
+    "harpoon": {"summary": "आपके चुने हुए बैज लेवल वाले सभी लोगों को एक पोस्ट के बारे में बताता है।"},
+    "team_up": {"summary": "अपना वॉलेट ज़्यादा से ज़्यादा सात और लोगों के साथ मिलाएँ। सबको टीम का बैज मिलता है।"},
+    "front_row": {"summary": "आपका लाइव ऑडियो रूम चलने तक सबसे ऊपर रहता है।"},
+    "deep_current": {"summary": "अपना एक बूस्ट किसी और की पोस्ट को दें।"}
   },
   "sd": {
     "boost": {"summary": "گھر جي کاڌ خوراڪ جي چوٽي تي سلاٽ ۾ تازو پوسٽ ڪريو."}
@@ -404,7 +569,18 @@
     "boost": {"summary": "హోమ్ ఫీడ్ ఎగువన ఉన్న స్లాట్ ‌ లో ఇటీవలి పోస్ట్ ‌ ను ఉంచండి."}
   },
   "th": {
-    "boost": {"summary": "ใส่โพสต์ล่าสุดในช่องที่ด้านบนของฟีดข้อมูลบ้าน"}
+    "boost": {"summary": "ดันโพสต์ล่าสุดขึ้นบนสุดของฟีดหน้าแรก"},
+    "second_wind": {"summary": "ส่งโพสต์ที่เก่ากว่า 14 วันกลับขึ้นบนสุดของฟีด"},
+    "comment_anchor": {"summary": "ความคิดเห็นของคุณอยู่บนสุดใต้โพสต์ของคนอื่น"},
+    "trend_jacker": {"summary": "ใส่หมวดหมู่ของคุณหนึ่งหมวดในรายการมาแรง"},
+    "timeline_bomber": {"summary": "ผู้ติดตามเห็นโพสต์ของคุณก่อนบูสต์ของคนอื่น"},
+    "signal_flare": {"summary": "แจ้งเตือนผู้ติดตามหนึ่งครั้งเกี่ยวกับหนึ่งโพสต์"},
+    "flak_jacket": {"summary": "โพสต์ของคุณจะไม่ถูกกดไม่ชอบจนจมในช่วงนี้"},
+    "precision_strike": {"summary": "เข้าถึงผู้ติดตามของบัญชีที่คุณเลือก"},
+    "harpoon": {"summary": "แจ้งเตือนทุกคนที่มีแบดจ์ระดับที่คุณเลือกเกี่ยวกับหนึ่งโพสต์"},
+    "team_up": {"summary": "รวมกระเป๋าได้สูงสุดแปดคน ทุกคนได้แบดจ์ของทีม"},
+    "front_row": {"summary": "ห้องเสียงของคุณอยู่บนสุดตลอดที่กำลังสด"},
+    "deep_current": {"summary": "มอบบูสต์หนึ่งครั้งของคุณให้โพสต์ของคนอื่น"}
   },
   "ti": {
     "boost": {"summary": "ኣብ ላዕሊ ናይ ገዛ መግቢ ኣብ ዘሎ ቦታ ናይ ቀረባ ጽሑፍ ኣንብብ ።"}
@@ -427,10 +603,32 @@
     "deep_current": {"summary": "Boost'larından birini başkasının gönderisine ver."}
   },
   "tts": {
-    "boost": {"summary": "ใส่โพสต์ล่าสุดในช่องที่ด้านบนของฟีดข้อมูลบ้าน"}
+    "boost": {"summary": "ดันโพสต์ล่าสุดขึ้นบนสุดของฟีดหน้าแรก"},
+    "second_wind": {"summary": "ส่งโพสต์ที่เก่ากว่า 14 วันกลับขึ้นบนสุดของฟีด"},
+    "comment_anchor": {"summary": "ความคิดเห็นของคุณอยู่บนสุดใต้โพสต์ของคนอื่น"},
+    "trend_jacker": {"summary": "ใส่หมวดหมู่ของคุณหนึ่งหมวดในรายการมาแรง"},
+    "timeline_bomber": {"summary": "ผู้ติดตามเห็นโพสต์ของคุณก่อนบูสต์ของคนอื่น"},
+    "signal_flare": {"summary": "แจ้งเตือนผู้ติดตามหนึ่งครั้งเกี่ยวกับหนึ่งโพสต์"},
+    "flak_jacket": {"summary": "โพสต์ของคุณจะไม่ถูกกดไม่ชอบจนจมในช่วงนี้"},
+    "precision_strike": {"summary": "เข้าถึงผู้ติดตามของบัญชีที่คุณเลือก"},
+    "harpoon": {"summary": "แจ้งเตือนทุกคนที่มีแบดจ์ระดับที่คุณเลือกเกี่ยวกับหนึ่งโพสต์"},
+    "team_up": {"summary": "รวมกระเป๋าได้สูงสุดแปดคน ทุกคนได้แบดจ์ของทีม"},
+    "front_row": {"summary": "ห้องเสียงของคุณอยู่บนสุดตลอดที่กำลังสด"},
+    "deep_current": {"summary": "มอบบูสต์หนึ่งครั้งของคุณให้โพสต์ของคนอื่น"}
   },
   "uk": {
-    "boost": {"summary": "Вставте останній пост у верхній частині головного стрічки."}
+    "boost": {"summary": "Ставить новий допис на самий верх стрічки."},
+    "second_wind": {"summary": "Повертає допис, якому понад 14 днів, на верх стрічки."},
+    "comment_anchor": {"summary": "Ваш коментар стоїть першим під чужим дописом."},
+    "trend_jacker": {"summary": "Додає одну з ваших категорій до трендів."},
+    "timeline_bomber": {"summary": "Підписники бачать ваш допис раніше за будь-який чужий буст."},
+    "signal_flare": {"summary": "Одне сповіщення вашим підписникам про один допис."},
+    "flak_jacket": {"summary": "Поки діє, ваш допис не можуть заглушити дизлайками."},
+    "precision_strike": {"summary": "Охоплює підписників акаунта, який ви виберете."},
+    "harpoon": {"summary": "Сповіщає про один допис усіх з вибраними рівнями значків."},
+    "team_up": {"summary": "Об’єднайте гаманці до восьми людей. Усі отримають значок команди."},
+    "front_row": {"summary": "Ваша аудіокімната стоїть першою, поки вона в ефірі."},
+    "deep_current": {"summary": "Віддайте один зі своїх бустів чужому допису."}
   },
   "ur": {
     "boost": {"summary": "ہوم فیڈ کے اوپری حصے میں سلاٹ میں ایک حالیہ پوسٹ لگائیں ۔"}
@@ -456,19 +654,63 @@
     "boost": {"summary": "Put post weh yu post recently fo di slot weh i dey top fo di home feed."}
   },
   "wuu": {
-    "boost": {"summary": "將最近的帖子放在主頁的頂端。"}
+    "boost": {"summary": "把最近的帖子放到主页动态的最顶部。"},
+    "second_wind": {"summary": "把超过 14 天的帖子重新送回动态顶部。"},
+    "comment_anchor": {"summary": "让你的评论排在别人帖子评论区的最上面。"},
+    "trend_jacker": {"summary": "把你的一个分类放上热门榜。"},
+    "timeline_bomber": {"summary": "你的粉丝会先看到你的帖子，排在所有人的加推前面。"},
+    "signal_flare": {"summary": "就一条帖子给你的粉丝发一次通知。"},
+    "flak_jacket": {"summary": "生效期间，你的帖子不会被踩下去。"},
+    "precision_strike": {"summary": "触达你指定账号的粉丝。"},
+    "harpoon": {"summary": "就一条帖子通知你所选徽章等级的所有人。"},
+    "team_up": {"summary": "最多八人合并钱包，所有人都获得团队徽章。"},
+    "front_row": {"summary": "你的语音房直播时一直排在最前面。"},
+    "deep_current": {"summary": "把你的一次加推送给别人的帖子。"}
   },
   "yo": {
     "boost": {"summary": "Fi ìfìwéránṣẹ́ àìpẹ́ yìí sínú ihò tó wà ní orí oúnjẹ ilé."}
   },
   "yue": {
-    "boost": {"summary": "將最近嘅帖子放喺主頁資訊提供頂部嘅插槽入面。"}
+    "boost": {"summary": "把最近的貼文放到首頁動態的最頂端。"},
+    "second_wind": {"summary": "把超過 14 天的貼文重新送回動態頂端。"},
+    "comment_anchor": {"summary": "讓你的留言排在別人貼文留言區的最上面。"},
+    "trend_jacker": {"summary": "把你的一個分類放上熱門榜。"},
+    "timeline_bomber": {"summary": "你的粉絲會先看到你的貼文，排在所有人的加推前面。"},
+    "signal_flare": {"summary": "就一則貼文給你的粉絲發一次通知。"},
+    "flak_jacket": {"summary": "生效期間，你的貼文不會被倒讚壓下去。"},
+    "precision_strike": {"summary": "觸及你指定帳號的粉絲。"},
+    "harpoon": {"summary": "就一則貼文通知你所選徽章等級的所有人。"},
+    "team_up": {"summary": "最多八人合併錢包，所有人都獲得團隊徽章。"},
+    "front_row": {"summary": "你的語音房直播時一直排在最前面。"},
+    "deep_current": {"summary": "把你的一次加推送給別人的貼文。"}
   },
   "zh": {
-    "boost": {"summary": "将最近的帖子放在主页动态顶部的插槽中。"}
+    "boost": {"summary": "把最近的帖子放到主页动态的最顶部。"},
+    "second_wind": {"summary": "把超过 14 天的帖子重新送回动态顶部。"},
+    "comment_anchor": {"summary": "让你的评论排在别人帖子评论区的最上面。"},
+    "trend_jacker": {"summary": "把你的一个分类放上热门榜。"},
+    "timeline_bomber": {"summary": "你的粉丝会先看到你的帖子，排在所有人的加推前面。"},
+    "signal_flare": {"summary": "就一条帖子给你的粉丝发一次通知。"},
+    "flak_jacket": {"summary": "生效期间，你的帖子不会被踩下去。"},
+    "precision_strike": {"summary": "触达你指定账号的粉丝。"},
+    "harpoon": {"summary": "就一条帖子通知你所选徽章等级的所有人。"},
+    "team_up": {"summary": "最多八人合并钱包，所有人都获得团队徽章。"},
+    "front_row": {"summary": "你的语音房直播时一直排在最前面。"},
+    "deep_current": {"summary": "把你的一次加推送给别人的帖子。"}
   },
   "zh_tw": {
-    "boost": {"summary": "将最近的帖子放置在主页推送栏的顶部。"}
+    "boost": {"summary": "把最近的貼文放到首頁動態的最頂端。"},
+    "second_wind": {"summary": "把超過 14 天的貼文重新送回動態頂端。"},
+    "comment_anchor": {"summary": "讓你的留言排在別人貼文留言區的最上面。"},
+    "trend_jacker": {"summary": "把你的一個分類放上熱門榜。"},
+    "timeline_bomber": {"summary": "你的粉絲會先看到你的貼文，排在所有人的加推前面。"},
+    "signal_flare": {"summary": "就一則貼文給你的粉絲發一次通知。"},
+    "flak_jacket": {"summary": "生效期間，你的貼文不會被倒讚壓下去。"},
+    "precision_strike": {"summary": "觸及你指定帳號的粉絲。"},
+    "harpoon": {"summary": "就一則貼文通知你所選徽章等級的所有人。"},
+    "team_up": {"summary": "最多八人合併錢包，所有人都獲得團隊徽章。"},
+    "front_row": {"summary": "你的語音房直播時一直排在最前面。"},
+    "deep_current": {"summary": "把你的一次加推送給別人的貼文。"}
   },
   "zu": {
     "boost": {"summary": "Faka iphosti yakamuva esikhaleni phezulu ku-feed yasekhaya."}

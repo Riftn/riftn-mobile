@@ -5496,7 +5496,7 @@
     "transferCount": "{{count}} pārsūtīšana",
     "transferCount_one": "{{count}} pārsūtīšana",
     "transferCount_other": "{{count}} pārskaitījumi",
-    "power": "jauda",
+    "power": "balsu",
     "contributeIntro": "Nosūtiet Riftn žetonus no savas maka uz kasi. Katrs pievienotais žetons palielina jūsu daļu kopējā fondā, un jūsu daļa nosaka jūsu balsojuma svaru, kad DAO izlemj, kā tos tērēt.",
     "amountLabel": "Summa (marķieri)",
     "youHold": "Jums ir {{amount}} marķieru",

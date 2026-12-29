@@ -5520,7 +5520,7 @@
     "transferCount": "{{count}} perdavimas",
     "transferCount_one": "{{count}} perdavimas",
     "transferCount_other": "{{count}} pervedimai",
-    "power": "galia",
+    "power": "balsų",
     "contributeIntro": "Nusiųskite Riftn žetonus iš savo piniginės į iždą. Kiekvienas jūsų pridėtas žetonas padidina jūsų dalį fonde, o jūsų dalis lemia jūsų balsavimo svorį, kai DAO nuspręs, kaip jis bus išleistas.",
     "amountLabel": "Kiekis (žetonai)",
     "youHold": "Jūs turite {{amount}} žetonų",

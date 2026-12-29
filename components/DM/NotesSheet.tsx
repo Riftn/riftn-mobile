@@ -43,6 +43,7 @@ import { avatarRadius } from "../../libs/avatar-shape";
 import { personName } from "../../libs/person-name";
 import LateArrival from "../common/LateArrival";
 import KeyboardSpace from "../ui/KeyboardSpace";
+import { spanText } from "../../libs/short-span";
 
 export const NOTES_QUERY_KEY = ["dm-notes"] as const;
 
@@ -230,9 +231,7 @@ const BACKDROP_KEYS = ["photo", "violet", "pink", "ink", "mint"] as const;
 /** "2h", "35m": short, like the chat list. */
 function shortSpan(ms: number): string {
   const m = Math.max(0, Math.round(ms / 60_000));
-  if (m < 1) return "1m";
-  if (m < 60) return `${m}m`;
-  return `${Math.round(m / 60)}h`;
+  return m < 60 ? spanText({ minute: Math.max(1, m) }) : spanText({ hour: Math.round(m / 60) });
 }
 
 /** Android draws the hint at the font's own line height: two such lines, in font sizes. */

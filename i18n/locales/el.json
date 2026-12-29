@@ -5488,7 +5488,7 @@
     "transferCount": "{{count}} μεταφορά",
     "transferCount_one": "{{count}} μεταφορά",
     "transferCount_other": "Μεταφορές {{count}}",
-    "power": "ισχύς",
+    "power": "της δύναμης ψήφου",
     "contributeIntro": "Στείλτε Riftn tokens από το πορτοφόλι σας στο ταμείο. Κάθε token που προσθέτετε αυξάνει το μερίδιό σας στην πισίνα, και το μερίδιό σας είναι το βάρος που έχει η ψήφος σας όταν το DAO αποφασίζει πώς θα δαπανηθούν.",
     "amountLabel": "Ποσό (tokens)",
     "youHold": "Έχετε {{amount}} tokens",

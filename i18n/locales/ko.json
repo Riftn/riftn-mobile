@@ -5716,7 +5716,7 @@
     "transferCount": "{{count}} 픽업 서비스",
     "transferCount_one": "{{count}} 픽업 서비스",
     "transferCount_other": "{{count}} 송금",
-    "power": "파워",
+    "power": "투표권",
     "contributeIntro": "지갑에서 Riftn 토큰을 재무부로 보내세요. 추가하는 모든 토큰은 풀에서의 귀하의 지분을 높이며, DAO가 어떻게 지출할지 결정할 때 귀하의 투표 가중치는 귀하의 지분입니다.",
     "amountLabel": "금액 (토큰)",
     "youHold": "보유 토큰 {{amount}}개",
@@ -7661,7 +7661,7 @@
     "boostsLeftOf": "{{left}} / {{total}}개의 부스트 남음",
     "flaresCount_one": "{{count}}개의 플레어",
     "flaresCount_other": "{{count}}개의 플레어",
-    "refillsShort": "{{date}}개 충전",
+    "refillsShort": "{{date}} 충전",
     "minutesUnit": "분",
     "sendSignalFlare": "신호 플레어 보내기",
     "spend": "사용",
@@ -7994,7 +7994,7 @@
     "hours": "시간",
     "now": "현재",
     "listen": "듣기",
-    "minutes": "최소",
+    "minutes": "분",
     "removeCover": "사진 삭제",
     "changeCover": "사진 변경",
     "deleteConfirmBody": "이렇게 하면 이벤트, 게스트 목록 및 모든 사람을 위한 채팅이 삭제됩니다. 되돌릴 수 없습니다.",
@@ -9660,7 +9660,7 @@
     "topTier": "최상위 등급",
     "everyTierUnlocked": "모든 등급 잠금 해제",
     "yourBalance": "잔액 · {{amount}}개 토큰",
-    "toNextTier": "{{amount}}개 토큰을 {{tier}}개로",
+    "toNextTier": "{{tier}}까지 {{amount}} 토큰",
     "holdNote": "배지가 잠금 해제되면 토큰을 보유하는 동안 계속 유지됩니다. 새 배지를 잠금 해제하는 데 필요한 토큰 수는 토큰 가격에 따라 변경될 수 있습니다."
   },
   "badgeShowcase": {
@@ -13945,7 +13945,7 @@
     "rename": "이름 변경",
     "save": "저장",
     "deletePack": "팩 삭제",
-    "deleteConfirm": "{{name}}개를 삭제하시겠습니까? 팩 안의 모든 것이 삭제됩니다.",
+    "deleteConfirm": "{{name}} 팩을 삭제할까요? 안에 든 것도 모두 삭제됩니다.",
     "addItems": "이 팩에 추가",
     "shortcodePlaceholder": "이모티콘 이름 (선택 사항)",
     "stickerEmojiPlaceholder": "이 스티커가 나타내는 이모티콘 (선택 사항)",
@@ -16153,7 +16153,7 @@
     "recentTitle": "방금 참여함",
     "showMore": "더 보기",
     "rulesTitle": "사용 방식",
-    "minutes": "최소",
+    "minutes": "분",
     "potLabel": "잭팟"
   },
   "moderationPage": {

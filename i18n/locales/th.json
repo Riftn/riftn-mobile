@@ -5509,7 +5509,7 @@
     "transferCount": "รถรับส่ง {{count}}",
     "transferCount_one": "รถรับส่ง {{count}}",
     "transferCount_other": "รถรับส่ง {{count}} คัน",
-    "power": "อำนาจ",
+    "power": "ของสิทธิ์โหวต",
     "contributeIntro": "ส่งโทเค็น Riftn จากกระเป๋าเงินของคุณไปยังคลัง ทุกโทเค็นที่คุณเพิ่มจะเพิ่มส่วนแบ่งของคุณในพูล และส่วนแบ่งของคุณคือน้ำหนักในการลงคะแนนของคุณเมื่อ DAO ตัดสินใจว่าจะใช้จ่ายอย่างไร",
     "amountLabel": "จำนวน (โทเค็น)",
     "youHold": "คุณมีโทเค็น {{amount}} อยู่",
@@ -7332,7 +7332,7 @@
     "boostsLeftOf": "เหลือ {{left}} จาก {{total}} การเพิ่มการมองเห็น",
     "flaresCount_one": "{{count}} แฟลร์",
     "flaresCount_other": "{{count}} แฟลร์",
-    "refillsShort": "เติม {{date}}",
+    "refillsShort": "เติมใหม่ {{date}}",
     "minutesUnit": "นาที",
     "sendSignalFlare": "ส่งสัญญาณแฟลร์",
     "spend": "ใช้",
@@ -9202,7 +9202,7 @@
     "topTier": "ระดับสูงสุด",
     "everyTierUnlocked": "ปลดล็อกทุกระดับ",
     "yourBalance": "ยอดคงเหลือของคุณ · {{amount}} โทเค็น",
-    "toNextTier": "{{amount}} โทเค็น ถึง {{tier}}",
+    "toNextTier": "อีก {{amount}} โทเค็นถึง {{tier}}",
     "holdNote": "เมื่อปลดล็อกป้ายแล้ว ป้ายนั้นจะเป็นของคุณตราบเท่าที่คุณถือโทเค็นของคุณ จำนวนโทเค็นที่จำเป็นในการปลดล็อกป้ายใหม่สามารถเปลี่ยนแปลงได้ตามราคาโทเค็น"
   },
   "badgeShowcase": {

@@ -5,6 +5,7 @@
 import env from "../config/env";
 import { apiClient } from "../libs/api.client";
 import { getAuthToken } from "../libs/auth.utils";
+import { spanText } from "../libs/short-span";
 
 export interface DeletedPost {
   tokenId: number;
@@ -264,12 +265,12 @@ export function bpsLabel(bps: number): string {
 
 /** "2d 4h", "3h 12m", "4m 09s": time left. */
 export function timeLeft(ms: number): string {
-  if (ms <= 0) return "0s";
+  if (ms <= 0) return spanText({ second: 0 });
   const s = Math.floor(ms / 1000);
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (d > 0) return `${d}d ${h}h`;
-  if (h > 0) return `${h}h ${m}m`;
-  return `${m}m ${String(s % 60).padStart(2, "0")}s`;
+  if (d > 0) return spanText({ day: d, hour: h });
+  if (h > 0) return spanText({ hour: h, minute: m });
+  return spanText({ minute: m, second: s % 60 }, { pad: true });
 }

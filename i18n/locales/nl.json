@@ -6035,7 +6035,7 @@
     "transferCount": "{{count}} overschrijving",
     "transferCount_one": "{{count}} overschrijving",
     "transferCount_other": "{{count}} transfers",
-    "power": "vermogen",
+    "power": "stemkracht",
     "contributeIntro": "Stuur Riftn-tokens naar de schatkist. Hoe meer je toevoegt, hoe zwaarder je stem telt.",
     "amountLabel": "Hoeveelheid (tokens)",
     "youHold": "Je hebt {{amount}} tokens",
@@ -8225,7 +8225,7 @@
     "boostsLeftOf": "{{left}} van {{total}} boosts over",
     "flaresCount_one": "{{count}} fakkel",
     "flaresCount_other": "{{count}} fakkels",
-    "refillsShort": "vult {{date}} aan",
+    "refillsShort": "nieuw op {{date}}",
     "minutesUnit": "minuten",
     "sendSignalFlare": "Signaal Flare verzenden",
     "spend": "Uitgaven",
@@ -10853,7 +10853,7 @@
     "topTier": "Topniveau",
     "everyTierUnlocked": "Elke tier ontgrendeld",
     "yourBalance": "Je saldo · {{amount}} tokens",
-    "toNextTier": "{{amount}} tokens naar {{tier}}",
+    "toNextTier": "Nog {{amount}} tokens tot {{tier}}",
     "holdNote": "Zodra een badge is ontgrendeld, is deze van jou zolang je je tokens aanhoudt. Het aantal tokens dat nodig is om een nieuwe badge te ontgrendelen, kan veranderen met de tokenprijs."
   },
   "badgeShowcase": {

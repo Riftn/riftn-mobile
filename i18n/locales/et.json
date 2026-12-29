@@ -5483,7 +5483,7 @@
     "transferCount": "{{count}} ülekanne",
     "transferCount_one": "{{count}} ülekanne",
     "transferCount_other": "{{count}} ülekanded",
-    "power": "võimsus",
+    "power": "häältest",
     "contributeIntro": "Saada Riftni žetoone oma rahakotist varamusse. Iga lisatud žetoon suurendab sinu osalust kogumis ja sinu osalus määrab sinu hääle kaalu, kui DAO otsustab, kuidas seda kulutatakse.",
     "amountLabel": "Summa (märgid)",
     "youHold": "Sul on {{amount}} märki",

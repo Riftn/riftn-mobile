@@ -5490,7 +5490,7 @@
     "transferCount": "{{count}} overførsel",
     "transferCount_one": "{{count}} overførsel",
     "transferCount_other": "{{count}} overførsler",
-    "power": "strøm",
+    "power": "stemmekraft",
     "contributeIntro": "Send Riftn tokens fra din wallet til skatkammeret. Hver token du tilføjer, øger din andel af puljen, og din andel er vægten af din stemme, når DAO'en beslutter, hvordan den skal bruges.",
     "amountLabel": "Beløb (tokens)",
     "youHold": "Du har {{amount}} tokens",

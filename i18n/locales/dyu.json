@@ -5294,7 +5294,7 @@
     "transferCount": "Ciyali {{count}}",
     "transferCount_one": "Ciyali {{count}}",
     "transferCount_other": "Ciyali {{count}}",
-    "power": "fanga be min na",
+    "power": "power",
     "contributeIntro": "Tumira Riftn tokens kubva pahara yako kubhuku. Yese token yaunowedzera inowedzera chikamu chako che pool, uye chikamu chako ndicho huremu hwevhoti rako paunenge DAO ichisarudza kuti zvinoshandiswa sei.",
     "amountLabel": "Amount (tokens)",
     "sendAmount": "Send {{amount}} tokens",

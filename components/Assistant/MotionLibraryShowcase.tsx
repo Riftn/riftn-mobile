@@ -20,6 +20,7 @@ import { featuredMotionClips, loadFeaturedMotionClips, loadMotionCatalog, search
 import { SceneGlass, SceneLine, useOnScene } from '../page/tileGlass';
 import KeyboardSpace from '../ui/KeyboardSpace';
 import SheetEmpty from '../ui/SheetEmpty';
+import { spanText } from '../../libs/short-span';
 
 const HEAD = { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' } as const;
 
@@ -32,7 +33,7 @@ function LookTile({ clip, width, height }: { clip: MotionClip; width: number; he
     {drawn && <>
       <LinearGradient pointerEvents="none" colors={['transparent', 'rgba(0,0,0,0.72)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height / 2 }} />
       <View pointerEvents="none" style={{ position: 'absolute', top: 6, left: 6, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: 'hsla(0,0%,0%,0.6)' }}>
-        <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700' }}>{Math.ceil(clip.seconds)}s</Text>
+        <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700' }}>{spanText({ second: Math.ceil(clip.seconds) })}</Text>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8 }}>
         <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{clipName(clip.name)}</Text>
@@ -97,7 +98,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
       <View style={{ position: 'absolute', left: 12, bottom: 12, padding: 12, borderRadius: 24, backgroundColor: '#000b' }}><Icon name="Play" color="hsla(0,0%,100%,1)" size={16} fill="hsla(0,0%,100%,1)" /></View>
     </Pressable>
     <Text className={`mt-3 text-base font-semibold ${modal ? 'text-white' : 'text-theme-neutrals-100'}`} numberOfLines={1}>{clipName(clip.name)}</Text>
-    <Text className={`mt-1 text-xs ${modal ? 'text-white/60' : 'text-theme-neutrals-400'}`}>{t(`motionLibrary.category${clip.category}`)} · {Math.ceil(clip.seconds)}s</Text>{modal ? null : actions(clip)}
+    <Text className={`mt-1 text-xs ${modal ? 'text-white/60' : 'text-theme-neutrals-400'}`}>{t(`motionLibrary.category${clip.category}`)} · {spanText({ second: Math.ceil(clip.seconds) })}</Text>{modal ? null : actions(clip)}
   </View>;
   const modal = <>
     <Modal visible={library || !!preview} animationType="slide" onRequestClose={leave}>
@@ -173,7 +174,7 @@ export default function MotionLibraryShowcase({ onPick, onMaboroshi, compact = f
       </ScrollView>
       {pick && <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, top: heroHeight - 196 }}>
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          {[t('creator.madeOnDehub'), `${t(`motionLibrary.category${pick.category}`)} · ${Math.ceil(pick.seconds)}s`].map(label => <View key={label} style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: 'hsla(0,0%,0%,0.6)' }}><Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700' }}>{label}</Text></View>)}
+          {[t('creator.madeOnDehub'), `${t(`motionLibrary.category${pick.category}`)} · ${spanText({ second: Math.ceil(pick.seconds) })}`].map(label => <View key={label} style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: 'hsla(0,0%,0%,0.6)' }}><Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 11, fontWeight: '700' }}>{label}</Text></View>)}
         </View>
         <Text style={{ color: 'hsla(0,0%,100%,1)', fontSize: 30, fontWeight: '800', letterSpacing: -0.6, lineHeight: 33, marginTop: 10 }} numberOfLines={2}>{clipName(pick.name)}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>

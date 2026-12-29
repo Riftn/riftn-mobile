@@ -4,6 +4,7 @@
  * a view-once one. Same choices as the backend `src/dm/dm-destruct.ts`.
  */
 import i18n from 'i18next';
+import { shortestSpan } from './short-span';
 
 /** Translated when i18n is up; plain English before that (tests, very early boot). */
 const tx = (key: string, defaultValue: string, vars: Record<string, unknown> = {}): string =>
@@ -141,10 +142,7 @@ export function destructShort(c: DmDestructChoice): string {
 export function destructLeft(d: DmDestruct | null | undefined, now = Date.now()): string | null {
   if (!d || d.mode !== 'time' || !d.expiresAt) return null;
   const s = Math.max(0, Math.round((new Date(d.expiresAt).getTime() - now) / 1000));
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
+  return shortestSpan(s);
 }
 
 /** The choice from what is stored on a message (used for the optimistic copy). */

@@ -5735,7 +5735,7 @@
     "transferCount": "{{count}} трансфер",
     "transferCount_one": "{{count}} трансфер",
     "transferCount_other": "{{count}}: трансферы",
-    "power": "мощность",
+    "power": "голосов",
     "contributeIntro": "Отправьте токены Riftn в казну. Чем больше внесёте, тем весомее ваш голос.",
     "amountLabel": "Сумма (токены)",
     "youHold": "У вас {{amount}} токенов",
@@ -7684,7 +7684,7 @@
     "boostsLeftOf": "Осталось {{left}} из {{total}} повышений",
     "flaresCount_one": "{{count}} сигнальная ракета",
     "flaresCount_other": "{{count}} сигнальных ракет",
-    "refillsShort": "пополняет {{date}}",
+    "refillsShort": "пополнение {{date}}",
     "minutesUnit": "минут",
     "sendSignalFlare": "Отправить сигнальную ракету",
     "spend": "Потратить",
@@ -9695,7 +9695,7 @@
     "topTier": "Высший уровень",
     "everyTierUnlocked": "Все уровни открыты",
     "yourBalance": "Ваш баланс · {{amount}} токенов",
-    "toNextTier": "{{amount}} токенов для {{tier}}",
+    "toNextTier": "Ещё {{amount}} токенов до {{tier}}",
     "holdNote": "Как только значок разблокирован, он ваш до тех пор, пока вы держите свои токены. Количество токенов, необходимых для разблокировки нового значка, может меняться в зависимости от цены токена."
   },
   "badgeShowcase": {

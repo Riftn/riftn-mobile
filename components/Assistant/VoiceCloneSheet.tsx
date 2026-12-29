@@ -14,6 +14,7 @@ import { DrawerSurface } from '../ui/SheetGlass';
 import LoadErrorState from '../ui/LoadErrorState';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import KeyboardSpace from '../ui/KeyboardSpace';
+import { spanText } from '../../libs/short-span';
 
 type Sample = { uri: string; name: string; mimeType: string };
 
@@ -103,7 +104,7 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
                   className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-theme-neutrals-100" />
                 <Pressable accessibilityRole="button" disabled={busy} className={pill}
                   onPress={() => { void (recorder.isRecording ? recorder.stopRecording() : recorder.startRecording()); }}>
-                  <Text className="text-sm text-theme-neutrals-100">{recorder.isRecording ? `${t('editor.voiceClone.stop')} · ${Math.floor(recorder.elapsedMs / 1000)}s` : t('editor.voiceClone.record')}</Text>
+                  <Text className="text-sm text-theme-neutrals-100">{recorder.isRecording ? `${t('editor.voiceClone.stop')} · ${spanText({ second: Math.floor(recorder.elapsedMs / 1000) })}` : t('editor.voiceClone.record')}</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" disabled={busy || recorder.isRecording} className={pill} onPress={() => void pickFile()}>
                   <Text className="text-sm text-theme-neutrals-100">{t('upload.uploadAudio')}</Text>

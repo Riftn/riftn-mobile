@@ -970,7 +970,7 @@
     "94f5e55e39ef": "Du wurdest abgemeldet. Melde dich erneut an.",
     "94ff209d1e70": "Es wird zur geplanten Zeit veröffentlicht.",
     "9523d9fbe79b": "Gestern",
-    "9596e412512f": "Hereinspaziert",
+    "9596e412512f": "Reingehen",
     "95cb4814ba18": "{{value1}}-Genehmigung wurde gesendet, aber noch nicht bestätigt. Prüfe deine Wallet vor dem erneuten Versuch.",
     "95db6862cfec": "Die Transaktion wurde gesendet, aber noch nicht bestätigt. Prüfe deine Wallet vor dem erneuten Versuch.",
     "961136f9207a": "Keine Antwort.",
@@ -5119,7 +5119,7 @@
       "imageUrl": "Link zu einem Bild (optional)",
       "less": "Weniger anzeigen",
       "more": "Mehr Aktivitäten anzeigen",
-      "postQueued": "Beitrag in Warteschlange gestellt. Verfolgen Sie ihn in den obigen Aufgaben.",
+      "postQueued": "Beitrag eingereiht. Du siehst ihn oben unter Aufgaben.",
       "postText": "Beitragstext",
       "queueHelp": "Postet genau deinen Text, höchstens alle 20 Minuten. Wird nicht gemintet.",
       "queuePost": "Beitrag einreihen",
@@ -5661,7 +5661,7 @@
     "transferCount": "{{count}} Transfer",
     "transferCount_one": "{{count}} Transfer",
     "transferCount_other": "{{count}} Transfers",
-    "power": "leistung",
+    "power": "Stimmgewicht",
     "contributeIntro": "Schick Riftn-Tokens in die Kasse. Je mehr du gibst, desto mehr zählt deine Stimme.",
     "amountLabel": "Betrag (Tokens)",
     "youHold": "Du hast {{amount}} Token",
@@ -7618,7 +7618,7 @@
     "boostsLeftOf": "{{left}} von {{total}} Boosts übrig",
     "flaresCount_one": "{{count}} Signal",
     "flaresCount_other": "{{count}} Signale",
-    "refillsShort": "füllt {{date}} auf",
+    "refillsShort": "neu am {{date}}",
     "minutesUnit": "Minuten",
     "sendSignalFlare": "Signal senden",
     "spend": "Ausgeben",
@@ -9624,7 +9624,7 @@
     "topTier": "Höchste Stufe",
     "everyTierUnlocked": "Alle Stufen freigeschaltet",
     "yourBalance": "Dein Guthaben · {{amount}} Token",
-    "toNextTier": "{{amount}} Token an {{tier}}",
+    "toNextTier": "Noch {{amount}} Token bis {{tier}}",
     "holdNote": "Ein freigeschaltetes Abzeichen gehört dir, solange du deine Tokens behältst. Wie viele Tokens du für ein neues Abzeichen brauchst, kann sich mit dem Token-Preis ändern."
   },
   "badgeShowcase": {
@@ -17146,7 +17146,7 @@
     "apiKey": "API-Schlüssel"
   },
   "square": {
-    "enter": "Hereinspaziert"
+    "enter": "Reingehen"
   },
   "postShot": {
     "saveToPhotos": "In Fotos speichern"

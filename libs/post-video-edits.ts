@@ -7,6 +7,7 @@ import { DEFAULT_ADJUST, studioColorMatrix, type StudioAdjust } from "./imageFil
 import { cropPayload, type CropRatioId, type VideoCropRect } from "./video-crop";
 import type { VideoPiece } from "./video-pieces";
 import { cleanVideoTexts, type VideoTextItem } from "./video-text";
+import { spanText } from "./short-span";
 
 export interface PostVideoEdits {
   mirror?: boolean;
@@ -87,5 +88,5 @@ export function postDestructLabel(s: number): string {
 }
 
 export function postDestructShort(s: number): string {
-  return s % 86400 === 0 ? `${s / 86400}d` : `${Math.round(s / 3600)}h`;
+  return s % 86400 === 0 ? spanText({ day: s / 86400 }) : spanText({ hour: Math.round(s / 3600) });
 }

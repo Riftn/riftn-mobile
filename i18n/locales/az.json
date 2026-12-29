@@ -5477,7 +5477,7 @@
     "transferCount": "{{count}} köçürmə",
     "transferCount_one": "{{count}} köçürmə",
     "transferCount_other": "{{count}} köçürmə",
-    "power": "güc",
+    "power": "səs gücü",
     "contributeIntro": "Cüzdanınızdan xəzinəyə Riftn tokenləri göndərin. Əlavə etdiyiniz hər token hovuzdakı payınızı artırır və DAO necə xərclənəcəyinə qərar verərkən səsinizin çəkisi sizin payınızdır.",
     "amountLabel": "Məbləğ (tokenlər)",
     "youHold": "Sizdə {{amount}} token var",
