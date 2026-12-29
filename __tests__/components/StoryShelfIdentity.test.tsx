@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import StoryCreateBar, { StoryCreateTile } from '../../components/Stories/StoryCreateBar';
+import StoryCreateBar, { StoryCreatePlus, StoryCreateTile } from '../../components/Stories/StoryCreateBar';
 import StoryShelf from '../../components/Stories/StoryShelf';
 import { ActivityShelfMenu } from '../../components/Stories/ActivityShelfMenu';
 import HoldSheet from '../../components/ui/HoldSheet';
@@ -36,7 +36,7 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (styles: unknown) => styles, absoluteFill: {}, absoluteFillObject: {}, hairlineWidth: 0.5 },
 }));
 jest.mock('../../components/Stories/StoryCreateBar', () => ({
-  __esModule: true, default: () => null, StoryCreateTile: ({ children }: { children: React.ReactNode }) => children,
+  __esModule: true, default: () => null, StoryCreateTile: ({ children }: { children: React.ReactNode }) => children, StoryCreatePlus: ({ children }: { children?: React.ReactNode }) => children ?? null,
   useStoryFeedLineMode: () => mockThinLine,
 }));
 jest.mock('../../components/Christmas/XmasDecor', () => ({ XmasSnowCap: () => null, useXmasPageSnow: () => false }));
@@ -140,7 +140,9 @@ it('hides pill text only above six activities, keeping Create and live access', 
     act(() => tree.update(<StoryShelf {...({ redraw: 1 } as object)} />));
     expect(names()).toBeGreaterThan(0);
     act(() => tree.update(<StoryShelf key="seven" />));
-    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(1);
+    // Faces only: the + sits on your own picture.
+    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(0);
+    expect(tree.root.findAllByType(StoryCreatePlus)).toHaveLength(1);
     expect(tree.root.findAll(node => node.props.children === '@the_handle')).toHaveLength(0);
     expect(tree.root.findByProps({ accessibilityLabel: 'Trail watch, stages.live' })).toBeTruthy();
   } finally {
@@ -155,7 +157,8 @@ it('draws the row once, when everything is in, on empty seats of the same shape'
     let tree!: ReactTestRenderer;
     act(() => { tree = create(<StoryShelf />); });
     const seats = tree.root.findAllByType('Avatar' as never).length;
-    expect(seats).toBe(0);
+    // Only your own circle, with the +, has its picture already.
+    expect(seats).toBe(1);
     expect(tree.root.findAllByType(ScrollView)).toHaveLength(1);
     mockFacesReady = true;
     act(() => { tree.update(<StoryShelf key="ready" />); });

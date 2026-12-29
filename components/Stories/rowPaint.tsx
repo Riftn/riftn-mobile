@@ -190,12 +190,31 @@ export function PaintedTag({ children, style }: React.PropsWithChildren<{ style?
 
 /** The tile's square with a rounded slot for the tag taken out of its bottom
     edge. The slot opens as the tag lands. */
-export function PaintedCutout({ size, tagWidth, tagHeight, gap }: { size: number; tagWidth: number; tagHeight: number; gap: number }) {
+export function PaintedCutout({ size, tagWidth, tagHeight, gap, plus = false }: { size: number; tagWidth: number; tagHeight: number; gap: number; plus?: boolean }) {
   const { clock, at } = useTile();
-  const shape = useAnimatedProps(() => ({ d: tagCutout(size, tagWidth, tagHeight, gap, arrive(part(clock.value, at, 470, 280))) }));
+  const hole = plus ? plusHole(size, PLUS / 2) : "";
+  const shape = useAnimatedProps(() => ({ d: tagCutout(size, tagWidth, tagHeight, gap, arrive(part(clock.value, at, 470, 280))) + hole }));
   return (
     <Svg width={size} height={size}>
-      <AnimatedPath d={tagCutout(size, tagWidth, tagHeight, gap, 1)} fill="#000" fillRule="evenodd" animatedProps={shape} />
+      <AnimatedPath d={tagCutout(size, tagWidth, tagHeight, gap, 1) + hole} fill="#000" fillRule="evenodd" animatedProps={shape} />
+    </Svg>
+  );
+}
+
+/** The + on your own circle, in points. */
+export const PLUS = 18;
+/** Room for the + at the right edge, `y` down, square where every corner is. */
+function plusHole(size: number, y: number) {
+  const r = PLUS / 2 + 2;
+  const x = size - PLUS / 2;
+  return isSquaring() ? `M${x - r} ${y - r}H${x + r}V${y + r}H${x - r}Z` : `M${x - r} ${y}A${r} ${r} 0 0 1 ${x + r} ${y}A${r} ${r} 0 0 1 ${x - r} ${y}Z`;
+}
+
+/** The same square with only the + taken out, at the top or the bottom corner. */
+export function PlusCutout({ size, bottom }: { size: number; bottom?: boolean }) {
+  return (
+    <Svg width={size} height={size}>
+      <Path d={`M0 0H${size}V${size}H0Z${plusHole(size, bottom ? size - PLUS / 2 : PLUS / 2)}`} fill="#000" fillRule="evenodd" />
     </Svg>
   );
 }

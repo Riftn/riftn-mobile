@@ -55,18 +55,18 @@ export function savedActivityRow(owner: string, now = Date.now()): ActivityRow |
 }
 
 /** Faces or full pills, and how many, so the empty seats match what lands in them. */
-export interface RowLook { faces: boolean; count: number }
+export interface RowLook { faces: boolean; count: number; /** Your story leads the row, with the + on it. */ own: boolean }
 
-export function rememberRowLook({ faces, count }: RowLook) {
-  try { storage.set(LOOK_KEY, `${faces ? "faces" : "pills"}:${count}`); } catch { /* the usual look is assumed */ }
+export function rememberRowLook({ faces, count, own }: RowLook) {
+  try { storage.set(LOOK_KEY, `${faces ? "faces" : "pills"}:${count}:${own ? 1 : 0}`); } catch { /* the usual look is assumed */ }
 }
 
 export function expectedRowLook(): RowLook {
   let saved = "";
   try { saved = storage.getString(LOOK_KEY) ?? ""; } catch { /* the usual look is assumed */ }
-  const [look, count] = saved.split(":");
+  const [look, count, own] = saved.split(":");
   const faces = look !== "pills";
-  return { faces, count: Math.min(Math.max(Number(count) || (faces ? 7 : 4), 1), faces ? 16 : 6) };
+  return { faces, own: faces && own === "1", count: Math.min(Math.max(Number(count) || (faces ? 7 : 4), 1), faces ? 16 : 6) };
 }
 
 /** Live TV is always there, so on its own it says nothing about the rest. */
