@@ -560,7 +560,6 @@
     "6c582b62e0e5": "Nhanh",
     "6c621d1a0513": "quy tắc",
     "6e0291b3c696": "Không thể đưa nó lên sóng",
-    "6e0921c6c48a": "Cấm người dùng",
     "6e8213cac3d3": "Nhanh, quang học, rất linh hoạt",
     "6ec282d40a8a": "Hoán đổi",
     "6ee5630c9dde": "Phần tử",
@@ -2428,7 +2427,6 @@
     "b2742e6cae24": "Tạo bởi ",
     "b50104341b2b": " Chấp nhận",
     "b5f85f952b0b": "Nhấn Bắt đầu khi nó bắt đầu và Kết thúc khi nó kết thúc.",
-    "b8cfe281c012": "Một chi tiêu được chấp nhận đã được xếp hàng để thực hiện thủ công bởi DAO hoặc đa ký.",
     "b8e082c979d9": " Tạo Bầu cử",
     "ba3bbbe10d8b": "Đang tải…",
     "bdd4f5015e96": "Đóng thông báo yêu cầu vận chuyển",
@@ -3188,7 +3186,6 @@
     "buyBotAlerts": "Cảnh báo buy bot",
     "chatSection": "Trò chuyện",
     "doNotDisturb": "Không làm phiền",
-    "doNotDisturbDesc": "Tắt tiếng mọi thông báo tin nhắn",
     "postVisibilityNote": "Thay đổi này sẽ cập nhật chế độ hiển thị của mọi bài viết hiện có và đặt mặc định cho bài mới.",
     "allPostsPrivate": "Đã đặt tất cả bài viết ở chế độ riêng tư",
     "allPostsPublic": "Đã đặt tất cả bài viết ở chế độ công khai",
@@ -3465,7 +3462,6 @@
     "freeAccessListDesc": "Người dùng có thể nhắn cho bạn miễn phí, bỏ qua phí tin nhắn của bạn.",
     "signInTv": "Đăng nhập trên TV",
     "signInTvDesc": "Nhập mã đang hiển thị trên TV",
-    "tvRequests": "Yêu cầu từ TV",
     "tvRequestsDesc": "Duyệt các khoản tip mà TV yêu cầu bạn ký",
     "publicChatAlerts": "Trò chuyện công khai",
     "publicChatAlertsDesc": "Được thông báo khi trò chuyện công khai đang nói chuyện trong khi bạn đang ở một nơi khác",
@@ -5197,7 +5193,6 @@
     "connectorUrlHelp": "Thêm mục này làm trình kết nối MCP tùy chỉnh trong Claude hoặc ChatGPT. Nó xác thực với tư cách tác nhân này, nên hãy coi như khóa API.",
     "agentWallet": "Ví của tác nhân (Base)",
     "walletCopied": "Đã sao chép địa chỉ ví",
-    "agentWalletHelp": "Gửi một lượng nhỏ ETH trên Base vào đây trước khi tác nhân đăng bài — việc đăng sẽ mint on-chain và tác nhân tự trả phí gas. Bình luận, bỏ phiếu và theo dõi không tốn gas.",
     "keyHidden": "Đã ẩn. Xác nhận đó là bạn để xem khoá này.",
     "revealKey": "Hiện khoá",
     "revealSignIn": "Đăng nhập lại để xem khoá này",
@@ -5918,13 +5913,11 @@
     "trendingBoosts": "Đẩy xu hướng — nội dung của bạn xếp hạng cao hơn",
     "timelineExposure": "Hiện diện trên dòng thời gian — dễ thấy hơn trong bảng tin",
     "increasedLimits": "Hạn mức cao hơn, tính năng tốt hơn",
-    "increasedLimitsDesc": "Bậc gửi cao hơn mở khoá hạn mức giao dịch lớn hơn, hỗ trợ ưu tiên, tính năng độc quyền và quyền biểu quyết mạnh hơn.",
     "earlyAccess": "Dùng sớm các tính năng",
     "earlyAccessDesc": "Trải nghiệm tính năng mới trước khi mở cho tất cả mọi người. Người gửi tiền được ưu tiên dùng bản beta và các công cụ sắp ra.",
     "enhancedExperience": "Trải nghiệm nâng cao",
     "enhancedExperienceDesc": "Tận hưởng trải nghiệm cao cấp với hạn mức tải lên cao hơn và tuỳ biến giao diện độc quyền.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Người gửi tiền đủ điều kiện nhận airdrop token độc quyền và các đợt thưởng bổ sung. Gửi càng nhiều, nhận càng nhiều.",
     "justNow": "vừa xong",
     "minutesAgo": "{{count}} phút trước",
     "hoursAgo": "{{count}} giờ trước",
@@ -6197,7 +6190,6 @@
         "changeInfoHint": "Chỉnh sửa tên, mô tả, ảnh đại diện và banner",
         "deleteMessages": "Xóa tin nhắn",
         "deleteMessagesHint": "Xóa bất kỳ tin nhắn nào khỏi cuộc trò chuyện cộng đồng",
-        "restrictMembers": "Cấm người dùng",
         "restrictMembersHint": "Tắt tiếng, xóa và cấm thành viên",
         "inviteUsers": "Mời người dùng qua liên kết",
         "inviteUsersHint": "Tạo và thu hồi liên kết mời",
@@ -7369,7 +7361,6 @@
     "pastUsage": "Lần dùng trước",
     "stateFinished": "Đã kết thúc",
     "noPastUsage": "Chưa có lần dùng nào cho sức mạnh này.",
-    "intro": "Người có huy hiệu nhận boost mới mỗi hai tuần. Team up mở cho tất cả: gộp sức mạnh ví của bạn với tối đa bảy người khác và mọi thành viên đều nhận huy hiệu mà tổng của các bạn mở khóa.",
     "refillsOn": "Nạp lại vào {{date}} — cùng một thời điểm cho mọi người.",
     "teamUpOpenToAll": "Team up mở cho mọi tài khoản, kể cả khi không có huy hiệu.",
     "twelvePowers": "MƯỜI HAI SỨC MẠNH",
@@ -13387,20 +13378,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Giới hạn đăng bài hàng ngày của bạn",
-        "intro": "Đăng bài miễn phí hàng ngày cho đến một giới hạn nhất định, giới hạn này sẽ tăng theo huy hiệu staking của bạn. Mọi người bắt đầu với mười bài đăng văn bản và một gigabyte video, hình ảnh và âm thanh mỗi ngày. Vượt quá một trong hai giới hạn đó và phần còn lại của ngày hôm đó sẽ được thanh toán bằng token Riftn — chỉ cho phần vượt quá.",
         "steps": {
-          "1": "Đăng bài như bình thường. Trong giới hạn, không có gì bị tính phí và không có gì được yêu cầu từ bạn.",
-          "2": "Bài đăng văn bản và phương tiện là các nhóm riêng biệt, vì vậy một ngày dành để tải lên video vẫn để lại mười bài đăng văn bản miễn phí.",
-          "4": "Bài đăng xuất bản giống như khi nó nằm trong giới hạn — việc xuất bản không bao giờ chờ thanh toán.",
-          "5": "Sau đó, bạn phê duyệt một lần chuyển khoản cho bài đăng đó, được giải quyết trên Base hoặc BNB Chain có đủ token Riftn.",
-          "6": "Cả hai nhóm đều được đặt lại vào nửa đêm UTC."
+          
         },
         "tips": {
-          "1": "Phần vượt quá được tính theo tỷ lệ: 200 MB vượt quá giới hạn của bạn có giá 200 MB, không phải toàn bộ một gigabyte.",
-          "2": "Đăng lại, bình luận, phản ứng, tiền tip và tin nhắn đều miễn phí và không bao giờ chạm vào giới hạn.",
-          "3": "Từ chối thanh toán và bài đăng vẫn hiển thị — số tiền đó chỉ chặn bài đăng trả phí tiếp theo của bạn cho đến khi nó được giải quyết. Giới hạn miễn phí ngày mai luôn thuộc về bạn.",
-          "4": "Huy hiệu staking tăng giới hạn miễn phí và giảm giá cho bất kỳ thứ gì vượt quá giới hạn đó."
+          
         }
       },
       "reactions-and-safety": {
@@ -15270,7 +15252,6 @@
     "reactionTo": "React với",
     "count_one": "{{count}} video react",
     "count_other": "{{count}} video react",
-    "allow": "Cho phép react",
     "pageTitle": "Video react {{title}} — Riftn",
     "empty": "Chưa có video react nào.",
     "wasLive": "Đã phát trực tiếp"

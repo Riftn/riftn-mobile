@@ -1774,7 +1774,6 @@
     "6c582b62e0e5": "Fanga be min na",
     "6c621d1a0513": "sariyaw",
     "6e0291b3c696": "A tɛ se ka kɛ filimuw la",
-    "6e0921c6c48a": "Mɔgɔ minw ma sɔn ka baara kɛ n'u ye",
     "6e8213cac3d3": "O ye fɛɛrɛ ɲuman ye.",
     "6ec282d40a8a": "Swap",
     "6ee5630c9dde": "Frijisiw",
@@ -2261,7 +2260,6 @@
     "b2742e6cae24": "Danbaga ",
     "b50104341b2b": " Sɔrɔ",
     "b5f85f952b0b": "A daminɛ tuma min na a be daminɛ ani a laban tuma min na a be ban.",
-    "b8cfe281c012": "Dɔnni min sɔrɔra, o bɛ kɔrɔsi ka kɛ ni DAO walima multisig kɛrɛfɛ. Nin fɔli tɛ wari bɔ a yɛrɛ fɛ.",
     "b8e082c979d9": " Kalata dilan",
     "ba3bbbe10d8b": "Kɛli…",
     "bdd4f5015e96": "N'i ye mɔgɔ dɔ weele ka na i ka soo",
@@ -2978,7 +2976,6 @@
     "buyBotAlerts": "Buy bot lasɔminiw",
     "chatSection": "Baro",
     "doNotDisturb": "Kana n tɔɔrɔ",
-    "doNotDisturbDesc": "Cikan lasɔminiw bɛɛ makun",
     "postVisibilityNote": "Ni i ye nin yɛlɛma, i ka post kɔrɔw bɛɛ jirali bɛna yɛlɛma ani a bɛna kɛ post kuraw ka labɛn ye.",
     "allPostsPrivate": "Post bɛɛ kɛra gundo ye",
     "allPostsPublic": "Post bɛɛ kɛra bɛɛ ta ye",
@@ -3254,7 +3251,6 @@
     "freeAccessListDesc": "Baarakɛlaw minnu bɛ se ka cikan ci i ma gansan, i ka cikan sara kɔ.",
     "signInTv": "Ka don TV kɔnɔ",
     "signInTvDesc": "Kode min bɛ TV kan, o sɛbɛn",
-    "tvRequests": "TV ɲininkaliw",
     "tvRequestsDesc": "TV bɛ tip minnu ɲini ka sinyɛ, o jɔnjɔn",
     "publicChatAlerts": "Jama ka baro",
     "publicChatAlertsDesc": "N'i be yɔrɔ wɛrɛ la, i ka kan ka kuma jama fɛ tuma min na",
@@ -4964,7 +4960,6 @@
     "connectorUrlHelp": "Nin fara Claude walima ChatGPT kan i ka MCP jɛnsɛnnan ye. A bɛ i tɔgɔ sɛbɛn nin ejɛn cogo la, o la a minɛ i n'a fɔ API key.",
     "agentWallet": "Ejɛn waribon (Base)",
     "walletCopied": "Waribon ladɛrɛsi kopiyala",
-    "agentWalletHelp": "Ejɛn ka sɛbɛn bilali ɲɛ, Base ETH dɔɔnin ci yan — o bilali bɛ minti sirasira kan wa ejɛn yɛrɛ b'a ka gaz sara. Kuma bilali, kalata ni tugulili tɛ gaz wajibiya.",
     "keyHidden": "A dogoyara. A sɛmɛntiya ko e don, walisa ka nin kile ye.",
     "revealKey": "Kile yira",
     "revealSignIn": "I ka don tuguni walisa ka nin kile ye",
@@ -5674,13 +5669,11 @@
     "trendingBoosts": "Trending barika — i ka fɛnw bɛ kɔrɔta",
     "timelineExposure": "Timeline yeli — a bɛ ye ka caya feed kɔnɔ",
     "increasedLimits": "Dan bonyalenw ani fɛn ɲumanw",
-    "increasedLimitsDesc": "Bilali dakun kɔrɔtalenw bɛ jago dan bonya, dɛmɛ teliman, fɛn kɛrɛnkɛrɛnnenw ani kalata fanga barikama di.",
     "earlyAccess": "Fɛn kuraw sɔrɔ joona",
     "earlyAccessDesc": "Kɛ mɔgɔ fɔlɔ ye ka platform fɛn kuraw kɔrɔbɔ sani u ka se mɔgɔw bɛɛ ma. Bilabagaw bɛ beta ni baarakɛminɛn nataw sɔrɔ fɔlɔ.",
     "enhancedExperience": "Baarakɛcogo ɲumanba",
     "enhancedExperienceDesc": "Baarakɛcogo ɲumanba diyabɔ ni bilali dan bonyalenw ani UI labɛncogo kɛrɛnkɛrɛnnenw ye.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Bilabagaw bɛ se ka token airdrop kɛrɛnkɛrɛnnenw ani sara farankan sɔrɔ. I ka bilali ka ca cogo o cogo, i bɛ sɔrɔ ka caya ten.",
     "justNow": "sisan sisan",
     "minutesAgo": "{{count}}m tɛmɛnen",
     "hoursAgo": "{{count}}h tɛmɛnen",
@@ -5945,7 +5938,6 @@
         "changeInfoHint": "I tɔgɔ, i ka ɲɛfɔli, i ka avatar ani i ka pankarti yɛlɛma",
         "deleteMessages": "Cikanw jɔsi",
         "deleteMessagesHint": "Cikan o cikan bɔ jɛkulu ka baro la",
-        "restrictMembers": "Mɔgɔ minw ma sɔn ka baara kɛ n'u ye",
         "restrictMembersHint": "Ka mɔgɔ dɔw bali ka baara kɛ n'u ye, k'u bali ka baara kɛ n'u ye",
         "inviteUsers": "Mɔgɔw wele link fɛ",
         "inviteUsersHint": "Ka mɔgɔ weele ka na a ka soo",
@@ -7093,7 +7085,6 @@
     "pastUsage": "Kɔfɛ baarali",
     "stateFinished": "A banna",
     "noPastUsage": "Nin fanga ma baara fɔlɔ.",
-    "intro": "Taamasiyɛn tigiw bɛ boost kura sɔrɔ dɔgɔkun fila o dɔgɔkun fila. Team up da wulila bɛɛ ye: i ka wallet fanga fara mɔgɔ wolonwula wɛrɛw ta kan, ani tɔn mɔgɔ bɛɛ bɛ taamasiyɛn sɔrɔ min bɛ da wuli aw ka jate la.",
     "refillsOn": "A bɛ fa {{date}} — waati kelen na bɛɛ ye.",
     "teamUpOpenToAll": "Team up da wulila jate bɛɛ ye, hali ni taamasiyɛn tɛ.",
     "twelvePowers": "FANGA TAN NI FILA",
@@ -12825,20 +12816,12 @@
         "intro": "I ka Riftn ka lɔnniya yɛlɛma ni kaan, dan na ani i ka ɲɛnagwɛkow ye."
       },
       "posting-allowance": {
-        "title": "I ka loon o loon wari hakɛ",
         "steps": {
-          "2": "O kama, n'i ye tile kelen kɛ ka videwo bila, i be se ka sɛbɛ tan bɛɛ bila a la.",
-          "4": "O la, a ka ɲi ka wari caaman sɔrɔ ka sɔrɔ ka wari caaman sɔrɔ.",
-          "5": "O kɔ, i be sɔn ka yɛlɛmani kelen kɛ o baara la dɔrɔn, i be se k'o kɛ basigilan wala BnB ka jɔrɔkɔ dɔ kan min be se ka kɛ Riftn ka tagamasiyɛnw ye.",
-          "6": "O kɔ, u ye dɔ fara u ka baara kan."
+          
         },
         "tips": {
-          "1": "O kɔ, aw ka wari be se ka kɛ MB 200 ye, a tɛ se ka kɛ gigabyte kelen ye.",
-          "2": "Repost, kɔmɛntili, reaction, sariya ani layidu tɛ fɛn fɛɛrɛ, ani u tɛ i ka allowance dɔgɔya.",
-          "3": "I ka wari be dɔgɔya ani i ka baara be to ka to — o wari be i ka baara nata bali fɔɔ a ka dafa. O la, i bena se ka baara kɛ n'i ka denbaya ye.",
-          "4": "O la, a tun be se ka kɛ ko a tun ye fɛɛn min di, a tun b'o di a ma."
-        },
-        "intro": "Post kɛ i b'a fɛ cogo o cogo, don o don, fu. I ka staking badge bɛ sɛbɛn post joli ani videyo, ja ani kumakan hakɛ min bɛ se foroba feed kunba ma don o don, o latigɛ. Min bɛ tɛmɛ o kan, o bɛ bɔ hali bi, a bɛ yira i ka profil kan ani i ka tugubagaw ye dɔrɔn feed kunba nɔ na."
+          
+        }
       },
       "reactions-and-safety": {
         "title": "Mɔgɔkɔrɔbaw ka miiriya, u ka miiriya ani u ka miiriya",
@@ -14687,7 +14670,6 @@
     "reactionTo": "Jaabi min kɛra",
     "count_one": "jaabi {{count}}",
     "count_other": "jaabi {{count}}",
-    "allow": "Jaabiw yamaruya",
     "empty": "Jaabi si tɛ yen fɔlɔ.",
     "wasLive": "Tun bɛ live la",
     "pageTitle": "Réactionw {{title}} kan — Riftn"

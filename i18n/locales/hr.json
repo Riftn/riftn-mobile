@@ -546,7 +546,6 @@
     "6c582b62e0e5": "Brzo",
     "6c621d1a0513": "pravila",
     "6e0291b3c696": "Nisam mogao to emitirati.",
-    "6e0921c6c48a": "Zabrani korisnike",
     "6e8213cac3d3": "Brzo, fotorealistično, vrlo svestrano",
     "6ec282d40a8a": "Zamijeni",
     "6ee5630c9dde": "Frakcije",
@@ -2417,7 +2416,6 @@
     "b2742e6cae24": "Stvoreno od ",
     "b50104341b2b": " Prihvati",
     "b5f85f952b0b": "Pritisni Počni kad počne i Kraj kad prestane.",
-    "b8cfe281c012": "Prihvaćeno trošenje je u redu za ručno izvršenje DAO-a ili višepotpisnog računa. Ovaj predlog nikada ne kreće sredstva sam po sebi.",
     "b8e082c979d9": " Stvori anketu",
     "ba3bbbe10d8b": "Učitavanje…",
     "bdd4f5015e96": "Zatvori obavijest o poslanom zahtjevu",
@@ -3153,7 +3151,6 @@
     "buyBotAlerts": "Kupi upozorenja za botove",
     "chatSection": "Razgovor",
     "doNotDisturb": "Ne uznemiravaj",
-    "doNotDisturbDesc": "Isključi zvuk svih obavijesti o porukama",
     "postVisibilityNote": "Promjena će ažurirati vidljivost svih postojećih objava i postaviti zadano za nove.",
     "allPostsPrivate": "Sve objave postavljene na privatno",
     "allPostsPublic": "Sve objave postavljene na javno",
@@ -3430,7 +3427,6 @@
     "freeAccessListDesc": "Korisnici koji ti mogu pisati besplatno, bez tvoje naknade za poruke.",
     "signInTv": "Prijava na TV",
     "signInTvDesc": "Upiši kôd koji prikazuje televizor",
-    "tvRequests": "TV zahtjevi",
     "tvRequestsDesc": "Odobri napojnice koje televizor traži da potpišeš",
     "publicChatAlerts": "Javni chat",
     "publicChatAlertsDesc": "Primite obavijest kada javni chat govori dok ste negdje drugdje",
@@ -5166,7 +5162,6 @@
     "connectorUrlHelp": "Dodajte ovo kao prilagođeni MCP konektor u Claudeu ili ChatGPT-u. Autentificira se kao ovaj agent, pa se prema njemu odnosite kao prema API ključu.",
     "agentWallet": "Novčanik agenta (Base)",
     "walletCopied": "Adresa novčanika kopirana",
-    "agentWalletHelp": "Pošaljite ovdje malu količinu ETH-a na Baseu prije nego što agent objavi — objava se kuje na lancu i agent sam plaća gas. Komentari, glasovi i praćenja ne traže gas.",
     "keyHidden": "Skriveno. Potvrdite da ste to vi kako biste vidjeli ovaj ključ.",
     "revealKey": "Prikaži ključ",
     "revealSignIn": "Ponovno se prijavite da biste vidjeli ovaj ključ",
@@ -5886,13 +5881,11 @@
     "trendingBoosts": "Trendovski poticaji — vaš sadržaj se bolje rangira",
     "timelineExposure": "Izloženost na vremenskoj traci — veća vidljivost u feedovima",
     "increasedLimits": "Povećana ograničenja i bolje značajke",
-    "increasedLimitsDesc": "Viši nivoi depozita otključavaju povećana ograničenja transakcija, prioritetnu podršku, ekskluzivne značajke i veću moć glasanja u upravljanju.",
     "earlyAccess": "Rani pristup značajkama",
     "earlyAccessDesc": "Budite prvi koji će isprobati nove značajke platforme prije nego što se objave svima. Deponenti dobivaju prioritetni pristup beta izdanjima i nadolazećim alatima.",
     "enhancedExperience": "Poboljšano iskustvo",
     "enhancedExperienceDesc": "Uživajte u premium iskustvu s višim ograničenjima za prijenos i ekskluzivnim prilagodbama korisničkog sučelja.",
     "airdrops": "Airdropovi",
-    "airdropsDesc": "Deponenti su kvalificirani za ekskluzivne airdropove tokena i bonus raspodjele nagrada. Što više uložite, više dobivate.",
     "justNow": "upravo sada",
     "minutesAgo": "{{count}}m prije",
     "hoursAgo": "{{count}}h prije",
@@ -6165,7 +6158,6 @@
         "changeInfoHint": "Uredi naziv, opis, avatar i banner",
         "deleteMessages": "Izbriši poruke",
         "deleteMessagesHint": "Ukloni bilo koju poruku iz chata zajednice",
-        "restrictMembers": "Zabranite korisnike",
         "restrictMembersHint": "Utišaj, ukloni i zabrani članove",
         "inviteUsers": "Pozovi korisnike putem linka",
         "inviteUsersHint": "Stvori i opozovi pozivne linkove",
@@ -7335,7 +7327,6 @@
     "pastUsage": "Prijašnja upotreba",
     "stateFinished": "Završeno",
     "noPastUsage": "Ova moć još nije korištena.",
-    "intro": "Vlasnici značke dobivaju nove boostove svaka dva tjedna. Team up je otvoren svima: spojite snagu svog novčanika s najviše sedam drugih i svaki član dobiva značku koju otključava vaš zbroj.",
     "refillsOn": "Puni se {{date}} — u istom trenutku za sve.",
     "teamUpOpenToAll": "Team up je otvoren svakom računu, i bez značke.",
     "twelvePowers": "DVANAEST MOĆI",
@@ -13249,20 +13240,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Vaše dnevno dopuštenje za objavljivanje",
-        "intro": "Objavljivanje je besplatno svaki dan do dopuštenja koje se skalira s vašom značkom za ulaganje. Svi počinju s deset tekstualnih objava i jednim gigabajtom videozapisa, slika i zvuka dnevno. Prijeđite bilo koji od njih i ostatak tog dana plaća se u Riftn tokenima — samo na dio koji prelazi.",
         "steps": {
-          "1": "Objavljujte kao i obično. Unutar dopuštenja ništa se ne naplaćuje i ništa se od vas ne traži.",
-          "2": "Tekstualne objave i mediji su odvojeni bazeni, tako da dan proveden u učitavanju videozapisa i dalje ostavlja svih deset tekstualnih objava besplatno.",
-          "4": "Objava se objavljuje točno kao da je unutar dopuštenja — objavljivanje nikada ne čeka plaćanje.",
-          "5": "Zatim odobravate jedan prijenos samo za tu objavu, riješen na bilo kojem od Base ili BNB Chaina koji drži dovoljno Riftn tokena.",
-          "6": "Oba bazena se resetiraju u ponoć UTC."
+          
         },
         "tips": {
-          "1": "Prekoračenje je pro-rata: 200 MB iznad vašeg dopuštenja košta 200 MB, a ne cijeli gigabajt.",
-          "2": "Ponovno objavljivanje, komentari, reakcije, savjeti i poruke ne koštaju ništa i nikada ne diraju dopuštenje.",
-          "3": "Odbijte plaćanje i objava ostaje — iznos samo blokira vašu sljedeću plaćenu objavu dok se ne podmiri. Sutrašnje besplatno dopuštenje je uvijek vaše.",
-          "4": "Značka za ulaganje povećava besplatno dopuštenje i snižava cijenu svega iznad toga."
+          
         }
       },
       "reactions-and-safety": {
@@ -15142,7 +15124,6 @@
     "reactionTo": "Reakcija na",
     "count_one": "{{count}} reakcija",
     "count_other": "{{count}} reakcija",
-    "allow": "Dopusti reakcije",
     "pageTitle": "Reakcije na {{title}} — Riftn",
     "empty": "Još nema reakcija.",
     "wasLive": "Bilo je uživo"

@@ -549,7 +549,6 @@
     "6c582b62e0e5": "Greitas",
     "6c621d1a0513": "taisyklės",
     "6e0291b3c696": "Nepavyko įjungti šito",
-    "6e0921c6c48a": "Blokuoti naudotojus",
     "6e8213cac3d3": "Greitas, fotografijos realistinis, labai įvairus",
     "6ec282d40a8a": "Sukeisti",
     "6ee5630c9dde": "Dalys",
@@ -2418,7 +2417,6 @@
     "b2742e6cae24": "Sukurtas ",
     "b50104341b2b": " Priimti",
     "b5f85f952b0b": "Palieskite Pradėti, kai jis prasidės, ir Baigti, kai jis sustos.",
-    "b8cfe281c012": "Priimtas išlaidos išsiskirstymas laukia rankinio DAO arba daugiametinio pasirašymo vykdymo. Šis pasiūlymas niekada neperveda pinigų pats.",
     "b8e082c979d9": " Sukurti apklausą",
     "ba3bbbe10d8b": "Kraunama…",
     "bdd4f5015e96": "Uždaryti išsiųstos užklausos pranešimą",
@@ -3153,7 +3151,6 @@
     "buyBotAlerts": "Pirkti „Bot Alerts“",
     "chatSection": "Pokalbis",
     "doNotDisturb": "Netrukdyti",
-    "doNotDisturbDesc": "Nutildyti visus pranešimų apie žinutes garsinius signalus",
     "postVisibilityNote": "Tai pakeis visų esamų įrašų matomumą ir nustatys numatytąjį naujiems įrašams.",
     "allPostsPrivate": "Visi įrašai nustatyti kaip privatūs",
     "allPostsPublic": "Visi įrašai nustatyti kaip vieši",
@@ -3430,7 +3427,6 @@
     "freeAccessListDesc": "Naudotojai, kurie gali jums rašyti nemokamai, apeidami jūsų žinutės mokestį.",
     "signInTv": "Prisijungti televizoriuje",
     "signInTvDesc": "Įveskite televizoriuje rodomą kodą",
-    "tvRequests": "Televizoriaus užklausos",
     "tvRequestsDesc": "Patvirtinkite arbatpinigius, kuriuos prašo pasirašyti televizorius",
     "publicChatAlerts": "Viešas pokalbis",
     "publicChatAlertsDesc": "Gaukite informaciją, kada viešas pokalbis vyksta jums būnant kur nors kitur",
@@ -5182,7 +5178,6 @@
     "connectorUrlHelp": "Pridėkite tai kaip pasirinktinę MCP jungtį Claude arba ChatGPT. Ji autentifikuojasi kaip šis agentas, tad elkitės su ja kaip su API raktu.",
     "agentWallet": "Agento piniginė (Base)",
     "walletCopied": "Piniginės adresas nukopijuotas",
-    "agentWalletHelp": "Prieš agentui paskelbiant įrašą, atsiųskite čia šiek tiek ETH Base tinkle — paskelbimas nukaldinamas grandinėje, o agentas pats moka dujas. Komentarams, balsavimui ir sekimui dujų nereikia.",
     "keyHidden": "Paslėpta. Patvirtinkite, kad tai jūs, ir pamatysite šį raktą.",
     "revealKey": "Rodyti raktą",
     "revealSignIn": "Prisijunkite iš naujo, kad pamatytumėte šį raktą",
@@ -5902,13 +5897,11 @@
     "trendingBoosts": "Populiarumo impulsai — jūsų turinys reitinguojamas aukščiau",
     "timelineExposure": "Laiko juostos ekspozicija — didesnis matomumas sklaidos kanaluose",
     "increasedLimits": "Padidinti limitai ir geresnės funkcijos",
-    "increasedLimitsDesc": "Aukštesni įnešimo lygiai atveria padidintus sandorių limitus, prioritetinį palaikymą, išskirtines funkcijas ir didesnę balsavimo galią valdant.",
     "earlyAccess": "Ankstyva prieiga prie funkcijų",
     "earlyAccessDesc": "Būkite pirmas, kuris išbandys naujas platformos funkcijas prieš jas išleidžiant visiems. Įnešėjai gauna prioritetinę prieigą prie beta versijų ir būsimų įrankių.",
     "enhancedExperience": "Patobulinta patirtis",
     "enhancedExperienceDesc": "Mėgaukitės aukščiausios kokybės patirtimi su didesniais įkėlimo limitais ir išskirtinėmis vartotojo sąsajos tinkinimo galimybėmis.",
     "airdrops": "Airdropai",
-    "airdropsDesc": "Indėlininkai turi teisę į išskirtinius žetonų airdropus ir papildomų apdovanojimų paskirstymą. Kuo daugiau įnešite, tuo daugiau gausite.",
     "justNow": "Ką tik",
     "minutesAgo": "{{count}} min. atgal",
     "hoursAgo": "{{count}} val. atgal",
@@ -6180,7 +6173,6 @@
         "changeInfoHint": "Redaguoti pavadinimą, aprašymą, avatarą ir reklamjuostę",
         "deleteMessages": "Ištrinti žinutes",
         "deleteMessagesHint": "Pašalinti bet kokią žinutę iš bendruomenės pokalbio",
-        "restrictMembers": "Uždrausti vartotojus",
         "restrictMembersHint": "Nutildyti, pašalinti ir uždrausti narius",
         "inviteUsers": "Kviesti vartotojus per nuorodą",
         "inviteUsersHint": "Kurti ir atšaukti kvietimo nuorodas",
@@ -7352,7 +7344,6 @@
     "pastUsage": "Ankstesnis naudojimas",
     "stateFinished": "Baigta",
     "noPastUsage": "Ši galia dar nenaudota.",
-    "intro": "Ženklelio turėtojai kas dvi savaites gauna naujų pastiprinimų. Team up atvira visiems: sujunkite savo piniginės galią su iki septynių kitų, ir kiekvienas narys gauna ženklelį, kurį atrakina jūsų suma.",
     "refillsOn": "Papildoma {{date}} — visiems tuo pačiu metu.",
     "teamUpOpenToAll": "Team up atvira kiekvienai paskyrai, net ir be ženklelio.",
     "twelvePowers": "DVYLIKA GALIŲ",
@@ -13253,20 +13244,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jūsų dienos įrašų kvota",
-        "intro": "Įrašai nemokamai kasdien iki kvotos, kuri didėja kartu su jūsų „staking“ ženkleliu. Kiekvienas pradeda su dešimčia teksto įrašų ir vienu gigabaitu vaizdo, vaizdų ir garso per dieną. Viršijus bet kurį iš jų, likusią tos dienos dalį apmokėsite „Riftn“ žetonais – tik už viršytą dalį.",
         "steps": {
-          "1": "Rašykite kaip įprastai. Kvotos ribose niekas neapmokestinama ir nieko iš jūsų nereikalaujama.",
-          "2": "Teksto įrašai ir medija yra atskiri fondai, todėl diena, praleista įkeliant vaizdo įrašus, vis tiek palieka nemokamus visus dešimt teksto įrašų.",
-          "4": "Įrašas skelbiamas lygiai taip pat, kaip ir kvotos ribose – skelbimas niekada nelaukia apmokėjimo.",
-          "5": "Tada patvirtinate vieną pervedimą tik tam įrašui, atliktą „Base“ arba „BNB Chain“, kuriame yra pakankamai „Riftn“ žetonų.",
-          "6": "Abu fondai atstatomi vidurnaktį UTC."
+          
         },
         "tips": {
-          "1": "Viršijimas yra proporcingas: 200 MB viršijus kvotą kainuoja 200 MB, o ne visą gigabaitą.",
-          "2": "Pakartotiniai įrašai, komentarai, reakcijos, arbatpinigiai ir pranešimai nieko nekainuoja ir niekada nenaudoja kvotos.",
-          "3": "Atmesti mokėjimą ir įrašas lieka – suma tiesiog blokuoja jūsų kitą apmokėtą įrašą, kol jis bus apmokėtas. Rytojaus nemokama kvota visada jūsų.",
-          "4": "„Staking“ ženklelis padidina nemokamą kvotą ir sumažina bet ko, kas ją viršija, kainą."
+          
         }
       },
       "reactions-and-safety": {
@@ -15147,7 +15129,6 @@
     "reactionTo": "Reakcija į",
     "count_one": "{{count}} reakcija",
     "count_other": "Reakcijų: {{count}}",
-    "allow": "Leisti reakcijas",
     "pageTitle": "Reakcijos į {{title}} — Riftn",
     "empty": "Reakcijų dar nėra.",
     "wasLive": "Buvo tiesiogiai"

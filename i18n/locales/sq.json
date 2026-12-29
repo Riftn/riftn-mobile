@@ -550,7 +550,6 @@
     "6c582b62e0e5": "Shpejt",
     "6c621d1a0513": "rregulla",
     "6e0291b3c696": "Nuk mund ta transmetoja atë",
-    "6e0921c6c48a": "Bano përdoruesit",
     "6e8213cac3d3": "I shpejtë, fotoreal, shumë i gjithanshëm",
     "6ec282d40a8a": "Shkëmbim",
     "6ee5630c9dde": "Pjesët e Ndryshme",
@@ -2419,7 +2418,6 @@
     "b2742e6cae24": "Krijuar nga ",
     "b50104341b2b": " Prano",
     "b5f85f952b0b": "Shtypni Fillo kur të fillojë dhe Përfundo kur të ndalet.",
-    "b8cfe281c012": "Një shpenzim i pranuar është në radhë për ekzekutim manual nga DAO ose multisig. Ky propozim nuk lëviz kurrë vetë fondet.",
     "b8e082c979d9": " Krijo sondazh",
     "ba3bbbe10d8b": "Lidhja…",
     "bdd4f5015e96": "Mbyll njoftimin e kërkesës së dërguar",
@@ -3154,7 +3152,6 @@
     "buyBotAlerts": "Blej Alerte për Bot",
     "chatSection": "Bisedë",
     "doNotDisturb": "Mos shqetëso",
-    "doNotDisturbDesc": "Hesht të gjitha njoftimet e mesazheve",
     "postVisibilityNote": "Ndryshimi i kësaj do të përditësojë dukshmërinë e të gjitha postimeve ekzistuese dhe do të vendosë parazgjedhjen për postimet e reja.",
     "allPostsPrivate": "Të gjitha postimet u vendosën si private",
     "allPostsPublic": "Të gjitha postimet u vendosën si publike",
@@ -3431,7 +3428,6 @@
     "freeAccessListDesc": "Përdorues që mund të të shkruajnë falas, pa tarifën tënde të mesazhit.",
     "signInTv": "Hyr në një TV",
     "signInTvDesc": "Shkruaj kodin që tregon televizori",
-    "tvRequests": "Kërkesat e TV-së",
     "tvRequestsDesc": "Mirato bakshishet që televizori kërkon t'i nënshkruash",
     "publicChatAlerts": "Bisedë publike",
     "publicChatAlertsDesc": "Tregohu kur biseda publike është duke folur ndërsa je diku tjetër",
@@ -5183,7 +5179,6 @@
     "connectorUrlHelp": "Shtoje si lidhës MCP të personalizuar në Claude ose ChatGPT. Vërtetohet si ky agjent, prandaj trajtoje si çelësin e API-t.",
     "agentWallet": "Portofoli i agjentit (Base)",
     "walletCopied": "Adresa e portofolit u kopjua",
-    "agentWalletHelp": "Dërgo këtu një sasi të vogël ETH në Base para se agjenti të postojë — publikimi krijon një token në zinxhir dhe agjenti paguan vetë gazin. Komentet, votat dhe ndjekjet nuk kërkojnë gaz.",
     "keyHidden": "I fshehur. Konfirmoni që jeni ju për ta parë këtë çelës.",
     "revealKey": "Shfaq çelësin",
     "revealSignIn": "Hyni përsëri për ta parë këtë çelës",
@@ -5904,13 +5899,11 @@
     "trendingBoosts": "Ngritje në trend — përmbajtja juaj renditet më lart",
     "timelineExposure": "Ekspozimi në kohë — më shumë dukshmëri në feed",
     "increasedLimits": "Kufij të rritur dhe veçori më të mira",
-    "increasedLimitsDesc": "Nivelet më të larta të depozitave zbërthejnë kufij të rritur të transaksioneve, mbështetje prioritare, veçori ekskluzive dhe fuqi më të fortë votimi për qeverisjen.",
     "earlyAccess": "Qasje e hershme në veçori",
     "earlyAccessDesc": "Jini të parët që provoni veçori të reja të platformës përpara se ato të dalin për të gjithë. Depozituesit marrin akses prioritar në versionet beta dhe mjetet e ardhshme.",
     "enhancedExperience": "Përvojë e përmirësuar",
     "enhancedExperienceDesc": "Shijoni një përvojë premium me kufij më të lartë ngarkimi dhe personalizime ekskluzive të ndërfaqes.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Depozituesit janë të kualifikuar për airdrops ekskluzive të tokenave dhe shpërndarje bonus shpërblimesh. Sa më shumë të depozitoni, aq më shumë merrni.",
     "justNow": "tani",
     "minutesAgo": "{{count}}m më parë",
     "hoursAgo": "{{count}}h më parë",
@@ -6183,7 +6176,6 @@
         "changeInfoHint": "Redakto emrin, përshkrimin, avatarin dhe banerin",
         "deleteMessages": "Fshi mesazhet",
         "deleteMessagesHint": "Hiq çdo mesazh nga biseda e komunitetit",
-        "restrictMembers": "Ndalo përdoruesit",
         "restrictMembersHint": "Hesht, hiq dhe ndalo anëtarët",
         "inviteUsers": "Fto përdoruesit përmes lidhjes",
         "inviteUsersHint": "Krijo dhe revoko lidhjet e ftesave",
@@ -7354,7 +7346,6 @@
     "pastUsage": "Përdorimi i mëparshëm",
     "stateFinished": "Përfunduar",
     "noPastUsage": "Ende asnjë përdorim i kësaj fuqie.",
-    "intro": "Mbajtësit e stemës marrin boost-e të reja çdo dy javë. Team up është i hapur për të gjithë: bashko fuqinë e portofolit me deri në shtatë të tjerë dhe çdo anëtar merr stemën që hap totali juaj.",
     "refillsOn": "Rimbushet më {{date}} — i njëjti moment për të gjithë.",
     "teamUpOpenToAll": "Team up është i hapur për çdo llogari, edhe pa stemë.",
     "twelvePowers": "DYMBËDHJETË FUQITË",
@@ -13258,20 +13249,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Leja juaj Ditore për Postime",
-        "intro": "Postimi është falas çdo ditë deri në një leje që rritet me shenjën tuaj të staking. Të gjithë fillojnë me dhjetë postime tekstuale dhe një gigabajt video, imazhe dhe audio në ditë. Kaloni njërën nga këto dhe pjesa tjetër e asaj dite paguhet me Riftn tokens — vetëm për pjesën që kalon limitin.",
         "steps": {
-          "1": "Postoni si normalisht. Brenda lejes asgjë nuk tarifohet dhe asgjë nuk ju kërkohet.",
-          "2": "Postimet tekstuale dhe mediat janë grupe të veçanta, kështu që një ditë e kaluar duke ngarkuar video ende lë të gjitha dhjetë postimet tekstuale falas.",
-          "4": "Postimi publikohet saktësisht siç do të ishte brenda lejes — publikimi nuk pret kurrë për një pagesë.",
-          "5": "Pastaj ju miratoni një transferim vetëm për atë postim, të zgjidhur në atë zinxhir (Base ose BNB Chain) që ka mjaftueshëm Riftn tokens.",
-          "6": "Të dy grupet rivendosen në mesnatë UTC."
+          
         },
         "tips": {
-          "1": "Overage është pro-rata: 200 MB mbi lejen tuaj kushton 200 MB, jo një gigabajt të plotë.",
-          "2": "Ripostimet, komentet, reagimet, këshillat dhe mesazhet nuk kushtojnë asgjë dhe kurrë nuk prekin lejen.",
-          "3": "Refuzoni pagesën dhe postimi mbetet — shuma thjesht bllokon postimin tuaj të ardhshëm të paguar derisa të zgjidhet. Leja falas e nesërme është gjithmonë tuaja.",
-          "4": "Një shenjë staking rrit lejen falas dhe ul çmimin e çdo gjëje përtej saj."
+          
         }
       },
       "reactions-and-safety": {
@@ -15152,7 +15134,6 @@
     "reactionTo": "Reagim ndaj",
     "count_one": "{{count}} reagim",
     "count_other": "{{count}} reagime",
-    "allow": "Lejo reagimet",
     "pageTitle": "Reagime ndaj {{title}} — Riftn",
     "empty": "Ende pa reagime.",
     "wasLive": "Ishte live"

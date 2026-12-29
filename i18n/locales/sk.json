@@ -520,7 +520,6 @@
     "6c582b62e0e5": "Rýchlo",
     "6c621d1a0513": "pravidlá",
     "6e0291b3c696": "Nepodarilo sa to vložiť do vysielania",
-    "6e0921c6c48a": "Zakázať používateľom",
     "6e8213cac3d3": "Rýchly, fotorealistický, veľmi všestranný",
     "6ec282d40a8a": "Vymeniť",
     "6ee5630c9dde": "Časti",
@@ -2387,7 +2386,6 @@
     "b2742e6cae24": "Vytvorené ",
     "b50104341b2b": " Prijať",
     "b5f85f952b0b": "Klepnite na Štart, keď začne, a Ukončiť, keď sa zastaví.",
-    "b8cfe281c012": "Prijatá výdajná položka je v čakacom režime pre manuálnu realizáciu DAO alebo multisig. Tento návrh nikdy neprepraví prostriedky sám.",
     "b8e082c979d9": " Vytvoriť anketu",
     "ba3bbbe10d8b": "Načítava sa...",
     "bdd4f5015e96": "Zatvoriť upozornenie na odoslanú žiadosť",
@@ -3124,7 +3122,6 @@
     "buyBotAlerts": "Kúpiť upozornenia od bota",
     "chatSection": "Rozhovor",
     "doNotDisturb": "Nerušit",
-    "doNotDisturbDesc": "Stlmiť všetky oznámenia o správach",
     "postVisibilityNote": "Zmena aktualizuje viditeľnosť všetkých existujúcich príspevkov a nastaví predvolené pre nové.",
     "allPostsPrivate": "Všetky príspevky nastavené na súkromné",
     "allPostsPublic": "Všetky príspevky nastavené na verejné",
@@ -3401,7 +3398,6 @@
     "freeAccessListDesc": "Používatelia, ktorí ti môžu písať zadarmo, bez tvojho poplatku za správu.",
     "signInTv": "Prihlásiť televízor",
     "signInTvDesc": "Zadaj kód zobrazený na televízore",
-    "tvRequests": "Požiadavky z televízora",
     "tvRequestsDesc": "Schvaľuj sprepitné, ktoré televízor žiada podpísať",
     "publicChatAlerts": "Verejný chat",
     "publicChatAlertsDesc": "Nechajte sa informovať, keď sa verejný chat rozpráva, kým ste niekde inde",
@@ -5157,7 +5153,6 @@
     "connectorUrlHelp": "Pridaj to ako vlastný MCP konektor v Claude alebo ChatGPT. Autentifikuje sa ako tento agent, takže s ním zaobchádzaj ako s API kľúčom.",
     "agentWallet": "Peňaženka agenta (Base)",
     "walletCopied": "Adresa peňaženky skopírovaná",
-    "agentWalletHelp": "Pošli sem malé množstvo ETH na sieti Base skôr, než agent zverejní príspevok — publikovanie mintuje on-chain a agent si platí vlastný gas. Komentovanie, hlasovanie a sledovanie gas nepotrebujú.",
     "keyHidden": "Skrytý. Potvrďte, že ste to vy, a kľúč sa zobrazí.",
     "revealKey": "Zobraziť kľúč",
     "revealSignIn": "Na zobrazenie kľúča sa znova prihláste",
@@ -5890,13 +5885,11 @@
     "trendingBoosts": "Zvýšenie popularity — váš obsah sa umiestňuje vyššie",
     "timelineExposure": "Zviditeľnenie v časovej osi — väčšia viditeľnosť vo feedoch",
     "increasedLimits": "Zvýšené limity a lepšie funkcie",
-    "increasedLimitsDesc": "Vyššie úrovne vkladov odomykajú zvýšené limity transakcií, prioritnú podporu, exkluzívne funkcie a silnejšie hlasovacie práva v správe.",
     "earlyAccess": "Včasný prístup k funkciám",
     "earlyAccessDesc": "Buďte prvý, kto vyskúša nové funkcie platformy predtým, ako sa spustia pre všetkých. Vkladatelia získajú prioritný prístup k beta verziám a budúcim nástrojom.",
     "enhancedExperience": "Vylepšený zážitok",
     "enhancedExperienceDesc": "Užite si prémiový zážitok s vyššími limitmi nahrávania a exkluzívnymi prispôsobeniami používateľského rozhrania.",
     "airdrops": "Airdropy",
-    "airdropsDesc": "Vkladatelia majú nárok na exkluzívne airdropy tokenov a bonusové distribúcie odmien. Čím viac vložíte, tým viac dostanete.",
     "justNow": "práve teraz",
     "minutesAgo": "pred {{count}} m",
     "hoursAgo": "pred {{count}} h",
@@ -6169,7 +6162,6 @@
         "changeInfoHint": "Upraviť názov, popis, avatar a banner",
         "deleteMessages": "Odstrániť správy",
         "deleteMessagesHint": "Odstrániť akúkoľvek správu z chatu komunity",
-        "restrictMembers": "Zakázať používateľov",
         "restrictMembersHint": "Umlčať, odstrániť a zakázať členov",
         "inviteUsers": "Pozvať používateľov prostredníctvom odkazu",
         "inviteUsersHint": "Vytvoriť a odvolať pozývacie odkazy",
@@ -7341,7 +7333,6 @@
     "pastUsage": "Predošlé použitie",
     "stateFinished": "Dokončené",
     "noPastUsage": "Táto schopnosť zatiaľ nebola použitá.",
-    "intro": "Držitelia odznaku dostávajú nové boosty každé dva týždne. Team up je otvorený pre všetkých: spojte silu peňaženky až so siedmimi ďalšími a každý člen získa odznak, ktorý váš súčet odomkne.",
     "refillsOn": "Dopĺňa sa {{date}} — pre všetkých v rovnakom okamihu.",
     "teamUpOpenToAll": "Team up je otvorený každému účtu, aj bez odznaku.",
     "twelvePowers": "DVANÁSŤ SCHOPNOSTÍ",
@@ -13257,20 +13248,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Vaše denné povolené množstvo príspevkov",
-        "intro": "Zverejňovanie je každý deň bezplatné až do výšky povoleného množstva, ktoré sa škáluje podľa vášho odznaku stávkovania. Každý začína s desiatimi textovými príspevkami a jedným gigabajtom videa, obrázkov a zvuku denne. Ak prekročíte jedno z nich, zvyšok toho dňa sa platí v tokenoch Riftn — iba za časť, ktorá presahuje.",
         "steps": {
-          "1": "Zverejňujte ako obvykle. V rámci povoleného množstva sa nič neúčtuje a nič sa od vás nevyžaduje.",
-          "2": "Textové príspevky a médiá sú oddelené, takže deň strávený nahrávaním videa stále ponecháva všetkých desať textových príspevkov bezplatných.",
-          "4": "Príspevok sa zverejní presne tak, ako by sa zverejnil v rámci povoleného množstva — zverejňovanie nikdy nečaká na platbu.",
-          "5": "Potom schválite jeden prevod iba pre daný príspevok, ktorý sa vyrovná na sieti Base alebo BNB Chain, ktorá má dostatok tokenov Riftn.",
-          "6": "Obe množstvá sa resetujú o polnoci UTC."
+          
         },
         "tips": {
-          "1": "Prekročenie je pomerné: 200 MB nad vaše povolené množstvo stojí 200 MB, nie celý gigabajt.",
-          "2": "Opätovné zverejnenia, komentáre, reakcie, tipy a správy nestoja nič a nikdy sa nedotýkajú povoleného množstva.",
-          "3": "Odmietnite platbu a príspevok zostane zverejnený — suma len zablokuje váš ďalší platený príspevok, kým nebude vyrovnaná. Zajtrajšie bezplatné povolené množstvo je vždy vaše.",
-          "4": "Odznak stávkovania zvyšuje bezplatné povolené množstvo a znižuje cenu čohokoľvek nad ním."
+          
         }
       },
       "reactions-and-safety": {
@@ -15182,7 +15164,6 @@
     "reactionTo": "Reakcia na",
     "count_one": "{{count}} reakcia",
     "count_other": "Reakcie: {{count}}",
-    "allow": "Povoliť reakcie",
     "pageTitle": "Reakcie na {{title}} — Riftn",
     "empty": "Zatiaľ žiadne reakcie.",
     "wasLive": "Bolo naživo"

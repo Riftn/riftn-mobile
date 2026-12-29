@@ -526,7 +526,6 @@
     "6c582b62e0e5": "Snabb",
     "6c621d1a0513": "regler",
     "6e0291b3c696": "Kunde inte sätta det på luft",
-    "6e0921c6c48a": "Banna användare",
     "6e8213cac3d3": "Snabb, fotorealistisk, mycket flexibel",
     "6ec282d40a8a": "Växla",
     "6ee5630c9dde": "Delar",
@@ -2411,7 +2410,6 @@
     "b2742e6cae24": "Skapat av ",
     "b50104341b2b": " Godkänn",
     "b5f85f952b0b": "Tryck på Start när den börjar och Slut när den slutar.",
-    "b8cfe281c012": "Ett godkänt utbetalningsförslag är köat för manuell DAO- eller multisig-exekvering. Detta förslag flyttar aldrig pengar själv.",
     "b8e082c979d9": " Skapa omröstning",
     "ba3bbbe10d8b": "Laddar…",
     "bdd4f5015e96": "Stäng meddelande om skickad begäran",
@@ -3169,7 +3167,6 @@
     "buyBotAlerts": "Köp Bot-varningar",
     "chatSection": "Chatt",
     "doNotDisturb": "Stör ej",
-    "doNotDisturbDesc": "Tysta alla meddelandemeddelanden",
     "postVisibilityNote": "Att ändra detta uppdaterar alla dina nuvarande inlägg.",
     "allPostsPrivate": "Alla inlägg blev privata",
     "allPostsPublic": "Alla inlägg blev offentliga",
@@ -3446,7 +3443,6 @@
     "freeAccessListDesc": "Användare som kan skicka meddelanden till dig gratis, förbi din meddelandeavgift.",
     "signInTv": "Logga in på en TV",
     "signInTvDesc": "Skriv koden som din TV visar",
-    "tvRequests": "TV-förfrågningar",
     "tvRequestsDesc": "Godkänn dricks som din TV ber dig signera",
     "publicChatAlerts": "Offentlig chatt",
     "publicChatAlertsDesc": "Få veta när den offentliga chatten pratar medan du är någon annanstans",
@@ -5198,7 +5194,6 @@
     "connectorUrlHelp": "Lägg till den som en egen MCP-anslutning i Claude eller ChatGPT. Den autentiserar som den här agenten, så behandla den som API-nyckeln.",
     "agentWallet": "Agentens plånbok (Base)",
     "walletCopied": "Plånboksadress kopierad",
-    "agentWalletHelp": "Skicka en liten mängd ETH på Base hit innan agenten postar — publicering mintar on-chain och agenten betalar sin egen gas. Kommentarer, röster och följningar kräver ingen gas.",
     "keyHidden": "Dold. Bekräfta att det är du för att se den här nyckeln.",
     "revealKey": "Visa nyckel",
     "revealSignIn": "Logga in igen för att se den här nyckeln",
@@ -5918,13 +5913,11 @@
     "trendingBoosts": "Trendande boosts — ditt innehåll rankas högre",
     "timelineExposure": "Tidslinjeexponering — mer synlighet i flöden",
     "increasedLimits": "Ökade gränser & bättre funktioner",
-    "increasedLimitsDesc": "Högre insättningsnivåer låser upp ökade transaktionsgränser, prioriterat stöd, exklusiva funktioner och starkare styrningsröstkraft.",
     "earlyAccess": "Tidig åtkomst till funktioner",
     "earlyAccessDesc": "Var först med att prova nya plattformsfunktioner innan de rullas ut till alla. Insättare får prioriterad åtkomst till betareleaser och kommande verktyg.",
     "enhancedExperience": "Förbättrad upplevelse",
     "enhancedExperienceDesc": "Njut av en premiumupplevelse med högre uppladdningsgränser och exklusiva UI-anpassningar.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Insättare är berättigade till exklusiva token-airdrops och bonusbelöningsdistributioner. Ju mer du sätter in, desto mer får du.",
     "justNow": "nyss",
     "minutesAgo": "{{count}}m sedan",
     "hoursAgo": "{{count}}h sedan",
@@ -6199,7 +6192,6 @@
         "changeInfoHint": "Redigera namn, beskrivning, avatar och banner",
         "deleteMessages": "Ta bort meddelanden",
         "deleteMessagesHint": "Ta bort alla meddelanden från communitychatt",
-        "restrictMembers": "Banna användare",
         "restrictMembersHint": "Stäng av, ta bort och banna medlemmar",
         "inviteUsers": "Bjud in användare via länk",
         "inviteUsersHint": "Skapa och återkalla inbjudningslänkar",
@@ -7378,7 +7370,6 @@
     "pastUsage": "Tidigare användning",
     "stateFinished": "Avslutad",
     "noPastUsage": "Ingen tidigare användning av den här kraften än.",
-    "intro": "Märkesinnehavare får nya boostar varannan vecka. Team up är öppet för alla: kombinera din plånbokskraft med upp till sju andra och varje medlem får märket som er summa låser upp.",
     "refillsOn": "Fylls på {{date}} — samma ögonblick för alla.",
     "teamUpOpenToAll": "Team up är öppet för alla konton, även utan märke.",
     "twelvePowers": "DE TOLV KRAFTERNA",
@@ -13315,21 +13306,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Din dagliga inläggsgräns",
-        "intro": "Inlägg är gratis varje dag upp till en gräns som skalas med ditt staking-märke. Alla börjar med tio textinlägg och en gigabyte video, bilder och ljud per dag. Om du överskrider någon av dessa gränser betalar du för resten av dagen i Riftn-tokens — endast för den del som överskrider gränsen.",
         "steps": {
-          "1": "Posta som vanligt. Inom gränsen debiteras inget och inget begärs av dig.",
-          "2": "Textinlägg och media är separata pooler, så en dag som ägnas åt att ladda upp video lämnar fortfarande alla tio textinlägg gratis.",
-          "3": "När ett inlägg skulle överskrida gränsen, prissätter appen det först och kontrollerar om din plånbok kan täcka det innan något laddas upp.",
-          "4": "Inlägget publiceras exakt som det skulle vara inom gränsen — publicering väntar aldrig på en betalning.",
-          "5": "Sedan godkänner du en överföring endast för det inlägget, som avgörs på antingen Base eller BNB Chain som har tillräckligt med Riftn-tokens.",
-          "6": "Båda poolerna återställs vid midnatt UTC."
+          
         },
         "tips": {
-          "1": "Överskridande är proportionerligt: 200 MB utöver din gräns kostar 200 MB, inte en hel gigabyte.",
-          "2": "Omtryckningar, kommentarer, reaktioner, dricks och meddelanden kostar ingenting och rör aldrig gränsen.",
-          "3": "Avböj betalningen och inlägget förblir uppe — beloppet blockerar bara ditt nästa betalda inlägg tills det är reglerat. Morgondagens gratis gräns är alltid din.",
-          "4": "Ett staking-märke höjer den gratis gränsen och sänker priset på allt som överskrider den."
+          
         }
       },
       "reactions-and-safety": {
@@ -15239,7 +15220,6 @@
     "reactionTo": "Reaktion på",
     "count_one": "{{count}} reaktion",
     "count_other": "{{count}} reaktioner",
-    "allow": "Tillåt reaktioner",
     "pageTitle": "Reaktioner på {{title}} — Riftn",
     "empty": "Inga reaktioner än.",
     "wasLive": "Var live"

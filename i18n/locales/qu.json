@@ -1855,7 +1855,6 @@
     "6c582b62e0e5": "Utqay",
     "6c621d1a0513": "kamachikuykuna",
     "6e0291b3c696": "Mana chayta wayraman churayta atirqanchu",
-    "6e0921c6c48a": "Usuariokunata hark'ay",
     "6e8213cac3d3": "Utqay, chiqap rikch'ayniyuq, ancha imaymana ruway atiy",
     "6ec282d40a8a": "Yankikuy",
     "6ee5630c9dde": "Fracciones nisqa",
@@ -2394,7 +2393,6 @@
     "b2742e6cae24": "Created by ",
     "b50104341b2b": " Chaskiy",
     "b5f85f952b0b": "Qallariptin qallariypi ñitiy hinaspa sayaptin Tukuchiy.",
-    "b8cfe281c012": "Huk chaskisqa qullqi quyqa DAO utaq multisig ruwaypaqmi suyachkan. Kay mañakuyqa kikinmanta manam qullqita kuyuchinchu.",
     "b8e082c979d9": " Create Poll",
     "ba3bbbe10d8b": "Cargando...",
     "bdd4f5015e96": "Enviado mañakuy willayta wichq'ay",
@@ -3119,7 +3117,6 @@
     "buyBotAlerts": "Kuyuy Bot Hark'aykuykuna",
     "chatSection": "Rimanakuy",
     "doNotDisturb": "Mana hark'aychu",
-    "doNotDisturbDesc": "Tukuy willakuykunata pakay",
     "postVisibilityNote": "Kayta tikrachispaqa tukuy churasqaykikunapa rikuchiynintan tikrachinqa.",
     "allPostsPrivate": "Tukuy churasqakuna pakasqa churasqa",
     "allPostsPublic": "Tukuy churasqakuna tukuypaq churasqa",
@@ -3396,7 +3393,6 @@
     "freeAccessListDesc": "Willayniyki chaninta mana quspa qhasi willaykunata apachiy atiq ruraqkuna.",
     "signInTv": "TV-pi yaykuy",
     "signInTvDesc": "TV rikuchisqan codigota qillqay",
-    "tvRequests": "TV mañakuykuna",
     "tvRequestsDesc": "TV firmanaykipaq mañakusqan tipkunata chaskiy",
     "publicChatAlerts": "Llaqta runakunawan rimanakuy",
     "publicChatAlertsDesc": "Willasqa kay mayk’aqchus llaqtapaq rimanakuy rimachkan wakpi kachkaspa",
@@ -5159,7 +5155,6 @@
     "connectorUrlHelp": "Kayta Claude icha ChatGPT ukhupi kikinchasqa MCP t'inkiq hina yapay. Kay agente hina riqsichikun, chayrayku API llavehina qhawariy.",
     "agentWallet": "Agente qullqi wayaqa (Base)",
     "walletCopied": "Qullqi wayaqa dirección k'askachisqa",
-    "agentWalletHelp": "Agente willakuyta ruwananpaq, kaypi pisi Base ETH-ta apachiy ñawpaqta — willakuyqa chaka patapi ruwakun, chaymi agente kikin gas-ninta pagan. Rimay, akllay, qatiytaq mana gas-ta munanchu.",
     "keyHidden": "Pakasqa. Kay llaveta rikunaykipaq qanmi kasqaykita takyachiy.",
     "revealKey": "Llaveta rikuchiy",
     "revealSignIn": "Kay llaveta rikunaykipaq wakmanta yaykuy",
@@ -5876,13 +5871,11 @@
     "trendingBoosts": "Kawsayta Astawan Churanapaq - qanpa kaqniyki astawan rikhurimun",
     "timelineExposure": "Willaqkunapi Riqsiy - astawan rikhuriy qhawariqkunapi",
     "increasedLimits": "Astawan Atiqkuna & Allin Ruwaykuna",
-    "increasedLimitsDesc": "Aswan allin kaqkunamantaqa, astawan atiqkuna, ñawpaqta yanapay, kikinpa ruwaykuna, hinallataq allin kamachiyta ruway atiqkuna.",
     "earlyAccess": "Ñawpaqta Ruwaykuna",
     "earlyAccessDesc": "Ñawpaqta tarikuy allin kaqkuna chaytaqa, tukuy runakuna tarishqanmanta ñawpaqta. Hapiqkunaqa ñawpaqta tarinku kikinpa ruwaykuna chaytaqa, hinallataq hamuq ruwaykuna.",
     "enhancedExperience": "Allin Kawsay",
     "enhancedExperienceDesc": "Allin kawsayta tarikuy astawan kaqkunawan hinallataq kikinpa ruwaykunawan.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Hapiqkunaqa kikinpa token airdrops hinallataq allin kaqkuna tariyta atiqkuna. Astawan churqowshiqqa, astawan tarinki.",
     "justNow": "ñanlla",
     "minutesAgo": "{{count}}m ñan",
     "hoursAgo": "{{count}}h ñan",
@@ -6155,7 +6148,6 @@
         "changeInfoHint": "Suti, willay, rikchayta, kachariyta allinchay",
         "deleteMessages": "Willakuykunata pakay",
         "deleteMessagesHint": "Ayllu rimayninmanta imayka willakuykunata pakay",
-        "restrictMembers": "Masikunata kamachiy",
         "restrictMembersHint": "Uñakachay, qarqoy, kamachiy masikunata",
         "inviteUsers": "Masikunata kamachiy linkwan",
         "inviteUsersHint": "Kamachiy linkkunata ruway, pakay",
@@ -7324,7 +7316,6 @@
     "pastUsage": "Ñawpa llamk'apuy",
     "stateFinished": "Tukusqa",
     "noPastUsage": "Kay atiyta manaraq llamk'achinkichu.",
-    "intro": "Unancha apaqkunaqa iskay simanapi musuq kallpachaykunata chaskinku. Team up llapapaqmi kicharisqa: qullqi wayaqayki kallpata qanchis runakunawan huñuy, sapa masiykipas huñusqaykichik kicharisqan unanchata chaskin.",
     "refillsOn": "{{date}} p'unchawpi huntachikun — llapallanpaq kaqlla pacha.",
     "teamUpOpenToAll": "Team up sapa cuentapaqmi kicharisqa, mana unanchayuq kaspapas.",
     "twelvePowers": "CHUNKA ISKAYNIYUQ ATIYKUNA",
@@ -13229,20 +13220,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Sapa punchaw qillqanaykipaq qullqi qusqayki",
-        "intro": "Sapa punchawmi qillqayqa mana qullqillapaqchu, huk qullqi quykama, chaymi insignia de apuesta nisqaykiwan balanzakun. Llapa runa chunka qillqa qillqakunawan qallarinku chaymanta huk gigabyte video, siq'ikuna chaymanta uyariy sapa p'unchaw. Riy mayqintapas pasaspa chaymanta chay p'unchawpa puchuqnin Riftn tokenkunapi qullqita qun — chaylla chay partepi mayqinchus phawaykachan.",
         "steps": {
-          "1": "Normal hina churay. Subsidio ukhupiqa manan imatapas cobrankuchu nitaqmi imatapas mañakusunkichu.",
-          "2": "Texto qillqakuna chaymanta willay mast'ariqkuna sapaq piscinakuna kanku, chayrayku huk p'unchaw videota churanapaq saqillanraq tukuy chunka qillqa qillqakunata mana qullqiyuq.",
-          "4": "Chay qillqasqaqa imaynachus qullqi quy ukhupi ruwanman hinapuni lluqsichin — qillqa lluqsichiyqa mana hayk'aqpas huk qullqi quyta suyanchu.",
-          "5": "Chaymanta huk transferenciata chay postllapaq aprobanki, mayqinpipas Base utaq BNB Chain suficiente Riftn tokenkuna hap'in chaypi tiyasqa.",
-          "6": "Iskaynin piscinakuna chawpi tuta UTC kaqpi kutichipunku."
+          
         },
         "tips": {
-          "1": "Overage pro-rata kaq: 200 MB pasasqa subsidioyki 200 MB qullqita qun, mana huk tukuy gigabytechu.",
-          "2": "Reposts, comentarios, reacciones, consejos chaymanta mensajes mana ima qullqipaqchu chanta mana jayk’aq llamiychu chay subsidiota.",
-          "3": "Pagayta mana munay chaymanta qillqa qhipakun — qullqiqa qatiq qullqi qusqa qillqaykita hark'anlla allichasqa kanankama. Paqarin punchawpaq mana qullqiyuq qullqi quyqa qampaqpunim.",
-          "4": "Insignia de apuesta nisqa gratis asignacionta hoqarin, chaymanta imapas pasasqanpa precionta uraykachin."
+          
         }
       },
       "reactions-and-safety": {
@@ -15149,7 +15131,6 @@
     "reactionTo": "Kutichiy kayman",
     "count_one": "{{count}} reacción",
     "count_other": "{{count}} reaccionkuna",
-    "allow": "Reaccionkunata saqiy",
     "pageTitle": "{{title}}-man reaccionkuna — Riftn",
     "empty": "Manaraqmi reaccionkuna kanchu.",
     "wasLive": "Kawsaq karqan"

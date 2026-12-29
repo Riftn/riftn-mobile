@@ -3159,7 +3159,6 @@
     "6c582b62e0e5": "Bilez",
     "6c621d1a0513": "rêzik",
     "6e0291b3c696": "Ew nehat xistin ser weşanê",
-    "6e0921c6c48a": "Bikarhêneran qedexe bike",
     "6e8213cac3d3": "Bilez, fotorealîst, gelekî pirkêr",
     "6ec282d40a8a": "Guhertin",
     "6ee5630c9dde": "Perçe",
@@ -3687,7 +3686,6 @@
     "b2742e6cae24": "Hat afirandin ji aliyê ",
     "b50104341b2b": " Qebûl bike",
     "b5f85f952b0b": "Gava dest pê dike Destpêk û gava disekine Dawî bitikîne.",
-    "b8cfe281c012": "Xercekî pejirandî ji bo pêkanîna destî ya DAO an multisig dikeve rêzê. Ev pêşniyar bi xwe qet pereyan naguhezîne.",
     "b8e082c979d9": " Rapirsî biafirîne",
     "ba3bbbe10d8b": "Tê barkirin…",
     "bdd4f5015e96": "Agahdariya daxwaza hatî şandin bigire",
@@ -4446,7 +4444,6 @@
     "buyBotAlerts": "Hişyariyên bota kirînê",
     "chatSection": "Sohbet",
     "doNotDisturb": "Aciz neke",
-    "doNotDisturbDesc": "Hemû agahdariyên peyaman bêdeng bike",
     "postVisibilityNote": "Guhertina vê dê xuyabûna hemû şandiyên te yên heyî nû bike û ji bo şandiyên nû xwerûyê diyar bike.",
     "allPostsPrivate": "Hemû şandî wekî taybet hatin danîn",
     "allPostsPublic": "Hemû şandî wekî giştî hatin danîn",
@@ -4724,7 +4721,6 @@
     "freeAccessListDesc": "Bikarhênerên ku dikarin bêyî lêçûna peyamê belaş ji te re peyam bişînin.",
     "signInTv": "Li TV-yê têkeve",
     "signInTvDesc": "Koda ku TV-ya te nîşan dide binivîse",
-    "tvRequests": "Daxwazên TV",
     "tvRequestsDesc": "Bexşîşên ku televizyona te dixwaze tu îmze bikî bipejirîne",
     "channelSpeed": "Leza lêdanê ji bo her kanalê",
     "channelSpeedResetConfirm": "Her kanal vedigere leza te ya asayî. Leza te ya asayî nayê guhertin.",
@@ -6876,7 +6872,6 @@
     "connectorUrlHelp": "Vê wekî girêdereke MCP ya taybet li Claude an ChatGPT zêde bike. Ew wekî vî ajanî tê piştrastkirin, ji ber vê wê wekî mifteya API bihesibîne.",
     "agentWallet": "Berîka ajanî (Base)",
     "walletCopied": "Navnîşana berîkê hat kopîkirin",
-    "agentWalletHelp": "Şandiyên asayî Base ETH hewce nakin. Tenê heke tu bi eşkereyî ji ajanî bixwazî ku şandiyekê li ser zincîrê mint bike, pere bixe vê berîkê.",
     "keyHidden": "Veşartî ye. Piştrast bike ku tu yî da ku vê mifteyê bibînî.",
     "revealKey": "Mifteyê nîşan bide",
     "revealSignIn": "Ji bo dîtina vê mifteyê dîsa têkeve",
@@ -7738,13 +7733,11 @@
     "trendingBoosts": "Boostên rojevê — naveroka te bilindtir rêz dibe",
     "timelineExposure": "Xuyabûn di demnameyê de — di heriman de bêtir xuyabûn",
     "increasedLimits": "Sînorên zêdekirî û taybetmendiyên baştir",
-    "increasedLimitsDesc": "Astên razandinê yên bilindtir sînorên danûstandinê yên zêdetir, piştgiriya pêşîn, taybetmendiyên taybet û hêza dengdana rêveberiyê ya bihêztir vedikin.",
     "earlyAccess": "Gihîştina zû bo taybetmendiyan",
     "earlyAccessDesc": "Berî ku taybetmendiyên nû yên platformê ji her kesî re derkevin, bibe yê yekem ku wan diceribîne. Kesên ku razandine ji bo weşanên beta û amûrên ku tên gihîştina pêşîn distînin.",
     "enhancedExperience": "Ezmûna pêşkeftî",
     "enhancedExperienceDesc": "Bi sînorên barkirinê yên bilindtir û kesanekirinên taybet ên UI kêfa ezmûneke premium bike.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Kesên ku token razandine ji bo airdropên taybet ên tokenan û belavkirinên xelatên bonus mafdar in. Tu çiqas zêdetir razînî, ewqas zêdetir distînî.",
     "justNow": "niha",
     "minutesAgo": "{{count}} xulek berê",
     "hoursAgo": "{{count}} saet berê",
@@ -8037,7 +8030,6 @@
         "changeInfoHint": "Nav, danasîn, avatar û bannerê biguherîne",
         "deleteMessages": "Peyaman jê bibe",
         "deleteMessagesHint": "Her peyamek ji sohbeta civakê jê bibe",
-        "restrictMembers": "Bikarhêneran qedexe bike",
         "restrictMembersHint": "Endaman bêdeng bike, rake û qedexe bike",
         "inviteUsers": "Bi rêya girêdanê bikarhêneran vexwîne",
         "inviteUsersHint": "Girêdanên vexwendinê biafirîne û betal bike",
@@ -9352,7 +9344,6 @@
     "pastUsage": "Bikaranîna berê",
     "stateFinished": "Qediya",
     "noPastUsage": "Hîn karanîna vê hêzê tune.",
-    "intro": "Xwediyên nîşanan her du hefteyan boostên nû distînin. Team up ji her kesî re vekirî ye: hêza berîka xwe bi heta heft kesên din re bike yek û her endam nîşana ku hêza giştî ya komê vedike distîne.",
     "refillsOn": "Di {{date}} de dîsa tije dibe — ji bo her kesî heman kêlî.",
     "teamUpOpenToAll": "Team up ji her hesabî re vekirî ye, tewra bê nîşan jî.",
     "twelvePowers": "DIWANZDEH HÊZ",
@@ -15742,21 +15733,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Pişka te ya weşandinê ya rojane",
-        "intro": "Weşandin her roj belaş e heta pişkekê ku li gorî nîşana te ya staking-ê mezin dibe. Her kes bi deh şandiyên nivîsê û yek gigabyte vîdyo, wêne û deng di rojê de dest pê dike. Ger tu ji yekê ji wan derbas bibî, ya mayî ya wê rojê bi tokenên Riftn tê dayîn — tenê ji bo beşa ku derbas dibe.",
         "steps": {
-          "1": "Wekî her car biweşîne. Di nav pişkê de tu pere nayê girtin û tiştek ji te nayê xwestin.",
-          "2": "Şandiyên nivîsê û medya hewzên cuda ne, ji ber vê rojeke ku bi barkirina vîdyoyê derbas dibe hîn jî hemû deh şandiyên nivîsê belaş dihêle.",
-          "4": "Şandî tam wekî ku di nav pişkê de tê weşandin diweşe — weşandin qet li benda dravdanê namîne.",
-          "5": "Paşê tu tenê ji bo wê şandiyê yek veguhestinê dipejirînî, ku li ser kîjan ji Base an BNB Chain têra xwe tokenên Riftn hebin tê dayîn.",
-          "6": "Her du hewz di nîvê şevê UTC de ji nû ve dest pê dikin.",
           "7": "Mints bi heman awayî dixebitin: nîşana te diyar dike ku rojane çend mint di feed-a sereke de derdikevin, heman hejmara postên te yên nivîskî. Mintên zêde dîsa tên çêkirin û li ser profîla te, di beşa Following û di bazara fractions de xuya dibin."
         },
         "tips": {
-          "1": "Zêdebûn li gorî rêjeyê ye: 200 MB ji pişka te zêdetir 200 MB lê dikeve, ne gigabyte-yek temam.",
-          "2": "Ji nû ve weşandin, şîrove, bertek, bexşîş û peyam tiştekî lê nakevin û qet dest nadin pişkê.",
-          "3": "Dravdanê red bike û şandî dimîne — mîqdar tenê şandiya te ya din a bi pere asteng dike heta ku were dayîn. Pişka belaş a sibê her dem ya te ye.",
-          "4": "Nîşana staking-ê pişka belaş bilind dike û bihayê her tiştê ku jê derbas dibe kêm dike."
+          
         }
       },
       "reactions-and-safety": {
@@ -17861,7 +17842,6 @@
     "reactionTo": "Bertek li ser",
     "count_one": "{{count}} bertek",
     "count_other": "{{count}} bertek",
-    "allow": "Destûrê bide bertekan",
     "pageTitle": "Bertekên li ser {{title}} — Riftn",
     "empty": "Hêj bertek tune.",
     "wasLive": "Zindî bû"

@@ -564,7 +564,6 @@
     "6c582b62e0e5": "Cepat",
     "6c621d1a0513": "aturan",
     "6e0291b3c696": "Tidak dapat mengaktifkan item tersebut",
-    "6e0921c6c48a": "Larang pengguna",
     "6e8213cac3d3": "Cepat, fotoreal, sangat serbaguna",
     "6ec282d40a8a": "Tukar",
     "6ee5630c9dde": "Bagian-Bagian",
@@ -2441,7 +2440,6 @@
     "b2742e6cae24": "Dibuat oleh ",
     "b50104341b2b": " Terima",
     "b5f85f952b0b": "Tap Mulai ketika dimulai dan Selesai ketika berakhir.",
-    "b8cfe281c012": "Sebuah pengeluaran yang diterima ditambahkan ke antrian untuk eksekusi manual DAO atau multisig. Proposal ini tidak pernah memindahkan dana sendiri.",
     "b8e082c979d9": " Buat Jajak Pendapat",
     "ba3bbbe10d8b": "Memuat…",
     "bdd4f5015e96": "Tutup pemberitahuan permintaan yang dikirim",
@@ -3201,7 +3199,6 @@
     "buyBotAlerts": "Notifikasi buy bot",
     "chatSection": "Obrolan",
     "doNotDisturb": "Jangan ganggu",
-    "doNotDisturbDesc": "Bisukan semua notifikasi pesan",
     "postVisibilityNote": "Mengubah ini akan memperbarui visibilitas semua postingan yang ada dan menetapkan default untuk yang baru.",
     "allPostsPrivate": "Semua postingan dijadikan pribadi",
     "allPostsPublic": "Semua postingan dijadikan publik",
@@ -3479,7 +3476,6 @@
     "freeAccessListDesc": "Pengguna yang bisa mengirim pesan gratis tanpa membayar biaya pesan Anda.",
     "signInTv": "Masuk di TV",
     "signInTvDesc": "Ketik kode yang ditampilkan televisi",
-    "tvRequests": "Permintaan TV",
     "tvRequestsDesc": "Setujui tip yang diminta televisi untuk ditandatangani",
     "publicChatAlerts": "Obrolan publik",
     "publicChatAlertsDesc": "Dapatkan informasi saat obrolan publik sedang berbicara saat Anda berada di tempat lain",
@@ -5212,7 +5208,6 @@
     "connectorUrlHelp": "Tambahkan ini sebagai konektor MCP khusus di Claude atau ChatGPT. Ia terautentikasi sebagai agen ini, jadi perlakukan seperti kunci API.",
     "agentWallet": "Dompet agen (Base)",
     "walletCopied": "Alamat dompet disalin",
-    "agentWalletHelp": "Kirim sedikit ETH di jaringan Base ke sini sebelum agen memposting, memublikasikan akan mencetak on-chain dan agen membayar gasnya sendiri. Berkomentar, memberi suara, dan mengikuti tidak butuh gas.",
     "keyHidden": "Tersembunyi. Konfirmasi bahwa ini Anda untuk melihat kunci ini.",
     "revealKey": "Tampilkan kunci",
     "revealSignIn": "Masuk lagi untuk melihat kunci ini",
@@ -5933,13 +5928,11 @@
     "trendingBoosts": "Dorongan tren, kontenmu naik peringkat",
     "timelineExposure": "Tampil di linimasa: lebih terlihat di feed",
     "increasedLimits": "Batas lebih tinggi dan fitur lebih baik",
-    "increasedLimitsDesc": "Tingkat deposit lebih tinggi membuka batas transaksi lebih besar, dukungan prioritas, fitur eksklusif, dan bobot suara tata kelola yang lebih kuat.",
     "earlyAccess": "Akses awal ke fitur",
     "earlyAccessDesc": "Jadi yang pertama mencoba fitur baru sebelum dirilis untuk semua orang. Yang mendepositkan mendapat akses prioritas ke beta dan alat mendatang.",
     "enhancedExperience": "Pengalaman lebih baik",
     "enhancedExperienceDesc": "Nikmati pengalaman premium dengan batas unggah lebih besar dan kustomisasi tampilan eksklusif.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Yang mendepositkan berhak atas airdrop token eksklusif dan pembagian hadiah bonus. Makin banyak kamu deposit, makin banyak yang kamu terima.",
     "justNow": "baru saja",
     "minutesAgo": "{{count}} mnt lalu",
     "hoursAgo": "{{count}} jam lalu",
@@ -6213,7 +6206,6 @@
         "changeInfoHint": "Edit nama, deskripsi, avatar, dan banner",
         "deleteMessages": "Hapus pesan",
         "deleteMessagesHint": "Hapus pesan apa pun dari obrolan komunitas",
-        "restrictMembers": "Blokir pengguna",
         "restrictMembersHint": "Bisukan, keluarkan, dan blokir anggota",
         "inviteUsers": "Undang pengguna melalui tautan",
         "inviteUsersHint": "Buat dan cabut tautan undangan",
@@ -7440,7 +7432,6 @@
     "pastUsage": "Penggunaan sebelumnya",
     "stateFinished": "Selesai",
     "noPastUsage": "Belum ada penggunaan untuk kekuatan ini.",
-    "intro": "Pemegang lencana mendapat boost baru setiap dua minggu. Team up terbuka untuk semua: gabungkan kekuatan dompet dengan hingga tujuh orang lain dan setiap anggota mendapat lencana yang dibuka oleh total kalian.",
     "refillsOn": "Terisi ulang pada {{date}}, saat yang sama untuk semua orang.",
     "teamUpOpenToAll": "Team up terbuka untuk setiap akun, bahkan tanpa lencana.",
     "twelvePowers": "DUA BELAS KEKUATAN",
@@ -13355,20 +13346,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jatah Posting Harian Anda",
-        "intro": "Posting gratis setiap hari hingga jatah yang diskalakan dengan lencana staking Anda. Setiap orang mulai dengan sepuluh posting teks dan satu gigabyte video, gambar, dan audio per hari. Melebihi salah satunya dan sisanya hari itu dibayar dalam token Riftn, hanya pada bagian yang melebihi.",
         "steps": {
-          "1": "Posting seperti biasa. Di dalam jatah tidak ada yang dikenakan biaya dan tidak ada yang diminta dari Anda.",
-          "2": "Posting teks dan media adalah kumpulan terpisah, jadi hari yang dihabiskan untuk mengunggah video masih menyisakan sepuluh posting teks gratis.",
-          "4": "Posting dipublikasikan persis seperti di dalam jatah, publikasi tidak pernah menunggu pembayaran.",
-          "5": "Kemudian Anda menyetujui satu transfer untuk posting itu saja, diselesaikan pada salah satu Base atau BNB Chain yang memiliki token Riftn yang cukup.",
-          "6": "Kedua kumpulan diatur ulang pada tengah malam UTC."
+          
         },
         "tips": {
-          "1": "Kelebihan bersifat pro-rata: 200 MB melebihi jatah Anda berharga 200 MB, bukan satu gigabyte penuh.",
-          "2": "Repost, komentar, reaksi, tip, dan pesan tidak dikenakan biaya dan tidak pernah menyentuh jatah.",
-          "3": "Tolak pembayaran dan posting tetap tayang, jumlahnya hanya memblokir posting berbayar Anda berikutnya hingga diselesaikan. Jatah gratis besok selalu milik Anda.",
-          "4": "Lencana staking meningkatkan jatah gratis dan menurunkan harga apa pun di luarnya."
+          
         }
       },
       "reactions-and-safety": {
@@ -15245,7 +15227,6 @@
     "reactionTo": "Reaksi untuk",
     "count_one": "{{count}} reaksi",
     "count_other": "{{count}} reaksi",
-    "allow": "Izinkan reaksi",
     "pageTitle": "Reaksi terhadap {{title}}, Riftn",
     "empty": "Belum ada reaksi.",
     "wasLive": "Pernah live"

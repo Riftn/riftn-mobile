@@ -525,7 +525,6 @@
     "6c582b62e0e5": "Rask",
     "6c621d1a0513": "regler",
     "6e0291b3c696": "Kunne ikke sette dette på lufta",
-    "6e0921c6c48a": "Blokkere brukere",
     "6e8213cac3d3": "Rask, fotoreal, veldig allsidig",
     "6ec282d40a8a": "Bytte",
     "6ee5630c9dde": "Deler",
@@ -2396,7 +2395,6 @@
     "b2742e6cae24": "Opprettet av ",
     "b50104341b2b": " Godta",
     "b5f85f952b0b": "Trykk Start når den begynner og Slutt når den stopper.",
-    "b8cfe281c012": "En godkjent utgift er køet for manuell DAO- eller multisig-utførelse. Dette forslaget flytter aldri penger selv.",
     "b8e082c979d9": " Opprett avstemning",
     "ba3bbbe10d8b": "Laster…",
     "bdd4f5015e96": "Lukk varsel om forespørsel om levering",
@@ -3134,7 +3132,6 @@
     "buyBotAlerts": "Kjøp Bot Varsler",
     "chatSection": "Snakke",
     "doNotDisturb": "Ikke forstyrr",
-    "doNotDisturbDesc": "Dempe alle meldingsvarsler",
     "postVisibilityNote": "Å endre dette vil oppdatere synligheten til alle eksisterende innlegg og sette standarden for nye innlegg.",
     "allPostsPrivate": "Alle innlegg private",
     "allPostsPublic": "Alle innlegg offentlige",
@@ -3412,7 +3409,6 @@
     "freeAccessListDesc": "Brukere som kan sende deg meldinger gratis, uten meldingsgebyret ditt.",
     "signInTv": "Logg inn på en TV",
     "signInTvDesc": "Skriv inn koden TV-en viser",
-    "tvRequests": "TV-forespørsler",
     "tvRequestsDesc": "Godkjenn tips TV-en ber deg signere",
     "publicChatAlerts": "Offentlig chat",
     "publicChatAlertsDesc": "Få beskjed når den offentlige chatten snakker mens du er et annet sted",
@@ -5162,7 +5158,6 @@
     "connectorUrlHelp": "Legg den til som en egendefinert MCP-connector i Claude eller ChatGPT. Den autentiseres som denne agenten, så behandle den som API-nøkkelen.",
     "agentWallet": "Agentens lommebok (Base)",
     "walletCopied": "Lommebokadresse kopiert",
-    "agentWalletHelp": "Send en liten mengde ETH på Base hit før agenten publiserer — publisering minter on-chain, og agenten betaler sin egen gass. Kommentarer, stemmer og følginger krever ingen gass.",
     "keyHidden": "Skjult. Bekreft at det er deg for å se denne nøkkelen.",
     "revealKey": "Vis nøkkel",
     "revealSignIn": "Logg inn på nytt for å se denne nøkkelen",
@@ -5882,13 +5877,11 @@
     "trendingBoosts": "Trendingsøkninger – ditt innhold rangeres høyere",
     "timelineExposure": "Tidslinjeeksponering – mer synlighet i feeds",
     "increasedLimits": "Økte grenser og bedre funksjoner",
-    "increasedLimitsDesc": "Høyere innskuddsnivåer låser opp økte transaksjonsgrenser, prioritert støtte, eksklusive funksjoner og sterkere styringsstemmerett.",
     "earlyAccess": "Tidlig tilgang til funksjoner",
     "earlyAccessDesc": "Vær den første til å prøve nye plattformfunksjoner før de rulles ut til alle. Innskytere får prioritert tilgang til betautgivelser og kommende verktøy.",
     "enhancedExperience": "Forbedret opplevelse",
     "enhancedExperienceDesc": "Nyt en premium opplevelse med høyere opplastingsgrenser og eksklusive UI-tilpasninger.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Innskytere er kvalifisert for eksklusive token airdrops og bonusbelønningsdistribusjoner. Jo mer du setter inn, jo mer mottar du.",
     "justNow": "akkurat nå",
     "minutesAgo": "{{count}}m siden",
     "hoursAgo": "{{count}}t siden",
@@ -6161,7 +6154,6 @@
         "changeInfoHint": "Rediger navn, beskrivelse, avatar og banner",
         "deleteMessages": "Slett meldinger",
         "deleteMessagesHint": "Fjern enhver melding fra fellesskapets chat",
-        "restrictMembers": "Utelukk brukere",
         "restrictMembersHint": "Meld av, fjern og utelukk medlemmer",
         "inviteUsers": "Inviter brukere via lenke",
         "inviteUsersHint": "Opprett og tilbakekall invitasjonslenker",
@@ -7332,7 +7324,6 @@
     "pastUsage": "Tidligere bruk",
     "stateFinished": "Fullført",
     "noPastUsage": "Ingen tidligere bruk av denne kraften ennå.",
-    "intro": "Merkeinnehavere får nye boosts annenhver uke. Team up er åpent for alle: kombiner lommebokkraften din med opptil sju andre, og hvert medlem får merket summen deres låser opp.",
     "refillsOn": "Fylles opp {{date}} — samme øyeblikk for alle.",
     "teamUpOpenToAll": "Team up er åpent for alle kontoer, også uten merke.",
     "twelvePowers": "DE TOLV KREFTENE",
@@ -13237,20 +13228,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Din daglige innleggsgrense",
-        "intro": "Innlegg er gratis hver dag opp til en grense som skalerer med ditt \"staking badge\". Alle starter med ti tekstinnlegg og én gigabyte med video, bilder og lyd per dag. Går du forbi en av disse, betales resten av dagen i Riftn-tokens — kun for den delen som overskrider grensen.",
         "steps": {
-          "1": "Legg ut som normalt. Innenfor grensen blir ingenting belastet og ingenting blir spurt om av deg.",
-          "2": "Tekstinnlegg og media er separate puljer, så en dag brukt på å laste opp video lar fortsatt alle ti tekstinnlegg være gratis.",
-          "4": "Innlegget publiseres akkurat som det ville vært innenfor grensen — publisering venter aldri på en betaling.",
-          "5": "Deretter godkjenner du én overføring for kun det innlegget, avgjort på enten Base eller BNB Chain som har nok Riftn-tokens.",
-          "6": "Begge puljene tilbakestilles ved midnatt UTC."
+          
         },
         "tips": {
-          "1": "Overskridelse er proporsjonal: 200 MB over grensen din koster 200 MB, ikke en hel gigabyte.",
-          "2": "Reposts, kommentarer, reaksjoner, tips og meldinger koster ingenting og berører aldri grensen.",
-          "3": "Avvis betalingen og innlegget forblir oppe — beløpet blokkerer bare ditt neste betalte innlegg til det er avgjort. Morgendagens gratis grense er alltid din.",
-          "4": "Et \"staking badge\" øker den gratis grensen og senker prisen på alt som går forbi den."
+          
         }
       },
       "reactions-and-safety": {
@@ -15153,7 +15135,6 @@
     "reactionTo": "Reaksjon på",
     "count_one": "{{count}} reaksjon",
     "count_other": "{{count}} reaksjoner",
-    "allow": "Tillat reaksjoner",
     "pageTitle": "Reaksjoner på {{title}} — Riftn",
     "empty": "Ingen reaksjoner ennå.",
     "wasLive": "Var direkte"

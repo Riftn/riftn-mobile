@@ -519,7 +519,6 @@
     "6c582b62e0e5": "Nopea",
     "6c621d1a0513": "säännöt",
     "6e0291b3c696": "Sitä ei voitu laittaa lähetykseen",
-    "6e0921c6c48a": "Koskaan käyttäjät",
     "6e8213cac3d3": "Nopea, valorealistinen, erittäin monipuolinen",
     "6ec282d40a8a": "Vaihda",
     "6ee5630c9dde": "Osuudet",
@@ -2390,7 +2389,6 @@
     "b2742e6cae24": "Luotu ",
     "b50104341b2b": " Hyväksy",
     "b5f85f952b0b": "Kosketa Alusta, kun se alkaa, ja Lopeta, kun se loppuu.",
-    "b8cfe281c012": "Hyväksytty rahoitus on laitettu manuaalisen DAO- tai multisig-toiminnan odottamaan. Tästä ehdotuksesta ei koskaan liikutaudu rahoja itse.",
     "b8e082c979d9": " Luo kysely",
     "ba3bbbe10d8b": "Ladataan…",
     "bdd4f5015e96": "Sulje lähetettyä pyyntöä koskeva ilmoitus",
@@ -3126,7 +3124,6 @@
     "buyBotAlerts": "Osta Bot Hälytykset",
     "chatSection": "Keskustelu",
     "doNotDisturb": "Älä häiritse",
-    "doNotDisturbDesc": "Mykistä kaikki viesti-ilmoitukset",
     "postVisibilityNote": "Tämän muuttaminen päivittää kaikkien olemassa olevien julkaisujesi näkyvyyden ja asettaa oletusarvon uusille julkaisuille.",
     "allPostsPrivate": "Kaikki julkaisut yksityisiksi",
     "allPostsPublic": "Kaikki julkaisut julkisiksi",
@@ -3403,7 +3400,6 @@
     "freeAccessListDesc": "Käyttäjät, jotka voivat lähettää sinulle viestejä ilmaiseksi ilman viestimaksuasi.",
     "signInTv": "Kirjaudu televisioon",
     "signInTvDesc": "Kirjoita television näyttämä koodi",
-    "tvRequests": "TV-pyynnöt",
     "tvRequestsDesc": "Hyväksy tipit, jotka televisio pyytää allekirjoittamaan",
     "publicChatAlerts": "Julkinen chat",
     "publicChatAlertsDesc": "Saat tietää, kun julkinen keskustelu on käynnissä, kun olet jossain muualla",
@@ -5138,7 +5134,6 @@
     "connectorUrlHelp": "Lisää tämä mukautettuna MCP-liittimenä Claudeen tai ChatGPT:hen. Se tunnistautuu tänä agenttina, joten käsittele sitä kuin API-avainta.",
     "agentWallet": "Agentin lompakko (Base)",
     "walletCopied": "Lompakko-osoite kopioitu",
-    "agentWalletHelp": "Lähetä tänne pieni määrä Base-ETH:ta ennen kuin agentti julkaisee — julkaisu mintataan ketjuun ja agentti maksaa oman kaasunsa. Kommentointi, äänestäminen ja seuraaminen eivät vaadi kaasua.",
     "keyHidden": "Piilotettu. Vahvista henkilöllisyytesi nähdäksesi tämän avaimen.",
     "revealKey": "Näytä avain",
     "revealSignIn": "Kirjaudu uudelleen nähdäksesi tämän avaimen",
@@ -5859,13 +5854,11 @@
     "trendingBoosts": "Trendivahvistukset – sisältösi sijoittuu korkeammalle",
     "timelineExposure": "Aikajana-näkyvyys – enemmän näkyvyyttä syötteissä",
     "increasedLimits": "Lisääntyneet rajat ja paremmat ominaisuudet",
-    "increasedLimitsDesc": "Korkeammat talletustasot avaavat lisääntyneet transaktiorajat, ensisijaisen tuen, eksklusiivisia ominaisuuksia ja vahvemman hallintoäänivallan.",
     "earlyAccess": "Ennakko-oikeus ominaisuuksiin",
     "earlyAccessDesc": "Ole ensimmäinen, joka kokeilee uusia alustan ominaisuuksia ennen kuin ne julkaistaan kaikille. Tallettajat saavat ensisijaisen pääsyn beta-julkaisuihin ja tuleviin työkaluihin.",
     "enhancedExperience": "Parannettu kokemus",
     "enhancedExperienceDesc": "Nauti premium-kokemuksesta korkeammilla latausrajoilla ja eksklusiivisilla käyttöliittymän mukautuksilla.",
     "airdrops": "Airdropit",
-    "airdropsDesc": "Tallettajat ovat oikeutettuja eksklusiivisiin token-airdroppeihin ja bonuspalkintojen jakoon. Mitä enemmän talletat, sitä enemmän saat.",
     "justNow": "juuri nyt",
     "minutesAgo": "{{count}}m sitten",
     "hoursAgo": "{{count}}h sitten",
@@ -6138,7 +6131,6 @@
         "changeInfoHint": "Muokkaa nimeä, kuvausta, avataria ja banneria",
         "deleteMessages": "Poista viestejä",
         "deleteMessagesHint": "Poista mikä tahansa viesti yhteisön keskustelusta",
-        "restrictMembers": "Estä käyttäjiä",
         "restrictMembersHint": "Mykistä, poista ja estä jäseniä",
         "inviteUsers": "Kutsu käyttäjiä linkin kautta",
         "inviteUsersHint": "Luo ja peruuta kutsuja",
@@ -7310,7 +7302,6 @@
     "pastUsage": "Aiempi käyttö",
     "stateFinished": "Päättynyt",
     "noPastUsage": "Tätä voimaa ei ole vielä käytetty.",
-    "intro": "Merkin haltijat saavat uudet tehosteet joka toinen viikko. Team up on avoin kaikille: yhdistä lompakkosi voima jopa seitsemän muun kanssa, ja jokainen jäsen saa merkin, jonka yhteissumma avaa.",
     "refillsOn": "Täyttyy {{date}} — kaikilla samalla hetkellä.",
     "teamUpOpenToAll": "Team up on avoin jokaiselle tilille, myös ilman merkkiä.",
     "twelvePowers": "KAKSITOISTA VOIMAA",
@@ -13223,20 +13214,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Päivittäinen julkaisukiintiösi",
-        "intro": "Julkaiseminen on ilmaista joka päivä kiintiöön asti, joka skaalautuu panostusmerkkisi mukaan. Kaikki aloittavat kymmenellä tekstijulkaisulla ja yhdellä gigatavulla videoita, kuvia ja ääntä päivässä. Jos ylität jommankumman, loppupäivä maksetaan Riftn-tokeneilla – vain ylittyneestä osasta.",
         "steps": {
-          "1": "Julkaise normaalisti. Kiintiön sisällä mitään ei veloiteta eikä sinulta kysytä mitään.",
-          "2": "Tekstijulkaisut ja media ovat erillisiä potteja, joten videon lataamiseen käytetty päivä jättää silti kaikki kymmenen tekstijulkaisua vapaaksi.",
-          "4": "Julkaisu julkaistaan täsmälleen samalla tavalla kuin kiintiön sisällä – julkaiseminen ei koskaan odota maksua.",
-          "5": "Sitten hyväksyt yhden siirron vain kyseiselle julkaisulle, joka suoritetaan joko Base- tai BNB Chain -verkossa, jossa on riittävästi Riftn-tokeneita.",
-          "6": "Molemmat potit nollautuvat keskiyöllä UTC."
+          
         },
         "tips": {
-          "1": "Ylitys on suhteellista: 200 Mt kiintiösi ylittävästä osasta maksaa 200 Mt, ei kokonaista gigatavua.",
-          "2": "Uudelleenjulkaisut, kommentit, reaktiot, vinkit ja viestit eivät maksa mitään eivätkä koskaan kosketa kiintiötä.",
-          "3": "Hylkää maksu ja julkaisu pysyy verkossa – summa vain estää seuraavan maksetun julkaisusi, kunnes se on maksettu. Huomisen ilmainen kiintiö on aina sinun.",
-          "4": "Panostusmerkki nostaa ilmaista kiintiötä ja laskee sen ylittävän sisällön hintaa."
+          
         }
       },
       "reactions-and-safety": {
@@ -15147,7 +15129,6 @@
     "reactionTo": "Reaktio kohteeseen",
     "count_one": "{{count}} reaktio",
     "count_other": "{{count}} reaktiota",
-    "allow": "Salli reaktiot",
     "pageTitle": "Reaktiot videoon {{title}} — Riftn",
     "empty": "Ei vielä reaktioita.",
     "wasLive": "Oli suorana"

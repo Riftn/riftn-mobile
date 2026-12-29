@@ -1852,7 +1852,6 @@
     "6c582b62e0e5": "Ariifataa",
     "6c621d1a0513": "seerota",
     "6e0291b3c696": "Sana qilleensarra kaa'uu hin dandeenye",
-    "6e0921c6c48a": "Fayyadamtoota ugguruu",
     "6e8213cac3d3": "Ariifataa, dhugaa fakkaatu, baay'ee kan gargaaru",
     "6ec282d40a8a": "Swap",
     "6ee5630c9dde": "Fractions",
@@ -2388,7 +2387,6 @@
     "b2742e6cae24": "Kan uumame ",
     "b50104341b2b": " Fudhadhu",
     "b5f85f952b0b": "Yeroo jalqabu 'Jalqaba' tuqi, yeroo dhaabbatu immoo 'Dhuma' tuqi.",
-    "b8cfe281c012": "Baasiin fudhatama argate tokko gara raawwii DAO ykn multisig harka qabuutti darbeera. Dhiyeessiin kun ofumaan maallaqa hin sochoosu.",
     "b8e082c979d9": " Poll uumuu",
     "ba3bbbe10d8b": "Fe'aa jira…",
     "bdd4f5015e96": "Beeksisa gaaffii ergame cufi",
@@ -3114,7 +3112,6 @@
     "buyBotAlerts": "Akeekkachiisa Bot Bitachuu",
     "chatSection": "Waliin dubbii",
     "doNotDisturb": "Hin Jeeqin",
-    "doNotDisturbDesc": "Beeksisa ergaa hunda afaan qabsiisi",
     "postVisibilityNote": "Jijjiiramni kun mul'ata barreeffamoota jiran hundaa jijjiira fi barreeffamoota haaraaf durtii godha.",
     "allPostsPrivate": "Barreeffamoonni hunduu dhuunfaa",
     "allPostsPublic": "Barreeffamoonni hunduu ummataa",
@@ -3391,7 +3388,6 @@
     "freeAccessListDesc": "Fayyadamtoonni kaffaltii ergaa kee osoo hin kaffalin bilisaan ergaa siif erguu danda'an.",
     "signInTv": "TV irratti seeni",
     "signInTvDesc": "Koodii TV-n kee agarsiisu barreessi",
-    "tvRequests": "Gaaffilee TV",
     "tvRequestsDesc": "Tippii TV-n kee akka mallatteessitu gaafatu mirkaneessi",
     "publicChatAlerts": "Chaat ummataa",
     "publicChatAlertsDesc": "Yeroo ati bakka biraa jirtutti yeroo chat ummataa haasa'u itti himama",
@@ -5154,7 +5150,6 @@
     "connectorUrlHelp": "Kana Claude ykn ChatGPT keessatti akka walqunnamsiisaa MCP mataa keetiitti dabali. Akka bakka bu'aa kanaatti mirkaneeffama, kanaafuu akka furtuu API tti ilaali.",
     "agentWallet": "Boorsaa bakka bu'aa (Base)",
     "walletCopied": "Teessoon boorsaa garagalfameera",
-    "agentWalletHelp": "Bakka bu'aan sun osoo hin maxxansin dura ETH xiqqoo Base irratti as ergi — maxxansuun chain irratti mint godha, bakka bu'aan immoo gaasii ofii isaa kaffala. Yaada kennuun, sagalee kennuun fi hordofuun gaasii hin barbaachisan.",
     "keyHidden": "Dhokfameera. Furtuu kana arguuf ati ta'uu kee mirkaneessi.",
     "revealKey": "Furtuu agarsiisi",
     "revealSignIn": "Furtuu kana arguuf irra deebi'ii seeni",
@@ -5874,13 +5869,11 @@
     "trendingBoosts": "Trending boosts — qabiyyeen kee sadarkaa olaanaa qaba",
     "timelineExposure": "Saaxila sarara yeroo — nyaata keessatti mul’achuu caalaa",
     "increasedLimits": "Daangaa Dabala & Amaloota Fooyya'aa",
-    "increasedLimitsDesc": "Sadarkaan kuufama olaanaa daangaa daldalaa dabaluu, deeggarsa dursa kennuu, amala addaa, fi humna sagalee kennuu bulchiinsa cimaa ta’e ni bana.",
     "earlyAccess": "Amaloota Dafanii Argachuu",
     "earlyAccessDesc": "Amaloota waltajjii haaraa osoo nama hundaaf hin babal'atin dura yaaliin jalqabaa ta'i. Kuufattoonni gadhiifama beetaa fi meeshaalee dhufan dursa argatu.",
     "enhancedExperience": "Muuxannoo Fooyya'e",
     "enhancedExperienceDesc": "Muuxannoo gatii olaanaa daangaa olkaa'uu ol'aanaa fi dhuunfachiisa UI adda ta'een gammadaa.",
     "airdrops": "Bubbee qilleensaa",
-    "airdropsDesc": "Kuufattoonni qilleensarra token airdrops addaa fi raabsa badhaasa bonasii argachuuf ulaagaa guutuu qabu. Akkuma baay'ee galchitu, baay'ee argatta.",
     "justNow": "amma qofa",
     "minutesAgo": "{{count}}m dura",
     "hoursAgo": "{{count}}h dura",
@@ -6153,7 +6146,6 @@
         "changeInfoHint": "Maqaa, ibsa, avatar fi banner jijjir",
         "deleteMessages": "Gabaafota balleesi",
         "deleteMessagesHint": "Gabaafota waldaa irraa haa balleessu",
-        "restrictMembers": "Miseensota hidhaa",
         "restrictMembersHint": "Miseensota callisi, balleesi fi hidhaa",
         "inviteUsers": "Miseensota linkiin afeeri",
         "inviteUsersHint": "Linkota afeerraa uumuu fi haqu",
@@ -7323,7 +7315,6 @@
     "pastUsage": "Itti fayyadama darbe",
     "stateFinished": "Xumure",
     "noPastUsage": "Humni kun hanga ammaatti hin fayyadamne.",
-    "intro": "Warri asxaalaa qaban torban lamaan hunda guddina haaraa argatu. Team up hundumaaf banaa dha: humna boorsaa kee namoota biroo hanga torbaa waliin walitti makiitii, miseensi hundi asxaalaa ida'amni keessan banu argata.",
     "refillsOn": "{{date}} irratti ni guutama — hundumaaf yeroo wal fakkaatutti.",
     "teamUpOpenToAll": "Team up herregaa hundaaf banaa dha, asxaalaa malees.",
     "twelvePowers": "HUMNOOTA KUDHA LAMA",
@@ -13238,20 +13229,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Mindaa Maxxansaa Guyyaa Guyyaa Keessan",
-        "intro": "Guyyaa guyyaan maxxansuun hanga allowance kan baajii staking keessanii wajjin madaalutti bilisa. Namni hundinuu barreeffama kudhan maxxansuu fi guyyaatti viidiyoo, suuraa fi sagalee giigaabaayitii tokko irraa jalqaba. Tokko tokko bira darbi guyyaa sana kan hafe mallattoo Riftn keessatti kaffalama — kutaa irra fiigu qofa irratti.",
         "steps": {
-          "1": "Akka idileetti maxxansaa. Allowance keessaa wanti hin kaffalamu, wanti si irraa gaafatamus hin jiru.",
-          "2": "Barreeffamoonni fi miidiyaaleen poolii adda addaa waan ta'aniif guyyaan viidiyoo olkaa'uuf dabarsan ammallee barreeffamoota kurnan hunda bilisa taasisa.",
-          "4": "Maxxansi kun akkuma allowance keessaa maxxansutti maxxansa — maxxansuun kaffaltii gonkumaa hin eegu.",
-          "5": "Sana booda jijjiirraa tokko gita hojii sanaaf qofa raggaasifta, Base ykn BNB Chain keessaa isa kamtu token Riftn gahaa qabate irratti qubsiifta.",
-          "6": "Puuloonni lamaan halkan walakkaa UTC irratti deebi'anii kaa'amu."
+          
         },
         "tips": {
-          "1": "Overage is pro-rata: 200 MB darbe allowance kee 200 MB baasisa malee gigabyte guutuu miti.",
-          "2": "Irra deebiin maxxansuu, yaada kennuu, deebii kennuu, gorsaa fi ergaa homaa hin baasu, gonkumaa allowance hin tuqne.",
-          "3": "Kaffaltii diduudhaan barreeffamni sun ol ni tura — maallaqni sun hanga qulqullaa'utti maxxansa kaffaltii itti aanu qofa uggura. Allowance tolaa boruu yeroo hunda kan keessani.",
-          "4": "Baajiin staking allowance bilisaa ol kaasee gatii waan isa darbe kamiyyuu gadi buusa."
+          
         }
       },
       "reactions-and-safety": {
@@ -15156,7 +15138,6 @@
     "reactionTo": "Deebii miiraa kanaaf",
     "count_one": "Deebii miiraa {{count}}",
     "count_other": "Deebii miiraa {{count}}",
-    "allow": "Deebii miiraa hayyami",
     "pageTitle": "Deebii miiraa {{title}}f — Riftn",
     "empty": "Ammaaf deebiin miiraa hin jiru.",
     "wasLive": "Kallattii ture"

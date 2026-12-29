@@ -1856,7 +1856,6 @@
     "6c582b62e0e5": "Si dhakhso ah",
     "6c621d1a0513": "xeerarka",
     "6e0291b3c696": "Taas oo aan ku ridi karin hawada.",
-    "6e0921c6c48a": "Mamnuuc isticmaalayaasha",
     "6e8213cac3d3": "Fast, photoreal, aad u kala duwan",
     "6ec282d40a8a": "Isweydaarsi",
     "6ee5630c9dde": "Qaybaha",
@@ -2389,7 +2388,6 @@
     "b2742e6cae24": "Abuuray by ",
     "b50104341b2b": " Aqbal",
     "b5f85f952b0b": "Tuubada Bilow marka ay bilawdo oo ay dhammaato marka ay joogsato.",
-    "b8cfe281c012": "Lacag la aqbalay ayaa loo safay fulin gacanta ah oo DAO ama multisig ah. Soo jeedintani marnaba ma dhaqaajiso lacag lafteeda.",
     "b8e082c979d9": " Samee Codadka",
     "ba3bbbe10d8b": "Waa la soo rarayaa…",
     "bdd4f5015e96": "Ogeysiiska codsiga ee la soo diray",
@@ -3114,7 +3112,6 @@
     "buyBotAlerts": "Iibso Digniinta Bot-ka",
     "chatSection": "Sheekaysi",
     "doNotDisturb": "Ha dhibin",
-    "doNotDisturbDesc": "Awoodda dhammaan ogeysiisyada fariimaha",
     "postVisibilityNote": "Beddelitaankan wuxuu cusbooneysiinayaa muuqaalka dhammaan qoraalladeeda ee hadda jira wuxuuna u dejinayaa caadiga qoraallada cusub.",
     "allPostsPrivate": "Dhammaan qoraallada waxaa loo dejiyay gaar ah",
     "allPostsPublic": "Dhammaan qoraallada waxaa loo dejiyay dadweyne",
@@ -3391,7 +3388,6 @@
     "freeAccessListDesc": "Isticmaalayaasha kuu soo diri kara fariin bilaash ah, iyagoo ka gudbaya khidmadda fariintaada.",
     "signInTv": "Ku gal TV",
     "signInTvDesc": "Qor koodhka uu TV-gaagu muujinayo",
-    "tvRequests": "Codsiyada TV",
     "tvRequestsDesc": "Ansixi tips-ka uu TV-gaagu ku weydiisto inaad saxiixdo",
     "publicChatAlerts": "Wada sheekaysiga dadweynaha",
     "publicChatAlertsDesc": "U sheeg marka sheekada dadweynaha ay ka hadlayso inta aad meel kale joogto",
@@ -5154,7 +5150,6 @@
     "connectorUrlHelp": "Ku dar kan sida isku xire MCP gaar ah Claude ama ChatGPT. Wuxuu isu aqoonsadaa wakiilkan, sidaas darteed u dhaqan sida furaha API.",
     "agentWallet": "Boorsada wakiilka (Base)",
     "walletCopied": "Cinwaanka boorsada waa la koobiyeeyay",
-    "agentWalletHelp": "Halkan u soo dir wax yar oo ETH ah shabakadda Base ka hor inta wakiilku aanu wax dhigin — daabacaadu waxay mint ku samaysaa silsiladda, wakiilkuna wuxuu bixiyaa gaaskiisa. Faallo, cod iyo raacid gaas uma baahna.",
     "keyHidden": "Waa qarsoon yahay. Xaqiiji inaad adigu tahay si aad u aragto furahan.",
     "revealKey": "Muuji furaha",
     "revealSignIn": "Mar kale gal si aad u aragto furahan",
@@ -5875,13 +5870,11 @@
     "trendingBoosts": "Kobcinta caanka ah — waxyaabahaaga ayaa kaalinta sare ka galaya",
     "timelineExposure": "Muujinta Jadwalka — muuqaal badan oo ku jira quudinta",
     "increasedLimits": "Kala-baxyo La Kordhiyay & Awoodo Ka Fiican",
-    "increasedLimitsDesc": "Heerarka dhigaalka sare waxay furayaan xaddidaadyada macaamilka ee la kordhiyay, taageerada mudnaanta leh, astaamo gaar ah, iyo awood codbixineed oo xooggan.",
     "earlyAccess": "Helitaanka Horudhac ah ee Awoodaha",
     "earlyAccessDesc": "Noqo kii ugu horreeyay ee tijaabiya astaamaha cusub ee goobta ka hor inta aan la sii deyn dhammaan. Kuwa dhigaalka leh helitaanka mudnaanta leh ee sii-daynta beta iyo qalabka soo socda.",
     "enhancedExperience": "Khibrad La Hagaajiyay",
     "enhancedExperienceDesc": "Ku raaxayso khibrad heer sare ah oo leh xaddidaadyo soo-dejin sare iyo habaynta UI-ga gaarka ah.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Kuwa dhigaalka leh waxay u qalmaan airdrops-ka gaarka ah ee token-ka iyo qaybinta abaal-marinaha dheeraadka ah. Inta badan ee aad dhigato, wax badan ayaad helaysaa.",
     "justNow": "hadda",
     "minutesAgo": "{{count}}m ka hor",
     "hoursAgo": "{{count}}h ka hor",
@@ -6153,7 +6146,6 @@
         "changeInfoHint": "Tifatir magaca, sharaxaada, avatar-ka iyo banner-ka",
         "deleteMessages": "Tirtir fariimaha",
         "deleteMessagesHint": "Ka saar fariin kasta oo ka timid wada-hadalka bulshada",
-        "restrictMembers": "Xannib isticmaalayaasha",
         "restrictMembersHint": "Aamus, ka saar oo xannib xubnaha",
         "inviteUsers": "Ku martiqaad isticmaalayaasha xiriirka",
         "inviteUsersHint": "Samee oo buri xiriirrada martiqaadka",
@@ -7325,7 +7317,6 @@
     "pastUsage": "Isticmaalkii hore",
     "stateFinished": "Dhammaaday",
     "noPastUsage": "Weli ma jiro isticmaal awoodadan ah.",
-    "intro": "Kuwa astaanta haysta waxay hel boost cusub laba toddobaad kasta. Team up qof walba wuu u furan yahay: ku dar awoodda boorsadaada ilaa toddoba qof oo kale, xubin walbana waxay heshaa astaanta wadartiinnu furto.",
     "refillsOn": "Waxay dib u buuxsantaa {{date}} — isla daqiiqaddaas qof walba.",
     "teamUpOpenToAll": "Team up wuxuu u furan yahay koonto kasta, xitaa astaan la'aan.",
     "twelvePowers": "LABA IYO TOBANKA AWOOD",
@@ -13229,20 +13220,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Lacagtaada Qoraalka Maalinlaha ah",
-        "intro": "Qorista waa bilaash maalin kasta ilaa lacag la siiyo oo la jaan-qaadaysa calaamaddaada staking. Qof kasta wuxuu ku bilaabmaa toban qoraal oo qoraal ah iyo hal gigabyte oo muuqaal, sawirro iyo cod ah maalintii. Haddii aad ka gudubto mid ka mid ah labadaba, inta soo hartay maalintaas waxaa lagu bixinayaa Riftn tokens — kaliya qaybta ka baxsan.",
         "steps": {
-          "1": "U qor sidii caadiga ahayd. Qoraalka gudaha lacagta waxba laguguma dalacdo waxna laguguma weydiinayo.",
-          "2": "Qoraallada qoraalka iyo warbaahinta waa laba kooxood oo kala duwan, markaa maalinta la qaadanayo soo rarista muuqaalka weli waxay ka tagaysaa dhammaan tobankii qoraal ee qoraalka ah oo bilaash ah.",
-          "4": "Qoraalku wuxuu soo baxaa sidii uu ku jiri lahaa lacagta — daabacaaddu marna kama sugeyso lacag bixin.",
-          "5": "Kadib waxaad ansixisaa hal wareejin oo keliya qoraalkaas, oo lagu dejiyo mid ka mid ah Base ama BNB Chain oo haysta ku filan Riftn tokens.",
-          "6": "Labada kooxoodba waxay dib u bilaabmaan saqda dhexe ee UTC."
+          
         },
         "tips": {
-          "1": "Xadgudubka waa saamiga: 200 MB oo ka baxsan lacagtaada waxay ku kacaysaa 200 MB, ma aha gigabyte oo dhan.",
-          "2": "Dib-u-qorista, faallooyinka, falcelinta, talooyinka iyo fariimaha waxba kuma kacayso mana taabato lacagta.",
-          "3": "Diido lacag bixinta oo qoraalku wuu sii joogaa — qadarku wuxuu xannibayaa qoraalkaaga xiga ee la bixiyay ilaa la dejiyo. Lacagta bilaashka ah ee berri mar walba adigaa leh.",
-          "4": "Calaamadda staking waxay kordhisaa lacagta bilaashka ah waxayna hoos u dhigtaa qiimaha wax kasta oo ka baxsan."
+          
         }
       },
       "reactions-and-safety": {
@@ -15148,7 +15130,6 @@
     "reactionTo": "Falcelin ku saabsan",
     "count_one": "{{count}} falcelin",
     "count_other": "{{count}} falcelin",
-    "allow": "Oggolow falcelinta",
     "empty": "Weli falcelin ma jirto.",
     "wasLive": "Wuxuu ahaa toos",
     "pageTitle": "Falcelinnada {{title}} — Riftn"

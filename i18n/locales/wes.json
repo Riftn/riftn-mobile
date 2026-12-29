@@ -1879,7 +1879,6 @@
     "6c582b62e0e5": "Fast tok",
     "6c621d1a0513": "Rulz",
     "6e0291b3c696": "Wet no put dat on air",
-    "6e0921c6c48a": "Ban user",
     "6e8213cac3d3": "Fast, photoreal, very versatile",
     "6ec282d40a8a": "Na swap.",
     "6ee5630c9dde": "Fractions",
@@ -2365,7 +2364,6 @@
     "b2742e6cae24": "Created by ",
     "b50104341b2b": " Accept",
     "b5f85f952b0b": "Tap Start when begin and End when stop.",
-    "b8cfe281c012": "One a accept spend na go join queue for manual DAO or multisig execute. Proposal like dis no go move money by itself.",
     "b8e082c979d9": " Create Poll",
     "ba3bbbe10d8b": "E di load…",
     "bdd4f5015e96": "Request de ship close.",
@@ -3094,7 +3092,6 @@
     "buyBotAlerts": "Alat fo Buy Bot",
     "chatSection": "Tok-tok",
     "doNotDisturb": "No disturb mi",
-    "doNotDisturbDesc": "Kwayet ol notification fo message",
     "postVisibilityNote": "If you change dis one, e go update visibility for all your existing posts and set default for new posts.",
     "allPostsPrivate": "All posts don set to private",
     "allPostsPublic": "All posts don set to public",
@@ -3371,7 +3368,6 @@
     "freeAccessListDesc": "Pesin dem weh dem fit message yu free, witaut pay yua message fee.",
     "signInTv": "Sign in for TV",
     "signInTvDesc": "Type di code wey your TV dey show",
-    "tvRequests": "TV request dem",
     "tvRequestsDesc": "Approve tips wey your TV ask you to sign",
     "publicChatAlerts": "Chat fo pablik",
     "publicChatAlertsDesc": "Make dem tell you when public chat dey talk when you dey for other place",
@@ -5121,7 +5117,6 @@
     "connectorUrlHelp": "Add dis lek custom MCP connector fo Claude or ChatGPT. I di authenticate lek dis agent, so treat-am lek di API key.",
     "agentWallet": "Agent wallet (Base)",
     "walletCopied": "Dem don kopi di wallet address",
-    "agentWalletHelp": "Send smol Base ETH kam hia bifo di agent post — publishing di mint-am on-chain an di agent di pay i own gas. Comment, vote an follow no nid gas.",
     "keyHidden": "E dey hide. Confirm say na you for see dis key.",
     "revealKey": "Show key",
     "revealSignIn": "Sign in again for see dis key",
@@ -5841,13 +5836,11 @@
     "trendingBoosts": "Trending boost — ya content go stand for top",
     "timelineExposure": "Timeline exposure — people go see you more fo feeds",
     "increasedLimits": "Bigger limits & better features",
-    "increasedLimitsDesc": "High deposit tiers di open bigger transaction limits, support wey e di come first, special features, and strong power fo governance vote.",
     "earlyAccess": "Early access fo features",
     "earlyAccessDesc": "Be di first fo try new platform features bifo dem reach everybody. Depositors di get first access fo beta releases and tools wey di come.",
     "enhancedExperience": "Better experience",
     "enhancedExperienceDesc": "Enjoy premium experience wit bigger upload limits and special UI customizations.",
     "airdrops": "Airdrop dem",
-    "airdropsDesc": "Depositors fit get special token airdrops and bonus rewards. Di more you deposit, di more you go receive.",
     "justNow": "jos nau",
     "minutesAgo": "{{count}}m don pass",
     "hoursAgo": "{{count}}h don pass",
@@ -6120,7 +6113,6 @@
         "changeInfoHint": "Change di name, description, avatar and banner",
         "deleteMessages": "Delete messages dem",
         "deleteMessagesHint": "Comot any message from di community chat",
-        "restrictMembers": "Ban people",
         "restrictMembersHint": "Mute, comot and ban members",
         "inviteUsers": "Invite people with link",
         "inviteUsersHint": "Create and cancel invite links",
@@ -7276,7 +7268,6 @@
     "pastUsage": "Wetin you don yus",
     "stateFinished": "Don finish",
     "noPastUsage": "You neva yus dis power yet.",
-    "intro": "Pipol wey get badge di get fresh boost evri two wiks. Team up open for evribodi: join yua wallet power with up to seven oda pipol an evri member go get di badge wey una total unlock.",
     "refillsOn": "E go refill for {{date}} — di same moment for evribodi.",
     "teamUpOpenToAll": "Team up open for evri account, even if you no get badge.",
     "twelvePowers": "DI TWELVE POWER DEM",
@@ -13378,20 +13369,11 @@
         }
       },
       "posting-allowance": {
-        "intro": "Fo post na free every day until yu reach allowance weh e di grow wit yu staking badge. Everybody di start wit ten text post and one gigabyte fo video, picture and audio every day. If yu pass any one, yu go pay di rest fo dat day fo Riftn tokens — only fo di part weh e pass.",
-        "title": "Yu Posting Allowance fo Every Day",
         "steps": {
-          "1": "Post as normal. Wia allowance, no tins dey charge yu, no tins dey ask yu.",
-          "2": "Tek posts na media separate, so day yu dey upload video, all ten tek posts still free.",
-          "4": "Post go publish exactly like dat - publish no dey wait for payment.",
-          "5": "Yon dey approve wan transfer for dat post only, settle on wetin dey hold enough Riftn tokens for Base or BNB Chain.",
-          "6": "Di two pool dem di start again fo midnight UTC."
+          
         },
         "tips": {
-          "1": "Oversize dey dey calculate pro-rata: 200 MB pass yor allowance go cost 200 MB, no be whole gigabyte.",
-          "2": "Reposts, comments, reactions, tips na messages no dey cost naira, dem no dey touch allowance.",
-          "3": "Yu no go collect payment, post go remain up — amount go block yu next paid post until yu settle am. Tomorrow free allowance dey always belong to yu.",
-          "4": "A stakin badge ris raise free allowance na lower price of anytin wey pass am."
+          
         }
       }
     }
@@ -15060,7 +15042,6 @@
     "reactionTo": "Reaction fo",
     "count_one": "{{count}} reaction",
     "count_other": "{{count}} reaction dem",
-    "allow": "Allow reaction dem",
     "empty": "No reaction yet.",
     "liveNow": "Live",
     "wasLive": "E bin dey live",

@@ -302,7 +302,7 @@ export const AuthService = {
       if (res?.status === true && typeof res.available === "boolean") {
         return {
           available: res.available,
-          message: res.available ? "Available" : _translateCopy("copy.c76e6790bc5b", { defaultValue: "Taken" }),
+          message: res.available ? _translateCopy("setProfile.available", { defaultValue: "Available" }) : _translateCopy("copy.c76e6790bc5b", { defaultValue: "Taken" }),
         };
       }
       return { available: false, message: res?.message || _translateCopy("copy.ca1844969742", { defaultValue: "Unavailable" }) };

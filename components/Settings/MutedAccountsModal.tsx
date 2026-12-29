@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import EmptyArt from '../ui/EmptyArt';
 import GlassModal from '../ui/GlassModal';
+import Icon from '../ui/Icon';
 import LoadErrorState from '../ui/LoadErrorState';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import NameBadge from '../common/NameBadge';
@@ -13,6 +14,7 @@ import HidePersonSheet from '../Hide/HidePersonSheet';
 import type { HidePerson } from '../Hide/HidePersonPanel';
 import { getAvatarUrl } from '../../libs/misc';
 import { personName } from '../../libs/person-name';
+import { onwardChevron, useRtlRows } from '../../libs/rtl-rows';
 import { getHiddenPeople, HIDDEN_PEOPLE_KEY, type HiddenPerson } from '../../services/person-view.service';
 
 const NOBODY: HiddenPerson[] = [];
@@ -23,6 +25,7 @@ const NOBODY: HiddenPerson[] = [];
  */
 export default function MutedAccountsModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const [person, setPerson] = useState<HidePerson | null>(null);
   const { data: people = NOBODY, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: [HIDDEN_PEOPLE_KEY],
@@ -35,7 +38,13 @@ export default function MutedAccountsModal({ visible, onClose }: { visible: bool
     const picture = getAvatarUrl(item.avatarImageUrl || '');
     const name = personName(item as any);
     return (
-      <View className="px-4 py-3 flex-row items-center">
+      <TouchableOpacity
+        className="px-4 py-3 flex-row items-center"
+        onPress={() => setPerson({ address: item.address, name })}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('hidePerson.change')} ${name}`}
+      >
         <PersonAvatar person={item as any} onLeave={onClose} uri={picture && picture !== 'default-avatar' ? picture : undefined} size={36} className="mr-3" name={name} />
         <View className="flex-1 min-w-0 mr-3">
           <View className="flex-row items-center">
@@ -44,17 +53,8 @@ export default function MutedAccountsModal({ visible, onClose }: { visible: bool
           </View>
           {item.username ? <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>@{item.username}</Text> : null}
         </View>
-        <TouchableOpacity
-          onPress={() => setPerson({ address: item.address, name })}
-          activeOpacity={0.8}
-          hitSlop={{ top: 8, bottom: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('hidePerson.change')} ${name}`}
-          className="bg-white/[0.06] border border-white/10 px-3 h-9 justify-center rounded-lg"
-        >
-          <Text className="text-white/80 text-xs font-semibold">{t('hidePerson.change')}</Text>
-        </TouchableOpacity>
-      </View>
+        <Icon name={onwardChevron(rtl)} size={18} color="#A1A1AA" />
+      </TouchableOpacity>
     );
   };
 

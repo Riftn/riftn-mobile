@@ -550,7 +550,6 @@
     "6c582b62e0e5": "Szybko",
     "6c621d1a0513": "zasady",
     "6e0291b3c696": "Nie mogłem włączyć tego do emisji",
-    "6e0921c6c48a": "Zablokuj użytkowników",
     "6e8213cac3d3": "Szybkie, fotorealne, bardzo elastyczne",
     "6ec282d40a8a": "Zamiana",
     "6ee5630c9dde": "Dziewięćdziałki",
@@ -2427,7 +2426,6 @@
     "b2742e6cae24": "Stworzone przez ",
     "b50104341b2b": " Zaakceptuj",
     "b5f85f952b0b": "Dotknij Rozpoczęcie, gdy zacznie się, i Koniec, gdy się zakończy.",
-    "b8cfe281c012": "Zaakceptowane wydatki są kolejkowane do ręcznego wykonania przez DAO lub multisig. Ta propozycja nigdy nie przenosi funduszy sama z siebie.",
     "b8e082c979d9": " Twórz Ankietę",
     "ba3bbbe10d8b": "Ładowanie…",
     "bdd4f5015e96": "Zamknij wysłane powiadomienie o żądaniu",
@@ -3187,7 +3185,6 @@
     "buyBotAlerts": "Alerty buy bota",
     "chatSection": "Czat",
     "doNotDisturb": "Nie przeszkadzać",
-    "doNotDisturbDesc": "Wycisz wszystkie powiadomienia o wiadomościach",
     "postVisibilityNote": "Zmiana tego zaktualizuje widoczność wszystkich Twoich istniejących postów i ustawi domyślną dla nowych postów.",
     "allPostsPrivate": "Wszystkie posty ustawione jako prywatne",
     "allPostsPublic": "Wszystkie posty ustawione jako publiczne",
@@ -3465,7 +3462,6 @@
     "freeAccessListDesc": "Użytkownicy, którzy mogą pisać do Ciebie za darmo, z pominięciem opłaty za wiadomość.",
     "signInTv": "Zaloguj się na telewizorze",
     "signInTvDesc": "Wpisz kod wyświetlany na telewizorze",
-    "tvRequests": "Żądania z telewizora",
     "tvRequestsDesc": "Zatwierdzaj napiwki, o których podpisanie prosi telewizor",
     "publicChatAlerts": "Czat publiczny",
     "publicChatAlertsDesc": "Otrzymuj informacje, gdy czat publiczny mówi, podczas gdy jesteś gdzie indziej",
@@ -5201,7 +5197,6 @@
     "connectorUrlHelp": "Dodaj to jako własny konektor MCP w Claude lub ChatGPT. Uwierzytelnia się jako ten agent, więc traktuj go jak klucz API.",
     "agentWallet": "Portfel agenta (Base)",
     "walletCopied": "Skopiowano adres portfela",
-    "agentWalletHelp": "Wyślij tu niewielką ilość ETH na Base, zanim agent opublikuje post, publikowanie mintuje on-chain, a agent płaci własny gaz. Komentowanie, głosowanie i obserwowanie nie wymagają gazu.",
     "keyHidden": "Ukryty. Potwierdź, że to Ty, aby zobaczyć ten klucz.",
     "revealKey": "Pokaż klucz",
     "revealSignIn": "Zaloguj się ponownie, aby zobaczyć ten klucz",
@@ -5922,13 +5917,11 @@
     "trendingBoosts": "Wzmocnienie w trendach, Twoje treści wyżej",
     "timelineExposure": "Ekspozycja na osi czasu: większa widoczność w kanałach",
     "increasedLimits": "Wyższe limity i lepsze funkcje",
-    "increasedLimitsDesc": "Wyższe progi wpłat odblokowują większe limity transakcji, priorytetowe wsparcie, ekskluzywne funkcje i mocniejszy głos w zarządzaniu.",
     "earlyAccess": "Wcześniejszy dostęp do funkcji",
     "earlyAccessDesc": "Testuj nowe funkcje przed wszystkimi. Osoby wpłacające mają pierwszeństwo w dostępie do wersji beta i nadchodzących narzędzi.",
     "enhancedExperience": "Lepsze doświadczenie",
     "enhancedExperienceDesc": "Korzystaj z wersji premium z wyższymi limitami przesyłania i ekskluzywnymi motywami interfejsu.",
     "airdrops": "Airdropy",
-    "airdropsDesc": "Osoby wpłacające mogą otrzymać ekskluzywne airdropy tokenów i dodatkowe wypłaty nagród. Im więcej wpłacisz, tym więcej dostaniesz.",
     "justNow": "przed chwilą",
     "minutesAgo": "{{count}} min temu",
     "hoursAgo": "{{count}} godz. temu",
@@ -6202,7 +6195,6 @@
         "changeInfoHint": "Edytuj nazwę, opis, awatar i baner",
         "deleteMessages": "Usuń wiadomości",
         "deleteMessagesHint": "Usuń dowolną wiadomość z czatu społeczności",
-        "restrictMembers": "Zbanuj użytkowników",
         "restrictMembersHint": "Wycisz, usuń i zbanuj członków",
         "inviteUsers": "Zaproś użytkowników przez link",
         "inviteUsersHint": "Twórz i cofaj linki zaproszeń",
@@ -7381,7 +7373,6 @@
     "pastUsage": "Wcześniejsze użycia",
     "stateFinished": "Zakończone",
     "noPastUsage": "Ta moc nie była jeszcze używana.",
-    "intro": "Posiadacze odznaki co dwa tygodnie dostają świeże boosty. Team up jest otwarty dla wszystkich: połącz moc portfela z maksymalnie siedmioma innymi, a każdy członek dostaje odznakę, którą odblokowuje wasza suma.",
     "refillsOn": "Uzupełnia się {{date}}, w tej samej chwili dla wszystkich.",
     "teamUpOpenToAll": "Team up jest otwarty dla każdego konta, nawet bez odznaki.",
     "twelvePowers": "DWANAŚCIE MOCY",
@@ -13397,20 +13388,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Twój dzienny limit publikowania",
-        "intro": "Publikowanie jest bezpłatne każdego dnia do limitu, który skaluje się wraz z Twoją odznaką stakingową. Każdy zaczyna z dziesięcioma postami tekstowymi i jednym gigabajtem wideo, obrazów i audio dziennie. Przekrocz jedno z nich, a reszta tego dnia będzie płatna w tokenach Riftn, tylko za część, która przekracza limit.",
         "steps": {
-          "1": "Publikuj normalnie. W ramach limitu nic nie jest pobierane i nic od Ciebie nie jest wymagane.",
-          "2": "Posty tekstowe i media to oddzielne pule, więc dzień spędzony na przesyłaniu wideo nadal pozostawia wszystkie dziesięć postów tekstowych bezpłatnych.",
-          "4": "Post publikuje się dokładnie tak, jakby był w ramach limitu, publikacja nigdy nie czeka na płatność.",
-          "5": "Następnie zatwierdzasz jeden przelew tylko dla tego posta, rozliczany na podstawie tego, czy Base, czy BNB Chain posiada wystarczającą ilość tokenów Riftn.",
-          "6": "Obie pule resetują się o północy UTC."
+          
         },
         "tips": {
-          "1": "Nadwyżka jest proporcjonalna: 200 MB ponad limit kosztuje 200 MB, a nie cały gigabajt.",
-          "2": "Reposty, komentarze, reakcje, napiwki i wiadomości nic nie kosztują i nigdy nie zużywają limitu.",
-          "3": "Odrzuć płatność, a post pozostanie opublikowany, kwota po prostu blokuje Twój następny płatny post, dopóki nie zostanie rozliczona. Jutrzejszy darmowy limit jest zawsze Twój.",
-          "4": "Odznaka stakingowa zwiększa darmowy limit i obniża cenę wszystkiego, co go przekracza."
+          
         }
       },
       "reactions-and-safety": {
@@ -15287,7 +15269,6 @@
     "reactionTo": "Reakcja na",
     "count_one": "{{count}} reakcja",
     "count_other": "{{count}} reakcji",
-    "allow": "Zezwalaj na reakcje",
     "pageTitle": "Reakcje na {{title}}, Riftn",
     "empty": "Brak reakcji.",
     "wasLive": "Było na żywo"

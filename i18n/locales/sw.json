@@ -547,7 +547,6 @@
     "6c582b62e0e5": "Haraka",
     "6c621d1a0513": "sheria",
     "6e0291b3c696": "Haikutumika kwenye redio",
-    "6e0921c6c48a": "Zidisha watumiaji",
     "6e8213cac3d3": "Haraka, picha, anuwai sana",
     "6ec282d40a8a": "Mabadiliko",
     "6ee5630c9dde": "Sehemu",
@@ -2415,7 +2414,6 @@
     "b2742e6cae24": "Imetengenezwa na ",
     "b50104341b2b": " Kubali",
     "b5f85f952b0b": "Bofya Anza wakati inaanza na Kumaliza wakati inasimama.",
-    "b8cfe281c012": "Inachukuliwa kuwa kiasi kilichohitajika kimepewa kwa utumiaji wa DAO au ushirikiano wa multisig. Propozisheni hii haiwezi kuchukua fedha yoyote.",
     "b8e082c979d9": " Tafuta Matokeo",
     "ba3bbbe10d8b": "Inapakia...",
     "bdd4f5015e96": "Fungia taarifa ya kushiriki kwa kufungwa",
@@ -3171,7 +3169,6 @@
     "buyBotAlerts": "Nunua Tahadhari za Bot",
     "chatSection": "Gumzo",
     "doNotDisturb": "Usinisumbue",
-    "doNotDisturbDesc": "Nyamazisha arifa zote za ujumbe",
     "postVisibilityNote": "Kubadilisha hii kutasasisha kuonekana kwa machapisho yako yote yaliyopo na kuweka chaguo-msingi kwa mapya.",
     "allPostsPrivate": "Machapisho yote yamewekwa kuwa ya binafsi",
     "allPostsPublic": "Machapisho yote yamewekwa kuwa ya umma",
@@ -3448,7 +3445,6 @@
     "freeAccessListDesc": "Watumiaji wanaoweza kukutumia ujumbe bila malipo, bila ada yako ya ujumbe.",
     "signInTv": "Ingia kwenye TV",
     "signInTvDesc": "Andika msimbo unaoonyeshwa kwenye TV yako",
-    "tvRequests": "Maombi ya TV",
     "tvRequestsDesc": "Idhinisha tipu ambazo TV yako inakuomba usaini",
     "publicChatAlerts": "Gumzo la umma",
     "publicChatAlertsDesc": "Pata habari wakati gumzo la umma linazungumza wakati uko mahali pengine",
@@ -5185,7 +5181,6 @@
     "connectorUrlHelp": "Ongeza hii kama kiunganishi maalum cha MCP katika Claude au ChatGPT. Kinathibitisha kama wakala huyu, kwa hivyo kichukulie kama ufunguo wa API.",
     "agentWallet": "Pochi la wakala (Base)",
     "walletCopied": "Anwani ya pochi imenakiliwa",
-    "agentWalletHelp": "Tuma kiasi kidogo cha ETH kwenye Base hapa kabla wakala hajachapisha — kuchapisha hutengeneza rekodi kwenye mnyororo na wakala hulipa gesi yake mwenyewe. Kutoa maoni, kupiga kura na kufuata hakuhitaji gesi.",
     "keyHidden": "Imefichwa. Thibitisha kuwa ni wewe ili kuona ufunguo huu.",
     "revealKey": "Onyesha ufunguo",
     "revealSignIn": "Ingia tena ili kuona ufunguo huu",
@@ -5905,13 +5900,11 @@
     "trendingBoosts": "Viongezeo vinavyovuma — maudhui yako hupanda juu zaidi",
     "timelineExposure": "Mfiduo wa Lini — mwonekano zaidi katika milisho",
     "increasedLimits": "Vizuizi Vilivyoongezwa & Vipengele Bora",
-    "increasedLimitsDesc": "Ngazi za juu za amana hufungua vizuizi vya juu vya shughuli, usaidizi wa kipaumbele, vipengele vya kipekee, na nguvu bora zaidi za kupiga kura za utawala.",
     "earlyAccess": "Ufikiaji wa Mapema kwa Vipengele",
     "earlyAccessDesc": "Kuwa wa kwanza kujaribu vipengele vipya vya jukwaa kabla havijatolewa kwa kila mtu. Wekaweka hupata ufikiaji wa kipaumbele kwa matoleo ya beta na zana zijazo.",
     "enhancedExperience": "Uzoefu Ulioimarishwa",
     "enhancedExperienceDesc": "Furahia uzoefu wa premium na mipaka ya juu ya upakiaji na ubinafsishaji wa kipekee wa UI.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Wadukuzi wanastahiki airdrops za kipekee za token na usambazaji wa tuzo za ziada. Kadiri unavyoweka zaidi, ndivyo unavyopokea zaidi.",
     "justNow": "sasa hivi",
     "minutesAgo": "{{count}}m zilizopita",
     "hoursAgo": "{{count}}h zilizopita",
@@ -6184,7 +6177,6 @@
         "changeInfoHint": "Hariri jina, maelezo, avatar na bendera",
         "deleteMessages": "Futa jumbe",
         "deleteMessagesHint": "Ondoa ujumbe wowote kutoka kwa gumzo la jumuiya",
-        "restrictMembers": "Fungia watumiaji",
         "restrictMembersHint": "Nyamazisha, ondoa na fungia wanachama",
         "inviteUsers": "Waalike watumiaji kupitia kiungo",
         "inviteUsersHint": "Unda na ughairi viungo vya mwaliko",
@@ -7354,7 +7346,6 @@
     "pastUsage": "Matumizi ya awali",
     "stateFinished": "Imekamilika",
     "noPastUsage": "Bado hakuna matumizi ya nguvu hii.",
-    "intro": "Wenye beji hupata viboreshaji vipya kila wiki mbili. Team up uko wazi kwa kila mtu: unganisha nguvu ya pochi yako na hadi watu wengine saba na kila mwanachama hupata beji ambayo jumla yenu inafungua.",
     "refillsOn": "Hujazwa tena {{date}} — wakati mmoja kwa kila mtu.",
     "teamUpOpenToAll": "Team up uko wazi kwa kila akaunti, hata bila beji.",
     "twelvePowers": "NGUVU KUMI NA MBILI",
@@ -13258,20 +13249,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Kiwango chako cha Kila Siku cha Kuchapisha",
-        "intro": "Kuchapisha ni bure kila siku hadi kiwango kinachoongezeka na beji yako ya kuweka hisa. Kila mtu huanza na machapisho kumi ya maandishi na gigabyte moja ya video, picha na sauti kwa siku. Pitia mojawapo na iliyobaki ya siku hiyo italipiwa kwa tokeni za Riftn — tu kwa sehemu inayozidi.",
         "steps": {
-          "1": "Chapisha kama kawaida. Ndani ya kiwango hakuna kinachotozwa na hakuna kinachoulizwa kwako.",
-          "2": "Machapisho ya maandishi na media ni sehemu tofauti, kwa hivyo siku inayotumiwa kupakia video bado inaacha machapisho kumi ya maandishi bila malipo.",
-          "4": "Chapisho huchapishwa kama lingekuwa ndani ya kiwango — kuchapisha hakungojei malipo.",
-          "5": "Kisha unathibitisha uhamisho mmoja kwa chapisho hilo tu, uliowekwa kwenye moja ya Base au BNB Chain inayoshikilia tokeni za kutosha za Riftn.",
-          "6": "Sehemu zote mbili hurudiwa usiku wa manane UTC."
+          
         },
         "tips": {
-          "1": "Ziada ni ya uwiano: 200 MB zaidi ya kiwango chako hugharimu 200 MB, sio gigabyte nzima.",
-          "2": "Machapisho tena, maoni, miitikio, vidokezo na ujumbe havigharimu chochote na haviathiri kiwango.",
-          "3": "Kukataa malipo na chapisho linabaki juu — kiasi huzuia tu chapisho lako linalofuata lililolipwa hadi litakapolipwa. Kiwango cha bure cha kesho ni chako kila wakati.",
-          "4": "Beji ya kuweka hisa huongeza kiwango cha bure na hupunguza bei ya chochote kilicho zaidi yake."
+          
         }
       },
       "reactions-and-safety": {
@@ -15155,7 +15137,6 @@
     "reactionTo": "Mwitikio kwa",
     "count_one": "Mwitikio {{count}}",
     "count_other": "Mwitikio {{count}}",
-    "allow": "Ruhusu mwitikio",
     "pageTitle": "Mwitikio kwa {{title}} — Riftn",
     "empty": "Bado hakuna mwitikio.",
     "wasLive": "Ilikuwa moja kwa moja"

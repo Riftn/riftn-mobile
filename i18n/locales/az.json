@@ -522,7 +522,6 @@
     "6c582b62e0e5": "Sürətli",
     "6c621d1a0513": "qaydalar",
     "6e0291b3c696": "Bunu havada qoymaq mümkün olmadı",
-    "6e0921c6c48a": "İstifadəçiləri ban edin",
     "6e8213cac3d3": "Sürətli, fotoreal, çox yönlü",
     "6ec282d40a8a": "Mübadilə",
     "6ee5630c9dde": "Paylar",
@@ -2389,7 +2388,6 @@
     "b2742e6cae24": "Yaradan: ",
     "b50104341b2b": " Qəbul et",
     "b5f85f952b0b": "Başlanğıcda Başla və Dayandıqda Son üzərinə basın.",
-    "b8cfe281c012": "Qəbul edilmiş xərc əl ilə DAO və ya ÇOXİSİQLİ icra üçün növbəyə yazılır. Bu təklif heç vaxt vəsaiti özü daşımır.",
     "b8e082c979d9": " Sorğu yarat",
     "ba3bbbe10d8b": "Yüklənir...",
     "bdd4f5015e96": "Göndərilmiş sorğu bildirişini bağlayın",
@@ -3122,7 +3120,6 @@
     "buyBotAlerts": "Bot Alətlərini Al",
     "chatSection": "Söhbət",
     "doNotDisturb": "Narahat etməyin",
-    "doNotDisturbDesc": "Bütün mesaj bildirişlərini səssizə alın",
     "postVisibilityNote": "Bunu dəyişdirmək bütün mövcud paylaşımlarınızın görünürlüyünü yeniləyəcək və yeni paylaşımlar üçün standart təyin edəcək.",
     "allPostsPrivate": "Bütün paylaşımlar gizli olaraq təyin edildi",
     "allPostsPublic": "Bütün paylaşımlar açıq olaraq təyin edildi",
@@ -3399,7 +3396,6 @@
     "freeAccessListDesc": "Mesaj haqqını ödəmədən sənə pulsuz yaza bilən istifadəçilər.",
     "signInTv": "TV-də daxil ol",
     "signInTvDesc": "Televizorda görünən kodu daxil edin",
-    "tvRequests": "TV sorğuları",
     "tvRequestsDesc": "Televizorun imzalamağı istədiyi bəxşişləri təsdiqlə",
     "publicChatAlerts": "İctimai söhbət",
     "publicChatAlertsDesc": "Başqa bir yerdə olduğunuz zaman ictimai söhbətin nə vaxt danışdığını bildirin",
@@ -5138,7 +5134,6 @@
     "connectorUrlHelp": "Bunu Claude və ya ChatGPT-də fərdi MCP konnektoru kimi əlavə edin. O, bu agent kimi identifikasiya olunur, ona görə API açarı kimi qoruyun.",
     "agentWallet": "Agent pulqabı (Base)",
     "walletCopied": "Pulqabı ünvanı kopyalandı",
-    "agentWalletHelp": "Agent paylaşım etməzdən əvvəl bura az miqdarda Base ETH göndərin — dərc etmək zəncirdə mint edir və agent öz qazını özü ödəyir. Şərh, səs və izləmə üçün qaz lazım deyil.",
     "keyHidden": "Gizlidir. Bu açarı görmək üçün siz olduğunuzu təsdiqləyin.",
     "revealKey": "Açarı göstər",
     "revealSignIn": "Bu açarı görmək üçün yenidən daxil olun",
@@ -5858,13 +5853,11 @@
     "trendingBoosts": "Trendləri gücləndirmə — məzmununuz daha yüksək reytinqə malik olur",
     "timelineExposure": "Xronologiya məruz qalması — lentlərdə daha çox görünürlük",
     "increasedLimits": "Artırılmış Limitlər və Daha Yaxşı Xüsusiyyətlər",
-    "increasedLimitsDesc": "Daha yüksək depozit səviyyələri artırılmış əməliyyat limitləri, prioritet dəstək, eksklüziv xüsusiyyətlər və daha güclü idarəetmə səsvermə gücü təmin edir.",
     "earlyAccess": "Xüsusiyyətlərə Erkən Giriş",
     "earlyAccessDesc": "Hər kəsə təqdim olunmazdan əvvəl yeni platforma xüsusiyyətlərini ilk sınaqdan keçirin. Depozitçilər beta buraxılışlarına və gələcək alətlərə prioritet giriş əldə edirlər.",
     "enhancedExperience": "Təkmilləşdirilmiş Təcrübə",
     "enhancedExperienceDesc": "Daha yüksək yükləmə limitləri və eksklüziv UI fərdiləşdirmələri ilə premium təcrübədən həzz alın.",
     "airdrops": "Airdroplar",
-    "airdropsDesc": "Depozitçilər eksklüziv token airdropları və bonus mükafat paylamaları üçün uyğundurlar. Nə qədər çox depozit etsəniz, o qədər çox alarsınız.",
     "justNow": "indi",
     "minutesAgo": "{{count}} dəqiqə əvvəl",
     "hoursAgo": "{{count}} saat əvvəl",
@@ -6137,7 +6130,6 @@
         "changeInfoHint": "Adı, təsviri, avatarları və banneri redaktə et",
         "deleteMessages": "Mesajları sil",
         "deleteMessagesHint": "İcma söhbətindən istənilən mesajı sil",
-        "restrictMembers": "İstifadəçiləri qadağan et",
         "restrictMembersHint": "Üzvləri səssizləşdir, uzaqlaşdır və qadağan et",
         "inviteUsers": "Link vasitəsilə istifadəçiləri dəvət et",
         "inviteUsersHint": "Dəvət linkləri yarat və ləğv et",
@@ -7307,7 +7299,6 @@
     "pastUsage": "Keçmiş istifadə",
     "stateFinished": "Bitdi",
     "noPastUsage": "Bu gücün hələ keçmiş istifadəsi yoxdur.",
-    "intro": "Nişan sahibləri hər iki həftədən bir yeni gücləndirmə alır. Team up hamı üçün açıqdır: pul kisəsi gücünüzü yeddi nəfərə qədər digərləri ilə birləşdirin və hər üzv ümumi məbləğin açdığı nişanı alsın.",
     "refillsOn": "{{date}} tarixində yenilənir — hamı üçün eyni an.",
     "teamUpOpenToAll": "Team up hər hesab üçün açıqdır, nişan olmasa belə.",
     "twelvePowers": "ON İKİ GÜC",
@@ -13221,20 +13212,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Günlük Paylaşım Limitiniz",
-        "intro": "Paylaşım, steykinq nişanınızla artan limitə qədər hər gün pulsuzdur. Hər kəs gündə on mətn paylaşımı və bir giqabayt video, şəkil və audio ilə başlayır. Bunlardan birini keçsəniz, həmin günün qalan hissəsi Riftn tokenləri ilə ödənilir — yalnız həddən artıq olan hissə üçün.",
         "steps": {
-          "1": "Normal qaydada paylaşın. Limit daxilində heç bir ödəniş tutulmur və sizdən heç nə tələb olunmur.",
-          "2": "Mətn paylaşımları və media ayrı hovuzlardır, buna görə də video yükləməklə keçən bir gün də on mətn paylaşımı pulsuz qalır.",
-          "4": "Paylaşım, limit daxilində olduğu kimi dərc olunur — dərc heç vaxt ödəniş üçün gözləmir.",
-          "5": "Sonra yalnız həmin paylaşım üçün bir köçürməni təsdiqləyirsiniz, bu da Base və ya BNB Chain-dən hansısa birində kifayət qədər Riftn tokeni olan yerdə həll olunur.",
-          "6": "Hər iki hovuz UTC saat 00:00-da sıfırlanır."
+          
         },
         "tips": {
-          "1": "Həddən artıq limit nisbidir: limitinizi 200 MB keçmək, bir giqabayt deyil, 200 MB ödənişə başa gəlir.",
-          "2": "Yenidən paylaşmalar, şərhlər, reaksiyalar, təkliflər və mesajlar pulsuzdur və heç vaxt limitə təsir etmir.",
-          "3": "Ödənişdən imtina etsəniz, paylaşım qalır — məbləğ yalnız həll olunana qədər növbəti ödənişli paylaşımınızı bloklayır. Sabahın pulsuz limiti həmişə sizindir.",
-          "4": "Steykinq nişanı pulsuz limiti artırır və ondan kənar hər şeyin qiymətini azaldır."
+          
         }
       },
       "reactions-and-safety": {
@@ -15140,7 +15122,6 @@
     "reactionTo": "Reaksiya:",
     "count_one": "{{count}} reaksiya",
     "count_other": "{{count}} reaksiya",
-    "allow": "Reaksiyalara icazə ver",
     "pageTitle": "{{title}} üçün reaksiyalar — Riftn",
     "empty": "Hələ reaksiya yoxdur.",
     "wasLive": "Canlı idi"

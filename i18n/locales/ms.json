@@ -519,7 +519,6 @@
     "6c582b62e0e5": "Pantas",
     "6c621d1a0513": "peraturan",
     "6e0291b3c696": "Tidak dapat menayangkan itu",
-    "6e0921c6c48a": "Blok pengguna",
     "6e8213cac3d3": "Cepat, fotoreal, sangat serba boleh",
     "6ec282d40a8a": "Tukar",
     "6ee5630c9dde": "Bahagian",
@@ -2391,7 +2390,6 @@
     "b2742e6cae24": "Diciptakan oleh ",
     "b50104341b2b": " Terima",
     "b5f85f952b0b": "Tap Mulakan apabila ia bermula dan Akhir apabila ia tamat.",
-    "b8cfe281c012": "Sebuah pengeluaran yang diterima disusun untuk eksekusi manual DAO atau multisig. Proposal ini tidak pernah memindahkan wang sendiri.",
     "b8e082c979d9": " Cipta Pengundian",
     "ba3bbbe10d8b": "Memuat…",
     "bdd4f5015e96": "Tutup pemberitahuan permintaan yang dihantar",
@@ -3147,7 +3145,6 @@
     "buyBotAlerts": "Makluman Beli Bot",
     "chatSection": "Sembang",
     "doNotDisturb": "Jangan Ganggu",
-    "doNotDisturbDesc": "Senyapkan semua pemberitahuan mesej",
     "postVisibilityNote": "Menukar ini akan mengemas kini keterlihatan semua siaran anda yang sedia ada dan menetapkan lalai untuk siaran baharu.",
     "allPostsPrivate": "Semua siaran ditetapkan kepada peribadi",
     "allPostsPublic": "Semua siaran ditetapkan kepada awam",
@@ -3424,7 +3421,6 @@
     "freeAccessListDesc": "Pengguna yang boleh menghantar mesej kepada anda secara percuma tanpa yuran mesej anda.",
     "signInTv": "Log masuk di TV",
     "signInTvDesc": "Taip kod yang dipaparkan televisyen anda",
-    "tvRequests": "Permintaan TV",
     "tvRequestsDesc": "Luluskan tip yang televisyen minta anda tandatangani",
     "publicChatAlerts": "Sembang awam",
     "publicChatAlertsDesc": "Diberitahu apabila sembang awam sedang bercakap semasa anda berada di tempat lain",
@@ -5161,7 +5157,6 @@
     "connectorUrlHelp": "Tambah ini sebagai penyambung MCP tersuai dalam Claude atau ChatGPT. Ia mengesahkan sebagai ejen ini, jadi anggap seperti kunci API.",
     "agentWallet": "Dompet ejen (Base)",
     "walletCopied": "Alamat dompet disalin",
-    "agentWalletHelp": "Hantar sedikit ETH di rangkaian Base ke sini sebelum ejen menyiarkan — penerbitan akan mint atas rantai dan ejen membayar gasnya sendiri. Komen, undi dan ikut tidak memerlukan gas.",
     "keyHidden": "Tersembunyi. Sahkan bahawa ini anda untuk melihat kunci ini.",
     "revealKey": "Tunjukkan kunci",
     "revealSignIn": "Log masuk semula untuk melihat kunci ini",
@@ -5882,13 +5877,11 @@
     "trendingBoosts": "Peningkatan trending — kandungan anda mendapat kedudukan yang lebih tinggi",
     "timelineExposure": "Pendedahan garis masa — lebih banyak keterlihatan dalam suapan",
     "increasedLimits": "Had yang Ditingkatkan & Ciri yang Lebih Baik",
-    "increasedLimitsDesc": "Tingkat deposit yang lebih tinggi membuka kunci had urus niaga yang ditingkatkan, sokongan keutamaan, ciri eksklusif, dan kuasa pengundian tadbir urus yang lebih kukuh.",
     "earlyAccess": "Akses Awal kepada Ciri-ciri",
     "earlyAccessDesc": "Jadilah orang pertama yang mencuba ciri platform baharu sebelum ia dilancarkan kepada semua orang. Pendeposit mendapat akses keutamaan kepada keluaran beta dan alat yang akan datang.",
     "enhancedExperience": "Pengalaman Dipertingkatkan",
     "enhancedExperienceDesc": "Nikmati pengalaman premium dengan had muat naik yang lebih tinggi dan penyesuaian UI eksklusif.",
     "airdrops": "Titisan udara",
-    "airdropsDesc": "Pendeposit layak untuk mendapatkan titisan udara token eksklusif dan pengagihan ganjaran bonus. Semakin banyak anda mendepositkan, semakin banyak yang anda terima.",
     "justNow": "tadi",
     "minutesAgo": "{{count}} min lalu",
     "hoursAgo": "{{count}} jam lalu",
@@ -6161,7 +6154,6 @@
         "changeInfoHint": "Edit nama, penerangan, avatar dan sepanduk",
         "deleteMessages": "Padam mesej",
         "deleteMessagesHint": "Alih keluar sebarang mesej daripada sembang komuniti",
-        "restrictMembers": "Haramkan pengguna",
         "restrictMembersHint": "Bisukan, alih keluar dan haramkan ahli",
         "inviteUsers": "Jemput pengguna melalui pautan",
         "inviteUsersHint": "Cipta dan batalkan pautan jemputan",
@@ -7333,7 +7325,6 @@
     "pastUsage": "Penggunaan lalu",
     "stateFinished": "Selesai",
     "noPastUsage": "Belum ada penggunaan untuk kuasa ini.",
-    "intro": "Pemegang lencana mendapat boost baharu setiap dua minggu. Team up terbuka untuk semua: gabungkan kuasa dompet anda dengan sehingga tujuh orang lain dan setiap ahli mendapat lencana yang dibuka oleh jumlah anda.",
     "refillsOn": "Diisi semula pada {{date}} — saat yang sama untuk semua.",
     "teamUpOpenToAll": "Team up terbuka untuk setiap akaun, walaupun tanpa lencana.",
     "twelvePowers": "DUA BELAS KUASA",
@@ -13237,20 +13228,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Had Siaran Harian Anda",
-        "intro": "Penyiarannya percuma setiap hari sehingga had yang berskala dengan lencana pegangan anda. Semua orang bermula dengan sepuluh siaran teks dan satu gigabait video, imej dan audio setiap hari. Melebihi salah satu daripadanya dan sepanjang hari itu akan dibayar dalam token Riftn — hanya pada bahagian yang melebihi.",
         "steps": {
-          "1": "Siarkan seperti biasa. Dalam had tiada apa yang dikenakan dan tiada apa yang diminta daripada anda.",
-          "2": "Siaran teks dan media adalah kolam yang berasingan, jadi hari yang dihabiskan untuk memuat naik video masih meninggalkan sepuluh siaran teks percuma.",
-          "4": "Siaran diterbitkan sama seperti di dalam had — penerbitan tidak pernah menunggu pembayaran.",
-          "5": "Kemudian anda meluluskan satu pemindahan untuk siaran itu sahaja, diselesaikan pada sama ada Base atau BNB Chain yang memegang token Riftn yang mencukupi.",
-          "6": "Kedua-dua kolam ditetapkan semula pada tengah malam UTC."
+          
         },
         "tips": {
-          "1": "Lebihan adalah pro-rata: 200 MB melebihi had anda berharga 200 MB, bukan satu gigabait penuh.",
-          "2": "Siaran semula, ulasan, reaksi, petua dan mesej tidak dikenakan bayaran dan tidak pernah menyentuh had.",
-          "3": "Tolak pembayaran dan siaran itu kekal — jumlah itu hanya menyekat siaran berbayar anda yang seterusnya sehingga ia diselesaikan. Had percuma esok sentiasa milik anda.",
-          "4": "Lencana pegangan meningkatkan had percuma dan menurunkan harga apa-apa yang melebihi had itu."
+          
         }
       },
       "reactions-and-safety": {
@@ -15162,7 +15144,6 @@
     "reactionTo": "Reaksi kepada",
     "count_one": "{{count}} reaksi",
     "count_other": "{{count}} reaksi",
-    "allow": "Benarkan reaksi",
     "pageTitle": "Reaksi kepada {{title}} — Riftn",
     "empty": "Belum ada reaksi.",
     "wasLive": "Pernah siaran langsung"
