@@ -196,7 +196,9 @@ export default function PillHeader({
   // own line. A search page keeps its one line.
   const scroller = theme === "scroller";
   const stacked = scroller && !pillLine;
-  const bare = media || page;
+  // Both Legacy tones share the page backing. Keep Light's existing tab
+  // layout and let sheets choose their own material.
+  const bare = media || page || (!onSheet && solidTop != null);
   // Both media layouts use the shared light pass for their header ink.
   const ink = "#FFFFFF";
   const onScene = useSceneText();
@@ -228,10 +230,10 @@ export default function PillHeader({
         onLayout={onRestHeight ? ({ nativeEvent: { layout } }) => onRestHeight(layout.y + layout.height + bottomGap) : undefined}
         style={[
           styles.pill,
-          media || open ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
+          bare || open ? { borderRadius: 0 } : skin ? { borderRadius: corner } : isLight ? LIGHT_PILL_SHADOW : null,
         ]}
       >
-        {!open && !media && <FeedPillSurface />}
+        {!open && !bare && <FeedPillSurface />}
         <PageHeaderContext.Provider value>
           <Reanimated.View style={[styles.row, scroller && styles.scrollerRow, open && styles.openRow, contentStyle]}>
             {stacked ? <View style={styles.side} onLayout={(e) => setLeadWidth(Math.round(e.nativeEvent.layout.width))}>{showBack ? (

@@ -24,8 +24,8 @@ export function useSolidMain(): boolean {
 /**
  * Dark System's pages carry no boxes: a plain title, tabs as underlined words
  * and buttons as words on the black page (web's styles/legacy-open.css).
- * System Light, Colourful and every theme with a backdrop keep their pill, and
- * so does a dark room opened from System Light.
+ * System Light shares the flat header surface but keeps its own layout,
+ * buttons and tabs. Dark rooms and painted themes keep their own surfaces.
  */
 export function useOpenPage(): boolean {
   const { theme, themeChoice, skin, isLight } = useAppTheme();

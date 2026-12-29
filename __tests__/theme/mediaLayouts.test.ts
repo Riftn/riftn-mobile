@@ -106,8 +106,8 @@ it("keeps the first page independent of drag order and forwards Shorts from push
 it("keeps the secondary header, drawer and tab indicator out of the glass theme", () => {
   const header = source("components/page/PillHeader.tsx");
   expect(header).toContain('const media = theme === "scroller" || theme === "immersive"');
-  expect(header).toContain('const bare = media || page;');
-  expect(header).toContain('!open && !media && <FeedPillSurface />');
+  expect(header).toContain('const bare = media || page || (!onSheet && solidTop != null);');
+  expect(header).toContain('!open && !bare && <FeedPillSurface />');
   expect(header).toContain(') : iconUrl ? (');
   expect(header).not.toContain('iconUrl && !media');
   expect(header).toContain('!bare && <LinearGradient');
