@@ -6,8 +6,9 @@ import { useTranslation } from "react-i18next";
 
 import { ButtonLoader } from "../DeHubLoader";
 import Icon from "../ui/Icon";
+import { Moonlight } from "./Moonlight";
 
-export const STREET_NIGHT = "#070912";
+export const STREET_NIGHT = "#020513";
 
 interface Props {
   onBack?: () => void;
@@ -19,6 +20,8 @@ interface Props {
   top?: number;
   /** The page behind shows its own lights coming on: only Back and the name stay. */
   lit?: boolean;
+  /** Only the street opens under the moon. A game keeps its own picture and loader. */
+  moonlight?: boolean;
   /** In place of the mark, when the place could not be reached. */
   children?: React.ReactNode;
 }
@@ -27,11 +30,15 @@ interface Props {
  * The street before it is there: its own night, with its Back and its name
  * where the street puts them, so nothing moves when it arrives.
  */
-export default function StreetWait({ onBack, name, night = STREET_NIGHT, picture, top = 0, lit = false, children }: Props) {
+export default function StreetWait({ onBack, name, night = STREET_NIGHT, picture, top = 0, lit = false, moonlight = false, children }: Props) {
   const { t } = useTranslation();
   return (
     <View style={[styles.night, { paddingTop: top }]}>
-      {!lit && <Animated.View exiting={FadeOut.duration(220)} style={[StyleSheet.absoluteFill, { backgroundColor: night }]} />}
+      {!lit && (
+        <Animated.View exiting={FadeOut.duration(220)} style={[StyleSheet.absoluteFill, { backgroundColor: night }]} pointerEvents="none">
+          {moonlight && <Moonlight />}
+        </Animated.View>
+      )}
       {!!picture && (
         <>
           <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
@@ -44,7 +51,7 @@ export default function StreetWait({ onBack, name, night = STREET_NIGHT, picture
         </Pressable>
         <Text style={styles.name}>{name ?? t("nav.arcade")}</Text>
       </View>
-      {!lit && (
+      {!lit && (!moonlight || children != null) && (
         <Animated.View exiting={FadeOut.duration(220)} style={styles.mark} pointerEvents="box-none">
           {children ?? <ButtonLoader size={40} />}
         </Animated.View>

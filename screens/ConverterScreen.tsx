@@ -61,6 +61,9 @@ import {
 import { SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import GlassModal from '../components/ui/GlassModal';
 import SheetTitle from '../components/ui/SheetTitle';
+import MintChainSheet from '../components/common/MintChainSheet';
+import { markForMint, useConverterMint, wantsMint } from '../hooks/useConverterMint';
+import { getDefaultChainId } from '../libs/defaultChain';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import StatusNote from '../components/ui/StatusNote';
@@ -144,6 +147,8 @@ function ConverterSession() {
   const [reviewRotation, setReviewRotation] = useState<0 | 90 | 180 | 270>(0);
   const [reviewMuted, setReviewMuted] = useState(false);
   const [reviewMusic, setReviewMusic] = useState(false);
+  /** Off for every import until turned on. */
+  const [reviewMint, setReviewMint] = useState(false);
   const [reviewIsLive, setReviewIsLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [imports, setImports] = useState<ConverterImport[]>([]);
@@ -303,6 +308,8 @@ function ConverterSession() {
     return () => clearInterval(id);
   }, [hasLive, isSignedIn, refresh]);
 
+  const lateMint = useConverterMint(imports, reviewing !== null);
+
   const cancelling = useRef(new Set<string>());
   const [pendingCancels, setPendingCancels] = useState(new Set<string>());
   const handleCancel = useCallback(async (job: ConverterImport) => {
@@ -334,7 +341,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean }, retryId?: string) => {
+    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean }, retryId?: string) => {
       if (!mounted.current || submittingRef.current) return;
       submittingRef.current = true;
       setSubmitting(true);
@@ -353,6 +360,7 @@ function ConverterSession() {
           removeAudio: details?.removeAudio,
           category: details?.isMusic ? MUSIC_CATEGORY : undefined,
         });
+        if (details?.mint) await markForMint([jobId]);
         if (!mounted.current) return;
         if (retryId !== undefined && String(jobId) !== retryId) {
           setPrevious(current => new Set(current).add(retryId));
@@ -390,6 +398,7 @@ function ConverterSession() {
       setReviewRotation(0);
       setReviewMuted(false);
       setReviewMusic(isYouTubeMusicLink(rawUrl));
+      setReviewMint(false);
       setReviewIsLive(false);
       setReviewLoading(true);
       previewConverterImport(rawUrl)
@@ -588,7 +597,7 @@ function ConverterSession() {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: submitting }}
                 disabled={submitting}
-                onPress={() => void queueImport(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio, isMusic: job.isMusic }, id)}
+                onPress={() => void queueImport(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio, isMusic: job.isMusic, mint: wantsMint(id) }, id)}
                 hitSlop={6}
                 className="mt-1.5"
               >
@@ -617,7 +626,7 @@ function ConverterSession() {
       />
 
       {intake === 'podcast' ? (
-        <PodcastImportSection />
+        <PodcastImportSection onQueued={refresh} />
       ) : (
       <PageSection style={{ gap: 16 }}>
         <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-3">
@@ -813,10 +822,18 @@ function ConverterSession() {
                 ))}
               </View>
             )}
-            {mediaKind === 'video' && (
+            {(mediaKind === 'video' || DIGITAL_PURCHASES_ENABLED) && (
               <View className="-mx-4">
-                <SettingsToggleRow icon="Volume2" label={t('converter.keepSound')} value={!reviewMuted} onValueChange={(on) => setReviewMuted(!on)} />
-                <SettingsToggleRow icon="Music" label={t('converter.musicVideo')} value={reviewMusic} onValueChange={setReviewMusic} />
+                {mediaKind === 'video' && (
+                  <>
+                    <SettingsToggleRow icon="Volume2" label={t('converter.keepSound')} value={!reviewMuted} onValueChange={(on) => setReviewMuted(!on)} />
+                    <SettingsToggleRow icon="Music" label={t('converter.musicVideo')} value={reviewMusic} onValueChange={setReviewMusic} />
+                  </>
+                )}
+                {/* The iPhone app can't mint (App Store 3.1.1). */}
+                {DIGITAL_PURCHASES_ENABLED && (
+                  <SettingsToggleRow icon="Coins" label={t('postInfo.mintPost')} value={reviewMint} onValueChange={setReviewMint} />
+                )}
               </View>
             )}
             {reviewIsLive && (
@@ -844,6 +861,7 @@ function ConverterSession() {
                       rotation: mediaKind === 'video' ? reviewRotation : 0,
                       removeAudio: mediaKind === 'video' && reviewMuted,
                       isMusic: mediaKind === 'video' && reviewMusic,
+                      mint: DIGITAL_PURCHASES_ENABLED && reviewMint,
                     });
                   }
                 }}
@@ -858,6 +876,17 @@ function ConverterSession() {
           </View>
         </View>
       </GlassModal>
+
+      <MintChainSheet
+        visible={!!lateMint.ask}
+        onClose={lateMint.close}
+        defaultChainId={getDefaultChainId()}
+        postType={lateMint.ask?.postType}
+        isMinting={lateMint.isMinting}
+        onConfirm={(chainId, edition) => {
+          void lateMint.mint(lateMint.ask!.tokenId, chainId, chainId, edition).then(ok => { if (ok) lateMint.close(); });
+        }}
+      />
 
       <ScreenHeader title={t('converter.title')} icon="videos" />
       <FlatList

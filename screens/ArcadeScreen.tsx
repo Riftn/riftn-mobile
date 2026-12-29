@@ -258,7 +258,7 @@ const ArcadeScreen = () => {
     navigation.setOptions({ animation: "fade" });
     requestAnimationFrame(() => requestAnimationFrame(() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })));
   };
-  if (view === null) return <StreetWait onBack={leave} />;
+  if (view === null) return <StreetWait moonlight onBack={leave} />;
   return (
     <View style={styles.screen}>
       {view === "street" && able ? (
