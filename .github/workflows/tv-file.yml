@@ -7,7 +7,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +32,8 @@ jobs:
           EXPO_TV: '1'
           NODE_ENV: production
         run: |
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=2g' >> ~/.gradle/gradle.properties
           for i in 1 2 3 4 5; do ./gradlew --version --no-daemon && break; sleep $((i * 15)); done
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
       - name: Check it installs over the published file
