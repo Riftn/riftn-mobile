@@ -9,6 +9,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { agentTaskRequest, type AIAgent, type AgentTask, type AgentTaskAction } from '../services/agents.service';
 import { openInApp } from '../libs/links.utils';
 import { useTranslation } from 'react-i18next';
+import { shortDayTime } from '../libs/date.util';
 import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windowRange, type WindowAction, type WindowPreset } from '../libs/agent-task-window';
 import { requireAiConsent } from '../libs/ai-consent';
 import { formatCount } from '../libs/format-count';
@@ -70,7 +71,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       {task.swarm_id && <Text style={styles.muted}>{t('agents.tasks.swarmMember', { index: (task.swarm_index ?? 0) + 1, total: task.swarm_size })}</Text>}
       <Text style={styles.muted}>{t('agents.tasks.meta', { agent: agents.find(agent => agent.id === task.agent_id)?.name || 'agent', status: t(`agents.tasks.status.${task.status}`, { defaultValue: task.status }), total: task.completed_actions })}</Text>
       {task.message && <Text style={styles.text}>{task.message}</Text>}
-      {task.status === 'queued' && <Text style={styles.muted}>{t('agents.tasks.next', { time: new Date(task.next_run_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) })}</Text>}
+      {task.status === 'queued' && <Text style={styles.muted}>{t('agents.tasks.next', { time: shortDayTime(task.next_run_at) })}</Text>}
       <View style={styles.row}>
         {['queued', 'running'].includes(task.status) && <KitButton fit variant="quiet" label={t('agents.tasks.pause')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: 'pause' })} />}
         {['paused', 'failed'].includes(task.status) && <KitButton fit variant="quiet" label={task.needs_review ? t('agents.tasks.skip') : t('agents.tasks.resume')} disabled={control.isPending} onPress={() => control.mutate({ id: task.id, operation: task.needs_review ? 'skip' : 'resume' })} />}
@@ -81,7 +82,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
         {history.isLoading && <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0 }} />}
         {history.data?.actions.map(action => <View key={action.id} style={styles.card}>
           <Text style={styles.text}>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })}</Text>
-          <Text style={styles.muted}>{new Date(action.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text>
+          <Text style={styles.muted}>{shortDayTime(action.created_at)}</Text>
           {action.target !== 'single' && <Text selectable style={styles.muted}>{action.target}</Text>}
           {action.result?.content && <Text style={styles.text}>{action.result.content}</Text>}
           {action.result?.error && <Text style={styles.error}>{action.result.error}</Text>}

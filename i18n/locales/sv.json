@@ -375,7 +375,7 @@
     "2f7f38f2e370": "Varje slagen post är ett NFT som delas upp i bråkdelar. Skaparen börjar med alla av dem, vilket representerar 100% av innehållet.",
     "3010b02a4030": "Ett live-ljudrum där användare kan tala, lyssna och höja handen för att ansluta till konversationen.",
     "3098854985e6": "Strömmande Aggregation",
-    "30f5934e6249": "skriver...",
+    "30f5934e6249": "skriver…",
     "31198ffcdcba": "Vissa texter kunde inte översättas.",
     "31696badc2ca": "Misslyckades med att skicka recension",
     "31b471215872": "Rankinglista",
@@ -3007,7 +3007,6 @@
       "flat": "Platt"
     },
     "arrivalLook": {
-      "title": "Efter inloggning",
       "desc": "Det som spelas medan ditt konto laddas, innan din bild landar på sidan. På den här enheten.",
       "trace": "Spår",
       "tune": "Ställ in",
@@ -3297,7 +3296,6 @@
     "gasActive": "Aktiv",
     "gasOff": "Av",
     "gasSponsoredDesc": "Avgifter täcks av appen",
-    "gasImportedDesc": "Otillgängligt för importerade konton",
     "dataSaver": "Datsparare",
     "dataSaverDesc": "Minska användningen av bilder och video",
     "highQualityImages": "Bilder i hög kvalitet",
@@ -4341,7 +4339,6 @@
   },
   "leaderboard": {
     "title": "Topplista",
-    "subtitle": "Uppdateras automatiskt var 5:e minut",
     "holdings": "Innehav",
     "spent": "Spenderat",
     "earned": "Tjänat",
@@ -4824,7 +4821,6 @@
     "pairCodeExpired": "Den koden har löpt ut. Be tv: n om en ny.",
     "signedInOnTv": "Inloggad på din TV",
     "pairRefused": "Underkända",
-    "pairIntro": "Öppna Riftn på din tv och skriv in koden som visas här.",
     "pairNotFound": "Ingen tv väntar på den koden. Den kan ha gått ut — be TV: n om en ny.",
     "wantsToSignIn": "vill logga in som du",
     "pairWarning": "Godkänn endast detta om det är en tv du tittar på just nu. Godkänna tecken på den som håller den koden på ditt konto. Det kommer att kunna titta, gilla och följa — det kan inte spendera, och du kan logga ut när som helst från aktiva sessioner.",
@@ -5100,7 +5096,6 @@
       "hideActivity": "Dölj aktivitet",
       "instructions": "Instruktioner för agent",
       "latestActivity": "Visar de senaste 100 åtgärderna.",
-      "limits": "Ett dagligt inlägg och upp till 3 relevanta gilla-markeringar per uppgift. Alla agenter delar ett 20-minuters inläggslucka. Foton använder kontrollerade bildtexter; videor behöver en omslagsbild. Inläggen stannar under 500 tecken. Ingen gas om inte prägling; skrivning kan använda krediter.",
       "list": "Uppgifter",
       "meta": "@{{agent}} · {{status}} · Behandlad: {{total}}",
       "mode": "Uppgiftsläge",
@@ -5153,7 +5148,6 @@
         "categoryAll": "Alla kategorier",
         "categoryChoose": "Välj kategorier",
         "categoryHint": "Lägg till kategorierna skilt av kommatecken, upp till 20. En inlägg kan matcha vilken kategori som helst. Lämna tomma för alla.",
-        "categoryPlaceholder": "Exakt kategori namn",
         "dislike": "Avvisa",
         "filterHelp": "Lämna filter tomma för alla inlägg.",
         "last1h": "Senaste timmen",
@@ -6427,8 +6421,7 @@
       "any": "Valfri storlek",
       "enabled": "Publicera köpaviseringar",
       "minUsd": "Minsta köp att publicera",
-      "noToken": "Länka en token från gruppens sidhuvud (redigera, sedan Ticker) så visas varje köp i den här chatten.",
-      "unsupported": "${{symbol}} finns på en kedja eller pooltyp som köpbotten inte bevakar än. Stöds: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism och Avalanche (pooler i Uniswap v2/v3-stil)."
+      "noToken": "Länka en token från gruppens sidhuvud (redigera, sedan Ticker) så visas varje köp i den här chatten."
     }
   },
   "work": {
@@ -7610,7 +7603,6 @@
     "noteTwitch": "Endast annonsintäkter — utan subs och bits, som brukar vara den större delen.",
     "noteTiktok": "Creator Rewards. Ökänt lågt per visning; hela modellen bygger på skala.",
     "noteReels": "Bonusprogram är endast på inbjudan och har lagts ned gång på gång.",
-    "footnote": "Konkurrentsiffror är uppskattningar från publicerade branschintervall, inte uppmätta utbetalningar — verklig RPM varierar kraftigt beroende på nisch, publikland och tittartid, så redigera varje kurs för att matcha vad du faktiskt tjänar. Riftn-siffran är din verkliga dricksinkomst omvandlad till den aktuella tokenpriset, och exkluderar prenumerationer, PPV och butiksförsäljning. Visningar summeras från dina 100 senaste inlägg.",
     "tokenAmount": "{{amount}} polletter"
   },
   "sessions": {
@@ -8704,7 +8696,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokens används för att prenumerera på skapare, ge dricks till streamers eller låsa upp innehåll. Ju mer du har, desto lägre blir dina avgifter och desto fler superkrafter låser du upp, som trendförstärkningar i tidslinjen och verifieringsmärken.",
     "aboutInstantTitle": "Omedelbara betalningar",
-    "aboutInstantBody": "Med Stripe kan du köpa tokens omedelbart och sömlöst till vilket konto du än är inloggad på. Riftn gör tokens enkla och tillgängliga för alla. Om du behöver mer support, dyk bara upp i vår 24/7 live community-chatt och be om administratörssupport.",
     "aboutSecureTitle": "Säker gateway",
     "aboutSecureBody": "Alla betalningsuppgifter är krypterade och bearbetas säkert av Stripe. Vi kan inte komma åt eller lagra din känsliga information eller kortuppgifter, vilket ger dig maximal sinnesro.",
     "transfersSummary": "Översikt över överföringar",
@@ -9371,7 +9362,6 @@
       "spartans": "En sköldmur marscherar över strömmen.",
       "party": "Konfetti flyger och en discokula faller ner.",
       "gold3": "Skärmen blir guld och mynt regnar ner i 3 sekunder.",
-      "gold10": "Skärmen blir guld och mynt regnar ner i 10 sekunder.",
       "ultimate": "Varje firande på en gång – guld, konfetti, mynt och en trofé."
     },
     "ttsLabel": "Säg något högt",
@@ -10242,7 +10232,6 @@
       "rangeHint": "Varje fil lägger till en 2,2-sekunders Riftn-ändelse.",
       "exportingClips": "Exporterar klipp {{current}} av {{total}}",
       "archiveTooLarge": "Nedladdningen överstiger 512 MiB. Exportera färre klipp eller välj en lägre upplösning.",
-      "gifHint": "Loopande animering utan ljud. Upp till 60 sekunder, 640 pixlar och 15 fps. Inkluderar din logotyp som slutar.",
       "gifTooLong": "Trimma tidslinjen till 60 sekunder eller mindre, eller välj MP4 eller WebM.",
       "format": "Filtyp",
       "png": "PNG-bild",
@@ -10735,7 +10724,6 @@
       "clearFilters": "Rensa filter",
       "compact": "Kompakta siffror",
       "dataOrder": "Kategoriorder",
-      "dateAxisHint": "Använd ISO-datum (2026-01-31) eller UTC-tidsstämplar (2026-01-31T14:30Z) i den första datakolumnen. Positioner återspeglar förfluten tid, inklusive luckor. Datum och tidsetiketter använder UTC på varje enhet. Gränser förlänger skalan samtidigt som alla data är synliga.",
       "dateFormat": "Datumetikettformat",
       "dateLocale": "Lokalt datum",
       "decimals": "Decimaler",
@@ -11515,7 +11503,6 @@
     "selectionShadows": {
       "apply": "Tillämpa skugga",
       "colour": "Skuggfärg",
-      "hint": "Tillämpar sig på det markerade framåtsättningskonsten i en redigering. Blurrar och offset använder redigerarens 1080p referensskala.",
       "mixed": "De markerade lagren har olika skuggor.",
       "remove": "Ta bort skuggor",
       "title": "Skuggor för urval ({{count}})"
@@ -11750,7 +11737,6 @@
       "diffusion": "Diffusion",
       "saving": "Förbereder bildruta…",
       "useFrame": "Använd renderad bildruta som tagningsreferens",
-      "frameHint": "Skapar en PNG på 320 × 180 och lägger till den i den här tagningens referenser. Granska referensgränsen och modellens offert innan du genererar.",
       "frameName": "Bildruta från scen"
     },
     "clipFix": {
@@ -11854,8 +11840,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beskriv 3D-objektet du vill ha",
-      "queued": "Bygger ditt 3D-objekt. Det hamnar under fliken Genereringar.",
-      "note": "3D-objekt kommer in i Media som ett kort roterande klipp med genomskinlig bakgrund."
+      "queued": "Bygger ditt 3D-objekt. Det hamnar under fliken Genereringar."
     },
     "behind": {
       "action": "Text bakom person",
@@ -12509,7 +12494,6 @@
     "layerNumber": "Lager {{number}}",
     "priceRetry": "Priset kunde inte bekräftas. Granska priset och försök igen.",
     "avatarTitle": "Talande porträtt",
-    "avatarRequirements": "Kvadratiskt PNG-porträtt, 512–2048 pixlar, upp till 5 MB. Mono 24 kHz 16-bitars PCM WAV, 5–30 sekunder. Den sista bråkdelen av en sekund fylls ut med tystnad.",
     "avatarPortrait": "Välj porträtt-PNG",
     "avatarAudio": "Välj tal-WAV",
     "avatarPermission": "Jag har tillstånd att animera det här porträttet och använda det här ljudet.",
@@ -12542,7 +12526,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Bifoga ett källklipp att förlänga.",
     "extensionSeconds": "+{{seconds}} s nytt material",
-    "extensionHelp": "Returnerar ditt källklipp med ungefär fyra nya sekunder. Utdata skalas upp till 720p i 24 fps. Nytt ljud genereras för förlängningen.",
     "extensionForward": "Lägg till ungefär fyra sekunder efter ditt källklipp",
     "extensionBackward": "Lägg till ungefär fyra sekunder före ditt källklipp",
     "expandDescription": "Generera nya bildkanter. Valfri engelsk prompt; en källbild.",
@@ -12557,7 +12540,6 @@
       "progress": "{{completed}} av {{total}} kunskapstest godkända",
       "check": "Kontrollera svar",
       "correct": "Kunskapstestet godkänt",
-      "retry": "Försök igen. Gå igenom lektionen ovan.",
       "exerciseTitle": "Praktisk övning",
       "exerciseHint": "Öppna ett redigerbart exempel i din egen studioarbetsyta. Att öppna ett utkast är gratis; generering kräver din granskning och en egen offert. Redigera exemplet innan du genererar.",
       "openExercise": "Öppna övningsutkast",

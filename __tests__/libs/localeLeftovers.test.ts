@@ -19,7 +19,8 @@ const LEFTOVERS: [string, RegExp][] = [
   ["escaped quote", /\\"/],
   ["markdown", /\*\*|~~|`/],
   ["broken letters", /\ufffd|<0x[0-9A-F]{2}>/],
-  ["the coin's ticker where English says tokens", /DHB/],
+  ["the coin's ticker where English says tokens", /DHB|डीएचबी|ডিএইচবি|ਡੀਐਚਬੀ|ડીએચબી|ڈی ایچ بی|دي إتش بي|ДХБ/],
+  ["a list mark", /^- /],
   ["answer from the machine", /\b(I cannot (help|provide|create|generate|translate)|anything else I can help|here is the translation|ready to translate|like me to translate|professional translator|assistant can(not|['’]t))\b/i],
   ["\"no text to translate\"", /لا (يوجد|توجد) (نص|نصوص|شيء) ل+ترجم|مترجم محترف|পেশাদার অনুবাদক|पेशेवर अनुवादक/],
   ["a link", /https?:\/\/|www\./],
@@ -122,6 +123,19 @@ it("speaks French as vous and Dutch as je", () => {
   expect(found.slice(0, 40)).toEqual([]);
 });
 
+/** Spanish and Turkish jumped between "usted" and "tú", "siz" and "sen", often on one page. */
+it("speaks Spanish as tú and Turkish as sen", () => {
+  const spanish =
+    /(?<!\p{L})(ustedes|usted|Ingrese|Introduzca|Elija|Seleccione|Conecte|Inténtelo|Haga|Vuelva|Compruebe|Asegúrese|Abra|Escriba|Confirme|Pruebe|Utilice|Agregue|Añada|Verifique|Pegue|Espere)(?!\p{L})/u;
+  const turkish =
+    /(?<!\p{L})([Ss]iz|[Ss]izi|[Ss]izin|[Ss]ize|[Ss]izde|[Ss]izden|[Ss]izinle|deneyin|seçin|girin|ekleyin|kullanın|dokunun|tıklayın)(?!\p{L})|(s[ıiuü]n[ıiuü]z|d[ıiuü]n[ıiuü]z)(?!\p{L})/u;
+  const words = (value: string) => value.replace(/\{\{.*?\}\}/g, "");
+  const found: string[] = [];
+  for (const [key, value] of read("es.json")) if (spanish.test(words(value))) found.push(`es ${key}: ${value.slice(0, 60)}`);
+  for (const [key, value] of read("tr.json")) if (turkish.test(words(value))) found.push(`tr ${key}: ${value.slice(0, 60)}`);
+  expect(found.slice(0, 40)).toEqual([]);
+});
+
 /** "2 days left" was "2 days on the left side" in 60 languages. */
 it("counts what is left, not what is on the left side", () => {
   const side: Record<string, RegExp> = {
@@ -141,16 +155,18 @@ it("counts what is left, not what is on the left side", () => {
 
 /**
  * Names and symbols are the same everywhere. "Rift" was a crack in the ground,
- * "Au" (gold) the word "to", "PEPE" pepper and "HUD" skin.
+ * "Au" (gold) the word "to", "PEPE" pepper and "HUD" skin. Web addresses and
+ * paths too: "/editor" was a job title and a web address a sentence.
  */
 const NAMES = new Set(
   ("Au Ag Pt Cu HUD NG TSMC ENS EVM ESC DAO DePIN DePin SRT YAML XXL XL XS VHS PEPE kbps DexScreener Solscan Livepeer " +
     "DLive JustWatch BadgeShowcase Chartopia PlayCoins Rift Hive ALT GIF Telegram SSO ETF LinkedIn iPhone OpenCut P/E " +
     "eCPM CTR R&B REC Tx Shorts").split(" "),
 );
+const ADDRESS = /^(\/(app|editor|docs|api)\b\S*|(?!your)[\w-]+(\.[\w-]+)*\.(com|io|gg))$/;
 
 it("keeps names and symbols as they are in every language", () => {
-  const english = [...read("en.json")].filter(([, value]) => NAMES.has(value.trim()));
+  const english = [...read("en.json")].filter(([, value]) => NAMES.has(value.trim()) || ADDRESS.test(value.trim()));
   const found: string[] = [];
   for (const file of readdirSync(DIR)) {
     if (!FILE.test(file) || file === "en.json") continue;

@@ -372,7 +372,7 @@
     "2f7f38f2e370": "Iga loodud post on jagatud fraaktsioonideks. Autor alustab kõigi neist, mis esindavad 100% sisu omanikkust.",
     "3010b02a4030": "Reaalajas heliruum, kus kasutajad saavad vestlusega liitumiseks rääkida, kuulata ja kätt tõsta.",
     "3098854985e6": "Voogesituse liitmine",
-    "30f5934e6249": "trükkimine…",
+    "30f5934e6249": "kirjutab…",
     "31198ffcdcba": "Mõned tekstid ei õnnestunud tõlkida.",
     "31696badc2ca": "Arvamus ei õnnestunud esitada",
     "31b471215872": "Edetabel",
@@ -597,7 +597,7 @@
     "86f8a694159b": "Juhtimine",
     "875af21cd687": "Päevalill",
     "877e1e86bf2a": "Sisu on piiratud kasutajatega, kes on tellinud looja kanali.",
-    "878af03d5968": "- Luksusreklaam",
+    "878af03d5968": "Luksusreklaam",
     "87bbe879c7a5": "avatar",
     "8884959c3902": "Kiire ja efektiivne",
     "88cbd2bd6f68": "Avab lisatoimingud, nagu postituse redigeerimine, kustutamine või sellest teatamine.",
@@ -2274,7 +2274,6 @@
     "fb948766d6ed": "Sisse logimine, et saada märkus muuta",
     "fc971a2ae350": "Loaga suletud: sisestage kehtiv loaga lepingu aadress.",
     "fcb915eabe62": "Mida uut on Riftn'is?",
-    "fcf6c0caef78": "Sisesta kehtiv Instagrami kasutajanimi või kasutajaaadress",
     "fd3b0226be07": "Hiljutise vestluse lugemine",
     "fdb7cf100e3b": "tind puudutav vees",
     "fdcf67479826": "tühine kasvuhoone",
@@ -3251,7 +3250,6 @@
     "gasActive": "Aktiivne",
     "gasOff": "Väljas",
     "gasSponsoredDesc": "Rakenduse poolt kaetud tasud",
-    "gasImportedDesc": "Imporditud kontode jaoks pole saadaval",
     "dataSaver": "Andmesäästja",
     "dataSaverDesc": "Vähenda piltide ja videote kasutamist",
     "highQualityImages": "Kõrge kvaliteediga pildid",
@@ -4285,7 +4283,6 @@
   },
   "leaderboard": {
     "title": "Edetabel",
-    "subtitle": "Automaatselt uuendatud iga 5 minuti järel",
     "holdings": "Omandused",
     "spent": "Kulutatud",
     "earned": "Teenitud",
@@ -4763,7 +4760,6 @@
     "pairCodeExpired": "See kood on aegunud. Küsige telerilt uut.",
     "signedInOnTv": "Sinu telerisse sisse logitud",
     "pairRefused": "Tagasi lükatud",
-    "pairIntro": "Ava oma teleris Riftn ja trüki siia kood, mida see näitab.",
     "pairNotFound": "Ükski televiisor ei oota seda koodi. See võib olla aegunud — küsi telerilt uut.",
     "wantsToSignIn": "soovib sinu nime all sisse logida",
     "pairWarning": "Kinnitage see ainult siis, kui see on televiisor, mida te praegu vaatate. Kinnitame märgid, kes seda koodi sinu kontol hoiab. See saab vaadata, meeldida ja jälgida — see ei saa kulutada ja saate selle igal ajal aktiivsetest seanssidest välja logida.",
@@ -5038,7 +5034,6 @@
       "hideActivity": "Peida tegevus",
       "instructions": "Agendi juhised",
       "latestActivity": "Kuvatakse viimased 100 toimingut.",
-      "limits": "Üks igapäevane postitus ja kuni 3 asjakohast meeldimist ülesande kohta. Kõik agendid jagavad 20-minutilist vaheaega. Fotodel on märgitud tiitrid, videodel peab olema kaanepilt. Postitused on alla 500 tähemärgi pikkused. Kütust ei tohi kasutada, välja arvatud vermimisel; kirjutamine võib kasutada krediiti.",
       "list": "Ülesanded",
       "meta": "@{{agent}} · {{status}} · Töödeldud: {{total}}",
       "mode": "Ülesanderežiim",
@@ -5092,7 +5087,6 @@
         "categoryAll": "Kõik kategooriad",
         "categoryChoose": "Vali kategooriad",
         "categoryHint": "Lisa kõik kategooriate nimed, mis on eraldatud komadega, kuni 20. Postitus võib vastata mis tahes valitud kategooriale. Jäta tühjaks kõigi jaoks.",
-        "categoryPlaceholder": "Kategooria täpne nimi",
         "dislike": "Ei meeldi",
         "filterHelp": "Jäta filtrid kõigi postituste jaoks tühjaks.",
         "last1h": "Viimane tund",
@@ -5717,7 +5711,6 @@
     "unlisted": "Loendamata",
     "private": "Privaatne",
     "privateDesc": "Ainult sina saad seda postitust näha",
-    "mintToGenerate": "Mindi see postitus, et see osa luua",
     "mintPost": "Vermi postitus",
     "categories": "Kategooriad",
     "copied": "Kopeeritud",
@@ -6362,8 +6355,7 @@
       "any": "Mis tahes suurus",
       "enabled": "Postita ostuteated",
       "minUsd": "Väikseim postitatav ost",
-      "noToken": "Seo žetoon grupi päisest (muuda, siis Ticker) ja iga ost ilmub sellesse vestlusesse.",
-      "unsupported": "${{symbol}} on ahelas või pooli tüübis, mida ostubot veel ei jälgi. Toetatud: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3-tüüpi poolid)."
+      "noToken": "Seo žetoon grupi päisest (muuda, siis Ticker) ja iga ost ilmub sellesse vestlusesse."
     }
   },
   "work": {
@@ -7538,7 +7530,6 @@
     "noteTwitch": "Ainult reklaamitulu — ei sisalda tellimusi ega bitte, mis on tavaliselt suurem osa.",
     "noteTiktok": "Creator Rewards. Kurikuulsalt madal vaatamise kohta; kogu mudel põhineb mahul.",
     "noteReels": "Boonusprogrammid on ainult kutsega ja neid on korduvalt lõpetatud.",
-    "footnote": "Konkureerivate näitajate arvud on hinnangud avaldatud tööstusharu vahemikest, mitte mõõdetud väljamaksed – tegelik RPM varieerub laialdaselt sõltuvalt nišist, publiku riigist ja vaatamisajast, seega muutke iga määra, et see vastaks sellele, mida te tegelikult teenite. Riftni näitaja on teie tegelik otsestest annetustest saadud tulu, mis on teisendatud elava märgihinnaga, ja see ei sisalda tellimusi, PPV-d ega poe müüki. Vaatamised on summeeritud teie 100 viimase postituse põhjal.",
     "tokenAmount": "{{amount}} märgiga"
   },
   "sessions": {
@@ -8638,7 +8629,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokeneid kasutatakse loojatele tellimiseks, striimijatele tippi andmiseks või sisu avamiseks. Mida rohkem teil on, seda madalamad on teie tasud ja seda rohkem supervõimeid avate, nagu ajajoonetrendi võimendused ja kinnitusmärgid.",
     "aboutInstantTitle": "Kiirmaksed",
-    "aboutInstantBody": "Stripe'i abil saate tokenid koheselt ja sujuvalt osta mis tahes kontole, kuhu olete sisse logitud. Riftn muudab tokenid lihtsaks ja kõigile kättesaadavaks. Kui vajate rohkem tuge, liituge meie 24/7 kogukonna otsevestlusega ja küsige administraatori abi.",
     "aboutSecureTitle": "Turvaline värav",
     "aboutSecureBody": "Kõik makseandmed on krüpteeritud ja Stripe'i poolt turvaliselt töödeldud. Me ei saa teie tundlikku teavet ega kaardiandmeid kasutada ega salvestada, mis annab teile täieliku meelerahu.",
     "transfersSummary": "Tehingute kokkuvõte",
@@ -9302,7 +9292,6 @@
       "spartans": "Kilbimüür marsib üle striimi.",
       "party": "Peopallid lendavad ja diskokuul kukub alla.",
       "gold3": "Ekraan muutub kuldseks ja mündid sajavad 3 sekundi jooksul alla.",
-      "gold10": "Ekraan muutub kuldseks ja mündid sajavad 10 sekundi jooksul alla.",
       "ultimate": "Kõik tähistamised korraga – kuld, peopallid, mündid ja trofee."
     },
     "ttsLabel": "Ütle midagi valjusti",
@@ -10145,7 +10134,6 @@
       "rangeHint": "Iga fail lisab 2,2-sekundilise Riftni lõpu.",
       "exportingClips": "Eksporditakse klippi {{current}}/{{total}}",
       "archiveTooLarge": "Allalaadimine ületab 512 MiB. Ekspordi vähem klippe või vali madalam eraldusvõime.",
-      "gifHint": "Looping animatsioon ilma helita. Kuni 60 sekundit, 640 pikslit ja 15 kaadrit sekundis. Sisaldab sinu logo lõppu.",
       "gifTooLong": "Kärpige ajajoon kuni 60 sekundini või valige MP4 või WebM.",
       "format": "Failitüüp",
       "png": "PNG pilt",
@@ -10635,7 +10623,6 @@
       "clearFilters": "Tühjenda filtrid",
       "compact": "Kompaktsed numbrid",
       "dataOrder": "Kategooria järjekord",
-      "dateAxisHint": "Kasutage esimeses andmeveerus ISO kuupäevi (2026-01-31) või UTC ajatempleid (2026-01-31T 14:30Z). Asendid kajastavad möödunud aega, sealhulgas tühikuid. Kuupäevad ja kellaajasildid kasutavad UTC-d igas seadmes. Piirid laiendavad skaalat, hoides kõik andmed nähtaval.",
       "dateFormat": "Kuupäeva sildi vorming",
       "dateLocale": "Kohalik kuupäev",
       "decimals": "Kümnendkohad",
@@ -11417,7 +11404,6 @@
     "selectionShadows": {
       "apply": "Rakenda varju",
       "colour": "Varju värv",
-      "hint": "Rakendatakse valitud esiplaanipõhjalikule joonistusele ühes redigeerimises. Hõljumine ja siirded kasutavad redakteeri 1080p viite skaala.",
       "mixed": "Valitud kihtidel on erinevad varjud.",
       "remove": "Eemalda varjud",
       "title": "Varjud valikule ({{count}})"
@@ -11653,7 +11639,6 @@
       "diffusion": "Hajutus",
       "saving": "Kaadri ettevalmistamine…",
       "useFrame": "Kasuta renderdatud kaadrit kaadri viitena",
-      "frameHint": "Loob 320 × 180 PNG ja lisab selle selle kaadri viidetesse. Enne genereerimist vaata üle viidete piirang ja mudeli hinnapakkumine.",
       "frameName": "Stseenilava kaader"
     },
     "clipFix": {
@@ -11757,8 +11742,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Kirjelda soovitud 3D-objekti",
-      "queued": "Sinu 3D-objekti loomine. See ilmub vahekaardile Genereeringud.",
-      "note": "3D-objektid jõuavad meediasse lühikese pöörleva klipina läbipaistva taustaga."
+      "queued": "Sinu 3D-objekti loomine. See ilmub vahekaardile Genereeringud."
     },
     "behind": {
       "action": "Tekst inimese taga",
@@ -12412,7 +12396,6 @@
     "layerNumber": "Kiht {{number}}",
     "priceRetry": "Hinda ei õnnestunud kinnitada. Vaata hind üle ja proovi uuesti.",
     "avatarTitle": "Rääkiv portree",
-    "avatarRequirements": "Ruudukujuline PNG-portree, 512–2048 pikslit, kuni 5 MB. Mono 24 kHz 16-bitine PCM WAV, 5–30 sekundit. Viimane sekundi murdosa täidetakse vaikusega.",
     "avatarPortrait": "Vali portree PNG",
     "avatarAudio": "Vali kõne WAV",
     "avatarPermission": "Mul on luba seda portreed animeerida ja seda heli kasutada.",
@@ -12445,7 +12428,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Pikendamiseks lisa üks lähteklipp.",
     "extensionSeconds": "+{{seconds}} s uut materjali",
-    "extensionHelp": "Tagastab sinu lähteklipi umbes nelja uue sekundiga. Väljund skaleeritakse kuni 720p-ni 24 kaadriga sekundis. Pikenduse jaoks genereeritakse uus heli.",
     "extensionForward": "Lisa umbes neli sekundit pärast lähteklippi",
     "extensionBackward": "Lisa umbes neli sekundit enne lähteklippi",
     "expandDescription": "Genereeri pildile uued servad. Valikuline ingliskeelne viip; üks lähtepilt.",
@@ -12460,7 +12442,6 @@
       "progress": "{{completed}} / {{total}} teadmiste kontrollist läbitud",
       "check": "Kontrolli vastust",
       "correct": "Teadmiste kontroll läbitud",
-      "retry": "Proovi uuesti. Vaata ülaltoodud õppetund üle.",
       "exerciseTitle": "Praktiline harjutus",
       "exerciseHint": "Ava muudetav näide oma stuudio tööruumis. Mustandi avamine on tasuta; genereerimine vajab sinu ülevaatust ja oma hinnapakkumist. Muuda näidet enne genereerimist.",
       "openExercise": "Ava harjutuse mustand",
@@ -12921,7 +12902,6 @@
     "singleHint": "PNG, GIF, WebP või JPEG kuni 2 MB.",
     "add": "Lisa emotikon",
     "addedName": "Lisatud {{name}}",
-    "packPlaceholder": "mastodon.social, miskey.io või JSON link",
     "packHint": "Impordib kõik emotikonid Mastodoni, Pleroma, Akkoma või Misskey serverist või mis tahes emotikonide JSON-loendist.",
     "importPack": "Impordi",
     "packAdded": "Lisatud {{count}} emoji ({{skipped}} vahele jäetud)",

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { shortDay } from '../libs/date.util';
 import Svg, { Ellipse } from 'react-native-svg';
 import { useIsFocused } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
@@ -28,7 +29,7 @@ async function audienceStats({ signal }: { signal: AbortSignal }) {
   const body = await response.json();
   const values: number[] = [body?.totals?.registered, body?.recorded?.monthly, body?.recorded?.weekly];
   if (!body?.ok || !values.every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error('Missing activity');
-  return { values, date: new Date(body.fetchedAt).toLocaleDateString() };
+  return { values, date: shortDay(body.fetchedAt) };
 }
 
 export default function AdvertiseScreen({ navigation }: AppStackScreenProps<ScreenNames.Advertise>) {

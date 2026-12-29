@@ -1,6 +1,7 @@
 import StatusNote from "../ui/StatusNote";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { tokenLabel } from '../../libs/token-label';
+import { formatClockTime } from '../../libs/date.util';
 import { sendSolanaPurchase, connectPurchaseSolanaWallet } from '../../services/solana-purchase';
 import { usePaymentPicker } from '../../hooks/use-payment-picker';
 import { loadPaymentBalances } from '../../services/payment-balances';
@@ -179,7 +180,7 @@ export default function NearIntentBuy({ active = false, initialDhbAmount = 50000
       <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} />
       {(flow.statusFailed || (phase === 'awaiting' && !canSendPayment(purchase, flow.now))) && <StatusNote alert>{t('nearBuy.statusError')}</StatusNote>}
       <Action label={t('nearBuy.checkStatus')} onPress={flow.refresh} />
-      {flow.lastChecked && <Text className="text-theme-neutrals-400 text-xs my-1">{t('nearBuy.lastChecked', { time: new Date(flow.lastChecked).toLocaleTimeString() })}</Text>}
+      {flow.lastChecked && <Text className="text-theme-neutrals-400 text-xs my-1">{t('nearBuy.lastChecked', { time: formatClockTime(new Date(flow.lastChecked)) })}</Text>}
       {!direct && canSendPayment(purchase, flow.now) && <StatusNote style={{ marginVertical: 8 }}>{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</StatusNote>}
       {estimate}<Text className="text-theme-neutrals-400 text-xs">{t('nearBuy.saved')}</Text>
       <Text className="text-theme-neutrals-400 text-xs my-1">{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</Text>

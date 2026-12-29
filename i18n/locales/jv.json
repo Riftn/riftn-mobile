@@ -1736,7 +1736,7 @@
     "2f51108189d2": "PPV: ",
     "2f7f38f2e370": "Pambukaan pos mawi minted ya iku siji NFT sing dipisah-pisah dadi bagian-bagian. Pemilik karya mulane mungkasi kabèhé, mewakili 100% kepemilikan saka konten.",
     "3098854985e6": "Penggabungan Video Streaming",
-    "30f5934e6249": "mengetik…",
+    "30f5934e6249": "ngetik…",
     "31198ffcdcba": "Sawetara teks ora bisa diterjemahake.",
     "31696badc2ca": "Gagal ngisoraké review.",
     "31b471215872": "Papan Peringkat",
@@ -2044,7 +2044,6 @@
     "ab9ea682af4e": "Basa Asli",
     "4dfe412f5171": "Ucapan ke Teks",
     "ad2cbb28a08f": "Anggota Langganan",
-    "ae16d3d53b5c": "Situs Editor",
     "ae644a180614": "Prompt panjang, teks multibasa, dan editan yang menjaga identitas",
     "af4707aebdfa": "OpenAI $",
     "b17c87d6ac6b": "Gagal menyimpan rantai postingan. Tolong coba lagi.",
@@ -2246,7 +2245,6 @@
     "f4e93d19a0fc": "Aplikasi dikirim",
     "f4eab5052f27": "Panggonan Pos",
     "f508a0cf129e": "Generasi cepet, kualitas bagus",
-    "f53b52ad6d21": "Kanggo aplikasi.",
     "f593a11d4a56": "Subjudul",
     "f5d57264900f": "Terima kasih — bagian tu dicantumin buat semua orang",
     "f5f8313a3e8f": "Tuduhna Asli",
@@ -3233,7 +3231,6 @@
     "gasActive": "Aktif",
     "gasOff": "Mati",
     "gasSponsoredDesc": "Biaya ditanggung dening aplikasi",
-    "gasImportedDesc": "Ora kasedhiya kanggo akun sing diimpor",
     "dataSaver": "Ngirit Data",
     "dataSaverDesc": "Ngurangi panggunaan gambar & video",
     "highQualityImages": "Gambar kualitas dhuwur",
@@ -4278,7 +4275,6 @@
   },
   "leaderboard": {
     "title": "Papan Peringkat",
-    "subtitle": "Dianyari otomatis saben 5 menit",
     "holdings": "Kepemilikan",
     "spent": "Wis Dibuwang",
     "earned": "Wis Diolehi",
@@ -4756,7 +4752,6 @@
     "pairCodeExpired": "Kode kuwi wis kadaluwarsa. Takon TV kanggo sing anyar.",
     "signedInOnTv": "Teken ing TV-mu",
     "pairRefused": "Nolak",
-    "pairIntro": "Buka Riftn ing télévisi sampeyan banjur ketik kode sing ditampilake ing kene.",
     "pairNotFound": "Ora ana televisi sing ngenteni kode kasebut. Bisa uga wis kadaluwarsa — takon TV kanggo sing anyar.",
     "wantsToSignIn": "pengin mlebu minangka sampeyan",
     "pairWarning": "Mung setujui iki yen sing ditonton saiki iku televisi. Nyetujoni bakal nggandhengake sapa wae sing nyekel kode iki menyang akunmu. Dheweke bisa nonton, seneng, lan ngetutake — ora bisa ngentekake dhuwit, lan kowe bisa metu kapan wae saka Sesi Aktif.",
@@ -5032,7 +5027,6 @@
       "hideActivity": "Kanggo ngendriki aktivitas",
       "instructions": "Pangandikan Agent",
       "latestActivity": "Ndhuweke ngisorake 100 aksion terbaru.",
-      "limits": "Siji postingan saben dina lan wong-wong siji bisa nggawe 3 postingan relevan. Sajeroning siji wanci, wong-wong siji nggawe postingan 20 menit. Foto nggunakake judhul sing wis diuji; video butuh gambar cover. Postingan tetep ing ngisor 500 karakter. Ongkos bensin ora bisa digunakake kecuali nalika minting; tulisan bisa nggunakake kredit.",
       "list": "Tugas-tugas",
       "meta": "@{{agent}} · {{status}} · Diproses: {{total}}",
       "mode": "Modus kerja",
@@ -5065,7 +5059,6 @@
         "write": "Tulis instruksi",
         "actions": "Aksinya",
         "custom": "Kustom",
-        "from": "Kanggo",
         "help": "Kasus ingkang ngitung warta ingkang dipun pungkasi. Titik ingkang dipun pungkasi nanging ngendani warta-warta anyar ngantos warta punika dipun pungkasi. Jawaban-jawaban dipun tulis saking teks warta lan lewih boten ngasilaken jawaban saking warta-warta agen.",
         "invalid": "Pilih tanggal awal sebelum tanggal akhir, tapi jangan lebih dari 31 hari dari sekarang.",
         "last24h": "Kulon 24 jam lanjur",
@@ -5085,7 +5078,6 @@
         "categoryAll": "Semua kategori",
         "categoryChoose": "Pilih kategori",
         "categoryHint": "Tambahin nama kategori ngendi-endi, nganggo koma, maksimal 20. Post ingkang bisa nganggo kategori ingkang dipilih. Kosongin kalau mau semua.",
-        "categoryPlaceholder": "Nama kategori ngendi-endi",
         "dislike": "Kanggo nganggo",
         "filterHelp": "Kosongin filter-filter ingkang ingkang kalau mau semua post.",
         "last1h": "Jam ingkang luyu",
@@ -5711,7 +5703,6 @@
     "publicDesc": "Sapa wae bisa ndeleng",
     "private": "Pribadi",
     "privateDesc": "Mung sampeyan sing bisa ndeleng",
-    "mintToGenerate": "Mint kiriman iki supaya bagean iki digawe",
     "mintPost": "Mint postingan",
     "categories": "Kategori",
     "copied": "Disalin",
@@ -6356,8 +6347,7 @@
       "any": "Ukuran apa wae",
       "enabled": "Kirim notifikasi tuku",
       "minUsd": "Tuku paling cilik sing dikirim",
-      "noToken": "Sambungake token saka header grup (sunting, banjur Ticker) lan saben tuku bakal katon ing obrolan iki.",
-      "unsupported": "${{symbol}} ana ing chain utawa jinis pool sing durung dipantau bot tuku. Sing didhukung: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism lan Avalanche (pool gaya Uniswap v2/v3)."
+      "noToken": "Sambungake token saka header grup (sunting, banjur Ticker) lan saben tuku bakal katon ing obrolan iki."
     }
   },
   "work": {
@@ -6420,7 +6410,6 @@
     "postJob": "Kirim pakaryan",
     "types": {
       "all": "Kabeh",
-      "shill": "Komentar",
       "clipping": "Kliping",
       "contract": "Kontrak"
     },
@@ -7533,7 +7522,6 @@
     "noteTwitch": "Mung penghasilan iklan — ora kalebu sub lan bits, sing biasane bagean luwih gedhe.",
     "noteTiktok": "Creator Rewards. Kondhang murah saben tontonan; kabeh modhele ana ing skala.",
     "noteReels": "Program bonus mung kanthi undangan lan wis bola-bali ditutup.",
-    "footnote": "Angka pesaing minangka perkiraan saka kisaran industri sing diterbitake, dudu pembayaran sing diukur — RPM nyata beda-beda gumantung saka niche, negara pamirsa lan wektu nonton, mula edit saben tarif supaya cocog karo sing sampeyan entuk. Angka Riftn minangka penghasilan tip nyata sampeyan sing dikonversi kanthi rega token langsung, lan ora kalebu langganan, PPV lan dodolan toko. Pirsani dijumlahake saka 100 kiriman paling anyar sampeyan.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8632,7 +8620,6 @@
     "aboutTokenTitle": "Token Riftn",
     "aboutTokenBody": "Token dianggo kanggo langganan kreator, menehi tip streamer utawa mbukak kunci konten. Luwih akeh sing dicekel, biaya luwih murah lan luwih akeh kekuwatan super sing dibukak kaya dorongan tren garis wektu lan lencana verifikasi.",
     "aboutInstantTitle": "Pembayaran Langsung",
-    "aboutInstantBody": "Nggunakake Stripe, sampeyan bisa tuku token kanthi cepet lan lancar menyang akun apa wae sing sampeyan mlebu. Riftn nggawe token gampang lan kanggo kabeh. Yen sampeyan butuh dhukungan luwih akeh, mung munggah ing obrolan komunitas langsung 24/7 lan njaluk dhukungan admin.",
     "aboutSecureTitle": "Gerbang Aman",
     "aboutSecureBody": "Kabeh rincian pembayaran dienkripsi lan diproses kanthi aman dening Stripe. Kita ora bisa ngakses utawa nyimpen informasi sensitif utawa rincian kertu, menehi sampeyan tentrem atine.",
     "transfersSummary": "Ringkesan Transfer",
@@ -9296,7 +9283,6 @@
       "spartans": "Tembok tameng mlaku ing stream.",
       "party": "Konfeti mabur lan bola disko tiba.",
       "gold3": "Layar dadi emas lan koin udan mudhun suwene 3 detik.",
-      "gold10": "Layar dadi emas lan koin udan mudhun suwene 10 detik.",
       "ultimate": "Saben perayaan bebarengan — emas, konfeti, koin lan piala."
     },
     "ttsLabel": "Ucapake kanthi seru",
@@ -10141,7 +10127,6 @@
       "rangeHint": "Saben file nambah pungkasan Riftn 2,2 detik.",
       "exportingClips": "Ngekspor klip {{current}} saka {{total}}",
       "archiveTooLarge": "Unduhan ngluwihi 512 MiB. Ekspor luwih sithik klip utawa pilih resolusi sing luwih murah.",
-      "gifHint": "Animasi looping tanpa swara. nganti 60 detik, 640 piksel lan 15 fps. Kalebu logo panjenengan ing pungkasan.",
       "gifTooLong": "Potong timeline nganti 60 detik utawa kurang, utawa pilih MP4 utawa WebM.",
       "format": "Jinis file",
       "png": "Gambar PNG",
@@ -10681,7 +10666,6 @@
       "noTypes": "Siji chart jenisé wédhi",
       "numberLocale": "Nomor lokale",
       "numberSection": "Angka tampilan",
-      "observationHint": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50",
       "observations": "Kanggo ngisor-ngisor angka",
       "orderHint": "Nilai di tiap-tiap seri ngelaku ngawin ngawin ngawen kanggo kategori-kategorinya. Warna kategori seri tunggal ngawin ngawin ngawen kanggo urip siji.",
       "pasteHierarchy": "Tempel kolom kategori",
@@ -10748,7 +10732,6 @@
       "bubbleSizeColumn": "Ukuran gelembung saka",
       "categoryReducer": "Ringkesake saben seri karo",
       "compact": "Nomer kompak",
-      "dateAxisHint": "Gunakake tanggal ISO (2026-01-31) utawa cap wektu UTC (2026-01-31T14:30Z) ing kolom data pisanan. Posisi nggambarake wektu sing lumaku, kalebu celah. Label tanggal lan wektu nggunakake UTC ing saben piranti. Batas nambah skala nalika njaga kabeh data katon.",
       "dateFormat": "Format label tanggal",
       "donutLabelOptional": "Label pusat opsional",
       "donutTotal": "Nuduhake total ing pusat",
@@ -11405,7 +11388,6 @@
     "selectionShadows": {
       "apply": "Terapkan bayangan",
       "colour": "Warna bayangan",
-      "hint": "Ngaplikasin ke seni latar depan yang sangga di satu edit. Blur dan offset nganti pakai skala referensi 1080p editor.",
       "mixed": "Lapis yang sangga punya bayangan yang beda.",
       "remove": "Hapusin bayangan",
       "title": "Bayangan untuk sangga ({{count}})"
@@ -11470,7 +11452,6 @@
       "brandPaletteHint": "Menggunakaké werna palet pisanan kanggo header, karo watesan sing padha, garis-garis sing lembut lan teks abang utawa putih otomatis. Werna isi lan gaya sel khusus tetep ing tempat. Palet disimpen nggih werna tabel saiki.",
       "brandPalettes": "Werna header lan palet tabel",
       "cellAppearance": "Penampilan sel",
-      "cellBold": "Miring",
       "cellFill": "Werna isi sel",
       "cellInk": "Werna teks sel",
       "cellItalic": "Miring",
@@ -11643,7 +11624,6 @@
       "diffusion": "Difusi",
       "saving": "Nyiyapake frame…",
       "useFrame": "Gunakake frame render minangka referensi shot",
-      "frameHint": "Nggawe PNG 320 × 180 lan nambahake menyang referensi shot iki. Priksa watesan referensi lan rega model sadurunge nggawe.",
       "frameName": "Frame panggung adegan"
     },
     "clipFix": {
@@ -11747,8 +11727,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Critakna objek 3D sing kokkarepake",
-      "queued": "Nggawe objek 3D-mu. Bakal mlebu ing tab Generasi.",
-      "note": "Objek 3D mlebu ing Media minangka klip muter cendhak kanthi latar tembus pandang."
+      "queued": "Nggawe objek 3D-mu. Bakal mlebu ing tab Generasi."
     },
     "behind": {
       "action": "Teks ing mburi wong",
@@ -11966,7 +11945,6 @@
     "presetExtraWoodcutLandscapeName": "Gunung panggung nganggo kayu",
     "presetExtraWovenPaperHint": "Lembaran yang saling berjalin dan bayangan lembut yang bisa disentuh",
     "presetExtraWovenPaperName": "Kertas tenun",
-    "presetGroupCommercial": "Iklan",
     "presetGroupDesign": "Desain",
     "presetOpenCanyonTimelapseHint": "Bayangan awan dari jam emas hingga senja",
     "presetOpenCanyonTimelapseName": "Timelapse canyon",
@@ -12143,7 +12121,6 @@
     "presetExplodedViewName": "Exploded View",
     "presetFpvDiveHint": "Drone ngendhok dan ngeloyor lewat adegan",
     "presetFpvDiveName": "FPV Dive",
-    "presetGroupAds": "Iklan",
     "presetGroupBrand": "Merek",
     "presetGroupEffects": "Gawe-gawe",
     "presetLevitateHint": "Subjek ngeloyor lambat saking tanah",
@@ -12399,7 +12376,6 @@
     "layerNumber": "Lapisan {{number}}",
     "priceRetry": "Rega ora bisa dikonfirmasi. Priksa rega lan coba maneh.",
     "avatarTitle": "Potret sing bisa ngomong",
-    "avatarRequirements": "Potret PNG kothak, 512–2048 piksel, nganti 5 MB. WAV PCM mono 24 kHz 16-bit, 5–30 detik. Sapérangan detik pungkasan diisi sepi.",
     "avatarPortrait": "Pilih potret PNG",
     "avatarAudio": "Pilih WAV omongan",
     "avatarPermission": "Aku duwe idin kanggo nganimasi potret iki lan nganggo audio iki.",
@@ -12432,7 +12408,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Lampirake siji klip sumber kanggo dipanjangake.",
     "extensionSeconds": "+{{seconds}}s rekaman anyar",
-    "extensionHelp": "Mbalekake klip sumber sampeyan kanthi kira-kira patang detik anyar. Asile diowahi ukurane nganti 720p ing 24 fps. Audio anyar digawe kanggo tambahane.",
     "extensionForward": "Tambahake kira-kira patang detik sawise klip sumber",
     "extensionBackward": "Tambahake kira-kira patang detik sadurunge klip sumber",
     "expandDescription": "Gawe pinggiran gambar anyar. Prompt basa Inggris opsional; siji gambar sumber.",
@@ -12447,7 +12422,6 @@
       "progress": "{{completed}} saka {{total}} uji kawruh lulus",
       "check": "Priksa wangsulan",
       "correct": "Uji kawruh lulus",
-      "retry": "Coba maneh. Waca maneh pelajaran ing ndhuwur.",
       "exerciseTitle": "Latihan praktik",
       "exerciseHint": "Bukak conto sing bisa disunting ing ruang kerja studio sampeyan dhewe. Mbukak draf gratis; nggawe asil butuh priksan sampeyan lan rega dhewe. Sunting contone sadurunge nggawe.",
       "openExercise": "Bukak draf latihan",
@@ -14100,10 +14074,7 @@
     "limit": "Kowe wis tekan batas 40 widgets.",
     "tests": {
       "tip": "Wenehi tip",
-      "follow": "Ngikul",
-      "subscribe": "Ndhuwur",
-      "share": "Ndhuwur",
-      "join": "Ndhuwur"
+      "follow": "Ngikul"
     },
     "kinds": {
       "event_feed": "Aktivitas terbaru",
@@ -14505,7 +14476,6 @@
     "tabMine": "Duwekmu",
     "cancelled": "Dibatalake",
     "sold": "Dipunjualan",
-    "listed": "Dijual",
     "feeRow": "Biaya Riftn ({{pct}}%)",
     "royaltyRow": "Royalti pencipta",
     "youGet": "Sampeyan entuk",

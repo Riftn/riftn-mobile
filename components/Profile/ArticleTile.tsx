@@ -108,9 +108,9 @@ export function ArticleTileFace({ look, cover, title, minutes, views, scale = 1 
         }}
       >
         <Text numberOfLines={3} style={{ fontSize: s(11.5), lineHeight: s(14), fontWeight: "800", color: ink }}>{title}</Text>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: s(4), opacity: 0.68 }}>
-          <Text numberOfLines={1} style={{ fontSize: s(9), fontWeight: "700", color: ink }}>{read}</Text>
-          {!!views && <Text numberOfLines={1} style={{ fontSize: s(9), fontWeight: "700", color: ink }}>{t("profile.articleViews", "{{views}} views", { views })}</Text>}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: s(4), height: s(12), overflow: "hidden", opacity: 0.68 }}>
+          <Text numberOfLines={1} style={{ fontSize: s(9), lineHeight: s(12), fontWeight: "700", color: ink }}>{read}</Text>
+          {!!views && <Text numberOfLines={1} style={{ fontSize: s(9), lineHeight: s(12), fontWeight: "700", color: ink }}>{t("profile.articleViews", "{{views}} views", { views })}</Text>}
         </View>
       </View>
     </View>

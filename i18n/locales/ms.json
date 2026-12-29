@@ -2985,7 +2985,6 @@
       "flat": "Rata"
     },
     "arrivalLook": {
-      "title": "Selepas log masuk",
       "desc": "Apa yang dimainkan semasa akaun anda dimuatkan, sebelum gambar anda tiba di halaman. Pada peranti ini.",
       "trace": "Jejak",
       "tune": "Tala siaran",
@@ -3276,7 +3275,6 @@
     "gasActive": "Aktif",
     "gasOff": "Lumpuh",
     "gasSponsoredDesc": "Yuran ditanggung oleh aplikasi",
-    "gasImportedDesc": "Tidak tersedia untuk akaun yang diimport",
     "dataSaver": "Penjimatan Data",
     "dataSaverDesc": "Kurangkan penggunaan imej & video",
     "highQualityImages": "Imej Kualiti Tinggi",
@@ -4787,7 +4785,6 @@
     "pairCodeExpired": "Kod tersebut telah tamat tempoh. Tanya TV untuk yang baru.",
     "signedInOnTv": "Telah log masuk ke TV anda",
     "pairRefused": "Ditolak",
-    "pairIntro": "Buka Riftn di televisyen anda dan taip kod yang dipaparkan di sini.",
     "pairNotFound": "Tiada televisyen menunggu kod itu. Ia mungkin telah tamat tempoh — minta TV yang baharu.",
     "wantsToSignIn": "mahu log masuk sebagai anda",
     "pairWarning": "Hanya luluskan ini jika ia adalah televisyen yang anda sedang lihat sekarang. Meluluskan tanda-tanda sesiapa yang memegang kod tersebut ke dalam akaun anda. Ia akan dapat menonton, menyukai dan mengikuti — ia tidak boleh dibelanjakan, dan anda boleh menandatanganinya pada bila-bila masa daripada sesi Aktif.",
@@ -5062,7 +5059,6 @@
       "hideActivity": "Sembunyikan aktiviti",
       "instructions": "Arahan ejen",
       "latestActivity": "Menunjukkan 100 tindakan terkini.",
-      "limits": "Satu hantaran harian dan sehingga 3 suka yang berkaitan bagi setiap tugas. Semua ejen berkongsi jurang pos selama 20 minit. Gambar menggunakan kapsyen yang disemak; video memerlukan imej muka depan. Hantaran kekal di bawah 500 aksara. Tiada gas kecuali mencetak; penulisan boleh menggunakan kredit.",
       "list": "Tugasan",
       "meta": "@{{agent}} · {{status}} · Diproses: {{total}}",
       "mode": "Mod tugas",
@@ -5116,7 +5112,6 @@
         "categoryAll": "Semua kategori",
         "categoryChoose": "Pilih kategori",
         "categoryHint": "Tambahkan mana-mana nama kategori yang dipisahkan dengan koma, sehingga tidak melebihi 20. Sebuah pos boleh sesuai dengan mana-mana kategori yang dipilih. Biarkan kosong untuk semua.",
-        "categoryPlaceholder": "Nama kategori tepat",
         "dislike": "Tidak suka",
         "filterHelp": "Biarkan filter kosong untuk semua pos.",
         "last1h": "Sepanjang jam ini",
@@ -5743,7 +5738,6 @@
     "unlisted": "Tidak disenaraikan",
     "private": "Peribadi",
     "privateDesc": "Hanya anda boleh lihat siaran ini",
-    "mintToGenerate": "Mint siaran ini untuk menjana bahagian ini",
     "mintPost": "Mint siaran",
     "categories": "Kategori",
     "copied": "Disalin",
@@ -6388,8 +6382,7 @@
       "any": "Sebarang saiz",
       "enabled": "Hantar amaran belian",
       "minUsd": "Belian terkecil untuk dihantar",
-      "noToken": "Pautkan token dari pengepala kumpulan (sunting, kemudian Ticker) dan setiap belian akan muncul dalam sembang ini.",
-      "unsupported": "${{symbol}} berada pada rantaian atau jenis pool yang belum dipantau oleh bot beli. Disokong: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism dan Avalanche (pool gaya Uniswap v2/v3)."
+      "noToken": "Pautkan token dari pengepala kumpulan (sunting, kemudian Ticker) dan setiap belian akan muncul dalam sembang ini."
     }
   },
   "work": {
@@ -6452,7 +6445,6 @@
     "postJob": "Siarkan Kerja",
     "types": {
       "all": "Semua",
-      "shill": "Komen",
       "clipping": "Klip",
       "contract": "Kontrak"
     },
@@ -7038,7 +7030,6 @@
     "cancelConfirm": "Batalkan \"{{title}}\"? Pautan berhenti berfungsi.",
     "deleteRecordingConfirm": "Padam rakaman bilik audio ini?",
     "deleteStage": "Padam bilik audio",
-    "end": "Tamat",
     "endSpaceConfirm": "Tamatkan \"{{title}}\"? Siarannya akan dihentikan untuk semua orang.",
     "endThisStage": "Tamatkan bilik audio ini",
     "ended": "Tamat",
@@ -7125,7 +7116,7 @@
       "crickets": "Cengkerik",
       "spooky": "Seram",
       "magicSpell": "Ejaan Ajaib",
-      "shhh": "- Shhh.",
+      "shhh": "Shhh.",
       "oohAhh": "Uuu Aah",
       "oohMan": "Ooh (Lelaki)",
       "ohhGirl": "Ohh (Perempuan)"
@@ -7566,7 +7557,6 @@
     "noteTwitch": "Hasil iklan sahaja — tidak termasuk sub dan bits, yang biasanya bahagian lebih besar.",
     "noteTiktok": "Creator Rewards. Terkenal rendah bagi setiap tontonan; skala ialah keseluruhan modelnya.",
     "noteReels": "Program bonus hanya melalui jemputan dan telah berulang kali ditamatkan.",
-    "footnote": "Angka pesaing adalah perkiraan dari kisaran industri yang dipublikasikan, bukan pembayaran yang terukur — RPM sebenarnya sangat bervariasi berdasarkan ceruk, negara audiens, dan waktu tonton, jadi edit setiap tarif agar sesuai dengan yang sebenarnya Anda peroleh. Angka Riftn adalah pendapatan tip Anda yang sebenarnya dikonversi dengan harga token langsung, dan tidak termasuk langganan, PPV, dan penjualan toko. Tampilan dijumlahkan dari 100 postingan terbaru Anda.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8658,7 +8648,6 @@
     "aboutTokenTitle": "Token Riftn",
     "aboutTokenBody": "Token digunakan untuk melanggan pencipta, memberi tip kepada penstrim atau membuka kunci kandungan. Semakin banyak anda pegang, semakin rendah yuran anda dan semakin banyak kuasa super yang anda buka seperti peningkatan trend garis masa dan lencana pengesahan.",
     "aboutInstantTitle": "Pembayaran Segera",
-    "aboutInstantBody": "Menggunakan Stripe, anda boleh membeli token dengan serta-merta dan lancar ke dalam akaun mana sahaja yang anda log masuk. Riftn menjadikan token mudah dan untuk semua. Jika anda memerlukan sokongan lanjut, hanya muncul dalam sembang komuniti langsung 24/7 kami dan minta sokongan pentadbir.",
     "aboutSecureTitle": "Gerbang Selamat",
     "aboutSecureBody": "Semua butiran pembayaran disulitkan dan diproses dengan selamat oleh Stripe. Kami tidak boleh mengakses atau menyimpan maklumat sensitif atau butiran kad anda, memberikan anda ketenangan fikiran yang muktamad.",
     "transfersSummary": "Ringkasan Pemindahan",
@@ -9323,7 +9312,6 @@
       "spartans": "Dinding perisai berarak melintasi strim.",
       "party": "Konfeti terbang dan bola disko jatuh.",
       "gold3": "Skrin bertukar emas dan syiling hujan turun selama 3 saat.",
-      "gold10": "Skrin bertukar emas dan syiling hujan turun selama 10 saat.",
       "ultimate": "Setiap sambutan serentak — emas, konfeti, syiling dan trofi."
     },
     "ttsLabel": "Katakan sesuatu dengan kuat",
@@ -10166,7 +10154,6 @@
       "rangeHint": "Setiap fail menambah pengakhiran Riftn 2.2 saat.",
       "exportingClips": "Mengeksport klip {{current}} daripada {{total}}",
       "archiveTooLarge": "Muat turun melebihi 512 MiB. Eksport kurang klip atau pilih resolusi yang lebih rendah.",
-      "gifHint": "Animasi gelung tanpa bunyi. Sehingga 60 saat, 640 piksel dan 15 fps. Termasuk pengakhiran logo anda.",
       "gifTooLong": "Potong garis masa kepada 60 saat atau kurang, atau pilih MP4 atau WebM.",
       "format": "Jenis fail",
       "png": "Imej PNG",
@@ -10657,7 +10644,6 @@
       "clearFilters": "Kosongkan penapis",
       "compact": "Nombor padat",
       "dataOrder": "Susunan kategori",
-      "dateAxisHint": "Gunakan tarikh ISO (2026-01-31) atau setem masa UTC (2026-01-31T 14:30Z) dalam lajur data pertama. Kedudukan mencerminkan masa yang berlalu, termasuk jurang. Tarikh dan label masa menggunakan UTC pada setiap peranti. Sempadan memanjangkan skala sambil memastikan semua data dapat dilihat.",
       "dateFormat": "Tajuk tarikh format",
       "dateLocale": "Tarikh Tempatan",
       "decimals": "Kedudukan Desimal",
@@ -11436,7 +11422,6 @@
     "selectionShadows": {
       "apply": "Aplikasikan bayangan",
       "colour": "Warna bayangan",
-      "hint": "Aplikasikan pada karya seni depan yang dipilih dalam satu edit. Keburam dan pergeseran menggunakan skala rujukan editor 1080p.",
       "mixed": "Layer yang dipilih mempunyai bayangan yang berbeza.",
       "remove": "Hapus bayangan",
       "title": "Bayangan untuk pilihan ({{count}})"
@@ -11672,7 +11657,6 @@
       "diffusion": "Resapan",
       "saving": "Menyediakan bingkai…",
       "useFrame": "Gunakan bingkai yang dipaparkan sebagai rujukan syot",
-      "frameHint": "Mencipta PNG 320 × 180 dan menambahkannya ke rujukan syot ini. Semak had rujukan dan sebut harga model sebelum menjana.",
       "frameName": "Bingkai pentas adegan"
     },
     "clipFix": {
@@ -11776,8 +11760,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Huraikan objek 3D yang anda mahu",
-      "queued": "Membina objek 3D anda. Ia akan muncul dalam tab Hasil Janaan.",
-      "note": "Objek 3D masuk ke Media sebagai klip berputar pendek dengan latar belakang lutsinar."
+      "queued": "Membina objek 3D anda. Ia akan muncul dalam tab Hasil Janaan."
     },
     "behind": {
       "action": "Teks di belakang orang",
@@ -12431,7 +12414,6 @@
     "layerNumber": "Lapisan {{number}}",
     "priceRetry": "Harga tidak dapat disahkan. Semak harga dan cuba lagi.",
     "avatarTitle": "Potret bercakap",
-    "avatarRequirements": "Potret PNG segi empat sama, 512–2048 piksel, sehingga 5 MB. WAV PCM mono 24 kHz 16-bit, 5–30 saat. Pecahan terakhir sesaat dipadankan dengan senyap.",
     "avatarPortrait": "Pilih potret PNG",
     "avatarAudio": "Pilih WAV pertuturan",
     "avatarPermission": "Saya mempunyai kebenaran untuk menganimasikan potret ini dan menggunakan audio ini.",
@@ -12464,7 +12446,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Lampirkan satu klip sumber untuk dipanjangkan.",
     "extensionSeconds": "+{{seconds}}s rakaman baharu",
-    "extensionHelp": "Mengembalikan klip sumber anda dengan kira-kira empat saat baharu. Output diubah saiz sehingga 720p pada 24 fps. Audio baharu dijana untuk sambungan.",
     "extensionForward": "Tambah kira-kira empat saat selepas klip sumber anda",
     "extensionBackward": "Tambah kira-kira empat saat sebelum klip sumber anda",
     "expandDescription": "Jana sempadan imej baharu. Gesaan bahasa Inggeris pilihan; satu imej sumber.",
@@ -12479,7 +12460,6 @@
       "progress": "{{completed}} daripada {{total}} semakan pengetahuan lulus",
       "check": "Semak jawapan",
       "correct": "Semakan pengetahuan lulus",
-      "retry": "Cuba lagi. Semak pelajaran di atas.",
       "exerciseTitle": "Latihan praktikal",
       "exerciseHint": "Buka contoh boleh sunting dalam ruang kerja studio anda sendiri. Membuka draf adalah percuma; penjanaan memerlukan semakan anda dan sebut harganya sendiri. Sunting contoh sebelum menjana.",
       "openExercise": "Buka draf latihan",
@@ -14339,7 +14319,7 @@
         "ba-dum-tish": "Ba dum tish",
         "spooky": "Menggoda",
         "magic-spell": "Sihir",
-        "shhh": "- Shhh."
+        "shhh": "Shhh."
       },
       "minAmount": "Tip terkecil (token)"
     },

@@ -704,7 +704,6 @@
     "4dfe412f5171": "Danışığa əsaslanan transkripsiya",
     "ad2cbb28a08f": "Yalnız Abunəçi",
     "adad75f48d49": "Daunvot",
-    "ae16d3d53b5c": "/redaktor",
     "ae644a180614": "Uzun məzmunlu məqalələr, multilingual mətn və identiklik qoruyan redaktə",
     "af4707aebdfa": "OpenAI",
     "afde82a73cab": "Planlaşdırılıb",
@@ -918,7 +917,6 @@
     "f4e93d19a0fc": "Müraciət göndərildi",
     "f4eab5052f27": "PİN-kod",
     "f508a0cf129e": "Cəld yaradılma, böyük keyfiyyət",
-    "f53b52ad6d21": "/tətbiq",
     "f593a11d4a56": "Alt başlıq",
     "f5d57264900f": "Təşəkkürlər — bu bölmə hər kəs üçün işarələnib",
     "f5f8313a3e8f": "Orijinalı Göstər",
@@ -1879,7 +1877,6 @@
     "b512d97e7cbf": "İstifadəçi",
     "b51d53e44ec3": "Arxadan ağac",
     "b55c932b3838": "Jest Rəqsi",
-    "b584d48db4f3": "Düzgün diskord.gg dəvəti və ya discord.com/users linki daxil edin",
     "b59f0a649761": "Ödəniş hələ də şəbəkə daxilində təsdiqlənir",
     "b5a8f3921276": "yarpaqlı ağacın altında park edilmiş velosiped",
     "b5b241f9894b": "Kodu göndərmək alınmadı",
@@ -3245,7 +3242,6 @@
     "gasActive": "Aktiv",
     "gasOff": "Söndür",
     "gasSponsoredDesc": "Tətbiq tərəfindən ödənilən haqlar",
-    "gasImportedDesc": "İdxal edilmiş hesablar üçün mövcud deyil",
     "dataSaver": "Məlumat Qənaətçisi",
     "dataSaverDesc": "Şəkil və video istifadəsini azaldın",
     "highQualityImages": "Yüksək keyfiyyətli şəkillər",
@@ -4280,7 +4276,6 @@
   },
   "leaderboard": {
     "title": "Lider Lövhəsi",
-    "subtitle": "Hər 5 dəqiqədə avtomatik yenilənir",
     "holdings": "Sahib olunan",
     "spent": "Xərclənmiş",
     "earned": "Qazanılmış",
@@ -4758,7 +4753,6 @@
     "pairCodeExpired": "Bu kodun müddəti bitib. Televizordan yenisini istəyin.",
     "signedInOnTv": "Televizorunuzda imzalandı",
     "pairRefused": "İmtina etdi",
-    "pairIntro": "Televiziyanızda Riftn-ı açın və onun göstərdiyi kodu buraya yazın.",
     "pairNotFound": "Heç bir televiziya bu kodu gözləmir. Müddəti bitmiş ola bilər — televizordan yenisini istəyin.",
     "wantsToSignIn": "siz kimi daxil olmaq istəyir",
     "pairWarning": "Bunu yalnız hazırda baxdığınız televizordursa, təsdiq edin. Kimin bu kodu hesabınızda saxladığını təsdiq edən işarələr. O, izləyə, bəyənə və izləyə biləcək — sərf edə bilməz və onu Aktiv sessiyalardan istənilən vaxt imzalaya bilərsiniz.",
@@ -5034,7 +5028,6 @@
       "hideActivity": "Fəaliyyəti gizlət",
       "instructions": "Vasitəçi təlimatları",
       "latestActivity": "Ən son 100 əməliyyatı göstərmək.",
-      "limits": "Hər tapşırıq üçün bir gündəlik yazı və maksimum 3 müvafiq bəyənmə. Bütün agentlər 20 dəqiqə sonrakı boşluğu paylaşır. Fotolarda yoxlanılmış başlıqlardan istifadə olunur; videolarda əsas təsvir olmalıdır. Yazılar 500 simvoldan az qalır. Mintinq olmasa, qaz yoxdur; yazı kreditlərdən istifadə edə bilər.",
       "list": "Tapşırıqlar",
       "meta": "@{{agent}} · {{status}} · İşlənmiş: {{total}}",
       "mode": "Tapşırıq rejimi",
@@ -5087,7 +5080,6 @@
         "categoryAll": "Bütün kategoriyalar",
         "categoryChoose": "Kategoriyaları seç",
         "categoryHint": "Bir neçə kategoriyanın adlarını virgül ilə ayraraq əlavə edin, ən çox 20. Bir post seçilən hər bir kategoriyaya uyğun ola bilər. Boş qoyun bütün üçün.",
-        "categoryPlaceholder": "Tam kategori adı",
         "dislike": "Beğenmədim",
         "filterHelp": "Filtrləri boş qoyun bütün postlar üçün.",
         "last1h": "Son saat",
@@ -6357,8 +6349,7 @@
       "any": "İstənilən ölçü",
       "enabled": "Alış xəbərdarlıqlarını paylaş",
       "minUsd": "Paylaşılacaq ən kiçik alış",
-      "noToken": "Qrup başlığından token bağlayın (redaktə et, sonra Tiker) və hər alış bu söhbətdə görünəcək.",
-      "unsupported": "${{symbol}} alış botunun hələ izləmədiyi zəncir və ya pul növündədir. Dəstəklənənlər: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism və Avalanche (Uniswap v2/v3 tipli pullar)."
+      "noToken": "Qrup başlığından token bağlayın (redaktə et, sonra Tiker) və hər alış bu söhbətdə görünəcək."
     }
   },
   "work": {
@@ -7531,7 +7522,6 @@
     "noteTwitch": "Yalnız reklam gəliri — abunə və bits daxil deyil, halbuki adətən daha böyük hissə onlardır.",
     "noteTiktok": "Creator Rewards. Baxış başına aşağı olması ilə məşhurdur; bütün model miqyas üzərində qurulub.",
     "noteReels": "Bonus proqramları yalnız dəvətlədir və dəfələrlə bağlanıb.",
-    "footnote": "Rəqib rəqəmləri dərc edilmiş sənaye diapazonlarından götürülmüş təxminlərdir, ölçülmüş ödənişlər deyil — real RPM niş, auditoriya ölkəsi və izləmə vaxtına görə geniş dəyişir, buna görə də hər bir dərəcəni faktiki qazancınıza uyğunlaşdırmaq üçün redaktə edin. Riftn rəqəmi canlı token qiyməti ilə çevrilmiş real məsləhət gəlirinizdir və abunəlikləri, PPV və mağaza satışlarını istisna edir. Baxışlar son 100 postunuzdan cəmlənir.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8631,7 +8621,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokenlər yaradıcılara abunə olmaq, strimerlərə pul göndərmək və ya məzmunun kilidini açmaq üçün istifadə olunur. Nə qədər çox saxlasanız, ödənişləriniz bir o qədər aşağı olar və zaman xətti trendlərini artırmaq və təsdiqləmə nişanları kimi daha çox super gücün kilidini açarsınız.",
     "aboutInstantTitle": "Anında Ödənişlər",
-    "aboutInstantBody": "Stripe istifadə edərək, daxil olduğunuz istənilən hesaba dərhal və problemsiz tokenlər ala bilərsiniz. Riftn tokenləri sadə və hamı üçün əlçatan edir. Daha çox dəstəyə ehtiyacınız varsa, 24/7 canlı icma söhbətimizə daxil olun və admin dəstəyi üçün müraciət edin.",
     "aboutSecureTitle": "Təhlükəsiz Qapı",
     "aboutSecureBody": "Bütün ödəniş məlumatları şifrələnir və Stripe tərəfindən təhlükəsiz şəkildə emal olunur. Biz sizin həssas məlumatlarınıza və ya kart məlumatlarınıza daxil ola və ya onları saxlaya bilmərik, bu da sizə tam əminlik verir.",
     "transfersSummary": "Transferlər Xülasəsi",
@@ -9297,7 +9286,6 @@
       "spartans": "Bir qalxan divarı axının qarşısından keçir.",
       "party": "Konfeti uçur və disko topu düşür.",
       "gold3": "Ekran qızıl olur və 3 saniyə ərzində pullar yağır.",
-      "gold10": "Ekran qızıl olur və 10 saniyə ərzində pullar yağır.",
       "ultimate": "Hər bayram eyni anda — qızıl, konfeti, pullar və bir kubok."
     },
     "ttsLabel": "Yüksək səslə nəsə deyin",
@@ -10140,7 +10128,6 @@
       "rangeHint": "Hər bir fayl 2.2 saniyəlik Riftn sonluğunu əlavə edir.",
       "exportingClips": "Klip ixrac olunur {{current}}{{total}}",
       "archiveTooLarge": "Endirmə 512 MiB-dən çoxdur. Daha az klip ixrac edin və ya daha aşağı qətnamə seçin.",
-      "gifHint": "Səssiz animasiya. 60 saniyəyə qədər, 640 piksel və 15 fps. Loqo sonluğunuzu ehtiva edir.",
       "gifTooLong": "Vaxt cədvəlini 60 saniyəyə və ya daha az müddətə düzəldin və ya MP4 və ya WebM seçin.",
       "format": "Fayl növü",
       "png": "PNG şəkil",
@@ -10630,7 +10617,6 @@
       "clearFilters": "Filtrləri təmizlə",
       "compact": "Kompakt nömrələr",
       "dataOrder": "Kateqoriya sifarişi",
-      "dateAxisHint": "İlk məlumat sütununda İSO tarixlərindən (2026-01-31) və ya UTC-in vaxt möhürlərindən (2026-01-31T 14:30Z) istifadə edin. Mövqelər boşluqlar da daxil olmaqla uzanan vaxtı əks etdirir. Tarix və vaxt etiketlərində hər cihazda UTC-dən istifadə olunur. Bütün məlumatları saxlamaqla sərhədlər miqyası genişləndirir.",
       "dateFormat": "Tarix etiketi formatı",
       "dateLocale": "Yerli Tarix",
       "decimals": "Onluq yerlər",
@@ -10875,7 +10861,6 @@
     },
     "dataVisual": {
       "accent": "Akcent",
-      "addColumn": "Sütun əlavə et",
       "addRow": "Satır əlavə et",
       "captionControls": "Başlıq, mətn və SVG təsviri",
       "captionHint": "Başlıq və mətn grafik içərisində yer alır və grafikdən yuxarı və aşağıda yer açır. SVG təsvirləri vektor eksportuna əlavə olunur; digər eksport formatları görünən mətnləri saxlayır. Əsas tapıntını və əhəmiyyətli dəyərləri alternativ mətnə təsvir edin.",
@@ -11412,7 +11397,6 @@
     "selectionShadows": {
       "apply": "Təsviri qaranlıq",
       "colour": "Qaranlıq rəngi",
-      "hint": "Seçilmiş ön plan rəsmlərinə bir redaktorda tətbiq edilir. Qaranlıq və offsetlər redaktordan 1080p referans ölçüsündə istifadə olunur.",
       "mixed": "Seçilmiş səhifələrdə fərqli qaranlıqlar var.",
       "remove": "Qaranlıqları sil",
       "title": "Seçilmiş səhifələrin qaranlıqları ({{count}})"
@@ -11648,7 +11632,6 @@
       "diffusion": "Səpələnmə",
       "saving": "Kadr hazırlanır…",
       "useFrame": "Render olunmuş kadrı kadr istinadı kimi istifadə et",
-      "frameHint": "320 × 180 PNG yaradır və onu bu kadrın istinadlarına əlavə edir. Generasiyadan əvvəl istinad limitinə və modelin qiymət təklifinə baxın.",
       "frameName": "Səhnə kadrı"
     },
     "clipFix": {
@@ -11752,8 +11735,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "İstədiyiniz 3D obyekti təsvir edin",
-      "queued": "3D obyektiniz qurulur. O, Generasiyalar bölməsinə düşəcək.",
-      "note": "3D obyektlər Mediaya şəffaf fonlu qısa fırlanan klip kimi gəlir."
+      "queued": "3D obyektiniz qurulur. O, Generasiyalar bölməsinə düşəcək."
     },
     "behind": {
       "action": "Mətn insanın arxasında",
@@ -12407,7 +12389,6 @@
     "layerNumber": "Qat {{number}}",
     "priceRetry": "Qiymət təsdiqlənə bilmədi. Qiymətə baxın və yenidən cəhd edin.",
     "avatarTitle": "Danışan portret",
-    "avatarRequirements": "Kvadrat PNG portret, 512–2048 piksel, 5 MB-a qədər. Mono 24 kHz 16-bit PCM WAV, 5–30 saniyə. Saniyənin son hissəsi sükutla doldurulur.",
     "avatarPortrait": "Portret PNG seç",
     "avatarAudio": "Nitq WAV seç",
     "avatarPermission": "Bu portreti animasiya etməyə və bu audiodan istifadə etməyə icazəm var.",
@@ -12440,7 +12421,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Uzatmaq üçün bir mənbə klipi əlavə edin.",
     "extensionSeconds": "+{{seconds}} san yeni kadr",
-    "extensionHelp": "Mənbə klipinizi təxminən dörd yeni saniyə ilə qaytarır. Nəticə 24 fps-də 720p-yə qədər ölçüləndirilir. Uzantı üçün yeni audio yaradılır.",
     "extensionForward": "Mənbə klipinizdən sonra təxminən dörd saniyə əlavə edin",
     "extensionBackward": "Mənbə klipinizdən əvvəl təxminən dörd saniyə əlavə edin",
     "expandDescription": "Yeni şəkil kənarları yaradın. İstəyə bağlı ingilis dilində prompt; bir mənbə şəkli.",
@@ -12455,7 +12435,6 @@
       "progress": "{{total}} bilik yoxlamasından {{completed}} keçilib",
       "check": "Cavabı yoxla",
       "correct": "Bilik yoxlaması keçildi",
-      "retry": "Yenidən cəhd edin. Yuxarıdakı dərsə nəzər salın.",
       "exerciseTitle": "Praktik tapşırıq",
       "exerciseHint": "Öz studiya iş sahənizdə redaktə edilə bilən nümunə açın. Qaralamanı açmaq pulsuzdur; generasiya sizin baxışınızı və ayrıca qiymət təklifini tələb edir. Generasiyadan əvvəl nümunəni redaktə edin.",
       "openExercise": "Tapşırıq qaralamasını aç",

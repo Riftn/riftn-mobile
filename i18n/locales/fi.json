@@ -370,7 +370,7 @@
     "2f7f38f2e370": "Jokainen lyöty postaus on NFT jaettuna murto-osiin. Tekijä aloittaa niistä kaikista ja edustaa sisällön 100-prosenttista omistajuutta.",
     "3010b02a4030": "Live-äänihuone, jossa käyttäjät voivat puhua, kuunnella ja nostaa kätensä liittyäkseen keskusteluun.",
     "3098854985e6": "Strimiointi",
-    "30f5934e6249": "kirjoitetaan…",
+    "30f5934e6249": "kirjoittaa…",
     "31198ffcdcba": "Joitakin tekstejä ei voitu kääntää.",
     "31696badc2ca": "Arvostelun lähettäminen epäonnistui",
     "31b471215872": "Tulostaulu",
@@ -596,7 +596,6 @@
     "86f8a694159b": "Hallinto",
     "875af21cd687": "Auringonkukka",
     "877e1e86bf2a": "Sisältö on rajoitettu käyttäjille, jotka ovat tilanneet tekijän kanavan.",
-    "878af03d5968": "- Luxury-mainos",
     "87bbe879c7a5": "kuvake",
     "8884959c3902": "Nopea ja tehokas",
     "88cbd2bd6f68": "Avaa lisätoimintoja, kuten julkaisun muokkaamisen, poistamisen tai ilmoittamisen.",
@@ -704,7 +703,6 @@
     "4dfe412f5171": "Puheen tekstiksi",
     "ad2cbb28a08f": "Vain tilaaja",
     "adad75f48d49": "Alennetaan",
-    "ae16d3d53b5c": "Toimittaja",
     "ae644a180614": "Pitkät ohjeet, monikielinen teksti ja identiteetin säilyttävät käsittelyt",
     "af4707aebdfa": "OpenAI",
     "afde82a73cab": "Aikataulutettu",
@@ -2293,7 +2291,6 @@
     "0c820caf16c0": "Ei vielä bioa",
     "0de0253da6f1": "Tapahtuma luotiin",
     "0e9161011702": "Päivitä",
-    "12a7c0529934": "/docs/aloittaminen",
     "14c5558a8cd9": "Ei sopivaa transkriptiä",
     "155f816c0407": "Lähetä",
     "1603d5423679": "Tapahtuma päivitettiin",
@@ -3252,7 +3249,6 @@
     "gasActive": "Aktiivinen",
     "gasOff": "Pois päältä",
     "gasSponsoredDesc": "Sovelluksen kattamat maksut",
-    "gasImportedDesc": "Ei saatavilla tuoduille tileille",
     "dataSaver": "Tietojen säästö",
     "dataSaverDesc": "Vähennä kuvan ja videon käyttöä",
     "highQualityImages": "Korkealaatuiset kuvat",
@@ -4285,7 +4281,6 @@
   },
   "leaderboard": {
     "title": "Tulostaulukko",
-    "subtitle": "Päivittyy automaattisesti 5 minuutin välein",
     "holdings": "Omistukset",
     "spent": "Kulutettu",
     "earned": "Ansaittu",
@@ -4763,7 +4758,6 @@
     "pairCodeExpired": "Koodi on vanhentunut. Pyydä televisiosta uusi.",
     "signedInOnTv": "Kirjautunut televisioon",
     "pairRefused": "Evätty",
-    "pairIntro": "Avaa Riftn televisiossasi ja kirjoita sen näyttämä koodi tähän.",
     "pairNotFound": "Mikään televisio ei odota tätä koodia. Se on saattanut vanhentua — pyydä televisiosta uusi.",
     "wantsToSignIn": "haluaa kirjautua sisään sinuna",
     "pairWarning": "Hyväksy tämä vain, jos se on televisio, jota katselet juuri nyt. Koodin tililläsi pitävän henkilön kylttien hyväksyminen. Se voi katsella, tykätä ja seurata — se ei voi kuluttaa, ja voit kirjata sen ulos milloin tahansa aktiivisista istunnoista.",
@@ -5037,7 +5031,6 @@
       "hideActivity": "Piilota toiminta",
       "instructions": "Edustajan ohjeet",
       "latestActivity": "Näytetään 100 viimeisintä toimintoa.",
-      "limits": "Yksi päivittäinen julkaisu ja enintään 3 asiaankuuluvaa tykkäystä tehtävää kohden. Kaikki välittäjät jakavat 20 minuutin välimatkan. Valokuvissa käytetään valittuja kuvatekstejä; videot tarvitsevat kansikuvan. Julkaisut kestävät alle 500 merkkiä. Ei kaasua paitsi lyömällä; kirjoittaminen voi käyttää krediittejä.",
       "list": "Tehtävät",
       "meta": "@{{agent}} · {{status}} · Käsitelty: {{total}}",
       "mode": "Tehtävän tila",
@@ -5090,7 +5083,6 @@
         "categoryAll": "Kaikki kategoriat",
         "categoryChoose": "Valitse kategoriat",
         "categoryHint": "Lisää luokkien nimet pilkuilla erotettuina, enintään 20. Julkaisu voi vastata mitä tahansa valittua kategoriaa. Jätä tyhjäksi kaikille.",
-        "categoryPlaceholder": "Tarkka kategorian nimi",
         "dislike": "Katelee",
         "filterHelp": "Jätä kaikki julkaisujen suodattimet tyhjäksi.",
         "last1h": "Viimeinen tunti",
@@ -5716,7 +5708,6 @@
     "unlisted": "Listaamaton",
     "private": "Yksityinen",
     "privateDesc": "Vain sinä voit nähdä tämän julkaisun",
-    "mintToGenerate": "Mintaa tämä julkaisu, niin tämä osio luodaan",
     "mintPost": "Lyö julkaisu",
     "categories": "Luokat",
     "copied": "Kopioitu",
@@ -6361,8 +6352,7 @@
       "any": "Mikä tahansa koko",
       "enabled": "Julkaise ostoilmoitukset",
       "minUsd": "Pienin julkaistava osto",
-      "noToken": "Yhdistä token ryhmän otsakkeesta (muokkaa, sitten Ticker), niin jokainen osto näkyy tässä keskustelussa.",
-      "unsupported": "${{symbol}} on ketjussa tai pooltyypissä, jota ostobotti ei vielä seuraa. Tuetut: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3 -tyyliset poolit)."
+      "noToken": "Yhdistä token ryhmän otsakkeesta (muokkaa, sitten Ticker), niin jokainen osto näkyy tässä keskustelussa."
     }
   },
   "work": {
@@ -7538,7 +7528,6 @@
     "noteTwitch": "Vain mainostulot — ei sisällä tilauksia eikä bittejä, jotka ovat yleensä suurempi osa.",
     "noteTiktok": "Creator Rewards. Tunnetusti matala per katselu; koko malli perustuu volyymiin.",
     "noteReels": "Bonusohjelmat ovat vain kutsusta ja niitä on toistuvasti ajettu alas.",
-    "footnote": "Kilpailijoiden luvut ovat arvioita julkaistuista alan vaihteluväleistä, eivät mitattuja maksuja — todellinen RPM vaihtelee suuresti niche-alueen, yleisön maan ja katseluajan mukaan, joten muokkaa jokaista hintaa vastaamaan sitä, mitä todella ansaitset. Riftn-luku on todellinen vinkkitulosi muunnettuna reaaliaikaisella token-hinnalla, ja se ei sisällä tilauksia, PPV- ja myymälämyyntiä. Katselukerrat lasketaan viimeisimmistä 100 julkaisustasi.",
     "tokenAmount": "{{amount}} tokenia"
   },
   "sessions": {
@@ -8639,7 +8628,6 @@
     "aboutTokenTitle": "Riftn-tunnus",
     "aboutTokenBody": "Tokeneita käytetään sisällöntuottajien tilaamiseen, striimaajien tippaamiseen tai sisällön avaamiseen. Mitä enemmän omistat, sitä alhaisemmat maksusi ovat ja sitä enemmän supervoimia avaat, kuten aikajanan trendivahvistuksia ja vahvistusmerkkejä.",
     "aboutInstantTitle": "Välittömät maksut",
-    "aboutInstantBody": "Stripeä käyttämällä voit ostaa tokeneita välittömästi ja saumattomasti mihin tahansa tiliin, johon olet kirjautunut. Riftn tekee tokeneista yksinkertaisia ja kaikille. Jos tarvitset lisää tukea, tule vain 24/7 live-yhteisökeskusteluumme ja pyydä ylläpitäjän tukea.",
     "aboutSecureTitle": "Turvallinen yhdyskäytävä",
     "aboutSecureBody": "Kaikki maksutiedot salataan ja Stripe käsittelee ne turvallisesti. Emme voi käyttää tai tallentaa arkaluonteisia tietojasi tai korttitietojasi, mikä antaa sinulle täydellisen mielenrauhan.",
     "transfersSummary": "Siirtojen yhteenveto",
@@ -9304,7 +9292,6 @@
       "spartans": "Kilpimuuri marssii striimin poikki.",
       "party": "Konfettia lentää ja diskopallo putoaa.",
       "gold3": "Näyttö muuttuu kultaiseksi ja kolikoita sataa 3 sekunnin ajan.",
-      "gold10": "Näyttö muuttuu kultaiseksi ja kolikoita sataa 10 sekunnin ajan.",
       "ultimate": "Kaikki juhlat kerralla – kultaa, konfettia, kolikoita ja pokaali."
     },
     "ttsLabel": "Sano jotain ääneen",
@@ -10146,7 +10133,6 @@
       "rangeHint": "Jokainen tiedosto lisää 2,2 sekunnin Riftn-lopun.",
       "exportingClips": "Viedään klippiä {{current}}/{{total}}",
       "archiveTooLarge": "Lataus on yli 512 MiB. Vie vähemmän leikkeitä tai valitse pienempi resoluutio.",
-      "gifHint": "Looping-animaatio ilman ääntä. Jopa 60 sekuntia, 640 pikseliä ja 15 kuvaa sekunnissa. Sisältää logosi lopun.",
       "gifTooLong": "Leikkaa aikajana enintään 60 sekuntiin tai valitse MP4 tai WebM.",
       "format": "Tiedostotyyppi",
       "png": "PNG-kuva",
@@ -10637,7 +10623,6 @@
       "categoryValue": "Arvo",
       "clearFilters": "Tyhjennä suodattimet",
       "dataOrder": "Kategorian järjestys",
-      "dateAxisHint": "Käytä ISO-päivämääriä (2026-01-31) tai UTC-aikaleimoja (2026-01-31T 14:30Z) ensimmäisessä tietosarakkeessa. Asennot heijastavat kulunutta aikaa, mukaan lukien aukot. Päivämäärät ja kellonajatunnisteet käyttävät UTC-aikaa kaikilla laitteilla. Rajat laajentavat asteikkoa pitäen kaikki tiedot näkyvissä.",
       "dateFormat": "Päivämäärätarran muoto",
       "dateLocale": "Paikallinen päivämäärä",
       "decimals": "Desimaalit",
@@ -10707,7 +10692,6 @@
       "progressTrack": "Jäljellä oleva raita",
       "raceAnimate": "Animoi grafiikan aikajanan kesto",
       "raceExample": "Korvaa luonnos ranking-esimerkillä",
-      "raceHint": "Käytä usean sarjan tietoja, joiden luokat ovat ensimmäisessä sarakkeessa. Seuraavat 2-6 saraketta ovat peräkkäisiä kehyksiä; niiden nimet näkyvät kehystekstityksinä. Arvojen on oltava ei-negatiivisia. Kategoriat säilyttävät värinsä sijoitusten muuttuessa. Toisto kattaa grafiikan aikajanan keston.",
       "racePosterHint": "Still-kehys ohjaa SVG- ja luonnosesikatseluja. Sammuta animaatio jäädyttääksesi myös kyseisen kehyksen aikajanalla. Animoidut rasteri- ja videoviennit käyttävät toistoaikaa. Kaikilla kehyksillä on kiinteä enimmäisasteikko.",
       "raceSettings": "Sijoitusanimaatio",
       "radarRings": "Tutkaristikkorenkaat",
@@ -11418,7 +11402,6 @@
     "selectionShadows": {
       "apply": "Sovita varjo",
       "colour": "Varjon väri",
-      "hint": "Sovitaa valittuun esitykseen yhden editin aikana. Hämärtymä ja siirtymät käyttävät editorin 1080p viiteasteikkoa.",
       "mixed": "Valitut kerrokset sisältävät erilaisia varjoja.",
       "remove": "Poista varjot",
       "title": "Valitulle valinnalle varjot ({{count}})"
@@ -11654,7 +11637,6 @@
       "diffusion": "Hajautus",
       "saving": "Valmistellaan kuvaa…",
       "useFrame": "Käytä renderöityä kuvaa otoksen viitteenä",
-      "frameHint": "Luo 320 × 180 PNG-kuvan ja lisää sen tämän otoksen viitteisiin. Tarkista viiterajoitus ja mallin hinta-arvio ennen generointia.",
       "frameName": "Kohtauslavan kuva"
     },
     "clipFix": {
@@ -11758,8 +11740,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Kuvaile haluamasi 3D-objekti",
-      "queued": "Rakennetaan 3D-objektiasi. Se ilmestyy Generoinnit-välilehdelle.",
-      "note": "3D-objektit tulevat Mediaan lyhyenä pyörivänä leikkeenä läpinäkyvällä taustalla."
+      "queued": "Rakennetaan 3D-objektiasi. Se ilmestyy Generoinnit-välilehdelle."
     },
     "behind": {
       "action": "Teksti henkilön taakse",
@@ -12413,7 +12394,6 @@
     "layerNumber": "Taso {{number}}",
     "priceRetry": "Hintaa ei voitu vahvistaa. Tarkista hinta ja yritä uudelleen.",
     "avatarTitle": "Puhuva muotokuva",
-    "avatarRequirements": "Neliön muotoinen PNG-muotokuva, 512–2048 pikseliä, enintään 5 Mt. Mono 24 kHz 16-bit PCM WAV, 5–30 sekuntia. Viimeinen sekunnin murto-osa täytetään hiljaisuudella.",
     "avatarPortrait": "Valitse muotokuva-PNG",
     "avatarAudio": "Valitse puhe-WAV",
     "avatarPermission": "Minulla on lupa animoida tämä muotokuva ja käyttää tätä ääntä.",
@@ -12446,7 +12426,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Liitä yksi lähdeklippi jatkettavaksi.",
     "extensionSeconds": "+{{seconds}} s uutta kuvaa",
-    "extensionHelp": "Palauttaa lähdeklippisi noin neljällä uudella sekunnilla. Tulos skaalataan enintään 720p:hen 24 fps:llä. Jatkolle luodaan uusi ääni.",
     "extensionForward": "Lisää noin neljä sekuntia lähdeklipin jälkeen",
     "extensionBackward": "Lisää noin neljä sekuntia ennen lähdeklippiä",
     "expandDescription": "Luo kuvalle uudet reunat. Valinnainen englanninkielinen kehote; yksi lähdekuva.",
@@ -12461,7 +12440,6 @@
       "progress": "{{completed}}/{{total}} tietotestiä läpäisty",
       "check": "Tarkista vastaus",
       "correct": "Tietotesti läpäisty",
-      "retry": "Yritä uudelleen. Kertaa yllä oleva oppitunti.",
       "exerciseTitle": "Käytännön harjoitus",
       "exerciseHint": "Avaa muokattava esimerkki omassa studiotyötilassasi. Luonnoksen avaaminen on ilmaista; luominen vaatii tarkistuksesi ja oman hinta-arvionsa. Muokkaa esimerkkiä ennen luomista.",
       "openExercise": "Avaa harjoitusluonnos",

@@ -1,3 +1,5 @@
+import i18n from 'i18next';
+
 export const reasons = {
   useful: 'Useful', irrelevant: 'Not for me', repeated: 'Seen too often', unclear: 'Unclear',
 } as const;
@@ -27,7 +29,7 @@ export function showValue(index: number, value: number) {
 export function week(inbox: Inbox | undefined, now = Date.now()) {
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now - (6 - index) * 86400000);
-    return { day: date.toISOString().slice(0, 10), label: date.toLocaleDateString(undefined, {
+    return { day: date.toISOString().slice(0, 10), label: date.toLocaleDateString(i18n.language?.replace("_", "-") || undefined, {
       weekday: 'short', timeZone: 'UTC',
     }), values: [0, 0, 0, 0] };
   });

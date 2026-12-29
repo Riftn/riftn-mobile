@@ -9,6 +9,7 @@ import React, { useMemo, useState } from "react";
 import { FlatList, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
+import { shortDayTime } from "../libs/date.util";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -192,7 +193,7 @@ function ChatMediaGallery({ communityId, myAddress }: { communityId: string | nu
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "600" }}>{viewing.sender.name}</Text>
                 <Text numberOfLines={1} style={{ color: "hsla(0, 0%, 100%, 0.7)", fontSize: 12, marginTop: 2 }}>
-                  {[byId.get(viewing.communityId)?.name, new Date(viewing.at).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}
+                  {[byId.get(viewing.communityId)?.name, shortDayTime(viewing.at)].filter(Boolean).join(" · ")}
                 </Text>
               </View>
               {!!byId.get(viewing.communityId)?.slug && (

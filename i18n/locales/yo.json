@@ -1741,7 +1741,6 @@
     "2a0817015729": "Ti firiji",
     "2a9b77a23505": "Àwòrán àpèjúwe tó kún fún àlàyé àti àwọn àkópọ̀ tó péye",
     "2adfe76a55e2": "Arákùnrin Àgbà",
-    "2b13f4c55720": "Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
     "2d82ce39408d": "Fídíò tó kún rẹ́rẹ́, tó ṣe àfihàn láti ojú ẹsẹ̀ tàbí síbẹ̀",
     "2da0741cd536": "Àwọn yàrá ohùn",
     "2dd2411a19a1": "Ìṣẹ̀dá tó gbéṣẹ́ fún àwọn àkọsílẹ̀ èrò tó rọrùn",
@@ -1887,7 +1886,6 @@
     "6c621d1a0513": "àwọn ìlànà",
     "6e0291b3c696": "A kò lè gbé e sórí afẹ́fẹ́",
     "6e8213cac3d3": "Yára, fọ́tò, ó pọ̀ púpọ̀",
-    "6ee5630c9dde": "Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
     "6f511ce56284": "Adágún Òjò",
     "6f6a6d94fb43": "igbesi aye",
     "6f6cd0967266": "Àwọn àkópọ̀ tó kún, ọ̀rọ̀ ní èdè púpọ̀, àti àtúnṣe tó péye",
@@ -2053,7 +2051,6 @@
     "ab9ea682af4e": "Èdè ìpilẹ̀ṣẹ̀",
     "4dfe412f5171": "Sisọ-si-Text",
     "ad2cbb28a08f": "Ti Àwọn Olùṣe-alábàápín Nìkan",
-    "ae16d3d53b5c": "/olootu",
     "ae644a180614": "Awọn itọnisọna gigun, ọrọ ede pupọ, ati awọn atunṣe ti o tọju idanimọ",
     "af4707aebdfa": "OpenAI $",
     "afde82a73cab": "Ṣètò",
@@ -2200,7 +2197,6 @@
     "e3be5bc43d91": "Fún ìfiránṣẹ́ sí orí fáìlì rẹ kí àwọn àlejò lè kọ́kọ́ rí i.",
     "e3df893ed812": "Atunwo ti a firanṣẹ",
     "e3e2d15aa3c2": "Àmọ́nà òṣèlú",
-    "e3e81d3d76cf": "Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
     "e4ee35029d20": "Tẹ siwaju {{value1}} aaya",
     "e54d786a7b76": "Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
     "e585737a1d8e": "Dadaa",
@@ -2252,7 +2248,6 @@
     "f4e93d19a0fc": "Ohun elo ti a firanṣẹ",
     "f4eab5052f27": "Ọpọlọọ Ipo",
     "f508a0cf129e": "Ìran kíákíá, ìwọ̀n tó dára",
-    "f53b52ad6d21": "/APP",
     "f593a11d4a56": "Akọle kekere",
     "f5d57264900f": "O ṣeun — gbogbo ènìyàn ni wọ́n fi àmì sí abala yẹn.",
     "f5f8313a3e8f": "Fi Ìpilẹ̀ṣẹ̀ Hàn",
@@ -3250,7 +3245,6 @@
     "gasActive": "Ti nṣiṣe lọwọ",
     "gasOff": "Pa",
     "gasSponsoredDesc": "Awọn owo-ori ti ohun elo bo",
-    "gasImportedDesc": "Ko si fun awọn iroyin ti a ko wọle",
     "dataSaver": "Olugbala Data",
     "dataSaverDesc": "Dinku lilo aworan & fidio",
     "highQualityImages": "Àwọn àwòrán dídára",
@@ -4013,7 +4007,6 @@
     "plansLabel": "Àwọn ètò",
     "noDataInPeriod": "Kò sí àlàyé fún àkókò yìí",
     "incomeSources": {
-      "tips": "Àwọn ẹ̀bùn",
       "subs": "Àwọn ìforúkọsílẹ̀",
       "bounties": "Àwọn ẹ̀bùn",
       "ppv": "Títà PPV"
@@ -4292,7 +4285,6 @@
   },
   "leaderboard": {
     "title": "Àtòjọ Ìpò",
-    "subtitle": "Ó ń ṣe àyípadà fúnra rẹ̀ ní ìṣẹ́jú 5 kọ̀ọ̀kan",
     "holdings": "Ohun-ìní",
     "spent": "Tí a ná",
     "earned": "Tí a jèrè",
@@ -4775,7 +4767,6 @@
     "pairCodeExpired": "Kóòdù yẹn ti dópin. Béèrè fún ẹ̀rọ amóhùnmáwòrán náà fún tuntun.",
     "signedInOnTv": "Wọlé sí orí ẹ̀rọ amóhùnmáwòrán rẹ",
     "pairRefused": "Kọ̀",
-    "pairIntro": "Ṣí Riftn lórí ẹ̀rọ amóhùnmáwòrán rẹ kí o sì tẹ kọ́ọ̀dì tí ó fi hàn níbí.",
     "pairNotFound": "Kò sí ẹ̀rọ amóhùnmáwòrán tó ń dúró lórí kọ́ọ̀ṣì yẹn. Ó lè ti di ìgbà pípẹ́ — béèrè fún ẹ̀rọ amóhùnmáwòrán fún tuntun.",
     "wantsToSignIn": "ó fẹ́ wọlé bí ìwọ",
     "pairWarning": "Fún èyí lásán bí ó bá jẹ́ ẹ̀rọ amóhùnmáwòrán tí ò ń wò báyìí. Fọwọsi àmì ẹnikẹ́ni tí ó bá ń fi kọ́ọ̀dì yẹn sínú àkáǹtì rẹ. Yóò lè wo, fẹ́ràn àti tẹ̀lé e — kò lè náwó, o sì lè fọwọ́ sí i nígbàkigbà láti inú àwọn àsìkò tó ń ṣiṣẹ́.",
@@ -5054,7 +5045,6 @@
       "hideActivity": "Fi iṣẹ́ pamọ́",
       "instructions": "Àwọn ìtọ́ni aṣojú",
       "latestActivity": "Ṣàfihàn àwọn ìṣe 100 tí ó ṣẹ̀ṣẹ̀ wáyé.",
-      "limits": "Ifiweranṣẹ ojoojumọ kan ati to awọn ifẹ 3 ti o yẹ fun iṣẹ kọọkan. Gbogbo àwọn aṣojú pín àlàfo ìṣẹ́jú 20. Àwọn àwòrán máa ń lo àwọn àkọlé tí a ti ṣàyẹ̀wò; àwọn fídíò nílò àwòrán ìbòjú. Àwọn ìfìwéránṣẹ́ dúró sí abẹ́ ààyè 500. Kò sí gáàsì àyàfi tí ó bá ṣe minting; kíkọ ìwé lè lo gbèsè.",
       "list": "Àwọn iṣẹ́",
       "mode": "Ipò iṣẹ́",
       "next": "Next run: {{time}}",
@@ -5104,7 +5094,6 @@
         "categoryAll": "Gbogbo àwọn ẹ̀ka",
         "categoryChoose": "Yan àwọn ẹ̀ka",
         "categoryHint": "Fi àwọn orúkọ ẹ̀ka èyíkéyìí kún un nípa lílo àmì àlàfo, títí dé 20. Àfìwé kan lè bá ẹ̀ka èyíkéyìí tí a yàn mu. Fi sílẹ̀ láìsí nǹkan kan fún gbogbo rẹ̀.",
-        "categoryPlaceholder": "Orúkọ ẹ̀ka gangan",
         "dislike": "Kórìíra",
         "filterHelp": "Fi àwọn àlẹ̀mọ́ sílẹ̀ láìsí nǹkan kan fún gbogbo àwọn àfìwé.",
         "last1h": "Wákàtí tó kọjá",
@@ -5470,8 +5459,6 @@
     "status": {
       "accepted": "Gba",
       "cancelled": "Ti fagile",
-      "completed": "Ti pari",
-      "expired": "Ti pari",
       "open": "Ṣii",
       "rejected": "Wọ́n kọ̀ ọ́"
     },
@@ -5728,7 +5715,6 @@
     "unlisted": "Kò sí ní àkójọ",
     "private": "Ìkọ̀kọ̀",
     "privateDesc": "Ìwọ nìkan lè rí",
-    "mintToGenerate": "Mint ìfìwéránṣẹ́ yìí láti ṣẹ̀dá apá yìí",
     "mintPost": "Mint ìfìwéránṣẹ́",
     "categories": "Àwọn ìṣọ̀rí",
     "tipsOnPost": "Awọn imọran lori ifiweranṣẹ yii",
@@ -5986,8 +5972,6 @@
     "typeMessage": "Tẹ àtẹ̀jíṣẹ́ kan...",
     "joinToChat": "Darapọ mọ agbegbe yii lati ṣe iwiregbe",
     "edit": "Àtúnṣe",
-    "reply": "Fèsì",
-    "react": "Dáhùn",
     "noPosts": "Kò sí àwọn àtẹ̀jíṣẹ́ mọ́.",
     "joinToSeePosts": "Darapọ̀ mọ́ àwùjọ yìí láti rí àti láti ṣẹ̀dá àwọn iṣẹ́.",
     "approve": "Fọwọ́si",
@@ -6013,8 +5997,7 @@
     "roles": {
       "owner": "Onílé",
       "moderator": "Alárídìí",
-      "member": "Ọmọ ẹgbẹ́",
-      "admin": "Olùṣàkóso"
+      "member": "Ọmọ ẹgbẹ́"
     },
     "time": {
       "today": "òní",
@@ -6373,8 +6356,7 @@
       "any": "Ìwọ̀n èyíkéyìí",
       "enabled": "Fi ìkìlọ̀ rírà ránṣẹ́",
       "minUsd": "Rírà tó kéré jù láti fi ránṣẹ́",
-      "noToken": "So owó àmì kan pọ̀ láti àkọlé ẹgbẹ́ (ṣàtúnṣe, lẹ́yìn náà Ticker), gbogbo rírà yóò sì hàn nínú ìbánisọ̀rọ̀ yìí.",
-      "unsupported": "${{symbol}} wà lórí chain tàbí irú pool tí bọ́ọ̀tì rírà kò tíì ń ṣọ́. Àwọn tí a ṣàtìlẹ́yìn: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism àti Avalanche (àwọn pool bíi Uniswap v2/v3)."
+      "noToken": "So owó àmì kan pọ̀ láti àkọlé ẹgbẹ́ (ṣàtúnṣe, lẹ́yìn náà Ticker), gbogbo rírà yóò sì hàn nínú ìbánisọ̀rọ̀ yìí."
     }
   },
   "work": {
@@ -6442,7 +6424,6 @@
       "contract": "Àwọn àdéhùn"
     },
     "units": {
-      "shill": "àsọyé",
       "clipping": "ìwò 1,000",
       "contract": "iṣẹ́"
     },
@@ -6659,7 +6640,6 @@
       "accepted": "A gbà á, ń dúró de owó",
       "declined": "A kọ̀ ọ́",
       "withdrawn": "A fà á sẹ́yìn",
-      "completed": "Ó ti parí",
       "expired": "Àkókò rẹ̀ ti parí"
     },
     "sellingWornName": "Èyí ni ìtọ́jú tí àkójọpọ̀ rẹ ń lò. Títa rẹ̀ mú ọ lọ sí orúkọ mìíràn.",
@@ -7548,7 +7528,6 @@
     "noteTwitch": "Owó ìpolówó nìkan — kò ní àwọn sub àti bits nínú, tí wọ́n sábà máa ń jẹ́ ìpín tó tóbi jù.",
     "noteTiktok": "Creator Rewards. Ó gbajúmọ̀ fún kíkéré rẹ̀ lórí ìwòye kọ̀ọ̀kan; ìwọ̀n ni gbogbo àwòṣe náà.",
     "noteReels": "Àwọn ètò ẹ̀bùn jẹ́ fún àwọn tí a pè nìkan, a sì ti tì wọ́n pa léraléra.",
-    "footnote": "Awọn iye oludije jẹ awọn iṣiro lati awọn sakani ile-iṣẹ ti a tẹjade, kii ṣe awọn sisanwo ti a wọn — RPM gidi yatọ si nipasẹ iho, orilẹ-ede oluwoye ati akoko wiwo, nitorinaa ṣatunṣe oṣuwọn kọọkan lati ba ohun ti o jo'gun gaan mu. Iye Riftn jẹ owo ti o jo'gun gidi rẹ ti a yi pada ni idiyele token laaye, ati pe ko pẹlu awọn ṣiṣe alabapin, PPV ati awọn tita ile itaja. Awọn iwoye ni a ṣajọpọ lati awọn ifiweranṣẹ 100 ti o ṣẹṣẹ julọ.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8639,7 +8618,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Awọn ami-ẹri ni a lo fun ṣiṣe alabapin si awọn oludasile, fifun awọn olufihan, tabi ṣiṣi silẹ akoonu. Diẹ sii ti o ba ni, awọn idiyele rẹ yoo dinku ati pe iwọ yoo ṣii awọn agbara diẹ sii bii igbega aṣa akoko ati awọn ami-ẹri ijẹrisi.",
     "aboutInstantTitle": "Isanwo Lẹsẹkẹsẹ",
-    "aboutInstantBody": "Lilo Stripe, o le ra awọn ami-ẹri lẹsẹkẹsẹ ati laisiyonu sinu eyikeyi iroyin ti o wọle si. Riftn jẹ ki awọn ami-ẹri rọrun ati fun gbogbo eniyan. Ti o ba nilo atilẹyin diẹ sii, kan farahan ninu iwirekire ti agbegbe wa ti o wa laaye 24/7 ki o beere fun atilẹyin alakoso.",
     "aboutSecureTitle": "Ẹnu-ọna Aabo",
     "aboutSecureBody": "Gbogbo awọn alaye isanwo ni a paroko ati pe Stripe ni aabo ni aabo. A ko le wọle tabi tọju alaye ifura rẹ tabi awọn alaye kaadi, fifun ọ ni alaafia ti ọkan.",
     "transfersSummary": "Akopọ Gbigbe",
@@ -10148,7 +10126,6 @@
       "rangeHint": "Gbogbo faili kun 2.2-aaya Riftn ipari.",
       "exportingClips": "Ṣiṣejade gige {{current}} ti {{total}}",
       "archiveTooLarge": "Igbasilẹ naa kọja 512 MiB. Ṣe igbasilẹ awọn gige diẹ sii tabi yan ipinnu kekere.",
-      "gifHint": "Ṣíṣe àfarahàn láìní ohùn. Ó tó àáyá 60, pikselé 640 àti fps 15. Ó fi òpin sí àmì ẹ̀rí rẹ kún un.",
       "gifTooLong": "Ge akoko si iṣẹju-aaya 60 tabi kere si, tabi yan MP4 tabi WebM.",
       "format": "Irú faili",
       "png": "PNG àwòrán",
@@ -10549,7 +10526,6 @@
       "clearFilters": "Pa àwọn àlẹ̀mọ́ rẹ́",
       "compact": "Àwọn nọ́mbà tí ó kéré",
       "dataOrder": "Ìtòlẹ́sẹẹsẹ ẹ̀ka",
-      "dateAxisHint": "Lo àwọn ọjọ́ ISO (2026-01-31) tàbí àwọn àmì-àkókò UTC (2026-01-31T14:30Z) nínú kọ̀lọ́ọ̀mù data àkọ́kọ́. Àwọn ipò ń fi àkókò tí ó ti kọjá hàn, pẹ̀lú àwọn ààyè. Àwọn àmì ọjọ́ àti àkókò ń lo UTC lórí gbogbo ẹ̀rọ. Àwọn ààlà ń fa ìwọ̀n náà gòkè nígbà tí ó ń jẹ́ kí gbogbo data hàn.",
       "dateFormat": "Ọ̀nà àmì ọjọ́",
       "dateLocale": "Àgbègbè ọjọ́",
       "decimals": "Àwọn ibi ìkàǹkà mẹ́wàá",
@@ -11419,7 +11395,6 @@
     "selectionShadows": {
       "apply": "Lo òjìji",
       "colour": "Àwọ̀ òjìji",
-      "hint": "Ó kan àwọn iṣẹ́-ọnà iwájú tí a yàn nínú àtúnṣe kan. Ìṣàìfojúrí àti àwọn ìyapa máa ń lo ìwọ̀n ìtọ́kasí 1080p ti olóòtú.",
       "mixed": "Àwọn ìpele tí a yàn ní àwọn òjìji tí ó yàtọ̀.",
       "remove": "Yọ àwọn òjìji kúrò",
       "title": "Àwọn òjìji fún yíyàn ({{count}})"
@@ -11655,7 +11630,6 @@
       "diffusion": "Ìtànká",
       "saving": "Ó ń múra fírémù sílẹ̀…",
       "useFrame": "Lo fírémù tí a ṣẹ̀dá bí ìtọ́kasí ìyàwòrán",
-      "frameHint": "Ó ń ṣẹ̀dá PNG 320 × 180 ó sì fi kún àwọn ìtọ́kasí ìyàwòrán yìí. Ṣàyẹ̀wò òpin ìtọ́kasí àti iye owó àwòṣe kí o tó ṣẹ̀dá.",
       "frameName": "Fírémù pẹpẹ ìran"
     },
     "clipFix": {
@@ -11759,8 +11733,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Ṣàpèjúwe ohun 3D tí o fẹ́",
-      "queued": "Ó ń kọ́ ohun 3D rẹ. Yóò dé inú táàbù Àwọn ìṣẹ̀dá.",
-      "note": "Àwọn ohun 3D ń wọ inú Media bí àgékù kúkúrú tó ń yípo pẹ̀lú ẹ̀yìn tí a lè rí kọjá."
+      "queued": "Ó ń kọ́ ohun 3D rẹ. Yóò dé inú táàbù Àwọn ìṣẹ̀dá."
     },
     "behind": {
       "action": "Ọ̀rọ̀ lẹ́yìn ènìyàn",
@@ -12412,7 +12385,6 @@
     "layerNumber": "Ìpele {{number}}",
     "priceRetry": "A kò lè jẹ́rìísí iye owó náà. Ṣàyẹ̀wò iye owó kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
     "avatarTitle": "Àwòrán tó ń sọ̀rọ̀",
-    "avatarRequirements": "Àwòrán PNG onígun mẹ́rin, 512–2048 píkísẹ́lì, títí dé 5 MB. WAV PCM 16-bit mono 24 kHz, ìṣẹ́jú-àáyá 5–30. A fi ìdákẹ́jẹ́ kún ìpín ìṣẹ́jú-àáyá tó kẹ́yìn.",
     "avatarPortrait": "Yan àwòrán PNG",
     "avatarAudio": "Yan WAV ọ̀rọ̀",
     "avatarPermission": "Mo ní àṣẹ láti mú àwòrán yìí ṣiṣẹ́ àti láti lo ohùn yìí.",
@@ -12445,7 +12417,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "So àgékù orísun kan mọ́ ọn láti fà á gùn.",
     "extensionSeconds": "+{{seconds}}s fídíò tuntun",
-    "extensionHelp": "Ó dá àgékù orísun rẹ padà pẹ̀lú nǹkan bí ìṣẹ́jú-àáyá mẹ́rin tuntun. A tún ìwọ̀n àbájáde ṣe títí dé 720p ní 24 fps. A ṣẹ̀dá ohùn tuntun fún àfikún náà.",
     "extensionForward": "Fi nǹkan bí ìṣẹ́jú-àáyá mẹ́rin kún un lẹ́yìn àgékù orísun rẹ",
     "extensionBackward": "Fi nǹkan bí ìṣẹ́jú-àáyá mẹ́rin kún un ṣáájú àgékù orísun rẹ",
     "expandDescription": "Ṣẹ̀dá ààlà àwòrán tuntun. Ìtọ́sọ́nà Gẹ̀ẹ́sì jẹ́ àṣàyàn; àwòrán orísun kan.",
@@ -12460,7 +12431,6 @@
       "progress": "O ti yege nínú {{completed}} nínú àyẹ̀wò ìmọ̀ {{total}}",
       "check": "Ṣàyẹ̀wò ìdáhùn",
       "correct": "O ti yege nínú àyẹ̀wò ìmọ̀",
-      "retry": "Gbìyànjú lẹ́ẹ̀kan si. Tún ẹ̀kọ́ tó wà lókè kà.",
       "exerciseTitle": "Ìdánrawò ìlò",
       "exerciseHint": "Ṣí àpẹẹrẹ tí a lè ṣàtúnṣe nínú ibi iṣẹ́ studio tìrẹ. Ṣíṣí àkọpamọ́ jẹ́ ọ̀fẹ́; ìṣẹ̀dá nílò àyẹ̀wò rẹ àti iye owó tirẹ̀. Ṣàtúnṣe àpẹẹrẹ náà kí o tó ṣẹ̀dá.",
       "openExercise": "Ṣí àkọpamọ́ ìdánrawò",
@@ -13706,7 +13676,6 @@
     "sellSymbol": "Ta {{symbol}}",
     "sideBuy": "Ra",
     "sideSell": "Ta",
-    "sold": "ta",
     "soldMock": "Ta {{symbol}} (mock)",
     "status": "Ipò",
     "statusGraduated": "Àwọn tí ó ti kẹ́kọ̀ọ́ yege",

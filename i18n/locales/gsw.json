@@ -1614,7 +1614,6 @@
     "fb948766d6ed": "Anmelden, um eine Nachricht zu bearbeiten",
     "fc971a2ae350": "Token-gated: Gib eine gültige Token-Kontraktadresse ein.",
     "fcb915eabe62": "Was gibt’s Neues auf Riftn?",
-    "fcf6c0caef78": "Gib einen gültigen Instagram-Usernamen oder Handle ein.",
     "fd3b0226be07": "Aktuelle Chatverläufe lesen",
     "fdb7cf100e3b": "Tinte, die im Wasser blüht",
     "fdcf67479826": "Ein leerer Gewächshaus",
@@ -2429,7 +2428,6 @@
     "f0ed7becd58e": "Konnte nicht auf deine Posting-Kette wechseln. Wähle eine Kette in den Einstellungen und versuche es erneut.",
     "f3c6dcdb78a4": "Nur Beiträger, die bei der Eröffnung dieses Vorschlags dabei waren, können abstimmen.",
     "f42e0f66017d": "Keine Nachrichten noch",
-    "f4b06ef6d3c8": "Von",
     "f4db1e48476f": "Ende",
     "f6ec7f0c995b": "Visualisierung",
     "f6f4688ff23d": "Senden",
@@ -3261,7 +3259,6 @@
     "gasActive": "Aktiv",
     "gasOff": "Aus",
     "gasSponsoredDesc": "Gebühren übernimmt die App",
-    "gasImportedDesc": "Für importierte Konten nicht verfügbar",
     "dataSaver": "Datensparmodus",
     "dataSaverDesc": "Reduziert Bild- und Videonutzung",
     "highQualityImages": "Bilder i hocher Qualität",
@@ -4308,7 +4305,6 @@
   },
   "leaderboard": {
     "title": "Rangllischte",
-    "subtitle": "Aktualisiert sich automatisch alli 5 Minute",
     "holdings": "Besitz",
     "spent": "Usgee",
     "earned": "Verdient",
@@ -4787,7 +4783,6 @@
     "pairCodeExpired": "Das Code isch abgloufe. Frag de TV nach eme nöie.",
     "signedInOnTv": "Uf dim TV aagmeldet",
     "pairRefused": "Verweigert",
-    "pairIntro": "Mach Riftn uf dim Fernseher uf und gib de Code ii, wo er zeigt.",
     "pairNotFound": "Kei Fernseher wartet uf dem Code. Er isch villicht abgloufe – frag de Fernseher nach eme nöie.",
     "wantsToSignIn": "will sich als dich aamälde",
     "pairWarning": "Nur bestätige das, wenn du grad en Fernseher aaluegsch. Mit dem Bestätige meldsch dich jede, wo de Code het, i dim Konto a. Er chan luege, liked und followe – er chan nüt usgä, und du chasch ihn jederzeit us de aktive Sitzige abmelde.",
@@ -5062,7 +5057,6 @@
       "createFirst": "Erstelle unten einen Agenten, um ihm eine Aufgabe zu geben.",
       "description": "Aktionen werden vom ausgewählten Agenten ausgeführt. Geplante Aufgaben laufen weiter, auch wenn die App geschlossen ist.",
       "hideActivity": "Versteck Aktivität",
-      "limits": "Ei daily Post und bis zu 3 passende Likes pro Aufgabe. Alle Agenten hunn a 20-Minuten-Post-Lücke. Fotos hunn a kontrollierte Caption; Videos braucha a Coverbild. Posts bleiba unter 500 Zeichen. Kein Gas, ausser beim Minten; Schreiben darf Credits benützen.",
       "list": "Aufgaben",
       "meta": "@{{agent}} · {{status}} · Verarbeitet: {{total}}",
       "mode": "Aufgabe Modus",
@@ -5115,7 +5109,6 @@
         "categoryAll": "Alle Kategorien",
         "categoryChoose": "Kategorien auswählen",
         "categoryHint": "Füge beliebige Kategorienamen ein, getrennt durch Kommas, bis zu 20. Ein Post kann jede ausgewählte Kategorie treffen. Leer lassen für alle.",
-        "categoryPlaceholder": "Genauer Kategoriename",
         "dislike": "Abneigung",
         "filterHelp": "Filter leer lassen für alle Posts.",
         "last1h": "Letzte Stunde",
@@ -5743,7 +5736,6 @@
     "unlisted": "Nöd glisted",
     "private": "Privat",
     "privateDesc": "Nur du chasch de Biitrag gseh",
-    "mintToGenerate": "Mint dä Biitrag, damit de Abschnitt gmacht wird",
     "mintPost": "Biitrag minte",
     "categories": "Kategorie",
     "copied": "Kopiert",
@@ -6390,8 +6382,7 @@
       "any": "Jedi Grössi",
       "enabled": "Kauf-Alerts poste",
       "minUsd": "Chliinschte Kauf zum Poste",
-      "noToken": "Verknüpf en Token im Gruppe-Chopf (bearbeite, dänn Ticker) und jede Kauf erschiint i dem Chat.",
-      "unsupported": "${{symbol}} isch uf ere Chain oder eme Pool-Typ, wo de Kauf-Bot no nöd überwacht. Unterstützt: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism und Avalanche (Pools im Uniswap-v2/v3-Stil)."
+      "noToken": "Verknüpf en Token im Gruppe-Chopf (bearbeite, dänn Ticker) und jede Kauf erschiint i dem Chat."
     }
   },
   "work": {
@@ -7574,7 +7565,6 @@
     "noteTwitch": "Nur Werbiiinahme — ohni Subs und Bits, wo meischtens de gröscher Teil sind.",
     "noteTiktok": "Creator Rewards. Berüehmt tüüf pro View; s ganze Modell lebt vo de Menge.",
     "noteReels": "Bonusprogramm gits nur uf Iiladig und si sind mehrfach iigstellt worde.",
-    "footnote": "Konkurrenz-Zahle sind Schätzige us publizierte Brange-Umfang, nöd gmesseni Uszahlige — d'reali RPM variiert stark je nach Nische, Publikum-Land und Uusseh-Ziit, also bearbeit jede Satz, zum dem passe, wo du würklech verdinsch. D'Riftn-Zahl isch din reali Tip-Iikunft, umgwandlet zum live Token-Priis, und schliesst Abos, PPV und Ladä-Verchauf us. Uusseh-Ziite sind vo dinne letschte 100 Posts summiert.",
     "tokenAmount": "{{amount}} Tokens"
   },
   "sessions": {
@@ -8674,7 +8664,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokens werdet bruucht zum Creators abonnierä, Streamers Trinkgeld gäh oder Content freischalte. Je meh du hesch, desto tiefer sind din Gebühre und desto meh Superchraft schaltisch frei wie Timeline Trend Boosts und Verifikations-Badges.",
     "aboutInstantTitle": "Sofortzahlige",
-    "aboutInstantBody": "Mit Stripe chasch Tokens sofort und nahtlos in jedes Konto choufe, wo du igloggt bisch. Riftn macht Tokens eifach und für alli. Wenn meh Support bruchsch, chum eifach in unser 24/7 Live Community Chat und frag nach Admin Support.",
     "aboutSecureTitle": "Sichere Gateway",
     "aboutSecureBody": "Alli Zahlungsdetails sind verschlüsslet und sicher vo Stripe verarbeitet. Mir chönd dinä empfindlichi Informatione oder Kartendetails nöd abrufe oder speichere, was dir ultimative Seelenfriedä git.",
     "transfersSummary": "Überblick über Überwiisige",
@@ -9341,7 +9330,6 @@
       "spartans": "E Schildu-Mauer marschiert dur de Stream.",
       "party": "Konfetti fliegt und e Disco-Chugle fallt ine.",
       "gold3": "De Bildschirm wird goldig und Münzere rägnet 3 Sekunde lang.",
-      "gold10": "De Bildschirm wird goldig und Münzere rägnet 10 Sekunde lang.",
       "ultimate": "Jedes Fäscht glichzitig — goldig, Konfetti, Münzere und e Trophäe."
     },
     "ttsLabel": "Sag öppis laut",
@@ -10213,7 +10201,6 @@
       "rangeHint": "Jede Datei fügt e 2,2‑Sekunde Riftn‑Endi hinzu.",
       "exportingClips": "Exportiere Clip {{current}} vo {{total}}",
       "archiveTooLarge": "Dr Download überschritt 512 MiB. Exportier weniger Clips oder wähl e nidrigeri Uflösig.",
-      "gifHint": "Looping-Animation ohni Ton. Bis zu 60 Sekunde, 640 Pixel und 15 fps. Inkludiert dis Logo am Ändi.",
       "gifTooLong": "Schniide d'Timeline uf höchstens 60 Sekunde zrugg, oder wähl MP4 oder WebM.",
       "format": "Dateityp",
       "png": "PNG-Bild",
@@ -10668,7 +10655,6 @@
       "tokenCopyError": "Könnt nützlich gsi si, wenn du e chliini Beschriibig vom Problem gschriibe wärst.",
       "tokenCurrency": "Währung",
       "tokenDecimals": "Zehntelstellen",
-      "tokenHint": "Formatiere Werte in deinem Text, indem du Platzhalter in Text einsetzt. Für diese Ebene wählst du \"Platzhalter in Text verwenden\". Die Formatierung bleibt bei Tabelle-Werten unverändert. Zahlenformate erfordern normale Zahlen; 25 wird als 25% in der Prozentsatz-Modus dargestellt.",
       "trimToken": "Ich hätti en Idee, dass es besser wäre, wenn wir e chliini Gruppe hätten, wo wir uns austausche, was wir für e chliini Projäkt gschafft händ."
     },
     "charts": {
@@ -10734,7 +10720,6 @@
       "categoryValue": "Wert",
       "clearFilters": "Klare Filtere",
       "dataOrder": "Kategori-Ordnung",
-      "dateAxisHint": "ISO-Datums (2026-01-31) oder UTC-Zeitstempel (2026-01-31T14:30Z) im ersten Spaltenfeld verwenden. Positionen spiegeln die vergangene Zeit, inkl. Lücken, wider. Datums- und Zeitangaben werden auf allen Geräten in UTC angezeigt. Die Achsengrenzen erweitern die Skala, sodass alle Daten sichtbar bleiben.",
       "decimals": "Zehntelstellen",
       "donutHole": "Donutloch",
       "donutLabel": "Donut-Zentrumslabel",
@@ -11480,7 +11465,6 @@
     "selectionShadows": {
       "apply": "Schatten anwenden",
       "colour": "Schattenfarbe",
-      "hint": "Wird auf die ausgewählte Vordergrund-Grafik in einem Bearbeitungsschritt angewendet. Unschärfe und Versätze verwenden die 1080p-Referenzskala des Editors.",
       "mixed": "Die ausgewählten Ebenen haben unterschiedliche Schatten.",
       "remove": "Schatten entfernen",
       "title": "Schatten für Auswahl ({{count}})"
@@ -11716,7 +11700,6 @@
       "diffusion": "Streuig",
       "saving": "Frame wird vorbereitet…",
       "useFrame": "Grenderets Frame als Shot-Referänz bruuche",
-      "frameHint": "Erstellt es 320 × 180 PNG und füegt s de Referänze vo dem Shot dezue. Prüef s Referänz-Limit und s Modell-Aagebot vor em Generiere.",
       "frameName": "Szenebühni-Frame"
     },
     "clipFix": {
@@ -11820,8 +11803,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beschrib s 3D-Objekt, wo du wotsch",
-      "queued": "Dis 3D-Objekt wird baut. Es landet im Tab Generierige.",
-      "note": "3D-Objekt chömed als churze, drehende Clip mit durchsichtigem Hintergrund i d Medie."
+      "queued": "Dis 3D-Objekt wird baut. Es landet im Tab Generierige."
     },
     "behind": {
       "action": "Text hinder de Person",
@@ -12144,7 +12126,6 @@
     "presetFlatVectorName": "Flat Vector",
     "presetGroupAbstract": "Abstrakt",
     "presetGroupCamera": "Kamera",
-    "presetGroupCommercial": "Werbung",
     "presetGroupDesign": "Gstaltig",
     "presetGroupFilm": "Film",
     "presetGroupImageToVideo": "Bild zu Video",
@@ -12220,7 +12201,6 @@
     "presetExplodedViewName": "Exploded View",
     "presetFpvDiveHint": "Drohnenflug, der durch die Szene taucht und sich windet",
     "presetFpvDiveName": "FPV Dive",
-    "presetGroupAds": "Werbung",
     "presetGroupEffects": "Effekte",
     "presetLevitateHint": "Figur schwebt langsam vom Boden ab",
     "presetLevitateName": "Levitate",
@@ -12473,7 +12453,6 @@
     "layerNumber": "Ebeni {{number}}",
     "priceRetry": "De Pris het nöd chönne bestätigt wärde. Prüef de Pris und probier s nomol.",
     "avatarTitle": "Redends Porträt",
-    "avatarRequirements": "Quadratischs PNG-Porträt, 512–2048 Pixel, bis 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 Sekunde. De letscht Bruchteil vonere Sekunde wird mit Stilli ufgfüllt.",
     "avatarPortrait": "Porträt-PNG uswähle",
     "avatarAudio": "Sprach-WAV uswähle",
     "avatarPermission": "Ich ha d Erlaubnis, das Porträt z animiere und das Audio z bruuche.",
@@ -12506,7 +12485,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Hänk en Quell-Clip aa zum Verlängere.",
     "extensionSeconds": "+{{seconds}}s neus Material",
-    "extensionHelp": "Git din Quell-Clip mit öppe vier neue Sekunde zrugg. D Usgab wird uf bis zu 720p bi 24 fps skaliert. Für d Verlängerig wird neus Audio generiert.",
     "extensionForward": "Öppe vier Sekunde nach dim Quell-Clip hinzuefüege",
     "extensionBackward": "Öppe vier Sekunde vor dim Quell-Clip hinzuefüege",
     "expandDescription": "Neui Bildränder generiere. Optionale Prompt uf Englisch; ei Quellbild.",
@@ -12521,7 +12499,6 @@
       "progress": "{{completed}} vo {{total}} Wüsse-Checks bestande",
       "check": "Antwort prüefe",
       "correct": "Wüsse-Check bestande",
-      "retry": "Probier's nomal. Lueg d Lektion obe nomal aa.",
       "exerciseTitle": "Praktischi Üebig",
       "exerciseHint": "Öffne es bearbeitbars Biispiel i dim eigete Studio-Arbetsbereich. En Entwurf öffne isch gratis; d Generierig bruucht dini Prüefig und es eigets Aagebot. Bearbeit s Biispiel vorem Generiere.",
       "openExercise": "Üebigs-Entwurf öffne",
@@ -14344,7 +14321,6 @@
       },
       "audiences": {
         "everyone": "Alle",
-        "subscribers": "Abonnenten",
         "followers": "Follower"
       },
       "actionTypes": {

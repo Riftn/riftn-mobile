@@ -1,6 +1,10 @@
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'en-US' }],
 }));
+// The build server fills this file with the words changed since the hosted
+// packs were made, and those win over a download (locale-packs.test.ts). Empty
+// here, so the words below only come from the saved and the downloaded pack.
+jest.mock('../../i18n/pack-updates.json', () => ({ base: 'aaaaaaaaaaaaaaaa', languages: {} }));
 
 beforeEach(() => {
   jest.resetModules();

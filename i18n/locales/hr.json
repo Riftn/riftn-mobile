@@ -399,7 +399,7 @@
     "2f7f38f2e370": "Svaki iskovani stup je NFT podijeljen u frakcije. Kreator započinje sa svakim od njih, što predstavlja 100% vlasništva nad sadržajem.",
     "3010b02a4030": "Živa audio soba u kojoj korisnici mogu govoriti, slušati i podići ruku kako bi se pridružili razgovoru.",
     "3098854985e6": "Agregacija sadržaja za strimovanje",
-    "30f5934e6249": "tipka...",
+    "30f5934e6249": "piše…",
     "31198ffcdcba": "Neki tekst nije preveden.",
     "31696badc2ca": "Nije uspješno podnesen pregled.",
     "31b471215872": "Klasifikacijska tablica",
@@ -977,7 +977,6 @@
     "fc6ec390be63": "Najjeftiniji solidan svestrani alat",
     "fc7b39afbd53": "Cijene Seedream generacije i uređivanja",
     "fc8a85dc0a41": "Ponuda je odbijena",
-    "fd3fdb5a65ea": "Slijedi",
     "fdd9e13d471c": "Možete promijeniti naslov ili opis objave koju ste sami objavili. Samo stvoritelj objave može je uređivati.",
     "fea1030abae5": "AI generiranje slika",
     "feaf91211f32": "Društvene značajke",
@@ -2321,7 +2320,6 @@
     "0c820caf16c0": "Još nema biografije",
     "0de0253da6f1": "Događaj stvoren",
     "0e9161011702": "Osvježi",
-    "12a7c0529934": "/docs/početak",
     "14c5558a8cd9": "Nema odgovarajućeg prikaza.",
     "155f816c0407": "Pošalji",
     "1603d5423679": "Događaj ažuriran",
@@ -3280,7 +3278,6 @@
     "gasActive": "Aktivno",
     "gasOff": "Isključeno",
     "gasSponsoredDesc": "Naknade pokrivene aplikacijom",
-    "gasImportedDesc": "Nedostupno za uvezene račune",
     "dataSaver": "Ušteda podataka",
     "dataSaverDesc": "Smanjite korištenje slika i videozapisa",
     "highQualityImages": "Slike visoke kvalitete",
@@ -4312,7 +4309,6 @@
   },
   "leaderboard": {
     "title": "Ljestvice",
-    "subtitle": "Automatski se ažurira svakih 5 minuta",
     "holdings": "Imovina",
     "spent": "Potrošeno",
     "earned": "Zarađeno",
@@ -4790,7 +4786,6 @@
     "pairCodeExpired": "Taj je kod istekao. Zatražite od televizora novi.",
     "signedInOnTv": "Prijavljeni ste na svom televizoru",
     "pairRefused": "Odbijeno",
-    "pairIntro": "Otvorite Riftn na svom televizoru i unesite kôd koji se ovdje prikazuje.",
     "pairNotFound": "Nijedan televizor ne čeka na taj kôd. Možda je istekao — zatražite od TV-a novi.",
     "wantsToSignIn": "želi se prijaviti kao vi",
     "pairWarning": "Odobrite ovo samo ako je to televizor koji upravo gledate. Odobravanje potpisuje onaj tko drži taj kod na tvom računu. Moći će gledati, lajkati i pratiti — ne može trošiti, a možete ga odjaviti u bilo kojem trenutku iz Aktivnih sesija.",
@@ -5065,7 +5060,6 @@
       "hideActivity": "Sakrij aktivnost",
       "instructions": "Upute agenta",
       "latestActivity": "Prikazuje se posljednjih 100 radnji.",
-      "limits": "Jedna dnevna objava i do 3 relevantna lajka po zadatku. Svi agenti dijele razmak od 20 minuta nakon objave. Fotografije koriste označene opise; videozapisima je potrebna naslovna slika. Objave moraju sadržavati manje od 500 znakova. Nema plina osim kovanja; pisanje može koristiti kredite.",
       "list": "Zadaci",
       "meta": "@{{agent}} · {{status}} · Obrađeno: {{total}}",
       "mode": "Način rada zadatka",
@@ -5119,7 +5113,6 @@
         "categoryAll": "Sve kategorije",
         "categoryChoose": "Izaberi kategorije",
         "categoryHint": "Dodaj bilo koje nazive kategorija razdvojeni zarezima, do 20. Post može odgovarati bilo kojoj odabranoj kategoriji. Ostavi prazno za sve.",
-        "categoryPlaceholder": "Tačan naziv kategorije",
         "dislike": "Nevoljka",
         "filterHelp": "Ostavi filtre prazne za sve postove.",
         "last1h": "Posljednji sat",
@@ -6390,8 +6383,7 @@
       "any": "Bilo koje veličine",
       "enabled": "Objavljuj obavijesti o kupnjama",
       "minUsd": "Najmanja kupnja za objavu",
-      "noToken": "Povežite žeton iz zaglavlja grupe (uredi, zatim Ticker) i svaka će se kupnja prikazati u ovom razgovoru.",
-      "unsupported": "${{symbol}} je na lancu ili vrsti poola koju bot za kupnje još ne prati. Podržano: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (poolovi u stilu Uniswap v2/v3)."
+      "noToken": "Povežite žeton iz zaglavlja grupe (uredi, zatim Ticker) i svaka će se kupnja prikazati u ovom razgovoru."
     }
   },
   "work": {
@@ -7563,7 +7555,6 @@
     "noteTwitch": "Samo prihod od oglasa — bez pretplata i bitsa, koji su obično veći dio.",
     "noteTiktok": "Creator Rewards. Poznato nisko po pregledu; cijeli model počiva na obujmu.",
     "noteReels": "Bonus programi su samo uz pozivnicu i više puta su gašeni.",
-    "footnote": "Podaci o konkurentima su procjene iz objavljenih industrijskih raspona, a ne izmjerena plaćanja — stvarni RPM uvelike varira ovisno o niši, zemlji publike i vremenu gledanja, stoga uredite svaku stopu kako bi odgovarala onome što stvarno zaradite. Riftn brojka je vaš stvarni prihod od savjeta pretvoren po trenutnoj cijeni tokena i isključuje pretplate, PPV i prodaju u trgovini. Prikazi su zbrojeni s vaših najnovijih 100 objava.",
     "tokenAmount": "{{amount}} tokena"
   },
   "sessions": {
@@ -8664,7 +8655,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokeni se koriste za pretplatu na kreatore, davanje napojnica streamerima ili otključavanje sadržaja. Što više posjedujete, to su niže vaše naknade i više supermoći otključavate poput pojačanja trendova na vremenskoj traci i znački za provjeru.",
     "aboutInstantTitle": "Trenutna plaćanja",
-    "aboutInstantBody": "Koristeći Stripe, možete odmah i besprijekorno kupiti tokene na bilo koji račun na koji ste prijavljeni. Riftn čini tokene jednostavnima i za sve. Ako vam je potrebna dodatna podrška, jednostavno se javite u našem 24/7 live chatu zajednice i zatražite podršku administratora.",
     "aboutSecureTitle": "Siguran pristupnik",
     "aboutSecureBody": "Svi detalji plaćanja su šifrirani i sigurno obrađeni od strane Stripe. Ne možemo pristupiti niti pohraniti vaše osjetljive podatke ili podatke kartice, pružajući vam potpunu bezbrižnost.",
     "transfersSummary": "Sažetak prijenosa",
@@ -9329,7 +9319,6 @@
       "spartans": "Štit se pomiče preko streama.",
       "party": "Konfeti lete i spušta se disko kugla.",
       "gold3": "Ekran postaje zlatan i novčići padaju 3 sekunde.",
-      "gold10": "Ekran postaje zlatan i novčići padaju 10 sekundi.",
       "ultimate": "Svaka proslava odjednom — zlato, konfeti, novčići i trofej."
     },
     "ttsLabel": "Recite nešto naglas",
@@ -10013,7 +10002,6 @@
       "emptyText": "Prazan naslov",
       "findText": "Uredi naslove",
       "lockedTranslation": "Otključajte zaključane opise kako biste ih uključili.",
-      "matchCase": "Zamijeni",
       "nextText": "Sljedeće",
       "noTextMatches": "Nema uređivanih naslova koji odgovaraju. Uvežite naslove ili promijenite pretraživanje.",
       "previousText": "Prethodno",
@@ -10172,7 +10160,6 @@
       "rangeHint": "Svaka datoteka dodaje 2,2 sekunde Riftn završetka.",
       "exportingClips": "Izvoz isječka {{current}} od {{total}}",
       "archiveTooLarge": "Preuzimanje premašuje 512 MiB. Izvezite manje isječaka ili odaberite nižu rezoluciju.",
-      "gifHint": "Petlja animacija bez zvuka. Do 60 sekundi, 640 piksela i 15 fps. Uključuje završetak s vašim logom.",
       "gifTooLong": "Skratite vremensku crtu na 60 sekundi ili manje ili odaberite MP4 ili WebM.",
       "format": "Vrsta datoteke",
       "png": "PNG slika",
@@ -10662,7 +10649,6 @@
       "clearFilters": "Ukloni filtre",
       "compact": "Kompaktni brojevi",
       "dataOrder": "Redoslijed kategorija",
-      "dateAxisHint": "Koristite ISO datume (2026-01-31) ili UTC vremenske oznake (2026-01-31T 14:30Z) u prvom stupcu podataka. Položaji odražavaju proteklo vrijeme, uključujući praznine. Datumi i vremenske oznake koriste UTC na svakom uređaju. Granice proširuju ljestvicu uz zadržavanje svih podataka vidljivima.",
       "dateFormat": "Format oznake datuma",
       "dateLocale": "Lokalni datum",
       "decimals": "Decimalna mjesta",
@@ -11444,7 +11430,6 @@
     "selectionShadows": {
       "apply": "Primjeni sjenu",
       "colour": "Boja sjene",
-      "hint": "Primjenjuje se na izabrani prednji plan crteža u jednoj izmjeni. Zamagljenost i pomaci koriste referentnu skalu uređivača 1080p.",
       "mixed": "Izabrani slojevi imaju različite sjene.",
       "remove": "Ukloni sjene",
       "title": "Sjene za izbor ({{count}})"
@@ -11680,7 +11665,6 @@
       "diffusion": "Raspršenost",
       "saving": "Priprema kadra…",
       "useFrame": "Koristi renderirani kadar kao referencu snimka",
-      "frameHint": "Izrađuje PNG od 320 × 180 i dodaje ga referencama ovog snimka. Prije generiranja provjerite ograničenje referenci i ponudu modela.",
       "frameName": "Kadar pozornice scene"
     },
     "clipFix": {
@@ -11784,8 +11768,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Opišite 3D objekt koji želite",
-      "queued": "Izrađujemo vaš 3D objekt. Pojavit će se na kartici Generiranja.",
-      "note": "3D objekti dolaze u Medije kao kratki rotirajući isječak s prozirnom pozadinom."
+      "queued": "Izrađujemo vaš 3D objekt. Pojavit će se na kartici Generiranja."
     },
     "behind": {
       "action": "Tekst iza osobe",
@@ -12439,7 +12422,6 @@
     "layerNumber": "Sloj {{number}}",
     "priceRetry": "Cijenu nije moguće potvrditi. Provjerite cijenu i pokušajte ponovno.",
     "avatarTitle": "Portret koji govori",
-    "avatarRequirements": "Kvadratni PNG portret, 512–2048 piksela, do 5 MB. Mono 24 kHz 16-bitni PCM WAV, 5–30 sekundi. Zadnji djelić sekunde popunjava se tišinom.",
     "avatarPortrait": "Odaberi PNG portret",
     "avatarAudio": "Odaberi WAV govora",
     "avatarPermission": "Imam dopuštenje animirati ovaj portret i koristiti ovaj zvuk.",
@@ -12472,7 +12454,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Priložite jedan izvorni isječak za produljenje.",
     "extensionSeconds": "+{{seconds}} s novog materijala",
-    "extensionHelp": "Vraća vaš izvorni isječak s otprilike četiri nove sekunde. Izlaz se mijenja do 720p pri 24 fps. Za produljenje se generira novi zvuk.",
     "extensionForward": "Dodaj otprilike četiri sekunde nakon izvornog isječka",
     "extensionBackward": "Dodaj otprilike četiri sekunde prije izvornog isječka",
     "expandDescription": "Generirajte nove rubove slike. Neobavezni upit na engleskom; jedna izvorna slika.",
@@ -12487,7 +12468,6 @@
       "progress": "Položeno {{completed}} od {{total}} provjera znanja",
       "check": "Provjeri odgovor",
       "correct": "Provjera znanja položena",
-      "retry": "Pokušajte ponovno. Pregledajte lekciju iznad.",
       "exerciseTitle": "Praktična vježba",
       "exerciseHint": "Otvorite primjer koji možete uređivati u vlastitom studiju. Otvaranje skice je besplatno; generiranje zahtijeva vaš pregled i vlastitu ponudu. Uredite primjer prije generiranja.",
       "openExercise": "Otvori skicu vježbe",
@@ -14139,9 +14119,7 @@
     "tests": {
       "tip": "Napojnica",
       "follow": "Slijedi",
-      "subscribe": "Prepiši",
-      "share": "Pretplati se",
-      "join": "Dijeli"
+      "subscribe": "Prepiši"
     },
     "kinds": {
       "spin_wheel": "Okretni kotač",
@@ -14358,7 +14336,6 @@
       "off": "Isključeno",
       "seconds_one": "{{count}} sekunda",
       "seconds_other": "{{count}} sekunde",
-      "followersOnly": "Samo pretplatnici",
       "subscribersOnly": "Sam samo pretplatnici",
       "bannedWords": "Zabranjene riječi",
       "bannedWordsHint": "Odvojite zarezima",
