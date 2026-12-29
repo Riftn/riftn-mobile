@@ -92,7 +92,7 @@ jest.mock('../../hooks/useLiveAudience', () => ({ useLiveAudience: () => ({ data
 jest.mock('../../components/ui/HoldSheet', () => 'HoldSheet');
 jest.mock('../../libs/toast', () => ({ toastSuccess: jest.fn() }));
 jest.mock('../../services/block.service', () => ({ blockUser: jest.fn() }));
-jest.mock('../../services/mute.service', () => ({ muteUser: jest.fn() }));
+jest.mock('../../components/Hide/HidePersonSheet', () => 'HidePersonSheet');
 
 it('lets the first post supply the gap below the activity row in thin-line mode', () => {
   let tree!: ReactTestRenderer;
@@ -232,7 +232,7 @@ it('offers the activity actions on long press and hides only the selected story'
     expect(mockOpenLive).toHaveBeenCalledWith(mockLive);
     act(() => pill('@the_handle').props.onLongPress());
     expect(tree.root.findByType(HoldSheet).props.tiles.map((tile: { label: string }) => tile.label)).toEqual([
-      'Hide activity bar', 'Compact activity bar', 'Hide story', 'Watch story', 'Mute creator', 'Block creator',
+      'Hide activity bar', 'Compact activity bar', 'Hide story', 'Watch story', 'hidePerson.menu', 'Block creator',
     ]);
     select('hide-item');
     expect(tree.root.findAllByProps({ accessibilityLabel: '@the_handle' })).toHaveLength(0);
@@ -259,7 +259,7 @@ it('waits for native dismissal before opening a status and keeps status visibili
   const sheet = tree.root.findByType(HoldSheet);
   const tiles = sheet.props.tiles as { key: string; label: string; onPress: () => void }[];
   try {
-    expect(tiles.map(tile => tile.label)).toEqual(['Hide status bar', 'Hide status', 'View status', 'Mute creator', 'Block creator']);
+    expect(tiles.map(tile => tile.label)).toEqual(['Hide status bar', 'Hide status', 'View status', 'hidePerson.menu', 'Block creator']);
     act(() => tiles.find(tile => tile.key === 'open')?.onPress());
     expect(close).toHaveBeenCalledTimes(1);
     expect(open).not.toHaveBeenCalled();

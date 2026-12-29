@@ -17,6 +17,22 @@ import { translateCopy as _translateCopy } from "../i18n/copy";
 // Supports old format (4 fields) and new format (5 fields with audioPath)
 const SOUNDTRACK_RE = /\[soundtrack:(\d+):([^:]*):([^:\]]*):?([^\]]*)\]/;
 
+// Feeds ask for the same sound on every redraw, and taking an address apart is
+// slow on a phone: each one is worked out once.
+const soundUrls = new Map<string, string | null>();
+function soundUrl(path: string): string | null {
+  const known = soundUrls.get(path);
+  if (known !== undefined) return known;
+  let href: string | null = null;
+  try {
+    const url = new URL(path, MEDIA_BASE);
+    if (url.protocol === "https:" || url.protocol === "http:") href = url.href;
+  } catch { /* not an address: no sound */ }
+  if (soundUrls.size >= 500) soundUrls.clear();
+  soundUrls.set(path, href);
+  return href;
+}
+
 export function parseSoundtrack(description?: string | null): ParsedSoundtrack | null {
   if (!description) return null;
   const match = description.match(SOUNDTRACK_RE);
@@ -29,17 +45,14 @@ export function parseSoundtrack(description?: string | null): ParsedSoundtrack |
   const title = decodeField(match[2]) || _translateCopy("copy.46124e023603", { defaultValue: "Sound" });
   const creator = decodeField(match[3]) || "";
   const audioPath = match[4]?.trim();
-  let url: URL;
-  try {
-    url = new URL(audioPath || `feed-audio/${tokenId}-audio.mp3`, MEDIA_BASE);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-  } catch { return null; }
+  const url = soundUrl(audioPath || `feed-audio/${tokenId}-audio.mp3`);
+  if (!url) return null;
 
   return {
     tokenId,
     title,
     creator,
-    url: url.href,
+    url,
   };
 }
 

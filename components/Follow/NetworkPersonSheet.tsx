@@ -179,7 +179,7 @@ export default function NetworkPersonSheet({
                   ) : null}
                 </>
               ) : null}
-              <Row icon="VolumeX" label={t("network.mute")} onPress={() => act("mute")} />
+              <Row icon="VolumeX" label={t("hidePerson.menu")} onPress={() => act("mute")} />
               {isFollowing ? (
                 <Row icon="UserMinus" label={t("network.unfollow")} onPress={() => act("unfollow")} />
               ) : null}

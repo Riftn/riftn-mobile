@@ -256,7 +256,11 @@ type BaseRowProps = {
   destructive?: boolean;
 };
 
-const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
+const RowShell: React.FC<BaseRowProps & {
+  right?: React.ReactNode;
+  /** A switch goes faint by itself. */
+  switched?: boolean;
+}> = ({
   icon,
   iconColor = '#A6A9AC',
   label,
@@ -265,6 +269,7 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
   disabled,
   destructive,
   right,
+  switched,
 }) => {
   const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
@@ -273,16 +278,18 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
   // The second line of some rows is only known once the server answers (a
   // linked number, a name): it opens under the title instead of pushing in.
   const [oneLine] = useState(!description);
+  // Off: the row goes faint, but not the line under it, which says why.
+  const faint = disabled ? 'opacity-40' : '';
   // Web's grid: icon on the title's line, text column, control centred.
   // Right-to-left languages flip the row: icon beside the words on the
   // right, the control at the left end (libs/rtl-rows).
   return (
-    <View className={`px-4 ${inBento ? 'min-h-[46px] py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center ${disabled ? 'opacity-40' : ''}`}>
+    <View className={`px-4 ${inBento ? 'min-h-[46px] py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}>
       <View className={`flex-1 ${rtl ? 'pr-8 ml-2' : 'pl-8 mr-2'}`}>
-        <View className={`absolute top-0 ${rtl ? 'right-0' : 'left-0'} w-5 h-5 items-center justify-center`}>
+        <View className={`absolute top-0 ${rtl ? 'right-0' : 'left-0'} w-5 h-5 items-center justify-center ${faint}`}>
           {typeof icon === "string" ? <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} /> : icon}
         </View>
-        <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`} style={{ gap: 6 }}>
+        <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center ${faint}`} style={{ gap: 6 }}>
           <Text
             className={`flex-shrink text-base leading-5 font-medium ${destructive ? 'text-white/80' : 'text-white'}`}
             style={rtl ? RTL_ALIGN : undefined}
@@ -299,7 +306,7 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
           </LateArrival>
         ) : null}
       </View>
-      {right ? <View className={`${rtl ? 'mr-2' : 'ml-2'} self-center`}>{right}</View> : null}
+      {right ? <View className={`${rtl ? 'mr-2' : 'ml-2'} self-center ${switched ? '' : faint}`}>{right}</View> : null}
     </View>
   );
 };
@@ -437,6 +444,7 @@ export const SettingsToggleRow: React.FC<
     >
       <RowShell
         {...rest}
+        switched
         right={
           <CustomSwitch
             value={value}

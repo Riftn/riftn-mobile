@@ -44,6 +44,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (options: any) => options.ios },
   StyleSheet: { absoluteFill: {}, create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
 }));
+jest.mock('../../components/Hide/HidePersonPanel', () => ({ __esModule: true, default: 'HidePersonPanel' }));
 jest.mock('../../components/Stories/WaitRing', () => ({ WaitRing: 'WaitRing' }));
 jest.mock('expo-image', () => {
   // A host element that also answers Image.prefetch.

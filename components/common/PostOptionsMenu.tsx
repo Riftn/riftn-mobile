@@ -41,7 +41,7 @@ import {
 } from "../../services/nft.service";
 import { followUser, unfollowUser } from "../../services/user.service";
 import { blockUser, unblockUser } from "../../services/block.service";
-import { muteUser, unmuteUser } from "../../services/mute.service";
+import HidePersonSheet from "../Hide/HidePersonSheet";
 import { setNotInterested } from "../../services/user.service";
 import { markNotInterested } from "../../libs/not-interested-store";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -63,11 +63,9 @@ const WHY_ICONS: Record<WhyReasonKey, IconName> = {
 };
 
 /**
- * Who this phone muted or blocked from a post menu since the app opened.
- * Cards don't fetch mute state (a request per post), so without this the
- * menu offered "Mute" again right after muting, with no way back.
+ * Who this phone blocked from a post menu since the app opened. Cards don't
+ * fetch it, so without this the menu offered "Block" again right after.
  */
-const mutedFromMenu = new Set<string>();
 const blockedFromMenu = new Map<string, boolean>();
 const followActionsInFlight = new Set<string>();
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -211,13 +209,6 @@ export interface PostOptionsMenuProps {
   isBlocked?: boolean;
   /** Called after block/unblock to update parent state */
   onBlockChange?: (blocked: boolean) => void;
-  /**
-   * Called after a successful mute, so the caller can drop the post from its
-   * list. There is no `isMuted` counterpart and no unmute here: a mute is
-   * private and reversible from Settings, and fetching mute state per card
-   * would cost a request per post to render one menu row.
-   */
-  onMuteChange?: (muted: boolean) => void;
   /** Whether the viewer has bookmarked this post. Only read when `onToggleSave` is set. */
   isSaved?: boolean;
   /**
@@ -547,7 +538,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   canDub = false,
   isBlocked: isBlockedProp = false,
   onBlockChange,
-  onMuteChange,
   isSaved = false,
   onToggleSave,
   onDownloadVideo,
@@ -583,10 +573,8 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   const { mint: mintExisting, isMinting } = useMintExistingPost();
   const { on: dubOn } = useDubSettings();
   const creatorKey = (creatorIdentifier || "").toLowerCase();
-  const [isMuted, setIsMuted] = useState(() => mutedFromMenu.has(creatorKey));
   const [blockedLocal, setBlockedLocal] = useState(() => blockedFromMenu.get(creatorKey));
   useEffect(() => {
-    setIsMuted(mutedFromMenu.has(creatorKey));
     setBlockedLocal(blockedFromMenu.get(creatorKey));
   }, [creatorKey, visible]);
   const isBlocked = blockedLocal ?? isBlockedProp;
@@ -625,6 +613,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   const [showReportContent, setShowReportContent] = useState(false);
   const [showReportUser, setShowReportUser] = useState(false);
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
+  const [showHide, setShowHide] = useState(false);
   const [showSegments, setShowSegments] = useState(false);
   const [showPoll, setShowPoll] = useState(false);
   const [showMintSheet, setShowMintSheet] = useState(false);
@@ -790,34 +779,9 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
     requireAuth?.(() => openSubModal(() => setShowBlockConfirm(true)));
   }, [openSubModal, requireAuth]);
 
-  /**
-   * Muting takes no confirmation sheet, where blocking does.
-   *
-   * Blocking is bidirectional, cuts DMs and shows on their profile, so it is
-   * worth stopping to ask. A mute is one-way, private and reversible — nothing
-   * is severed and the other account never learns of it — so a confirmation
-   * step would be friction protecting against nothing.
-   */
-  const handleMute = useCallback(() => {
-    requireAuth?.(async () => {
-      if (!creatorIdentifier) return;
-      onClose();
-      const unmute = isMuted;
-      try {
-        if (unmute) await unmuteUser(creatorIdentifier);
-        else await muteUser(creatorIdentifier);
-        if (unmute) mutedFromMenu.delete(creatorKey); else mutedFromMenu.add(creatorKey);
-        setIsMuted(!unmute);
-        onMuteChange?.(!unmute);
-        toastSuccess(unmute
-          ? t("postOptions.unmutedUser", { name: creatorDisplayName, defaultValue: "Unmuted {{name}}" })
-          : t("postOptions.mutedUser", { name: creatorDisplayName }));
-      } catch (e) {
-        console.error("[PostOptionsMenu] mute error", e);
-        toastError(t("postOptions.muteFailed"));
-      }
-    });
-  }, [requireAuth, onClose, creatorIdentifier, creatorKey, isMuted, creatorDisplayName, onMuteChange, t]);
+  const handleOpenHide = useCallback(() => {
+    requireAuth?.(() => openSubModal(() => setShowHide(true)));
+  }, [openSubModal, requireAuth]);
 
   /**
    * "Not interested": saved at once, then the sheet turns into the follow-up
@@ -1491,11 +1455,9 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
 
               {!isBlocked && (
                 <OptionRow
-                  icon={isMuted ? "Volume2" : "VolumeX"}
-                  label={isMuted
-                    ? t("postOptions.unmuteUser", { name: creatorDisplayName, defaultValue: "Unmute {{name}}" })
-                    : t("postOptions.muteUser", { name: creatorDisplayName })}
-                  onPress={handleMute}
+                  icon="VolumeX"
+                  label={t("hidePerson.menu")}
+                  onPress={handleOpenHide}
                 />
               )}
 
@@ -1608,6 +1570,11 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
         type="user"
         userId={creatorIdentifier}
         userName={creatorDisplayName}
+      />}
+
+      {creatorIdentifier && <HidePersonSheet
+        person={showHide ? { address: creatorIdentifier, name: creatorDisplayName } : null}
+        onClose={() => { setShowHide(false); closeAll(); }}
       />}
 
       {/* Block/Unblock confirmation */}
