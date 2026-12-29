@@ -1,0 +1,21 @@
+diff --git a/node_modules/expo-blur/android/src/main/java/expo/modules/blur/ExpoBlurTargetView.kt b/node_modules/expo-blur/android/src/main/java/expo/modules/blur/ExpoBlurTargetView.kt
+index 0ebcd94..c133167 100644
+--- a/node_modules/expo-blur/android/src/main/java/expo/modules/blur/ExpoBlurTargetView.kt
++++ b/node_modules/expo-blur/android/src/main/java/expo/modules/blur/ExpoBlurTargetView.kt
+@@ -97,6 +97,16 @@ class ExpoBlurTargetView(context: Context, appContext: AppContext) : ExpoView(co
+ 
+   override fun indexOfChild(child: View?): Int = blurTargetView.indexOfChild(child)
+ 
++  // A page that is closing keeps its children drawn this way. They live in the
++  // blur target, so asked of this view alone the page went empty first.
++  override fun startViewTransition(view: View) {
++    if (view === blurTargetView) super.startViewTransition(view) else blurTargetView.startViewTransition(view)
++  }
++
++  override fun endViewTransition(view: View) {
++    if (view === blurTargetView) super.endViewTransition(view) else blurTargetView.endViewTransition(view)
++  }
++
+   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+     val width = MeasureSpec.getSize(widthMeasureSpec)
+     val height = MeasureSpec.getSize(heightMeasureSpec)
