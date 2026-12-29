@@ -266,6 +266,8 @@ const ArcadeScreen = () => {
           covered={squareOpen}
           onBack={leave}
           onHome={throughPortal}
+          onBuild={() => navigation.navigate(ScreenNames.FeatureRequests, { composeRequest: true })}
+          onSubmit={() => { void Linking.openURL(`${WEBSITE_LINK}/arcade?submit=1`); }}
           onList={() => choose("list")}
           onFailed={() => setView("list")}
           onGame={openPlace}
@@ -639,6 +641,10 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
         )}
 
         <PageSection>
+          {!kids && (
+            <PrimaryButton size="sm" neutral title={t("arcade.buildGame", "Build game")}
+              style={styles.manage} onPress={() => navigation.navigate(ScreenNames.FeatureRequests, { composeRequest: true })} />
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("arcade.submitAccessibility")}
