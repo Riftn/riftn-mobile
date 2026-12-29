@@ -210,6 +210,32 @@ export function StoryCreateTile({ height, children, index, keyStyle, paused }: {
   );
 }
 
+/** Faces only: the + on your own circle. Over your story it creates and the picture plays;
+    with nothing of yours up (`children`) the whole circle opens the sheet. */
+export function StoryCreatePlus({ children }: React.PropsWithChildren) {
+  const { t } = useTranslation();
+  const { isLight } = useAppTheme();
+  const { openMenu, elements } = useCreateFlows();
+  return (
+    <>
+      <TouchableOpacity
+        style={children ? styles.ownFace : styles.ownPlus}
+        activeOpacity={0.85}
+        onPress={openMenu}
+        accessibilityRole="button"
+        accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}
+        testID="story-create-plus"
+      >
+        {children}
+        <View style={[styles.plus, children ? styles.plusLow : styles.plusHigh, { backgroundColor: isLight ? "hsla(240,8%,7%,1)" : "hsla(0,0%,100%,1)" }]} pointerEvents="none">
+          <Icon name="Plus" size={12} color={isLight ? "hsla(0,0%,100%,1)" : "hsla(240,8%,4%,1)"} strokeWidth={2.5} />
+        </View>
+      </TouchableOpacity>
+      {elements}
+    </>
+  );
+}
+
 function CreateSheet({ visible, onClose, onDismiss, onPick }: {
   visible: boolean;
   onClose: () => void;
@@ -320,6 +346,12 @@ const styles = StyleSheet.create({
   promptText: { color: "hsla(0,0%,100%,1)", fontSize: 15, fontWeight: "500" },
   iconBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   tileBackground: { position: "absolute", overflow: "hidden", backgroundColor: "#101c38", borderWidth: 0 },
+  ownFace: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
+  // The tap area reaches past the +, inside the circle's own box.
+  ownPlus: { position: "absolute", right: 0, top: 0, width: 30, height: 28 },
+  plus: { position: "absolute", right: 0, width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+  plusHigh: { top: 0 },
+  plusLow: { bottom: 0 },
   tile: { minWidth: 44, alignItems: "center", justifyContent: "center" },
   modalRoot: { flex: 1 },
   sheet: {

@@ -19,7 +19,7 @@ import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
 import { useFacesReady, warmPictures } from "./useFacesReady";
-import { EmptyLines, EmptySeat, PaintedCutout, PaintedFace, PaintedRing, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
+import { EmptyLines, EmptySeat, PaintedCutout, PlusCutout, PaintedFace, PaintedRing, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
 import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
@@ -29,7 +29,7 @@ import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import NameBadge from "../common/NameBadge";
 import SnugName from "./SnugName";
 import { useFeedViewMode, type FeedViewMode } from "../../libs/feedViewMode";
-import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
+import StoryCreateBar, { StoryCreatePlus, StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
 import { useCreateBackground } from "../../libs/today-bar";
 import { markActivityViewed, useViewedActivity } from "../../libs/activity-viewed";
 import { storage } from "../../libs/storage";
@@ -383,7 +383,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const seats = expectedRowLook();
   // Faces only when busy, unless the row's menu fixed one look.
   const avatarsOnly = view === "faces" || (view === "auto" && (holding ? seats.faces : steadyFaces(upCount > 6)));
-  if (!holding) look.current = { faces: avatarsOnly, count: upCount };
+  // Faces only: your story and the + share one circle, or the + sits on your picture.
+  const oneCircle = avatarsOnly && (holding ? seats.own : showMe);
+  const ownFace = user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me ?? "", username: null, displayName: null, avatarImageUrl: null }, 96);
+  if (!holding) look.current = { faces: avatarsOnly, count: upCount, own: oneCircle };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
     <PersonTile key={entry.author.address} entry={entry} seen={storiesSeen(entry)} single={single} onOpen={() => openPlaylist(entry.author.address, () => openEntry(entry))} onMenu={() => openStoryMenu(entry)} />
@@ -401,13 +404,13 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     <>
       <AvatarsOnly.Provider value={avatarsOnly}>
       <RowPaintProvider value={paint}>
-      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
+      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me) && !oneCircle} ownFace={avatarsOnly && !onAir ? <OwnFace uri={ownFace} name={personHandle(user) || t("stories.you", { defaultValue: "You" })} /> : null} paused={holding || !!menu}>
         {showMe ? (
           <MeTile
             single={single}
             address={me}
             pending={pending as PendingMoment | null}
-            avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
+            avatar={ownFace}
             name={personHandle(own?.author) || personHandle(user) || t("stories.you", { defaultValue: "You" })}
             entry={ownWatchable}
             seen={!pending && !!ownWatchable && storiesSeen(ownWatchable)}
@@ -453,10 +456,11 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
 }
 
 // Keep the same live and Moment children when only the Create artwork pauses.
-function ShelfScroll({ single, createIndex, showCreate, paused, children }: React.PropsWithChildren<{
+function ShelfScroll({ single, createIndex, showCreate, ownFace, paused, children }: React.PropsWithChildren<{
   single: boolean;
   createIndex: number;
   showCreate: boolean;
+  ownFace: React.ReactNode;
   paused: boolean;
 }>) {
   const thinLine = useStoryFeedLineMode();
@@ -492,7 +496,7 @@ function ShelfScroll({ single, createIndex, showCreate, paused, children }: Reac
       style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap, snow && styles.snowWrap,
         immersive && { marginTop: 6, marginBottom: IMMERSIVE_GAP_BELOW[viewMode] }]}
     >
-      {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
+      {showCreate ? ownFace ?? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
       <PaintedTiles>{children}</PaintedTiles>
     </ScrollView>
   );
@@ -534,6 +538,21 @@ function CreateTile({ index, paused }: { index: number; paused: boolean }) {
   );
 }
 
+/** Faces only, nothing of yours up: your picture with the + on it. */
+function OwnFace({ uri, name }: { uri: string | null; name: string }) {
+  const c = usePillColors();
+  const outer = BUSY_FACE + 8;
+  return (
+    <StoryCreatePlus>
+      <MaskedView style={styles.tagged} maskElement={<PlusCutout size={PILL_H} bottom />}>
+        <View collapsable={false} style={[styles.ring, styles.busyRing, { width: outer, height: outer, borderRadius: outer / 2, borderColor: c.ring }]} pointerEvents="none">
+          <Avatar uri={uri} size={BUSY_FACE} radius={BUSY_FACE / 2} name={name} />
+        </View>
+      </MaskedView>
+    </StoryCreatePlus>
+  );
+}
+
 function Pill({ label, onPress, onMenu, children }: {
   label: string;
   onPress: () => void;
@@ -566,7 +585,7 @@ function Pill({ label, onPress, onMenu, children }: {
 
 /** The face with its ring: none once viewed, green for Close Friends on full pills.
     Without a ring the picture grows into its place, so every tile looks the same size. */
-function PillFace({ children, seen, closeFriends, kind }: { children: (face: { size: number; radius: number }) => React.ReactNode; seen?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
+function PillFace({ children, seen, closeFriends, kind, plus }: { children: (face: { size: number; radius: number }) => React.ReactNode; seen?: boolean; plus?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
   // One even ring for every kind, in its tag's colour. Once viewed only the ring goes, the word tag stays.
@@ -584,7 +603,8 @@ function PillFace({ children, seen, closeFriends, kind }: { children: (face: { s
       {painting && !seen ? <PaintedRing size={outer} width={busy ? 2 : 1.5} color={ring} /> : null}
     </View>
   );
-  return busy && kind && !tagsHidden ? <TaggedFace kind={kind}>{ringed}</TaggedFace> : ringed;
+  if (busy && kind && !tagsHidden) return <TaggedFace kind={kind} plus={plus}>{ringed}</TaggedFace>;
+  return plus ? <MaskedView style={styles.tagged} maskElement={<PlusCutout size={PILL_H} />}>{ringed}</MaskedView> : ringed;
 }
 
 /** Time left until `at`. Ticks each second only in the last minute or two. */
@@ -648,7 +668,7 @@ const tagWidths = new Map<string, number>();
 const TAG_GAP = 2;
 /** Faces only: the same word on the face, scheduled or not. The face and its
     ring are cut out around the tag, so the theme shows between them. */
-function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.ReactElement }) {
+function TaggedFace({ kind, plus, children }: { kind: ActivityKind; plus?: boolean; children: React.ReactElement }) {
   const { t } = useTranslation();
   const tag = useTagColors(kind);
   const word = tagWord(kind, t);
@@ -656,7 +676,7 @@ function TaggedFace({ kind, children }: { kind: ActivityKind; children: React.Re
   const width = tagWidths.get(word) ?? 10 + word.length * 6;
   return (
     <View style={styles.tagged} pointerEvents="none">
-      <MaskedView style={styles.tagged} maskElement={<PaintedCutout size={PILL_H} tagWidth={width} tagHeight={15} gap={TAG_GAP} />}>
+      <MaskedView style={styles.tagged} maskElement={<PaintedCutout size={PILL_H} tagWidth={width} tagHeight={15} gap={TAG_GAP} plus={plus} />}>
         {children}
       </MaskedView>
       <PaintedTag style={styles.faceTagSeat}>
@@ -722,14 +742,14 @@ function MeTile({
     : pending || processing
       ? t("stories.posting", { defaultValue: "Posting…" })
       : "";
-  return (
+  const tile = (
     <Pill
       single={single}
       label={failed ? line : name}
       onPress={failed ? () => pending?.retry?.() : entry ? onOpen : onAdd}
       onMenu={onMenu}
     >
-      <PillFace kind="moment" seen={seen}>
+      <PillFace kind="moment" seen={seen} plus={avatarsOnly}>
         {face => failed && !avatarsOnly
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} {...face} name={name} />}
@@ -742,6 +762,7 @@ function MeTile({
       ) : null}
     </Pill>
   );
+  return avatarsOnly ? <View>{tile}<StoryCreatePlus /></View> : tile;
 }
 
 function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
