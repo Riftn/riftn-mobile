@@ -1851,7 +1851,6 @@
     "6bb795fea2b8": "Riftn Bandera nisqa",
     "6bdf24e0e55f": "RPM $ nisqa",
     "6c582b62e0e5": "Utqay",
-    "6c621d1a0513": "kamachikuykuna",
     "6e0291b3c696": "Mana chayta wayraman churayta atirqanchu",
     "6e8213cac3d3": "Utqay, chiqap rikch'ayniyuq, ancha imaymana ruway atiy",
     "6ec282d40a8a": "Yankikuy",
@@ -2037,7 +2036,6 @@
     "4dfe412f5171": "Rimaymanta qillqaman",
     "ad2cbb28a08f": "Suscriptorlla",
     "adad75f48d49": "Voto urayman churay",
-    "ae16d3d53b5c": "/editor nisqa",
     "ae644a180614": "Suni kamachiykuna, achka simipi qillqay, kikin kayta waqaychaq allinchay",
     "af4707aebdfa": "KichasqaAI $",
     "afde82a73cab": "PROGRAMADO nisqa",
@@ -2301,7 +2299,6 @@
     "0c820caf16c0": "Manaraqmi bio kanchu",
     "0de0253da6f1": "Event created",
     "0e9161011702": "Refrescar",
-    "12a7c0529934": "Kamuykuna kawsaykuna",
     "14c5558a8cd9": "Manan imapas tupanqichu",
     "155f816c0407": "Apachiy",
     "1603d5423679": "Event updated",
@@ -2707,8 +2704,6 @@
     "body": "Artículo nisqa cuerpo",
     "bodyTooShort": "Artículo nisqapa cuerponqa 100 caracterniyuqllaraqmi kanan",
     "placeholder": "Kaypi qillqasqaykita qillqay. Parrafokuna chawpipi ch’usaq chirukunata churay.",
-    "dehubArticle": "Riftn qillqasqa",
-    "dehubPost": "Riftn qillqasqa",
     "minRead_one": "{{count}} min ñawinchay",
     "minRead_other": "{{count}} min ñawinchay",
     "wordCount_one": "{{count}} simi",
@@ -3249,7 +3244,6 @@
     "gasActive": "Kallchachka",
     "gasOff": "Mana kallchay",
     "gasSponsoredDesc": "Kamayuqpa qhatun",
-    "gasImportedDesc": "Mana atiq importasqa kamayuqkunapaq",
     "dataSaver": "Chikichiyta Qhawana",
     "dataSaverDesc": "Rikchaykunata & rikuykunata pisiyachiy",
     "highQualityImages": "Allin rikchakuna",
@@ -4302,7 +4296,6 @@
   },
   "leaderboard": {
     "title": "Ñawpaqkuna",
-    "subtitle": "Sapa 5 minuto kikinmanta musuqyachin",
     "holdings": "Kapuykuna",
     "spent": "Gastasqa",
     "earned": "Ganasqa",
@@ -4785,7 +4778,6 @@
     "pairCodeExpired": "Chay códigoqa tukusqañan. Televisormanta mañakuy musuq kaqta.",
     "signedInOnTv": "Televisorniykipi yaykusqa",
     "pairRefused": "Kutichipuy",
-    "pairIntro": "Riftn nisqa televisión nisqapi kichay hinaspa kaypi qawachisqan código nisqa qillqay.",
     "pairNotFound": "Chay código nisqapiqa manan mayqen televisionpas suyashanchu. Ichapas tukusqaña — TVmanta musuq kaqta mañakuy.",
     "wantsToSignIn": "qam hina yaykuyta munan",
     "pairWarning": "Kaytaqa kunan qhawasqayki television kaqtinllan aprobay. Aprobacionqa pichus chay códigota cuentaykiman hap’ishan chayta señalan. Qhawayta, gustayta chaymanta qatiyta atinqa — mana gastayta atinchu, chaymanta mayk'aqllapas Active sesiones kaqmanta firmayta atikunki.",
@@ -5059,7 +5051,6 @@
       "hideActivity": "Kamuy k'ancha",
       "instructions": "Agente kamachiykuna",
       "latestActivity": "100 qhipa kaq ruwaykunata qawachichkan.",
-      "limits": "Huk sapa punchaw qillqasqa hinaspa 3 relevante gustakunakama sapa llamkaypi. Llapan agentekuna 20 minuto post gap nisqapi rakinakunku. Fotokunaqa qhawasqa leyendakunatan utilizanku; videokunapiqa tapanpi huk imagen necesitakun. Qillqasqakunaqa 500 qillqakunap urayninpi qhipakunku. Mana gas mana mining kaptinqa; qillqayqa créditos nisqawanmi yanapachikunman.",
       "list": "Llamkanakuna",
       "meta": "@{{agent}} · {{status}} · Ruwasqa: {{total}}",
       "mode": "Modo de tarea nisqa",
@@ -5113,7 +5104,6 @@
         "categoryAll": "Tukuy categoría nisqakuna",
         "categoryChoose": "Categorías nisqakunata akllay",
         "categoryHint": "Mayniraq sutikunata qillqay, t'aqasqa kachun t'aqanakunawan (comma), iskay chunkakama. Huk qillqasqaqa mayqin t'aqamanpas yaykunmanmi. Ch'usaqlla saqiy llapanpaq.",
-        "categoryPlaceholder": "Kategoria suti chiqap",
         "dislike": "Mana gustanchu",
         "filterHelp": "Llapa qillqakunapaqqa filtrukunata ch'usaqllata saqiy.",
         "last1h": "Qhipa pacha",
@@ -5478,7 +5468,6 @@
       "accepted": "Chaskisqa",
       "cancelled": "Cancelado",
       "completed": "Tukuchisqa",
-      "expired": "Tukusqa",
       "open": "Kichasqa",
       "rejected": "Rechazasqa"
     },
@@ -5735,7 +5724,6 @@
     "unlisted": "Mana listasqa",
     "private": "Sapaq",
     "privateDesc": "Qanlla rikuyta atinki",
-    "mintToGenerate": "Kay rakita ruwanapaq kay willayta mint ruway",
     "mintPost": "Willakuyta mintiy",
     "categories": "Kategoriyakuna",
     "copied": "Copiado",
@@ -5754,7 +5742,6 @@
     "openWallet": "Qullqi waqaychata kichay",
     "message": "Willakuy",
     "sendTip": "Yanapata apachiy",
-    "notify": "Willay",
     "makeOffer": "Quykunata quy",
     "unfollow": "Ama qatiychu",
     "block": "Hark'ay",
@@ -6020,8 +6007,7 @@
     "roles": {
       "owner": "Duiñu",
       "moderator": "Kamachiq",
-      "member": "Runa",
-      "admin": "Kamachiq"
+      "member": "Runa"
     },
     "time": {
       "today": "kunan",
@@ -6069,7 +6055,6 @@
       "tabs": {
         "members": "Miembronkuna",
         "admins": "Admins nisqakuna",
-        "permissions": "Kamachikuykuna",
         "invites": "Invitasqa",
         "rules": "Kamachiykuna",
         "recentActions": "Kunan pacha rurashkakuna",
@@ -6380,8 +6365,7 @@
       "any": "Ima sayaypas",
       "enabled": "Rantiy willaykunata churay",
       "minUsd": "Aswan huch'uy rantiy churanapaq",
-      "noToken": "Huñup umanmanta huk tokenta t'inkiy (tikray, chaymanta Ticker) chaymantaqa sapa rantiy kay rimanakuypi rikhurinqa.",
-      "unsupported": "${{symbol}} huk cadenapi utaq pool layapi kachkan, chaytaqa rantiy bot manaraq qhawanchu. Yanapasqa: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism, Avalanche (Uniswap v2/v3 hina poolkuna)."
+      "noToken": "Huñup umanmanta huk tokenta t'inkiy (tikray, chaymanta Ticker) chaymantaqa sapa rantiy kay rimanakuypi rikhurinqa."
     }
   },
   "work": {
@@ -6449,7 +6433,6 @@
       "contract": "Rimanakuykuna"
     },
     "units": {
-      "shill": "rimay",
       "clipping": "1 waranqa qhaway",
       "contract": "llamk'ay"
     },
@@ -6491,7 +6474,6 @@
     "status": {
       "open": "Kichasqa",
       "pending": "Suyachkan",
-      "awarded": "Qusqa",
       "in_progress": "Ruwaypi",
       "approved": "Chaskisqa",
       "paid": "Qullqichasqa",
@@ -6639,7 +6621,6 @@
     "staleListing": "Kay qatuyqa @{{listed}}-paqmi, ichaqa kunanqa @{{current}}ñam kanki. Kunan sutiykiwan yapamanta mana churaptiykiqa manam qatukunqachu — hanaqpi musuqchayqa chaytam ruwan.",
     "history": "Willakuy",
     "sold": "Qatusqa",
-    "bought": "Rantisqa",
     "makeOfferAction": "Qukuyta ruway",
     "tabOffers": "Qukuykuna",
     "signInForOffers": "Sutiykipaq qukuykunata qhawanaykipaq yaykuy.",
@@ -6883,7 +6864,6 @@
     "resumeTransfer": "Apaykachayta qatiy",
     "history": "Ñawpa ruwaykuna",
     "sold": "Qatusqa",
-    "bought": "Rantisqa",
     "subtitle": "Sapa kaq kaqllata vendesqa, Riftn tokenkunapi presionniyuq",
     "payingOn": "Riftn tokenkunawan pagaspa Basepi {{chain}}",
     "assurance": "Kaqaqa purinraqmi Riftn qan tokenniykikunata chainmanta qhawaspapas. Mana chayta atispaqa, pagoyqa saltasqa kachkan vendeypaqmi chaymi chay vendeqqa kutichisuyki.",
@@ -7550,7 +7530,6 @@
     "noteTwitch": "Publicidad qullqilla — subs hinaspa bits mana yupasqachu, chaykunam sapa kuti aswan hatun raki.",
     "noteTiktok": "Creator Rewards. Sapa qhawaypi pisilla qusqanmanta riqsisqa; tukuy modeloqa hatunchay.",
     "noteReels": "Bonus programakunaqa invitacionllawan, hinaspa achka kuti wichq'asqa karqan.",
-    "footnote": "Competitor figuresqa estimacionmi kanku publicacion industria rangemanta, mana medidachu — real RPMqa achkha sayan nichiy, audiencia pais chaymanta watch time, chaymi editay tukuy tarifa chayta rikuchinaykipaq mayta realmanta tariy. Riftn figureqa real tip income convertisqa live token price, chaymanta excludes subscriptions, PPV chaymanta store sales. Viewsqa huñusqa kanku qanpa mas reciente 100 postkuna.",
     "tokenAmount": "{{amount}} tokenkuna"
   },
   "sessions": {
@@ -8642,7 +8621,6 @@
     "aboutTokenTitle": "Riftn Token nisqa",
     "aboutTokenBody": "Tokenkuna ruwaqkunaman suscribikuypaq, streamers tipping utaq contenidota kichaypaq llamk'achkanku. Aswan hap'inki, aswan pisi qullqikunayki kanku chaymanta aswan superpoderes kichakunki imayna pacha linea tendencia kallpachay chaymanta chiqaqchay insigniakuna.",
     "aboutInstantTitle": "Chaylla Pagokuna",
-    "aboutInstantBody": "Stripe kaqwan, tokenkuna chaylla chaymanta mana pantasqa rantiyta atikunki mayqin yupaymanpas yaykusqa kasqaykiman. Riftn tokenkunata ruwan simple chaymanta tukuypaq. Sichus aswan yanapakuyta necesitanki, 24/7 kawsaq ayllu rimanakuyniykupi lluqsiylla chaymanta admin yanapakuyta mañakuy.",
     "aboutSecureTitle": "Seguro Punku",
     "aboutSecureBody": "Llapan qullqi quy willakuykunaqa chifrasqa chaymanta Stripe kaqwan waqaychasqa kanku. Mana atiykuchu yaykuyta utaq waqaychayta sensibles willakuyniykiman utaq tarjeta detallesniykiman, qhipa thak kayta quspa.",
     "transfersSummary": "Transferencias nisqamanta Resumen",
@@ -9307,7 +9285,6 @@
       "spartans": "P'anqapi puriqkuna puriqkuna.",
       "party": "K'uychi phutikun, disco k'uychi uriykun.",
       "gold3": "P'anqa qoriyuq tukun, quri qullqi uriykun 3 segundokunapi.",
-      "gold10": "P'anqa qoriyuq tukun, quri qullqi uriykun 10 segundokunapi.",
       "ultimate": "Sut'in apuyaq tukuy — quri, k'uychi, qullqi, wanachiy."
     },
     "ttsLabel": "Imatapas kallpawan rimay",
@@ -10150,7 +10127,6 @@
       "rangeHint": "Sapa archivon 2.2-segundo Riftn phutiyninta yapan.",
       "exportingClips": "{{total}} nisqamanta {{current}} nisqa clipta hawaman apachispa.",
       "archiveTooLarge": "Chay uraykachiyqa 512 MiB nisqamanta aswan hatunmi. Aswan pisi k'itikunata hawaman apachiy icha aswan pisi qhawayta akllay.",
-      "gifHint": "Mana t’uqyayniyuq animación de bucle. 60 segundoskama, 640 pixelkama, 15 fpskama. Incluyen logotipo tukukuyniyki.",
       "gifTooLong": "Tiempo chiruta 60 segundos utaq pisiman kuchuy, utaq MP4 utaq WebM akllay.",
       "format": "Willañiqip laya",
       "png": "PNG siq'i",
@@ -10640,7 +10616,6 @@
       "clearFilters": "Filtrokunata chuyanchay",
       "compact": "Compacto yupaykuna",
       "dataOrder": "Categoría nisqa kamachiy",
-      "dateAxisHint": "ISO p'unchawkunata (2026-01-31) utaq UTC pacha sellokunata (2026-01-31T14:30Z) ñawpaq willay sapaqpi llamk'achiy. Posiciones nisqakunan rikuchin pasasqa tiempota, chaypin kashan ch’usaqkunapas. P'unchawkuna chaymanta pacha etiquetakuna sapa dispositivopi UTC llamk'achinku. Límites nisqakunam escalata mastarinku, llapa willakuykunata rikukuqta waqaychaspa.",
       "dateFormat": "Punchaw etiqueta formato",
       "dateLocale": "Llaqta p’unchaw",
       "decimals": "Chunkayuq chikukuna",
@@ -11422,7 +11397,6 @@
     "selectionShadows": {
       "apply": "Aplicar sombra",
       "colour": "Color de la sombra",
-      "hint": "Aplica a las artes seleccionadas en primer plano en un solo cambio. El desenfoque y desplazamientos usan la escala de referencia 1080p del editor.",
       "mixed": "Las capas seleccionadas tienen sombras diferentes.",
       "remove": "Eliminar sombras",
       "title": "Akllanapaq llantukuna ({{count}})"
@@ -11658,7 +11632,6 @@
       "diffusion": "Ch'iqichiy",
       "saving": "Framta wakichichkan…",
       "useFrame": "Renderisqa framta toma referencia hina llamk'achiy",
-      "frameHint": "320 × 180 PNG-ta ruwan, kay tomaq referenciankunamantaq yapan. Referencia limiteta, modelo chanintapas qhaway manaraq paqarichispa.",
       "frameName": "Escena escenario frame"
     },
     "clipFix": {
@@ -11683,8 +11656,7 @@
     "generate3d": {
       "label": "3D nisqapi",
       "placeholder": "Munasqayki 3D objetota willay",
-      "queued": "3D objetoykita ruwachkan. Paqarichisqakuna tabman chayanqa.",
-      "note": "3D objetokunaqa Mediaman pisi muyuq clip hina chayamunku, rikukuq qhipa pampayuq."
+      "queued": "3D objetoykita ruwachkan. Paqarichisqakuna tabman chayanqa."
     },
     "voiceClone": {
       "stop": "Grabay sayachiy",
@@ -12417,7 +12389,6 @@
     "layerNumber": "Capa {{number}}",
     "priceRetry": "Chaninta mana takyachiyta atirqanchu. Chaninta qhawaspa hukmanta kallpachakuy.",
     "avatarTitle": "Rimaq retrato",
-    "avatarRequirements": "Tawa k'uchu PNG retrato, 512–2048 pixelkuna, 5 MB-kama. Mono 24 kHz 16-bit PCM WAV, 5–30 segundokuna. Qhipa segundo rakinqa ch'inwan hunt'achisqa.",
     "avatarPortrait": "Retrato PNG akllay",
     "avatarAudio": "Rimay WAV akllay",
     "avatarPermission": "Kay retratota kawsachinaypaq, kay audiota llamk'achinaypaqpas permisoy kanmi.",
@@ -12450,7 +12421,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Huk qallariy clipta t'inkiy suniyachinaykipaq.",
     "extensionSeconds": "+{{seconds}}s musuq grabasqa",
-    "extensionHelp": "Qallariy clipniykita kutichimun yaqa tawa musuq segundokunawan. Lluqsiqqa 720p-kama 24 fps-pi tupachisqa. Suniyachiypaq musuq audio paqarichisqa.",
     "extensionForward": "Qallariy clipniyki qhipanpi yaqa tawa segundota yapay",
     "extensionBackward": "Qallariy clipniyki ñawpaqninpi yaqa tawa segundota yapay",
     "expandDescription": "Musuq siq'i patakunata paqarichiy. Inglés prompt munaspa; huk qallariy siq'i.",
@@ -12465,7 +12435,6 @@
       "progress": "{{completed}} {{total}}-manta yachay qhawariykuna atipasqa",
       "check": "Kutichiyta qhaway",
       "correct": "Yachay qhawariyqa atipasqa",
-      "retry": "Hukmanta kallpachakuy. Hanaq yachayta hukmanta qhaway.",
       "exerciseTitle": "Ruwana ejercicio",
       "exerciseHint": "Kikin studio llamk'ana sitioykipi tikrachina ejemplota kichay. Borradorta kichayqa mana qullqiyuqmi; paqarichiyqa qhawasqaykita, kikin chanintapas munan. Ejemplota tikrachiy manaraq paqarichispa.",
       "openExercise": "Ejercicio borradorta kichay",

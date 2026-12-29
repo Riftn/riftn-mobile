@@ -370,7 +370,7 @@
     "2f7f38f2e370": "Hvert prægede indlæg er en NFT opdelt i fraktioner. Kreatøren starter med dem alle og repræsenterer 100% ejerskab af indholdet.",
     "3010b02a4030": "Et live lydrum, hvor brugerne kan tale, lytte og række hånden op for at deltage i samtalen.",
     "3098854985e6": "Streaming Aggregation",
-    "30f5934e6249": "skriver...",
+    "30f5934e6249": "skriver…",
     "31198ffcdcba": "Noget tekst kunne ikke oversættes.",
     "31696badc2ca": "Kunne ikke indsende anmeldelse",
     "31b471215872": "Rangliste",
@@ -2299,7 +2299,6 @@
     "0c820caf16c0": "Ingen bio endnu",
     "0de0253da6f1": "Arrangement oprettet",
     "0e9161011702": "Opladning",
-    "12a7c0529934": "/docs/getstarted",
     "14c5558a8cd9": "Ingen transskription matcher",
     "155f816c0407": "Indsend",
     "1603d5423679": "Arrangement opdateret",
@@ -3259,7 +3258,6 @@
     "gasActive": "Aktiv",
     "gasOff": "Fra",
     "gasSponsoredDesc": "Gebyrer dækket af appen",
-    "gasImportedDesc": "Utilgængelig for importerede konti",
     "dataSaver": "Datasparefunktion",
     "dataSaverDesc": "Reducer brug af billeder og video",
     "highQualityImages": "Billeder i høj kvalitet",
@@ -4292,7 +4290,6 @@
   },
   "leaderboard": {
     "title": "Rangliste",
-    "subtitle": "Opdateres automatisk hvert 5. minut",
     "holdings": "Beholdninger",
     "spent": "Brugt",
     "earned": "Tjent",
@@ -4769,7 +4766,6 @@
     "pairCodeExpired": "Denne kode er udløbet. Bed tv'et om et nyt.",
     "signedInOnTv": "Logget ind på dit tv",
     "pairRefused": "Afslået",
-    "pairIntro": "Åbn Riftn på dit tv, og indtast den kode, der vises her.",
     "pairNotFound": "Intet fjernsyn venter på den kode. Den kan være udløbet — bed tv'et om en ny.",
     "wantsToSignIn": "ønsker at logge ind som dig",
     "pairWarning": "Godkend kun dette, hvis det er et fjernsyn, du kigger på lige nu. Godkendelse underskriver den, der har koden, på din konto. Det vil være i stand til at se, synes godt om og følge — det kan ikke bruges, og du kan logge det ud når som helst fra aktive sessioner.",
@@ -5044,7 +5040,6 @@
       "hideActivity": "Skjul aktivitet",
       "instructions": "Agentinstruktioner",
       "latestActivity": "Viser de seneste 100 handlinger.",
-      "limits": "Et dagligt opslag og op til 3 relevante likes pr. opgave. Alle agenter deler et mellemrum på 20 minutter. Billeder bruger markerede billedtekster. Videoer skal have et coverbillede. Opslag bliver på under 500 tegn. Ingen gas, medmindre prægning; skrivning kan bruge kreditter.",
       "list": "Opgaver",
       "meta": "@{{agent}}·{{status}}· Behandlet:{{total}}",
       "mode": "Opgavetilstand",
@@ -5098,7 +5093,6 @@
         "categoryAll": "Alle kategorier",
         "categoryChoose": "Vælg kategorier",
         "categoryHint": "Add eventkategorier adskilt med kommaer, op til 20. En post kan tilhøre flere af de valgte kategorier. Lad feltet stå tomt for alle.",
-        "categoryPlaceholder": "Præcis kategori navn",
         "dislike": "Udtrykker utilfredshed",
         "filterHelp": "Lad filtre stå tomme for alle poster.",
         "last1h": "Sidste time",
@@ -6369,8 +6363,7 @@
       "any": "Alle størrelser",
       "enabled": "Slå købsalarmer op",
       "minUsd": "Mindste køb, der slås op",
-      "noToken": "Tilknyt en token fra gruppens header (rediger, derefter Ticker), så vises hvert køb i denne chat.",
-      "unsupported": "${{symbol}} er på en kæde eller pooltype, som købsbotten ikke overvåger endnu. Understøttet: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism og Avalanche (pools i Uniswap v2/v3-stil)."
+      "noToken": "Tilknyt en token fra gruppens header (rediger, derefter Ticker), så vises hvert køb i denne chat."
     }
   },
   "work": {
@@ -7544,7 +7537,6 @@
     "noteTwitch": "Kun annonceindtægt — uden subs og bits, som normalt er den største del.",
     "noteTiktok": "Creator Rewards. Berygtet lavt pr. visning; hele modellen handler om skala.",
     "noteReels": "Bonusprogrammer er kun efter invitation og er gentagne gange blevet lukket ned.",
-    "footnote": "Konkurrenttal er estimater fra offentliggjorte brancheintervaller, ikke målte udbetalinger — reel RPM varierer meget afhængigt af niche, publikumsland og seertid, så rediger hver sats, så den matcher det, du rent faktisk tjener. Riftn-tallet er din reelle tipindkomst konverteret til den aktuelle tokenpris og ekskluderer abonnementer, PPV og butikssalg. Visninger summeres fra dine seneste 100 opslag.",
     "tokenAmount": "{{amount}}-tokens"
   },
   "sessions": {
@@ -8645,7 +8637,6 @@
     "aboutTokenTitle": "Riftn-token",
     "aboutTokenBody": "Tokens bruges til at abonnere på creators, give drikkepenge til streamere eller låse op for indhold. Jo mere du har, jo lavere er dine gebyrer, og jo flere superkræfter låser du op for, som f.eks. tidslinjetendens-boosts og verificeringsmærker.",
     "aboutInstantTitle": "Øjeblikkelige betalinger",
-    "aboutInstantBody": "Ved hjælp af Stripe kan du købe tokens øjeblikkeligt og problemfrit ind i den konto, du er logget ind på. Riftn gør tokens enkle og for alle. Hvis du har brug for mere support, skal du bare dukke op i vores 24/7 live community-chat og bede om admin-support.",
     "aboutSecureTitle": "Sikker gateway",
     "aboutSecureBody": "Alle betalingsdetaljer er krypterede og behandles sikkert af Stripe. Vi kan ikke få adgang til eller gemme dine følsomme oplysninger eller kortoplysninger, hvilket giver dig ultimativ ro i sindet.",
     "transfersSummary": "Overførselsoversigt",
@@ -9310,7 +9301,6 @@
       "spartans": "En skjoldmur marcherer hen over streamen.",
       "party": "Konfetti flyver, og en diskokugle falder ned.",
       "gold3": "Skærmen bliver gylden, og mønter regner ned i 3 sekunder.",
-      "gold10": "Skærmen bliver gylden, og mønter regner ned i 10 sekunder.",
       "ultimate": "Hver fejring på én gang — guld, konfetti, mønter og et trofæ."
     },
     "ttsLabel": "Sig noget højt",
@@ -10155,7 +10145,6 @@
       "rangeHint": "Hver fil tilføjer en Riftn-ende på 2,2 sekunder.",
       "exportingClips": "Eksporterer klip {{current}} af {{total}}",
       "archiveTooLarge": "Download overstiger 512 MiB. Eksporter færre klip, eller vælg en lavere opløsning.",
-      "gifHint": "Loopende animation uden lyd. Op til 60 sekunder, 640 pixels og 15 fps. Inkluderer dit logos afslutning.",
       "gifTooLong": "Trim tidslinjen til 60 sekunder eller mindre, eller vælg MP4 eller WebM.",
       "format": "Filtype",
       "png": "PNG-billede",
@@ -10644,7 +10633,6 @@
       "clearFilters": "Ryd filtre",
       "compact": "Komprimerede tal",
       "dataOrder": "Kategorirekkefølge",
-      "dateAxisHint": "Brug ISO-datoer (2026-01-31) eller UTC-tidsstempler (2026-01-31T14:30Z) i den første datakolonne. Positioner afspejler forløbet tid, herunder huller. Datoer og tidsangivelser bruger UTC på alle enheder. Grænser udvider skalaen, mens alle data er synlige.",
       "dateFormat": "Datoetiketformat",
       "dateLocale": "Lokal dato",
       "decimals": "Decimaler",
@@ -11426,7 +11414,6 @@
     "selectionShadows": {
       "apply": "Tilføj skygge",
       "colour": "Skyggefarve",
-      "hint": "Gælder for det valgte forgrundsarbejde i én redigering. Blurring og offsetter bruger redaktørens 1080p referenceskala.",
       "mixed": "De valgte lag har forskellige skygger.",
       "remove": "Fjern skygger",
       "title": "Sygger for udvalg ({{count}})"
@@ -11662,7 +11649,6 @@
       "diffusion": "Diffusion",
       "saving": "Forbereder billede…",
       "useFrame": "Brug renderet billede som optagelsesreference",
-      "frameHint": "Opretter en 320 × 180 PNG og føjer den til denne optagelses referencer. Gennemgå referencegrænsen og modellens prisoverslag, før du genererer.",
       "frameName": "Billede fra scene"
     },
     "clipFix": {
@@ -11766,8 +11752,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beskriv det 3D-objekt, du vil have",
-      "queued": "Bygger dit 3D-objekt. Det havner under fanen Genereringer.",
-      "note": "3D-objekter kommer ind i Medier som et kort roterende klip med gennemsigtig baggrund."
+      "queued": "Bygger dit 3D-objekt. Det havner under fanen Genereringer."
     },
     "behind": {
       "action": "Tekst bag person",
@@ -12422,7 +12407,6 @@
     "layerNumber": "Lag {{number}}",
     "priceRetry": "Prisen kunne ikke bekræftes. Gennemse prisen, og prøv igen.",
     "avatarTitle": "Talende portræt",
-    "avatarRequirements": "Kvadratisk PNG-portræt, 512–2048 pixels, op til 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 sekunder. Det sidste brøkdel af et sekund fyldes ud med stilhed.",
     "avatarPortrait": "Vælg portræt-PNG",
     "avatarAudio": "Vælg tale-WAV",
     "avatarPermission": "Jeg har tilladelse til at animere dette portræt og bruge denne lyd.",
@@ -12455,7 +12439,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Vedhæft ét kildeklip, der skal forlænges.",
     "extensionSeconds": "+{{seconds}}s nye optagelser",
-    "extensionHelp": "Returnerer dit kildeklip med cirka fire nye sekunder. Output skaleres op til 720p ved 24 fps. Der genereres ny lyd til forlængelsen.",
     "extensionForward": "Tilføj cirka fire sekunder efter dit kildeklip",
     "extensionBackward": "Tilføj cirka fire sekunder før dit kildeklip",
     "expandDescription": "Generer nye billedkanter. Valgfri engelsk prompt; ét kildebillede.",
@@ -12470,7 +12453,6 @@
       "progress": "{{completed}} af {{total}} videnstjek bestået",
       "check": "Tjek svar",
       "correct": "Videnstjek bestået",
-      "retry": "Prøv igen. Gennemgå lektionen ovenfor.",
       "exerciseTitle": "Praktisk øvelse",
       "exerciseHint": "Åbn et redigerbart eksempel i dit eget studie. Det er gratis at åbne en kladde; generering kræver din gennemgang og sit eget prisoverslag. Rediger eksemplet, før du genererer.",
       "openExercise": "Åbn øvelseskladde",

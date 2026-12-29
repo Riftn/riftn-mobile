@@ -377,7 +377,7 @@
     "2f7f38f2e370": "Fiecare post mintat este un NFT împărțit în fracții. Creatorul începe cu toate ele, reprezentând 100% proprietatea conținutului.",
     "3010b02a4030": "O cameră audio live unde utilizatorii pot vorbi, asculta și să ridice mâna pentru a se alătura conversației.",
     "3098854985e6": "Agregarea de Fluxuri",
-    "30f5934e6249": "tastare...",
+    "30f5934e6249": "scrie…",
     "31198ffcdcba": "Unii texte nu au putut fi traduse.",
     "31696badc2ca": "Nu s-a putut trimite recenzia",
     "31b471215872": "Clasament",
@@ -2307,7 +2307,6 @@
     "1f5440e72187": "Nu au fost încă făcute nicio propunere.",
     "1fdecb2c9a54": "Nu există încă retrageri",
     "20d4214b9d4b": "Vizualizați cererile trimise",
-    "218197693424": "La",
     "220277ae54c6": "Confirmă Schimbarea",
     "24df132b16d3": "Schimbare în curs...",
     "29887a5ff984": "Partajați",
@@ -2415,7 +2414,6 @@
     "f0ed7becd58e": "Nu s-a putut schimba în lanțul de postări. Alegeți un lanț în Setări și încercați din nou.",
     "f3c6dcdb78a4": "Doar contribuabilii capturați când s-a deschis această propunere pot vota.",
     "f42e0f66017d": "Nu ai încă mesaje",
-    "f4b06ef6d3c8": "De la",
     "f4db1e48476f": "Sfârșit",
     "f6ec7f0c995b": "Vizualizare",
     "f6f4688ff23d": "Trimite",
@@ -2987,7 +2985,6 @@
       "flat": "Plat"
     },
     "arrivalLook": {
-      "title": "După conectare",
       "desc": "Ce rulează cât se încarcă contul, înainte ca poza ta să ajungă pe pagină. Pe acest dispozitiv.",
       "trace": "Urmă",
       "tune": "Acord",
@@ -3278,7 +3275,6 @@
     "gasActive": "Activ",
     "gasOff": "Oprit",
     "gasSponsoredDesc": "Taxe acoperite de aplicație",
-    "gasImportedDesc": "Indisponibil pentru conturile importate",
     "dataSaver": "Economizor de date",
     "dataSaverDesc": "Reduce utilizarea imaginilor și videoclipurilor",
     "highQualityImages": "Imagini de calitate înaltă",
@@ -4803,7 +4799,6 @@
     "pairCodeExpired": "Acest cod a expirat. Cereți televizorului unul nou.",
     "signedInOnTv": "Conectat la televizor",
     "pairRefused": "Refuzat",
-    "pairIntro": "Deschideți Riftn pe televizor și tastați codul pe care îl afișează aici.",
     "pairNotFound": "Niciun televizor nu așteaptă acel cod. Este posibil să fi expirat — cereți televizorului unul nou.",
     "wantsToSignIn": "vrea să se conecteze ca tine",
     "pairWarning": "Aprobați acest lucru numai dacă este un televizor la care vă uitați chiar acum. Se aprobă persoanele care dețin acel cod în contul dvs. Acesta va putea viziona, aprecia și urmări — nu poate cheltui și îl puteți deconecta oricând de la sesiunile active.",
@@ -5078,7 +5073,6 @@
       "hideActivity": "Ascundeți activitatea",
       "instructions": "Instrucțiuni pentru agent",
       "latestActivity": "Se afișează cele mai recente 100 de acțiuni.",
-      "limits": "O postare zilnică și până la 3 aprecieri relevante pentru fiecare sarcină. Toți agenții au o pauză de 20 de minute. Fotografiile folosesc subtitrări bifate; videoclipurile au nevoie de o imagine de copertă. Postările au mai puțin de 500 de caractere. Nu există gaz decât dacă bateți; scrisul poate utiliza credite.",
       "list": "Sarcini",
       "meta": "@{{agent}} · {{status}} · Procesat: {{total}}",
       "mode": "Mod de activitate",
@@ -5132,7 +5126,6 @@
         "categoryAll": "Toate categoriile",
         "categoryChoose": "Alegeți categoriile",
         "categoryHint": "Adaugă orice nume de categorie separate prin virgulă, până la 20. Un post poate corespunde oricărei categorii selectate. Lăsă gol pentru toate.",
-        "categoryPlaceholder": "Nume exact de categorie",
         "dislike": "Disprețuit",
         "filterHelp": "Lăsă filtrele goale pentru toate posturile.",
         "last1h": "Ultima oră",
@@ -6402,8 +6395,7 @@
       "any": "Orice sumă",
       "enabled": "Postează alerte de cumpărare",
       "minUsd": "Cea mai mică cumpărare postată",
-      "noToken": "Leagă un token din antetul grupului (editează, apoi Ticker) și fiecare cumpărare apare în acest chat.",
-      "unsupported": "${{symbol}} este pe un lanț sau tip de pool pe care botul de cumpărări nu îl urmărește încă. Suportate: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism și Avalanche (pooluri de tip Uniswap v2/v3)."
+      "noToken": "Leagă un token din antetul grupului (editează, apoi Ticker) și fiecare cumpărare apare în acest chat."
     }
   },
   "work": {
@@ -7579,7 +7571,6 @@
     "noteTwitch": "Doar venitul din reclame — fără abonamente și bits, care sunt de obicei partea mai mare.",
     "noteTiktok": "Creator Rewards. Renumit de mic per vizionare; întregul model se bazează pe volum.",
     "noteReels": "Programele de bonus sunt doar pe bază de invitație și au fost închise în repetate rânduri.",
-    "footnote": "Cifrele concurenților sunt estimări din intervale publicate în industrie, nu plăți măsurate — RPM-ul real variază mult în funcție de nișă, țara audienței și timpul de vizionare, așa că editează fiecare rată pentru a se potrivi cu ceea ce câștigi efectiv. Cifra Riftn este venitul tău real din sfaturi convertit la prețul live al tokenului și exclude abonamentele, PPV și vânzările din magazin. Vizualizările sunt însumate din cele mai recente 100 de postări ale tale.",
     "tokenAmount": "{{amount}} tokenuri"
   },
   "sessions": {
@@ -8672,7 +8663,6 @@
     "aboutTokenTitle": "Token Riftn",
     "aboutTokenBody": "Tokenurile sunt folosite pentru a te abona la creatori, a oferi bacșișuri streamerilor sau a debloca conținut. Cu cât deții mai multe, cu atât taxele tale sunt mai mici și deblochezi mai multe superputeri, cum ar fi boost-uri de trend pe timeline și insigne de verificare.",
     "aboutInstantTitle": "Plăți Instantanee",
-    "aboutInstantBody": "Folosind Stripe, poți cumpăra tokenuri instantaneu și fără probleme în orice cont în care ești conectat. Riftn face tokenurile simple și pentru toți. Dacă ai nevoie de mai mult suport, intră în chatul nostru live 24/7 și cere suport de la admin.",
     "aboutSecureTitle": "Gateway Securizat",
     "aboutSecureBody": "Toate detaliile de plată sunt criptate și procesate în siguranță de Stripe. Nu putem accesa sau stoca informațiile tale sensibile sau detaliile cardului, oferindu-ți liniște sufletească deplină.",
     "transfersSummary": "Rezumat Transferuri",
@@ -9337,7 +9327,6 @@
       "spartans": "Un zid de scuturi mărșăluiește pe stream.",
       "party": "Confeti zboară și o minge disco coboară.",
       "gold3": "Ecranul devine auriu și monede plouă timp de 3 secunde.",
-      "gold10": "Ecranul devine auriu și monede plouă timp de 10 secunde.",
       "ultimate": "Fiecare sărbătoare deodată — aur, confeti, monede și un trofeu."
     },
     "ttsLabel": "Spune ceva cu voce tare",
@@ -10191,7 +10180,6 @@
       "rangeHint": "Fiecare fișier adaugă un Riftn de 2,2 secunde.",
       "exportingClips": "Se exportă clipul {{current}} din {{total}}",
       "archiveTooLarge": "Descărcarea depășește 512 MiB. Exportă mai puține clipuri sau alege o rezoluție mai mică.",
-      "gifHint": "Animație în buclă fără sunet. Până la 60 de secunde, 640 pixeli și 15 fps. Include sigla care se termină.",
       "gifTooLong": "Decupați cronologia la 60 de secunde sau mai puțin sau alegeți MP4 sau WebM.",
       "format": "Tip fișier",
       "png": "Imagine PNG",
@@ -10682,7 +10670,6 @@
       "clearFilters": "Filtre clare",
       "compact": "Numere compacte",
       "dataOrder": "Ordinea categoriei",
-      "dateAxisHint": "Utilizați date ISO (2026-01-31) sau timestamp-uri UTC (2026-01-31T14:30Z) în prima coloană de date. Pozițiile reflectă timpul trecut, inclusiv golurile. Etichetele de dată și oră folosesc UTC pe toate dispozitivele. Limitele extind scala fără a pierde din vedere toate datele.",
       "dateFormat": "Format etichetă dată",
       "dateLocale": "Data locală",
       "decimals": "Zecimale",
@@ -11463,7 +11450,6 @@
     "selectionShadows": {
       "apply": "Aplică umbră",
       "colour": "Culoarea umbrei",
-      "hint": "Aplică selecției de artă din prim-plan în o singură editare. Flourile și deplasările folosesc scala de referință 1080p a editorului.",
       "mixed": "Straturile selectate au umbre diferite.",
       "remove": "Șterge umbrele",
       "title": "Umbre pentru selecție ({{count}})"
@@ -11699,7 +11685,6 @@
       "diffusion": "Difuzie",
       "saving": "Se pregătește cadrul…",
       "useFrame": "Folosește cadrul randat ca referință pentru cadru",
-      "frameHint": "Creează un PNG de 320 × 180 și îl adaugă la referințele acestui cadru. Verifică limita de referințe și oferta de preț a modelului înainte de a genera.",
       "frameName": "Cadru din scena 3D"
     },
     "clipFix": {
@@ -11803,8 +11788,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Descrie obiectul 3D pe care îl vrei",
-      "queued": "Se construiește obiectul tău 3D. Va apărea în fila Generări.",
-      "note": "Obiectele 3D ajung în Media ca un clip scurt care se rotește, cu fundal transparent."
+      "queued": "Se construiește obiectul tău 3D. Va apărea în fila Generări."
     },
     "behind": {
       "action": "Text în spatele persoanei",
@@ -12458,7 +12442,6 @@
     "layerNumber": "Stratul {{number}}",
     "priceRetry": "Prețul nu a putut fi confirmat. Verifică prețul și încearcă din nou.",
     "avatarTitle": "Portret vorbitor",
-    "avatarRequirements": "Portret PNG pătrat, 512–2048 pixeli, până la 5 MB. WAV PCM mono 24 kHz pe 16 biți, 5–30 secunde. Ultima fracțiune de secundă este completată cu liniște.",
     "avatarPortrait": "Alege portretul PNG",
     "avatarAudio": "Alege vorbirea WAV",
     "avatarPermission": "Am permisiunea de a anima acest portret și de a folosi acest audio.",
@@ -12491,7 +12474,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Atașează un clip sursă de extins.",
     "extensionSeconds": "+{{seconds}} s de filmare nouă",
-    "extensionHelp": "Returnează clipul sursă cu aproximativ patru secunde noi. Rezultatul este redimensionat până la 720p la 24 fps. Pentru extensie se generează audio nou.",
     "extensionForward": "Adaugă aproximativ patru secunde după clipul sursă",
     "extensionBackward": "Adaugă aproximativ patru secunde înainte de clipul sursă",
     "expandDescription": "Generează margini noi pentru imagine. Prompt opțional în engleză; o singură imagine sursă.",
@@ -12506,7 +12488,6 @@
       "progress": "{{completed}} din {{total}} teste de cunoștințe trecute",
       "check": "Verifică răspunsul",
       "correct": "Test de cunoștințe trecut",
-      "retry": "Încearcă din nou. Recitește lecția de mai sus.",
       "exerciseTitle": "Exercițiu practic",
       "exerciseHint": "Deschide un exemplu editabil în propriul spațiu de lucru din studio. Deschiderea unei ciorne e gratuită; generarea necesită verificarea ta și propria ofertă de preț. Editează exemplul înainte de a genera.",
       "openExercise": "Deschide ciorna exercițiului",
@@ -14378,8 +14359,6 @@
       "off": "Oprit",
       "seconds_one": "{{count}} secundă",
       "seconds_other": "{{count}} secunde",
-      "followersOnly": "Doar abonați",
-      "subscribersOnly": "Doar abonați",
       "bannedWords": "Cuvinte interzise",
       "bannedWordsHint": "Separați cu virgule",
       "wordAction": "Când cineva folosește unul",

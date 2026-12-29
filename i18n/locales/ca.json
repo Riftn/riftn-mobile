@@ -372,7 +372,7 @@
     "2f7f38f2e370": "Cada post creat és un NFT dividit en fraccions. El creador comença amb totes elles, representant el 100% de la propietat del contingut.",
     "3010b02a4030": "Una sala d'àudio en directe on els usuaris poden parlar, escoltar i alçar la mà per unir-se a la conversa.",
     "3098854985e6": "Agregació de streaming",
-    "30f5934e6249": "escrivint...",
+    "30f5934e6249": "escrivint…",
     "31198ffcdcba": "Algunes paraules no es poden traduir.",
     "31696badc2ca": "No s'ha pogut presentar la revisió",
     "31b471215872": "Líderboard",
@@ -2295,7 +2295,6 @@
     "0c820caf16c0": "Encara no hi ha cap biografia",
     "0de0253da6f1": "Esdeveniment creat",
     "0e9161011702": "Refresca",
-    "12a7c0529934": "/docs/inici",
     "14c5558a8cd9": "No hi ha cap transcripció que coincidís",
     "155f816c0407": "Envia",
     "1603d5423679": "Esdeveniment actualitzat",
@@ -2303,7 +2302,6 @@
     "1f5440e72187": "Encara no hi ha cap proposta",
     "1fdecb2c9a54": "Encara no hi ha reintegraments",
     "20d4214b9d4b": "Mostra les sol·licituds enviades",
-    "218197693424": "A",
     "220277ae54c6": "Confirma l'intercanvi",
     "24df132b16d3": "Intercanviant...",
     "29887a5ff984": "Comparteix",
@@ -2411,7 +2409,6 @@
     "f0ed7becd58e": "No s'ha pogut canviar a la cadena de publicacions. Tria una cadena a Configuració i torna-ho a provar.",
     "f3c6dcdb78a4": "Només els contribuïdors capturats quan es va obrir aquesta proposta poden votar.",
     "f42e0f66017d": "Encara no hi ha missatges",
-    "f4b06ef6d3c8": "De",
     "f4db1e48476f": "Fi",
     "f6ec7f0c995b": "Visualització",
     "f6f4688ff23d": "Envia",
@@ -3254,7 +3251,6 @@
     "gasActive": "Actiu",
     "gasOff": "Desactivat",
     "gasSponsoredDesc": "Tarifes cobertes per l'aplicació",
-    "gasImportedDesc": "No disponible per a comptes importats",
     "dataSaver": "Estalvi de Dades",
     "dataSaverDesc": "Redueix l'ús d'imatges i vídeos",
     "highQualityImages": "Imatges d'alta qualitat",
@@ -4286,7 +4282,6 @@
   },
   "leaderboard": {
     "title": "Classificació",
-    "subtitle": "S'actualitza automàticament cada 5 minuts",
     "holdings": "Tinences",
     "spent": "Gastat",
     "earned": "Guanyat",
@@ -4764,7 +4759,6 @@
     "pairCodeExpired": "Aquest codi ha caducat. Demana'n una de nova al televisor.",
     "signedInOnTv": "Inicia sessió al teu televisor",
     "pairRefused": "Rebutjada",
-    "pairIntro": "Obre Riftn al teu televisor i escriu el codi que es mostra aquí.",
     "pairNotFound": "No hi ha televisió esperant aquest codi. És possible que hagi caducat. Demana'n un de nou al televisor.",
     "wantsToSignIn": "vol iniciar sessió com a",
     "pairWarning": "Només aprova aquesta opció si estàs mirant un televisor ara mateix. Aprovar signa qui té aquest codi al teu compte. Podrà veure'l, donar-li «m'agrada» i seguir-lo. No es pot gastar i pots tancar la sessió quan vulguis des de les sessions actives.",
@@ -5039,7 +5033,6 @@
       "hideActivity": "Amaga l'activitat",
       "instructions": "Instruccions de l'agent",
       "latestActivity": "Mostrant les últimes 100 accions.",
-      "limits": "Una publicació diària i fins a 3 likes rellevants per tasca. Tots els agents comparteixen un buit posterior de 20 minuts. Les fotos utilitzen peus de foto marcats; els vídeos necessiten una imatge de portada. Les publicacions no superen els 500 caràcters. No hi ha gas a menys que s'encunyi; l'escriptura pot utilitzar crèdits.",
       "list": "Tasques",
       "meta": "@{{agent}} · {{status}} · Processat: {{total}}",
       "mode": "Mode de tasca",
@@ -5093,7 +5086,6 @@
         "categoryAll": "Totes les categories",
         "categoryChoose": "Tria les categories",
         "categoryHint": "Add qualsevol categoria separada per comes, fins a 20. Un post pot coincidir amb qualsevol categoria seleccionada. Deixa buit per a tots.",
-        "categoryPlaceholder": "Nom exacte de la categoria",
         "dislike": "Desaprovar",
         "filterHelp": "Deixa els filtres buits per a tots els posts.",
         "last1h": "Última hora",
@@ -6364,8 +6356,7 @@
       "any": "Qualsevol import",
       "enabled": "Publica alertes de compra",
       "minUsd": "Compra mínima per publicar",
-      "noToken": "Vincula un token des de la capçalera del grup (edita i després Ticker) i cada compra apareixerà en aquest xat.",
-      "unsupported": "${{symbol}} és en una cadena o un tipus de pool que el bot de compres encara no vigila. Compatibles: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (pools de tipus Uniswap v2/v3)."
+      "noToken": "Vincula un token des de la capçalera del grup (edita i després Ticker) i cada compra apareixerà en aquest xat."
     }
   },
   "work": {
@@ -7542,7 +7533,6 @@
     "noteTwitch": "Només ingressos publicitaris: no inclou subs ni bits, que solen ser la part més gran.",
     "noteTiktok": "Creator Rewards. Famós pel poc que paga per visualització; tot el model és escala.",
     "noteReels": "Els programes de bonificació són només per invitació i s'han tancat diverses vegades.",
-    "footnote": "Les xifres dels competidors són estimacions de rangs publicats de la indústria, no pagaments mesurats: el RPM real varia àmpliament segons la nínxol, el país de l'audiència i el temps de visualització, així que edita cada tarifa per adaptar-la al que realment guanyes. La xifra de Riftn és els teus ingressos reals de consells convertits al preu del token en directe, i exclou subscripcions, PPV i vendes de botiga. Les visualitzacions se sumen de les teves 100 publicacions més recents.",
     "tokenAmount": "{{amount}} fitxes"
   },
   "sessions": {
@@ -8643,7 +8633,6 @@
     "aboutTokenTitle": "Token Riftn",
     "aboutTokenBody": "Els tokens s'utilitzen per subscriure's a creadors, donar propines a streamers o desbloquejar contingut. Com més en tinguis, més baixes seran les teves tarifes i més superpoders desbloquejaràs com impulsos de tendències a la línia de temps i insígnies de verificació.",
     "aboutInstantTitle": "Pagaments instantanis",
-    "aboutInstantBody": "Utilitzant Stripe, pots comprar tokens a l'instant i sense problemes al compte on estiguis connectat. Riftn fa que els tokens siguin senzills i per a tothom. Si necessites més suport, només has de connectar-te al nostre xat comunitari en directe 24/7 i demanar suport a l'administrador.",
     "aboutSecureTitle": "Passarel·la segura",
     "aboutSecureBody": "Tots els detalls de pagament estan xifrats i processats de manera segura per Stripe. No podem accedir ni emmagatzemar la teva informació sensible ni els detalls de la teva targeta, cosa que et proporciona la màxima tranquil·litat.",
     "transfersSummary": "Resum de transferències",
@@ -9308,7 +9297,6 @@
       "spartans": "Una muralla d'escuts marxa per la transmissió.",
       "party": "El confeti vola i cau una bola de disc.",
       "gold3": "La pantalla es torna daurada i plouen monedes durant 3 segons.",
-      "gold10": "La pantalla es torna daurada i plouen monedes durant 10 segons.",
       "ultimate": "Totes les celebracions alhora: or, confeti, monedes i un trofeu."
     },
     "ttsLabel": "Digues alguna cosa en veu alta",
@@ -10151,7 +10139,6 @@
       "rangeHint": "Cada fitxer afegeix una terminació Riftn de 2,2 segons.",
       "exportingClips": "S'està exportant el clip {{current}} de {{total}}",
       "archiveTooLarge": "La descàrrega supera els 512 MiB. Exporta menys clips o tria una resolució més baixa.",
-      "gifHint": "Animació en bucle sense so. Fins a 60 segons, 640 píxels i 15 fps. Inclou l'acabat del logotip.",
       "gifTooLong": "Retalla la línia de temps a 60 segons o menys, o tria MP4 o WebM.",
       "format": "Tipus de fitxer",
       "png": "Imatge PNG",
@@ -10642,7 +10629,6 @@
       "clearFilters": "Esborra els filtres",
       "compact": "Números compactes",
       "dataOrder": "Ordre per categories",
-      "dateAxisHint": "Utilitza dates ISO (2026-01-31) o timestamps UTC (2026-01-31T14:30Z) a la primera columna de dades. Les posicions reflecteixen el temps transcorregut, incloent-hi les pauses. Les dates i etiquetes horàries utilitzen UTC en tots els dispositius. Els límits amplien l'escala sense amagar cap dada visible.",
       "dateFormat": "Format d'etiqueta de data",
       "dateLocale": "Data local",
       "decimals": "Decimals",
@@ -11423,7 +11409,6 @@
     "selectionShadows": {
       "apply": "Aplica ombra",
       "colour": "Color de l'ombra",
-      "hint": "S'aplica a l'art original de primer pla seleccionat en una edició. La difusió i els desplaçaments utilitzen l'escala de referència 1080p de l'editor.",
       "mixed": "Les capes seleccionades tenen ombres diferents.",
       "remove": "Elimina ombres",
       "title": "Ombres per a la selecció ({{count}})"
@@ -11659,7 +11644,6 @@
       "diffusion": "Difusió",
       "saving": "S'està preparant el fotograma…",
       "useFrame": "Fes servir el fotograma renderitzat com a referència del pla",
-      "frameHint": "Crea un PNG de 320 × 180 i l'afegeix a les referències d'aquest pla. Revisa el límit de referències i el pressupost del model abans de generar.",
       "frameName": "Fotograma de l'escenari"
     },
     "clipFix": {
@@ -11763,8 +11747,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Descriu l'objecte 3D que vols",
-      "queued": "S'està creant l'objecte 3D. Apareixerà a la pestanya Generacions.",
-      "note": "Els objectes 3D arriben a Multimèdia com un clip curt giratori amb fons transparent."
+      "queued": "S'està creant l'objecte 3D. Apareixerà a la pestanya Generacions."
     },
     "behind": {
       "action": "Text darrere la persona",
@@ -12418,7 +12401,6 @@
     "layerNumber": "Capa {{number}}",
     "priceRetry": "No s'ha pogut confirmar el preu. Revisa'l i torna-ho a provar.",
     "avatarTitle": "Retrat parlant",
-    "avatarRequirements": "Retrat PNG quadrat, de 512–2048 píxels, fins a 5 MB. WAV PCM mono de 24 kHz i 16 bits, de 5–30 segons. L'última fracció de segon s'omple amb silenci.",
     "avatarPortrait": "Tria el retrat PNG",
     "avatarAudio": "Tria el WAV de veu",
     "avatarPermission": "Tinc permís per animar aquest retrat i fer servir aquest àudio.",
@@ -12451,7 +12433,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Adjunta un clip d'origen per allargar-lo.",
     "extensionSeconds": "+{{seconds}} s de metratge nou",
-    "extensionHelp": "Retorna el teu clip d'origen amb uns quatre segons nous. La sortida es redimensiona fins a 720p a 24 fps. Es genera àudio nou per a l'extensió.",
     "extensionForward": "Afegeix uns quatre segons després del clip d'origen",
     "extensionBackward": "Afegeix uns quatre segons abans del clip d'origen",
     "expandDescription": "Genera noves vores de la imatge. Indicació en anglès opcional; una imatge d'origen.",
@@ -12466,7 +12447,6 @@
       "progress": "{{completed}} de {{total}} proves de coneixements superades",
       "check": "Comprova la resposta",
       "correct": "Prova de coneixements superada",
-      "retry": "Torna-ho a provar. Revisa la lliçó de dalt.",
       "exerciseTitle": "Exercici pràctic",
       "exerciseHint": "Obre un exemple editable al teu propi espai de l'estudi. Obrir un esborrany és gratuït; la generació necessita la teva revisió i el seu propi pressupost. Edita l'exemple abans de generar.",
       "openExercise": "Obre l'esborrany de l'exercici",

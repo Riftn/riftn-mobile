@@ -58,7 +58,7 @@ describe("mobile navigation translations", () => {
   });
 
   it("uses the Turkish Saved Messages title", () => {
-    expect(readLocale("tr").dm).toMatchObject({ savedMessages: "Kaydedilen Mesajlar" });
+    expect(readLocale("tr").dm).toMatchObject({ savedMessages: "Kaydedilen mesajlar" });
   });
 
   it("does not leave new Turkish navigation labels as English fallbacks", () => {
@@ -68,7 +68,7 @@ describe("mobile navigation translations", () => {
     expect(nav).toMatchObject({
       communities: "Topluluklar",
       stages: "Sesli odalar",
-      affiliate: "Satış Ortaklığı",
+      affiliate: "Satış ortaklığı",
       ads: "Reklamlar",
       prompt: "Yapay Zekâ",
       tv: "Canlı TV",

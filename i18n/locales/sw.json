@@ -350,7 +350,6 @@
     "1a00975a0ac1": "@chaneli",
     "1aa9573705bf": "Maoni yanapenda",
     "1b3a928e6c39": "Muundo wa asili wa picha na picha za watu zinazoelezea hisia",
-    "1ba76ea7e3d9": "Bango",
     "1bac4007880b": "Alamisho",
     "1c1f651829b5": "Lipa-Per-View (PPV)",
     "1d2c73dc01f2": "Imara",
@@ -398,7 +397,7 @@
     "2f7f38f2e370": "Kila posti iliyojaa ni NFT iliyogawanywa katika sehemu. Mwongozo wa kwanza anaanza na zote, kuwakilisha 100% ya uwiano wa mawazo.",
     "3010b02a4030": "Hali ya kudumu ya mkusanyiko wa sauti ambapo watumiaji wanaweza kusema, kusikiliza, na kuchukua mkono ili kuingia kwenye mjadala.",
     "3098854985e6": "Mkusanyiko wa Utiririshaji",
-    "30f5934e6249": "kuandika...",
+    "30f5934e6249": "anaandika…",
     "31198ffcdcba": "Baadhi ya maandishi hayakuweza kutafsiriwa.",
     "31696badc2ca": "Imeshindwa kuwasilisha tathmini",
     "31b471215872": "Ubao wa viongozi",
@@ -527,7 +526,6 @@
     "6300ef800bb8": "Hapana",
     "637fc3577a47": "Mchungaji wa Asia",
     "63cede5fbee6": "Kutiririsha moja kwa moja",
-    "641d1ef657bd": "Uanishaji",
     "64e3cb0e4960": "Nunua",
     "64f915cb8bfc": "Penda",
     "655546c00fb5": "Imeshindwa kukubali ofa hiyo",
@@ -680,7 +678,6 @@
     "98e7859fecd0": "Chapisho la Picha",
     "98f96a4d8578": "Haraka na bila malipo",
     "9945e1ba014d": "Imeshindwa kusasisha kampeni",
-    "9a0d8a96317a": "Hakuna hatua iliyoundwa",
     "9b81c0353945": "Galaksi",
     "9bf75671f22f": "Kasi ya kucheza tena {{value1}}",
     "9cc9f71c23f2": "Gundua tufe la kijasusi la anga la moja kwa moja na, ukichagua, jiweke katika toleo la kukadiria la wewe mwenyewe miongoni mwa jamii ya Riftn.",
@@ -731,7 +728,6 @@
     "4dfe412f5171": "Uandishi wa sauti kutoka kwa sauti",
     "ad2cbb28a08f": "Msajili Pekee",
     "adad75f48d49": "Kutengwa",
-    "ae16d3d53b5c": "/mhariri",
     "ae644a180614": "Vidokezo virefu, maandishi ya lugha nyingi, na uhariri wa kuhifadhi utambulisho",
     "af4707aebdfa": "OpenAI",
     "afde82a73cab": "Imeratibiwa",
@@ -947,7 +943,6 @@
     "f4e93d19a0fc": "Maombi yametumwa",
     "f4eab5052f27": "Chapisho la Pini",
     "f508a0cf129e": "Uundaji haraka, upeo wa uadilifu",
-    "f53b52ad6d21": "/programu",
     "f593a11d4a56": "Kichwa kidogo",
     "f5d57264900f": "Asante — sehemu hiyo imewekewa alama kwa ajili ya kila mtu",
     "f5f8313a3e8f": "Onyesha ya Asili",
@@ -976,7 +971,6 @@
     "fc6ec390be63": "Kifaa kigumu cha bei nafuu zaidi cha kuzunguka",
     "fc7b39afbd53": "Uzalishaji na uhariri wa Seedream wa bei nafuu",
     "fc8a85dc0a41": "Ofa imekataliwa",
-    "fd3fdb5a65ea": "Uanishaji",
     "fdd9e13d471c": "Kubadilisha jina la utangulizi au maandishi ya posti uliyopata. Pekee mwenye kujenga posti anaweza kubadilisha.",
     "fea1030abae5": "Aina ya Picha ya AI",
     "feaf91211f32": "Ukuzaji wa Kijamii",
@@ -2318,7 +2312,6 @@
     "0c820caf16c0": "Bado hakuna wasifu",
     "0de0253da6f1": "Tukio limeundwa",
     "0e9161011702": "Onyesha upya",
-    "12a7c0529934": "/hati/kuanza",
     "14c5558a8cd9": "Hakuna rekodi ya maandiko ya kufuatana.",
     "155f816c0407": "Wasilisha",
     "1603d5423679": "Tukio limesasishwa",
@@ -2736,8 +2729,6 @@
     "removeCover": "Ondoa upande wa kuchapisha",
     "addCover": "Ongeza upande wa kuchapisha",
     "coverHint": "Inakaa juu ya makala yako na ni picha inayotazama wengine wakishapokea",
-    "titlePlaceholder": "Neno la makala",
-    "titleLabel": "Neno la makala",
     "edit": "Tafuta",
     "preview": "Uchunguzi",
     "previewEmpty": "Hakuna kile kinachotazamwa.",
@@ -3005,7 +2996,6 @@
       "flat": "Bapa"
     },
     "arrivalLook": {
-      "title": "Baada ya kuingia",
       "desc": "Kinachocheza akaunti yako ikipakia, kabla picha yako haijatua kwenye ukurasa. Kwenye kifaa hiki.",
       "trace": "Mstari",
       "tune": "Tafuta kituo",
@@ -3296,7 +3286,6 @@
     "gasActive": "Amilifu",
     "gasOff": "Zima",
     "gasSponsoredDesc": "Ada hufunikwa na programu",
-    "gasImportedDesc": "Haiwezi kutumika kwa akaunti zilizoagizwa",
     "dataSaver": "Hifadhi Data",
     "dataSaverDesc": "Punguza matumizi ya picha na video",
     "highQualityImages": "Picha za Ubora wa Juu",
@@ -4329,7 +4318,6 @@
   },
   "leaderboard": {
     "title": "Ubao wa Viongozi",
-    "subtitle": "Inasasishwa kiotomatiki kila dakika 5",
     "holdings": "Umiliki",
     "spent": "Iliyotumika",
     "earned": "Iliyopatikana",
@@ -4807,7 +4795,6 @@
     "pairCodeExpired": "Msimbo huo umeisha muda wake. Omba TV ipewe mpya.",
     "signedInOnTv": "Umeingia kwenye runinga yako",
     "pairRefused": "imekataa",
-    "pairIntro": "Fungua Riftn kwenye televisheni yako na uandike msimbo unaoonyesha hapa.",
     "pairNotFound": "Hakuna televisheni inayosubiri kwenye msimbo huo. Huenda muda wake umeisha — uliza TV kwa ajili ya mpya.",
     "wantsToSignIn": "anataka kuingia kama wewe",
     "pairWarning": "Idhinisha tu hii ikiwa ni televisheni unayoitazama sasa hivi. Kuidhinisha ishara kwa mtu yeyote anayeshikilia msimbo huo kwenye akaunti yako. Itaweza kutazama, kupenda na kufuata — haiwezi kutumia, na unaweza kuitia saini wakati wowote kutoka kwenye vipindi Amilifu.",
@@ -5082,7 +5069,6 @@
       "hideActivity": "Kukataa shughuli",
       "instructions": "Maelekezo ya wakala",
       "latestActivity": "Inaonyesha hatua 100 za hivi karibuni.",
-      "limits": "Chapisho moja la kila siku na hadi vipendwa 3 husika kwa kila kazi. Mawakala wote wanashiriki pengo la baada ya dakika 20. Picha hutumia maelezo mafupi yaliyokaguliwa; video zinahitaji picha ya jalada. Machapisho hukaa chini ya herufi 500. Hakuna gesi isipokuwa uchoraji; uandishi unaweza kutumia mikopo.",
       "list": "Kazi",
       "meta": "@{{agent}} {{status}} · Imesindika: {{total}}",
       "mode": "Hali ya kazi",
@@ -5136,7 +5122,6 @@
         "categoryAll": "Kundi la Wote",
         "categoryChoose": "Chagua kategoria",
         "categoryHint": "Kuweka kategoria zozote zinazohusiana na posti, zinazoweza kujumlisha hadi 20. Posti inaweza kujumlisha kwenye kategoria yoyote iliyochaguliwa.",
-        "categoryPlaceholder": "Jina halisi la kategoria",
         "dislike": "Sipendi",
         "filterHelp": "Acha vichujio tupu kwa machapisho yote.",
         "last1h": "Saa ya mwisho",
@@ -5761,7 +5746,6 @@
     "unlisted": "Haikuorodheshwa",
     "private": "Binafsi",
     "privateDesc": "Wewe peke yako unaweza kuona",
-    "mintToGenerate": "Mint chapisho hili ili kuunda sehemu hii",
     "mintPost": "Fua chapisho",
     "categories": "Kategoria",
     "copied": "Imenakiliwa",
@@ -5970,7 +5954,6 @@
       "empty": "Hakuna wapendwa katika kikundi hili.",
       "error": "Hakuna uwezekano wa kutuma taarifa za kujiunga. Tafuta uhusiano wako na uingizwe kwenye kikundi, na jaribu tena.",
       "next": "Kulia",
-      "previous": "Mbele",
       "selectAll": "Tafuta kikundi hili",
       "send": "Tuma taarifa za kujiunga ({{count}})",
       "sending": "Kutuma taarifa za kujiunga...",
@@ -6045,7 +6028,6 @@
     },
     "roles": {
       "owner": "Mmiliki",
-      "moderator": "Msimamizi",
       "member": "Mwanachama",
       "admin": "Msimamizi"
     },
@@ -6406,8 +6388,7 @@
       "any": "Ukubwa wowote",
       "enabled": "Chapisha arifa za ununuzi",
       "minUsd": "Ununuzi mdogo zaidi wa kuchapisha",
-      "noToken": "Unganisha tokeni kutoka kichwa cha kikundi (hariri, kisha Ticker) na kila ununuzi utaonekana kwenye gumzo hili.",
-      "unsupported": "${{symbol}} iko kwenye mnyororo au aina ya pool ambayo boti ya ununuzi bado haifuatilii. Zinazotumika: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism na Avalanche (pool za mtindo wa Uniswap v2/v3)."
+      "noToken": "Unganisha tokeni kutoka kichwa cha kikundi (hariri, kisha Ticker) na kila ununuzi utaonekana kwenye gumzo hili."
     }
   },
   "work": {
@@ -6475,7 +6456,6 @@
       "contract": "Mikataba"
     },
     "units": {
-      "shill": "maoni",
       "clipping": "mionekano elfu",
       "contract": "kazi"
     },
@@ -7579,7 +7559,6 @@
     "noteTwitch": "Mapato ya matangazo pekee — hayajumuishi subs na bits, ambazo kwa kawaida ni sehemu kubwa zaidi.",
     "noteTiktok": "Creator Rewards. Inajulikana kwa kulipa kidogo kwa kila mwonekano; kiwango chenyewe ndicho mtindo mzima.",
     "noteReels": "Programu za bonasi ni kwa mwaliko pekee na zimefungwa mara kwa mara.",
-    "footnote": "Takwimu za washindani ni makadirio kutoka kwa safu za tasnia zilizochapishwa, sio malipo yaliyopimwa — RPM halisi hutofautiana sana kulingana na niche, nchi ya watazamaji na muda wa kutazama, kwa hivyo hariri kila kiwango ili kulinganisha kile unachopata. Takwimu ya Riftn ni mapato yako halisi ya kidokezo yaliyobadilishwa kwa bei ya tokeni moja kwa moja, na haijumuishi usajili, mauzo ya PPV na duka. Maoni yamejumuishwa kutoka kwa machapisho yako 100 ya hivi karibuni.",
     "tokenAmount": "Tokeni {{amount}}"
   },
   "sessions": {
@@ -8672,7 +8651,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokeni hutumiwa kujisajili kwa watunzi, kuwapa zawadi watangazaji au kufungua maudhui. Kadiri unavyomiliki zaidi, ndivyo ada zako zinavyopungua na ndivyo unavyofungua uwezo mkuu zaidi kama vile nyongeza za mitindo ya ratiba na beji za uthibitisho.",
     "aboutInstantTitle": "Malipo ya Papo Hapo",
-    "aboutInstantBody": "Kwa kutumia Stripe, unaweza kununua tokeni mara moja na bila mshono kwenye akaunti yoyote uliyoingia. Riftn hufanya tokeni kuwa rahisi na kwa wote. Ikiwa unahitaji usaidizi zaidi, ingia tu kwenye gumzo letu la jumuiya ya moja kwa moja la 24/7 na uombe usaidizi wa msimamizi.",
     "aboutSecureTitle": "Lango Salama",
     "aboutSecureBody": "Maelezo yote ya malipo yanasimbwa kwa njia fiche na kuchakatwa kwa usalama na Stripe. Hatuna uwezo wa kufikia au kuhifadhi maelezo yako nyeti au maelezo ya kadi, hivyo kukupa amani ya akili kabisa.",
     "transfersSummary": "Muhtasari wa Uhamisho",
@@ -9337,7 +9315,6 @@
       "spartans": "Ukuta wa ngao huandamana kwenye kipindi.",
       "party": "Ndege za sherehe huruka na mpira wa disco huanguka ndani.",
       "gold3": "Skrini hugeuka dhahabu na sarafu hunyesha kwa sekunde 3.",
-      "gold10": "Skrini hugeuka dhahabu na sarafu hunyesha kwa sekunde 10.",
       "ultimate": "Kila sherehe kwa wakati mmoja — dhahabu, ndege, sarafu na kombe."
     },
     "ttsLabel": "Sema kitu kwa sauti",
@@ -10180,7 +10157,6 @@
       "rangeHint": "Kila faili huongeza mwisho wa Riftn wa sekunde 2.2.",
       "exportingClips": "Kuhamisha klipu {{current}} ya {{total}}",
       "archiveTooLarge": "Upakuaji unazidi MiB 512. Hamisha klipu chache au uchague azimio la chini.",
-      "gifHint": "Uhuishaji wa kitanzi bila sauti. Hadi sekunde 60, pikseli 640 na fps 15. Inajumuisha nembo yako inayoisha.",
       "gifTooLong": "Punguza ratiba hadi sekunde 60 au chini, au uchague MP4 au WebM.",
       "format": "Aina ya faili",
       "png": "Picha ya PNG",
@@ -10672,7 +10648,6 @@
       "clearFilters": "Kufuta filitari",
       "compact": "Kufungua namba za kawaida",
       "dataOrder": "Kutangaza kundi",
-      "dateAxisHint": "Tumia siku za ISO (2026-01-31) au wakati wa UTC (2026-01-31T14:30Z) katika kola la kwanza la data. Nafasi inashirikiana wakati wa kufikia, ikiwemo na ghafla. Labels ya siku na wakati zinatumia UTC katika kila gadget. Mipango ya kufungwa inazidi skeli binafsi na kufanya kila data vizuri.",
       "dateFormat": "Format la label la siku",
       "dateLocale": "Mfumo wa siku",
       "decimals": "Makala ya desima",
@@ -11297,7 +11272,6 @@
       "unavailable": "Picha haikujaliwi. Angalia mfumo wa kinywa na hadi ya kitengo katika uundaji."
     },
     "photoLooks": {
-      "applied": "Kutumia rangi iliyochukuliwa",
       "apply": "Kutumia rangi iliyochukuliwa",
       "applyImportedStyle": "Kutumia rangi iliyochukuliwa",
       "batchHint": "Kutumia katika {{count}} picha na video zilizochaguliwa katika mchakato mmoja.",
@@ -11452,7 +11426,6 @@
     "selectionShadows": {
       "apply": "Tumia kivuli",
       "colour": "Rangi ya kivuli",
-      "hint": "Hutumika kwa kazi ya picha za mlango iliyechaguliwa katika mfululizo moja. Kazi ya kutunua na kutegemea inatumia skeli ya picha ya 1080p ya mtandao wa mhariri.",
       "mixed": "Tabaka zilizochaguliwa zina vivuli tofauti.",
       "remove": "Kutengwa kwa Mawimbi",
       "title": "Vivuli vya uteuzi ({{count}})"
@@ -11687,7 +11660,6 @@
       "diffusion": "Mtawanyiko",
       "saving": "Inaandaa fremu…",
       "useFrame": "Tumia fremu iliyochakatwa kama rejeleo la picha",
-      "frameHint": "Hutengeneza PNG ya 320 × 180 na kuiongeza kwenye marejeleo ya picha hii. Kagua kikomo cha marejeleo na bei ya modeli kabla ya kutengeneza.",
       "frameName": "Fremu ya jukwaa la tukio"
     },
     "clipFix": {
@@ -11791,8 +11763,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Eleza kitu cha 3D unachotaka",
-      "queued": "Tunajenga kitu chako cha 3D. Kitaingia kwenye kichupo cha Vilivyotengenezwa.",
-      "note": "Vitu vya 3D vinaingia kwenye Midia kama klipu fupi inayozunguka yenye mandharinyuma angavu."
+      "queued": "Tunajenga kitu chako cha 3D. Kitaingia kwenye kichupo cha Vilivyotengenezwa."
     },
     "behind": {
       "action": "Maandishi nyuma ya mtu",
@@ -12445,7 +12416,6 @@
     "layerNumber": "Tabaka {{number}}",
     "priceRetry": "Bei haikuweza kuthibitishwa. Kagua bei na ujaribu tena.",
     "avatarTitle": "Picha inayozungumza",
-    "avatarRequirements": "Picha ya PNG ya mraba, pikseli 512–2048, hadi MB 5. WAV ya mono 24 kHz 16-bit PCM, sekunde 5–30. Sehemu ya mwisho ya sekunde hujazwa ukimya.",
     "avatarPortrait": "Chagua picha ya PNG",
     "avatarAudio": "Chagua WAV ya sauti",
     "avatarPermission": "Nina ruhusa ya kuhuisha picha hii na kutumia sauti hii.",
@@ -12478,7 +12448,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Ambatisha klipu moja ya chanzo ili kuirefusha.",
     "extensionSeconds": "+{{seconds}}s za picha mpya",
-    "extensionHelp": "Hurudisha klipu yako ya chanzo ikiwa na takriban sekunde nne mpya. Matokeo hubadilishwa ukubwa hadi 720p kwa 24 fps. Sauti mpya inatengenezwa kwa sehemu iliyoongezwa.",
     "extensionForward": "Ongeza takriban sekunde nne baada ya klipu yako ya chanzo",
     "extensionBackward": "Ongeza takriban sekunde nne kabla ya klipu yako ya chanzo",
     "expandDescription": "Tengeneza kingo mpya za picha. Kidokezi cha Kiingereza ni hiari; picha moja ya chanzo.",
@@ -12493,7 +12462,6 @@
       "progress": "Majaribio {{completed}} kati ya {{total}} ya maarifa yamefaulu",
       "check": "Kagua jibu",
       "correct": "Jaribio la maarifa limefaulu",
-      "retry": "Jaribu tena. Pitia somo lililo hapo juu.",
       "exerciseTitle": "Zoezi la vitendo",
       "exerciseHint": "Fungua mfano unaoweza kuhaririwa kwenye eneo lako la kazi la studio. Kufungua rasimu ni bure; kutengeneza kunahitaji ukaguzi wako na bei yake. Hariri mfano kabla ya kutengeneza.",
       "openExercise": "Fungua rasimu ya zoezi",
@@ -14913,9 +14881,7 @@
     "topic": {
       "music": "Muziki",
       "art": "Sanaa",
-      "gaming": "Michezo",
       "crypto": "Kriptokurasa",
-      "sports": "Michezo",
       "comedy": "Uandishi wa kujifunza",
       "film": "Filamu",
       "podcast": "Podikasti",

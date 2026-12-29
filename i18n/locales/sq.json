@@ -2322,7 +2322,6 @@
     "0c820caf16c0": "Ende nuk ka biografi",
     "0de0253da6f1": "Ngjarja u krijua",
     "0e9161011702": "Përditëso",
-    "12a7c0529934": "Për të filluar",
     "14c5558a8cd9": "Asnjë transkript i përshtatshëm nuk u gjet",
     "155f816c0407": "Dërgo",
     "1603d5423679": "Ngjarja u përditësua",
@@ -3280,7 +3279,6 @@
     "gasActive": "Aktiv",
     "gasOff": "Fikur",
     "gasSponsoredDesc": "Tarifat mbulohen nga aplikacioni",
-    "gasImportedDesc": "E pa aksesueshme për llogaritë e importuara",
     "dataSaver": "Ruajtësi i të dhënave",
     "dataSaverDesc": "Reduktoni përdorimin e imazheve dhe videove",
     "highQualityImages": "Imazhe me cilësi të lartë",
@@ -4322,7 +4320,6 @@
   },
   "leaderboard": {
     "title": "Tabela e Liderëve",
-    "subtitle": "Përditësohet automatikisht çdo 5 minuta",
     "holdings": "Zotërime",
     "spent": "Shpenzuar",
     "earned": "Fituar",
@@ -4805,7 +4802,6 @@
     "pairCodeExpired": "Ky kod ka skaduar. Kërkoji televizorit një të ri.",
     "signedInOnTv": "Regjistrohu në televizorin tënd",
     "pairRefused": "Refuzuar",
-    "pairIntro": "Hap Riftn në televizorin tënd dhe shkruaj kodin që tregon këtu.",
     "pairNotFound": "Nuk ka televizion që pret në atë kod. Mund të ketë skaduar. Kërkojini televizorit një të ri.",
     "wantsToSignIn": "dëshiron të regjistrohet si ti",
     "pairWarning": "Miratoje këtë vetëm nëse është një televizor që po shikon tani. Miratimi i shenjave për këdo që e mban atë kod në llogarinë tënde. Do të jetë në gjendje të shikojë, të pëlqejë dhe të ndjekë — nuk mund të shpenzojë dhe ju mund ta nënshkruani atë në çdo kohë nga seancat aktive.",
@@ -5080,7 +5076,6 @@
       "hideActivity": "Fshih aktivitetin",
       "instructions": "Instrukcione për agentin",
       "latestActivity": "Shfaq 100 veprimet e fundit.",
-      "limits": "Një postim ditor dhe deri në 3 pëlqime përkatëse për detyrë. Të gjithë agjentët ndajnë një hapësirë postimi prej 20 minutash. Fotografitë përdorin diçiturat e kontrolluara; videot kanë nevojë për një imazh kopertine. Postimet qëndrojnë nën 500 karaktere. Nuk ka gaz përveç prerjes; shkrimi mund të përdorë kredite.",
       "list": "Detyrat",
       "meta": "@{{agent}} · {{status}} · Përpunuar: {{total}}",
       "mode": "Modaliteti i detyrës",
@@ -5134,7 +5129,6 @@
         "categoryAll": "Të gjithë kategoritë",
         "categoryChoose": "Zgjedh kategoritë",
         "categoryHint": "Shto emra të kategorive të ndara me virgullë, deri në 20. Një post mund të përputhet me çdo kategori të zgjedhur. Lë të bohet për të gjitha.",
-        "categoryPlaceholder": "Emër i kategorisë të plotë",
         "dislike": "Moshmërimi",
         "filterHelp": "Lë filtrat të bohtë për të gjitha postet.",
         "last1h": "Orë të fundit",
@@ -5761,7 +5755,6 @@
     "unlisted": "I palistuar",
     "private": "Privat",
     "privateDesc": "Vetëm ju mund ta shihni këtë postim",
-    "mintToGenerate": "Minto këtë postim për të gjeneruar këtë seksion",
     "mintPost": "Minto postimin",
     "categories": "Kategori",
     "copied": "Kopjuar",
@@ -5970,7 +5963,6 @@
       "empty": "Nuk ka ndjekës në këtë faqe.",
       "error": "Nuk mund të dërgoni ftesa. Kontrolloni lidhjen dhe shenimet tuaja dhe përsëriteni më pas.",
       "next": "Para",
-      "previous": "Para",
       "selectAll": "Zgjidh këtë faqe",
       "send": "Dërgo ftesa ({{count}})",
       "sending": "Duke dërguar ftesa...",
@@ -6406,8 +6398,7 @@
       "any": "Çdo madhësi",
       "enabled": "Posto njoftime blerjesh",
       "minUsd": "Blerja më e vogël për t'u postuar",
-      "noToken": "Lidh një token nga koka e grupit (modifiko, pastaj Ticker) dhe çdo blerje shfaqet në këtë bisedë.",
-      "unsupported": "${{symbol}} është në një zinxhir ose lloj pool-i që boti i blerjeve nuk e ndjek ende. Të mbështetura: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism dhe Avalanche (pool-e të stilit Uniswap v2/v3)."
+      "noToken": "Lidh një token nga koka e grupit (modifiko, pastaj Ticker) dhe çdo blerje shfaqet në këtë bisedë."
     }
   },
   "work": {
@@ -7580,7 +7571,6 @@
     "noteTwitch": "Vetëm të ardhurat nga reklamat — pa abonimet dhe bits, që zakonisht janë pjesa më e madhe.",
     "noteTiktok": "Creator Rewards. I njohur për pagesën e ulët për shikim; i gjithë modeli është shkalla.",
     "noteReels": "Programet e bonusit janë vetëm me ftesë dhe janë mbyllur vazhdimisht.",
-    "footnote": "Figurat e konkurrentëve janë vlerësime nga gamat e publikuara të industrisë, jo pagesa të matura — RPM reale ndryshon shumë sipas niçës, vendit të audiencës dhe kohës së shikimit, kështu që modifikoni çdo normë për t'iu përshtatur asaj që fitoni aktualisht. Shifra Riftn është e ardhurat tuaja reale nga sugjerimet e konvertuara në çmimin aktual të tokenit, dhe përjashton abonimet, shitjet PPV dhe shitjet në dyqan. Shikimet janë të mbledhura nga 100 postimet tuaja më të fundit.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8673,7 +8663,6 @@
     "aboutTokenTitle": "Token Riftn",
     "aboutTokenBody": "Tokenet përdoren për t'u abonuar te krijuesit, për t'u dhënë bakshish transmetuesve ose për të zhbllokuar përmbajtje. Sa më shumë të mbash, aq më të ulëta janë tarifat tuaja dhe aq më shumë superpotenca zhbllokoni si përforcime të trendeve në linjën kohore dhe shenja verifikimi.",
     "aboutInstantTitle": "Pagesa të Menjëhershme",
-    "aboutInstantBody": "Duke përdorur Stripe, ju mund të blini token menjëherë dhe pa probleme në çdo llogari ku jeni identifikuar. Riftn i bën tokenat e thjeshta dhe për të gjithë. Nëse keni nevojë për më shumë mbështetje, thjesht paraqituni në bisedën tonë të komunitetit live 24/7 dhe kërkoni mbështetje nga administratori.",
     "aboutSecureTitle": "Portë e Sigurt",
     "aboutSecureBody": "Të gjitha detajet e pagesës janë të koduara dhe përpunohen në mënyrë të sigurt nga Stripe. Ne nuk mund të aksesojmë ose ruajmë informacionin tuaj të ndjeshëm ose detajet e kartës, duke ju dhënë qetësi absolute.",
     "transfersSummary": "Përmbledhja e Transferimeve",
@@ -9338,7 +9327,6 @@
       "spartans": "Një mur me mburoja marshon nëpër transmetim.",
       "party": "Konfeti fluturon dhe një top disko bie brenda.",
       "gold3": "Ekrani bëhet i artë dhe monedhat bien për 3 sekonda.",
-      "gold10": "Ekrani bëhet i artë dhe monedhat bien për 10 sekonda.",
       "ultimate": "Çdo festë në të njëjtën kohë — ar, konfeti, monedha dhe një trofe."
     },
     "ttsLabel": "Thuaj diçka me zë të lartë",
@@ -10024,7 +10012,6 @@
       "matchCase": "Rasti i përputhjes",
       "nextText": "Para",
       "noTextMatches": "Nuk përputhen titujt e redaktueshëm. Importo diçiturat ose ndrysho kërkimin.",
-      "previousText": "Para",
       "reloadText": "Ringarko diçiturën",
       "replaceCount": "Zëvendëso në {{total}} captions",
       "replaceText": "Zëvendëso me",
@@ -10179,7 +10166,6 @@
       "rangeHint": "Çdo skedar shton një përfundim Riftn prej 2.2 sekondash.",
       "exportingClips": "Eksportimi i klipit {{current}} i {{total}}",
       "archiveTooLarge": "Shkarkimi tejkalon 512 MiB. Eksporto më pak klipe ose zgjidh një rezolucion më të ulët.",
-      "gifHint": "Lakimi i animacionit pa zë. Deri në 60 sekonda, 640 piksele dhe 15 fps. Përfshin fundin e logos.",
       "gifTooLong": "Cuti kohëzgjatjen në 60 sekonda ose më pak, ose zgjidh MP4 ose WebM.",
       "format": "Lloji i skedarit",
       "png": "Imazh PNG",
@@ -10668,7 +10654,6 @@
       "clearFilters": "Fshij filtrat",
       "compact": "Numra të kompaktuar",
       "dataOrder": "Rendi i kategorisë",
-      "dateAxisHint": "Përdorni datat ISO (2026-01-31) ose kohëzime UTC (2026-01-31T14:30Z) në kolonën e parë të të dhënave. Pozicionet përfaqësojnë kohën e kaluar, duke përfshirë hapësirat. Etiketat e datës dhe kohës përdorin UTC në të gjitha dispozitat. Kufijtë zgjerojnë shkallën ndërsa ruajnë të gjitha të dhënat të dukshme.",
       "dateFormat": "Formatimi i etiketës së datës",
       "dateLocale": "Gjuha e datës",
       "decimals": "Sfida të përzier",
@@ -11450,7 +11435,6 @@
     "selectionShadows": {
       "apply": "Aplikoni umbër",
       "colour": "Ngjyra e umbërës",
-      "hint": "Aplikohen në artin e përparëm të përzgjedhur në një redaktim. Umbërja dhe offsetet përdorin shkallën e referencës 1080p të redaktuesit.",
       "mixed": "Përtegjet e përzgjedhura kanë umbër të ndryshme.",
       "remove": "Fshi umbër",
       "title": "Umbër për përzgjedhje ({{count}})"
@@ -11686,7 +11670,6 @@
       "diffusion": "Shpërndarja",
       "saving": "Po përgatitet kuadri…",
       "useFrame": "Përdor kuadrin e renderuar si referencë pamjeje",
-      "frameHint": "Krijon një PNG 320 × 180 dhe e shton te referencat e kësaj pamjeje. Shqyrto kufirin e referencave dhe ofertën e çmimit të modelit para gjenerimit.",
       "frameName": "Kuadër i skenës"
     },
     "clipFix": {
@@ -11790,8 +11773,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Përshkruaj objektin 3D që do",
-      "queued": "Po ndërtohet objekti yt 3D. Do të shfaqet te skeda Gjenerimet.",
-      "note": "Objektet 3D vijnë te Media si një klip i shkurtër që rrotullohet me sfond transparent."
+      "queued": "Po ndërtohet objekti yt 3D. Do të shfaqet te skeda Gjenerimet."
     },
     "behind": {
       "action": "Tekst pas personit",
@@ -12445,7 +12427,6 @@
     "layerNumber": "Shtresa {{number}}",
     "priceRetry": "Çmimi nuk mund të konfirmohej. Shqyrto çmimin dhe provo sërish.",
     "avatarTitle": "Portret që flet",
-    "avatarRequirements": "Portret PNG katror, 512–2048 piksel, deri në 5 MB. WAV PCM mono 24 kHz 16-bit, 5–30 sekonda. Pjesa e fundit e sekondës mbushet me heshtje.",
     "avatarPortrait": "Zgjidh portretin PNG",
     "avatarAudio": "Zgjidh WAV-in e të folurit",
     "avatarPermission": "Kam leje ta animoj këtë portret dhe ta përdor këtë audio.",
@@ -12478,7 +12459,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Bashkëngjit një klip burim për ta zgjatur.",
     "extensionSeconds": "+{{seconds}}s pamje të reja",
-    "extensionHelp": "Kthen klipin tënd burim me rreth katër sekonda të reja. Rezultati ripërmasohet deri në 720p me 24 fps. Për zgjatjen gjenerohet audio e re.",
     "extensionForward": "Shto rreth katër sekonda pas klipit burim",
     "extensionBackward": "Shto rreth katër sekonda para klipit burim",
     "expandDescription": "Gjenero kufij të rinj imazhi. Prompt opsional në anglisht; një imazh burim.",
@@ -12493,7 +12473,6 @@
       "progress": "{{completed}} nga {{total}} teste njohurish të kaluara",
       "check": "Kontrollo përgjigjen",
       "correct": "Testi i njohurive u kalua",
-      "retry": "Provo përsëri. Rishiko mësimin më sipër.",
       "exerciseTitle": "Ushtrim praktik",
       "exerciseHint": "Hap një shembull të redaktueshëm në hapësirën tënde të studios. Hapja e një drafti është falas; gjenerimi kërkon shqyrtimin tënd dhe ofertën e vet të çmimit. Redakto shembullin para se të gjenerosh.",
       "openExercise": "Hap draftin e ushtrimit",

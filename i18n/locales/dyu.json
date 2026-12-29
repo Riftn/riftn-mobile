@@ -204,6 +204,7 @@
   },
   "copy": {
     "4708d98a07eb": "Mɔgɔ kuraw",
+    "30f5934e6249": "typing…",
     "5688d8c6e5d9": "Ne ka mɔgɔ sifaw",
     "ca569b663bd7": "Mɔgɔ minw be yen, olu filɛ:",
     "5ce6ec90ac07": "Mɔgɔ minw tɛ bɛn i ka ɲinini ma",
@@ -298,7 +299,6 @@
     "013235f0e197": "O cogo kelen na, a tun be se ka kɛ ko a tun ye fɛɛn min dilan, a",
     "014892720459": "Teliya dɔgɔyalen bɛ yen — cikan kelen miniti {{value1}} bɛɛ la",
     "017e6627fea8": "Ɲɛnamaya ani kunnafoniw",
-    "01865a3dfdca": "N'i b'a fɛ ka wari sɔrɔ, i ka kan ka tɛmɛ o kan ka wari sɔrɔ.",
     "018c5aecd6c3": "I tɛ se k'o kɛ i yɛrɛ ma",
     "018ece7d79da": "O ye kaliburu fitini kura ye, waati latigɛnin na.",
     "028afecc47a4": "O baara tun tɛ se ka kisi. I ka sɛbɛri be to ka kɛ sɛbɛbaga ka sɛbɛ kɔnɔ.",
@@ -572,7 +572,6 @@
     "395a707bd6a3": "On-brand Chrome icon + warigwɛ kunkan (i n'a fɔ an ka bulogwɛlɛw)",
     "395ca3a479af": "K-Baseball ka ɲɔgɔndan",
     "396bce49045a": "A ma se ka wari bɔrɔ falenni ban",
-    "396c946f0c79": "- ka kumaɲɔgɔnya kɛ",
     "397a647c19dd": "@{{value1}} yɛ́ɛ́ dɔ́ {{value2}}",
     "398618a3e14e": "Ka ɲɛtaga kɛ ani ka se ka mɔgɔ wɛrɛw dɛmɛ",
     "3988c2907917": "A ɲɛfɔli ka surun",
@@ -1492,7 +1491,6 @@
     "f159c06178be": "Ka o yiracogo lajɛ",
     "f1b1b356bad2": "Aw ye ne to yen",
     "f1b7505afa5c": "Jɛɲɔgɔnya",
-    "f1c245ae7a23": "- Ɔnhɔn, an ka taga dan!",
     "f1c682d2deb1": "o ye yeelenba ye.",
     "f1db1cc9b120": "See sɔrɔli",
     "f21771ab7856": "O kɔrɔ ko:",
@@ -1548,7 +1546,6 @@
     "fb7ee12d0840": "Ka fara o kan, a ye mɔgɔ dɔ weele ka na a ka soo.",
     "fb948766d6ed": "Aw ye don walasa ka cikan latiɲɛ",
     "fc971a2ae350": "Tokɛn datugulan: tokɛn bɛnkansɛbɛn adirɛsi bɛnnen sɛbɛn.",
-    "fcf6c0caef78": "I ka kan ka sɛbɛri kɛ ka sɔrɔ ka sɛbɛri kɛ i ka site web kan.",
     "fd3b0226be07": "Ka baro kɛ ni mɔgɔ dɔ ye",
     "fdb7cf100e3b": "o kɔ, u ye yiriw don jii la.",
     "fdcf67479826": "nakɔ so lankolon",
@@ -1770,7 +1767,6 @@
     "6bb795fea2b8": "Riftn Banner ka koo",
     "6bdf24e0e55f": "RPM $",
     "6c582b62e0e5": "Fanga be min na",
-    "6c621d1a0513": "sariyaw",
     "6e0291b3c696": "A tɛ se ka kɛ filimuw la",
     "6e8213cac3d3": "O ye fɛɛrɛ ɲuman ye.",
     "6ec282d40a8a": "Swap",
@@ -1821,7 +1817,6 @@
     "7cd63b610e6d": "Riftn tokens",
     "7d2a89979970": "N'tɛ se ka kɔrɛdi fara a kan kɔnɔ",
     "7d78e5a5d486": "O ye kalan nafamanba ye.",
-    "7dda1098a2d0": "Ka ɲiningaliw jaabi",
     "7e9ecb6a5eff": "Jamana ka gofɛrɛnɛman",
     "7ee9e63278f0": "N'tɛ se ka tɔgɔyɔrɔ o daminɛ tugun",
     "7ef2fad58d1f": "Ka segi ka na",
@@ -1987,7 +1982,6 @@
     "be7e2f201293": "Jaw",
     "bf1c04008038": "O ye ɲɛyirali ɲuman ye ani a ye ɲɛyirali ɲuman ye.",
     "bf2f3ecac4d0": "Jamanatigi ka zurunali",
-    "bf5e759e3af9": "Ka ɲiningaliw jaabi",
     "bf640b85d499": "riftn.com ka koo ",
     "bfd4303ae4e5": "Tɛmɛsɛnni kura yara",
     "bfd45132a8c6": "3 months",
@@ -2175,7 +2169,6 @@
     "1cbd9e713d93": "A ka fɔta",
     "1f5440e72187": "Kɔrɔbɔ bɔ",
     "1fdecb2c9a54": "Halibi, mɔgɔ si tɛ se ka bɔ yen",
-    "218197693424": "O ye",
     "220277ae54c6": "Swap ka fɔta",
     "29887a5ff984": "Tila",
     "2baeddfdc699": "Ka Bibulu bayɛlɛma...",
@@ -2280,7 +2273,6 @@
     "f0ed7becd58e": "A tun tɛ se ka yɛlɛma a ka bulonda la. I ka jɔrɔkɔ dɔ sugandi ka tugu a kɔ.",
     "f3c6dcdb78a4": "Mɔgɔ minw be se ka vote, olu dɔrɔn lo be se ka vote.",
     "f42e0f66017d": "Cikan si tɛ yen fɔlɔ",
-    "f4b06ef6d3c8": "O ye",
     "f4db1e48476f": "Ban",
     "f6ec7f0c995b": "Ka ɲɛtaga kɛ",
     "f6f4688ff23d": "I ka kan ka min fɔ",
@@ -3103,7 +3095,6 @@
     "gasActive": "A bɛ baara la",
     "gasOff": "A datugulen don",
     "gasSponsoredDesc": "App de bɛ saraw sara",
-    "gasImportedDesc": "A tɛ sɔrɔ jatebɔsɛbɛn minnu donna ka bɔ kɛnɛma",
     "dataSaver": "Data marali",
     "dataSaverDesc": "Ja ni video baarakɛ dɔgɔya",
     "highQualityImages": "Ja ɲumanw",
@@ -4594,7 +4585,6 @@
     "noChannels": "Kanali si tɛ yen",
     "pairCodeExpired": "Nka sisan, o koo labanna. N'i b'a fɛ ka dɔ wɛrɛ sɔrɔ, i ka telefɔni ɲininga.",
     "pairRefused": "A banna o la",
-    "pairIntro": "Aw ka Riftn yɛlɛ aw ka telefɔni kan ani aw ka code min yira yan, aw k'o sɛbɛ.",
     "pairNotFound": "Telewisɔn si tɛ kɔnɔni kɛra o koo la. O be se ka kɛ ko a banna — a ɲini ka dɔ wɛrɛ ɲini telefɔni na.",
     "wantsToSignIn": "i b'a fɛ k'a yira i la cogo min na",
     "pairWarning": "N'i be telewisɔn filɛ sisan, i ka sɔn o ma. I b'a fɛ k'a fɔ i ye ko i ka banba k'a to a ka baara ka kɛ i ɲɛnako fɔlɔ ye. A bena se k'a filɛ, k'a kanu ani k'a to a be tugu a kɔ — a tɛ se ka wari caaman sɔrɔ, ani i be se k'a bila sira tuma o tuma ka bɔ baara kɛyɔrɔ la.",
@@ -4868,7 +4858,6 @@
       "hideActivity": "Activity nɔgɔ",
       "instructions": "Sɔrɔdasiw ka cikanw",
       "latestActivity": "Action 100 labanw bɛ yira.",
-      "limits": "Tile kelen tile o, ani n’i ye kɛrɛcɛ 3 sɔrɔ baara kelen kɔnɔ. Agent bɛɛ bɛ miniti 20 kɛ post cɛ. Foto ka kan ka kɛ ni kofɛ-kuma ye; videwo ka kan ka kɛ ni kofɛ-foto ye. Post ka kan ka kɛ tɔgɔ 500 kɔnɔ. Gas tɛ, ni a tɛ minting ye; sɛbɛnni bɛ se ka kɛ ni credits ye.",
       "list": "Baara",
       "meta": "@{{agent}} · {{status}} · Kɛra: {{total}}",
       "mode": "Baara kɛcogo",
@@ -4892,7 +4881,6 @@
       "window": {
         "actions": "Kɛwalew",
         "custom": "Fɛn wɛrɛ",
-        "from": "Kɔnɔ",
         "help": "Yɛlɛmaliw bɛ kɛɛ kɔnɔ kɛrɛfɛw bɛɛ kɔnɔ. Waati min bɛ ban kɔfɛ, o bɛ kɛrɛfɛ kuraaw bɛɛ sɔrɔ fo a ka ban. Jaabiw bɛ sɛbɛ kɛrɛfɛw bɛɛ kɔnɔ, ani i ka agent-w ka sɛbɛw tɛ kɛ.",
         "invalid": "Sugandi daminɛ waati kɔnɔ, a kana kɛ tile 31 kɔfɛ.",
         "last24h": "Ele 24",
@@ -4905,7 +4893,6 @@
         "replyPlaceholder": "A ka fana ani a ka dɔgɔ. Sɔrɔ ka ɲiningali kɛ n'a bɛ kɛ.",
         "replyStyle": "Jaabiw ka kan ka kɛ cogo di",
         "title": "Sɛbɛ bɛɛ waati kelen kɔnɔ",
-        "to": "Kɔnɔ",
         "today": "Bi",
         "view": "Yɛlɛma",
         "write": "Sɛbɛ ka kɛ cogo",
@@ -4918,7 +4905,6 @@
         "categoryAll": "Yɔrɔ bɛɛ",
         "categoryChoose": "Ka koo dɔw latigɛ",
         "categoryHint": "Aw ye tɔgɔw fara u kan ka kɛɲɛ ni kumaden ye, fɔɔ ka taga se 20. O la, a ka ɲi ka kɛ ni mɔgɔ dɔ ye min be se ka baara kɛ ni mɔgɔ dɔ ye. A to mɔgɔ bɛɛ ka to yen.",
-        "categoryPlaceholder": "Tɔgɔdaɲɛ",
         "dislike": "A ma diya a ye",
         "filterHelp": "Aw ka filɛriw bila yɔrɔ bɛɛ la."
       }
@@ -5530,7 +5516,6 @@
     "unlisted": "A ma yira lisi la",
     "private": "Gundo",
     "privateDesc": "I dɔrɔn bɛ se ka post nin ye",
-    "mintToGenerate": "Nin sɛbɛn mint walisa nin yɔrɔ ka dilan",
     "mintPost": "Post minti",
     "categories": "Suguyaw",
     "copied": "A kopira",
@@ -5859,7 +5844,6 @@
       "promote": "An ka dɛmɛ don",
       "tabs": {
         "members": "Jɛkulu mɔgɔw",
-        "permissions": "Sariyaw",
         "invites": "A ye mɔgɔ weele ka na",
         "rules": "Sariya",
         "recentActions": "Sanni dɔɔni, u ye koo dɔw kɛ.",
@@ -6162,8 +6146,7 @@
       "any": "Bonya o bonya",
       "enabled": "Sanni alerte bila",
       "minUsd": "Sanni fitinin min bɛ bila",
-      "noToken": "Token dɔ siri ka bɔ jɛkulu kuncɛ la (modifier, o kɔ Ticker) ani sanni bɛɛ bɛ bɔ nin baro in kɔnɔ.",
-      "unsupported": "${{symbol}} bɛ chain walima pool suguya dɔ kan sanni bot tɛ min filɛ fɔlɔ. Minnu bɛ yen: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ani Avalanche (pool minnu bɛ i ko Uniswap v2/v3)."
+      "noToken": "Token dɔ siri ka bɔ jɛkulu kuncɛ la (modifier, o kɔ Ticker) ani sanni bɛɛ bɛ bɔ nin baro in kɔnɔ."
     }
   },
   "work": {
@@ -6230,7 +6213,6 @@
       "contract": "Bɛnw"
     },
     "units": {
-      "shill": "kumana",
       "clipping": "filɛli 1 waga",
       "contract": "baara"
     },
@@ -6436,7 +6418,6 @@
     "declineOffer": "A ban",
     "confirmAccept": "Fɛɛrɛ minɛ",
     "cancel": "A dabila",
-    "withdrawOffer": "A bɔ",
     "withdrawAcceptance": "Minɛli bɔ",
     "payAndClaim": "Sara ka ta",
     "acceptMovesNothingYet": "N’i y’a minɛ, i tɔgɔ bɛ mara nin sannikɛla in ye. Foyi tɛ yɛlɛma fo n’a ye wari sara, o ɲɛ i bɛ se ka segin kɔ.",
@@ -6536,7 +6517,6 @@
     "openYourStore": "I ka butiki da",
     "openStoreDescription": "Nimɔrɔ fɛnw, feereta, seko walima baaraw sɛbɛn.",
     "listings": "Feeretaw",
-    "orders": "Sanniw",
     "purchases": "Sanniw",
     "store": "Butiki",
     "listingCount_one": "Feereta {{count}}",
@@ -6566,7 +6546,6 @@
       "walletNotReady": "Waribon ma labɛn fɔlɔ — a lajɛ tuguni dɔɔnin kɔfɛ.",
       "transactionCancelled": "Fɛere in bɔsira.",
       "pickRating": "Fɔlɔ, dolo hakɛ sugandi.",
-      "confirmTitle": "- I ka kan ka min san",
       "buyFor": "Add {{amount}} tokens",
       "priceUnavailable": "O la, i bena a ɲini ka dɔ fara i ka wari kan.",
       "confirmBody": "I bena {{amount}} tokens sara ({{usd}}) basigilan kan, ka taga feerelikɛla ka wari la. O tɛ se ka ban."
@@ -6845,8 +6824,6 @@
     "goLiveNow": "Sisan, an ka ɲɛnamaya kɛ",
     "titlePlaceholder": "O kama, an ka ɲi ka to ka miiri o",
     "yourStageTitle": "O ye tɔgɔ ye",
-    "removeCover": "Ka ɲɛyirali dɔ fara a kan",
-    "addGraphic": "Ka ɲɛyirali dɔ fara a kan",
     "uploadingCover": "O kɔ, a ye fani biri a kan.",
     "starting": "An ka segi ka daminɛ...",
     "scheduling": "Kalendɛri...",
@@ -7265,7 +7242,6 @@
     "reviewName": "O ye tɔgɔ ye",
     "reviewNamePlaceholder": "A to a ka kɛ yɔrɔ lakolon ye walisa a ka to a ka sɛbɛ fɔlɔ kɔnɔ",
     "reviewDescription": "Ɲɛjiracogo",
-    "reviewDescriptionPlaceholder": "1) A fɔlɔ, i ka App Find kɛ (o ye Step TV ye)",
     "reviewLiveWarning": "O ye sababu ye mɔgɔ be se ka ɲɛnamaya kɛ cogo nɔgɔman na. Aw ye kɔnɔni kɛ fɔɔ a ka ban ani aw ka sɛbɛ nin don a kɔnɔ.",
     "reviewCancel": "Kanali",
     "reviewConfirm": "Ka don",
@@ -7317,7 +7293,6 @@
     "noteTwitch": "Jagofɛn sɔrɔ dɔrɔn — subs ni bits tɛ a la, o de ka ca kosɛbɛ tuma caman na.",
     "noteTiktok": "Creator Rewards. A ka dɔgɔn kosɛbɛ filɛli kelen na; hakɛ caya de ye a bɛɛ ye.",
     "noteReels": "Bonus porogaramuw ye weleli dɔrɔn ye, ani u datugura siɲɛ caman.",
-    "footnote": "Awọn iye oludije jẹ awọn iṣiro lati awọn sakani ile-iṣẹ ti a tẹjade, kii ṣe awọn sisanwo ti a wiwọn — RPM gidi yatọ si nipasẹ iho, orilẹ-ede oluwoye ati akoko wiwo, nitorinaa ṣatunṣe oṣuwọn kọọkan lati ba ohun ti o jo'o gba lọ. Iye Riftn jẹ owo-wiwọle ti o jo'o gba gidi ti a yi pada ni idiyele token laaye, ati pe ko pẹlu awọn ṣiṣe alabapin, PPV ati awọn tita ile itaja. Awọn iwoye ni a ṣajọpọ lati awọn ifiweranṣẹ 100 rẹ tuntun.",
     "tokenAmount": "{{amount}} o ye koo ɲuman ye."
   },
   "sessions": {
@@ -8086,7 +8061,6 @@
   },
   "poster": {
     "format": "Cogoya",
-    "style": "Cogoya",
     "logo": "Taamasiyɛn",
     "headline": "Kunnafoni kuntigi",
     "headlinePlaceholder": "A to lakolon ni i t'a fɛ",
@@ -8176,7 +8150,6 @@
   "live": {
     "streamCount_other": "{{count}} mifumo",
     "isLiveNow": "{{name}} ye live",
-    "justChatting": "- ka kumaɲɔgɔnya kɛ",
     "noLiveStreams": "Live stream tɛmɛ tɛ",
     "noOneStreamingGame": "Mɔgɔ si tɛ se ka {{game}} fɔ sisan.",
     "seeAllStreams": "O kɔ, a ye o bɛɛ ye",
@@ -8405,7 +8378,6 @@
     "aboutTokenTitle": "Token Riftn",
     "aboutTokenBody": "Tokens be baara kɛ ka siginidenw bila, ka kunnafoniw bila, walima ka kunnafoniw bila. N'i be to ka dɔ fara i ka wari hakɛ kan, i be se ka dɔ fara i ka fanga kan i n'a fɔ wagati ka teli ka taga cogo min na.",
     "aboutInstantTitle": "O kama, a ka ɲi ka wari caaman sɔrɔ.",
-    "aboutInstantBody": "N'i be tɛmɛ Stripe fɛ, i be se ka tagamasiyɛnw san joona ani cogo nɔgɔman na i ka ladɛrɛsi la. Riftn be tagamasiyɛnw kɛ cogo nɔgɔman na ani mɔgɔ bɛɛ fɛ. N'i mako be dɛmɛ na, i ka kan ka don an ka sigida ka baro la 24/7 ani ka dɛmɛ ɲini an ka mara la.",
     "aboutSecureTitle": "Dɔrɔkɔ min be se ka kɛ yɔrɔ barikaman ye",
     "aboutSecureBody": "O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka wari di mɔgɔ ma. An tɛ se ka se ka i ka kunnafoniw wala i ka kartiw mara wala k'u mara, o min b'a to i hakili siginin lo.",
     "transfersSummary": "K'i ka gafew lajɛ",
@@ -9191,7 +9163,6 @@
       "submit": "Ka baara kɛ n'i ka site web ye i yɛrɛ ma...",
       "swap": "I ka baara kɛ ka ban ani i ka baara kɛ ka ban."
     },
-    "combined": "Fɛɛn min be se k'a to a be se ka baara kɛ ni fanga ye, o ye ka baara kɛ ni fanga ye",
     "change24": "24h ka ɲɛsin mɔgɔ wɛrɛw ma",
     "refresh": "Ka to ka sinsin",
     "updating": "An ka kunnafoniw...",
@@ -9886,7 +9857,6 @@
       "rangeHint": "Riftn laban sekɔnti 2.2 bɛ fara filen kelen kelen kan.",
       "exportingClips": "Klip {{current}} bɛ export kɛ {{total}} la",
       "archiveTooLarge": "Téléchargement ka bon ni 512 MiB ye. Klip dɔgɔman export kɛ walima résolution dɔgɔman sugandi.",
-      "gifHint": "O kɔ, u ye mankan bila u la. O be se ka kɛ sekɔnti 60 ye, pixel 640 ani fps 15 ye. A laban, a ye tagamasiɲɛ dɔ yira.",
       "gifTooLong": "Waati sira tigɛ fɔ a ka to sekɔnti 60 walima o duguma, walima MP4 walima WebM sugandi.",
       "format": "Filen suguya",
       "png": "PNG ja",
@@ -10367,7 +10337,6 @@
       "clearFilters": "Filitɛriw bɔ",
       "compact": "Nimɛrow kɔrɔbɔ",
       "dataOrder": "Kategoriw sigiyɔrɔ",
-      "dateAxisHint": "I ka datunw (2026-01-31) wala UTC datunw (2026-01-31T 14:30 Z) kɛ datun fɔlɔ kɔnɔ. O la, a tun be se ka kɛ ko a tun ye wagati min kɛ, a tun be se k'o kɛ. Dɔnkilila ni waati tagamasiɲɛw be baara kɛ ni UTC ye fɛɛrɛ o fɛɛrɛ kan. O la, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka kɛ ni miiriya ɲuman ye.",
       "dateFormat": "Tile tɔgɔ cogo",
       "dateLocale": "Tile locale",
       "decimals": "Decimal point (desimal point)",
@@ -11096,7 +11065,6 @@
       "mixed": "O la, a tun be se ka kɛ ko a tun ye mɔgɔ dɔ ye min tun ye mɔgɔ ye.",
       "apply": "A ye suma ye",
       "colour": "Fanga min be mɔgɔ la, o ye ko",
-      "hint": "O ye baara kɛcogo dɔ ye min be se ka kɛ sababu ye ka mɔgɔ ka baara kɛcogo yɛlɛma. O kɔ, a be se ka kɛ ko a be sɛbɛri kɛ ni 1080p ye.",
       "remove": "I ka sumaw bɔ",
       "title": "Sugandili sumaw ({{count}})"
     },
@@ -11303,7 +11271,6 @@
       "diffusion": "Jɛnsɛnni",
       "saving": "Ja bɛ ka labɛn…",
       "useFrame": "Ja render kɛ ja tali referansi ye",
-      "frameHint": "A bɛ PNG 320 × 180 dabɔ ka a fara nin ja tali ka referansiw kan. Referansi dan ani model sɔngɔ lajɛ sani i ka dabɔli kɛ.",
       "frameName": "Sɛn stage ja"
     },
     "clipFix": {
@@ -11328,8 +11295,7 @@
     "generate3d": {
       "label": "Yodm 3D ka miiriya",
       "placeholder": "I b'a fɛ 3D fɛn min na, o ɲɛfɔ",
-      "queued": "I ka 3D fɛn bɛ ka dabɔ. A bɛ se Dabɔliw tab kɔnɔ.",
-      "note": "3D fɛnw bɛ na Fɛnw kɔnɔ i n'a fɔ clip surun min bɛ munumunu ni kɔfɛ yelen ye."
+      "queued": "I ka 3D fɛn bɛ ka dabɔ. A bɛ se Dabɔliw tab kɔnɔ."
     },
     "voiceClone": {
       "stop": "Kan mara jɔ",
@@ -12017,7 +11983,6 @@
       "empty": "Dilanni si tɛ yen fɔlɔ"
     },
     "avatarTitle": "Ja kumabaga",
-    "avatarRequirements": "Portrait PNG kare, pixel 512–2048, MB 5 ma tɛmɛ. Mono 24 kHz 16-bit PCM WAV, segɔn 5–30. Segɔn tilayɔrɔ laban bɛ fa ni makun ye.",
     "avatarPortrait": "Portrait PNG sugandi",
     "avatarAudio": "Kuma WAV sugandi",
     "avatarPermission": "Yamaruya bɛ ne bolo ka nin portrait lamaga ani ka nin kumakan kɛ baara la.",
@@ -12050,7 +12015,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Clip fɔlɔ kelen fara a kan walasa ka a janya.",
     "extensionSeconds": "+{{seconds}}s ja kura",
-    "extensionHelp": "A bɛ i ka clip fɔlɔ segin ni segɔn naani kura ye. A bɛ dɔgɔya ka se 720p ma 24 fps la. Kumakan kura bɛ dabɔ janyali kama.",
     "extensionForward": "Segɔn naani ɲɔgɔn fara i ka clip fɔlɔ kɔfɛ",
     "extensionBackward": "Segɔn naani ɲɔgɔn fara i ka clip fɔlɔ ɲɛfɛ",
     "expandDescription": "Ja dakɛnɛ kuraw dabɔ. Angilɛkan prompt tɛ wajibi ye; ja fɔlɔ kelen.",
@@ -12065,7 +12029,6 @@
       "progress": "Lɔnni lajɛli {{completed}} tɛmɛna {{total}} la",
       "check": "Jaabi lajɛ",
       "correct": "Lɔnni lajɛli tɛmɛna",
-      "retry": "A lajɛ tugun. Kalan min bɛ sanfɛ, o lajɛ tugun.",
       "exerciseTitle": "Baara kɛta",
       "exerciseHint": "Misali dɔ dayɛlɛ i yɛrɛ ka studio baarakɛyɔrɔ la. Brouillon dayɛlɛli ye fu ye; dabɔli bɛ i ka lajɛli ani a yɛrɛ ka sɔngɔ ɲini. Misali labɛn sani i ka dabɔli kɛ.",
       "openExercise": "Baara brouillon dayɛlɛ",
@@ -12560,14 +12523,12 @@
           "6": "I ka dumuniw lajɛ, i ka kunnafoniw labɛn ani i ka sɛbɛw bila."
         },
         "tips": {
-          "1": "Sosiyalisitiw, e-mailw ani smsw tɛ wari sara abada - Riftn b'o wari di. O la, a ka ɲi ka kɛ ni wari ye min be se ka kɛ a ka wari ye.",
           "3": "I be se ka kunnafoni caaman mara i ka baarakɛminan kelen kan ani k'u yɛlɛma ka kɛ i ka → ladɛrɛsi ye."
         }
       },
       "home-feed": {
         "title": "Home Tag \"Fɛɛn min be se ka kɛ",
         "steps": {
-          "1": "N'i b'a fɛ ka dumuni kɛ, i ka taga a filɛ.",
           "2": "Ka tɛmɛ tabolow kan ka filɛri kɛ ka kɛɲɛ ni kunnafoniw ye: soo (ALL), videwo, jaa, yɔrɔ, dɔnkilila, walima ɲanamanya.",
           "3": "N'i b'a fɛ ka tɛmɛ o kan, i ka tɛmɛ o kan ka tɛmɛ o kan.",
           "4": "N'i b'a fɛ ka dumuni yɛlɛma, i ka filɛri/farisogo tuguni (ka tɛmɛ dumuni kinibolo fɛ) kɛ k'a yɛlɛma: funteni, kura, walima sanfɛyɔrɔ.",
@@ -12621,7 +12582,6 @@
         "title": "Ka ɲinini kɛ/ka ɲinini kɛ",
         "intro": "I be se ka kunnafoni kuraw ni mɔgɔ kuraw sɔrɔ ɲinini ɲɛɛ kan ani ka ɲinini kɛ ni fanga ye.",
         "steps": {
-          "1": "I be se ka taga yɔrɔ min na, i ka taga yɔrɔ min na, i ka taga yɔrɔ min na.",
           "2": "I be se ka tɛmɛ barokun nin kan ka mɔgɔ, yɔrɔ wala kunnafoni ɲini.",
           "3": "Fɛɛn minw bɛɛ be sɔrɔ o la: bɛɛ, mɔgɔw, barokunw, fotow, videwow, dɔnkiliw, ɲɛnɛma.",
           "4": "A filɛ yɔrɔ minw na mɔgɔw be taga bɔ yɔrɔ dɔw la.",
@@ -13672,7 +13632,6 @@
       "replaceHint": "Jula poll koonu tun jɛ, jula poll fɔ buɲɛ.",
       "sample": {
         "a": "Fɛɛn kura dɔ",
-        "b": "2. ka kɛ mɔgɔ ɲɛnagwɛlenw ye",
         "c": "I ka koo latigɛ"
       }
     },
@@ -13761,7 +13720,6 @@
     "obs": {
       "title": "Ka baara kɛ ni OBS ye",
       "connected": "OMS ka ɲɛsin mɔgɔ wɛrɛw ma",
-      "showIn": "- I ka widgetw yira",
       "inVideo": "Ne ka videwo kɔnɔ (OBS)",
       "warnDoubles": "I ka OBS ka kan ka bila ɲɔgɔn na, nka i ka widgetw fana bena yira Riftn ka porogramu kɔnɔ walisa mɔgɔ minw be filɛli kɛ, olu ka se k'u ka lasɔmini kumaw bɛɛ ye siɲɛ fila.",
       "switchToVideo": "N' tun b'a fɛ k'a ye n' ka videwo kɔnɔ",
@@ -14355,7 +14313,6 @@
         "bottom-right": "Duguma kininbolo fɛ"
       },
       "sizes": {
-        "medium": "Cɛmancɛ",
         "small": "Dɔgɔman",
         "large": "Belebele"
       },

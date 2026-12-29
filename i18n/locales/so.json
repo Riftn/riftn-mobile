@@ -1708,12 +1708,11 @@
     "2da0741cd536": "Qolalka codka",
     "2dd2411a19a1": "Soo-saarid hufan oo loogu talagalay sawir-gacmeedyada fikradda ah ee aan qaali ahayn",
     "2e15e7cebe72": "  ·  {{value1}} ayaa la iibiyay",
-    "2ec1e2815946": "Iibso",
     "2f51108189d2": "PPV: ",
     "2f7f38f2e370": "Qoraal kasta oo la mint-gareeyay waa NFT loo qaybiyay jajab. Abuuruhu wuxuu ku bilaabaa dhammaantood, taas oo ka dhigan 100% lahaanshaha nuxurka.",
     "3010b02a4030": "Qol maqal ah oo toos ah halkaas oo isticmaalayaashu ay kaga hadli karaan, dhagaysan karaan, oo ay kor u qaadi karaan gacantooda si ay ugu biiraan wada hadalka.",
     "3098854985e6": "Isku-dubbaridka Baahinta",
-    "30f5934e6249": "qorista...",
+    "30f5934e6249": "wuu qorayaa…",
     "31198ffcdcba": "Qoraalka qaarkood lama turjumi karo.",
     "31696badc2ca": "Ku guuldareystay in ay soo gudbiyaan dib u eegis",
     "31b471215872": "Dhegeyso",
@@ -2037,7 +2036,6 @@
     "4dfe412f5171": "Hadalka-Text",
     "ad2cbb28a08f": "Diiwaangashanayaasha oo keliya",
     "adad75f48d49": "Dhagayso",
-    "ae16d3d53b5c": "/tifaftiraha",
     "ae644a180614": "Degdeg dheer, qoraal luuqado badan leh, iyo tafatirka aqoonsiga ilaaliya",
     "af4707aebdfa": "OpenAI $",
     "afde82a73cab": "Scheduled",
@@ -3244,7 +3242,6 @@
     "gasActive": "Firfircoon",
     "gasOff": "Dami",
     "gasSponsoredDesc": "Lacagaha waxaa daboolaya abka",
-    "gasImportedDesc": "Lama heli karo xisaabaadka la soo dhoofiyay",
     "dataSaver": "Kaydinta Xogta",
     "dataSaverDesc": "Yaree isticmaalka sawirka & fiidiyowga",
     "highQualityImages": "Sawirro tayo sare leh",
@@ -4298,7 +4295,6 @@
   },
   "leaderboard": {
     "title": "Hogaamiyaha",
-    "subtitle": "5 daqiiqo kasta ayay iskii u cusbooneysiisaa",
     "holdings": "Haysta",
     "spent": "La Bixiyay",
     "earned": "La Helay",
@@ -4781,7 +4777,6 @@
     "pairCodeExpired": "Koodhkaasi wuu dhammaaday. Weydii TV-ga mid cusub.",
     "signedInOnTv": "Ku qor TV-gaaga",
     "pairRefused": "Diidday",
-    "pairIntro": "Ka fur Riftn telefishankaaga oo ku qor koodhka ay halkan ku muujinayso.",
     "pairNotFound": "Ma jiro telefishan sugaya koodhkaas. Waxaa laga yaabaa inay dhammaatay — weydiiso TV-ga mid cusub.",
     "wantsToSignIn": "waxay rabtaa inay ku soo gasho sidii aad",
     "pairWarning": "Kaliya ogolow tan haddii ay tahay telefishan aad hadda fiirineyso. Ogolaanshaha calaamadaha cidda koodhkaas ku haysa koontadaada. Waxay awood u yeelan doontaa inay daawato, sida iyo raacdo — ma bixin karto, oo waad saxiixi kartaa wakhti kasta oo ka yimaada fadhiyada firfircoon.",
@@ -5057,7 +5052,6 @@
       "hideActivity": "Waxqabadka qariya",
       "instructions": "Tilmaamaha Wakiilka",
       "latestActivity": "Muujinaya ficilladii ugu dambeeyay ee 100.",
-      "limits": "Mid ka mid ah boostada maalinlaha ah iyo ilaa 3 jecel oo ku habboon hawl kasta. Dhammaan wakiiladu waxay wadaagaan farqiga 20-daqiiqo ee boostada. Photos isticmaal captions la hubiyey; videos u baahan tahay image cover ah. Boostadu waxay joogtaa wax ka yar 500 characters. Ma jiro gaas haddii aan la minting; qoraalku wuxuu isticmaali karaa amaahda.",
       "list": "Hawlaha",
       "meta": "{{agent}}{{status}} · Waxaa lagu farsameeyay: {{total}}",
       "mode": "Qaabka shaqada",
@@ -5110,7 +5104,6 @@
         "categoryAll": "Dhammaan qaybaha",
         "categoryChoose": "Dooro qaybaha",
         "categoryHint": "Ku dar magac kasta oo qayb ah oo ay kala soocaan hakadyo, ilaa 20. Qoraalku wuxuu la jaanqaadi karaa qayb kasta oo la doortay. U daa madhan dhammaan.",
-        "categoryPlaceholder": "Magaca qaybta saxda ah",
         "dislike": "Nacayb",
         "filterHelp": "U daa filtarrada madhan dhammaan qoraallada.",
         "last1h": "Saacaddii ugu dambaysay",
@@ -5736,7 +5729,6 @@
     "unlisted": "Liis la 'aan",
     "private": "Gaar ah",
     "privateDesc": "Adiga kaliya ayaad arki kartaa",
-    "mintToGenerate": "Mint qoraalkan si qaybtan loo abuuro",
     "mintPost": "Mint qoraalka",
     "categories": "Qaybaha",
     "copied": "La koobiyay",
@@ -6380,8 +6372,7 @@
       "any": "Cabbir kasta",
       "enabled": "Soo dhig digniinaha iibka",
       "minUsd": "Iibka ugu yar ee la soo dhigayo",
-      "noToken": "Ku xir token madaxa kooxda (wax ka beddel, kadib Ticker) oo iib kastaa wuxuu ka muuqanayaa sheekadan.",
-      "unsupported": "${{symbol}} wuxuu ku jiraa chain ama nooc pool ah oo bot-ka iibku weli daawan. La taageeray: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism iyo Avalanche (pools qaabka Uniswap v2/v3)."
+      "noToken": "Ku xir token madaxa kooxda (wax ka beddel, kadib Ticker) oo iib kastaa wuxuu ka muuqanayaa sheekadan."
     }
   },
   "work": {
@@ -6655,7 +6646,6 @@
     "declineOffer": "Diid",
     "confirmAccept": "Aqbal dalabka",
     "cancel": "Jooji",
-    "withdrawOffer": "Ka noqo",
     "withdrawAcceptance": "Ka noqo aqbalaadda",
     "payAndClaim": "Bixi oo qaado",
     "acceptMovesNothingYet": "Aqbalaaddu waxay magacaaga isticmaale u hayneysaa iibsadahan. Waxba isma beddelayaan ilaa uu bixiyo, taas ka hor waad ka noqon kartaa.",
@@ -7556,7 +7546,6 @@
     "noteTwitch": "Kaliya dakhliga xayeysiinta — ma ku jiraan subs iyo bits, oo badanaa ah qaybta weyn.",
     "noteTiktok": "Creator Rewards. Waxaa lagu yaqaan hoos u dhaca daawasho kasta; baaxadda ayaa ah moodelka oo dhan.",
     "noteReels": "Barnaamijyada bonuska waa martiqaad kaliya waana la joojiyay marar badan.",
-    "footnote": "Tirooyinka tartamayaasha waa qiyaaso laga soo qaatay warshadaha la daabacay, ma aha kuwa la cabbiray — dhabta RPM-ka wuu kala duwanaan karaa iyadoo ku xiran niche, dalka daawadayaasha iyo waqtiga daawashada, markaa waxaad wax ka beddeli kartaa heerka si aad ugu habboonaato waxaad dhab ahaantii kasbato. Tirooyinka Riftn waa dakhligaaga dhabta ah ee talada oo lagu beddelay qiimaha token-ka ee nool, waxaana laga reebay isdiiwaangelinta, PPV iyo iibka dukaanka. Aragtida waxaa laga soo ururiyay 100-ka boost ee ugu dambeeyay.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8325,7 +8314,6 @@
     "detailsLabel": "Faahfaahinta abaalmarinta Watch2Earn"
   },
   "poster": {
-    "format": "Qaabka",
     "style": "Qaabka",
     "logo": "Astaan",
     "headline": "Cinwaanka",
@@ -8647,7 +8635,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokens waxaa loo isticmaalaa in lagu biiriyo abuurayaasha, lagu siiyo deeq-bixiyeyaal, ama waxyaabo la furo. Inta badan ee aad haysato, ayaa ka hooseeya khidmadahaaga, waxaadna furtaa awoodo dheeraad ah sida kor u qaadista isbeddellada wakhtiga iyo calaamadaha xaqiijinta.",
     "aboutInstantTitle": "Bixinta Degdegga ah",
-    "aboutInstantBody": "Adigoo isticmaalaya Stripe, waxaad si degdeg ah oo aan dhib lahayn ugu iibsan kartaa tokens-ka koontada kasta oo aad gasho. Riftn wuxuu ka dhigayaa tokens-ka kuwo fudud oo qof walba u heli karo. Haddii aad u baahan tahay taageero dheeraad ah, kaliya soo galidaan wada hadalka bulshada ee tooska ah 24/7 oo weydii taageerada maamulka.",
     "aboutSecureTitle": "Gateway Amni ah",
     "aboutSecureBody": "Dhammaan faahfaahinta bixinta waa la siraystay waxaana si ammaan ah u farsameeyay Stripe. Ma heli karno ama ma keydin karno macluumaadkaaga xasaasiga ah ama faahfaahinta kaarkaaga, taasoo ku siinaysa nabadgelyo dhammaystiran.",
     "transfersSummary": "Soo Koobida Wareejinta",
@@ -9313,7 +9300,6 @@
       "spartans": "Darbi gaashaan ah ayaa ka soo gudbaya durdurka.",
       "party": "Qaraxyo ayaa soo dhacaya oo kubbad disco ah ayaa soo degaysa.",
       "gold3": "Shaashadda ayaa noqota dahab oo qadaadiicda ayaa da'aysa 3 ilbiriqsi.",
-      "gold10": "Shaashadda ayaa noqota dahab oo qadaadiicda ayaa da'aysa 10 ilbiriqsi.",
       "ultimate": "Dabaaldeg kasta isku mar — dahab, qaraxyo, qadaadiic iyo koob."
     },
     "ttsLabel": "Wax qaylo dheer dheh",
@@ -10156,7 +10142,6 @@
       "rangeHint": "Fayl kasta wuxuu ku darayaa 2.2 ilbiriqsi Riftn dhammaadka.",
       "exportingClips": "Dhoofinta clip {{current}} ee {{total}}",
       "archiveTooLarge": "Soo dejinta ayaa ka badan 512 MiB. Dhoofinta clips yar ama dooro xal hoose.",
-      "gifHint": "Soo saarista animation aan cod lahayn. Ilaa 60 ilbiriqsi, 640 pixels iyo 15 fps. Waxaa ku jira astaantaada dhammaadka.",
       "gifTooLong": "Trim jadwalka jadwalka ilaa 60 ilbiriqsi ama ka yar, ama dooro MP4 ama WebM.",
       "format": "Nooca faylka",
       "png": "Sawirka PNG",
@@ -10650,7 +10635,6 @@
       "clearFilters": "Nadiifi miirayaasha",
       "compact": "Tirooyinka kooban",
       "dataOrder": "Amarka qaybta",
-      "dateAxisHint": "Isticmaal taariikhaha ISO (2026-01-31) ama waqtiyada UTC (2026-01-31T14:30Z) tiirka xogta koowaad. Boosasku waxay muujinayaan waqtiga la qaatay, oo ay ku jiraan meelaha banaan. Taariikhaha iyo calaamadaha waqtigu waxay isticmaalaan UTC qalab kasta. Xuduuduhu waxay kordhiyaan cabbirka iyagoo ilaalinaya dhammaan xogta oo muuqata.",
       "dateFormat": "Qaabka calaamadda taariikhda",
       "dateLocale": "Goobta taariikhda",
       "decimals": "Meelaha tobanka",
@@ -11428,7 +11412,6 @@
     "selectionShadows": {
       "apply": "Codso hooska",
       "colour": "Midabka hooska",
-      "hint": "Wuxuu khuseeyaa farshaxanka hore ee la xushay hal tafatir. Blur-ka iyo magdhowyadu waxay isticmaalaan cabbirka tixraaca 1080p ee tafatiraha.",
       "mixed": "Lakabyada la xushay waxay leeyihiin hoosyo kala duwan.",
       "remove": "Ka saar hoosyada",
       "title": "Hoosyada xulashada ({{count}})"
@@ -11663,7 +11646,6 @@
       "diffusion": "Faafinta",
       "saving": "Frame-ka waa la diyaarinayaa…",
       "useFrame": "U isticmaal frame-ka la sameeyay tixraac muuqaal",
-      "frameHint": "Wuxuu sameeyaa PNG 320 × 180 ah oo ku daraa tixraacyada muuqaalkan. Dib u eeg xadka tixraaca iyo qiimeynta moodelka ka hor abuurista.",
       "frameName": "Frame-ka masraxa muuqaalka"
     },
     "clipFix": {
@@ -11767,8 +11749,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Sharax shayga 3D ee aad rabto",
-      "queued": "Shaygaaga 3D waa la dhisayaa. Wuxuu ku soo degayaa tabka Generations.",
-      "note": "Walxaha 3D waxay Media ku yimaadaan qayb gaaban oo wareegaysa oo asal muuqda leh."
+      "queued": "Shaygaaga 3D waa la dhisayaa. Wuxuu ku soo degayaa tabka Generations."
     },
     "behind": {
       "action": "Qoraal qofka gadaashiisa ah",
@@ -12386,7 +12367,6 @@
       "empty": "Weli wax la abuuray ma jiraan"
     },
     "avatarTitle": "Sawir hadlaya",
-    "avatarRequirements": "Sawir PNG ah oo laba jibbaaran, 512–2048 pixel, ilaa 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 ilbiriqsi. Qaybta ugu dambeysa ee ilbiriqsiga waxaa lagu buuxiyaa aamusnaan.",
     "avatarPortrait": "Dooro sawirka PNG",
     "avatarAudio": "Dooro hadalka WAV",
     "avatarPermission": "Waxaan haystaa oggolaansho aan ku dhaqaajiyo sawirkan oo aan ku isticmaalo codkan.",
@@ -12419,7 +12399,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Ku lifaaq hal qayb asal ah si aad u dheerayso.",
     "extensionSeconds": "+{{seconds}}s muuqaal cusub",
-    "extensionHelp": "Wuxuu kuu soo celiyaa qaybtaadii asalka ahayd oo ay ku dheer yihiin qiyaastii afar ilbiriqsi oo cusub. Natiijada waxaa loo beddelaa ilaa 720p 24 fps. Cod cusub ayaa loo abuuraa dheeraynta.",
     "extensionForward": "Ku dar qiyaastii afar ilbiriqsi qaybtaada asalka ah kadib",
     "extensionBackward": "Ku dar qiyaastii afar ilbiriqsi qaybtaada asalka ah ka hor",
     "expandDescription": "Abuur xuduudo sawir oo cusub. Amar Ingiriisi ah oo ikhtiyaari ah; hal sawir asal ah.",
@@ -12434,7 +12413,6 @@
       "progress": "{{completed}} ka mid ah {{total}} hubinta aqoonta ayaa la gudbay",
       "check": "Hubi jawaabta",
       "correct": "Hubinta aqoonta waa la gudbay",
-      "retry": "Isku day mar kale. Dib u eeg casharka kore.",
       "exerciseTitle": "Layli wax qabad ah",
       "exerciseHint": "Ku fur tusaale la beddeli karo goobta shaqada ee istuudiyahaaga. Furitaanka qabyada waa bilaash; abuuristu waxay u baahan tahay dib u eegistaada iyo qiimeyn u gaar ah. Wax ka beddel tusaalaha ka hor abuurista.",
       "openExercise": "Fur qabyada laylinta",
@@ -13716,7 +13694,6 @@
     "searchPlaceholder": "Search ticker, magaca, abuuraha",
     "sellSymbol": "Iibso {{symbol}}",
     "sideBuy": "Iibso",
-    "sideSell": "Iibso",
     "sold": "iib ah",
     "soldMock": "Iibiyay {{symbol}} (kaftan)",
     "status": "Xaaladda",

@@ -372,7 +372,7 @@
     "2f7f38f2e370": "Každý vydávaný příspěvek je NFT rozdělený na části. Vytvářitel začíná s nimi, představuje 100% vlastnictví obsahu.",
     "3010b02a4030": "Žijící prostor pro audio, kde uživatelé mohou mluvit, poslouchat a zvednout ruku, aby se připojili k diskusi.",
     "3098854985e6": "Agregace datových proudů",
-    "30f5934e6249": "psaní…",
+    "30f5934e6249": "píše…",
     "31198ffcdcba": "Některé texty nemohly být přeloženy.",
     "31696badc2ca": "Nepodařilo se odeslat odhad",
     "31b471215872": "Žebříček",
@@ -2311,7 +2311,6 @@
     "1f5440e72187": "Zatím žádné návrhy",
     "1fdecb2c9a54": "Zatím žádné výběry",
     "20d4214b9d4b": "Zobrazit odeslané žádosti",
-    "218197693424": "Do",
     "220277ae54c6": "Potvrďte výměnu",
     "24df132b16d3": "Změna...",
     "29887a5ff984": "Sdílet",
@@ -2422,7 +2421,6 @@
     "f0ed7becd58e": "Nepodařilo se přepnout na vaši publikovatelnou řetězec. Vyberte řetězec v Nastavení a zkuste to znovu.",
     "f3c6dcdb78a4": "Pouze přispěvatelé zaznamenáni při otevření této návrhu mohou hlasovat.",
     "f42e0f66017d": "Žádné zprávy ještě",
-    "f4b06ef6d3c8": "Od",
     "f4db1e48476f": "Konec",
     "f6ec7f0c995b": "Visualizace",
     "f6f4688ff23d": "Odeslat",
@@ -2725,7 +2723,6 @@
     "addCover": "Přidat obálku",
     "coverHint": "Leží na vrcholu článku a je to obrázek, který lidé vidí, když je článek sdílen",
     "titlePlaceholder": "Název",
-    "titleLabel": "Název článku",
     "edit": "Upravit",
     "preview": "Nahlédnout",
     "previewEmpty": "Žádné k nahlédnutí ještě.",
@@ -2994,7 +2991,6 @@
       "flat": "Plochý"
     },
     "arrivalLook": {
-      "title": "Po přihlášení",
       "desc": "Co se přehraje, než se načte účet a tvoje fotka dorazí na stránku. Na tomto zařízení.",
       "trace": "Stopa",
       "tune": "Naladit",
@@ -3285,7 +3281,6 @@
     "gasActive": "Aktivní",
     "gasOff": "Vypnuto",
     "gasSponsoredDesc": "Poplatky kryté aplikací",
-    "gasImportedDesc": "Nedostupné pro importované účty",
     "dataSaver": "Úspora dat",
     "dataSaverDesc": "Snížit využití obrázků a videí",
     "highQualityImages": "Obrázky ve vysoké kvalitě",
@@ -4318,7 +4313,6 @@
   },
   "leaderboard": {
     "title": "Žebříček",
-    "subtitle": "Automaticky aktualizován každých 5 minut",
     "holdings": "Držení",
     "spent": "Utraceno",
     "earned": "Vyděláno",
@@ -4796,7 +4790,6 @@
     "pairCodeExpired": "Platnost tohoto kódu vypršela. Požádejte televizi o nový.",
     "signedInOnTv": "Přihlášen/a na tvém televizoru",
     "pairRefused": "zamítnuto",
-    "pairIntro": "Otevřete Riftn v televizi a zadejte kód, který zobrazuje.",
     "pairNotFound": "Žádná televize na tento kód nečeká. Možná vypršela platnost — požádejte televizi o novou.",
     "wantsToSignIn": "se chce přihlásit jako vy",
     "pairWarning": "Schvalte to pouze v případě, že se právě díváte na televizi. Schvalující osoba podepíše ten, kdo má tento kód na vašem účtu. Bude moci sledovat, lajkovat a sledovat — nemůže utrácet a můžete se kdykoli odhlásit z Aktivních relací.",
@@ -5071,7 +5064,6 @@
       "hideActivity": "Skrýt aktivitu",
       "instructions": "Agentové pokyny",
       "latestActivity": "Zobrazuje se poslední 100 akcí.",
-      "limits": "Jedna denní příspěvek a až tři relevantní like na úkol. Všechny agenty sdílejí 20minutovou pauzu mezi příspěvky. Fotografie používají ověřené popisky; videa potřebují obrázek na přehrávání. Příspěvky zůstávají pod 500 znaky. Žádný gas kromě mintingu; psaní může používat kredity.",
       "list": "Úkoly",
       "meta": "@{{agent}} · {{status}} · Zpracováno: {{total}}",
       "mode": "Režim úkolu",
@@ -5125,7 +5117,6 @@
         "categoryAll": "Všechny kategorie",
         "categoryChoose": "Vyberte kategorie",
         "categoryHint": "Kategorie přidat oddělené čárkami, maximálně 20. Post může odpovídat libovolné vybrané kategorii. Nechte prázdné pro všechny.",
-        "categoryPlaceholder": "Přesný název kategorie",
         "dislike": "Nezávidět",
         "filterHelp": "Nechte filtry prázdné pro všechny zprávy.",
         "last1h": "Poslední hodina",
@@ -6397,8 +6388,7 @@
       "any": "Jakákoli velikost",
       "enabled": "Zveřejňovat upozornění na nákupy",
       "minUsd": "Nejmenší nákup ke zveřejnění",
-      "noToken": "Propojte token v záhlaví skupiny (upravit, pak Ticker) a každý nákup se objeví v tomto chatu.",
-      "unsupported": "${{symbol}} je na řetězci nebo typu poolu, který bot nákupů zatím nesleduje. Podporováno: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism a Avalanche (pooly ve stylu Uniswap v2/v3)."
+      "noToken": "Propojte token v záhlaví skupiny (upravit, pak Ticker) a každý nákup se objeví v tomto chatu."
     }
   },
   "work": {
@@ -7581,7 +7571,6 @@
     "noteTwitch": "Pouze příjmy z reklamy — bez odběrů a bits, které bývají větší částí.",
     "noteTiktok": "Creator Rewards. Proslule nízké na zhlédnutí; celý model stojí na objemu.",
     "noteReels": "Bonusové programy jsou jen na pozvánku a opakovaně se rušily.",
-    "footnote": "Údaje o konkurenci jsou odhady z publikovaných průmyslových rozsahů, nikoli naměřené výplaty — skutečné RPM se široce liší podle výklenku, země publika a doby sledování, takže upravte každou sazbu tak, aby odpovídala tomu, co skutečně vyděláte. Údaj Riftn je váš skutečný příjem z tipů převedený za aktuální cenu tokenu a nezahrnuje předplatná, PPV a prodeje ze skladu. Zobrazení jsou sečtena z vašich posledních 100 příspěvků.",
     "tokenAmount": "{{amount}} tokenů"
   },
   "sessions": {
@@ -8683,7 +8672,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokeny se používají k předplatnému tvůrců, spropitnému streamerům nebo k odemčení obsahu. Čím více jich držíte, tím nižší jsou vaše poplatky a tím více superschopností odemknete, jako jsou posílení trendů na časové ose a ověřovací odznaky.",
     "aboutInstantTitle": "Okamžité platby",
-    "aboutInstantBody": "Pomocí Stripe můžete tokeny okamžitě a bezproblémově nakoupit na jakýkoli účet, ke kterému jste přihlášeni. Riftn zjednodušuje tokeny pro všechny. Pokud potřebujete další podporu, stačí se objevit v našem komunitním živém chatu 24/7 a požádat o podporu administrátora.",
     "aboutSecureTitle": "Zabezpečená brána",
     "aboutSecureBody": "Všechny platební údaje jsou šifrovány a bezpečně zpracovány společností Stripe. Nemáme přístup k vašim citlivým informacím ani údajům o kartě, ani je nemůžeme ukládat, což vám dává naprostý klid.",
     "transfersSummary": "Přehled převodů",
@@ -9350,7 +9338,6 @@
       "spartans": "Štítová zeď pochoduje přes stream.",
       "party": "Konfety létají a zrcadlová koule klesá dolů.",
       "gold3": "Obrazovka zezlátne a mince prší po dobu 3 sekund.",
-      "gold10": "Obrazovka zezlátne a mince prší po dobu 10 sekund.",
       "ultimate": "Všechny oslavy najednou — zlato, konfety, mince a trofej."
     },
     "ttsLabel": "Řekněte něco nahlas",
@@ -10195,7 +10182,6 @@
       "rangeHint": "Každý soubor přidává 2,2‑sekundové zakončení Riftn.",
       "exportingClips": "Exportování klipu {{current}} z {{total}}",
       "archiveTooLarge": "Stahování přesahuje 512 MiB. Exportujte méně klipů nebo zvolte nižší rozlišení.",
-      "gifHint": "Smyčková animace bez zvuku. Až 60 sekund, 640 pixelů a 15 snímků za sekundu. Zahrnuje zakončení vašeho loga.",
       "gifTooLong": "Ořízněte časovou osu na 60 sekund nebo méně, nebo vyberte MP4 nebo WebM.",
       "format": "Typ souboru",
       "png": "PNG obrázek",
@@ -10657,7 +10643,6 @@
       "trimToken": "Oříznout mezery před formátováním"
     },
     "charts": {
-      "dateAxisHint": "Používejte ISO data (2026-01-31) nebo UTC časové razítko (2026-01-31T14:30Z) v první sloupci s daty. Pozice odrážejí uplynulý čas, včetně mezery. Datumy a časové značky používají UTC na všech zařízeních. Rozsahy prodlužují měřítko, zatímco zachovávají všechny data viditelná.",
       "applyDateBounds": "Použít hranice data",
       "applyImportedStyle": "Použít styl pro koncept",
       "applyReference": "Použít cílovou čáru",
@@ -11468,7 +11453,6 @@
     "selectionShadows": {
       "apply": "Aplikovat stín",
       "colour": "Barva stínu",
-      "hint": "Aplikuje se na vybrané přední umělecké dílo v jednom úpravě. Rozmazání a posuny používají editorů referenční škálu 1080p.",
       "mixed": "Vybrané vrstvy mají různé stíny.",
       "remove": "Odstranit stíny",
       "title": "Stíny pro výběr ({{count}})"
@@ -11704,7 +11688,6 @@
       "diffusion": "Rozptyl",
       "saving": "Připravuji snímek…",
       "useFrame": "Použít vykreslený snímek jako referenci záběru",
-      "frameHint": "Vytvoří PNG 320 × 180 a přidá ho do referencí tohoto záběru. Před generováním zkontrolujte limit referencí a cenu modelu.",
       "frameName": "Snímek scény"
     },
     "clipFix": {
@@ -11808,8 +11791,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Popište 3D objekt, který chcete",
-      "queued": "Vytvářím váš 3D objekt. Objeví se na kartě Generování.",
-      "note": "3D objekty se objeví v Médiích jako krátký otáčející se klip s průhledným pozadím."
+      "queued": "Vytvářím váš 3D objekt. Objeví se na kartě Generování."
     },
     "behind": {
       "action": "Text za osobou",
@@ -12463,7 +12445,6 @@
     "layerNumber": "Vrstva {{number}}",
     "priceRetry": "Cenu se nepodařilo potvrdit. Zkontrolujte cenu a zkuste to znovu.",
     "avatarTitle": "Mluvící portrét",
-    "avatarRequirements": "Čtvercový portrét PNG, 512–2048 pixelů, až 5 MB. Mono 24 kHz 16bit PCM WAV, 5–30 sekund. Poslední zlomek sekundy je doplněn tichem.",
     "avatarPortrait": "Vybrat portrét PNG",
     "avatarAudio": "Vybrat řeč WAV",
     "avatarPermission": "Mám svolení animovat tento portrét a použít toto audio.",
@@ -12496,7 +12477,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Přiložte jeden zdrojový klip k prodloužení.",
     "extensionSeconds": "+{{seconds}} s nového záznamu",
-    "extensionHelp": "Vrátí váš zdrojový klip s přibližně čtyřmi novými sekundami. Výstup je zvětšen až na 720p při 24 fps. Pro prodloužení se vygeneruje nové audio.",
     "extensionForward": "Přidat asi čtyři sekundy za váš zdrojový klip",
     "extensionBackward": "Přidat asi čtyři sekundy před váš zdrojový klip",
     "expandDescription": "Vygenerovat nové okraje obrázku. Volitelný anglický prompt; jeden zdrojový obrázek.",
@@ -12511,7 +12491,6 @@
       "progress": "Splněno {{completed}} z {{total}} kontrol znalostí",
       "check": "Zkontrolovat odpověď",
       "correct": "Kontrola znalostí splněna",
-      "retry": "Zkuste to znovu. Projděte si lekci výše.",
       "exerciseTitle": "Praktické cvičení",
       "exerciseHint": "Otevřete upravitelný příklad ve svém pracovním prostoru studia. Otevření konceptu je zdarma; generování vyžaduje vaši kontrolu a vlastní cenovou nabídku. Před generováním příklad upravte.",
       "openExercise": "Otevřít koncept cvičení",

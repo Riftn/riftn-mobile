@@ -447,7 +447,6 @@
     "4e857158a7e8": "Op-Art",
     "4f97987243b4": "Advertensiestak",
     "4fdd3b6201a2": "minder",
-    "4fe3cdd404ea": "regte",
     "50c8afc2eec1": "Verhale",
     "50d8d34a787b": "Riftn-winkels",
     "50e7258dccec": "@{{value1}} deel",
@@ -705,7 +704,6 @@
     "4dfe412f5171": "Spraak-na-teks",
     "ad2cbb28a08f": "Slegs vir intekenare",
     "adad75f48d49": "Afstem",
-    "ae16d3d53b5c": "/redigeerder",
     "ae644a180614": "Lange aansture, meertalige teks, en identiteit-bewaarnde redigering",
     "af4707aebdfa": "OpenAI",
     "afde82a73cab": "Geskeduleer",
@@ -2307,7 +2305,6 @@
     "1f5440e72187": "Nog geen voorstelle",
     "1fdecb2c9a54": "Geen onttrekkings nog nie",
     "20d4214b9d4b": "Bekyk versend versoeke",
-    "218197693424": "Na",
     "220277ae54c6": "Bevestig Swakel",
     "24df132b16d3": "Swakel...",
     "29887a5ff984": "Deel",
@@ -2415,7 +2412,6 @@
     "f0ed7becd58e": "Kon nie na jou posketting omspring nie. Kies 'n ketting in Instellings en probeer weer.",
     "f3c6dcdb78a4": "Slegs bydraers wat gevang is toe hierdie voorstel oopgemaak is, kan stem.",
     "f42e0f66017d": "Geen berigte nog",
-    "f4b06ef6d3c8": "Van",
     "f4db1e48476f": "Eindig",
     "f6ec7f0c995b": "Visualisasie",
     "f6f4688ff23d": "Stuur",
@@ -3255,7 +3251,6 @@
     "gasActive": "Aktief",
     "gasOff": "Af",
     "gasSponsoredDesc": "Fooie gedek deur die toepassing",
-    "gasImportedDesc": "Nie beskikbaar vir ingevoerde rekeninge nie",
     "dataSaver": "Databespaarder",
     "dataSaverDesc": "Verminder beeld- en video-gebruik",
     "highQualityImages": "Beelde van hoë gehalte",
@@ -4782,7 +4777,6 @@
     "pairCodeExpired": "Die kode is verby. Vra die TV vir 'n nuwe een.",
     "signedInOnTv": "Teken in op jou TV",
     "pairRefused": "Weier",
-    "pairIntro": "Maak Riftn oop op jou televisie en tik die kode wat dit hier wys.",
     "pairNotFound": "Geen TV wag op hierdie kode nie. Dit het dalk verstryk — vra die TV vir 'n nuwe een.",
     "wantsToSignIn": "teken in as jy",
     "pairWarning": "Maak dit net goed as dit 'n TV is waarna jy op die oomblik kyk. Goedkeur tekens wie hou die kode in jou rekening. Dit sal in staat wees om te kyk, soos en volg — dit kan nie spandeer nie, en jy kan teken dit uit enige tyd van aktiewe sessies.",
@@ -5058,7 +5052,6 @@
       "hideActivity": "Versteek aktiwiteit",
       "instructions": "Agentinstruksies",
       "latestActivity": "Toon die laaste 100 aksies.",
-      "limits": "Een daaglikse pos en tot 3 relevante voorkeure per taak. Alle agente deel 'n postgaping van 20 minute. Foto's gebruik gekontroleerde onderskrifte; video's benodig 'n omslagbeeld. Posters die minder dan 500 karakters bevatten. Geen gas nie, tensy dit gemyn word; skryf mag krediete gebruik.",
       "list": "Take",
       "mode": "Taakmodus",
       "next": "Volgende hardloop: {{time}}",
@@ -5111,7 +5104,6 @@
         "categoryAll": "Alle kategorieë",
         "categoryChoose": "Kies kategorieë",
         "categoryHint": "Voeg enige kategorie name geskei deur kommas, tot 20. 'N Plasing kan ooreenstem met enige geselekteerde kategorie. Laat leeg vir almal.",
-        "categoryPlaceholder": "Presiese kategorie naam",
         "dislike": "Hou Nie Van",
         "filterHelp": "Laat filters leeg vir alle plasings.",
         "last1h": "Laaste uur",
@@ -6383,8 +6375,7 @@
       "any": "Enige grootte",
       "enabled": "Plaas koopwaarskuwings",
       "minUsd": "Kleinste aankoop om te plaas",
-      "noToken": "Koppel 'n token vanaf die groepopskrif (wysig, dan Ticker) en elke aankoop verskyn in hierdie klets.",
-      "unsupported": "${{symbol}} is op 'n ketting of poeltipe wat die koopbot nog nie dophou nie. Ondersteun: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism en Avalanche (Uniswap v2/v3-styl poele)."
+      "noToken": "Koppel 'n token vanaf die groepopskrif (wysig, dan Ticker) en elke aankoop verskyn in hierdie klets."
     }
   },
   "work": {
@@ -6447,12 +6438,10 @@
     "postJob": "Plaas 'n werk",
     "types": {
       "all": "Alles",
-      "shill": "Kommentaar",
       "clipping": "Snitwerk",
       "contract": "Kontrakte"
     },
     "units": {
-      "shill": "kommentaar",
       "clipping": "1 000 kyke",
       "contract": "werk"
     },
@@ -7558,7 +7547,6 @@
     "noteTwitch": "Slegs advertensie-inkomste — sluit subs en bits uit, wat gewoonlik die groter deel is.",
     "noteTiktok": "Creator Rewards. Berug laag per kyk; skaal is die hele model.",
     "noteReels": "Bonusprogramme is slegs op uitnodiging en is herhaaldelik afgeskaal.",
-    "footnote": "Mededingersyfers is skattings uit gepubliseerde industriële reekse, nie gemete uitbetalings nie — werklike RPM wissel wyd per nis, gehoorland en kyktyd, so wysig elke koers om ooreen te stem met wat jy werklik verdien. Die Riftn-syfer is jou werklike tip-inkomste omgeskakel teen die lewendige token-prys, en sluit intekeninge, PPV en winkelverkope uit. Kyke word opgetel van jou mees onlangse 100 plasings.",
     "tokenAmount": "{{amount}} tokens"
   },
   "sessions": {
@@ -8659,7 +8647,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokens word gebruik om op skeppers in te teken, streamers te bedank of inhoud te ontsluit. Hoe meer jy hou, hoe laer is jou fooie en hoe meer superkragte ontsluit jy soos tydlyn-trendversterkings en verifikasiebaddens.",
     "aboutInstantTitle": "Onmiddellike Betalings",
-    "aboutInstantBody": "Met Stripe kan jy tokens onmiddellik en naatloos koop in watter rekening jy ook al aangemeld is. Riftn maak tokens eenvoudig en vir almal. As jy meer ondersteuning benodig, kom net op in ons 24/7 regstreekse gemeenskapsgeselsie en vra vir administrateurondersteuning.",
     "aboutSecureTitle": "Veilige Poort",
     "aboutSecureBody": "Alle betalingsbesonderhede word geïnkripteer en veilig deur Stripe verwerk. Ons kan nie toegang kry tot of jou sensitiewe inligting of kaartbesonderhede stoor nie, wat jou uiteindelike gemoedsrus gee.",
     "transfersSummary": "Oordragte Opsomming",
@@ -9324,7 +9311,6 @@
       "spartans": "'n Skildmuur marsjeer oor die stroom.",
       "party": "Konfetti vlieg en 'n diskobal val in.",
       "gold3": "Die skerm word goud en munte reën vir 3 sekondes.",
-      "gold10": "Die skerm word goud en munte reën vir 10 sekondes.",
       "ultimate": "Elke viering gelyktydig — goud, konfetti, munte en 'n trofee."
     },
     "ttsLabel": "Sê iets hardop",
@@ -10192,7 +10178,6 @@
       "rangeHint": "Elke lêer voeg 'n 2.2 sekonde Riftn einde.",
       "exportingClips": "Voer clip uit {{current}} van {{total}}",
       "archiveTooLarge": "Die poskode is meer as 512 MB. Voer minder snitte uit of kies 'n laer resolusie.",
-      "gifHint": "Loop animasie sonder klank. Tot 60 sekondes, 640 pixels en 15 fps. Sluit jou logo einde.",
       "gifTooLong": "Sny die tydlyn na 60 sekondes of minder, of kies MP4 of WebM.",
       "format": "Lêertipe",
       "png": "PNG-beeld",
@@ -10683,7 +10668,6 @@
       "clearFilters": "Maak filters skoon",
       "compact": "Kompakte getalle",
       "dataOrder": "Kategorie volgorde",
-      "dateAxisHint": "Gebruik ISO-datums (2026-01-31) of UTC-tydstempels (2026-01-31T14:30Z) in die eerste datakolom. Posisies weerspieël verloop van tyd, insluitend leemtes. Datums en tydetikette gebruik UTC op elke toestel. Grense brei die skaal uit terwyl alle data sigbaar is.",
       "dateFormat": "Datum etiket formaat",
       "dateLocale": "Plaaslike Datum",
       "decimals": "Desimale plekke",
@@ -11464,7 +11448,6 @@
     "selectionShadows": {
       "apply": "Toepas skadu",
       "colour": "Skadu kleur",
-      "hint": "Toepas op geselekteerde voorgrondkuns in een redigering. Onskerpte en verskuiwings gebruik die redigeerder se 1080p verwysingskaal.",
       "mixed": "Geselekteerde lae het verskillende skaduweë.",
       "remove": "Verwyder skaduweë",
       "title": "Skaduweë vir seleksie ({{count}})"
@@ -11700,7 +11683,6 @@
       "diffusion": "Diffusie",
       "saving": "Berei raam voor…",
       "useFrame": "Gebruik weergegewe raam as 'n skootverwysing",
-      "frameHint": "Skep 'n 320 × 180 PNG en voeg dit by hierdie skoot se verwysings. Hersien die verwysingslimiet en modelkwotasie voordat jy genereer.",
       "frameName": "Toneelverhoog-raam"
     },
     "clipFix": {
@@ -11804,8 +11786,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beskryf die 3D-voorwerp wat jy wil hê",
-      "queued": "Bou jou 3D-voorwerp. Dit beland in die Generasies-oortjie.",
-      "note": "3D-voorwerpe kom in Media as 'n kort draaiende greep met 'n deursigtige agtergrond."
+      "queued": "Bou jou 3D-voorwerp. Dit beland in die Generasies-oortjie."
     },
     "behind": {
       "action": "Teks agter persoon",
@@ -12459,7 +12440,6 @@
     "layerNumber": "Laag {{number}}",
     "priceRetry": "Die prys kon nie bevestig word nie. Hersien die prys en probeer weer.",
     "avatarTitle": "Pratende portret",
-    "avatarRequirements": "Vierkantige PNG-portret, 512–2048 pieksels, tot 5 MB. Mono 24 kHz 16-bis PCM WAV, 5–30 sekondes. Die laaste breukdeel van 'n sekonde word met stilte opgevul.",
     "avatarPortrait": "Kies portret-PNG",
     "avatarAudio": "Kies spraak-WAV",
     "avatarPermission": "Ek het toestemming om hierdie portret te animeer en hierdie klank te gebruik.",
@@ -12492,7 +12472,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Heg een brongrepie aan om te verleng.",
     "extensionSeconds": "+{{seconds}}s nuwe beeldmateriaal",
-    "extensionHelp": "Gee jou brongrepie terug met ongeveer vier nuwe sekondes. Uitvoer word tot 720p teen 24 fps verstel. Nuwe klank word vir die verlenging gegenereer.",
     "extensionForward": "Voeg ongeveer vier sekondes ná jou brongrepie by",
     "extensionBackward": "Voeg ongeveer vier sekondes voor jou brongrepie by",
     "expandDescription": "Genereer nuwe beeldrande. Opsionele Engelse opdrag; een bronbeeld.",
@@ -12507,7 +12486,6 @@
       "progress": "{{completed}} van {{total}} kennistoetse geslaag",
       "check": "Kontroleer antwoord",
       "correct": "Kennistoets geslaag",
-      "retry": "Probeer weer. Hersien die les hierbo.",
       "exerciseTitle": "Praktiese oefening",
       "exerciseHint": "Maak 'n wysigbare voorbeeld in jou eie ateljee-werkruimte oop. Om 'n konsep oop te maak is gratis; generering vereis jou hersiening en sy eie kwotasie. Wysig die voorbeeld voordat jy genereer.",
       "openExercise": "Maak oefenkonsep oop",
@@ -12725,7 +12703,6 @@
     "severityLabel": "Prioriteit",
     "subjectLabel": "Onderwerp",
     "subjectPlaceholder": "Een lyn wat die probleem beskryf",
-    "descriptionLabel": "- Ek het geen toestemming om in te loggen.",
     "descriptionPlaceholder": "Wat jy gedoen het, wat jy verwag het, en wat in plaas daarvan gebeur het.",
     "stepsLabel": "Stappe om te reproduseer (opsioneel)",
     "submit": "Stuur kaartjie",
@@ -13747,7 +13724,6 @@
     "searchPlaceholder": "Soek merker, naam, skepper",
     "sideBuy": "Koop",
     "sideSell": "Verkoop",
-    "sold": "verkoop",
     "statusGraduated": "Gegradueerdes",
     "statusGraduating": "Gegradueer",
     "stepOf": "Stap {{step}} van 3",

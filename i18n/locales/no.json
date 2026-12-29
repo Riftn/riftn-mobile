@@ -99,7 +99,6 @@
     "allow": "Tillat forbindelse",
     "body": "Linnk din konto for å håndtere din profil, publisere innlegg og lage innhold fra chatte. Forbindelser utgår etter 24 timer. Du kan avbryte når som helst.",
     "deny": "Avbryt",
-    "disconnect": "Avbryt",
     "empty": "Ingen aktive konto-forbindelser.",
     "failed": "Kunne ikke fullføre forbindelsen. Følg med på å logge inn igjen.",
     "generate": "Generer media ved hjelp av kreditter, bekreftede betalinger eller kvalifiserte gratisbilder",
@@ -375,7 +374,7 @@
     "2f7f38f2e370": "Hvert preget innlegg er en NFT delt inn i brøker. Skaperen starter med alle, noe som representerer 100 % eierskap til innholdet.",
     "3010b02a4030": "Et rom med direktesendt lyd der brukere kan snakke, lytte og rekke opp hånden for å bli med i samtalen.",
     "3098854985e6": "Strømme Aggregasjon",
-    "30f5934e6249": "å skrive…",
+    "30f5934e6249": "skriver…",
     "31198ffcdcba": "Noen tekst kunne ikke oversettes.",
     "31696badc2ca": "Kunne ikke innlevere anmeldelse",
     "31b471215872": "Toppliste",
@@ -709,7 +708,6 @@
     "4dfe412f5171": "Tale-til-tekst",
     "ad2cbb28a08f": "Kun for abonnenter",
     "adad75f48d49": "Stem ned",
-    "ae16d3d53b5c": "/redaktør",
     "ae644a180614": "Lange prompts, multilinguelt tekst og identitetsbevarende redigeringer",
     "af4707aebdfa": "ÅpenAI $",
     "afde82a73cab": "Planlagt",
@@ -3264,7 +3262,6 @@
     "gasActive": "Aktiv",
     "gasOff": "Av",
     "gasSponsoredDesc": "Gebyrer dekket av appen",
-    "gasImportedDesc": "Utilgjengelig for importerte kontoer",
     "dataSaver": "Datasparemodus",
     "dataSaverDesc": "Reduser bruk av bilder og video",
     "highQualityImages": "Bilder i høy kvalitet",
@@ -4306,7 +4303,6 @@
   },
   "leaderboard": {
     "title": "Toppliste",
-    "subtitle": "Oppdateres automatisk hvert 5. minutt",
     "holdings": "Beholdninger",
     "spent": "Brukt",
     "earned": "Tjent",
@@ -4789,7 +4785,6 @@
     "pairCodeExpired": "Den koden er utløpt. Be TV-en om en ny.",
     "signedInOnTv": "Logget inn på TV-en din",
     "pairRefused": "Nektet",
-    "pairIntro": "Åpne Riftn på TV-en din og skriv inn koden som vises her.",
     "pairNotFound": "Ingen TV-er venter på den koden. Den kan ha utløpt – be TV-en om en ny.",
     "wantsToSignIn": "ønsker å logge inn som deg",
     "pairWarning": "Godkjenn bare dette hvis det er en TV du ser på akkurat nå. Godkjenning signerer den som har koden på kontoen din. Den vil kunne se, like og følge – den kan ikke bruke penger, og du kan logge den ut fra aktive økter når som helst.",
@@ -5064,7 +5059,6 @@
       "hideActivity": "Skjul aktivitet",
       "instructions": "Agentinstruksjoner",
       "latestActivity": "Viser de 100 siste handlingene.",
-      "limits": "Ett daglig innlegg og opptil 3 relevante likerklikk per oppgave. Alle agenter deler et innleggsavstand på 20 minutter. Bilder bruker avkryssede tekster; videoer trenger et forsidebilde. Innlegg holder seg under 500 tegn. Ingen gass med mindre det er preget; skriving kan bruke krediteringer.",
       "list": "Oppgaver",
       "meta": "@{{agent}} · {{status}} · Behandlet: {{total}}",
       "mode": "Oppgavemodus",
@@ -5118,7 +5112,6 @@
         "categoryAll": "Alle kategorier",
         "categoryChoose": "Velg kategorier",
         "categoryHint": "Legg til kategorinavn atskilt med komma, opptil 20. Et innlegg kan samsvare med en hvilken som helst valgt kategori. La stå tomt for alle.",
-        "categoryPlaceholder": "Nøyaktig kategorinavn",
         "dislike": "Misliker",
         "filterHelp": "Låt filter for alle innlegg være tomme.",
         "last1h": "Siste time",
@@ -6390,8 +6383,7 @@
       "any": "Alle størrelser",
       "enabled": "Publiser kjøpsvarsler",
       "minUsd": "Minste kjøp som publiseres",
-      "noToken": "Koble et token fra gruppeoverskriften (rediger, deretter Ticker), så vises hvert kjøp i denne chatten.",
-      "unsupported": "${{symbol}} er på en kjede eller pooltype kjøpsboten ikke følger ennå. Støttet: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism og Avalanche (pooler i Uniswap v2/v3-stil)."
+      "noToken": "Koble et token fra gruppeoverskriften (rediger, deretter Ticker), så vises hvert kjøp i denne chatten."
     }
   },
   "work": {
@@ -7562,7 +7554,6 @@
     "noteTwitch": "Bare annonseinntekter — uten subs og bits, som vanligvis er den største andelen.",
     "noteTiktok": "Creator Rewards. Beryktet lavt per visning; hele modellen handler om skala.",
     "noteReels": "Bonusprogrammer er kun etter invitasjon og har gjentatte ganger blitt avviklet.",
-    "footnote": "Konkurrenttall er estimater fra publiserte bransjeintervaller, ikke målte utbetalinger — reell RPM varierer mye etter nisje, publikumsland og seertid, så rediger hver sats for å matche det du faktisk tjener. Riftn-tallet er din reelle inntekt fra tips konvertert til den gjeldende tokenprisen, og ekskluderer abonnementer, PPV og butikksalg. Visninger summeres fra dine 100 siste innlegg.",
     "tokenAmount": "{{amount}} tokens"
   },
   "sessions": {
@@ -8655,7 +8646,6 @@
     "aboutTokenTitle": "Riftn-token",
     "aboutTokenBody": "Tokens brukes til å abonnere på skapere, gi tips til streamere eller låse opp innhold. Jo mer du har, jo lavere blir avgiftene dine, og jo flere superkrefter låser du opp, som tidslinjetrender og verifiseringsmerker.",
     "aboutInstantTitle": "Umiddelbare betalinger",
-    "aboutInstantBody": "Ved å bruke Stripe kan du kjøpe tokens umiddelbart og sømløst inn på hvilken som helst konto du er logget inn på. Riftn gjør tokens enkle og for alle. Hvis du trenger mer støtte, bare duk opp i vårt 24/7 live fellesskapssamtale og be om admin-støtte.",
     "aboutSecureTitle": "Sikker gateway",
     "aboutSecureBody": "Alle betalingsdetaljer er kryptert og behandlet sikkert av Stripe. Vi kan ikke få tilgang til eller lagre sensitiv informasjon eller kortdetaljer, noe som gir deg full trygghet.",
     "transfersSummary": "Sammendrag av overføringer",
@@ -9320,7 +9310,6 @@
       "spartans": "En skjoldmur marsjerer over strømmen.",
       "party": "Konfetti flyr og en discokule faller ned.",
       "gold3": "Skjermen blir gyllen og mynter regner ned i 3 sekunder.",
-      "gold10": "Skjermen blir gyllen og mynter regner ned i 10 sekunder.",
       "ultimate": "Hver feiring samtidig — gull, konfetti, mynter og en pokal."
     },
     "ttsLabel": "Si noe høyt",
@@ -9991,7 +9980,6 @@
       "previousSet": "Forrige sider",
       "rangeHint": "Bruk sidenummer separert med kommaer, eller omfang som 3-8.",
       "replaceNames": "Finn side etter nummer eller navn",
-      "search": "Sekunder per side",
       "secondsEach": "Velg sidenummer",
       "selectNumbers": "Side-nummer og omfanger",
       "selectionRange": "Vis i presentasjonsmodus",
@@ -10163,7 +10151,6 @@
       "rangeHint": "Hver fil legger til en 2,2 sekunder lang Riftn-avslutning.",
       "exportingClips": "Eksporterer klipp {{current}} av {{total}}",
       "archiveTooLarge": "Nedlastingen overstiger 512 MiB. Eksporter færre klipp eller velg en lavere oppløsning.",
-      "gifHint": "Looping animasjon uten lyd. Opptil 60 sekunder, 640 piksler og 15 fps. Inkluderer din logoavslutning.",
       "gifTooLong": "Trim tidslinjen til 60 sekunder eller mindre, eller velg MP4 eller WebM.",
       "format": "Filtype",
       "png": "PNG-bilde",
@@ -10655,7 +10642,6 @@
       "clearFilters": "Fjern filtre",
       "compact": "Kompakte tall",
       "dataOrder": "Kategoriordning",
-      "dateAxisHint": "Bruk ISO-datoer (2026-01-31) eller UTC-tidsstempler (2026-01-31T14:30Z) i den første datakolonnen. Posisjoner gjenspeiler forløpt tid, inkludert mellomrom. Datoer og tidsetiketter bruker UTC på alle enheter. Grenser utvider skalaen samtidig som alle data holdes synlige.",
       "dateFormat": "Datoetikettformat",
       "dateLocale": "Lokal dato",
       "decimals": "Desimaler",
@@ -11435,7 +11421,6 @@
     "selectionShadows": {
       "apply": "Påfør skygge",
       "colour": "Skyggefarge",
-      "hint": "Gjelder for valgt forgrunnsarbeid i en redigering. Blurring og offsetter bruker redaktørens 1080p referanse-skala.",
       "mixed": "Valgte lag har forskjellige skygger.",
       "remove": "Fjern skygger",
       "title": "Skygger for valg ({{count}})"
@@ -11671,7 +11656,6 @@
       "diffusion": "Diffusjon",
       "saving": "Klargjør bildet…",
       "useFrame": "Bruk rendret bilde som opptaksreferanse",
-      "frameHint": "Lager en PNG på 320 × 180 og legger den til i opptakets referanser. Sjekk referansegrensen og modellens pristilbud før du genererer.",
       "frameName": "Scenebilde"
     },
     "clipFix": {
@@ -11775,8 +11759,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beskriv 3D-objektet du vil ha",
-      "queued": "Bygger 3D-objektet ditt. Det havner i fanen Genereringer.",
-      "note": "3D-objekter kommer inn i Medier som et kort roterende klipp med gjennomsiktig bakgrunn."
+      "queued": "Bygger 3D-objektet ditt. Det havner i fanen Genereringer."
     },
     "behind": {
       "action": "Tekst bak personen",
@@ -12430,7 +12413,6 @@
     "layerNumber": "Lag {{number}}",
     "priceRetry": "Prisen kunne ikke bekreftes. Se over prisen og prøv igjen.",
     "avatarTitle": "Snakkende portrett",
-    "avatarRequirements": "Kvadratisk PNG-portrett, 512–2048 piksler, opptil 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 sekunder. Den siste brøkdelen av et sekund fylles ut med stillhet.",
     "avatarPortrait": "Velg portrett-PNG",
     "avatarAudio": "Velg tale-WAV",
     "avatarPermission": "Jeg har tillatelse til å animere dette portrettet og bruke denne lyden.",
@@ -12463,7 +12445,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Legg ved ett kildeklipp som skal forlenges.",
     "extensionSeconds": "+{{seconds}}s nytt opptak",
-    "extensionHelp": "Returnerer kildeklippet ditt med omtrent fire nye sekunder. Resultatet skaleres opptil 720p i 24 fps. Ny lyd genereres for forlengelsen.",
     "extensionForward": "Legg til omtrent fire sekunder etter kildeklippet",
     "extensionBackward": "Legg til omtrent fire sekunder før kildeklippet",
     "expandDescription": "Generer nye bildekanter. Valgfri engelsk prompt; ett kildebilde.",
@@ -12478,7 +12459,6 @@
       "progress": "{{completed}} av {{total}} kunnskapstester bestått",
       "check": "Sjekk svaret",
       "correct": "Kunnskapstest bestått",
-      "retry": "Prøv igjen. Les leksjonen ovenfor på nytt.",
       "exerciseTitle": "Praktisk øvelse",
       "exerciseHint": "Åpne et redigerbart eksempel i ditt eget studioarbeidsområde. Å åpne et utkast er gratis; generering krever din gjennomgang og et eget pristilbud. Rediger eksempelet før du genererer.",
       "openExercise": "Åpne øvelsesutkast",

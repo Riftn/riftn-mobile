@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,8 @@ import SwipeBackScroll from '../common/SwipeBackScroll';
 import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
 import { BACK_TO_TOP_SCREENS, BackToTop } from '../ui/BackToTop';
+import Animated from 'react-native-reanimated';
+import { ReorderItem, useReorder } from '../common/Reorder';
 import Avatar from '../common/Avatar';
 import { getAvatarUrl } from '../../libs/misc';
 import { SAVED_SORT_KEY, moveSavedChat, orderSavedChats, parseSavedSort, type SavedSort } from '../../libs/saved-sort';
@@ -59,29 +61,24 @@ const readClosed = (): string[] => {
 };
 
 /** Who a block of saved messages is from: photo, bold name, how many. Tap it to fold the block away. */
-function GroupHead({ name, count, open, onToggle, photo, icon, onMove, first, last }: {
+function GroupFace({ name, photo, icon }: { name: string; photo?: string; icon?: IconName }) {
+  return icon ? (
+    <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={INK} /></View>
+  ) : <Avatar uri={photo ? getAvatarUrl(photo, 28) : undefined} size={28} name={name} />;
+}
+
+function GroupHead({ name, count, open, onToggle, photo, icon }: {
   name: string; count: number; open: boolean; onToggle: () => void; photo?: string; icon?: IconName;
-  /** Only in your own order: one place up or down. */
-  onMove?: (step: -1 | 1) => void; first?: boolean; last?: boolean;
 }) {
-  const { t } = useTranslation();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' }}>
     <TouchableOpacity testID="saved-group" accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={name} onPress={onToggle}
       style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 6 }}>
-      {icon ? (
-        <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={INK} /></View>
-      ) : <Avatar uri={photo ? getAvatarUrl(photo, 28) : undefined} size={28} name={name} />}
+      <GroupFace name={name} photo={photo} icon={icon} />
       <Text style={{ color: INK, fontSize: 16, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
       <Text style={{ color: MUTED, fontSize: 13, flexGrow: 1 }}>{formatCount(count)}</Text>
-      {onMove ? null : <View style={{ transform: [{ rotate: open ? '0deg' : '-90deg' }] }}><Icon name="ChevronDown" size={18} color={MUTED} /></View>}
+      <View style={{ transform: [{ rotate: open ? '0deg' : '-90deg' }] }}><Icon name="ChevronDown" size={18} color={MUTED} /></View>
     </TouchableOpacity>
-    {onMove ? (
-      <>
-        <TouchableOpacity testID="saved-up" style={[ICON_BTN, first && { opacity: 0.3 }]} disabled={first} accessibilityRole="button" accessibilityLabel={`${t('savedFolders.moveUp', { defaultValue: 'Move up' })}: ${name}`} onPress={() => onMove(-1)}><Icon name="ArrowUp" size={18} color={INK} /></TouchableOpacity>
-        <TouchableOpacity testID="saved-down" style={[ICON_BTN, last && { opacity: 0.3 }]} disabled={last} accessibilityRole="button" accessibilityLabel={`${t('savedFolders.moveDown', { defaultValue: 'Move down' })}: ${name}`} onPress={() => onMove(1)}><Icon name="ArrowDown" size={18} color={INK} /></TouchableOpacity>
-      </>
-    ) : null}
     </View>
   );
 }
@@ -130,7 +127,6 @@ const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justify
 export default function SavedMessages({ address, chats, open, onClose, onMessage, initialText }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const page = useRef<ScrollView>(null);
   const [farDown, setFarDown] = useState(false);
   const { isLight, pageColors, skin } = useAppTheme();
   const queryClient = useQueryClient();
@@ -281,6 +277,13 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const groupId = (item: SavedMessage) => item.self ? 'saved' : item.conversationId;
   const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
   const chatIds = orderSavedChats(Array.from(new Set(items.map(groupId))), sort, chatName);
+  /** Dragging the names into your own order: only the names show. */
+  const [placing, setPlacing] = useState(false);
+  const ordering = placing && sort.by === 'mine' && chatIds.length > 1;
+  const reorder = useReorder({
+    ids: chatIds, disabled: !ordering, liftScale: 1.02,
+    onCommit: (next) => saveSort({ by: 'mine', order: [...next, ...sort.order.filter(id => !next.includes(id))] }),
+  });
   const sortNames = {
     chat: t('savedFolders.byChat', { defaultValue: 'Group by chat' }),
     name: t('savedFolders.byName', { defaultValue: 'Chats A to Z' }),
@@ -387,7 +390,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           } />
         {/* Linked to the swipe back: on iOS the list's own pan would cancel it. */}
         <SwipeBackScroll>
-        <ScrollView ref={page} scrollEventThrottle={32} onScroll={({ nativeEvent: e }) => setFarDown(e.contentOffset.y > e.layoutMeasurement.height * BACK_TO_TOP_SCREENS)} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
+        <Animated.ScrollView ref={reorder.scrollRef} onLayout={reorder.onViewportLayout} scrollEnabled={!reorder.draggingId} scrollEventThrottle={32} onScroll={({ nativeEvent: e }) => setFarDown(e.contentOffset.y > e.layoutMeasurement.height * BACK_TO_TOP_SCREENS)} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
           {!folderId && !naming && (
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 8, marginBottom: 8, borderRadius: 16, backgroundColor: isLight ? '#0000000D' : '#FFFFFF12' }}>
               <TextInput testID="saved-message-input" accessibilityLabel={title} multiline maxLength={4000}
@@ -438,24 +441,37 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {!closed.includes('pins') && pinned.map(line)}
             </View>
           )}
-          {items.length > 1 && <TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSheet({
+          {items.length > 1 && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><TouchableOpacity accessibilityRole="button" style={[ROW, { gap: 8 }]} onPress={() => setSheet({
             title: t('savedFolders.sort', { defaultValue: 'Sort' }),
-            actions: SORTS.map(by => ({ key: by, icon: 'Check' as IconName, picked: sort.by === by, label: sortNames[by], onPress: () => saveSort({ ...sort, by }) })),
+            actions: SORTS.map(by => ({ key: by, icon: 'Check' as IconName, picked: sort.by === by, label: sortNames[by], onPress: () => { saveSort({ ...sort, by }); setPlacing(by === 'mine'); } })),
           })}>
             <Icon name="ArrowUpDown" size={16} color={INK} />
             <Text style={{ color: INK, fontSize: 14 }}>{sortNames[sort.by]}</Text>
+          </TouchableOpacity>
+          {sort.by === 'mine' && chatIds.length > 1 && <TouchableOpacity testID="saved-reorder" accessibilityRole="button" style={{ minHeight: 44, paddingHorizontal: 4, justifyContent: 'center' }} onPress={() => setPlacing(!ordering)}>
+            <Text style={{ color: INK, fontSize: 14, fontWeight: '600' }}>{ordering ? t('common.done') : t('comments.threadParts.reorder')}</Text>
           </TouchableOpacity>}
-          {sort.by === 'date' ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : chatIds.map((id, at) =>
+          </View>}
+          {ordering ? <View>{reorder.order.map(id =>
+            <ReorderItem key={id} id={id} ctx={reorder.ctx}>
+              <View testID="saved-place" accessible accessibilityRole="adjustable" accessibilityLabel={chatName(id)}
+                accessibilityActions={[{ name: 'increment', label: t('savedFolders.moveUp') }, { name: 'decrement', label: t('savedFolders.moveDown') }]}
+                onAccessibilityAction={({ nativeEvent }) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, nativeEvent.actionName === 'increment' ? -1 : 1, sort.order) })}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 4, borderRadius: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', backgroundColor: reorder.draggingId === id ? (isLight ? '#0000001F' : '#FFFFFF1F') : undefined }}>
+                <GroupFace name={chatName(id)} icon={id === 'saved' ? 'Bookmark' : undefined} photo={face(id)} />
+                <Text style={{ color: INK, fontSize: 16, fontWeight: '700', flex: 1 }} numberOfLines={1}>{chatName(id)}</Text>
+                <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="Menu" size={20} color={MUTED} /></View>
+              </View>
+            </ReorderItem>)}</View> : sort.by === 'date' ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : chatIds.map(id =>
             <View key={id} style={{ marginTop: 12 }}>
               <GroupHead name={chatName(id)} icon={id === 'saved' ? 'Bookmark' : undefined} photo={face(id)} count={items.filter(item => groupId(item) === id).length}
-                open={!closed.includes(id)} onToggle={() => toggleClosed(id)} first={at === 0} last={at === chatIds.length - 1}
-                onMove={sort.by === 'mine' && chatIds.length > 1 ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} />
+                open={!closed.includes(id)} onToggle={() => toggleClosed(id)} />
               {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
-        </ScrollView>
+        </Animated.ScrollView>
         </SwipeBackScroll>
-        <BackToTop show={farDown} bottom={insets.bottom + 24} onPress={() => page.current?.scrollTo({ y: 0, animated: true })} />
+        <BackToTop show={farDown} bottom={insets.bottom + 24} onPress={() => reorder.scrollRef.current?.scrollTo({ y: 0, animated: true })} />
         <GlassModal visible={!!sheet} onClose={() => setSheet(null)} presentation="bottom" surface="theme">
           <View testID="saved-sheet" style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 12 }}>
             {!!sheet && <Text style={{ color: MUTED, fontSize: 13, fontWeight: '600', paddingBottom: 4 }} numberOfLines={1}>{sheet.title}</Text>}

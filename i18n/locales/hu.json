@@ -404,7 +404,7 @@
     "2f7f38f2e370": "Minden mintelt poszt egy NFT darabokra van osztva. A készítő kezdetben mindet birtokolja, ami 100%-os tulajdonosi jogot jelent a tartalomhoz.",
     "3010b02a4030": "Élő hangszoba, ahol a felhasználók beszélhetnek, hallgathatják és felemelhetik a kezüket, hogy csatlakozzanak a beszélgetéshez.",
     "3098854985e6": "Áramlási Összegyűjtés",
-    "30f5934e6249": "gépelés…",
+    "30f5934e6249": "ír…",
     "31198ffcdcba": "Néhány szövegrészlet nem fordítható.",
     "31696badc2ca": "Sikertelen vélemény leadása",
     "31b471215872": "Ranglista",
@@ -535,7 +535,6 @@
     "6300ef800bb8": "Soha",
     "637fc3577a47": "Ázsiai nagybácsi",
     "63cede5fbee6": "Élő közvetítés",
-    "641d1ef657bd": "Visszajelzés",
     "64e3cb0e4960": "Vásárlás",
     "64f915cb8bfc": "Tetszik",
     "655546c00fb5": "Nem lehetett elfogadni az ajánlatot",
@@ -980,7 +979,6 @@
     "fc6ec390be63": "A legolcsóbb tömör mindenes",
     "fc7b39afbd53": "Kedvező árú Seedream generálás és szerkesztés",
     "fc8a85dc0a41": "Az ajánlat elutasítva",
-    "fd3fdb5a65ea": "Visszajelzés",
     "fdd9e13d471c": "Módosítsd az általad létrehozott bejegyzés címét vagy leírását. Csak az eredeti alkotó szerkesztheti a bejegyzéseit.",
     "fea1030abae5": "AI kép generálás",
     "feaf91211f32": "Közösségi funkciók",
@@ -2324,7 +2322,6 @@
     "0c820caf16c0": "Még nincs bio",
     "0de0253da6f1": "Esemény létrehozva",
     "0e9161011702": "Frissítés",
-    "12a7c0529934": "/docs/get-started",
     "14c5558a8cd9": "Nincs találat az átirathoz",
     "155f816c0407": "Elküld",
     "1603d5423679": "Esemény frissítve",
@@ -3282,7 +3279,6 @@
     "gasActive": "Aktív",
     "gasOff": "Ki",
     "gasSponsoredDesc": "Az alkalmazás által fedezett díjak",
-    "gasImportedDesc": "Nem elérhető importált fiókok esetén",
     "dataSaver": "Adatmentő",
     "dataSaverDesc": "Kép- és videóhasználat csökkentése",
     "highQualityImages": "Jó minőségű képek",
@@ -3990,7 +3986,6 @@
     "createPoll": "Közvélemény-kutatás létrehozása",
     "poll": "Közvélemény-kutatás",
     "pollCreated": "Közvélemény-kutatás létrehozva",
-    "vote": "Szavazás",
     "voteRecorded": "Szavazat rögzítve",
     "pollClosed": "Közvélemény-kutatás lezárva",
     "endsIn": "Lejár: {{time}}",
@@ -4315,7 +4310,6 @@
   },
   "leaderboard": {
     "title": "Ranglista",
-    "subtitle": "Automatikusan frissül 5 percenként",
     "holdings": "Birtoklás",
     "spent": "Elköltött",
     "earned": "Keresett",
@@ -4793,7 +4787,6 @@
     "pairCodeExpired": "A kód lejárt. Kérjen újat a tévétől.",
     "signedInOnTv": "Bejelentkezve a TV-n",
     "pairRefused": "Reddedildi",
-    "pairIntro": "Nyissa meg a Riftnot a televízióján, és írja be ide a megjelenített kódot.",
     "pairNotFound": "Egyetlen televízió sem vár erre a kódra. Lehet, hogy lejárt — kérjen újat a tévétől.",
     "wantsToSignIn": "szeretne bejelentkezni, mint",
     "pairWarning": "Ezt csak akkor hagyja jóvá, ha éppen egy televíziót néz. Jóváhagyó jelek, akik a kódot a fiókodban tartják. Megnézheti, kedvelheti és követheti — nem költheti el, és bármikor kijelentkezhet az aktív munkamenetekből.",
@@ -5069,7 +5062,6 @@
       "hideActivity": "Tevékenység elrejtése",
       "instructions": "Ügyintézői utasítások",
       "latestActivity": "A legutóbbi 100 művelet megjelenítése.",
-      "limits": "Napi egy bejegyzés és feladatonként legfeljebb 3 releváns lájk. Minden ügyintéző 20 perces résen osztozik. A fényképekhez ellenőrzött képaláírások tartoznak; a videókhoz borítókép szükséges. A bejegyzések 500 karakternél rövidebbek maradnak. Nincs gáz, kivéve a verést; az írás krediteket használhat.",
       "list": "Feladatok",
       "meta": "@{{agent}} · {{status}} · Feldolgozva: {{total}}",
       "mode": "Feladat üzemmód",
@@ -5122,7 +5114,6 @@
         "categoryAll": "Összes kategória",
         "categoryChoose": "Kategóriák kiválasztása",
         "categoryHint": "Adjon hozzá minden kategórianevet vesszővel elválasztva, legfeljebb 20-ig. Egy bejegyzés bármelyik kiválasztott kategóriának megfelelhet. Hagyja üresen mindenki számára.",
-        "categoryPlaceholder": "Precíz kategórianeve",
         "dislike": "Nem tetszik",
         "filterHelp": "Hagyja üresen a szűrőket az összes bejegyzéshez.",
         "last1h": "Elmúlt óra",
@@ -6392,8 +6383,7 @@
       "any": "Bármekkora",
       "enabled": "Vételi riasztások posztolása",
       "minUsd": "Legkisebb posztolandó vétel",
-      "noToken": "Kapcsolj hozzá egy tokent a csoport fejlécéből (szerkesztés, majd Ticker), és minden vétel megjelenik ebben a csevegésben.",
-      "unsupported": "A(z) ${{symbol}} olyan láncon vagy pooltípuson van, amelyet a vételi bot még nem figyel. Támogatott: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism és Avalanche (Uniswap v2/v3-stílusú poolok)."
+      "noToken": "Kapcsolj hozzá egy tokent a csoport fejlécéből (szerkesztés, majd Ticker), és minden vétel megjelenik ebben a csevegésben."
     }
   },
   "work": {
@@ -7569,7 +7559,6 @@
     "noteTwitch": "Csak hirdetési bevétel — feliratkozások és bitek nélkül, amelyek általában a nagyobb részt teszik ki.",
     "noteTiktok": "Creator Rewards. Hírhedten alacsony megtekintésenként; az egész modell a mennyiségre épül.",
     "noteReels": "A bónuszprogramok csak meghívásosak, és többször is leépítették őket.",
-    "footnote": "A versenytársak adatai becslések a közzétett iparági tartományokból, nem mért kifizetések – a valós RPM nagymértékben változik a niche, a közönség országa és a megtekintési idő szerint, ezért szerkessz minden arányt, hogy megfeleljen annak, amit valójában keresel. A Riftn adat a valós tippbevételed, az aktuális token árfolyamon átváltva, és nem tartalmazza az előfizetéseket, a PPV-t és az üzleteladásokat. A megtekintések a legutóbbi 100 bejegyzésedből vannak összesítve.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8670,7 +8659,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "A tokenokat alkotók előfizetésére, streamek borravalózására vagy tartalmak feloldására használják. Minél többet birtokolsz, annál alacsonyabbak a díjaid, és annál több szupererőt oldasz fel, mint például az idővonal trend növelése és az ellenőrző jelvények.",
     "aboutInstantTitle": "Azonnali fizetés",
-    "aboutInstantBody": "A Stripe használatával azonnal és zökkenőmentesen vásárolhatsz tokeneket bármelyik fiókba, amelybe bejelentkeztél. A Riftn egyszerűvé és mindenki számára elérhetővé teszi a tokeneket. Ha további támogatásra van szükséged, csak csatlakozz a 24/7 élő közösségi csevegésünkhöz, és kérj adminisztrátori segítséget.",
     "aboutSecureTitle": "Biztonságos átjáró",
     "aboutSecureBody": "Minden fizetési adat titkosítva van, és biztonságosan feldolgozza a Stripe. Nem férünk hozzá vagy tároljuk érzékeny adataidat vagy kártyaadataidat, így teljes nyugalmat biztosítunk.",
     "transfersSummary": "Tranzakciók összefoglalása",
@@ -9334,7 +9322,6 @@
       "spartans": "Egy pajzsfal menetel át a streamben.",
       "party": "Konfetti repül és egy diszkógömb ereszkedik le.",
       "gold3": "A képernyő arannyá válik és érmék esnek alá 3 másodpercig.",
-      "gold10": "A képernyő arannyá válik és érmék esnek alá 10 másodpercig.",
       "ultimate": "Minden ünnepség egyszerre — arany, konfetti, érmék és egy trófea."
     },
     "ttsLabel": "Mondj valamit hangosan",
@@ -10177,7 +10164,6 @@
       "rangeHint": "Minden fájlhoz 2,2 másodperces Riftn befejezés adódik.",
       "exportingClips": "{{current}}/{{total}} klip exportálása",
       "archiveTooLarge": "A letöltés meghaladja az 512 MiB-ot. Exportáljon kevesebb klipet, vagy válasszon alacsonyabb felbontást.",
-      "gifHint": "Az animáció hurkolása hang nélkül. Akár 60 másodpercig, 640 képpontig és 15 képkocka/másodpercig. Tartalmazza a logód végét.",
       "gifTooLong": "Vágja le az idővonalat legfeljebb 60 másodpercre, vagy válassza az MP4 vagy a WebM lehetőséget.",
       "format": "Fájltípus",
       "png": "PNG kép",
@@ -10667,7 +10653,6 @@
       "clearFilters": "Szűrők törlése",
       "compact": "Kompakt számok",
       "dataOrder": "Kategória sorrend",
-      "dateAxisHint": "Használjon ISO dátumokat (2026-01-31) vagy UTC időbélyegzőket (2026-01-31T 14:30Z) az első adatoszlopban. A pozíciók az eltelt időt tükrözik, beleértve a hézagokat is. A dátumok és az időcímkék minden eszközön UTC-t használnak. A határok kiterjesztik a skálát, miközben minden adat látható marad.",
       "dateFormat": "Dátumcímke formátuma",
       "dateLocale": "Helyi dátum",
       "decimals": "Tizedesjegyek",
@@ -11449,7 +11434,6 @@
     "selectionShadows": {
       "apply": "Alkalmazza a árnyékot",
       "colour": "Árnyék színe",
-      "hint": "A választott előtér művészetre alkalmazható egyetlen szerkesztésben. A homályosság és az eltolások a szerkesztő 1080p referencia méretarányát használják.",
       "mixed": "A választott rétegeknek különböző árnyéka van.",
       "remove": "Törölje az árnyékokat",
       "title": "Az árnyékok a választásra ({{count}})"
@@ -11685,7 +11669,6 @@
       "diffusion": "Szórás",
       "saving": "Képkocka előkészítése…",
       "useFrame": "Renderelt képkocka használata snittreferenciaként",
-      "frameHint": "Létrehoz egy 320 × 180-as PNG-t, és hozzáadja a snitt referenciáihoz. Generálás előtt nézd át a referenciakorlátot és a modell árajánlatát.",
       "frameName": "Jelenetszínpad képkocka"
     },
     "clipFix": {
@@ -11789,8 +11772,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Írd le a kívánt 3D objektumot",
-      "queued": "Készül a 3D objektumod. A Generálások lapon jelenik meg.",
-      "note": "A 3D objektumok rövid, forgó klipként, átlátszó háttérrel kerülnek a Médiába."
+      "queued": "Készül a 3D objektumod. A Generálások lapon jelenik meg."
     },
     "behind": {
       "action": "Szöveg a személy mögött",
@@ -12444,7 +12426,6 @@
     "layerNumber": "{{number}}. réteg",
     "priceRetry": "Az árat nem sikerült megerősíteni. Nézd át az árat, és próbáld újra.",
     "avatarTitle": "Beszélő portré",
-    "avatarRequirements": "Négyzetes PNG portré, 512–2048 pixel, legfeljebb 5 MB. Mono 24 kHz 16 bites PCM WAV, 5–30 másodperc. Az utolsó másodperctöredéket csend tölti ki.",
     "avatarPortrait": "Portré PNG kiválasztása",
     "avatarAudio": "Beszéd WAV kiválasztása",
     "avatarPermission": "Engedélyem van a portré animálására és a hang használatára.",
@@ -12477,7 +12458,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Csatolj egy forrásklipet a meghosszabbításhoz.",
     "extensionSeconds": "+{{seconds}} mp új felvétel",
-    "extensionHelp": "Visszaadja a forrásklipedet nagyjából négy új másodperccel. A kimenet legfeljebb 720p-re, 24 fps-re lesz méretezve. A meghosszabbításhoz új hang készül.",
     "extensionForward": "Kb. négy másodperc hozzáadása a forrásklip után",
     "extensionBackward": "Kb. négy másodperc hozzáadása a forrásklip elé",
     "expandDescription": "Új képszélek generálása. Opcionális angol nyelvű prompt; egy forráskép.",
@@ -12492,7 +12472,6 @@
       "progress": "{{completed}} / {{total}} tudásellenőrzés teljesítve",
       "check": "Válasz ellenőrzése",
       "correct": "Tudásellenőrzés teljesítve",
-      "retry": "Próbáld újra. Nézd át a fenti leckét.",
       "exerciseTitle": "Gyakorlati feladat",
       "exerciseHint": "Nyiss meg egy szerkeszthető példát a saját stúdió-munkaterületeden. A piszkozat megnyitása ingyenes; a generáláshoz a jóváhagyásod és külön árajánlat kell. Generálás előtt szerkeszd a példát.",
       "openExercise": "Gyakorlat piszkozatának megnyitása",

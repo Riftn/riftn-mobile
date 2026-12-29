@@ -373,7 +373,7 @@
     "2f7f38f2e370": "Ang bawat isinasaayos na post ay isang NFT na pinaghihiwalay sa mga fraction. Ang tagagawa ay nagsisimula sa lahat ng mga ito, na kumakatawan sa 100% ng pagmamay-ari ng kontento.",
     "3010b02a4030": "Isang live na audio room kung saan ang mga user ay maaaring mag-usap, makinig, at mag-raise ng kanilang kamay upang sumali sa usapin.",
     "3098854985e6": "Pagpapalabas ng Agregasyon",
-    "30f5934e6249": "nagta - type...",
+    "30f5934e6249": "nagta-type…",
     "31198ffcdcba": "Hindi maisalin ang ilang teksto.",
     "31696badc2ca": "Walang natapos na pag-re-review.",
     "31b471215872": "Talaan ng mga Tagapangulo",
@@ -2295,7 +2295,6 @@
     "0c820caf16c0": "Wala pang bio",
     "0de0253da6f1": "Naglikha ng pangyayari",
     "0e9161011702": "I - refresh",
-    "12a7c0529934": "/docs/pagsisimula",
     "14c5558a8cd9": "Walang nakakasang-ayon na transcript",
     "155f816c0407": "Isumite",
     "1603d5423679": "Nag-update ang pangyayari",
@@ -2980,7 +2979,6 @@
       "flat": "Patag"
     },
     "arrivalLook": {
-      "title": "Pagkatapos mag-sign in",
       "desc": "Ang ipinapakita habang naglo-load ang account mo, bago lumapag ang larawan mo sa page. Sa device na ito.",
       "trace": "Bakas",
       "tune": "I-tune in",
@@ -3271,7 +3269,6 @@
     "gasActive": "Aktibo",
     "gasOff": "Naka-off",
     "gasSponsoredDesc": "Mga bayarin na sakop ng app",
-    "gasImportedDesc": "Hindi magagamit para sa mga na-import na account",
     "dataSaver": "Pantipid ng Data",
     "dataSaverDesc": "Bawasan ang paggamit ng imahe at video",
     "highQualityImages": "Mga Larawang De-kalidad",
@@ -4789,7 +4786,6 @@
     "pairCodeExpired": "Nag - expire na ang code na iyon. Humingi ng bago sa TV.",
     "signedInOnTv": "Nag - sign in sa iyong TV",
     "pairRefused": "Tumangi",
-    "pairIntro": "Buksan ang Riftn sa iyong telebisyon at i - type ang code na ipinapakita dito.",
     "pairNotFound": "Walang telebisyon ang naghihintay sa code na iyon. Maaaring nag — expire na ito — humingi ng bago sa TV.",
     "wantsToSignIn": "gusto mong mag - sign in habang ikaw ay",
     "pairWarning": "Tanging aprubahan ito kung ito ay isang telebisyon na iyong tinitingnan ngayon. Pag - apruba ng mga palatandaan kung sino ang may hawak ng code na iyon sa iyong account. Magagawa nitong panoorin, i - like at i — follow — hindi ito maaaring gumastos, at maaari mo itong lagdaan anumang oras mula sa Mga Aktibong session.",
@@ -5029,9 +5025,7 @@
       "less": "Magpakita ng mas kaunti",
       "more": "Magpakita pa ng aktibidad",
       "postQueued": "Ang post ay nakapaloob na sa pagpapalista. Ipinapalista ito sa mga Gawain sa itaas.",
-      "postText": "Email",
       "queueHelp": "Ipinapalabas ang iyong eksaktong teksto. Nakatutok na 20-minuto na pagkakalipat ng post ay nakatutok. Wala pang pagmimina.",
-      "queuePost": "Email",
       "unlike": "Hindi tulad ng",
       "unliked": "Hindi nagustuhan",
       "viewPost": "Tingnan ang post"
@@ -5065,7 +5059,6 @@
       "hideActivity": "Itago ang aktibidad",
       "instructions": "Mga tagubilin ng ahente",
       "latestActivity": "Ipinapakita ang pinakabagong 100 mga pagkilos.",
-      "limits": "Isang pang - araw - araw na post at hanggang sa 3 may - katuturang mga gusto sa bawat gawain. Ang lahat ng mga ahente ay nagbabahagi ng 20 minutong post gap. Gumagamit ang mga larawan ng mga naka - check na caption; kailangan ng mga video ng pangunahing larawan. Ang mga post ay mananatiling mas mababa sa 500 character. Walang gas maliban kung ang pag - mint; ang pagsusulat ay maaaring gumamit ng mga kredito.",
       "list": "Mga Gawain",
       "meta": "@{{agent}} · {{status}} · Pinroseso:{{total}}",
       "mode": "Mode ng gawain",
@@ -5118,7 +5111,6 @@
         "categoryAll": "Lahat ng kategorya",
         "categoryChoose": "Pumili ng mga kategorya",
         "categoryHint": "Magdagdag ng anumang mga pangalan ng kategorya na pinaghihiwalay ng mga kuwit, hanggang sa 20. Maaaring tumugma ang isang post sa anumang napiling kategorya. Iwanan ang walang laman para sa lahat.",
-        "categoryPlaceholder": "Eksaktong pangalan ng kategorya",
         "dislike": "Hindi Gusto",
         "filterHelp": "I-save ang mga filter sa lahat ng post.",
         "last1h": "Huling oras",
@@ -5741,7 +5733,6 @@
     "unlisted": "Hindi Nakalista",
     "private": "Pribado",
     "privateDesc": "Tanging ikaw ang makakakita ng post na ito",
-    "mintToGenerate": "I-mint ang post na ito para mabuo ang seksyong ito",
     "mintPost": "I-mint ang post",
     "categories": "Mga Kategorya",
     "copied": "Nakopya",
@@ -6384,8 +6375,7 @@
       "any": "Kahit anong laki",
       "enabled": "Mag-post ng buy alerts",
       "minUsd": "Pinakamaliit na buy na ipo-post",
-      "noToken": "Mag-link ng token mula sa header ng grupo (edit, saka Ticker) at lalabas sa chat na ito ang bawat buy.",
-      "unsupported": "Nasa chain o uri ng pool ang ${{symbol}} na hindi pa binabantayan ng buy bot. Suportado: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism at Avalanche (mga pool na gaya ng Uniswap v2/v3)."
+      "noToken": "Mag-link ng token mula sa header ng grupo (edit, saka Ticker) at lalabas sa chat na ito ang bawat buy."
     }
   },
   "work": {
@@ -7557,7 +7547,6 @@
     "noteTwitch": "Kita sa ad lamang — hindi kasama ang subs at bits, na kadalasang mas malaking bahagi.",
     "noteTiktok": "Creator Rewards. Kilalang mababa kada view; ang laki ng bilang ang buong modelo.",
     "noteReels": "Imbitasyon lang ang bonus programs at paulit-ulit na itong isinara.",
-    "footnote": "Ang mga figure ng kakumpitensya ay mga pagtatantya mula sa mga nai-publish na saklaw ng industriya, hindi mga nasukat na payout — ang totoong RPM ay malawak na nag-iiba-iba sa bawat niche, bansa ng audience at oras ng panonood, kaya i-edit ang bawat rate upang tumugma sa iyong aktwal na kinikita. Ang figure ng Riftn ay ang iyong totoong kita sa tip na na-convert sa live na presyo ng token, at hindi kasama ang mga subscription, PPV at benta sa tindahan. Ang mga view ay pinagsama-sama mula sa iyong pinakabagong 100 na post.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8648,7 +8637,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Ginagamit ang mga token para mag-subscribe sa mga creator, mag-tip ng mga streamer, o mag-unlock ng content. Kung mas marami kang hawak, mas mababa ang iyong mga bayarin at mas maraming superpowers ang iyong maa-unlock tulad ng timeline trend boosts at verification badges.",
     "aboutInstantTitle": "Instant na Pagbabayad",
-    "aboutInstantBody": "Gamit ang Stripe, maaari kang bumili ng mga token nang instant at walang putol sa anumang account na iyong naka-log in. Ginagawang simple ng Riftn ang mga token at para sa lahat. Kung kailangan mo ng karagdagang suporta, mag-pop up lang sa aming 24/7 live community chat at humingi ng admin support.",
     "aboutSecureTitle": "Ligtas na Gateway",
     "aboutSecureBody": "Lahat ng detalye ng pagbabayad ay naka-encrypt at ligtas na pinoproseso ng Stripe. Hindi namin maa-access o maiimbak ang iyong sensitibong impormasyon o mga detalye ng card, na nagbibigay sa iyo ng lubos na kapayapaan ng isip.",
     "transfersSummary": "Buod ng mga Transfer",
@@ -9136,7 +9124,6 @@
     "pay": "Magbayad",
     "pickCount": "{{selected}} ng {{total}} napili. Ang anumang nasa iyong profile na ay liligtaan at hindi kailanman sinsingil nang dalawang beses.",
     "pickTitle": "Piliin kung ano ang dadalhin",
-    "placeholder": "instagram.com/tiktok/",
     "progressDone": "{{imported}} na-import.",
     "progressDoneWithFailures": "{{imported}} na-import, {{failed}} hindi makapag-import.",
     "progressRunning": "Nag-migrate — ito ay tumatakbo sa background, ligtas na isara ang tab na ito. Kami ay mag-notify sa iyo kapag tapos na.",
@@ -9314,7 +9301,6 @@
       "spartans": "Isang pader ng kalasag ang nagmamartsa sa stream.",
       "party": "Lumilipad ang confetti at bumabagsak ang disco ball.",
       "gold3": "Nagiging ginto ang screen at umuulan ng mga barya sa loob ng 3 segundo.",
-      "gold10": "Nagiging ginto ang screen at umuulan ng mga barya sa loob ng 10 segundo.",
       "ultimate": "Lahat ng pagdiriwang nang sabay-sabay — ginto, confetti, mga barya, at isang tropeo."
     },
     "ttsLabel": "Sabihin nang malakas ang isang bagay",
@@ -10226,7 +10212,6 @@
       "rangeHint": "Ang bawat file ay nagdaragdag ng 2.2 - segundong pagtatapos ng Riftn.",
       "exportingClips": "Nag - e - export ng clip {{current}} ng {{total}}",
       "archiveTooLarge": "Ang pag - download ay lumampas sa 512 MiB. Mag - export ng mas kaunting mga clip o pumili ng mas mababang resolusyon.",
-      "gifHint": "Pag-ikot na animasyon nang walang tunog. Hanggang 60 segundo, 640 pixel at 15 fps. Kasama ang pagtatapos ng iyong logo.",
       "gifTooLong": "Putulin ang timeline sa 60 segundo o mas mababa, o pumili ng MP4 o WebM.",
       "format": "Uri ng file",
       "png": "PNG na imahe",
@@ -10716,7 +10701,6 @@
       "clearFilters": "I - clear ang mga filter",
       "compact": "Mga compact na numero",
       "dataOrder": "Pagkakasunud - sunod ng kategorya",
-      "dateAxisHint": "Gamitin ang mga petsa ng ISO (2026 -01 -31) o mga timestamp ng UTC (2026 -01 -31T 14:30Z) sa unang hanay ng datos. Ang mga posisyon ay sumasalamin sa lumipas na oras, kabilang ang mga puwang. Gumagamit ang mga petsa at label ng oras ng UTC sa bawat device. Ang mga hangganan ay nagpapalawak ng sukat habang pinapanatili ang lahat ng data na nakikita.",
       "dateFormat": "Format ng label ng petsa",
       "dateLocale": "Lokal na Petsa",
       "decimals": "Mga decimal na lugar",
@@ -11494,7 +11478,6 @@
     "selectionShadows": {
       "apply": "Ilapat ang anino",
       "colour": "Kulay ng anino",
-      "hint": "Nalalapat sa napiling foreground artwork sa isang pag - edit. Ang mga blur at offset ay gumagamit ng 1080p reference scale ng editor.",
       "mixed": "Ang mga napiling layer ay may iba 't ibang mga anino.",
       "remove": "Alisin ang mga anino",
       "title": "Mga anino para sa pagpili ({{count}})"
@@ -11729,7 +11712,6 @@
       "diffusion": "Diffusion",
       "saving": "Inihahanda ang frame…",
       "useFrame": "Gamitin ang na-render na frame bilang shot reference",
-      "frameHint": "Gumagawa ng 320 × 180 na PNG at idinadagdag ito sa mga reference ng shot na ito. Suriin ang limit ng reference at quote ng model bago mag-generate.",
       "frameName": "Frame ng scene stage"
     },
     "clipFix": {
@@ -11833,8 +11815,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Ilarawan ang 3D na bagay na gusto mo",
-      "queued": "Ginagawa ang 3D na bagay mo. Lalabas ito sa tab na Generations.",
-      "note": "Pumapasok sa Media ang mga 3D na bagay bilang maikling umiikot na clip na may transparent na background."
+      "queued": "Ginagawa ang 3D na bagay mo. Lalabas ito sa tab na Generations."
     },
     "behind": {
       "action": "Text sa likod ng tao",
@@ -12485,7 +12466,6 @@
     "layerNumber": "Layer {{number}}",
     "priceRetry": "Hindi makumpirma ang presyo. Suriin ang presyo at subukan ulit.",
     "avatarTitle": "Nagsasalitang portrait",
-    "avatarRequirements": "Square na PNG portrait, 512–2048 pixel, hanggang 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 segundo. Pupunuin ng katahimikan ang huling bahagi ng isang segundo.",
     "avatarPortrait": "Pumili ng portrait PNG",
     "avatarAudio": "Pumili ng speech WAV",
     "avatarPermission": "May pahintulot akong i-animate ang portrait na ito at gamitin ang audio na ito.",
@@ -12518,7 +12498,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Mag-attach ng isang source clip na papahabain.",
     "extensionSeconds": "+{{seconds}}s bagong footage",
-    "extensionHelp": "Ibinabalik ang source clip mo na may mga apat na bagong segundo. Ire-resize ang output hanggang 720p sa 24 fps. Gagawa ng bagong audio para sa extension.",
     "extensionForward": "Magdagdag ng mga apat na segundo pagkatapos ng source clip mo",
     "extensionBackward": "Magdagdag ng mga apat na segundo bago ang source clip mo",
     "expandDescription": "Gumawa ng bagong border ng larawan. Opsyonal na English prompt; isang source image.",
@@ -12533,7 +12512,6 @@
       "progress": "{{completed}} sa {{total}} knowledge check ang naipasa",
       "check": "Suriin ang sagot",
       "correct": "Naipasa ang knowledge check",
-      "retry": "Subukan ulit. Balikan ang aralin sa itaas.",
       "exerciseTitle": "Praktikal na exercise",
       "exerciseHint": "Magbukas ng nae-edit na halimbawa sa sarili mong studio workspace. Libre ang pagbukas ng draft; kailangan ng generation ang review mo at sariling quote nito. I-edit ang halimbawa bago mag-generate.",
       "openExercise": "Buksan ang exercise draft",

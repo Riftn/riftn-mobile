@@ -3226,7 +3226,6 @@
     "gasActive": "Active",
     "gasOff": "I of",
     "gasSponsoredDesc": "App di pay di fee dem",
-    "gasImportedDesc": "I no dey fo account dem weh yu import",
     "dataSaver": "Data saver",
     "dataSaverDesc": "Yus smol data fo pikcha an video",
     "highQualityImages": "Hai quality picture dem",
@@ -4274,7 +4273,6 @@
   },
   "leaderboard": {
     "title": "Leaderboard dem",
-    "subtitle": "E dey update automatically every 5 minutes",
     "holdings": "Holdings",
     "spent": "Weh dem spend",
     "earned": "Weh dem gain",
@@ -4767,7 +4765,6 @@
     "yourTelevision": "Ya televishon",
     "tipTo": "to {{name}}",
     "tipForPost": "fo “{{title}}”",
-    "pairIntro": "Open Riftn for ya TV and type di code weh e show for here.",
     "wantsToSignIn": "want sign in as you",
     "pairApprove": "Yes, sign in dis TV",
     "pairDoneBody": "E suppose don di show ya account already. You fit sign am out anytime from Settings → Privacy → Active sessions.",
@@ -5038,7 +5035,6 @@
       "description": "Task dey run as agent wey you select. Task wey you schedule, dem go continue even when app dey close.",
       "emptyActivity": "No actions yet.",
       "follow": "Follow",
-      "limits": "Wen yu post one tins every day, yu get up to three laik per task. All agents share 20 minute post gap. Piks use checked kaptions; vidi use cover pik. Post no go pass 500 kharakta. No gas unless yu de mint; writing go use kredit.",
       "meta": "@{{agent}} · {{status}} · Proses: {{total}}",
       "next": "{{time}}",
       "oneAgent": "Wan agent",
@@ -5079,7 +5075,6 @@
         "authorPlaceholder": "@username or wallet",
         "category": "Katégori (optional)",
         "categoryChoose": "Chose di katigori dem",
-        "categoryPlaceholder": "Kategoria ya pere",
         "dislike": "No laik am.",
         "filterHelp": "Wetin you go do be, leave all post filter empty.",
         "last1h": "Last hour",
@@ -5705,7 +5700,6 @@
     "unlisted": "Unlisted",
     "private": "I hide",
     "privateDesc": "Only you fit see dis post",
-    "mintToGenerate": "Mint dis post mek dis section show",
     "mintPost": "Mint di post",
     "categories": "Category dem",
     "copied": "E don copy",
@@ -6348,8 +6342,7 @@
       "any": "Any size",
       "enabled": "Post buy alert",
       "minUsd": "Small buy wey e go post",
-      "noToken": "Link one token from the group header (edit, then Ticker) and every buy go show for this chat.",
-      "unsupported": "${{symbol}} dey for chain or pool type wey buy bot never dey watch. E dey support: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools)."
+      "noToken": "Link one token from the group header (edit, then Ticker) and every buy go show for this chat."
     }
   },
   "work": {
@@ -7509,8 +7502,7 @@
     "noteTwitch": "Na only ad money — e no add subs and bits, wey usually be di bigger share.",
     "noteTiktok": "Creator Rewards. E well known say e low per view; na di scale be di whole model.",
     "noteReels": "Bonus programmes na invite-only and dem don close am plenty times.",
-    "tokenAmount": "{{amount}} token",
-    "footnote": "Competitor figures be just estimate from what industry say, no be real payouts — real RPM change so much by what you talk about, where your audience come from, and how long people watch, so you must change each rate to fit what you really earn. Riftn figure be your real tip money, change to live token price, no include subscription, PPV, and store sales. Views be sum from your last 100 posts."
+    "tokenAmount": "{{amount}} token"
   },
   "sessions": {
     "logOutAll": "Log Out All Session Dem",
@@ -8596,7 +8588,6 @@
     "aboutTokenTitle": "Di Riftn Token",
     "aboutTokenBody": "Na tokens you go use subscribe to creators, tip streamers or unlock content. Di more you hold, di less your fees go be and di more superpowers you go unlock, like timeline trend boost and verification badges.",
     "aboutInstantTitle": "Payment wey dey sharp",
-    "aboutInstantBody": "With Stripe, you fit buy tokens sharp sharp enter any account wey you don log into. Riftn make tokens simple for everybody. If you need more help, just enter our 24/7 live community chat and ask admin for support.",
     "aboutSecureTitle": "Safe payment road",
     "aboutSecureBody": "Stripe dey encrypt and process all payment details safe. We no fit see or keep your private information or card details, so your mind go dey at rest.",
     "transfersSummary": "Summary of di transfers",
@@ -9266,7 +9257,6 @@
       "spartans": "Shield wall de waka across di stream.",
       "party": "Confetti de fly and disco ball de drop enter.",
       "gold3": "Di screen don turn gold and coin de fall like rain for 3 seconds.",
-      "gold10": "Di screen don turn gold and coin de fall like rain for 10 seconds.",
       "ultimate": "All celebration for one time — gold, confetti, coin and trophy."
     },
     "tokenAmount": "{{amount}} token",
@@ -10103,7 +10093,6 @@
       "rangeHint": "Each file get 2.2-second Riftn ending.",
       "exportingClips": "E di export clip {{current}} out of {{total}}",
       "archiveTooLarge": "Di download pass 512 MiB. Export fewer clip dem or choose lower resolution.",
-      "gifHint": "Looping animation wey no get sound. E fit reach 60 seconds, 640 pixels and 15 fps. E include your logo for di end.",
       "gifTooLong": "Cut yua timeline make e no pass 60 seconds, or choose MP4 or WebM.",
       "format": "File type",
       "png": "PNG image",
@@ -11368,7 +11357,6 @@
       "colour": "Colour for shadow",
       "mixed": "Layers wey dey select, dem get different shadow.",
       "remove": "Comot shadow dem",
-      "hint": "E di work for di front artwork wey you select for one edit. Blur and offset dem di use di editor 1080p reference scale.",
       "title": "Shadow dem for selection ({{count}})"
     },
     "stroke": {
@@ -11595,7 +11583,6 @@
       "diffusion": "Diffusion",
       "saving": "Frame di prepare…",
       "useFrame": "Use rendered frame as shot reference",
-      "frameHint": "E go create 320 × 180 PNG and add am fo dis shot yi reference dem. Check di reference limit and model quote before you generate.",
       "frameName": "Scene stage frame"
     },
     "voiceClone": {
@@ -11691,8 +11678,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Describe di 3D object wey you want",
-      "queued": "Ya 3D object di build. E go land fo di Generations tab.",
-      "note": "3D object dem di come fo Media as short clip wey di turn wit see-through background."
+      "queued": "Ya 3D object di build. E go land fo di Generations tab."
     },
     "reverse": {
       "action": "Reverse",
@@ -12329,7 +12315,6 @@
       "empty": "No creation yet"
     },
     "avatarTitle": "Talking portrait",
-    "avatarRequirements": "Square PNG portrait, 512–2048 pixel, reach 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 second. Di last small part fo second go get silence.",
     "avatarPortrait": "Choose portrait PNG",
     "avatarAudio": "Choose speech WAV",
     "avatarPermission": "A get permission fo animate dis portrait and use dis audio.",
@@ -12362,7 +12347,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Attach one source clip fo extend.",
     "extensionSeconds": "+{{seconds}}s new footage",
-    "extensionHelp": "E go return ya source clip wit about four new second. Output go resize reach 720p fo 24 fps. Dem go make new audio fo di extension.",
     "extensionForward": "Add about four second after ya source clip",
     "extensionBackward": "Add about four second before ya source clip",
     "expandDescription": "Make new border fo image. English prompt no be must; one source image.",
@@ -12377,7 +12361,6 @@
       "progress": "{{completed}} fo {{total}} knowledge check don pass",
       "check": "Check answer",
       "correct": "Knowledge check don pass",
-      "retry": "Try again. Read di lesson up there again.",
       "exerciseTitle": "Practical exercise",
       "exerciseHint": "Open example wey you fit edit fo ya own studio workspace. To open draft na free; generation need ya review and yi own quote. Edit di example before you generate.",
       "openExercise": "Open exercise draft",

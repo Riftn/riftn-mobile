@@ -10,6 +10,7 @@ import { accountDraftKey, useDraftState } from '../hooks/useDraftState';
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, MATURE_CONTENT_ENABLED } from "../config/storefront";
 import { normalizeCategoryName } from "../libs/strings.util";
 import i18next, { t } from "i18next";
+import { appLocale, formatClockTime } from "../libs/date.util";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLingering } from "../hooks/useLingering";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -3615,7 +3616,7 @@ export default function UploadScreen() {
                   <Icon name="Calendar" size={14} color={composerSchedule ? "#FFFFFF" : "rgba(255,255,255,0.6)"} />
                   <Text className={`text-xs font-medium ${composerSchedule ? "text-white" : "text-white/60"}`} numberOfLines={1}>
                     {composerSchedule
-                      ? composerSchedule.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+                      ? composerSchedule.toLocaleString(appLocale(), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
                       : t("upload.liveTiming.later", { defaultValue: "Schedule for later" })}
                   </Text>
                 </TouchableOpacity>
@@ -3675,7 +3676,7 @@ export default function UploadScreen() {
             >
               <Icon name="Clock" size={12} color="#D4D4D8" />
               <Text className="text-white/80 text-xs font-semibold">
-                {composerSchedule.toLocaleString(undefined, {
+                {composerSchedule.toLocaleString(appLocale(), {
                   month: "short",
                   day: "numeric",
                   hour: "numeric",
@@ -3700,7 +3701,7 @@ export default function UploadScreen() {
                 {dripActive
                   ? t("postSpacing.dripChip", { defaultValue: "{{count}} posts, {{gap}} apart", count: dripCount, gap: gapLabel(dripGap!, t) })
                   : spacing.data?.nextAt
-                    ? t("postSpacing.chipAt", { defaultValue: "Spaced · {{time}}", time: new Date(spacing.data.nextAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) })
+                    ? t("postSpacing.chipAt", { defaultValue: "Spaced · {{time}}", time: formatClockTime(new Date(spacing.data.nextAt)) })
                     : t("postSpacing.chipNow", { defaultValue: "Spaced · now" })}
               </Text>
             </TouchableOpacity>

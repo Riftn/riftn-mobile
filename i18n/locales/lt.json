@@ -402,7 +402,7 @@
     "2f7f38f2e370": "Kiekvienas nukaldintas įrašas yra NFT, suskaidytas į trupmenas. Kūrėjas pradeda nuo visų jų, atspindinčių 100% turinio nuosavybę.",
     "3010b02a4030": "Žiūrovų kambaris, kurioje vartotojai gali kalbėti, girdėti ir pakelti ranką, kad prisijungti prie pokalbio.",
     "3098854985e6": "Ekrano Suvienyimas",
-    "30f5934e6249": "spausdinama...",
+    "30f5934e6249": "rašo…",
     "31198ffcdcba": "Kai kurie teksto fragmentai nepavyko išversti.",
     "31696badc2ca": "Nepavyko pateikti įvertinimą",
     "31b471215872": "Lyderių lenta",
@@ -529,7 +529,6 @@
     "6300ef800bb8": "Niekada",
     "637fc3577a47": "Azijietis Tėtis",
     "63cede5fbee6": "Žengimas",
-    "641d1ef657bd": "Pasekėjas",
     "64e3cb0e4960": "Pirkti",
     "64f915cb8bfc": "Patinka",
     "655546c00fb5": "Nepavyko priimti šio pasiūlymo",
@@ -731,7 +730,6 @@
     "4dfe412f5171": "Kalbos į tekstą",
     "ad2cbb28a08f": "Tik prenumeratoriui",
     "adad75f48d49": "Žemesnis balsas",
-    "ae16d3d53b5c": "Redaktorius",
     "ae644a180614": "Ilgos užklausos, daugiakalbis tekstas ir tapatybę išsaugantys pakeitimai",
     "af4707aebdfa": "Atvira AI",
     "afde82a73cab": "Suplanuota",
@@ -947,7 +945,6 @@
     "f4e93d19a0fc": "Užsakymas išsiųstas",
     "f4eab5052f27": "Prisegti įrašą",
     "f508a0cf129e": "Greitas generavimas, didelė kokybė",
-    "f53b52ad6d21": "/programėlė",
     "f593a11d4a56": "Paantraštė",
     "f5d57264900f": "Ačiū — ši sekcija pažymėta visiems",
     "f5f8313a3e8f": "Rodyti originalą",
@@ -976,7 +973,6 @@
     "fc6ec390be63": "Pigiausias vientisas universalus",
     "fc7b39afbd53": "Įperkama „Seedream“ generacija ir redagavimas",
     "fc8a85dc0a41": "Pasiūlymas atmetęs",
-    "fd3fdb5a65ea": "Pasekėjas",
     "fdd9e13d471c": "Pakeiskite sukurto įrašo pavadinimą ar aprašymą. Tik pradinis kūrėjas gali redaguoti savo įrašus.",
     "fea1030abae5": "AI Vaizdo Generavimas",
     "feaf91211f32": "Socialinės funkcijos",
@@ -2319,7 +2315,6 @@
     "0c820caf16c0": "Biografijos dar nėra",
     "0de0253da6f1": "Įvykis sukurtas",
     "0e9161011702": "Atnaujinti",
-    "12a7c0529934": "/docs/darbo pradžia",
     "14c5558a8cd9": "Nėra sutampančių įrašų",
     "155f816c0407": "Pateikti",
     "1603d5423679": "Įvykis atnaujintas",
@@ -3277,7 +3272,6 @@
     "gasActive": "Aktyvus",
     "gasOff": "Išjungtas",
     "gasSponsoredDesc": "Mokesčius padengia programėlė",
-    "gasImportedDesc": "Nepasiekiamas importuotoms paskyroms",
     "dataSaver": "Duomenų taupymas",
     "dataSaverDesc": "Sumažinkite vaizdo ir vaizdo įrašų naudojimą",
     "highQualityImages": "Aukštos kokybės vaizdai",
@@ -4320,7 +4314,6 @@
   },
   "leaderboard": {
     "title": "Lyderių lentelė",
-    "subtitle": "Automatiškai atnaujinama kas 5 minutes",
     "holdings": "Turimos",
     "spent": "Išleista",
     "earned": "Uždirbta",
@@ -4803,7 +4796,6 @@
     "pairCodeExpired": "Kodas nebegalioja. Paprašykite televizoriaus naujo.",
     "signedInOnTv": "Prisijungta jūsų televizoriuje",
     "pairRefused": "Atsisakyta išduoti",
-    "pairIntro": "Televizoriuje atidarykite „Riftn“ ir čia įveskite rodomą kodą.",
     "pairNotFound": "Jokia televizija nelaukia šio kodo. Gali būti, kad jis nebegalioja — paprašykite naujo televizoriaus.",
     "wantsToSignIn": "nori prisijungti kaip jūs",
     "pairWarning": "Patvirtinkite tai tik tuo atveju, jei šiuo metu žiūrite televizorių. Tvirtiname ženklus, kad ir kas laikytų tą kodą jūsų paskyroje. Jis galės stebėti, patikti ir sekti — jis negali išleisti, o jūs galite bet kada atsijungti nuo aktyvių užsiėmimų.",
@@ -5078,7 +5070,6 @@
       "hideActivity": "Slėpti veiklą",
       "instructions": "Atstovo instrukcijos",
       "latestActivity": "Rodoma 100 naujausių veiksmų.",
-      "limits": "Vienas įrašas per dieną ir iki 3 atitinkamų paspaudimų „Patinka“ kiekvienai užduočiai. Visi agentai turi bendrą 20 minučių tarpą. Nuotraukose naudojamos pažymėtos antraštės; vaizdo įrašams reikia viršelio vaizdo. Įrašai lieka trumpesni nei 500 simbolių. Jokių dujų, išskyrus kaldinimą; rašymui gali būti naudojami kreditai.",
       "list": "Užduotys",
       "meta": "@{{agent}} · {{status}} · Apdorota: {{total}}",
       "mode": "Užduoties režimas",
@@ -5132,7 +5123,6 @@
         "categoryAll": "Visos kategorijos",
         "categoryChoose": "Pasirinkti kategorijas",
         "categoryHint": "Pridėkite visus kategorijų pavadinimus, atskirtus kableliais, iki 20. Įrašas gali atitikti bet kurią pasirinktą kategoriją. Palikite tuščią visiems.",
-        "categoryPlaceholder": "Tikslus kategorijos pavadinimas",
         "dislike": "Nepatinka",
         "filterHelp": "Palikite tuščius filtrus visiems įrašams.",
         "last1h": "Paskutinė valanda",
@@ -6401,8 +6391,7 @@
       "any": "Bet koks dydis",
       "enabled": "Skelbti pirkimų įspėjimus",
       "minUsd": "Mažiausias skelbiamas pirkimas",
-      "noToken": "Susiekite žetoną grupės antraštėje (redaguoti, tada Tikeris), ir kiekvienas pirkimas bus rodomas šiame pokalbyje.",
-      "unsupported": "${{symbol}} yra grandinėje ar fondo tipe, kurio pirkimų robotas dar nestebi. Palaikoma: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ir Avalanche (Uniswap v2/v3 tipo fondai)."
+      "noToken": "Susiekite žetoną grupės antraštėje (redaguoti, tada Tikeris), ir kiekvienas pirkimas bus rodomas šiame pokalbyje."
     }
   },
   "work": {
@@ -7576,7 +7565,6 @@
     "noteTwitch": "Tik reklamos pajamos — be prenumeratų ir bitų, kurie paprastai sudaro didesnę dalį.",
     "noteTiktok": "Creator Rewards. Garsėja mažu užmokesčiu už peržiūrą; visas modelis remiasi mastu.",
     "noteReels": "Premijų programos tik su pakvietimu ir buvo ne kartą nutrauktos.",
-    "footnote": "Konkurentų skaičiai yra vertinimai iš paskelbtų pramonės diapazonų, o ne išmatuoti išmokėjimai – tikrasis RPM labai skiriasi priklausomai nuo nišos, auditorijos šalies ir žiūrėjimo laiko, todėl redaguokite kiekvieną tarifą, kad atitiktų tai, ką iš tikrųjų uždirbate. „Riftn“ skaičius yra jūsų tikrosios patarimų pajamos, konvertuotos pagal dabartinę žetono kainą, ir neapima prenumeratų, PPV ir parduotuvių pardavimų. Peržiūros sumuojamos iš jūsų naujausių 100 įrašų.",
     "tokenAmount": "{{amount}} žetonų"
   },
   "sessions": {
@@ -8669,7 +8657,6 @@
     "aboutTokenTitle": "„Riftn“ žetonas",
     "aboutTokenBody": "Žetonai naudojami prenumeruojant kūrėjus, skiriant arbatpinigių transliuotojams arba atrakinant turinį. Kuo daugiau turėsite, tuo mažesni bus jūsų mokesčiai ir tuo daugiau supergalių atrakinsite, pavyzdžiui, laiko juostos tendencijų stiprinimus ir patvirtinimo ženklelius.",
     "aboutInstantTitle": "Momentiniai mokėjimai",
-    "aboutInstantBody": "Naudodami „Stripe“, galite akimirksniu ir sklandžiai pirkti žetonus į bet kurią paskyrą, kurioje esate prisijungę. „Riftn“ daro žetonus paprastus ir prieinamus visiems. Jei reikia daugiau pagalbos, tiesiog prisijunkite prie mūsų 24 valandas per parą, 7 dienas per savaitę veikiančio tiesioginio bendruomenės pokalbio ir paprašykite administratoriaus pagalbos.",
     "aboutSecureTitle": "Saugi sąsaja",
     "aboutSecureBody": "Visi mokėjimo duomenys yra užšifruoti ir saugiai apdorojami „Stripe“. Mes negalime pasiekti ar saugoti jūsų neskelbtinos informacijos ar kortelės duomenų, suteikdami jums visišką ramybę.",
     "transfersSummary": "Perdavimų santrauka",
@@ -9334,7 +9321,6 @@
       "spartans": "Skydų siena žygiuoja per tiesioginį eterį.",
       "party": "Konfeti skraido, o diskogublys nusileidžia.",
       "gold3": "Ekranas tampa auksiniu ir monetos lyja 3 sekundes.",
-      "gold10": "Ekranas tampa auksiniu ir monetos lyja 10 sekundžių.",
       "ultimate": "Visos šventės vienu metu – auksas, konfeti, monetos ir trofėjus."
     },
     "ttsLabel": "Pasakykite ką nors garsiai",
@@ -10173,7 +10159,6 @@
       "rangeHint": "Kiekvienas failas prideda 2,2 sekundės „Riftn“ pabaigą.",
       "exportingClips": "Eksportuojamas {{current}} klipas iš {{total}}",
       "archiveTooLarge": "Atsisiuntimas viršija 512 MiB. Eksportuokite mažiau klipų arba pasirinkite mažesnę skiriamąją gebą.",
-      "gifHint": "Ciklinė animacija be garso. Iki 60 sekundžių, 640 pikselių ir 15 fps. Su jūsų logotipo pabaiga.",
       "gifTooLong": "Sutrumpinkite laiko juostą iki 60 sekundžių ar mažiau arba pasirinkite MP4 arba WebM.",
       "format": "Failo tipas",
       "png": "PNG vaizdas",
@@ -10662,7 +10647,6 @@
       "clearFilters": "Išvalyti filtrus",
       "compact": "Kompaktiški skaičiai",
       "dataOrder": "Kategorijų tvarka",
-      "dateAxisHint": "Pirmajame duomenų stulpelyje naudokite ISO datas (2026-01-31) arba UTC laiko žymas (2026-01-31T 14:30Z). Pozicijos atspindi praėjusį laiką, įskaitant tarpus. Datos ir laiko žymos naudoja UTC kiekviename įrenginyje. Ribos išplečia skalę, išlaikant visus duomenis matomus.",
       "dateFormat": "Datos etiketės formatas",
       "dateLocale": "Vietos data",
       "decimals": "Dešimtainiai skaičiai",
@@ -11445,7 +11429,6 @@
     "selectionShadows": {
       "apply": "Pritaikyti šešėlį",
       "colour": "Šešėlio spalva",
-      "hint": "Taikoma pasirinktam pirmojo plano meno kūriniui viename redagavime. Suliejimams ir poslinkiams naudojama redaktoriaus 1080p atskaitos skalė.",
       "mixed": "Pasirinkti sluoksniai turi skirtingus šešėlius.",
       "remove": "Pašalinti šešėlius",
       "title": "Šešėliai pasirinkimui ({{count}})"
@@ -11681,7 +11664,6 @@
       "diffusion": "Išsklaidymas",
       "saving": "Ruošiamas kadras…",
       "useFrame": "Naudoti atvaizduotą kadrą kaip kadro nuorodą",
-      "frameHint": "Sukuria 320 × 180 PNG ir prideda jį prie šio kadro nuorodų. Prieš generuodami peržiūrėkite nuorodų limitą ir modelio kainą.",
       "frameName": "Scenos aikštelės kadras"
     },
     "clipFix": {
@@ -11785,8 +11767,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Aprašykite norimą 3D objektą",
-      "queued": "Kuriamas jūsų 3D objektas. Jis atsiras skirtuke Generacijos.",
-      "note": "3D objektai patenka į Mediją kaip trumpas besisukantis klipas permatomame fone."
+      "queued": "Kuriamas jūsų 3D objektas. Jis atsiras skirtuke Generacijos."
     },
     "behind": {
       "action": "Tekstas už žmogaus",
@@ -12439,7 +12420,6 @@
     "layerNumber": "{{number}} sluoksnis",
     "priceRetry": "Nepavyko patvirtinti kainos. Peržiūrėkite kainą ir bandykite dar kartą.",
     "avatarTitle": "Kalbantis portretas",
-    "avatarRequirements": "Kvadratinis PNG portretas, 512–2048 pikselių, iki 5 MB. Mono 24 kHz 16 bitų PCM WAV, 5–30 sekundžių. Paskutinė sekundės dalis užpildoma tyla.",
     "avatarPortrait": "Pasirinkti portreto PNG",
     "avatarAudio": "Pasirinkti kalbos WAV",
     "avatarPermission": "Turiu leidimą animuoti šį portretą ir naudoti šį garso įrašą.",
@@ -12472,7 +12452,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Pridėkite vieną šaltinio klipą, kurį norite pratęsti.",
     "extensionSeconds": "+{{seconds}} s naujos medžiagos",
-    "extensionHelp": "Grąžina jūsų šaltinio klipą su maždaug keturiomis naujomis sekundėmis. Rezultatas pakeičiamas iki 720p, 24 kadrų per sekundę. Pratęsimui sugeneruojamas naujas garsas.",
     "extensionForward": "Pridėti maždaug keturias sekundes po šaltinio klipo",
     "extensionBackward": "Pridėti maždaug keturias sekundes prieš šaltinio klipą",
     "expandDescription": "Sugeneruoti naujus vaizdo kraštus. Neprivaloma užklausa anglų kalba; vienas šaltinio vaizdas.",
@@ -12487,7 +12466,6 @@
       "progress": "Išlaikyta {{completed}} iš {{total}} žinių patikrinimų",
       "check": "Tikrinti atsakymą",
       "correct": "Žinių patikrinimas išlaikytas",
-      "retry": "Bandykite dar kartą. Peržiūrėkite pamoką aukščiau.",
       "exerciseTitle": "Praktinė užduotis",
       "exerciseHint": "Atidarykite redaguojamą pavyzdį savo studijos darbo erdvėje. Juodraščio atidarymas nemokamas; generavimui reikia jūsų peržiūros ir atskiros kainos pasiūlymo. Prieš generuodami redaguokite pavyzdį.",
       "openExercise": "Atidaryti užduoties juodraštį",

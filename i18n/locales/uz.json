@@ -512,7 +512,6 @@
     "6300ef800bb8": "Hech qachon",
     "637fc3577a47": "Osiyolik amaki",
     "63cede5fbee6": "Livestreaming",
-    "641d1ef657bd": "Koʻrishga kuydirish",
     "64e3cb0e4960": "Sotib olish",
     "64f915cb8bfc": "Munozarani yaxshilash",
     "655546c00fb5": "Shu taklifni qabul qilish mumkin emas",
@@ -633,7 +632,6 @@
     "8eb58739cb35": "Zanjirli pochta tafsilotlari",
     "8ed94b4cf82d": "6 oy",
     "8f7918a80c26": "Nozik nazorat uchun sozlanishi qadamlar va ko'rsatmalar",
-    "8fc6889d642b": "koʻproq koʻrish",
     "8fe1a08e1a39": "Yuklab olish {{value1}}",
     "90e98b380307": "Watch2Earn: ",
     "90fade6fb78e": "Ko'zgu",
@@ -713,14 +711,12 @@
     "4dfe412f5171": "Nutqdan matnga",
     "ad2cbb28a08f": "Faqat obunachi uchun",
     "adad75f48d49": "Ovoz qilish",
-    "ae16d3d53b5c": "/muharrir",
     "ae644a180614": "Uzoq so'rovlar, ko'p tilli matn va shaxsni saqlovchi tahrirlar",
     "af4707aebdfa": "OpenAI",
     "afde82a73cab": "Rejalashtirilgan",
     "b0dd0a526e86": "Sharh yuborildi",
     "b17c87d6ac6b": "Posting zanjirni saqlashda muammolar tugʻildi. Qayta urunishga urinib koʻring.",
     "b19565a545ba": "Instagram g'altaklari",
-    "b19a6f63eaf3": "koʻproq koʻrish",
     "b19b2e83cbb1": "Stilizatsiya qilingan va animega asoslangan harakat",
     "b21e3238c470": "E2E xavfsizlik",
     "b2903210a539": "Bu elementni qo'shib bo'lmadi",
@@ -929,7 +925,6 @@
     "f4e93d19a0fc": "Tayyorlov qabul qilindi.",
     "f4eab5052f27": "Postni pinlash",
     "f508a0cf129e": "Tez ishlab chiqarish, ajoyib sifat",
-    "f53b52ad6d21": "/ilova",
     "f593a11d4a56": "Kichik sarlavha",
     "f5d57264900f": "Rahmat — shu qismi har kimga ko'rsatilgan",
     "f5f8313a3e8f": "Asl nusxasini ko'rsatish",
@@ -958,7 +953,6 @@
     "fc6ec390be63": "Eng arzon mustahkam universal",
     "fc7b39afbd53": "Arzon narxlarda Seedream yaratish va tahrirlash",
     "fc8a85dc0a41": "Taklif rad etildi",
-    "fd3fdb5a65ea": "Koʻrishga kuydirish",
     "fdd9e13d471c": "Siz yaratgan postning sarlavha yoki tavsifini o'zgartirish. Faqat asl mualliflar o'z postlarini o'zgartirishlari mumkin.",
     "fea1030abae5": "AI Rasm Gen",
     "feaf91211f32": "Ijtimoiy xususiyatlar",
@@ -2301,7 +2295,6 @@
     "0c820caf16c0": "Hali bio yoʻq",
     "0de0253da6f1": "Tadbir yaratildi",
     "0e9161011702": "Yangi qilib olish",
-    "12a7c0529934": "/docs/boshlash",
     "14c5558a8cd9": "Transkript mos kelmadi",
     "155f816c0407": "Yuborish",
     "1603d5423679": "Tadbir yangilandi",
@@ -3259,7 +3252,6 @@
     "gasActive": "Faol",
     "gasOff": "Oʻchiq",
     "gasSponsoredDesc": "Ilova tomonidan qoplangan toʻlovlar",
-    "gasImportedDesc": "Import qilingan hisoblar uchun mavjud emas",
     "dataSaver": "Maʼlumotlarni tejash",
     "dataSaverDesc": "Rasm va videolardan foydalanishni kamaytirish",
     "highQualityImages": "Yuqori sifatli rasmlar",
@@ -4302,7 +4294,6 @@
   },
   "leaderboard": {
     "title": "Reyting",
-    "subtitle": "Har 5 daqiqada avtomatik yangilanadi",
     "holdings": "Saqlanmalar",
     "spent": "Sarflangan",
     "earned": "Topilgan",
@@ -4785,7 +4776,6 @@
     "pairCodeExpired": "Bu kodning amal qilish muddati tugagan. Televizordan yangisini so'rang.",
     "signedInOnTv": "Televizoringizda tizimga kirdingiz",
     "pairRefused": "Rad etildi",
-    "pairIntro": "Televizoringizda Riftn-ni oching va u yerda ko'rsatilgan kodni kiriting.",
     "pairNotFound": "Hech bir televizor bu kodni kutmayapti. Uning amal qilish muddati tugagan bo'lishi mumkin — televizordan yangisini so'rang.",
     "wantsToSignIn": "sizning nomingizdan tizimga kirishni xohlaydi",
     "pairWarning": "Buni faqat hozir ko'rayotgan televizoringiz bo'lsa tasdiqlang. Tasdiqlash ushbu kodni hisobingizda saqlayotgan shaxsni belgilaydi. U tomosha qilishi, yoqtirishi va obuna bo'lishi mumkin — sarflay olmaydi va siz uni istalgan vaqtda Faol sessiyalardan chiqarib tashlashingiz mumkin.",
@@ -5060,7 +5050,6 @@
       "hideActivity": "Faoliyatni yashirish",
       "instructions": "Agenti buyurtmalar",
       "latestActivity": "So'nggi 100 ta harakat ko'rsatilmoqda.",
-      "limits": "Kuniga bitta post va har bir topshiriq uchun 3 tagacha tegishli layk. Barcha agentlar 20 daqiqalik post oralig'iga ega. Rasmlar tekshirilgan sarlavhalardan foydalanadi; videolar muqova rasmini talab qiladi. Postlar 500 belgidan kam bo'lib qoladi. Agar nashr qilinmasa, gaz taqiqlanadi; yozuvlarda titrlar ishlatilishi mumkin.",
       "list": "Vazifalar",
       "meta": "@{{agent}} · {{status}} · Qayta ishlangan: {{total}}",
       "mode": "Vazifa rejimi",
@@ -5114,7 +5103,6 @@
         "categoryAll": "Barcha turlar",
         "categoryChoose": "Turlarni tanlang",
         "categoryHint": "Kamida 20 ta tur nomini virgul bilan ajratib qoʻshing. Post biror tanlangan turga mos kelishi mumkin. Boʻsh qoldiring barcha uchun.",
-        "categoryPlaceholder": "Toʻgʻri tur nomi",
         "dislike": "Oʻgaʼza",
         "filterHelp": "Filtrlardan barcha postlar uchun boʻsh qoldiring.",
         "last1h": "Soatdan keyin",
@@ -6384,8 +6372,7 @@
       "any": "Istalgan hajm",
       "enabled": "Xarid xabarlarini joylash",
       "minUsd": "Joylanadigan eng kichik xarid",
-      "noToken": "Guruh sarlavhasidan token ulang (tahrirlash, so'ng Tiker) va har bir xarid shu chatda ko'rinadi.",
-      "unsupported": "${{symbol}} xarid boti hali kuzatmaydigan zanjir yoki hovuz turida. Qo'llab-quvvatlanadi: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism va Avalanche (Uniswap v2/v3 uslubidagi hovuzlar)."
+      "noToken": "Guruh sarlavhasidan token ulang (tahrirlash, so'ng Tiker) va har bir xarid shu chatda ko'rinadi."
     }
   },
   "work": {
@@ -7557,7 +7544,6 @@
     "noteTwitch": "Faqat reklama daromadi — obunalar va bits kirmaydi, ular odatda kattaroq ulush.",
     "noteTiktok": "Creator Rewards. Har ko‘rish uchun pastligi bilan mashhur; butun model hajmga tayanadi.",
     "noteReels": "Bonus dasturlari faqat taklif bilan va bir necha bor yopilgan.",
-    "footnote": "Raqobatchi ko'rsatkichlari nashr etilgan sanoat diapazonlaridan olingan taxminlardir, o'lchangan to'lovlar emas — haqiqiy RPM niche, auditoriya mamlakati va tomosha qilish vaqtiga qarab keng farq qiladi, shuning uchun har bir stavkani siz haqiqatda oladigan daromadga moslashtiring. Riftn ko'rsatkichi sizning haqiqiy maslahat daromadingiz bo'lib, jonli token narxida konvertatsiya qilingan va obunalar, PPV va do'kon sotuvlarini o'z ichiga olmaydi. Ko'rishlar sizning so'nggi 100 ta postiingizdan yig'ilgan.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -8650,7 +8636,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "Tokenlar ijodkorlarga obuna bo'lish, streamerlarga xayr-ehson qilish yoki kontentni ochish uchun ishlatiladi. Qancha ko'p saqlasangiz, to'lovlaringiz shunchalik kamayadi va vaqt jadvali tendentsiyasini kuchaytirish hamda tasdiqlash belgilari kabi ko'proq super kuchlarni ochasiz.",
     "aboutInstantTitle": "Onlayn to'lovlar",
-    "aboutInstantBody": "Stripe yordamida siz tokenlarni darhol va muammosiz kirgan hisobingizga xarid qilishingiz mumkin. Riftn tokenlarni sodda va hamma uchun qulay qiladi. Agar ko'proq yordam kerak bo'lsa, 24/7 jonli hamjamiyatimiz chatiga kirib, admin yordamini so'rang.",
     "aboutSecureTitle": "Xavfsiz portal",
     "aboutSecureBody": "Barcha to'lov tafsilotlari Stripe tomonidan shifrlangan va xavfsiz tarzda qayta ishlanadi. Biz sizning maxfiy ma'lumotlaringiz yoki karta tafsilotlaringizga kira olmaymiz yoki saqlay olmaymiz, bu sizga to'liq xotirjamlikni taqdim etadi.",
     "transfersSummary": "To'lovlar haqida ma'lumot",
@@ -9314,7 +9299,6 @@
       "spartans": "Stream bo'ylab qalqon devori yuradi.",
       "party": "Konfetti uchadi va diskoshari tushadi.",
       "gold3": "Ekran oltin rangga kiradi va 3 soniya davomida tangalar yog'iladi.",
-      "gold10": "Ekran oltin rangga kiradi va 10 soniya davomida tangalar yog'iladi.",
       "ultimate": "Har bir bayram bir vaqtda — oltin, konfetti, tangalar va kubok."
     },
     "ttsLabel": "Ovoz chiqarib bir narsa ayting",
@@ -9993,14 +9977,7 @@
       "pageNumbers": "Sahifa raqamlari",
       "previousSet": "Oldingi sahifalar",
       "rangeHint": "Vergul bilan ajratilgan sahifa raqamlaridan yoki 3-8 kabi diapazonlardan foydalaning.",
-      "replaceNames": "Qoidalar:",
-      "search": "- Sahifani topish",
-      "secondsEach": "- Sahifani raqam yoki nom orqali topish",
-      "selectNumbers": "- Har bir sahifaga soniya",
-      "selectionRange": "- Sahifalar soni va intervalini tanlang",
-      "showPresentation": "- Ko'rsatishda ko'rsatish",
-      "transferHint": "- 50 sahifagacha kopiya qilish yoki birga o'tkazish, yoki birga o'tkazish. Gruyping va joylashuv tanlangan qismga muvofiq bo'ladi. O'tkazish ushbu sahifani o'zgartiradi; boshqa ko'rinishlar saqlanib qoladi. Muvaffaqiyatli qilinishi kerak bo'lgan sahifalar o'z joyida bo'lishi kerak.",
-      "transferLayers": "- Tanlangan qatlamlarni sahifalarga o'tkazish yoki kopiya qilish"
+      "replaceNames": "Qoidalar:"
     },
     "captions": {
       "captionText": "Caption matni",
@@ -10109,7 +10086,6 @@
       "vibrant": "Yorqin",
       "cyber": "Kiber",
       "invert": "Teskari",
-      "strength": "- Filter kuchi: {{value}}%",
       "fadedFilm": "Xira plyonka",
       "technicolor": "Technicolor",
       "newsreel": "Kinoxronika",
@@ -10166,7 +10142,6 @@
       "rangeHint": "Har bir fayl 2,2 soniyalik Riftn yakunini qo‘shadi.",
       "exportingClips": "{{total}} dan {{current}} klip eksport qilinmoqda",
       "archiveTooLarge": "Yuklab olish hajmi 512 MiB dan oshadi. Kamroq kliplarni eksport qiling yoki pastroq piksellar sonini tanlang.",
-      "gifHint": "Sado yo'q aylantiruvchi animatsiya. 60 soniyagacha, 640 piksel va 15 fps. Logotingizni yakuniy qismida o'z ichiga oladi.",
       "gifTooLong": "Vaqt jadvalini 60 soniya yoki undan kamroq vaqtga qisqartiring yoki MP4 yoki WebM ni tanlang.",
       "format": "Fayl turi",
       "png": "PNG tasviri",
@@ -10174,21 +10149,6 @@
       "empty": "Avval dizayningizga biror narsa qo'shing.",
       "duration": "Davomiyligi: {{value}}s",
       "resolution": "Hajmi",
-      "cropMarks": "- Kesish chizig'i va chetga qarshi masofa",
-      "documentImageQuality": "- Sahifa rasmi detali",
-      "filenameHint": "- O'chirib qo'yish uchun default nomlarni qoldiring. {title}, {name}, {section}, {page} yoki {sahifa:3} ni qo'shing. Qayta ishlatilgan nomlar sahifa-raqamni qo'shadi.",
-      "filenamePattern": "- Sahifa fayl nomi shabloni",
-      "findSection": "- Qidirish bo'limi",
-      "jpegQuality": "- JPEG sifati",
-      "noSections": "- Qidiruv bo'limi mavjud emas",
-      "notesText": "- Presenter yozuvlari (.txt)",
-      "pageBookmarks": "- Sahifa nomi kitobxonlari",
-      "pageOrderHint": "- Sahifalar kirish tartibi bo'yicha keladi. 3,1-2 dan boshlash uchun 3, 5-1 dan boshlash uchun 5-1 kabi. Repetitiv sahifa raqamlari bir marta ko'rsatiladi.",
-      "pdf": "- PDF hujjat",
-      "pptx": "- PowerPoint ko'rsatuvi",
-      "pptxHint": "- Har bir sahifa bitta diapositivga aylanadi, presenter yozuvlari va linklar bilan.",
-      "section": "- Atamali bo'lim",
-      "transparent": "- To'liq muvozanat",
       "nle": "Premiere / Final Cut / Resolve (XML)",
       "nleHint": "Vaqt shkalangizni FCPXML va Premiere XML ko'rinishida hamda barcha media fayllar bilan ZIP qilib yuklab oladi, shunda tahrirni Premiere Pro, Final Cut Pro yoki DaVinci Resolve'da yakunlashingiz mumkin. Matn markerlarga aylanadi; effektlar Riftn'da qoladi."
     },
@@ -10216,7 +10176,6 @@
       "show": "Ko'rsatish",
       "text": "Matn",
       "unlock": "Qulfdan chiqarish",
-      "applyNames": "- Atamalarni qo'shish",
       "batchNames": "Tanlangan qatlamlarga nom bering",
       "grouped": "Gruppa",
       "lockedSkipped": "{{count}} bloklangan qatlamlar",
@@ -10662,7 +10621,6 @@
       "clearFilters": "Filtrlarni tozalash",
       "compact": "Ixcham raqamlar",
       "dataOrder": "Toifa tartibi",
-      "dateAxisHint": "Birinchi ma’lumotlar ustunida ISO sanalari (2026-01-31) yoki UTC vaqt belgilari (2026-01-31T14:30Z) dan foydalaning. Pozitsiyalar o‘tgan vaqtni, shu jumladan bo‘shliqlarni ham aks ettiradi. Sana va vaqt yorliqlari har bir qurilmada UTC vaqtidan foydalanadi. Chegaralar barcha ma’lumotlarni ko‘rinadigan holda saqlab, shkalani kengaytiradi.",
       "dateFormat": "Sana yorlig‘i formati",
       "dateLocale": "Sana lokali",
       "decimals": "O‘nli xonalar",
@@ -11055,13 +11013,11 @@
       "solidBackground": "Sahifa foni sifatida birinchi rangdan foydalaning"
     },
     "fonts": {
-      "target": "Almashtiriladigan shrift",
       "count": "{{count}} shriftlari topildi. Ro'yxatni toraytirish uchun qidiruv o'tkazing.",
       "next": "Keyingi shriftlar",
       "previous": "Oldingi shriftlar",
       "replaceDesign": "Ushbu dizayn bo'ylab shriftni almashtiring",
-      "search": "Shriftlarni qidirish",
-      "source": "Almashtiriladigan shrift"
+      "search": "Shriftlarni qidirish"
     },
     "frames": {
       "title": "Foto ramka"
@@ -11437,7 +11393,6 @@
     "selectionShadows": {
       "apply": "Oynakni qo'llash",
       "colour": "Oynak rangi",
-      "hint": "Tanlangan oldingi chizmalar uchun bitta o'zgartirishda qo'llaniladi. Burish va siljishlar 1080p standart o'lchovi asosida ishlatiladi.",
       "mixed": "Tanlangan qatlamlarda turli oynaklar mavjud.",
       "remove": "Oynaklarni olib tashlash",
       "title": "Tanlov uchun oynaklar ({{count}})"
@@ -11672,7 +11627,6 @@
       "diffusion": "Tarqalish",
       "saving": "Kadr tayyorlanmoqda…",
       "useFrame": "Render qilingan kadrni kadr namunasi sifatida ishlatish",
-      "frameHint": "320 × 180 PNG yaratadi va uni shu kadr namunalariga qo'shadi. Yaratishdan oldin namunalar chegarasi va model narxini ko'rib chiqing.",
       "frameName": "Sahna maydoni kadri"
     },
     "clipFix": {
@@ -11776,8 +11730,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Kerakli 3D obyektni tasvirlab bering",
-      "queued": "3D obyektingiz yaratilmoqda. U Yaratilganlar bo'limida paydo bo'ladi.",
-      "note": "3D obyektlar Media'ga shaffof fonli qisqa aylanuvchi klip sifatida keladi."
+      "queued": "3D obyektingiz yaratilmoqda. U Yaratilganlar bo'limida paydo bo'ladi."
     },
     "behind": {
       "action": "Matn odam orqasida",
@@ -12432,7 +12385,6 @@
     "layerNumber": "{{number}}-qatlam",
     "priceRetry": "Narxni tasdiqlab bo'lmadi. Narxni ko'rib chiqib, qayta urinib ko'ring.",
     "avatarTitle": "Gapiruvchi portret",
-    "avatarRequirements": "Kvadrat PNG portret, 512–2048 piksel, 5 MB gacha. Mono 24 kHz 16-bit PCM WAV, 5–30 soniya. Oxirgi soniya ulushi sukunat bilan to'ldiriladi.",
     "avatarPortrait": "Portret PNG tanlash",
     "avatarAudio": "Nutq WAV tanlash",
     "avatarPermission": "Menda bu portretni jonlantirish va bu audiodan foydalanish uchun ruxsat bor.",
@@ -12465,7 +12417,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Uzaytirish uchun bitta manba klip biriktiring.",
     "extensionSeconds": "+{{seconds}} soniya yangi kadr",
-    "extensionHelp": "Manba klipingizni taxminan to'rt soniyalik yangi qism bilan qaytaradi. Natija 720p gacha, 24 fps da o'lchamlanadi. Uzaytirish uchun yangi audio yaratiladi.",
     "extensionForward": "Manba klipdan keyin taxminan to'rt soniya qo'shish",
     "extensionBackward": "Manba klipdan oldin taxminan to'rt soniya qo'shish",
     "expandDescription": "Rasmning yangi chegaralarini yaratish. Ixtiyoriy inglizcha prompt; bitta manba rasm.",
@@ -12480,7 +12431,6 @@
       "progress": "{{total}} ta bilim tekshiruvidan {{completed}} tasi o'tildi",
       "check": "Javobni tekshirish",
       "correct": "Bilim tekshiruvi o'tildi",
-      "retry": "Qayta urinib ko'ring. Yuqoridagi darsni qayta ko'rib chiqing.",
       "exerciseTitle": "Amaliy mashq",
       "exerciseHint": "O'z studiya ish maydoningizda tahrirlanadigan namunani oching. Qoralamani ochish bepul; yaratish uchun sizning tekshiruvingiz va alohida narx kerak. Yaratishdan oldin namunani tahrirlang.",
       "openExercise": "Mashq qoralamasini ochish",
@@ -13798,7 +13748,6 @@
     "aiImagesDetail": "Barcha modellar, barcha uslublar",
     "aiVideoLabel": "Oyiga 20 soniya sunʼiy intellekt videosi",
     "aiVideoDetail": "Postlar va shorts uchun kliplar yarating",
-    "fiveSeatsLabel": "20 tagacha @foydalanuvchi nomlari",
     "fiveSeatsDetail": "Riftndagi har kimni taklif qiling",
     "perksPerSeatLabel": "Har bir o‘rindiq uchun to‘liq Qo‘shimcha imtiyozlar",
     "perksPerSeatDetail": "Har bir aʼzo o‘z kvotalariga ega bo‘ladi",
@@ -14132,7 +14081,6 @@
     "tests": {
       "tip": "Maslahat",
       "follow": "Kuzatib boring",
-      "subscribe": "Obuna bo'lish",
       "share": "Ulashish",
       "join": "Qo'shiling"
     },
@@ -14263,8 +14211,7 @@
       },
       "audiences": {
         "everyone": "Hamma",
-        "followers": "Kuzatuvchilar",
-        "subscribers": "Obunachilar"
+        "followers": "Kuzatuvchilar"
       },
       "actionTypes": {
         "wheel": "G'ildirakni aylantiring",

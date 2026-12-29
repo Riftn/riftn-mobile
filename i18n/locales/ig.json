@@ -1853,7 +1853,6 @@
     "65f9597a741f": "Maka ọkwa ị na-akwụ ụgwọ iji lelee (pay-per-view), eriri ndụ (live ribbon) na-egosi mmadụ ole azụrụla ohere ilele ya.",
     "6611b6805965": "E mechiela ntuli aka",
     "674c9031cb7a": "Best-na-klas ederede na esereese",
-    "6818215dba2d": "Ọnụ Ọgụ Ọrụ",
     "68845e302faf": "Kewapụta egwu",
     "699830e56105": "E gbochiri njikọ obere akpa. Pịa Jikọọ Obere Akpa ka ijikọọ ọzọ.",
     "6a5216300cb9": "Ihe odide na-agbanyụ",
@@ -2045,7 +2044,6 @@
     "4dfe412f5171": "Okwu-na-Text",
     "ad2cbb28a08f": "Onye debanyere aha naanị",
     "adad75f48d49": "Vootu mmegide",
-    "ae16d3d53b5c": "/editọ",
     "ae644a180614": "Nkwalite ogologo, ederede asụsụ dị iche iche, na ndozi na-echekwa njirimara",
     "af4707aebdfa": "OpenAI",
     "b0dd0a526e86": "Enyefela nyocha",
@@ -2198,7 +2196,6 @@
     "e3be5bc43d91": "Pin post n'elu profaịlụ gị ka ndị ọbịa hụ ya na mbụ.",
     "e3df893ed812": "E biputere nyocha",
     "e3e2d15aa3c2": "Lelee na Explorer",
-    "e3e81d3d76cf": "Ọnụ Ọgụ Ọrụ",
     "e4ee35029d20": "Wepụ gaa n'ihu {{value1}} sekọnd",
     "e54d786a7b76": "Cross-Chain obere akpa",
     "e585737a1d8e": "Anya",
@@ -2249,7 +2246,6 @@
     "f4e93d19a0fc": "E zigaala ngwa",
     "f4eab5052f27": "Ihe nke Ọhia",
     "f508a0cf129e": "Fast ọgbọ, oké mma",
-    "f53b52ad6d21": "/APP",
     "f593a11d4a56": "Isiokwu dị n'okpuru",
     "f5d57264900f": "Imeela — e debere ngalaba ahụ maka onye ọ bụla",
     "f5f8313a3e8f": "Gosi Ihe Mbụ",
@@ -2293,7 +2289,6 @@
     "0c820caf16c0": "Ọ dịghị bio ma",
     "0de0253da6f1": "Emepụtara ihe omume",
     "0e9161011702": "Ịhụchalụ",
-    "12a7c0529934": "/docs/na-malite-amalite",
     "14c5558a8cd9": "Enweghị transcript ọkụ",
     "155f816c0407": "Nyefee",
     "1603d5423679": "Ihe emelitere",
@@ -2706,7 +2701,6 @@
     "needBody_one": "{{count}} ọzọ agwa na-aga",
     "needBody_other": "{{count}} ihe odide ndị ọzọ ga-aga",
     "textSize": "Okwu nke ukwu",
-    "changeCover": "Gbanwee okwu",
     "removeCover": "Gbanwee okwu",
     "addCover": "Gbanwee okwu",
     "coverHint": "Ọ nọ n'elu isiokwu gị ma bụ foto ndị mmadụ na-ahụ mgbe e kesara ya",
@@ -3239,7 +3233,6 @@
     "gasActive": "Na-arụ Ọrụ",
     "gasOff": "Gbanyụọ",
     "gasSponsoredDesc": "Ụgwọ ka ngwa ahụ na-akwụ",
-    "gasImportedDesc": "Adịghị maka akaụntụ ebubata",
     "dataSaver": "Onye Nchekwa Data",
     "dataSaverDesc": "Belata ojiji onyonyo & vidiyo",
     "highQualityImages": "Foto dị elu",
@@ -3954,9 +3947,7 @@
     "messagePinned": "Akwụdorola ozi",
     "messageUnpinned": "Ewepụla ozi",
     "createPoll": "Mepụta Ntuli Aka",
-    "poll": "Ntuli Aka",
     "pollCreated": "E mepụtala ntuli aka",
-    "vote": "Ntuli Aka",
     "voteRecorded": "E dekọrọ ntuli aka",
     "pollClosed": "E mechiri ntuli aka",
     "endsIn": "Na-agwụ {{time}}",
@@ -4281,7 +4272,6 @@
   },
   "leaderboard": {
     "title": "Ndepụta Ọkwa",
-    "subtitle": "Na-emelite onwe ya kwa nkeji 5",
     "holdings": "Njide",
     "spent": "Mefuru",
     "earned": "Nwetara",
@@ -4757,7 +4747,6 @@
     "pairCodeExpired": "Koodu ahụ emebiela. Jụọ TV maka nke ọhụrụ.",
     "signedInOnTv": "Banye na gị na TV",
     "pairRefused": "Jụrụ",
-    "pairIntro": "Mepee Riftn na telivishọn gị wee detuo koodu ọ na-egosi ebe a.",
     "pairNotFound": "O nweghị telivishọn na-echere na koodu ahụ. O nwere ike ịbụ na ọ kwụsịrị — jụọ TV maka nke ọhụrụ.",
     "wantsToSignIn": "ọ chọrọ ịbanye dịka gị",
     "pairWarning": "Naanị kwado nke a ma ọ bụrụ na ọ bụ telivishọn ị na-ele ugbu a. Ịkwado ihe ịrịba ama onye ọ bụla na-ejide koodu ahụ n 'ime akaụntụ gị. Ọ ga-enwe ike ilele, dị ka ma soro — ọ gaghị emefu, ma ị nwere ike ịdebanye ya oge ọ bụla site na nnọkọ ndị na-arụ ọrụ.",
@@ -5034,7 +5023,6 @@
       "hideActivity": "Igbo: Ịnwere onye na-eme ihe n'ụlọ",
       "instructions": "Agent ntụziaka",
       "latestActivity": "Gosi ihe omume 100 kachasị ọhụrụ.",
-      "limits": "Otu kwa ụbọchị post na ruo 3 mkpa mmasị kwa ọrụ. Ndị ọrụ niile na-ekerịta oghere post nkeji 20. Foto na-eji nkụnye eji isi mee enyo; vidiyo chọrọ onyonyo mkpuchi. E nwere ihe karịrị 500 ihe odide. Ọ dịghị gas ma ọ bụrụ na minting; ide nwere ike iji Ebe E Si Nweta.",
       "list": "Ọrụ",
       "mode": "Móòdù ọrụ",
       "next": "Na-esote ọsọ: {{time}}",
@@ -5085,7 +5073,6 @@
         "categoryAll": "Ige niile",
         "categoryChoose": "Họrọ ige",
         "categoryHint": "Tinye aha ụdị ọ bụla nkewapụrụ site na commas, ruo 20. A post nwere ike dakọtara ọ bụla họrọ Atiya. Hapụ ihe efu maka mmadụ niile.",
-        "categoryPlaceholder": "Kpọmkwem udi aha",
         "dislike": "Enweghị mmasị",
         "filterHelp": "Hapụ nzacha n 'efu maka ọkwa niile.",
         "last1h": "Oge awa ikpeazụ",
@@ -5710,7 +5697,6 @@
     "unlisted": "Edepụtaghị",
     "private": "Nkeonwe",
     "privateDesc": "Naanị gị nwere ike ịhụ",
-    "mintToGenerate": "Mint post a iji mepụta ngalaba a",
     "mintPost": "Mint post a",
     "categories": "Udi",
     "copied": "E depụtaghachila",
@@ -6355,8 +6341,7 @@
       "any": "Nha ọ bụla",
       "enabled": "Biputa ọkwa ịzụta",
       "minUsd": "Ịzụta kacha nta a ga-ebiputa",
-      "noToken": "Jikọọ token site n'isi otu (dezie, wee Ticker) ma ịzụta ọ bụla ga-apụta na nkata a.",
-      "unsupported": "${{symbol}} dị na chain ma ọ bụ ụdị pool bọọt ịzụta anaghị ele anya ugbu a. Ndị a na-akwado: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism na Avalanche (pool ụdị Uniswap v2/v3)."
+      "noToken": "Jikọọ token site n'isi otu (dezie, wee Ticker) ma ịzụta ọ bụla ga-apụta na nkata a."
     }
   },
   "work": {
@@ -6424,7 +6409,6 @@
       "contract": "Nkwekọrịta"
     },
     "units": {
-      "shill": "nkwupụta",
       "clipping": "nlele 1,000",
       "contract": "ọrụ"
     },
@@ -7530,7 +7514,6 @@
     "noteTwitch": "Naanị ego mgbasa ozi — agụnyeghị subs na bits, nke na-abụkarị oke buru ibu.",
     "noteTiktok": "Creator Rewards. A maara ya nke ọma maka ịdị ala kwa nlele; ogo ka ọ bụ usoro ahụ niile.",
     "noteReels": "Mmemme bonus bụ naanị site na ọkpụkpọ òkù ma mechie ugboro ugboro.",
-    "footnote": "Ọnụ ọgụgụ asọmpi bụ atụmatụ sitere na oke ụlọ ọrụ ebipụtara, ọ bụghị ụgwọ akwụ ụgwọ akwadoro — ezigbo RPM dị iche iche site na niche, mba ndị na-ege ntị na oge elele, yabụ dezie ọnụego ọ bụla ka ọ dabara ihe ị na-enweta n'ezie. Riftn ọnụọgụ bụ ego ntipịa gị n'ezie gbanwere na ọnụahịa token dị ndụ, ma ewepụghị ndenye aha, PPV na ire ụlọ ahịa. A na-agbakọta echiche site na posts 100 gị kacha ọhụrụ.",
     "tokenAmount": "{{amount}} tokenịị"
   },
   "sessions": {
@@ -8306,7 +8289,6 @@
     "detailsLabel": "Nkọwa onyinye Watch2Earn"
   },
   "poster": {
-    "format": "Ụdị",
     "style": "Ụdị",
     "logo": "Akara",
     "headline": "Isiokwu",
@@ -8627,7 +8609,6 @@
     "aboutTokenTitle": "Riftn Token",
     "aboutTokenBody": "A na-eji akara maka ndenye aha na ndị okike, inye ndị na-agbasa ozi ego, ma ọ bụ imeghe ọdịnaya. Ka ị na-ejide ọtụtụ ihe, ka obere ụgwọ gị na-adị, ma ka ị na-emeghe ike karịa dị ka nkwalite usoro oge na akara nkwado.",
     "aboutInstantTitle": "Ịkwụ ụgwọ ozugbo",
-    "aboutInstantBody": "Iji Stripe, ị nwere ike ịzụta akara ozugbo na enweghị nsogbu n'ime akaụntụ ọ bụla ị banyere. Riftn na-eme ka akara dị mfe ma maka mmadụ niile. Ọ bụrụ na ịchọrọ nkwado ọzọ, naanị pụta na mkparịta ụka obodo anyị dị ndụ 24/7 ma rịọ nkwado nchịkwa.",
     "aboutSecureTitle": "Ụzọ nchekwa",
     "aboutSecureBody": "A na-ezochi nkọwa ịkwụ ụgwọ niile ma Stripe na-ejikwa ha n'enweghị nsogbu. Anyị enweghị ike ịnweta ma ọ bụ chekwaa ozi gị dị mkpa ma ọ bụ nkọwa kaadị gị, na-enye gị obi iru ala zuru oke.",
     "transfersSummary": "Nchịkọta Mfefe",
@@ -9293,7 +9274,6 @@
       "spartans": "Mgbidi agha na-ejegharị n'elu iyi ahụ.",
       "party": "Confetti na-efegharị ma bọl disko na-ada.",
       "gold3": "Ihuenyo ahụ na-aghọ ọlaedo ma mkpụrụ ego na-ezo maka sekọnd 3.",
-      "gold10": "Ihuenyo ahụ na-aghọ ọlaedo ma mkpụrụ ego na-ezo maka sekọnd 10.",
       "ultimate": "Ememe ọ bụla n'otu oge — ọlaedo, confetti, mkpụrụ ego na ihe nrite."
     },
     "ttsLabel": "Kwuo ihe n 'olu dara ụda",
@@ -10134,7 +10114,6 @@
       "rangeHint": "Onye ọ bụla faịlụ tinye a 2.2-abụọ Riftn agwụcha.",
       "exportingClips": "Mbupụ clip {{current}} nke {{total}}",
       "archiveTooLarge": "Ọnụ ọgụgụ kasị elu bụ 512 MB. Export ole na ole mkpachị ma ọ bụ họrọ a ala mkpebi.",
-      "gifHint": "Looping animation na-enweghị ụda. Ruo 60 sekọnd, 640 pikselụ na 15 fps. Gụnyere gị logo agwụcha.",
       "gifTooLong": "Wepụ usoro iheomume ka 60 sekọnd ma ọ bụ obere, ma ọ bụ họrọ MP4 ma ọ bụ WebM.",
       "format": "Ụdị faịlụ",
       "png": "PNG onyonyo",
@@ -10613,7 +10592,6 @@
       "valueFormat": "Nhazi uru",
       "bubbleYColumn": "Uru Y sitere na",
       "categoryCase": "Kwekọọ ikpe udi kpọmkwem",
-      "dateAxisHint": "Jiri ụbọchị ISO (2026-01-31) ma ọ bụ akara oge UTC (2026-01-31T14:30Z) na kọlụm data mbụ. Ọnọdụ na-egosipụta oge gafere, gụnyere oghere. Ụbọchị na akara oge na-eji UTC na ngwaọrụ ọ bụla. Oke na-agbatị ọnụ ọgụgụ ahụ mgbe ị na-edobe data niile ka ọ pụta ìhè.",
       "applyDateBounds": "Bido usoroiheomume",
       "applyImportedStyle": "Igbo:",
       "applyReference": "Banye n 'ahịrị a tụrụ atụ",
@@ -11406,7 +11384,6 @@
     "selectionShadows": {
       "apply": "Tinye onyinyo",
       "colour": "Ụcha onyinyo",
-      "hint": "Ọ na-emetụta ihe osise a họọrọ n 'ihu n' otu nhazi. Blur na offsets na-eji nchịkọta akụkọ nke 1080p.",
       "mixed": "N 'ígwé a họọrọ nwere onyinyo dị iche iche.",
       "remove": "Wepụ onyinyo",
       "title": "Onyinyo maka nhọrọ ({{count}})"
@@ -11641,7 +11618,6 @@
       "diffusion": "Mgbasa",
       "saving": "Na-akwadebe frame…",
       "useFrame": "Jiri frame a rendere dị ka ntụaka shot",
-      "frameHint": "Ọ na-emepụta PNG 320 × 180 ma tinye ya na ntụaka shot a. Lelee oke ntụaka na ọnụahịa model tupu imepụta.",
       "frameName": "Frame ogbo ihe nkiri"
     },
     "clipFix": {
@@ -11745,8 +11721,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Kọwaa ihe 3D ị chọrọ",
-      "queued": "Na-ewu ihe 3D gị. Ọ ga-abata na taabụ Generations.",
-      "note": "Ihe 3D na-abata na Mgbasa dị ka klipụ mkpụmkpụ na-agba gburugburu nwere azụ a na-ahụ ihe gafere."
+      "queued": "Na-ewu ihe 3D gị. Ọ ga-abata na taabụ Generations."
     },
     "behind": {
       "action": "Ederede n'azụ mmadụ",
@@ -12365,7 +12340,6 @@
       "empty": "Enweghị ihe e kere ugbu a"
     },
     "avatarTitle": "Foto na-ekwu okwu",
-    "avatarRequirements": "Foto PNG square, pixels 512–2048, ruo 5 MB. Mono 24 kHz 16-bit PCM WAV, sekọnd 5–30. A na-eji ịgbachi nkịtị jupụta akụkụ ikpeazụ nke sekọnd.",
     "avatarPortrait": "Họrọ foto PNG",
     "avatarAudio": "Họrọ WAV okwu",
     "avatarPermission": "Enwere m ikike ime ka foto a mee mkpali na iji ụda a.",
@@ -12398,7 +12372,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Tinye otu klipụ isi iji gbatịa.",
     "extensionSeconds": "+{{seconds}}s ihe onyonyo ọhụrụ",
-    "extensionHelp": "Ọ na-eweghachi klipụ isi gị na ihe dị ka sekọnd anọ ọhụrụ. A na-agbanwe nha mmepụta ruo 720p na 24 fps. A na-emepụta ụda ọhụrụ maka ngbatị ahụ.",
     "extensionForward": "Tinye ihe dị ka sekọnd anọ mgbe klipụ isi gị gasịrị",
     "extensionBackward": "Tinye ihe dị ka sekọnd anọ tupu klipụ isi gị",
     "expandDescription": "Mepụta oke foto ọhụrụ. Prompt Bekee bụ nhọrọ; otu foto isi.",
@@ -12413,7 +12386,6 @@
       "progress": "Nlele ihe ọmụma {{completed}} n'ime {{total}} gafere",
       "check": "Lelee azịza",
       "correct": "Nlele ihe ọmụma gafere",
-      "retry": "Nwaa ọzọ. Gụghachi ihe ọmụmụ dị n'elu.",
       "exerciseTitle": "Mmega bara uru",
       "exerciseHint": "Mepee ihe atụ a pụrụ idezi na ebe ọrụ studio gị. Imepe draftụ bụ n'efu; imepụta chọrọ nlele gị na ọnụahịa nke ya. Dezie ihe atụ ahụ tupu imepụta.",
       "openExercise": "Mepee draftụ mmega",
@@ -14154,7 +14126,6 @@
       "speed": "Ọsọ",
       "slow": "Nwayọọ",
       "normal": "Nkịtị",
-      "fast": "Ọsọ",
       "showStreak": "Gosi usoro nke izuụka"
     },
     "obs": {
@@ -14886,8 +14857,6 @@
     "topic": {
       "music": "Egwu",
       "art": "Nka",
-      "gaming": "Egwuregwu",
-      "sports": "Egwuregwu",
       "comedy": "Ihe ọchị",
       "film": "Igwe onye na ihe nkiri",
       "food": "Nri",

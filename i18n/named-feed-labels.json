@@ -210,7 +210,7 @@
     "moderate": "ניהול"
   },
   "hi": {
-    "pulse": "नाड़ी",
+    "pulse": "पल्स",
     "motion": "मोशन",
     "echo": "एको",
     "moderate": "मॉडरेट"
@@ -240,7 +240,7 @@
     "moderate": "Մոդերացիա"
   },
   "id": {
-    "pulse": "Denyut nadi",
+    "pulse": "Denyut",
     "motion": "Gerakan",
     "echo": "Echo",
     "moderate": "Moderasi"
@@ -432,10 +432,10 @@
     "moderate": "Moderate"
   },
   "pl": {
-    "pulse": "Tętno",
+    "pulse": "Puls",
     "motion": "Ruch",
     "echo": "Echo",
-    "moderate": "Moderuj"
+    "moderate": "Moderacja"
   },
   "pt": {
     "pulse": "Pulso",
@@ -618,7 +618,7 @@
     "moderate": "Moderatsiya"
   },
   "vi": {
-    "pulse": "Mạch",
+    "pulse": "Nhịp",
     "motion": "Chuyển động",
     "echo": "Echo",
     "moderate": "Kiểm duyệt"

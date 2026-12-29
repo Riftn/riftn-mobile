@@ -72,19 +72,19 @@ beforeEach(() => {
 
 const boost = { key: 'boost', label: 'Boost', summary: 'Boost a post', tier: 'Crab', unlocked: true, available: true };
 
-it('localizes English API labels in Turkish, including the orbit and badge ladder', () => {
+it('keeps power names as names and localizes the rest in Turkish, including the orbit and badge ladder', () => {
   mockLanguage = 'tr-TR';
   mockStatus = { tier: 'Tiger Shark', badgeBalance: 0, boostsLeft: 2, bookings: [], powers: [
     { ...boost, key: 'signal_flare', label: 'Signal Flare', summary: 'One notification to your followers about one post.', tier: 'Octopus' },
   ] };
 
   const view = render(<SuperPowersScreen />);
-  expect(view.getByLabelText('Sinyal Fişeği')).toBeTruthy();
+  expect(view.getByLabelText('Signal Flare')).toBeTruthy();
   expect(view.getByText('Kaplan Köpekbalığı')).toBeTruthy();
   expect(view.getByText('Yengeç')).toBeTruthy();
   expect(view.getByText('Hayalet Istakoz')).toBeTruthy();
   expect(view.getByText('superpowers.unlocksAt Ahtapot')).toBeTruthy();
-  expect(view.getByText('Takipçilerine bir gönderi hakkında tek bir bildirim gönder.')).toBeTruthy();
+  expect(view.getByText('Takipçilerine bir gönderi hakkında tek bir bildirim gönderir.')).toBeTruthy();
 });
 
 it.each(['Crab', null])('lets iOS users cancel an active boost with tier %s', tier => {

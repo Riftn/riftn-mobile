@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { appLocale } from "../libs/date.util";
 import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, ScenePane, useFlatPage, useSideGap, usePageTop } from "../components/page/PageKit";
@@ -52,7 +53,7 @@ function formatTokens(tokens: number): string {
 
 /** A UTC day (YYYY-MM-DD) in the reader's own date format. */
 function formatDay(day: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(appLocale(), { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 }
 
 function formatBytes(bytes: number): string {

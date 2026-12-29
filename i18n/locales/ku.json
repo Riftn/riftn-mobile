@@ -865,8 +865,6 @@
       "theirDiscard": "bigire",
       "drawPile": "Ji girikê bikişîne",
       "pile": "girîk",
-      "discard": "Avêtin",
-      "yourDiscard": "bavêje",
       "waitingForPlayers": "Li benda lîstikvanan e. Vexwendinê parve bike, an jî dest pê bike û bot dê cihên vala dagirin.",
       "yourTurnDraw": "Dema te ye: ji girikê bikişîne an jî kevirê li çepê bigire.",
       "yourTurnPlay": "Heke dikarî keviran danê, paşê yek kevir hilbijêre û bavêje.",
@@ -1303,7 +1301,6 @@
       "3600": "1s",
       "43200": "12s",
       "86400": "1r",
-      "604800": "1h",
       "31536000": "1s",
       "view": "1 dîtin"
     },
@@ -4578,7 +4575,6 @@
     "gasActive": "Çalak",
     "gasOff": "Girtî",
     "gasSponsoredDesc": "Lêçûn ji aliyê sepanê ve tên dayîn",
-    "gasImportedDesc": "Ji bo hesabên têxistî ne berdest e",
     "dataSaver": "Teserûfa daneyan",
     "dataSaverDesc": "Bikaranîna wêne û vîdyoyê kêm bike",
     "highQualityImages": "Wêneyên kalîteya bilind",
@@ -4981,7 +4977,6 @@
     "walletBiometricDeviceLockActive": "Ev cüzdan di vê telefonê de piştrastkirina bi tilî, rû an qefla ekranê bikar tîne. Mifteyên derbasbûnê yên gerokê cuda tên sazkirin.",
     "notifyLikedRequestCompletion": "Dema daxwazeke ku min hez kiri temam bibe, min agahdar bike",
     "arrivalLook": {
-      "title": "Piştî ku tu têkevî hesabê",
       "desc": "Ew tiştê ku dema hesabê te tê barkirin, berî ku wêneya te li rûpelê xuya bibe, lê dixe. Li ser vê amûrê.",
       "trace": "Şop",
       "tune": "Guhdarî bike",
@@ -6496,7 +6491,6 @@
     "pairCodeExpired": "Ew kod qediyaye. Ji TV-yê yeka nû bixwaze.",
     "signedInOnTv": "Li ser TV-ya te têketî",
     "pairRefused": "Hat redkirin",
-    "pairIntro": "Riftn li ser televîzyona xwe veke û koda ku ew nîşan dide li vir binivîse.",
     "pairNotFound": "Tu televîzyon li benda wê kodê nîne. Dibe ku dema wê derbas bûbe — ji televîzyonê yeke nû bixwaze.",
     "wantsToSignIn": "dixwaze wekî te têkeve",
     "pairWarning": "Tenê vê bipejirîne heke ew televîzyonek be ku tu niha lê dinêrî. Pejirandin her kesê ku wê kodê di destê wî de ye dixe hesabê te. Ew ê bikaribe temaşe bike, biecibîne û bişopîne — nikare xerc bike, û tu dikarî her dem ji Danişînên çalak wê derxî.",
@@ -6779,7 +6773,6 @@
       "hideActivity": "Çalakiyê veşêre",
       "instructions": "Rêwerzên ajanî",
       "latestActivity": "100 çalakiyên dawî tên nîşandan.",
-      "limits": "Ji bo her peywirê rojê şandiyek û heta 3 ecibandinên têkildar. Hemû ajan navbereke 20 xulekî ya şandiyan parve dikin. Wêne jêrnivîsên kontrolkirî bi kar tînin; vîdyo wêneyekî bergê hewce dikin. Şandî di bin 500 tîpan de dimînin. Heta mint neyê kirin gaz tune; nivîsandin dikare krediyan bi kar bîne.",
       "list": "Peywir",
       "meta": "@{{agent}} · {{status}} · Pêvajokirî: {{total}}",
       "mode": "Moda peywirê",
@@ -6833,7 +6826,6 @@
         "categoryAll": "Hemû kategorî",
         "categoryChoose": "Kategoriyan hilbijêre",
         "categoryHint": "Navên kategoriyan bi bêhnokan ji hev veqetîne û lê zêde bike, heta 20. Şandiyek dikare bi her kategoriyeke hilbijartî re li hev bike. Ji bo hemûyan vala bihêle.",
-        "categoryPlaceholder": "Navê rast ê kategoriyê",
         "dislike": "Neecibîne",
         "filterHelp": "Ji bo hemû şandiyan parzûnan vala bihêle.",
         "last1h": "Saeta dawî",
@@ -7598,7 +7590,6 @@
     "unlisted": "Nelîstekirî",
     "private": "Taybet",
     "privateDesc": "Tenê tu dikarî vê şandiyê bibînî",
-    "mintToGenerate": "Ji bo çêkirina vê beşê, vê şandiyê mint bike",
     "mintPost": "Şandiyê mint bike",
     "categories": "Kategorî",
     "copied": "Hat kopîkirin",
@@ -8268,8 +8259,7 @@
       "any": "Her mezinahî",
       "enabled": "Hişyariyên kirînê biweşîne",
       "minUsd": "Kirîna herî piçûk a ku tê weşandin",
-      "noToken": "Ji sernavê komê tokenekê girê bide (biguherîne, paşê Ticker) û her kirîn di vê sohbetê de xuya dibe.",
-      "unsupported": "${{symbol}} li ser zincîr an cureyê poolê ye ku bota kirînê hêj naşopîne. Piştgirîkirî: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism û Avalanche (poolên bi şêweya Uniswap v2/v3)."
+      "noToken": "Ji sernavê komê tokenekê girê bide (biguherîne, paşê Ticker) û her kirîn di vê sohbetê de xuya dibe."
     },
     "catchUp": {
       "button": "Agahdarî bide min",
@@ -8350,7 +8340,6 @@
     "postJob": "Karekî biweşîne",
     "types": {
       "all": "Hemû",
-      "shill": "Şîrove",
       "clipping": "Klîpkirin",
       "contract": "Peyman"
     },
@@ -9698,7 +9687,6 @@
     "noteTwitch": "Tenê dahata reklamê — abonetî û bits tê de nînin, ku bi gelemperî para mezintir in.",
     "noteTiktok": "Creator Rewards. Ji bo her temaşeyê bi kêmbûna xwe navdar e; tevahiya modelê li ser mezinahiyê ye.",
     "noteReels": "Bernameyên bonusê tenê bi vexwendinê ne û gelek caran hatine girtin.",
-    "footnote": "Hejmarên hevrikan texmînên ji rêjeyên pîşesaziyê yên weşandî ne, ne dravdanên pîvandî — RPM-a rastîn li gorî qad, welatê temaşevanan û dema temaşekirinê pir diguhere, ji ber vê her rêjeyê biguherîne da ku bi dahata te ya rastîn re li hev bê. Hejmara Riftn dahata te ya rastîn a bexşîşan e ku bi bihaya zindî ya tokenê hatiye guhertin, û abonetî, PPV û firotinên firoşgehê nagire nav xwe. Temaşe ji 100 şandiyên te yên herî dawî tên berhevkirin.",
     "tokenAmount": "{{amount}} token"
   },
   "sessions": {
@@ -10864,7 +10852,6 @@
     "aboutTokenTitle": "Tokena Riftn",
     "aboutTokenBody": "Token ji bo abonebûna afirîneran, bexşîşdayîna weşangeran an vekirina naverokê têne bikaranîn. Çiqas zêdetir hebin, lêçûnên te ewqas kêmtir dibin û tu ewqas zêdetir superhêzan vedikî, wek xurtkirina trendên demnameyê û nîşanên piştrastkirinê.",
     "aboutInstantTitle": "Dravdanên tavilê",
-    "aboutInstantBody": "Bi Stripe, tu dikarî tokenan tavilê û bê kêşe bikirî, li her hesabê ku tê de têketî yî. Riftn tokenan ji bo her kesî hêsan dike. Heke pêdiviya te bi piştgiriyeke zêdetir hebe, tenê têkeve sohbeta civakê ya zindî ya 24/7 û ji rêveberan piştgiriyê bixwaze.",
     "aboutSecureTitle": "Deriyê ewle",
     "aboutSecureBody": "Hemû hûrguliyên dayînê têne şîfrekirin û ji aliyê Stripe ve bi ewlehî têne pêvajokirin. Em nikarin xwe bigihînin agahiyên te yên hesas an hûrguliyên kartê û wan tomar bikin, ev jî aramiya herî mezin dide te.",
     "transfersSummary": "Kurteya veguhastinan",
@@ -11595,7 +11582,6 @@
       "spartans": "Dîwarekî mertalan di nav weşanê re dimeşe.",
       "party": "Konfetî difirin û topeke dîskoyê dadikeve.",
       "gold3": "Ekran zêrîn dibe û 3 çirkeyan pere dibarin.",
-      "gold10": "Ekran zêrîn dibe û 10 çirkeyan pere dibarin.",
       "ultimate": "Hemû pîrozbahî bi carekê — zêr, konfetî, pere û kûpayek."
     },
     "ttsLabel": "Tiştekî bi dengekî bilind bêje",
@@ -12108,7 +12094,6 @@
       "diffusion": "Belavbûn",
       "saving": "Wêne tê amadekirin…",
       "useFrame": "Wêneya renderkirî wek referansa dîmenê bi kar bîne",
-      "frameHint": "PNG ya 320 × 180 diafirîne û li referansên dîmenê zêde dike. Berî afirandinê sînorê referansan û bihayê kontrol bike.",
       "frameName": "Wêneya dîmenê"
     },
     "film": {
@@ -12506,7 +12491,6 @@
       "rangeHint": "Her pel dawiyeke Riftn a 2.2 saniyeyî zêde dike.",
       "exportingClips": "Klîpa {{current}} ji {{total}} tê derxistin",
       "archiveTooLarge": "Daxistin ji 512 MiB derbas dibe. Klîpên kêmtir derxe an çareseriyeke nizmtir hilbijêre.",
-      "gifHint": "Anîmasyoneke dubarebûyî bê deng. Heta 60 saniye, 640 pîksel û 15 fps. Dawiya logoya te jî tê de ye.",
       "gifTooLong": "Demxêzê heta 60 saniyeyan an kêmtir kurt bike, an MP4 an WebM hilbijêre.",
       "format": "Cureyê pelê",
       "png": "Wêneyê PNG",
@@ -12997,7 +12981,6 @@
       "clearFilters": "Parzûnan pak bike",
       "compact": "Hejmarên kurtkirî",
       "dataOrder": "Rêza kategoriyan",
-      "dateAxisHint": "Di stûna daneyan a yekem de dîrokên ISO (2026-01-31) an mohrên demê yên UTC (2026-01-31T14:30Z) bikar bîne. Cih dema derbasbûyî nîşan didin, valahî jî tê de. Dîrok û etîketên demê li ser her cîhazê UTC bikar tînin. Sînor pîvanê fireh dikin û hemû daneyan xuya dihêlin.",
       "dateFormat": "Formata etîketa dîrokê",
       "dateLocale": "Herêma dîrokê",
       "decimals": "Cihên desîmal",
@@ -13778,7 +13761,6 @@
     "selectionShadows": {
       "apply": "Siyê bicîh bîne",
       "colour": "Rengê siyê",
-      "hint": "Bi yek guherandinê li ser berhemên pêşplanê yên hilbijartî tê sepandin. Şêlûbûn û guhastin pîvana referansê ya 1080p a edîtorê bikar tînin.",
       "mixed": "Siyên tebeqeyên bijartî cuda ne.",
       "remove": "Siyan rake",
       "title": "Siyên ji bo hilbijartinê ({{count}})"
@@ -14062,8 +14044,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Tiştê 3D yê ku tu dixwazî rave bike",
-      "queued": "Tiştê te yê 3D tê çêkirin. Ew dikeve taba Çêkirinan.",
-      "note": "Tiştên 3D wek klîpeke kurt a dizivire bi paşxaneyeke zelal dikevin Medyayê."
+      "queued": "Tiştê te yê 3D tê çêkirin. Ew dikeve taba Çêkirinan."
     },
     "behind": {
       "action": "Nivîs li pişt kesî",
@@ -14244,7 +14225,6 @@
     "expandPromptHint": "Yek wêneyî pêve bike û rêjeya wê ya nû ya dîmenê hilbijêre. Prompta bi Îngilîzî vebijarkî ye.",
     "extensionBackward": "Nêzîkî çar çirkeyan berî klîpa xwe ya çavkaniyê zêde bike",
     "extensionForward": "Nêzîkî çar çirkeyan piştî klîpa xwe ya çavkaniyê zêde bike",
-    "extensionHelp": "Klîpa te ya çavkaniyê bi nêzîkî çar çirkeyên nû vedigerîne. Encam heta 720p bi 24 fps tê mezinkirin. Ji bo beşa zêdekirî dengê nû tê çêkirin.",
     "extensionNeedsClip": "Ji bo dirêjkirinê klîpeke çavkaniyê pê ve bike.",
     "extensionSeconds": "+{{seconds}}s dîmenên nû",
     "fileTooLarge": "Ew pel ji 100 MB mezintir e. Yekî kurttir an piçûktir bikar bîne.",
@@ -14293,7 +14273,6 @@
       "lessons": "Ders",
       "openExercise": "Reşnivîsa rahênanê veke",
       "progress": "{{completed}} ji {{total}} testên zanînê derbas bûn",
-      "retry": "Dîsa biceribîne. Dersa li jor dîsa bixwîne.",
       "title": "Dersên afirîneran"
     },
     "loop": "Dubarekirin",
@@ -14808,7 +14787,6 @@
     },
     "priceRetry": "Biha nehat piştrastkirin. Bihayê binirxîne û dîsa biceribîne.",
     "avatarTitle": "Portreya diaxive",
-    "avatarRequirements": "Portreya PNG ya çargoşe, 512–2048 pîksel, heta 5 MB. WAV ya mono 24 kHz 16-bit PCM, 5–30 çirke. Beşa dawî ya çirkeyê bi bêdengiyê tê dagirtin.",
     "avatarPortrait": "Portreya PNG hilbijêre",
     "avatarAudio": "WAV ya axaftinê hilbijêre",
     "avatarPermission": "Destûra min heye ku vê portreyê biliviyînim û vî dengî bikar bînim.",
