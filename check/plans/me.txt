@@ -1,0 +1,6 @@
+-home | wait 20 ; link dehub://app ; wait 12 ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 300 360 1300 150 ; wait 5
+-me1 | link dehub://app?bench=maldoteth ; wait 18 ; shot m1 ; swipe 360 1200 360 300 200 ; wait 4 ; shot m2 ; swipe 360 1200 360 300 200 ; wait 4
+-back | back ; wait 6
+-me2 | link dehub://app?bench=maldoteth ; wait 16 ; shot m3 ; back ; wait 6
+-me3 | link dehub://app?bench=maldoteth ; wait 16 ; shot m4 ; back ; wait 6
+-idle | wait 15
