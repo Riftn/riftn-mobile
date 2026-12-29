@@ -114,3 +114,38 @@ export function useAutoLight(url: string | null | undefined, onLight: boolean, p
     },
   };
 }
+
+/** How long a light copy that broke, or never came up, is left alone before the next try. */
+const TRY_AGAIN_MS = [8_000, 15_000, 30_000, 60_000];
+
+/**
+ * One hiccup on the light copy used to end it for the visit, so a weak line
+ * sat on the full stream and froze over and over. It now gets another try,
+ * further apart each time it breaks, for as long as this live wants it.
+ */
+export function useLightRetry(url: string | null | undefined) {
+  const [attempt, setAttempt] = useState(0);
+  const state = useRef({ blocked: false, fails: 0, since: 0, timer: undefined as ReturnType<typeof setTimeout> | undefined });
+  const [actions] = useState(() => ({
+    blocked: () => state.current.blocked,
+    started: () => { state.current.since = Date.now(); },
+    failed: () => {
+      const s = state.current;
+      if (s.blocked) return;
+      if (s.since && Date.now() - s.since > 60_000) s.fails = 0;
+      s.since = 0;
+      s.blocked = true;
+      s.timer = setTimeout(() => {
+        s.blocked = false;
+        setAttempt((n) => n + 1);
+      }, TRY_AGAIN_MS[Math.min(s.fails, TRY_AGAIN_MS.length - 1)]);
+      s.fails += 1;
+    },
+    reset: () => {
+      clearTimeout(state.current.timer);
+      state.current = { blocked: false, fails: 0, since: 0, timer: undefined };
+    },
+  }));
+  useEffect(() => actions.reset, [url, actions]);
+  return { ...actions, attempt };
+}

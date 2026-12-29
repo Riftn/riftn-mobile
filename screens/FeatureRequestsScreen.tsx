@@ -60,6 +60,7 @@ import { BuildActivity } from './BuildActivity';
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
 import { shareWithRef } from "../libs/shareRef";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
+import { getHiddenPeople, HIDDEN_PEOPLE_KEY } from "../services/person-view.service";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import SkeletonBlock from "../components/Feed/SkeletonBlock";
 import { skeletonFill } from "../libs/skeleton-fill";
@@ -1361,6 +1362,16 @@ function FeatureRequestsBoard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [seesEveryone, blockedVersion],
   );
+  // A mute takes their requests off the lists; a link still opens.
+  const { data: hiddenPeople } = useQuery({ queryKey: [HIDDEN_PEOPLE_KEY], queryFn: getHiddenPeople, enabled: !!wallet, staleTime: 60_000 });
+  const muted = useMemo(
+    () => new Set((hiddenPeople ?? []).filter((person) => !person.theirPosts).map((person) => person.address.toLowerCase())),
+    [hiddenPeople],
+  );
+  const mayList = useCallback(
+    (row: FeatureRequest) => mayShow(row) && (seesEveryone || !muted.has(row.author_wallet_address.toLowerCase())),
+    [mayShow, seesEveryone, muted],
+  );
   const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? undefined : focusedRequestId);
   const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : undefined;
   const { data: privateData, refetch: refreshPrivate } = usePrivateFeatureRequests();
@@ -1450,8 +1461,8 @@ function FeatureRequestsBoard() {
     [savedOnly, savedRows.data, savedIds, section, optionRows, showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
   );
   const items = useMemo(
-    () => rawItems.filter((f) => mayShow(f) && !(showLinked && f.id === focusedRequest?.id)),
-    [rawItems, showLinked, focusedRequest?.id, mayShow],
+    () => rawItems.filter((f) => mayList(f) && !(showLinked && f.id === focusedRequest?.id)),
+    [rawItems, showLinked, focusedRequest?.id, mayList],
   );
 
 
