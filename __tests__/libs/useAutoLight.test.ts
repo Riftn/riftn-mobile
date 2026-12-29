@@ -5,7 +5,7 @@ jest.mock("../../hooks/useDataSaver", () => ({ isLiteMode: () => false }));
 import React from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { act, create } from 'react-test-renderer';
-import { qualitySession, useAutoLight } from '../../libs/useAutoLight';
+import { qualitySession, useAutoLight, useLightRetry } from '../../libs/useAutoLight';
 
 let mockHot = false;
 jest.mock('../../modules/media-bridge', () => ({ isThermallyConstrained: () => mockHot }));
@@ -107,4 +107,26 @@ it('asks for the lighter picture when a live will not start, and right away on t
   expect(quality!.wanted).toBe(true);
   act(() => tree.unmount());
   jest.useRealTimers();
+});
+
+it('tries a broken light copy again, a little later each time', async () => {
+  jest.useFakeTimers();
+  let retry!: ReturnType<typeof useLightRetry>;
+  const Probe = () => { retry = useLightRetry('https://live.example/b-lo/index.m3u8'); return null; };
+  let tree!: ReturnType<typeof create>;
+  try {
+    await act(async () => { tree = create(React.createElement(Probe)); });
+    await act(async () => { retry.failed(); });
+    expect(retry.blocked()).toBe(true);
+    await act(async () => { jest.advanceTimersByTime(8_000); });
+    expect([retry.blocked(), retry.attempt]).toEqual([false, 1]);
+    await act(async () => { retry.failed(); });
+    await act(async () => { jest.advanceTimersByTime(8_000); });
+    expect(retry.blocked()).toBe(true);
+    await act(async () => { jest.advanceTimersByTime(7_000); });
+    expect(retry.attempt).toBe(2);
+    act(() => tree.unmount());
+  } finally {
+    jest.useRealTimers();
+  }
 });

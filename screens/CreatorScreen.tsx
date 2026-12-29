@@ -156,8 +156,7 @@ export default function CreatorScreen() {
     { key: 'agents', label: t('creator.navAgents'), open: () => nav.navigate(ScreenNames.Root, { screen: ScreenNames.AIChat }), divider: !DIGITAL_PURCHASES_ENABLED },
     { key: 'editor', label: t('creator.editor'), open: () => nav.navigate(ScreenNames.MediaEditor) },
     { key: 'flow', label: t('creator.flow'), open: () => nav.navigate(ScreenNames.CreatorFlow) },
-    // Builder is not in the App Store build (config/storefront): no row there.
-    ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'builder', label: t('creator.toolBuilder'), open: () => nav.navigate(ScreenNames.Builder) }] : []),
+    { key: 'build', label: t('nav.featureRequests'), open: () => nav.navigate(ScreenNames.FeatureRequests, { composeRequest: true }) },
   ], [t, openStudio, nav]);
 
   const header = useMemo(() => {
@@ -172,7 +171,7 @@ export default function CreatorScreen() {
     { key: 'agents', icon: 'assistant', label: t('creator.navAgents'), open: () => nav.navigate(ScreenNames.Root, { screen: ScreenNames.AIChat }) },
     { key: 'editor', icon: 'tv', label: t('creator.editor'), open: () => nav.navigate(ScreenNames.MediaEditor) },
     { key: 'flow', icon: 'command', label: t('creator.flow'), open: () => nav.navigate(ScreenNames.CreatorFlow) },
-    ...(DIGITAL_PURCHASES_ENABLED ? [{ key: 'builder', icon: 'stores', label: t('creator.toolBuilder'), open: () => nav.navigate(ScreenNames.Builder) }] : []),
+    { key: 'build', icon: 'features', label: t('nav.featureRequests'), open: () => nav.navigate(ScreenNames.FeatureRequests, { composeRequest: true }) },
     { key: 'learn', icon: 'features', label: t('creator.learn.title'), open: () => nav.navigate(ScreenNames.CreatorLearning) },
   ];
 

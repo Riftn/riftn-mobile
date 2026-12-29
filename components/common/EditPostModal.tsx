@@ -192,7 +192,9 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     getPostQuota().then((q) => { if (!cancelled) setTierTextMax(postTextLimit(q)); });
     return () => { cancelled = true; };
   }, [visible, initialArticleBody]);
-  const descriptionMax = initialArticleBody !== undefined ? ARTICLE_SUMMARY_MAX : tierTextMax;
+  // An imported video can come with more text than the tier writes. A field
+  // already over its limit takes no typing at all, so that post keeps its length.
+  const descriptionMax = initialArticleBody !== undefined ? ARTICLE_SUMMARY_MAX : Math.max(tierTextMax, initialDescription?.length ?? 0);
   const descriptionRef = useRef<TextInput>(null);
   const {
     selectionRef: descriptionSelection, hasSelection: descriptionHasSelection,

@@ -6,6 +6,7 @@ import PremiumScreen from '../../screens/PremiumScreen';
 import BuilderScreen from '../../screens/BuilderScreen';
 
 const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
 const mockKeyboardOffset = jest.fn((..._args: unknown[]) => 24);
 // A guest: requireAuth holds the action for after sign-in instead of running it.
 let mockPending: Array<() => void> = [];
@@ -23,7 +24,7 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@react-navigation/native', () => ({
-  NavigationRouteContext: require('react').createContext(undefined), useNavigation: () => ({ navigate: mockNavigate }) }));
+  NavigationRouteContext: require('react').createContext(undefined), useNavigation: () => ({ navigate: mockNavigate, replace: mockReplace }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../theme/sceneText', () => ({ useSceneText: () => undefined }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
@@ -92,9 +93,10 @@ describe('staking buttons for guests', () => {
     }
   });
 
-  it('Builder: the keyboard offset does not count the header twice', () => {
+  it('Legacy creation links replace the current screen with the Build prompt', () => {
     render(<BuilderScreen />);
-    expect(mockKeyboardOffset.mock.calls[0]).toEqual([]);
+    expect(mockReplace).toHaveBeenCalledWith('FeatureRequests', { composeRequest: true });
+    expect(mockKeyboardOffset).not.toHaveBeenCalled();
   });
 });
 
