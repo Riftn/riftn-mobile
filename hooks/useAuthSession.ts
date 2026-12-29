@@ -4,6 +4,7 @@ import { clearAuthTrace } from '../libs/auth-trace';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { useCallback, useRef } from "react";
 import { maxStacked } from "../libs/validators.util";
+import { keepBellCount } from "../libs/bellCount";
 import { setHasSeenAuth, toastError } from "../libs";
 import { getAccount, getNotifications } from "../services/user.service";
 import { upsertLocalAccount, getLocalAccount, forgetDeviceVerification } from "../libs/wallets.local";
@@ -65,6 +66,8 @@ type SessionDeps = {
   setProvisionalUser: (u: any | null) => void;
   setProvisionalToken: (t: string | null) => void;
   setUser: (u: any) => void;
+  /** The account on screen right now, not the one a slow refresh started from. */
+  liveUserRef: { readonly current: User | null };
   setAuthUser: (u: User) => Promise<void>;
   setBalancesLoading: (v: boolean) => void;
   setChainId: (id: number | undefined) => void;
@@ -91,6 +94,7 @@ export function useAuthSession({
   setProvisionalUser,
   setProvisionalToken,
   setUser,
+  liveUserRef,
   setAuthUser,
   setBalancesLoading,
   setChainId,
@@ -228,6 +232,7 @@ export function useAuthSession({
         // profile must not be painted (or stored) over the one now signed in.
         const { userMatchesLiveSession } = await import('../libs/auth.utils');
         if (!(await userMatchesLiveSession(enriched))) return base;
+        enriched = keepBellCount(enriched, liveUserRef.current);
         if (isMountedRef.current) {
           if (!opts?.deferPublish) setUser(enriched);
           await setAuthUser(enriched);
@@ -245,7 +250,7 @@ export function useAuthSession({
       }
       return enriched;
     },
-    [isMountedRef, log, setAuthUser, setUser]
+    [isMountedRef, liveUserRef, log, setAuthUser, setUser]
   );
 
   const signOut = useCallback(
