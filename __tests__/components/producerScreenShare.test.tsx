@@ -5,15 +5,19 @@ import ProducerBottomBar from '../../components/LiveProducer/ProducerBottomBar';
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Text: 'Text', TouchableOpacity: 'TouchableOpacity', Image: 'Image' }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('../../components/ui/cut-icons', () => ({ Radio: 'Radio', Video: 'Video', VideoOff: 'VideoOff', Mic: 'Mic', MicOff: 'MicOff' }));
+jest.mock('../../components/ui/cut-icons', () => ({ X: 'X', Radio: 'Radio', Video: 'Video', VideoOff: 'VideoOff', Mic: 'Mic', MicOff: 'MicOff' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('lucide-react-native/dist/esm/icons/server', () => 'Server');
 jest.mock('lucide-react-native/dist/esm/icons/palette', () => 'Palette');
 jest.mock('lucide-react-native/dist/esm/icons/clapperboard', () => 'Clapperboard');
 jest.mock('lucide-react-native/dist/esm/icons/screen-share', () => 'ScreenShare');
 jest.mock('lucide-react-native/dist/esm/icons/ellipsis', () => 'Ellipsis');
-jest.mock('../../components/Settings/SettingsPrimitives', () => ({ SettingsOptionModal: 'SettingsOptionModal' }));
-jest.mock('../../assets/web-icons/dehub-island-logo.png', () => 1);
+jest.mock('lucide-react-native/dist/esm/icons/message-circle', () => 'MessageCircle');
+jest.mock('lucide-react-native/dist/esm/icons/shopping-bag', () => 'ShoppingBag');
+jest.mock('../../components/Settings/SettingsPrimitives', () => ({ SettingsToggleRow: 'Toggle' }));
+jest.mock('../../components/ui/GlassModal', () => ({ visible, children }: { visible: boolean; children: unknown }) => visible ? children : null);
+jest.mock('../../components/ui/SheetRow', () => 'SheetRow');
+jest.mock('../../components/ui/SheetTitle', () => 'SheetTitle');
 
 it('shows where to share before a camera stream and enables the control only once live', () => {
   const toggle = jest.fn();
@@ -61,11 +65,15 @@ it('puts screen sharing under More in the slim live row', () => {
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<ProducerBottomBar {...props} stage="live" compact />); });
   expect(tree.root.findAllByType('ScreenShare' as any)).toHaveLength(0);
-  const sheet = () => tree.root.findByType('SettingsOptionModal' as any);
-  expect(sheet().props.options.map((o: { value: string }) => o.value)).toContain('screen');
-  act(() => sheet().props.onSelect('screen'));
+  const more = () => tree.root.findByProps({ accessibilityLabel: 'live.moreTools' });
+  act(() => more().props.onPress());
+  act(() => tree.root.findByProps({ label: 'live.screenShare.start' }).props.onPress());
   expect(toggle).toHaveBeenCalledTimes(1);
-  act(() => tree.root.findAllByType('TouchableOpacity' as any).at(-1)!.props.onPress());
+  expect(tree.root.findAllByType('SheetRow' as any)).toHaveLength(0);
+  expect(props.onEnd).not.toHaveBeenCalled();
+  act(() => tree.update(<ProducerBottomBar {...props} stage="live" compact monitor />));
+  act(() => more().props.onPress());
+  act(() => tree.root.findByProps({ label: 'postOptions.endStream' }).props.onPress());
   expect(props.onEnd).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });
@@ -87,8 +95,28 @@ it('allows both devices off in setup and only offers captured devices on air', (
   expect(preview).toHaveBeenCalledTimes(1);
   expect(props.onStart).not.toHaveBeenCalled();
   act(() => { tree.update(<ProducerBottomBar {...props} stage="live" compact micMuted={false} canToggleCamera={false} />); });
-  const sheet = tree.root.findByType('SettingsOptionModal' as any);
-  expect(sheet.props.options.map((o: { value: string }) => o.value)).toEqual(['mic']);
+  act(() => tree.root.findByProps({ accessibilityLabel: 'live.moreTools' }).props.onPress());
+  expect(tree.root.findAllByType('SheetRow' as any).map(row => row.props.label)).toEqual(['live.muteMic']);
   expect(tree.root.findAllByProps({ onPress: props.onFlipCamera })).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it('keeps guest controls beside chat, with shop and chat settings in More', () => {
+  const shop = jest.fn();
+  const chat = jest.fn();
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ProducerBottomBar stage="live" compact onStart={jest.fn()} onEnd={jest.fn()}
+    micMuted={false} cameraOff={false} onToggleMic={jest.fn()} onToggleCamera={jest.fn()}
+    onFlipCamera={jest.fn()} externalMode={false} onToggleExternal={jest.fn()}
+    coHost={<React.Fragment>Guests</React.Fragment>} onOpenShop={shop}
+    liveChat={{ enabled: true, updating: false, toggle: chat }} />); });
+  expect(JSON.stringify(tree.toJSON())).toContain('Guests');
+  expect(tree.root.findAllByProps({ label: 'live.shopTitle' })).toHaveLength(0);
+  act(() => tree.root.findByProps({ accessibilityLabel: 'live.moreTools' }).props.onPress());
+  act(() => tree.root.findByProps({ label: 'coHost.chat' }).props.onValueChange(false));
+  expect(chat).toHaveBeenCalledTimes(1);
+  act(() => tree.root.findByProps({ label: 'live.shopTitle' }).props.onPress());
+  expect(shop).toHaveBeenCalledTimes(1);
+  expect(tree.root.findAllByProps({ label: 'coHost.chat' })).toHaveLength(0);
   act(() => tree.unmount());
 });

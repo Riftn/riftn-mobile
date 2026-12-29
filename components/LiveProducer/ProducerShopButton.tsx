@@ -4,11 +4,6 @@
  * Host-side shopping controls while broadcasting from the phone: attach
  * listings from your store, put one "on air", take it off, remove it.
  *
- * A floating button plus its own sheet, rather than another prop on
- * ProducerControlsBar — the controls bar is a fixed row of circular buttons
- * with a settled layout, and widening its contract for a feature most streams
- * do not use would touch every caller.
- *
  * Attaching is deliberately limited to listings that already exist. Creating a
  * listing needs the image-upload pipeline that mobile's store tooling has not
  * ported yet, and mid-broadcast is the worst possible time to ask someone to
@@ -66,11 +61,14 @@ interface Props {
   tokenId: string | number | null | undefined;
   /** Hidden along with the rest of the chrome when the host taps to clear the UI. */
   visible?: boolean;
+  controlled?: { open: boolean; onClose: () => void };
 }
 
-export default function ProducerShopButton({ tokenId, visible = true }: Props) {
+export default function ProducerShopButton({ tokenId, visible = true, controlled }: Props) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [localOpen, setOpen] = useState(false);
+  const open = controlled?.open ?? localOpen;
+  const close = controlled?.onClose ?? (() => setOpen(false));
   const [adding, setAdding] = useState(false);
   const { products } = useStreamProducts(tokenId);
   const { attach, detach, pin, unpin } = useStreamProductActions(tokenId);
@@ -140,7 +138,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
 
   return (
     <>
-      <TouchableOpacity
+      {!controlled && <TouchableOpacity
         onPress={() => setOpen(true)}
         activeOpacity={0.85}
         hitSlop={8}
@@ -150,9 +148,9 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
         {products.length > 0 ? (
           <Text className="text-white text-[11px] font-semibold ml-1.5">{products.length}</Text>
         ) : null}
-      </TouchableOpacity>
+      </TouchableOpacity>}
 
-      <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
+      <SheetModal visible={open} onRequestClose={close}>
         <View className="flex-1 justify-end dark-surface">
           <View className="overflow-hidden rounded-t-[20px] px-4 pt-4 pb-8 max-h-[75%]">
             <SheetGlass />
@@ -170,7 +168,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
                     {adding ? t("common.done") : t("live.shopAdd")}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={() => setOpen(false)} hitSlop={10}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={close} hitSlop={10}>
                   <X size={20} color="#a1a1aa" />
                 </TouchableOpacity>
               </View>

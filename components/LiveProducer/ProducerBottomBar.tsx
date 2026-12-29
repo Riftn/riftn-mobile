@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useState } from "react";
-import { View, Text, TouchableOpacity, Image } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Radio } from "../ui/cut-icons";
 import { Video } from "../ui/cut-icons";
@@ -12,7 +12,13 @@ import Palette from "lucide-react-native/dist/esm/icons/palette";
 import Clapperboard from "lucide-react-native/dist/esm/icons/clapperboard";
 import ScreenShare from "lucide-react-native/dist/esm/icons/screen-share";
 import Ellipsis from "lucide-react-native/dist/esm/icons/ellipsis";
-import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
+import { SettingsToggleRow } from "../Settings/SettingsPrimitives";
+import MessageCircle from "lucide-react-native/dist/esm/icons/message-circle";
+import ShoppingBag from "lucide-react-native/dist/esm/icons/shopping-bag";
+import { X } from "../ui/cut-icons";
+import GlassModal from "../ui/GlassModal";
+import SheetTitle from "../ui/SheetTitle";
+import SheetRow from "../ui/SheetRow";
 
 type Stage =
   | "idle"
@@ -50,25 +56,15 @@ interface ProducerBottomBarProps {
   screenSharing?: boolean;
   screenOnly?: boolean;
   systemMic?: boolean;
-  /** Live: one slim row of round keys beside the chat box (TikTok style);
-   *  everything but flip and end sits under More. */
   compact?: boolean;
+  coHost?: React.ReactNode;
+  onOpenShop?: () => void;
+  liveChat?: { enabled: boolean; updating: boolean; toggle: () => void };
+  monitor?: boolean;
 }
 
 const CIRCLE = "w-12 h-12 rounded-xl items-center justify-center";
-const RIFTN_MARK = require("../../assets/web-icons/dehub-island-logo.png");
-/** The slim live row's keys: 44 round, dark, like the viewer's. */
-const ROUND = {
-  width: 44,
-  height: 44,
-  borderRadius: 22,
-  alignItems: "center" as const,
-  justifyContent: "center" as const,
-  backgroundColor: "rgba(15,15,18,0.7)",
-  borderWidth: 0.5,
-  borderColor: "rgba(255,255,255,0.12)",
-};
-const ROUND_LIT = { backgroundColor: "rgba(255,255,255,0.22)" };
+const QUICK = "w-11 h-11 items-center justify-center";
 
 const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   stage,
@@ -95,6 +91,10 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   screenOnly,
   systemMic,
   compact,
+  coHost,
+  liveChat,
+  onOpenShop,
+  monitor,
 }) => {
   const { t } = useTranslation();
   const isLive = stage === "live";
@@ -120,41 +120,47 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   const [moreOpen, setMoreOpen] = useState(false);
 
   if (compact && (isLive || isEnding)) {
-    const options = [
-      ...(canToggleMic && !systemMic ? [{ value: "mic", label: micMuted ? t("live.unmuteMic") : t("live.muteMic") }] : []),
-      ...(canToggleCamera && !screenOnly ? [{ value: "camera", label: cameraOff ? t("live.cameraOn") : t("live.cameraOffAction") }] : []),
-      ...(onOpenLooks ? [{ value: "looks", label: t("videoLooks.button") }] : []),
-      ...(onOpenStudio ? [{ value: "studio", label: t("studioDeck.phone.title") }] : []),
-      ...(onToggleScreenShare && isLive ? [{ value: "screen", label: screenShareLabel }] : []),
-    ];
-    const pick = (value: string) => {
+    const choose = (action: () => void) => {
       setMoreOpen(false);
-      if (value === "mic") onToggleMic();
-      else if (value === "camera") onToggleCamera();
-      else if (value === "looks") onOpenLooks?.();
-      else if (value === "studio") onOpenStudio?.();
-      else if (value === "screen") onToggleScreenShare?.();
+      action();
     };
-    // Anything the creator has switched on lights the More key, so a muted
-    // mic or a look never hides behind it unnoticed.
-    const moreLit = micMuted || cameraOff || !!looksActive || !!studioActive || !!screenSharing;
     return (
-      <View className="flex-row items-center" style={{ gap: 8 }} pointerEvents="box-none">
-        {canToggleCamera && !screenOnly ? (
-          <TouchableOpacity onPress={onFlipCamera} activeOpacity={0.85} style={ROUND} accessibilityRole="button" accessibilityLabel={t("calls.flip")}>
-            <Icon name="SwitchCamera" color="#fff" size={20} />
+      <View className="flex-row items-center gap-1" pointerEvents="box-none">
+        {coHost}
+        {canToggleCamera && !screenOnly && !screenSharing && !cameraOff ? (
+          <TouchableOpacity onPress={onFlipCamera} className={QUICK} accessibilityRole="button" accessibilityLabel={t("calls.flip")}>
+            <Icon name="SwitchCamera" color="#fff" size={22} />
           </TouchableOpacity>
         ) : null}
-        {options.length ? (
-          <TouchableOpacity onPress={() => setMoreOpen(true)} activeOpacity={0.85} style={[ROUND, moreLit && ROUND_LIT]} accessibilityRole="button" accessibilityLabel={t("live.moreTools", { defaultValue: "More" })}>
-            <Ellipsis color="#fff" size={18} />
-          </TouchableOpacity>
-        ) : null}
-        <TouchableOpacity onPress={handleEnd} disabled={!canEnd} activeOpacity={0.85} style={[ROUND, !canEnd && { opacity: 0.5 }]} accessibilityRole="button" accessibilityLabel={isEnding ? t("live.ending") : t("postOptions.endStream")}>
-          {/* Our mark ends the live, like the power key on other apps. */}
-          <Image source={RIFTN_MARK} resizeMode="contain" fadeDuration={0} style={{ width: 34, height: 29, tintColor: "#fff" }} />
+        <TouchableOpacity onPress={() => setMoreOpen(true)} disabled={!isLive} className={QUICK}
+          accessibilityRole="button" accessibilityLabel={t("live.moreTools", "More")} accessibilityState={{ expanded: moreOpen }}>
+          <Ellipsis color="#fff" size={22} />
         </TouchableOpacity>
-        <SettingsOptionModal visible={moreOpen} onClose={() => setMoreOpen(false)} title={t("live.moreTools", { defaultValue: "More" })} value="" options={options} onSelect={pick} />
+        <GlassModal visible={isLive && moreOpen} onClose={() => setMoreOpen(false)} presentation="bottom" scrollable maxHeight="78%">
+          <View className="flex-row items-center pr-2">
+            <View className="flex-1"><SheetTitle>{t("live.moreTools", "More")}</SheetTitle></View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")}
+              className={QUICK} onPress={() => setMoreOpen(false)}>
+              <X size={20} color="#fff" />
+            </TouchableOpacity>
+          </View>
+          {canToggleMic && !systemMic && <SheetRow icon={micMuted ? <MicOff size={20} /> : <Mic size={20} />}
+            label={micMuted ? t("live.unmuteMic") : t("live.muteMic")} onPress={() => choose(onToggleMic)} />}
+          {canToggleCamera && !screenOnly && <SheetRow icon={cameraOff ? <VideoOff size={20} /> : <Video size={20} />}
+            label={cameraOff ? t("live.cameraOn") : t("live.cameraOffAction")} onPress={() => choose(onToggleCamera)} />}
+          {liveChat && <SettingsToggleRow icon={<MessageCircle size={20} color="#fff" />} label={t("coHost.chat", "Chat")}
+            value={liveChat.enabled} disabled={liveChat.updating} onValueChange={liveChat.toggle} />}
+          {onOpenLooks && <SheetRow icon={<Palette size={20} color="#fff" />} label={t("videoLooks.button")}
+            opens onPress={() => choose(onOpenLooks)} />}
+          {onOpenStudio && <SheetRow icon={<Clapperboard size={20} color="#fff" />} label={t("studioDeck.phone.title")}
+            opens onPress={() => choose(onOpenStudio)} />}
+          {onOpenShop && <SheetRow icon={<ShoppingBag size={20} color="#fff" />} label={t("live.shopTitle")}
+            opens onPress={() => choose(onOpenShop)} />}
+          {onToggleScreenShare && <SheetRow icon={<ScreenShare size={20} color="#fff" />}
+            label={screenShareLabel} onPress={() => choose(onToggleScreenShare)} />}
+          {monitor && <SheetRow icon={<Radio size={20} color="#fff" />} label={t("postOptions.endStream")}
+            danger onPress={() => choose(handleEnd)} />}
+        </GlassModal>
       </View>
     );
   }
