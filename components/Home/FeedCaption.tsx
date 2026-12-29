@@ -1,3 +1,4 @@
+import type { BigWords } from "./ImmersiveLooks";
 import { displayPostTitle } from "../../libs/post-caption";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { usePerfProbe } from "../../libs/perfTrace";
@@ -170,6 +171,8 @@ interface FeedCaptionProps {
    */
   /** "chart": the picked post on a Music chart, web's 14px `hideActions` title. */
   variant?: "default" | "media" | "large" | "portrait" | "chart";
+  /** Immersive: a post of only a few words is set as a headline; longer ones keep their size. */
+  big?: BigWords;
   /** Smaller headline cap when the portrait card fits a wide phone. */
   compactPortrait?: boolean;
   /** The post this caption belongs to; a link tap counts in its stats. */
@@ -219,6 +222,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   statsTokenId,
   resetKey,
   variant = "default",
+  big,
   compactPortrait = false,
   tapExpand,
 }) => {
@@ -226,7 +230,8 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   const { t: _copy } = _useCopy();
   const { height: windowHeight, width, fontScale } = useUprightWindow();
   const mono = getThemeSkin(getActiveTheme())?.mono ? MONO_TEXT : null;
-  const lineLimit = variant === "media" ? 2 : maxLines;
+  const lineLimit = variant === "media" ? 2 : big ? BIG_LINES : maxLines;
+  const bodyText = big ? BIG_TEXT[big] : variant === "large" ? LARGE_TEXT : BODY_TEXT;
   const verdictKey = JSON.stringify([variant, lineLimit, width, fontScale, !!mono, variant === "media" ? title : null, description]);
   // A recycled post, edit, translation or change of text metrics needs a fresh verdict.
   const [expanded, setExpanded] = useRecyclingState(fullContent, [resetKey, fullContent, verdictKey]);
@@ -255,8 +260,8 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   // words: added afterwards, it pushed everything under the card down.
   const guessed = useMemo(() => variant !== "media" && needsMoreLines(
     descRuns.map(run => run.segments.map(segment => segment.value).join("")).join(""),
-    lineLimit, width - CARD_SIDES, (variant === "large" ? 19 : 15.75) * fontScale,
-  ), [descRuns, lineLimit, width, fontScale, variant]);
+    lineLimit, width - CARD_SIDES, bodyText.fontSize * fontScale,
+  ), [descRuns, lineLimit, width, fontScale, variant, bodyText]);
   const showSeeMore = measured ?? guessed;
 
   const recordOverflow = useCallback((overflows: boolean) => {
@@ -521,20 +526,20 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
             <CaptionScroll ref={openedText} maxHeight={boxMax}>
               <Text
                 className={large ? "text-theme-neutrals-100 mt-1" : "text-theme-neutrals-300 mt-1"}
-                style={[large ? LARGE_TEXT : { fontSize: 15.75, lineHeight: 23.1 }, mono]}
+                style={[bodyText, mono]}
               >
-                {renderDescription(large ? 19 : 15.75)}
+                {renderDescription(bodyText.fontSize)}
               </Text>
             </CaptionScroll>
           ) : preview(
             <Text
               className={large ? "text-theme-neutrals-100 mt-1" : "text-theme-neutrals-300 mt-1"}
-              style={[large ? LARGE_TEXT : { fontSize: 15.75, lineHeight: 23.1 }, mono]}
-              numberOfLines={fullContent || expanded ? undefined : maxLines}
+              style={[bodyText, mono]}
+              numberOfLines={fullContent || expanded ? undefined : lineLimit}
               ellipsizeMode="tail"
               onTextLayout={handleTextLayout}
             >
-              {renderDescription(large ? 19 : 15.75)}
+              {renderDescription(bodyText.fontSize)}
             </Text>
           )}</TextGlide>
           {showSeeMore && !fullContent && (
@@ -572,6 +577,13 @@ const MEDIA_TEXT = { color: "#FFFFFF", fontSize: 15, lineHeight: 21 } as const;
 const MEDIA_MORE = { color: "rgba(255,255,255,0.6)", fontSize: 14, lineHeight: 19, marginTop: 2 } as const;
 const MEDIA_OPEN_LINES = 14;
 const LIGHT_INK_TEXT = { color: LIGHT_INK } as const;
+const BODY_TEXT = { fontSize: 15.75, lineHeight: 23.1 } as const;
+const BIG_LINES = 14;
+const BIG_TEXT = {
+  xl: { fontSize: 32, lineHeight: 38, fontWeight: "700", letterSpacing: -0.3 },
+  l: { fontSize: 25, lineHeight: 31, fontWeight: "700", letterSpacing: -0.2 },
+  m: { fontSize: 20, lineHeight: 27, fontWeight: "600" },
+} as const;
 const LARGE_TEXT = { fontSize: 19, lineHeight: 26, fontWeight: "500" } as const;
 
 export const FeedCaption = memo(FeedCaptionComponent);

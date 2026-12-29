@@ -126,10 +126,10 @@ it("uses the custom artwork in the fixed tabs, toolbar and profile controls", ()
   expect(source("components/Profile/MediaProfileSummary.tsx")).toContain('<Icon name="ChevronRight"');
 });
 
-it("reserves the action column and keeps Stories above the Immersive video feed", () => {
+it("reserves the action column and keeps Stories above the Immersive feed of every kind of post", () => {
   expect(source("components/Shorts/ReelStillSlide.tsx")).toContain("sideRail && { paddingRight: EDGE + 56 }");
   const home = source("screens/HomeScreen.tsx");
-  expect(home).toContain('videoHome ? "video" : undefined');
+  expect(home).not.toContain("videoHome");
   expect(home).toContain("headerComponent={feedHeader}");
   expect(home).toMatch(/const feedHeader = useMemo[\s\S]*?feed-drawer-room[\s\S]*?{LIVE_STAGES_HEADER}/);
   expect(home).toContain("<HomeShortcuts /><StoryShelf />");

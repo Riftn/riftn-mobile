@@ -122,8 +122,11 @@ export function useNavOrder(surface: NavOrderSurface): string[] {
 export function writeNavOrder(surface: NavOrderSurface, ids: string[]) {
   touched.add(surface);
   const clean = sanitiseNavOrder(ids);
-  state[surface] = clean.length ? clean : EMPTY;
-  emit();
+  // Signing in and syncing write the same menu again: no redraw for that.
+  if (JSON.stringify(clean) !== JSON.stringify(state[surface])) {
+    state[surface] = clean.length ? clean : EMPTY;
+    emit();
+  }
   (clean.length
     ? AsyncStorage.setItem(STORAGE_PREFIX + surface, JSON.stringify(clean))
     : AsyncStorage.removeItem(STORAGE_PREFIX + surface)

@@ -1,5 +1,5 @@
 /** Hydrate the active profile without copying another profile’s menu into it. */
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { useUser } from "../context/AuthContext";
@@ -31,9 +31,17 @@ function applyMenu(prefs: Record<string, unknown>) {
 export function useNavOrderServerSync(): void {
   const user = useUser() as any;
   const wallet = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
+  // Home is frozen under every page opened over it, and a layout effect runs
+  // again each time it comes back. Only a change of profile clears the menu,
+  // and the reading below stays in a plain effect, which a freeze leaves alone.
+  const clearedFor = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (!wallet) return;
+    if (!wallet || clearedFor.current === wallet) return;
+    clearedFor.current = wallet;
     applyMenu({});
+  }, [wallet]);
+  useEffect(() => {
+    if (!wallet) return;
     let cancelled = false;
     (async () => {
       try {

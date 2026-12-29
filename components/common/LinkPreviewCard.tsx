@@ -1,4 +1,5 @@
 import { outsideImage } from "../../libs/outside-image";
+import { LinkLook, useImmersiveLook } from '../Home/ImmersiveLooks';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 /**
@@ -84,6 +85,7 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const [failedFavicon, setFailedFavicon] = useState<string | null>(null);
   const { isMinimal, skin } = useAppTheme();
+  const look = useImmersiveLook();
   // A link to a registered mini app's own site opens the app, the way a
   // shared link does on Farcaster, instead of leaving for the browser.
   const [app, setApp] = useState<MiniAppListing | null>(null);
@@ -171,6 +173,15 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
   const domain = domainOf(preview.url);
   const hasTitle = !!preview.title && preview.title !== domain;
 
+  const open = () => {
+    reportPostEvent(statsTokenId, 'link');
+    if (app) navigation.navigate(ScreenNames.MiniApp, { slug: app.slug, from: 'feed', url: preview.url });
+    else openInApp(preview.url);
+  };
+  if (look && showImage && !preview.prediction && !onRemove) {
+    return <LinkLook image={outsideImage(preview.image!)} site={app?.name || domain} title={look.words || !hasTitle ? undefined : preview.title} onPress={open} onError={() => setFailedImage(preview.image)} />;
+  }
+
   // Minimal: no card. The image spans the text column and the site, title and
   // description sit under it flush with the post text, so nothing is boxed.
   return withClose(
@@ -178,11 +189,7 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
       activeOpacity={0.85}
       accessibilityRole={app ? 'button' : 'link'}
       style={[styles.card, isMinimal && minimalFlat, style]}
-      onPress={() => {
-        reportPostEvent(statsTokenId, 'link');
-        if (app) navigation.navigate(ScreenNames.MiniApp, { slug: app.slug, from: 'feed', url: preview.url });
-        else openInApp(preview.url);
-      }}
+      onPress={open}
     >
       {showImage && (
         <Image source={{ uri: outsideImage(preview.image!) }} recyclingKey={preview.image} style={[styles.image, isMinimal && styles.minimalImage]} contentFit="cover" onError={() => setFailedImage(preview.image)} />

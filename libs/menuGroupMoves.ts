@@ -74,8 +74,10 @@ export function useMenuGroupMoves(): MenuGroupMoves {
 export function writeMenuGroupMoves(moves: MenuGroupMoves) {
   touched = true;
   const clean = sanitiseMenuGroupMoves(moves);
-  state = clean;
-  emit();
+  if (JSON.stringify(clean) !== JSON.stringify(state)) {
+    state = clean;
+    emit();
+  }
   (Object.keys(clean).length
     ? AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(clean))
     : AsyncStorage.removeItem(STORAGE_KEY)

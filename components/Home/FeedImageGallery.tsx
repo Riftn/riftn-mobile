@@ -85,7 +85,14 @@ function FeedImageGallery({ images, width, fallbackWidth, active, prioritizeMedi
   // The strip is as tall as its tallest photo, in a thin frame. Shorter
   // photos are cropped to fill it, so no post shows blank space inside. Photos not measured yet borrow the tallest
   // known shape, so they never stretch the strip on a guess.
-  const framed = !postPage && images.length > 1;
+  // Immersive: a film strip. Every photo is as tall as the first asks for and
+  // the next one always shows beside it (web immersive-post.css).
+  const { theme, skin } = useAppTheme();
+  const screen = width || fallbackWidth;
+  const stripHeight = theme === 'immersive' && !skin && images.length > 1
+    ? Math.round(Math.min(screenHeight * 0.78, Math.max(screen * 0.56, Math.min(screen * 1.18, (screen * 0.82) / (aspects[0] || 0.8)))))
+    : undefined;
+  const framed = !stripHeight && !postPage && images.length > 1;
   const tallestAspect = useMemo(() => {
     const known = aspects.filter((ratio): ratio is number => !!ratio && Number.isFinite(ratio));
     return known.length ? Math.min(...known) : undefined;
@@ -168,7 +175,7 @@ function FeedImageGallery({ images, width, fallbackWidth, active, prioritizeMedi
             if (index === galleryIndex(galleryKey)) restore();
             updateVisible();
           }}
-          style={{ marginRight: index === images.length - 1 ? 0 : 8, height: frameHeight, justifyContent: 'center' }}
+          style={{ marginRight: index === images.length - 1 ? 0 : stripHeight ? 6 : 8, height: stripHeight ?? frameHeight, justifyContent: 'center' }}
         >
           <PostTapSurface onPress={() => onImagePress(index)} onReaction={onReaction}>
             <ContainedFeedImage
@@ -183,6 +190,7 @@ function FeedImageGallery({ images, width, fallbackWidth, active, prioritizeMedi
               priority={prioritizeMedia && index === 0 ? 'high' : 'normal'}
               aspect={aspects[index] ?? (framed ? tallestAspect : undefined)}
               fillHeight={frameHeight}
+              frame={stripHeight ? { height: stripHeight, width: Math.round(Math.max(screen * 0.46, Math.min(screen * 0.86, stripHeight * (aspects[index] || 0.8)))) } : undefined}
             />
           </PostTapSurface>
         </View>

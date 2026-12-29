@@ -31,6 +31,8 @@ interface ContainedFeedImageProps {
   postPage?: boolean;
   /** The shape a gallery already measured, used until this image loads its own. */
   aspect?: number;
+  /** A film strip's frame: filled exactly, square corners. */
+  frame?: { width: number; height: number };
   /** A framed gallery's height: a shorter photo is cropped to fill it, full width. */
   fillHeight?: number;
 }
@@ -55,6 +57,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
   description,
   aspect,
   fillHeight,
+  frame,
 }) => {
   usePerfProbe("CardImage");
   const shown = useContext(PhotoShownContext) ?? undefined;
@@ -115,17 +118,17 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
         ),
     [availableWidth, aspectRatio, screenHeight],
   );
-  const fills = !!fillHeight && fitted.height < fillHeight - 1;
+  const fills = !frame && !!fillHeight && fitted.height < fillHeight - 1;
   // A very tall photo (a long screenshot) hit the height cap and sat in a thin
   // strip on the left with an empty panel beside it. In the feed it now fills
   // the column at the capped height, cropped to the middle; opening the post
   // still shows the whole picture.
-  const tallCrop = !postPage && !compact && !fills && availableWidth > 0 && fitted.width < availableWidth - 1;
-  const dimensions = fills
+  const tallCrop = !frame && !postPage && !compact && !fills && availableWidth > 0 && fitted.width < availableWidth - 1;
+  const dimensions = frame ?? (fills
     ? { width: availableWidth, height: fillHeight }
     : tallCrop
       ? { width: availableWidth, height: fitted.height }
-      : fitted;
+      : fitted);
   // One photo across its column is sized by the layout itself. Sized from a
   // guess of the column, it came in 12pt too wide in lists with wider sides
   // (Explore, search), then shrank, moved every post under it and was decoded
@@ -163,7 +166,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
         style={{
           width: ownColumn ? "100%" : dimensions.width,
           height: flows ? "100%" : dimensions.height,
-          borderRadius: edgeToEdge || postPage ? 0 : FEED_BENTO_RADIUS,
+          borderRadius: edgeToEdge || postPage || frame ? 0 : FEED_BENTO_RADIUS,
           overflow: "hidden",
           backgroundColor: 'rgba(128,128,128,0.08)',
         }}
@@ -174,7 +177,7 @@ const ContainedFeedImage: React.FC<ContainedFeedImageProps> = ({
         {drawBitmap && <SmartImage
           key={`${uri}:${attempt}`}
           source={source}
-          contentFit={fills || tallCrop ? "cover" : "contain"}
+          contentFit={frame || fills || tallCrop ? "cover" : "contain"}
           cachePolicy="memory-disk"
           style={{ width: "100%", height: "100%" }}
           recyclingKey={uri}

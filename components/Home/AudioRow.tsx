@@ -13,6 +13,8 @@ import type { SharedValue } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
+import { LookFade } from "./ImmersiveLooks";
+import { KeepDarkScope } from "../../libs/jsx/tone";
 import { DeckWave } from "./AudioDeck";
 
 export const AudioRow: React.FC<{
@@ -28,12 +30,41 @@ export const AudioRow: React.FC<{
   onPlay: () => void;
   /** Opens the post. */
   onOpen?: () => void;
+  /** Immersive: the cover edge to edge with the name and the wave over its foot. */
+  big?: boolean;
   /** Wraps the waveform in the seek gesture. */
   seekable: (wave: React.ReactElement) => React.ReactNode;
-}> = ({ title, cover, seed, position, light, playing, loading, playGlyph, time, onPlay, onOpen, seekable }) => {
+}> = ({ title, cover, seed, position, light, playing, loading, playGlyph, time, onPlay, onOpen, big, seekable }) => {
   const { t } = useTranslation();
   const ink = light ? "#111114" : "#ffffff";
   const keyInk = light ? "#ffffff" : "#0b0b0d";
+  if (big) {
+    return (
+      <KeepDarkScope>
+        <View className="dark-surface" style={styles.big}>
+          <Pressable accessible={false} onPress={onOpen} style={StyleSheet.absoluteFill}>
+            {!!cover && <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} />}
+          </Pressable>
+          <LookFade />
+          <View pointerEvents="box-none" style={styles.bigFoot}>
+            <View style={styles.song}>
+              <Text numberOfLines={2} onPress={onOpen} suppressHighlighting style={styles.bigTitle}>{title}</Text>
+              {seekable(<DeckWave seed={seed} position={position} ink="#ffffff" bars={44} height={40} />)}
+            </View>
+            <Pressable
+              onPress={onPlay}
+              accessibilityRole="button"
+              accessibilityLabel={playing ? t("audioPost.pause") : t("audioPost.play")}
+              style={({ pressed }) => [styles.bigKey, pressed && { opacity: 0.85 }]}
+            >
+              <View pointerEvents="none" style={[styles.face, { borderRadius: 26, backgroundColor: "#ffffff" }]} />
+              <View pointerEvents="none">{loading ? <Icon name="Loader" size={20} color="#0b0b0d" /> : playGlyph("#0b0b0d")}</View>
+            </Pressable>
+          </View>
+        </View>
+      </KeepDarkScope>
+    );
+  }
   return (
     <View className="dark-surface" style={styles.row}>
       {!!cover && (
@@ -64,6 +95,10 @@ export const AudioRow: React.FC<{
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72 },
+  big: { width: "100%", aspectRatio: 1, maxHeight: 640, overflow: "hidden", backgroundColor: "#1b1b1e" },
+  bigFoot: { position: "absolute", left: 16, right: 16, bottom: 16, flexDirection: "row", alignItems: "flex-end", gap: 14 },
+  bigTitle: { color: "#ffffff", fontSize: 24, lineHeight: 29, fontWeight: "700", letterSpacing: -0.2 },
+  bigKey: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
   cover: { width: 72, height: 72, borderRadius: 10 },
   song: { flex: 1, minWidth: 0, gap: 4 },
   title: { fontSize: 15, lineHeight: 20, fontWeight: "600" },

@@ -66,8 +66,10 @@ export function useMenuFavorites(): readonly string[] {
 export function writeMenuFavorites(ids: readonly string[]) {
   touched = true;
   const clean = sanitiseMenuFavorites(ids);
-  state = clean;
-  emit();
+  if (JSON.stringify(clean) !== JSON.stringify(state)) {
+    state = clean;
+    emit();
+  }
   (clean.length
     ? AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(clean))
     : AsyncStorage.removeItem(STORAGE_KEY)

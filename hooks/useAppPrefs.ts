@@ -399,11 +399,14 @@ export function getAppPrefs(): AppPrefs {
 
 export function setAppPref<K extends AppPrefKey>(key: K, value: AppPrefs[K]) {
   init();
-  noteWork(`setting ${key}`);
   if (key === 'postingChainId') postingChainExplicit = true;
   if (key === 'theme') themeIsDefault = false;
-  cache = { ...cache, [key]: value };
-  emit();
+  // Every screen listens to these. The choice that is already on is no news.
+  if (!Object.is(cache[key], value)) {
+    noteWork(`setting ${key}`);
+    cache = { ...cache, [key]: value };
+    emit();
+  }
   const serialised = value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value);
   AsyncStorage.setItem(KEYS[key], serialised).catch(() => { /* best effort */ });
 }

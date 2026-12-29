@@ -168,6 +168,7 @@ import { appliedEngagementWeight } from "../../libs/engagement-weight";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useCoAuthorState } from "../../libs/coAuthors";
 import PollCard from "../DM/PollCard";
+import { ArticleLook, ImmersiveLookContext, LiveChatLines, bigWordsFor, type ImmersiveLook } from "./ImmersiveLooks";
 import QuizCard from "../Quiz/QuizCard";
 import PostFileCard from "../PostFile/PostFileCard";
 import QuizEditorSheet from "../Quiz/QuizEditorSheet";
@@ -1968,6 +1969,20 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       contentType === "live" ||
       (contentType === "image" && hasImages));
   const overlayTitle = (isTranslated ? translatedTexts.title : localTitle) || "";
+  // Immersive draws words, polls and cards in full-width looks of their own.
+  const lookOn = theme === "immersive" && !skin && !isMinimal && !desk;
+  const hasOwnWords = !!displayCaption.trim() || !!overlayTitle.trim();
+  const look = useMemo<ImmersiveLook | null>(
+    () => (lookOn ? { avatar: avatar || undefined, words: hasOwnWords, edge: cinematicFeed } : null),
+    [lookOn, avatar, hasOwnWords, cinematicFeed],
+  );
+  const pollGlow = useMemo(() => (look ? { uri: look.avatar, edge: look.edge } : undefined), [look]);
+  const [asked, setAsked] = useKeyedState(postKey, "");
+  const onPollState = useCallback((_: boolean, question?: string) => setAsked(question?.trim() ?? ""), [setAsked]);
+  // The poll's own question is the big line; the same words above it would say it twice.
+  const wordsAsked = lookOn && !!asked && asked === (localDescription || localTitle || "").trim();
+  const big = lookOn && textOnly && !localArticleBody && !overlayTitle && !asked && dehubLinks.length === 0 && assetRefs.length === 0
+    && !(item as any).isQuotePost && !/https?:\/\//.test(displayCaption) ? bigWordsFor(displayCaption.trim().length) : undefined;
   // A song in the feed is one short row; the opened post keeps the big cover and player.
   const audioRow = isAudioPost && !!audioSource && tokenId != null && !postPage && !fullContent && !audioDeck
     && !immersive && !flat && !desk && !isActuallyGated && !isBounty;
@@ -2477,6 +2492,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           watching={!!isVisible && isAutoplayActive && !livePaused}
         />
       ) : null}
+      {cinematicFeed && isCurrentlyLive && livePlayableUrl && !isActuallyGated ? (
+        <LiveChatLines streamId={liveReactionStreamId ? String(liveReactionStreamId) : undefined} on={!!isVisible} lines={streamAspect < 1 ? 3 : 2} bottom={chipAtBottom ? bottomBand + 8 : 12} />
+      ) : null}
       {/* An ended stream with no replay yet says where the replay
           stands instead of looking like a broken player. */}
       {!livePlayableUrl && !!replayStateLabel && (
@@ -2591,7 +2609,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 isVisible={isVisible}
                 isSignedIn={isSignedIn}
                 title={audioRow ? overlayTitle || title : title}
-                row={audioRow ? { onOpen: disablePress ? undefined : handleCaptionPress } : undefined}
+                row={audioRow ? { onOpen: disablePress ? undefined : handleCaptionPress, big: cinematicFeed } : undefined}
                 artist={displayName}
                 artworkUrl={item.imageUrl || item.thumbnailUrl ? getImageUrl(item.imageUrl || item.thumbnailUrl || '', FETCH_WIDTH) : undefined}
                 topLeftAction={isBounty ? (
@@ -2618,7 +2636,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         );
         // The cinematic feed runs the player edge to edge like other media;
         // the rest of the post keeps its text inset.
-        return audioRow ? <View style={{ marginTop: 12 }}>{audio}</View> : cinematicFeed ? <View style={{ marginHorizontal: -CINEMATIC_TEXT_INSET }}>{audio}</View> : audio;
+        return audioRow ? <View style={{ marginTop: 12, marginHorizontal: cinematicFeed ? -CINEMATIC_TEXT_INSET : 0 }}>{audio}</View> : cinematicFeed ? <View style={{ marginHorizontal: -CINEMATIC_TEXT_INSET }}>{audio}</View> : audio;
       }
       case "image":
       default: {
@@ -3102,13 +3120,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               </PostTapSurface>
               {hasSoundtrack && !soundtrackOnMedia && !isVideo && <View className="mt-2"><SoundtrackBadge key={`sound-${postKey}`} title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} isVisible={isVisible} /></View>}
               {(item as any).isQuotePost && <QuotedPostEmbed key={`quote-${postKey}`} quotedPost={(item as any).quotedPost} quotedTokenId={(item as any).quotedTokenId} revoked={(item as any).quoteRevoked} quoteTokenId={tokenId ?? undefined} />}
-              <DehubLinkCards links={dehubLinks} />
+              <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
               {lyricSongs}
               {remixCredits}
-              <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+              <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
               <AssetRefCards refs={assetRefs} />
               {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
-              {tokenId != null && <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />}
+              {tokenId != null && <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />}
               {tokenId != null && hasQuiz && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
               <ShopBoard key={`shop-${postKey}`} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
@@ -3193,6 +3211,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               </View>
             )}
             <FeedCaption
+              big={big}
               resetKey={postKey}
               statsTokenId={tokenId}
               title={localArticleBody ? undefined : (isTranslated ? translatedTexts.title : localTitle) || undefined}
@@ -3223,16 +3242,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 quoteTokenId={tokenId ?? undefined}
               />
             )}
-            <DehubLinkCards links={dehubLinks} />
+            <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
             {lyricSongs}
             {remixCredits}
-            <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+            <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
             <AssetRefCards refs={assetRefs} />
           </>
         )}
         {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
         {tokenId != null && !isLive && (
-          <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
+          <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />
         )}
         {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
         {!isLive && (
@@ -3328,9 +3347,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             quoteTokenId={tokenId ?? undefined}
           />
         )}
-        <DehubLinkCards links={dehubLinks} />
+        <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
         {remixCredits}
-        <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+        <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
         <AssetRefCards refs={assetRefs} />
       </>
     );
@@ -3526,35 +3545,27 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                   onPress={disablePress ? undefined : handleCaptionPress}
                   onHold={holdMenu}
                 >
-                  {!!localArticleBody && (
-                    <View className="mb-3">
-                      <ArticleCover
-                        look={articleUi}
-                        label={`${t("articles.label")} · ${t("articles.minRead", { count: articleReadingMinutes(localArticleBody) })}`}
-                        title={overlayTitle || undefined}
-                        coverUri={item.articleImageUrl ? buildFeedImageUrls([item.articleImageUrl], FETCH_WIDTH)[0] : undefined}
-                      />
-                    </View>
-                  )}
-                  <FeedCaption
-                    tapExpand={captionTapExpand} resetKey={postKey}
-                    statsTokenId={tokenId}
-                    title={localArticleBody || audioRow ? undefined : overlayTitle || undefined}
-                    description={displayCaption || undefined}
-                    categories={localCategories}
-                    onCategoryPress={onCategorySelect}
-                    onCashtagPress={setActiveCashtag}
-                    showCategories={false}
-                    flagged={item.communityAlertStatus === "pending"}
-                    variant={localArticleBody || isAudioPost ? "default" : "large"}
-                  />
-                  {!!localArticleBody && (
-                    <View className="mt-3 flex-row">
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: articleUi.line, borderRadius: articleUi.radius ? 999 : 0, paddingHorizontal: 12, paddingVertical: 6 }}>
-                        <Icon name="BookOpen" size={15} color={articleUi.ink2} />
-                        <Text style={{ color: articleUi.ink2, fontSize: 13 }}>{t("articles.read")}</Text>
-                      </View>
-                    </View>
+                  {localArticleBody ? (
+                    <ArticleLook
+                      title={overlayTitle || undefined}
+                      cover={item.articleImageUrl ? buildFeedImageUrls([item.articleImageUrl], FETCH_WIDTH)[0] : undefined}
+                      minutes={articleReadingMinutes(localArticleBody)}
+                      font={articleUi.font}
+                    />
+                  ) : !wordsAsked && (
+                    <FeedCaption
+                      tapExpand={captionTapExpand} resetKey={postKey}
+                      statsTokenId={tokenId}
+                      title={audioRow ? undefined : overlayTitle || undefined}
+                      description={displayCaption || undefined}
+                      categories={localCategories}
+                      onCategoryPress={onCategorySelect}
+                      onCashtagPress={setActiveCashtag}
+                      showCategories={false}
+                      flagged={item.communityAlertStatus === "pending"}
+                      variant={isAudioPost ? "default" : "large"}
+                      big={big}
+                    />
                   )}
                 </PostTapSurface>
               </>
@@ -3606,7 +3617,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           {embeds}
           {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
           {tokenId != null && !isLive && (
-            <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
+            <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />
           )}
           {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
           {!isLive && (
@@ -3840,6 +3851,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // A chart card is captioned by its title alone, like web's music items.
         description={desk && localTitle ? undefined : displayCaption || undefined}
         variant={desk ? "chart" : undefined}
+        big={big}
         categories={localCategories}
         onCategoryPress={onCategorySelect}
         onCashtagPress={setActiveCashtag}
@@ -3871,13 +3883,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {/* Riftn entity cards — stage, post, profile, community, invite, store,
           item, event, bounty. Placed after the quote embed to match web's PostCard. */}
-      <DehubLinkCards links={dehubLinks} />
+      <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
       {lyricSongs}
       {remixCredits}
 
       {/* OG-style preview for the first outside link, when the caption didn't
           already earn one of the entity cards above. */}
-      <LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
+      <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
 
       {/* Market cards — a contract address somebody pasted, or a $TICKER */}
       <AssetRefCards refs={assetRefs} />
@@ -3891,7 +3903,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           per post is simpler than resetting each. */}
       {postFile && !desk && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
       {tokenId != null && !isLive && !desk && (
-        <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} />
+        <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />
       )}
       {tokenId != null && hasQuiz && !isLive && !desk && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
 

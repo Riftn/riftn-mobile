@@ -422,7 +422,12 @@ const SearchScreen: React.FC = () => {
     setLoadingMore(false);
     setRefreshing(false);
   }, []);
+  // A layout effect runs again whenever this page comes back from under another
+  // one. Only a change of account may drop the search on it.
+  const searchedAs = useRef<{ address: typeof userAddress } | null>(null);
   React.useLayoutEffect(() => {
+    if (searchedAs.current && searchedAs.current.address === userAddress) return;
+    searchedAs.current = { address: userAddress };
     invalidateSearch();
     if (videoQuery !== null) {
       setVideoQuery(null);
@@ -430,8 +435,11 @@ const SearchScreen: React.FC = () => {
       setContentPagination(null);
       setHasSearched(false);
     }
-    return () => { searchRequests.current.invalidate(); };
   }, [userAddress, invalidateSearch]);
+  useEffect(() => {
+    const requests = searchRequests.current;
+    return () => requests.invalidate();
+  }, []);
 
   useEffect(() => {
     getHistory(userAddress).then(setSearchHistory);

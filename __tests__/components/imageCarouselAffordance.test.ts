@@ -13,7 +13,7 @@ const gallery = readFileSync(resolve(__dirname, '../../components/Home/FeedImage
 
 describe('image carousel navigation affordance', () => {
   it('renders a compact, control-free horizontal image strip', () => {
-    expect(gallery).toMatch(/marginRight: index === images\.length - 1 \? 0 : 8/);
+    expect(gallery).toMatch(/marginRight: index === images\.length - 1 \? 0 : stripHeight \? 6 : 8/);
     expect(gallery).toMatch(/<ContainedFeedImage[\s\S]*?compact/);
     expect(containedFeedImage).toMatch(/width: compact \? dimensions\.width/);
     expect(feedCard).not.toMatch(/accessibilityLabel="Previous image"/);
