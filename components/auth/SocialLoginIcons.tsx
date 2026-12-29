@@ -44,7 +44,7 @@ interface SocialLoginIconsProps {
   onPasskeySignIn?: () => void;
   onPasskeySignUp?: () => void;
   passkeyError?: string | null;
-  passkeySuggestCreate?: boolean;
+  passkeyNotSetUp?: boolean;
   onEmailSubmit: (email: string) => void;
   onPhoneSubmit: (phone: string) => void;
   onConnectWallet?: () => void;
@@ -106,7 +106,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
   onPasskeySignIn,
   onPasskeySignUp,
   passkeyError,
-  passkeySuggestCreate,
+  passkeyNotSetUp,
   onEmailSubmit,
   onPhoneSubmit,
   onConnectWallet,
@@ -170,7 +170,7 @@ export const SocialLoginIcons: React.FC<SocialLoginIconsProps> = ({
         </View>
       )}
       {openFlow === "passkey" && passkeyReady && (
-        <PasskeyLoginFlow startOpen compact onSignIn={onPasskeySignIn!} onSignUp={onPasskeySignUp!} busy={busyProvider === "passkey-signin" ? "signin" : busyProvider === "passkey-signup" ? "signup" : null} disabled={disabled} error={passkeyError} suggestCreate={passkeySuggestCreate} />
+        <PasskeyLoginFlow startOpen compact onSignIn={onPasskeySignIn!} onSignUp={onPasskeySignUp!} busy={busyProvider === "passkey-signin" ? "signin" : busyProvider === "passkey-signup" ? "signup" : null} disabled={disabled} error={passkeyError} notSetUp={passkeyNotSetUp} />
       )}
       </View>
 

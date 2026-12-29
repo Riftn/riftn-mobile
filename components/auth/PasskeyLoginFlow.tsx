@@ -12,10 +12,10 @@ interface PasskeyLoginFlowProps {
   /** Inline message from the last attempt, e.g. "no account on that passkey". */
   error?: string | null;
   /**
-   * The last sign-in found a passkey with no account behind it — lead with
-   * "create one" so the obvious next tap is the right one.
+   * The last sign-in used a fingerprint that opens a wallet but no account.
+   * Its owner already has an account, so offer no new one.
    */
-  suggestCreate?: boolean;
+  notSetUp?: boolean;
   /** Render the two choices already open (opened from the round Fingerprint button). */
   startOpen?: boolean;
   compact?: boolean;
@@ -36,7 +36,7 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
   busy,
   disabled,
   error,
-  suggestCreate,
+  notSetUp,
   startOpen,
   compact = false,
 }) => {
@@ -61,21 +61,21 @@ const PasskeyLoginFlow: React.FC<PasskeyLoginFlowProps> = ({
         {t("loginModal.passkeyIntro", "Your fingerprint or face is your account.")}
       </Text>}
       <AuthButton
-        variant={suggestCreate ? "secondary" : "primary"}
+        variant="primary"
         icon="Fingerprint"
         label={t("loginModal.passkeySignIn", "Sign in with bio")}
         onPress={onSignIn}
         disabled={disabled}
         loading={busy === "signin"}
       />
-      <AuthButton
-        variant={suggestCreate ? "primary" : "secondary"}
+      {!notSetUp && <AuthButton
+        variant="secondary"
         icon="Fingerprint"
         label={t("loginModal.passkeyCreate", "Create a new account")}
         onPress={onSignUp}
         disabled={disabled}
         loading={busy === "signup"}
-      />
+      />}
       {!!error && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}

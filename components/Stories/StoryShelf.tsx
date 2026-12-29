@@ -268,8 +268,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   ].sort(byLatest(Date.now()));
   // Replays close the row, with live TV just before them (owner 2026-12-24).
   const isReplay = ({ row }: (typeof rest)[number]) => row?.kind === "replay";
-  const beforeTv = rest.filter(one => !isReplay(one));
-  const replays = rest.filter(isReplay);
+  // Stories already watched come after everything else (owner 2026-12-29).
+  const isWatched = ({ entry }: (typeof rest)[number]) => !!entry && storiesSeen(entry);
+  const beforeTv = rest.filter(one => !isReplay(one) && !isWatched(one));
+  const afterTv = [...rest.filter(isReplay), ...rest.filter(isWatched)];
   const upCount = (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
   const single = upCount === 1;
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
@@ -366,7 +368,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     ...lobbyOne.map(room => ({ address: room.hostAddress, lead: "lobby:" + room.code })),
     ...beforeTv.map(leadOf),
     ...(tv ? [{ address: tvId, lead: tvId }] : []),
-    ...replays.map(leadOf),
+    ...afterTv.map(leadOf),
   ];
   const playlist = rowOrder.flatMap(({ address, lead }) => {
     if (tv && address === tvId) return [tvEntry(tv)];
@@ -440,7 +442,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
             <PillText kind="tv" name={<TileIdentity fallback={tv.name} />} line={tvLine} />
           </Pill>
         ) : null}
-        {replays.map(restTile)}
+        {afterTv.map(restTile)}
       </ShelfScroll>
       </RowPaintProvider>
       </AvatarsOnly.Provider>

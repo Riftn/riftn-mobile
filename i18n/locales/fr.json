@@ -5816,6 +5816,7 @@
     "passkeySignIn": "Se connecter par empreinte",
     "passkeyCreate": "Créer un nouveau compte",
     "passkeyNotLinked": "Aucun compte n'est encore associé à cette empreinte digitale. Créez un nouveau compte à la place.",
+    "passkeyNotSetUp": "Cette empreinte n'est pas encore configurée pour la connexion. Connectez-vous comme d'habitude.",
     "passkeyAlreadyRegistered": "Cette empreinte digitale a déjà un compte. Utilisez la connexion à la place.",
     "passkeyFailed": "La connexion par empreinte digitale a échoué. Réessayez.",
     "passkeyBackupHint": "Votre compte réside dans la clé d'accès de cet appareil. Sur la plupart des téléphones, elle est synchronisée avec votre compte Google ou Apple, et vous pouvez ajouter une sauvegarde de mot de passe dans les Paramètres."
