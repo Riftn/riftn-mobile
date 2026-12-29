@@ -177,8 +177,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     tagline: 'Armed cars. Last one running wins.',
     description: 'Race with rockets, mines and flamethrowers, and shove your rivals off the road. Ten cars, sixteen weapons and five tracks, for one to four players.',
     action: 'Play',
-    art: 'https://riftn.com/arcade/smashed.webp',
-    artAlt: 'Three armed cars racing towards an explosion on a mountain road',
+    art: 'https://riftn.com/arcade/smashed-race.webp',
+    artAlt: 'A red coupe and a yellow muscle car race around a mountain bend with a blue bus close behind',
     credit: { name: 'Smashed', author: 'Riftn', url: 'https://riftn.com/arcade/smashed', licence: 'Proprietary', licenceFile: 'LICENSE-Smashed' },
     // It draws its own loading bar, so this one only covers the first paint.
     bootTauMs: 1500,
