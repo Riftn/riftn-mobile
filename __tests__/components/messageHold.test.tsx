@@ -131,7 +131,9 @@ it.each([
   [true, 0, 84],
   [true, "auto", 84],
   [true, 295, 8],
-  [false, 0, 8],
+  [false, 0, 32],
+  [false, "auto", 32],
+  [false, 295, 8],
 ] as const)("places comment actions with tab bar %s and keyboard inset %s", (aboveTabBar, keyboardInset, bottom) => {
   let controller!: ReturnType<typeof useCommentMenu>;
   function Thread() {
@@ -146,6 +148,9 @@ it.each([
     { liked: false, disliked: false, isOwnComment: false, isReply: false }));
   const drawer = tree.root.findByType(ScrollView).parent!;
   expect(drawer.props.style).toContainEqual({ bottom, maxHeight: 415 - bottom - 8 });
+  expect(tree.root.findAllByProps({ accessibilityLabel: "communities.pinnedMore" })).toHaveLength(0);
+  expect(tree.root.findByProps({ accessibilityLabel: "common.copy" })).toBeDefined();
+  expect(tree.root.findByProps({ accessibilityLabel: "postOptions.share" })).toBeDefined();
   act(() => tree.unmount());
 });
 
@@ -184,6 +189,9 @@ it("opens a comment above the scrolling card, with Back, reply and reactions sco
   expect(tree.root.findByProps({ testID: "thread" }).findAllByType(ScrollView)).toHaveLength(0);
   expect(tree.root.findAllByType(ScrollView)).toHaveLength(1);
   expect(tree.root.findAllByProps({ accessibilityLabel: "communities.pin" })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ accessibilityLabel: "communities.pinnedMore" })).toHaveLength(0);
+  expect(tree.root.findByProps({ accessibilityLabel: "postOptions.report" })).toBeDefined();
+  expect(tree.root.findAllByProps({ accessibilityLabel: "common.delete" })).toHaveLength(0);
   act(() => { back(); });
   expect(leave).not.toHaveBeenCalled();
   expect(tree.root.findAllByType(ScrollView)).toHaveLength(0);
@@ -197,8 +205,8 @@ it("opens a comment above the scrolling card, with Back, reply and reactions sco
   hold(4, true);
   expect(tree.root.findAllByProps({ children: "love" })).toHaveLength(0);
   expect(tree.root.findAllByProps({ accessibilityLabel: "postOptions.report" })).toHaveLength(0);
-  const more = tree.root.findAllByProps({ accessibilityLabel: "communities.pinnedMore" });
-  if (more.length) act(() => { more[0].props.onPress(); });
+  expect(tree.root.findAllByProps({ accessibilityLabel: "communities.pinnedMore" })).toHaveLength(0);
+  expect(tree.root.findByProps({ accessibilityLabel: "common.delete" })).toBeDefined();
   expect(tree.root.findAllByProps({ accessibilityLabel: "common.edit" })).toHaveLength(1);
   act(() => { tree.root.findAllByType(Pressable).find(p => p.props.accessibilityLabel === "common.close")!.props.onPress(); });
   act(() => { back(); });
