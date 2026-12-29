@@ -1848,7 +1848,6 @@
     "6c582b62e0e5": "Tere",
     "6c621d1a0513": "ture",
     "6e0291b3c696": "Kare i taea te tuku i tērā ki te rangi",
-    "6e0921c6c48a": "Te aukati i nga kaiwhakamahi",
     "6e8213cac3d3": "He tere, he whakaahua, he tino ngawari",
     "6ec282d40a8a": "Whakawhiti",
     "6ee5630c9dde": "Whakapūmau",
@@ -2391,7 +2390,6 @@
     "b2742e6cae24": "I hangaia e ",
     "b50104341b2b": " Whakaae",
     "b5f85f952b0b": "Patohia te Tīmatanga ina tīmata ana, me te Whakamutunga ina mutu ana.",
-    "b8cfe281c012": "Kei te tatari he whakapaunga kua whakaaetia mō te whakahaerenga ā-ringa e te DAO, e te multisig rānei. Kāore tēnei tono e nuku moni i a ia anō.",
     "b8e082c979d9": " Hangaia he papanga",
     "ba3bbbe10d8b": "E utaina ana…",
     "bdd4f5015e96": "Whakapā mai i te tono i tukuna tata",
@@ -3116,7 +3114,6 @@
     "buyBotAlerts": "Hokona Ngā Whakatūpato Pūrua",
     "chatSection": "Kōrero",
     "doNotDisturb": "Kaua e whakararuraru",
-    "doNotDisturbDesc": "Whakamutua ngā whakamōhiotanga karere katoa",
     "postVisibilityNote": "Ka huri tēnei i te kitea o ngā pānui katoa ka whakatau taunoa mō ngā mea hou.",
     "allPostsPrivate": "Kua whakatūria ngā pānui katoa hei tūmataiti",
     "allPostsPublic": "Kua whakatūria ngā pānui katoa hei tūmatanui",
@@ -3393,7 +3390,6 @@
     "freeAccessListDesc": "Ngā kaiwhakamahi ka taea te tuku karere ki a koe mō te koreutu, mā te karo i tāu utu karere.",
     "signInTv": "Takiuru i tētahi pouaka whakaata",
     "signInTvDesc": "Tāurua te waehere e whakaatu ana tō pouaka whakaata",
-    "tvRequests": "Ngā tono pouaka whakaata",
     "tvRequestsDesc": "Whakaae ki ngā tīpi e tono ana tō pouaka whakaata kia hainatia",
     "publicChatAlerts": "Kōrerorero tūmatanui",
     "publicChatAlertsDesc": "Haere ki te korero i te wa e korero ana te korerorero a te iwi i te wa e noho ana koe i tetahi atu wahi",
@@ -5155,7 +5151,6 @@
     "connectorUrlHelp": "Tāpirihia tēnei hei hono MCP whaiaro i roto i a Claude, i a ChatGPT rānei. Ka whakamana ia hei māngai nei, nō reira tiakina pēnei i te kī API.",
     "agentWallet": "Pūkoro māngai (Base)",
     "walletCopied": "Kua tāruatia te wāhitau pūkoro",
-    "agentWalletHelp": "Tukuna he ETH iti ki Base ki konei i mua i te pānui a te māngai — mā te whakaputa ka waihanga ki runga i te mekameka, ā, mā te māngai anō e utu tana hinu. Ko te tākupu, te pōti me te whai kāore he hinu e hiahiatia ana.",
     "keyHidden": "Kua hunaia. Whakaūngia ko koe tēnei kia kite i tēnei kī.",
     "revealKey": "Whakaatu kī",
     "revealSignIn": "Takiuru anō kia kite i tēnei kī",
@@ -5876,13 +5871,11 @@
     "trendingBoosts": "Te whakatairanga i ngā ia — ka piki ake te rangatira o tō ihirangi",
     "timelineExposure": "Te whakaatu i te wā — nui atu te kite i ngā whāngai",
     "increasedLimits": "Ngā Rereke Whakanuia me ngā Āhuatanga Pai",
-    "increasedLimitsDesc": "Ko ngā taumata tāpiri teitei ka whakatuwhera i ngā rereke tauwhitiwhiti, te tautoko matua, ngā āhuatanga motuhake, me te kaha pooti kaha ake.",
     "earlyAccess": "Te Uru Wawe ki ngā Āhuatanga",
     "earlyAccessDesc": "Kia koe te tuatahi ki te whakamātau i ngā āhuatanga papanga hou i mua i te tukunga ki ngā tangata katoa. Ko ngā tāpiri ka whiwhi i te uru matua ki ngā putanga beta me ngā taputapu kei te heke mai.",
     "enhancedExperience": "Te Whakanui i te Wheako",
     "enhancedExperienceDesc": "Kia pai ki tētahi wheako moni me ngā taumata tuku teitei me ngā whakarerekētanga UI motuhake.",
     "airdrops": "Ngā Airdrop",
-    "airdropsDesc": "Ko ngā tāpiri ka tika mō ngā airdrop tohu motuhake me ngā tohatoha utu bonus. Ko te nui ake o tō tāpiri, ko te nui ake o tō whiwhi.",
     "justNow": "i tēnei tonu",
     "minutesAgo": "{{count}}m i mua",
     "hoursAgo": "{{count}}h i mua",
@@ -6155,7 +6148,6 @@
         "changeInfoHint": "Whakatika i te ingoa, te whakaaturanga, te avatar me te kara",
         "deleteMessages": "Pāhū karere",
         "deleteMessagesHint": "Tangohia ngā karere katoa mai i te kōrerorero o te hapori",
-        "restrictMembers": "Rāhuitia ngā kaiwhakamahi",
         "restrictMembersHint": "Wahangua, tangohia, ā, rāhuitia ngā mema",
         "inviteUsers": "Tonoa ngā kaiwhakamahi mā te hono",
         "inviteUsersHint": "Hangaia ā, whakakorea hoki ngā hononga tono",
@@ -7324,7 +7316,6 @@
     "pastUsage": "Whakamahinga o mua",
     "stateFinished": "Kua mutu",
     "noPastUsage": "Kāore anō tēnei mana kia whakamahia.",
-    "intro": "Ka whiwhi ngā kaipupuri tohu i ngā whakapiki hou ia rua wiki. He tuwhera te Team up ki te katoa: whakakotahitia tō kaha pūkoro me ētahi atu e whitu, ā, ka riro i ia mema te tohu ka wetewetea e tō koutou tapeke.",
     "refillsOn": "Ka whakakī anō i te {{date}} — he wā kotahi mō te katoa.",
     "teamUpOpenToAll": "He tuwhera te Team up ki ia pūkete, ahakoa kāore he tohu.",
     "twelvePowers": "NGĀ MANA TEKAU MĀ RUA",
@@ -13226,20 +13217,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Tō Āhuru Whakairinga o Ia Rā",
-        "intro": "He kore utu te whakairi ia rā tae noa ki tētahi rohe ka piki ake ki tō tohu takahi. Ka tīmata te katoa ki te tekau whakairinga kuputuhi me tētahi gigabyte o te ataata, ngā whakaahua me te oro ia rā. Haere ki tua atu i tētahi o ēnei, ka utua te toenga o taua rā ki ngā tohu Riftn — ko te wāhanga anake e pā ana.",
         "steps": {
-          "1": "Whakairihia kia rite ki te tikanga. I roto i te rohe, kāore he utu, kāore hoki he tono ki a koe.",
-          "2": "He rerekē ngā puna whakairinga kuputuhi me ngā puna pāpāho, nā reira ko te rā e whakapau ana ki te tuku ataata ka waiho tonu kia tekau ngā whakairinga kuputuhi.",
-          "4": "Ka whakaputaina te whakairinga kia rite ki te mea i roto i te rohe — kāore te whakaputanga e tatari ki te utu.",
-          "5": "Ka whakaaetia e koe tētahi whakawhiti mo taua whakairinga anake, ka whakatauhia ki te Base, ki te BNB Chain rānei kei a ia ngā tohu Riftn.",
-          "6": "Ka tautetia ngā puna e rua i te waenganui pō UTC."
+          
         },
         "tips": {
-          "1": "Ko te nui ake he pro-rata: 200 MB i tua atu i tō rohe ka utu 200 MB, ehara i te gigabyte katoa.",
-          "2": "Ko ngā whakairinga anō, ngā kōrero, ngā tauhohenga, ngā tohutohu me ngā karere he kore utu, kāore hoki e pā ki te rohe.",
-          "3": "Whakaaetia te utu, ka noho tonu te whakairinga — ka aukati noa te nui i tō whakairinga utu e whai ake nei kia utua ra ano. Ko te rohe kore utu o āpōpō nau tonu.",
-          "4": "Ka piki ake te rohe kore utu o tētahi tohu takahi, ka whakaheke hoki i te utu o ngā mea i tua atu."
+          
         }
       },
       "reactions-and-safety": {
@@ -15144,7 +15126,6 @@
     "reactionTo": "Tauhohe ki",
     "count_one": "{{count}} tauhohe",
     "count_other": "{{count}} tauhohe",
-    "allow": "Tukua ngā tauhohe",
     "pageTitle": "Ngā tauhohe ki {{title}} — Riftn",
     "empty": "Kāore anō he tauhohe.",
     "wasLive": "I ora"

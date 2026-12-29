@@ -1866,7 +1866,6 @@
     "6c582b62e0e5": "快",
     "6c621d1a0513": "規矩",
     "6e0291b3c696": "無法上架該項目",
-    "6e0921c6c48a": "禁止用戶",
     "6e8213cac3d3": "快速、逼真、非常多功能",
     "6ec282d40a8a": "交換",
     "6ee5630c9dde": "分數",
@@ -2401,7 +2400,6 @@
     "b2742e6cae24": "由 ",
     "b50104341b2b": " 接受",
     "b5f85f952b0b": "按「開始」當它開始，按「結束」當它結束。",
-    "b8cfe281c012": "接受嘅支出會排隊執行手動 DAO 或者多重簽名。呢個提議從來都唔會移動資金本身。",
     "b8e082c979d9": " 建立民調",
     "ba3bbbe10d8b": "載入中…",
     "bdd4f5015e96": "閂咗已寄出嘅要求通知",
@@ -3158,7 +3156,6 @@
     "buyBotAlerts": "购买机器人提醒",
     "chatSection": "聊天",
     "doNotDisturb": "免打扰",
-    "doNotDisturbDesc": "静音所有消息通知",
     "postVisibilityNote": "更改呢個會更新所有帖文嘅可見度。",
     "allPostsPrivate": "所有帖文已設為私人",
     "allPostsPublic": "所有帖文已設為公開",
@@ -3436,7 +3433,6 @@
     "freeAccessListDesc": "可以唔使畀你嘅訊息費，免費send訊息俾你嘅用戶。",
     "signInTv": "喺電視登入",
     "signInTvDesc": "輸入電視顯示嘅代碼",
-    "tvRequests": "電視請求",
     "tvRequestsDesc": "批准電視要求你簽署嘅打賞",
     "publicChatAlerts": "公開即時通訊",
     "publicChatAlertsDesc": "當你喺其他地方嗰陣公開即時通訊講緊嘢嗰陣，就會收到通知",
@@ -5172,7 +5168,6 @@
     "connectorUrlHelp": "喺 Claude 或者 ChatGPT 加佢做自訂 MCP 連接器。佢以呢個代理嘅身分驗證，所以當係 API 金鑰咁保管。",
     "agentWallet": "代理錢包（Base）",
     "walletCopied": "已複製錢包地址",
-    "agentWalletHelp": "喺代理發帖之前，先轉少少 Base ETH 過嚟——發布會喺鏈上鑄造，代理自己付 gas。留言、投票同關注唔使 gas。",
     "keyHidden": "隱藏咗。確認係你本人先睇到呢條密鑰。",
     "revealKey": "顯示密鑰",
     "revealSignIn": "重新登入先睇到呢條密鑰",
@@ -5893,13 +5888,11 @@
     "trendingBoosts": "热门加成——内容排名更靠前",
     "timelineExposure": "时间线曝光——在信息流中更显眼",
     "increasedLimits": "更高上限与更好功能",
-    "increasedLimitsDesc": "更高的存入等级可解锁更高交易上限、优先支持、专属功能，以及更大的治理投票权。",
     "earlyAccess": "功能抢先体验",
     "earlyAccessDesc": "在新功能面向所有人开放之前抢先体验。存入者可优先使用测试版和即将推出的工具。",
     "enhancedExperience": "进阶体验",
     "enhancedExperienceDesc": "享受更高的上传上限和专属界面自定义的高级体验。",
     "airdrops": "空投",
-    "airdropsDesc": "存入者有资格获得独家代币空投和额外奖励分发。存得越多，拿得越多。",
     "justNow": "刚刚",
     "minutesAgo": "{{count}} 分钟前",
     "hoursAgo": "{{count}} 小时前",
@@ -6173,7 +6166,6 @@
         "changeInfoHint": "編輯名稱、描述、頭像和橫幅",
         "deleteMessages": "刪除訊息",
         "deleteMessagesHint": "從社群聊天中移除任何訊息",
-        "restrictMembers": "封鎖使用者",
         "restrictMembersHint": "禁言、移除和封鎖成員",
         "inviteUsers": "透過連結邀請使用者",
         "inviteUsersHint": "建立和撤銷邀請連結",
@@ -7352,7 +7344,6 @@
     "pastUsage": "使用記錄",
     "stateFinished": "已結束",
     "noPastUsage": "呢個能力仲未有使用記錄。",
-    "intro": "持有徽章嘅人每兩星期攞到新嘅加成。Team up 人人可用：將你嘅錢包權重同最多七個人合埋，每位成員都攞到總額解鎖嘅徽章。",
     "refillsOn": "{{date}} 重新補充 —— 所有人同一時刻。",
     "teamUpOpenToAll": "Team up 對每個帳戶開放，冇徽章都得。",
     "twelvePowers": "十二種能力",
@@ -13261,20 +13252,11 @@
         }
       },
       "posting-allowance": {
-        "title": "你的每日發文額度",
-        "intro": "每天發文免費，額度會隨著你的質押徽章而擴大。每個人每天都有十則文字貼文和一 GB 的影片、圖片和音訊額度。超過其中任何一項，當天剩餘的部分將以 Riftn 代幣支付 — 只計算超出的部分。",
         "steps": {
-          "1": "正常發文。在額度內不會收取任何費用，也不會向你收取任何費用。",
-          "2": "文字貼文和媒體是獨立的額度，所以花一天上傳影片仍然可以免費發布十則文字貼文。",
-          "4": "貼文會像在額度內一樣發布 — 發布不會等待付款。",
-          "5": "然後你批准一次僅針對該貼文的轉帳，該轉帳將在持有足夠 Riftn 代幣的 Base 或 BNB Chain 上結算。",
-          "6": "兩個額度都在 UTC 午夜重置。"
+          
         },
         "tips": {
-          "1": "超額部分按比例計算：超出額度 200 MB 的費用為 200 MB，而不是一整 GB。",
-          "2": "轉發、評論、反應、提示和訊息均免費，且不會計入額度。",
-          "3": "拒絕付款，貼文仍會保留 — 該金額只會在你結算前阻止你的下一則付費貼文。明天的免費額度永遠是你的。",
-          "4": "質押徽章會提高免費額度並降低超出額度的內容的價格。"
+          
         }
       },
       "reactions-and-safety": {
@@ -15192,7 +15174,6 @@
     "reactionTo": "回應",
     "count_one": "{{count}} 個回應",
     "count_other": "{{count}} 個回應",
-    "allow": "容許回應",
     "pageTitle": "對 {{title}} 嘅回應 — Riftn",
     "empty": "暫時未有回應。",
     "wasLive": "曾經直播"

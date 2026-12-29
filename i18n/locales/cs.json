@@ -523,7 +523,6 @@
     "6c582b62e0e5": "Rychle",
     "6c621d1a0513": "pravidla",
     "6e0291b3c696": "Nelze umístit to na vzduch",
-    "6e0921c6c48a": "Zakázat uživatele",
     "6e8213cac3d3": "Rychlá, fotorealistická, velmi flexibilní",
     "6ec282d40a8a": "Sběratel",
     "6ee5630c9dde": "Podílky",
@@ -2400,7 +2399,6 @@
     "b2742e6cae24": "Vytvořeno ",
     "b50104341b2b": " Přijmout",
     "b5f85f952b0b": "Klepněte na Start, když začne, a End, když skončí.",
-    "b8cfe281c012": "Schválená výdajová položka je frontou pro ruční provedení DAO nebo multisig. Tento návrh nikdy neposune peníze sám o sobě.",
     "b8e082c979d9": " Vytvořit hlasování",
     "ba3bbbe10d8b": "Načítání…",
     "bdd4f5015e96": "Zavřít oznámení o odeslané žádosti",
@@ -3157,7 +3155,6 @@
     "buyBotAlerts": "Koupit upozornění od bota",
     "chatSection": "Chat",
     "doNotDisturb": "Nerušit",
-    "doNotDisturbDesc": "Vypnout všechna oznámení o zprávách",
     "postVisibilityNote": "Změna aktualizuje všechny vaše současné příspěvky.",
     "allPostsPrivate": "Všechny příspěvky nastaveny jako soukromé",
     "allPostsPublic": "Všechny příspěvky nastaveny jako veřejné",
@@ -3435,7 +3432,6 @@
     "freeAccessListDesc": "Uživatelé, kteří ti mohou psát zdarma, bez tvého poplatku za zprávu.",
     "signInTv": "Přihlásit televizi",
     "signInTvDesc": "Zadejte kód zobrazený na televizi",
-    "tvRequests": "Požadavky z televize",
     "tvRequestsDesc": "Schvalujte tipy, které televize žádá podepsat",
     "publicChatAlerts": "Veřejný chat",
     "publicChatAlertsDesc": "Nechte se informovat, když veřejný chat mluví, zatímco jste někde jinde",
@@ -5171,7 +5167,6 @@
     "connectorUrlHelp": "Přidej to jako vlastní MCP konektor v Claude nebo ChatGPT. Ověřuje se jako tento agent, takže s ním zacházej jako s API klíčem.",
     "agentWallet": "Peněženka agenta (Base)",
     "walletCopied": "Adresa peněženky zkopírována",
-    "agentWalletHelp": "Pošli sem malé množství ETH na síti Base, než agent zveřejní příspěvek — publikování mintuje on-chain a agent si platí vlastní gas. Komentování, hlasování a sledování gas nepotřebují.",
     "keyHidden": "Skryto. Potvrďte, že jste to vy, a klíč se zobrazí.",
     "revealKey": "Zobrazit klíč",
     "revealSignIn": "Pro zobrazení klíče se znovu přihlaste",
@@ -5890,13 +5885,11 @@
     "trendingBoosts": "Zvýšení popularity — váš obsah se řadí výše",
     "timelineExposure": "Zviditelnění v časové ose — větší viditelnost ve feedech",
     "increasedLimits": "Zvýšené limity a lepší funkce",
-    "increasedLimitsDesc": "Vyšší úrovně vkladů odemykají zvýšené transakční limity, prioritní podporu, exkluzivní funkce a silnější hlasovací práva v rámci správy.",
     "earlyAccess": "Včasný přístup k funkcím",
     "earlyAccessDesc": "Buďte první, kdo vyzkouší nové funkce platformy, než budou zpřístupněny všem. Vkladatelé získávají prioritní přístup k beta verzím a nadcházejícím nástrojům.",
     "enhancedExperience": "Vylepšený zážitek",
     "enhancedExperienceDesc": "Užijte si prémiový zážitek s vyššími limity nahrávání a exkluzivními úpravami uživatelského rozhraní.",
     "airdrops": "Airdropy",
-    "airdropsDesc": "Vkladatelé mají nárok na exkluzivní airdropy tokenů a bonusové distribuce odměn. Čím více vložíte, tím více obdržíte.",
     "justNow": "právě teď",
     "minutesAgo": "{{count}}m zpět",
     "hoursAgo": "{{count}}h zpět",
@@ -6171,7 +6164,6 @@
         "changeInfoHint": "Upravit název, popis, avatar a banner",
         "deleteMessages": "Smazat zprávy",
         "deleteMessagesHint": "Odstranit jakoukoli zprávu z chatu komunity",
-        "restrictMembers": "Zabanovat uživatele",
         "restrictMembersHint": "Ztlumit, odstranit a zabanovat členy",
         "inviteUsers": "Pozvat uživatele přes odkaz",
         "inviteUsersHint": "Vytvářet a zrušit odkazy pro pozvání",
@@ -7349,7 +7341,6 @@
     "pastUsage": "Dřívější použití",
     "stateFinished": "Dokončeno",
     "noPastUsage": "Tato schopnost zatím nebyla použita.",
-    "intro": "Držitelé odznaku dostávají nové boosty každé dva týdny. Team up je otevřený všem: spojte sílu své peněženky až se sedmi dalšími a každý člen získá odznak, který váš součet odemkne.",
     "refillsOn": "Doplní se {{date}} — ve stejný okamžik pro všechny.",
     "teamUpOpenToAll": "Team up je otevřený každému účtu, i bez odznaku.",
     "twelvePowers": "DVANÁCT SCHOPNOSTÍ",
@@ -13269,20 +13260,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Vaše denní povolenka pro příspěvky",
-        "intro": "Publikování je každý den zdarma až do povolenky, která se škáluje s vaší odměnou za stakování. Každý začíná s deseti textovými příspěvky a jedním gigabajtem videa, obrázků a zvuku denně. Pokud překročíte jedno z nich, zbytek dne se platí v tokenech Riftn — pouze za část, která přesahuje.",
         "steps": {
-          "1": "Publikujte jako obvykle. V rámci povolenky se nic neúčtuje a nic se po vás nechce.",
-          "2": "Textové příspěvky a média jsou oddělené fondy, takže den strávený nahráváním videa stále ponechává všech deset textových příspěvků zdarma.",
-          "4": "Příspěvek se publikuje přesně tak, jak by se publikoval v rámci povolenky — publikování nikdy nečeká na platbu.",
-          "5": "Poté schválíte jeden převod pouze pro tento příspěvek, vypořádaný na kterémkoli z řetězců Base nebo BNB Chain, který drží dostatek tokenů Riftn.",
-          "6": "Oba fondy se resetují o půlnoci UTC."
+          
         },
         "tips": {
-          "1": "Překročení je poměrné: 200 MB nad vaši povolenku stojí 200 MB, ne celý gigabajt.",
-          "2": "Opětovné publikování, komentáře, reakce, tipy a zprávy nic nestojí a nikdy se nedotýkají povolenky.",
-          "3": "Odmítněte platbu a příspěvek zůstane — částka jednoduše zablokuje váš další placený příspěvek, dokud nebude vypořádána. Zítřejší bezplatná povolenka je vždy vaše.",
-          "4": "Odznak za stakování zvyšuje bezplatnou povolenku a snižuje cenu čehokoli nad ní."
+          
         }
       },
       "reactions-and-safety": {
@@ -15200,7 +15182,6 @@
     "reactionTo": "Reakce na",
     "count_one": "{{count}} reakce",
     "count_other": "{{count}} reakcí",
-    "allow": "Povolit reakce",
     "pageTitle": "Reakce na {{title}} — Riftn",
     "empty": "Zatím žádné reakce.",
     "wasLive": "Bylo živě"

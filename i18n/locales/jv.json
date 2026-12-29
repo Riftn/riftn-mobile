@@ -1875,7 +1875,6 @@
     "6c582b62e0e5": "Kangen",
     "6c621d1a0513": "aturan",
     "6e0291b3c696": "Ora bisa dipacakaken ing panggung",
-    "6e0921c6c48a": "Blokir pengguna",
     "6e8213cac3d3": "Cepat, fotorealistik, sangat beragam",
     "6ec282d40a8a": "Ganti",
     "6ee5630c9dde": "Bagian-Bagian",
@@ -2383,7 +2382,6 @@
     "b2742e6cae24": "Dibuat ngoko ",
     "b50104341b2b": " Tampa",
     "b5f85f952b0b": "Tutul Start pas wiwitane lan End pas rampunge.",
-    "b8cfe281c012": "Sang pengeluaran yang diterima udah diantriin gwe pikeutan DAO atau multisig. Proposal ini gak bakal nggerakkan uang sendiri.",
     "b8e082c979d9": " Gawe Jajak Pendapat",
     "ba3bbbe10d8b": "Sedang dimuat…",
     "bdd4f5015e96": "Tutup notifikasi permintaan yang sudah dikirim",
@@ -3107,7 +3105,6 @@
     "buyBotAlerts": "Tuku Pringatan Bot",
     "chatSection": "Obrolan",
     "doNotDisturb": "Aja Ganggu",
-    "doNotDisturbDesc": "Bisuake kabeh notifikasi pesen",
     "postVisibilityNote": "Ngganti iki bakal nganyari visibilitas kabeh kiriman.",
     "allPostsPrivate": "Kabeh kiriman wis disetel dadi pribadi",
     "allPostsPublic": "Kabeh kiriman wis disetel dadi umum",
@@ -3384,7 +3381,6 @@
     "freeAccessListDesc": "Pangguna sing bisa ngirim pesen menyang sampeyan gratis, tanpa mbayar ragad pesen.",
     "signInTv": "Mlebu ing TV",
     "signInTvDesc": "Ketik kode sing ditampilake TV",
-    "tvRequests": "Panjaluk TV",
     "tvRequestsDesc": "Setujoni tip sing dijaluk TV kanggo ditandatangani",
     "publicChatAlerts": "Obrolan umum",
     "publicChatAlertsDesc": "Entuk kabar nalika obrolan umum lagi rame sanajan sampeyan lagi ana ing panggonan liya",
@@ -5133,7 +5129,6 @@
     "connectorUrlHelp": "Tambahake iki minangka konektor MCP khusus ing Claude utawa ChatGPT. Iki mlebu minangka agen iki, dadi rumaten kaya kunci API.",
     "agentWallet": "Dompet agen (Base)",
     "walletCopied": "Alamat dompet wis disalin",
-    "agentWalletHelp": "Kirim ETH sethithik ing jaringan Base mrene sadurunge agen ngeposake — nerbitake bakal mint ing rantai lan agen mbayar gase dhewe. Komentar, swara, lan ngetutake ora butuh gas.",
     "keyHidden": "Didhelikake. Konfirmasi yen iki sampeyan kanggo ndeleng kunci iki.",
     "revealKey": "Tampilake kunci",
     "revealSignIn": "Mlebu maneh kanggo ndeleng kunci iki",
@@ -5853,13 +5848,11 @@
     "trendingBoosts": "Dorongan tren — konten sampeyan rangking luwih dhuwur",
     "timelineExposure": "Paparan garis wektu — luwih akeh visibilitas ing feed",
     "increasedLimits": "Watesan Tambahan & Fitur Luwih Apik",
-    "increasedLimitsDesc": "Tingkat simpenan sing luwih dhuwur mbukak kunci watesan transaksi sing ditambahake, dhukungan prioritas, fitur eksklusif, lan kekuwatan voting pamaréntahan sing luwih kuat.",
     "earlyAccess": "Akses Awal menyang Fitur",
     "earlyAccessDesc": "Dadi sing pertama nyoba fitur platform anyar sadurunge diluncurake kanggo kabeh wong. Depositor entuk akses prioritas menyang rilis beta lan alat sing bakal teka.",
     "enhancedExperience": "Pengalaman sing Ditingkatake",
     "enhancedExperienceDesc": "Nikmati pengalaman premium kanthi watesan unggah sing luwih dhuwur lan kustomisasi UI eksklusif.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Depositor layak kanggo airdrop token eksklusif lan distribusi hadiah bonus. Luwih akeh sampeyan nyimpen, luwih akeh sampeyan entuk.",
     "justNow": "saiki",
     "minutesAgo": "{{count}}m kepungkur",
     "hoursAgo": "{{count}}h kepungkur",
@@ -6132,7 +6125,6 @@
         "changeInfoHint": "Sunting jeneng, katrangan, avatar, lan banner",
         "deleteMessages": "Busak pesen",
         "deleteMessagesHint": "Busak pesen apa waé saka obrolan komunitas",
-        "restrictMembers": "Blokir panganggo",
         "restrictMembersHint": "Bungkem, usir, lan blokir anggota",
         "inviteUsers": "Undhang panganggo liwat pranala",
         "inviteUsersHint": "Gawe lan cabut pranala undhangan",
@@ -7304,7 +7296,6 @@
     "pastUsage": "Panggunaan sadurunge",
     "stateFinished": "Rampung",
     "noPastUsage": "Durung ana panggunaan kanggo daya iki.",
-    "intro": "Sing duwe lencana entuk boost anyar saben rong minggu. Team up mbukak kanggo kabeh: gabungake daya dompet karo pitung wong liya lan saben anggota entuk lencana sing dibukak total sampeyan.",
     "refillsOn": "Diisi maneh ing {{date}} — wektu sing padha kanggo kabeh.",
     "teamUpOpenToAll": "Team up mbukak kanggo saben akun, sanajan tanpa lencana.",
     "twelvePowers": "ROLAS DAYA",
@@ -13211,20 +13202,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Watesan Kiriman Saben Dina Sampeyan",
-        "intro": "Kiriman gratis saben dina nganti watesan sing skala karo lencana staking sampeyan. Kabeh wong diwiwiti kanthi sepuluh kiriman teks lan siji gigabyte video, gambar lan audio saben dina. Liwati salah siji lan liyane dina iku dibayar ing token Riftn — mung ing bagean sing mlaku liwat.",
         "steps": {
-          "1": "Kirim kaya biasane. Ing njero watesan ora ana sing dikenani biaya lan ora ana sing dijaluk saka sampeyan.",
-          "2": "Kiriman teks lan media minangka kolam sing kapisah, mula dina sing dihabisake ngunggah video isih ninggalake kabeh sepuluh kiriman teks gratis.",
-          "4": "Kiriman kasebut diterbitake persis kaya ing njero watesan — publikasi ora nate ngenteni pembayaran.",
-          "5": "Banjur sampeyan nyetujoni siji transfer kanggo kiriman kasebut, disetel ing Base utawa BNB Chain sing duwe token Riftn sing cukup.",
-          "6": "Loro-lorone kolam direset jam rolas wengi UTC."
+          
         },
         "tips": {
-          "1": "Overage iku pro-rata: 200 MB liwat watesan sampeyan biaya 200 MB, ora siji gigabyte.",
-          "2": "Repost, komentar, reaksi, tips lan pesen ora biaya apa-apa lan ora nate ndemek watesan.",
-          "3": "Tolak pembayaran lan kiriman tetep munggah — jumlah kasebut mung ngalangi kiriman mbayar sabanjure nganti disetel. Watesan gratis sesuk mesthi dadi duweke sampeyan.",
-          "4": "Lencana staking nambah watesan gratis lan nyuda rega apa wae sing liwat."
+          
         }
       },
       "reactions-and-safety": {
@@ -15129,7 +15111,6 @@
     "reactionTo": "Reaksi marang",
     "count_one": "{{count}} reaksi",
     "count_other": "{{count}} reaksi",
-    "allow": "Idinake reaksi",
     "pageTitle": "Reaksi marang {{title}} — Riftn",
     "empty": "Durung ana reaksi.",
     "wasLive": "Tau langsung"

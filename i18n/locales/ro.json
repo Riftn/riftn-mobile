@@ -525,7 +525,6 @@
     "6c582b62e0e5": "Rapid",
     "6c621d1a0513": "reguli",
     "6e0291b3c696": "Nu s-a putut pune în aer",
-    "6e0921c6c48a": "Interzice utilizatori",
     "6e8213cac3d3": "Rapid, fotoreal, foarte versatil",
     "6ec282d40a8a": "Schimb",
     "6ee5630c9dde": "Frații",
@@ -2394,7 +2393,6 @@
     "b2742e6cae24": "Creat de ",
     "b50104341b2b": " Acceptă",
     "b5f85f952b0b": "Apăsați Începe când începe și Sfârșit când oprește.",
-    "b8cfe281c012": "O cheltuială acceptată este în coadă pentru executare manuală DAO sau multisig. Această propunere nu deplasează niciodată fonduri singură.",
     "b8e082c979d9": " Creează sondaj",
     "ba3bbbe10d8b": "Se încarcă...",
     "bdd4f5015e96": "Închideți notificarea de închidere a cererii",
@@ -3151,7 +3149,6 @@
     "buyBotAlerts": "Alerte cumpărare bot",
     "chatSection": "Discută",
     "doNotDisturb": "Nu deranja",
-    "doNotDisturbDesc": "Dezactivează toate notificările mesajelor",
     "postVisibilityNote": "Schimbarea acestei setări va actualiza vizibilitatea tuturor postărilor tale existente și va seta implicit pentru postările noi.",
     "allPostsPrivate": "Toate postările setate ca private",
     "allPostsPublic": "Toate postările setate ca publice",
@@ -3428,7 +3425,6 @@
     "freeAccessListDesc": "Utilizatori care îți pot scrie gratuit, fără taxa ta de mesaj.",
     "signInTv": "Conectează un televizor",
     "signInTvDesc": "Introdu codul afișat de televizor",
-    "tvRequests": "Solicitări de la televizor",
     "tvRequestsDesc": "Aprobă bacșișurile pe care televizorul îți cere să le semnezi",
     "publicChatAlerts": "Chat public",
     "publicChatAlertsDesc": "Primești informații atunci când chatul public vorbește în timp ce ești în altă parte",
@@ -5179,7 +5175,6 @@
     "connectorUrlHelp": "Adaugă-l ca conector MCP personalizat în Claude sau ChatGPT. Se autentifică drept acest agent, deci tratează-l ca pe cheia API.",
     "agentWallet": "Portofelul agentului (Base)",
     "walletCopied": "Adresa portofelului a fost copiată",
-    "agentWalletHelp": "Trimite aici o sumă mică de ETH pe Base înainte ca agentul să publice — publicarea creează un token on-chain, iar agentul își plătește singur gazul. Comentariile, voturile și urmăririle nu costă gaz.",
     "keyHidden": "Ascunsă. Confirmă că ești tu pentru a vedea această cheie.",
     "revealKey": "Afișează cheia",
     "revealSignIn": "Autentifică-te din nou pentru a vedea această cheie",
@@ -5899,13 +5894,11 @@
     "trendingBoosts": "Boost-uri de trending — conținutul tău se clasează mai sus",
     "timelineExposure": "Expunere în timeline — mai multă vizibilitate în fluxuri",
     "increasedLimits": "Limite crescute și funcții mai bune",
-    "increasedLimitsDesc": "Nivelurile mai înalte de depunere deblochează limite de tranzacții crescute, suport prioritar, funcții exclusive și putere de vot mai mare în guvernanță.",
     "earlyAccess": "Acces timpuriu la funcții",
     "earlyAccessDesc": "Fii primul care încearcă noile funcții ale platformei înainte ca acestea să fie lansate tuturor. Depunătorii primesc acces prioritar la versiuni beta și instrumente viitoare.",
     "enhancedExperience": "Experiență îmbunătățită",
     "enhancedExperienceDesc": "Bucură-te de o experiență premium cu limite de încărcare mai mari și personalizări exclusive ale interfeței.",
     "airdrops": "Airdropuri",
-    "airdropsDesc": "Depunătorii sunt eligibili pentru airdrops exclusive de token-uri și distribuții de recompense bonus. Cu cât depui mai mult, cu atât primești mai mult.",
     "justNow": "chiar acum",
     "minutesAgo": "acum {{count}}m",
     "hoursAgo": "acum {{count}}h",
@@ -6178,7 +6171,6 @@
         "changeInfoHint": "Editează numele, descrierea, avatarul și bannerul",
         "deleteMessages": "Șterge mesaje",
         "deleteMessagesHint": "Elimină orice mesaj din chatul comunității",
-        "restrictMembers": "Interzice utilizatori",
         "restrictMembersHint": "Silențiază, elimină și interzice membri",
         "inviteUsers": "Invitați utilizatori prin link",
         "inviteUsersHint": "Creează și revocă linkuri de invitație",
@@ -7350,7 +7342,6 @@
     "pastUsage": "Utilizări anterioare",
     "stateFinished": "Încheiat",
     "noPastUsage": "Încă nu ai folosit această putere.",
-    "intro": "Deținătorii de insignă primesc boosturi noi la fiecare două săptămâni. Team up este deschis tuturor: combină puterea portofelului cu până la alți șapte și fiecare membru primește insigna pe care o deblochează totalul vostru.",
     "refillsOn": "Se reumple pe {{date}} — în același moment pentru toată lumea.",
     "teamUpOpenToAll": "Team up este deschis oricărui cont, chiar și fără insignă.",
     "twelvePowers": "CELE DOUĂSPREZECE PUTERI",
@@ -13268,20 +13259,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Alocația ta zilnică de postări",
-        "intro": "Postarea este gratuită în fiecare zi până la o alocație care crește odată cu insigna ta de staking. Toată lumea începe cu zece postări text și un gigabyte de video, imagini și audio pe zi. Depășește oricare dintre acestea și restul zilei va fi plătit în tokenuri Riftn — doar pentru partea care depășește.",
         "steps": {
-          "1": "Postează normal. În cadrul alocației, nimic nu este taxat și nimic nu ți se cere.",
-          "2": "Postările text și media sunt grupuri separate, deci o zi petrecută încărcând video lasă încă libere toate cele zece postări text.",
-          "4": "Postarea se publică exact așa cum ar fi în cadrul alocației — publicarea nu așteaptă niciodată o plată.",
-          "5": "Apoi aprobi un transfer pentru acea postare, soluționat pe oricare dintre Base sau BNB Chain deține suficiente tokenuri Riftn.",
-          "6": "Ambele grupuri se resetează la miezul nopții UTC."
+          
         },
         "tips": {
-          "1": "Depășirea este proporțională: 200 MB peste alocația ta costă 200 MB, nu un gigabyte întreg.",
-          "2": "Repostările, comentariile, reacțiile, bacșișurile și mesajele nu costă nimic și nu ating niciodată alocația.",
-          "3": "Refuzi plata și postarea rămâne activă — suma îți blochează doar următoarea postare plătită până când este soluționată. Alocația gratuită de mâine îți aparține întotdeauna.",
-          "4": "O insignă de staking mărește alocația gratuită și scade prețul oricărui lucru dincolo de ea."
+          
         }
       },
       "reactions-and-safety": {
@@ -15184,7 +15166,6 @@
     "reactionTo": "Reacție la",
     "count_one": "{{count}} reacție",
     "count_other": "{{count}} reacții",
-    "allow": "Permite reacții",
     "pageTitle": "Reacții la {{title}} — Riftn",
     "empty": "Încă nu există reacții.",
     "wasLive": "A fost live"

@@ -1888,7 +1888,6 @@
     "6c582b62e0e5": "Yara",
     "6c621d1a0513": "àwọn ìlànà",
     "6e0291b3c696": "A kò lè gbé e sórí afẹ́fẹ́",
-    "6e0921c6c48a": "Dènà àwọn olùṣàmúlò",
     "6e8213cac3d3": "Yára, fọ́tò, ó pọ̀ púpọ̀",
     "6ee5630c9dde": "Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
     "6f511ce56284": "Adágún Òjò",
@@ -2388,7 +2387,6 @@
     "b2742e6cae24": "Ṣẹda nipasẹ ",
     "b50104341b2b": " Tẹ́wọ́ gbà",
     "b5f85f952b0b": "Tẹ Ìbẹ̀rẹ̀ nígbà tí ó bá bẹ̀rẹ̀ àti Òpin nígbà tí ó bá dúró.",
-    "b8cfe281c012": "Ìnáwó tí a tẹ́wọ́ gbà wà ní ìlà fún ìṣiṣẹ́ DAO tàbí multisig pẹ̀lú ọwọ́. Àbádà yìí fúnra rẹ̀ kò gbé owó kankan lọ.",
     "b8e082c979d9": " Ṣẹ̀dá Ìbò",
     "ba3bbbe10d8b": "Ó ń bọ̀ wá…",
     "bdd4f5015e96": "Sún ìkéde ìbẹ̀wò tí a rán jáde",
@@ -3122,7 +3120,6 @@
     "buyBotAlerts": "Ra Awọn Itaniji Bot",
     "chatSection": "Iwiregbe",
     "doNotDisturb": "Maṣe daamu",
-    "doNotDisturbDesc": "Pa gbogbo iwifunni ifiranṣẹ",
     "postVisibilityNote": "Yíyí èyí padà yóò ṣe àyípadà ìríran gbogbo àwọn àròkọ rẹ tó wà báyìí tí yóò sì ṣètò ìpilẹ̀ fún àwọn tuntun.",
     "allPostsPrivate": "Gbogbo àwọn àròkọ ti di àdáni",
     "allPostsPublic": "Gbogbo àwọn àròkọ ti di gbangba",
@@ -3399,7 +3396,6 @@
     "freeAccessListDesc": "Àwọn olùmúlò tí ó lè fi ìfiránṣẹ́ ránṣẹ́ sí ọ ní ọ̀fẹ́, láìsan owó ìfiránṣẹ́ rẹ.",
     "signInTv": "Wọlé lórí TV",
     "signInTvDesc": "Tẹ koodu tí TV rẹ ń fi hàn",
-    "tvRequests": "Àwọn ìbéèrè TV",
     "tvRequestsDesc": "Fọwọ́ sí àwọn ẹ̀bùn tí TV rẹ béèrè kí o fọwọ́ sí",
     "publicChatAlerts": "Iwiregbe gbangba",
     "publicChatAlertsDesc": "Sọ fun wọn nigbati iwiregbe gbogbo eniyan n sọrọ lakoko ti o wa ni ibomiiran.",
@@ -5150,7 +5146,6 @@
     "connectorUrlHelp": "Fi èyí kún gẹ́gẹ́ bí asopọ̀ MCP àkànṣe nínú Claude tàbí ChatGPT. Ó máa ń fọwọ́sí gẹ́gẹ́ bí aṣojú yìí, nítorí náà tọ́jú rẹ̀ bí kọ́kọ́rọ́ API.",
     "agentWallet": "Àpò owó aṣojú (Base)",
     "walletCopied": "A ti ṣe ẹ̀dà àdírẹ́sì àpò owó",
-    "agentWalletHelp": "Fi ETH díẹ̀ ránṣẹ́ sí ibí lórí Base kí aṣojú tó fi ìfìwéránṣẹ́ sílẹ̀ — ìtẹ̀jáde máa ń mint lórí ẹ̀wọ̀n, aṣojú sì máa ń san gas tirẹ̀. Ọ̀rọ̀ àsọyé, ìdìbò àti títẹ̀lé kò nílò gas.",
     "keyHidden": "Ó farapamọ́. Jẹ́rìí pé ìwọ ni láti rí kọ́kọ́rọ́ yìí.",
     "revealKey": "Fi kọ́kọ́rọ́ hàn",
     "revealSignIn": "Wọlé padà láti rí kọ́kọ́rọ́ yìí",
@@ -5868,13 +5863,11 @@
     "trendingBoosts": "Awọn igbega ti o gbajumo — akoonu rẹ wa ni ipo giga",
     "timelineExposure": "Ifihan akoko — diẹ sii ni awọn ifunni",
     "increasedLimits": "Awọn Aala Pọ si & Awọn ẹya ti o dara julọ",
-    "increasedLimitsDesc": "Awọn ipele idogo ti o ga julọ ṣii awọn aala iṣowo ti o pọ si, atilẹyin pataki, awọn ẹya iyasọtọ, ati agbara idibo iṣakoso ti o lagbara.",
     "earlyAccess": "Wiwọle Ipilẹ si Awọn ẹya",
     "earlyAccessDesc": "Jẹ akọkọ lati gbiyanju awọn ẹya tuntun ti pẹpẹ ṣaaju ki wọn to jade si gbogbo eniyan. Awọn oludogo gba wiwọle pataki si awọn itusilẹ beta ati awọn irinṣẹ ti n bọ.",
     "enhancedExperience": "Iriri ti a Ti Mu Dara Si",
     "enhancedExperienceDesc": "Gbadun iriri Ere pẹlu awọn aala ikojọpọ ti o ga julọ ati awọn aṣa UI iyasọtọ.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Awọn oludogo ni ẹtọ fun awọn airdrops tokeni iyasọtọ ati awọn pinpin ere afikun. Ti o ba n sanwo diẹ sii, iwọ yoo gba diẹ sii.",
     "justNow": "ni bayi",
     "minutesAgo": "{{count}}m sẹyin",
     "hoursAgo": "{{count}}h sẹyin",
@@ -6147,7 +6140,6 @@
         "changeInfoHint": "Ṣatunkọ orukọ, apejuwe, avatar ati asia",
         "deleteMessages": "Pa awọn ifiranṣẹ rẹ",
         "deleteMessagesHint": "Yọ eyikeyi ifiranṣẹ kuro ninu iwiregbe agbegbe",
-        "restrictMembers": "Gbesele awọn olumulo",
         "restrictMembersHint": "Dákẹ́, yọ kuro, ki o si gbesele awọn ọmọ ẹgbẹ",
         "inviteUsers": "Pe awọn olumulo nipasẹ ọna asopọ",
         "inviteUsersHint": "Ṣẹda ati fagile awọn ọna asopọ ifiwepe",
@@ -7319,7 +7311,6 @@
     "pastUsage": "Ìlò tẹ́lẹ̀",
     "stateFinished": "Ti parí",
     "noPastUsage": "Kò sí ìlò kankan fún agbára yìí síbẹ̀.",
-    "intro": "Àwọn tó ní àmì máa ń gba boost tuntun ní gbogbo ọ̀sẹ̀ méjì. Team up ṣí sí gbogbo ènìyàn: so agbára àpamọ́wọ́ rẹ pọ̀ mọ́ àwọn méje mìíràn, olúkúlùkù ọmọ ẹgbẹ́ yóò sì gba àmì tí àpapọ̀ yín ṣí.",
     "refillsOn": "Yóò kún padà ní {{date}} — àkókò kan náà fún gbogbo ènìyàn.",
     "teamUpOpenToAll": "Team up ṣí sí gbogbo àkàǹtì, kódà láìsí àmì.",
     "twelvePowers": "AGBÁRA MẸ́WÀÁ ÀTI MÉJÌ",
@@ -13221,20 +13212,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Ojoojumọ Ifiweranṣẹ Ifiweranṣẹ Rẹ",
-        "intro": "Ifiweranṣẹ jẹ ọfẹ ni gbogbo ọjọ titi di iyọọda ti o ṣe iwọn pẹlu badge staking rẹ. Gbogbo ènìyàn bẹ̀rẹ̀ pẹ̀lú àwọn àtẹ̀jíṣẹ́ àtẹ̀jíṣẹ́ mẹ́wàá àti gigabyte kan ti fídíò, àwòrán àti ohùn ní ojoojúmọ́. Lọ kọjá ọ̀kan àti gbogbo ọjọ́ yẹn ni wọ́n sanwó fún nínú àwọn àfihàn Riftn — ní apá tí ó kọjá nìkan.",
         "steps": {
-          "1": "Ìfìwéránṣẹ́ gẹ́gẹ́ bí ohun tí ó ṣe déédéé. Láàrin owó ìfẹ̀yìntì náà, kò sí ohun tí a máa san àti pé kò sí ohun tí a máa béèrè lọ́wọ́ rẹ",
-          "2": "Àwọn àtẹ̀jíṣẹ́ àtẹ̀jíṣẹ́ àti àwọn ẹ̀rọ-ayélujára yàtọ̀, nítorí náà ọjọ́ kan tí wọ́n lò láti gbé fídíò jáde ṣì ń fi gbogbo àtẹ̀jíṣẹ́ àtẹ̀jíṣẹ́ mẹ́wàá sílẹ̀ lọ́fẹ̀ẹ́.",
-          "4": "Ifiweranṣẹ naa ṣe atẹjade gangan bi yoo ṣe wa laarin ifunni — atẹjade ko duro de isanwo kan.",
-          "5": "Lẹ́yìn náà o fọwọ́ sí àtúntò kan fún iṣẹ́ yẹn nìkan, tí a gbé kalẹ̀ lórí èyí tí Base tàbí BNB Chain ní àwọn àmì Riftn tó tó.",
-          "6": "Àwọn adágún méjèèjì padà sí ààrin òru UTC."
+          
         },
         "tips": {
-          "1": "Ìwọ̀n-òṣùwọ̀n jẹ́ pro-rata: 200 MB kọjá owó ìfẹ̀yìntì rẹ ná 200 MB, kì í ṣe gbogbo gigabyte.",
-          "2": "Àwọn àtúntò, àlàyé, èsì, àwọn àbá àti àwọn àtẹ̀jísẹ́ kò ná nǹkankan, wọn kò sì fọwọ́ kan owó ìfẹ̀yìntì náà.",
-          "3": "Yí owó ìsanwó náà sílẹ̀ àti pé iṣẹ́ náà dúró — iye náà kàn ń dènà iṣẹ́ ìsanwó rẹ tó kàn títí tí ó fi parí. Ẹ̀bùn ọ̀fẹ́ ọ̀la jẹ́ tìrẹ nígbà gbogbo.",
-          "4": "Àmì ọ̀pá àṣẹ ilẹ̀ ń gbé owó ìfẹ̀yìntì sókè, ó sì ń dín iye ohun tí ó ti kọjá lọ kù."
+          
         }
       },
       "reactions-and-safety": {
@@ -15138,7 +15120,6 @@
     "reactionTo": "Ìhùwàsí sí",
     "count_one": "Ìhùwàsí {{count}}",
     "count_other": "Àwọn ìhùwàsí {{count}}",
-    "allow": "Gba ìhùwàsí láàyè",
     "pageTitle": "Àwọn ìhùwàsí sí {{title}} — Riftn",
     "empty": "Kò sí ìhùwàsí síbẹ̀.",
     "wasLive": "Ó wà láàyè tẹ́lẹ̀"

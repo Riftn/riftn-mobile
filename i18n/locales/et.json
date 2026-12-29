@@ -520,7 +520,6 @@
     "6c582b62e0e5": "Kiire",
     "6c621d1a0513": "reeglid",
     "6e0291b3c696": "Ei õnnestunud panna see õhku",
-    "6e0921c6c48a": "Keela kasutajad",
     "6e8213cac3d3": "Kiirene, fotorealne, väga mitmekülgne",
     "6ec282d40a8a": "Vahetamine",
     "6ee5630c9dde": "Osad",
@@ -2388,7 +2387,6 @@
     "b2742e6cae24": "Loodi ",
     "b50104341b2b": " Kinnita",
     "b5f85f952b0b": "Koputage Start (Alusta), kui see algab, ja End (Lõpeta), kui see peatub.",
-    "b8cfe281c012": "Kinnitatud kulutamine on jada manuaalse DAO või mitmeallikulise allkirjastamise täitmiseks. See ettepanek ei liiku rahaid ise.",
     "b8e082c979d9": " Loo hääletus",
     "ba3bbbe10d8b": "Ladumine…",
     "bdd4f5015e96": "Sulge saadetud taotluse teatis",
@@ -3122,7 +3120,6 @@
     "buyBotAlerts": "Osta Bot Märguanded",
     "chatSection": "Vestlus",
     "doNotDisturb": "Ära sega",
-    "doNotDisturbDesc": "Vaigista kõik sõnumiteated",
     "postVisibilityNote": "See muudab kõigi olemasolevate postituste nähtavust ja seab vaikimisi uute jaoks.",
     "allPostsPrivate": "Kõik postitused seatud privaatseks",
     "allPostsPublic": "Kõik postitused seatud avalikuks",
@@ -3399,7 +3396,6 @@
     "freeAccessListDesc": "Kasutajad, kes saavad sulle tasuta kirjutada, ilma sinu sõnumitasuta.",
     "signInTv": "Logi teleris sisse",
     "signInTvDesc": "Sisesta teleris kuvatav kood",
-    "tvRequests": "Teleri taotlused",
     "tvRequestsDesc": "Kinnita jootrahad, mida teler palub allkirjastada",
     "publicChatAlerts": "Avalik vestlus",
     "publicChatAlertsDesc": "Saa teada, kui avalik vestlus räägib, kui oled kuskil mujal",
@@ -5137,7 +5133,6 @@
     "connectorUrlHelp": "Lisa see Claude'is või ChatGPT-s kohandatud MCP-konnektorina. See autendib selle agendina, seega kohtle seda nagu API-võtit.",
     "agentWallet": "Agendi rahakott (Base)",
     "walletCopied": "Rahakoti aadress kopeeritud",
-    "agentWalletHelp": "Saada siia väike kogus Base'i ETH-d, enne kui agent postitab — avaldamine mintib ahelas ja agent maksab ise gaasi. Kommenteerimine, hääletamine ja jälgimine gaasi ei nõua.",
     "keyHidden": "Peidetud. Kinnita, et see oled sina, et seda võtit näha.",
     "revealKey": "Näita võtit",
     "revealSignIn": "Logi uuesti sisse, et seda võtit näha",
@@ -5857,13 +5852,11 @@
     "trendingBoosts": "Trendide võimendused — sinu sisu jõuab kõrgemale",
     "timelineExposure": "Ajajoonemõjutus — suurem nähtavus voogudes",
     "increasedLimits": "Suurendatud piirangud ja paremad funktsioonid",
-    "increasedLimitsDesc": "Kõrgemad deponeerimistasemed avavad suurendatud tehingupiirangud, prioriteetset tuge, eksklusiivseid funktsioone ja tugevama hääleõiguse.",
     "earlyAccess": "Varajane juurdepääs funktsioonidele",
     "earlyAccessDesc": "Ole esimene, kes proovib uusi platvormifunktsioone enne, kui need kõigile kasutusele võetakse. Hoiustajad saavad prioriteetse juurdepääsu beetaversioonidele ja tulevastele tööriistadele.",
     "enhancedExperience": "Täiustatud kogemus",
     "enhancedExperienceDesc": "Nautige esmaklassilist kogemust kõrgemate üleslaadimispiirangute ja eksklusiivsete kasutajaliidese kohandustega.",
     "airdrops": "Airdropid",
-    "airdropsDesc": "Hoiustajad on abikõlblikud eksklusiivsete tokenite airdropide ja boonusauhinnajaotuste jaoks. Mida rohkem te hoiustate, seda rohkem saate.",
     "justNow": "just praegu",
     "minutesAgo": "{{count}} min tagasi",
     "hoursAgo": "{{count}} t tagasi",
@@ -6136,7 +6129,6 @@
         "changeInfoHint": "Muuda nime, kirjeldust, avatari ja bannerit",
         "deleteMessages": "Kustuta sõnumeid",
         "deleteMessagesHint": "Eemalda kogukonna vestlusest mis tahes sõnum",
-        "restrictMembers": "Keela kasutajaid",
         "restrictMembersHint": "Vaigista, eemalda ja keela liikmeid",
         "inviteUsers": "Kutsu liikmeid lingi kaudu",
         "inviteUsersHint": "Loo ja tühista kutselingid",
@@ -7306,7 +7298,6 @@
     "pastUsage": "Varasem kasutus",
     "stateFinished": "Lõppenud",
     "noPastUsage": "Seda võimet pole veel kasutatud.",
-    "intro": "Märgi omanikud saavad uued võimendused iga kahe nädala tagant. Team up on avatud kõigile: ühenda oma rahakoti jõud kuni seitsme teisega ja iga liige saab märgi, mille teie kogusumma avab.",
     "refillsOn": "Täitub {{date}} — kõigil samal hetkel.",
     "teamUpOpenToAll": "Team up on avatud igale kontole, isegi märgita.",
     "twelvePowers": "KAKSTEIST VÕIMET",
@@ -13218,20 +13209,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Sinu igapäevane postituse limiit",
-        "intro": "Postitamine on iga päev tasuta kuni limiidini, mis suureneb koos sinu panustamisastmega. Igaüks alustab kümne tekstipostituse ja ühe gigabaidi video, piltide ja heli mahuga päevas. Kui ületad kumbagi, siis ülejäänud osa sellest päevast tasutakse Riftni žetoonidega – ainult ületatud osa eest.",
         "steps": {
-          "1": "Postita nagu tavaliselt. Limiidi sees ei võeta midagi tasu ja sinult ei küsita midagi.",
-          "2": "Tekstipostitused ja meedia on eraldi kogumid, nii et video üleslaadimisele kulutatud päev jätab ikkagi kõik kümme tekstipostitust tasuta.",
-          "4": "Postitus avaldatakse täpselt nii, nagu see oleks limiidi sees – avaldamine ei oota kunagi makset.",
-          "5": "Seejärel kinnitad ühe ülekande ainult selle postituse jaoks, mis arveldatakse kas Base või BNB Chainis, kus on piisavalt Riftni žetoone.",
-          "6": "Mõlemad kogumid lähtestatakse keskööl UTC järgi."
+          
         },
         "tips": {
-          "1": "Ületamine on proportsionaalne: 200 MB sinu limiidist ületamine maksab 200 MB, mitte terve gigabaidi.",
-          "2": "Uuesti postitamised, kommentaarid, reaktsioonid, näpunäited ja sõnumid ei maksa midagi ja ei puuduta kunagi limiiti.",
-          "3": "Keeldu maksmisest ja postitus jääb alles – summa blokeerib lihtsalt sinu järgmise tasulise postituse, kuni see on arveldatud. Homne tasuta limiit on alati sinu oma.",
-          "4": "Panustamisaste tõstab tasuta limiiti ja alandab selle ületava sisu hinda."
+          
         }
       },
       "reactions-and-safety": {
@@ -15138,7 +15120,6 @@
     "reactionTo": "Reaktsioon videole",
     "count_one": "{{count}} reaktsioon",
     "count_other": "{{count}} reaktsiooni",
-    "allow": "Luba reaktsioonid",
     "pageTitle": "Reaktsioonid videole {{title}} — Riftn",
     "empty": "Reaktsioone pole veel.",
     "wasLive": "Oli otse"

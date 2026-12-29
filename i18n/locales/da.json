@@ -520,7 +520,6 @@
     "6c582b62e0e5": "Hurtig",
     "6c621d1a0513": "regler",
     "6e0291b3c696": "Kunne ikke sætte det på luft",
-    "6e0921c6c48a": "Bannere brugere",
     "6e8213cac3d3": "Hurtig, fotorealistisk, meget alsidig",
     "6ec282d40a8a": "Byt",
     "6ee5630c9dde": "Fractions",
@@ -2393,7 +2392,6 @@
     "b2742e6cae24": "Oprettet af ",
     "b50104341b2b": " Accepter",
     "b5f85f952b0b": "Tryk på Start når det begynder og Slut når det slutter.",
-    "b8cfe281c012": "Et accepteret udgift er køet til manuel DAO- eller multisig-fremføring. Dette forslag flytter aldrig penge selv.",
     "b8e082c979d9": " Opret Undersøgelse",
     "ba3bbbe10d8b": "Indlæser…",
     "bdd4f5015e96": "Luk meddelelsen om afsendt anmodning",
@@ -3130,7 +3128,6 @@
     "buyBotAlerts": "Køb Bot-advarsler",
     "chatSection": "Chat",
     "doNotDisturb": "Forstyr ikke",
-    "doNotDisturbDesc": "Slå alle beskednotifikationer fra",
     "postVisibilityNote": "Ændringen opdaterer alle nuværende opslag.",
     "allPostsPrivate": "Alle opslag er sat til private",
     "allPostsPublic": "Alle opslag er sat til offentlige",
@@ -3408,7 +3405,6 @@
     "freeAccessListDesc": "Brugere, der kan skrive til dig gratis uden om dit beskedgebyr.",
     "signInTv": "Log ind på et tv",
     "signInTvDesc": "Indtast koden, dit tv viser",
-    "tvRequests": "Tv-anmodninger",
     "tvRequestsDesc": "Godkend drikkepenge, dit tv beder dig signere",
     "publicChatAlerts": "Offentlig chat",
     "publicChatAlertsDesc": "Få besked, når den offentlige chat taler, mens du er et andet sted",
@@ -5143,7 +5139,6 @@
     "connectorUrlHelp": "Tilføj den som en brugerdefineret MCP-connector i Claude eller ChatGPT. Den godkendes som denne agent, så behandl den som API-nøglen.",
     "agentWallet": "Agentens tegnebog (Base)",
     "walletCopied": "Tegnebogsadresse kopieret",
-    "agentWalletHelp": "Send en lille mængde ETH på Base hertil, før agenten poster — publicering minter on-chain, og agenten betaler sin egen gas. Kommentarer, stemmer og følgninger kræver ingen gas.",
     "keyHidden": "Skjult. Bekræft, at det er dig, for at se denne nøgle.",
     "revealKey": "Vis nøgle",
     "revealSignIn": "Log ind igen for at se denne nøgle",
@@ -5862,13 +5857,11 @@
     "trendingBoosts": "Trending boosts – dit indhold rangerer højere",
     "timelineExposure": "Tidslinjeeksponering – mere synlighed i feeds",
     "increasedLimits": "Øgede grænser & Bedre funktioner",
-    "increasedLimitsDesc": "Højere indbetalingsniveauer giver øgede transaktionsgrænser, prioriteret support, eksklusive funktioner og stærkere styringsstemmeret.",
     "earlyAccess": "Tidlig adgang til funktioner",
     "earlyAccessDesc": "Vær den første til at prøve nye platformfunktioner, før de rulles ud til alle. Indbetalere får prioriteret adgang til betaversioner og kommende værktøjer.",
     "enhancedExperience": "Forbedret oplevelse",
     "enhancedExperienceDesc": "Nyd en premium-oplevelse med højere uploadgrænser og eksklusive UI-tilpasninger.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Indbetalere er berettigede til eksklusive token-airdrops og bonusbelønningsfordelinger. Jo mere du indbetaler, jo mere modtager du.",
     "justNow": "lige nu",
     "minutesAgo": "{{count}}m siden",
     "hoursAgo": "{{count}}t siden",
@@ -6141,7 +6134,6 @@
         "changeInfoHint": "Rediger navn, beskrivelse, avatar og banner",
         "deleteMessages": "Slet beskeder",
         "deleteMessagesHint": "Fjern enhver besked fra fællesskabets chat",
-        "restrictMembers": "Bandlys brugere",
         "restrictMembersHint": "Mute, fjern og bandlys medlemmer",
         "inviteUsers": "Inviter brugere via link",
         "inviteUsersHint": "Opret og tilbagekald invitationslinks",
@@ -7312,7 +7304,6 @@
     "pastUsage": "Tidligere brug",
     "stateFinished": "Afsluttet",
     "noPastUsage": "Ingen tidligere brug af denne kraft endnu.",
-    "intro": "Badge-indehavere får friske boosts hver fjortende dag. Team up er åbent for alle: kombinér din wallet-styrke med op til syv andre, og alle medlemmer får det badge, jeres samlede sum låser op.",
     "refillsOn": "Fyldes op den {{date}} — samme øjeblik for alle.",
     "teamUpOpenToAll": "Team up er åbent for alle konti, også uden et badge.",
     "twelvePowers": "DE TOLV KRÆFTER",
@@ -13228,20 +13219,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Din daglige opslagsgrænse",
-        "intro": "Opslag er gratis hver dag op til en grænse, der skalerer med dit staking-badge. Alle starter med ti tekstopslag og en gigabyte video, billeder og lyd pr. dag. Gå forbi en af ​​dem, og resten af ​​den dag betales i Riftn-tokens — kun for den del, der overskrides.",
         "steps": {
-          "1": "Post som normalt. Inden for grænsen bliver intet opkrævet, og intet bliver bedt om af dig.",
-          "2": "Tekstopslag og medier er separate puljer, så en dag brugt på at uploade video efterlader stadig alle ti tekstopslag gratis.",
-          "4": "Opslaget udgives præcis som det ville være inden for grænsen — udgivelse venter aldrig på en betaling.",
-          "5": "Derefter godkender du én overførsel for kun det opslag, afgjort på enten Base eller BNB Chain, der har nok Riftn-tokens.",
-          "6": "Begge puljer nulstilles ved midnat UTC."
+          
         },
         "tips": {
-          "1": "Overskridelse er pro rata: 200 MB ud over din grænse koster 200 MB, ikke en hel gigabyte.",
-          "2": "Reposts, kommentarer, reaktioner, tips og beskeder koster intet og rører aldrig grænsen.",
-          "3": "Afvis betalingen, og opslaget forbliver oppe — beløbet blokerer blot dit næste betalte opslag, indtil det er afgjort. Morgendagens gratis grænse er altid din.",
-          "4": "Et staking-badge øger den gratis grænse og sænker prisen på alt, der ligger ud over den."
+          
         }
       },
       "reactions-and-safety": {
@@ -15142,7 +15124,6 @@
     "reactionTo": "Reaktion på",
     "count_one": "{{count}} reaktion",
     "count_other": "{{count}} reaktioner",
-    "allow": "Tillad reaktioner",
     "pageTitle": "Reaktioner på {{title}} — Riftn",
     "empty": "Ingen reaktioner endnu.",
     "liveNow": "Live",

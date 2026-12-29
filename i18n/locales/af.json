@@ -519,7 +519,6 @@
     "6c582b62e0e5": "Vinnig",
     "6c621d1a0513": "reëls",
     "6e0291b3c696": "Kon nie daardie op die lug plaas nie",
-    "6e0921c6c48a": "Ban gebruikers",
     "6e8213cac3d3": "Vinnig, fotoreal, baie veelsydig",
     "6ec282d40a8a": "Ruil",
     "6ee5630c9dde": "Fraksies",
@@ -2391,7 +2390,6 @@
     "b2742e6cae24": "Geskep deur ",
     "b50104341b2b": " Aksepter",
     "b5f85f952b0b": "Tik Begin wanneer dit begin en Eindig wanneer dit stop.",
-    "b8cfe281c012": "'n Aksepteerde uitgawe is in wag vir handmatige DAO- of multisig-uitvoering. Hierdie voorstel beweeg nooit fondse self.",
     "b8e082c979d9": " Maak 'n Poll",
     "ba3bbbe10d8b": "Laai tans...",
     "bdd4f5015e96": "Maak versend versoek kennisgewing toe",
@@ -3124,7 +3122,6 @@
     "buyBotAlerts": "Koop Bot Waarskuwings",
     "chatSection": "Klets",
     "doNotDisturb": "Moenie Steur Nie",
-    "doNotDisturbDesc": "Demop alle boodskap kennisgewings",
     "postVisibilityNote": "Om dit te verander sal die sigbaarheid van al jou bestaande poste opdateer en die verstek vir nuwe poste stel.",
     "allPostsPrivate": "Alle poste op privaat gestel",
     "allPostsPublic": "Alle poste op publiek gestel",
@@ -3401,7 +3398,6 @@
     "freeAccessListDesc": "Gebruikers wat jou gratis kan boodskap, verby jou boodskapfooi.",
     "signInTv": "Meld 'n TV aan",
     "signInTvDesc": "Tik die kode wat jou televisie wys",
-    "tvRequests": "TV-versoeke",
     "tvRequestsDesc": "Keur fooitjies goed wat jou televisie vra om te teken",
     "publicChatAlerts": "Publieke klets",
     "publicChatAlertsDesc": "Kry vertel wanneer die openbare chat praat terwyl jy iewers anders",
@@ -5154,7 +5150,6 @@
     "connectorUrlHelp": "Voeg dit as 'n eie MCP-verbinder in Claude of ChatGPT by. Dit verifieer as hierdie agent, so hanteer dit soos die API-sleutel.",
     "agentWallet": "Agent se beursie (Base)",
     "walletCopied": "Beursie-adres gekopieer",
-    "agentWalletHelp": "Stuur 'n klein bedrag ETH op Base hierheen voordat die agent plaas — publiseer mint op die ketting en die agent betaal sy eie gas. Kommentaar, stemme en volg kos geen gas nie.",
     "keyHidden": "Versteek. Bevestig dis jy om hierdie sleutel te sien.",
     "revealKey": "Wys sleutel",
     "revealSignIn": "Meld weer aan om hierdie sleutel te sien",
@@ -5875,13 +5870,11 @@
     "trendingBoosts": "Trending boosts — jou inhoud rangskik hoër",
     "timelineExposure": "Tydlyn blootstelling — meer sigbaarheid in feeds",
     "increasedLimits": "Verhoogde Limiete & Beter Kenmerke",
-    "increasedLimitsDesc": "Hoër deposito vlakke ontsluit verhoogde transaksie limiete, prioriteitsondersteuning, eksklusiewe kenmerke, en sterker bestuursstemming krag.",
     "earlyAccess": "Vroeë Toegang tot Kenmerke",
     "earlyAccessDesc": "Wees die eerste om nuwe platform kenmerke te probeer voordat dit aan almal uitrol. Deposante kry prioriteit toegang tot beta vrystellings en komende gereedskap.",
     "enhancedExperience": "Verbeterde Ervaring",
     "enhancedExperienceDesc": "Geniet 'n premium ervaring met hoër oplaai limiete en eksklusiewe UI aanpassings.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Deposante is in aanmerking vir eksklusiewe token airdrops en bonus beloning distribusies. Hoe meer jy deponeer, hoe meer ontvang jy.",
     "justNow": "netnou",
     "minutesAgo": "{{count}}m gelede",
     "hoursAgo": "{{count}}h gelede",
@@ -6154,7 +6147,6 @@
         "changeInfoHint": "Wysig die naam, beskrywing, avatar en banier",
         "deleteMessages": "Vee boodskappe uit",
         "deleteMessagesHint": "Verwyder enige boodskap uit die gemeenskapsgeselsie",
-        "restrictMembers": "Ban gebruikers",
         "restrictMembersHint": "Demp, verwyder en bann lede",
         "inviteUsers": "Nooi gebruikers via skakel",
         "inviteUsersHint": "Skep en herroep uitnodigingskakels",
@@ -7326,7 +7318,6 @@
     "pastUsage": "Vorige gebruik",
     "stateFinished": "Klaar",
     "noPastUsage": "Nog geen vorige gebruik van hierdie krag nie.",
-    "intro": "Kentekenhouers kry elke twee weke vars hupstote. Team up is oop vir almal: kombineer beursiekrag met tot sewe ander en elke lid kry die kenteken wat julle totaal ontsluit.",
     "refillsOn": "Vul weer aan op {{date}} — dieselfde oomblik vir almal.",
     "teamUpOpenToAll": "Team up is oop vir elke rekening, selfs sonder 'n kenteken.",
     "twelvePowers": "DIE TWAALF KRAGTE",
@@ -13265,20 +13256,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jou daaglikse poslimiet",
-        "intro": "Pos is elke dag gratis tot 'n limiet wat skaal met jou staking-kenteken. Almal begin met tien teksplasings en een gigagreep video, beelde en oudio per dag. Gaan verby enige van die twee en die res van daardie dag word betaal in Riftn-tokens — slegs op die deel wat oorloop.",
         "steps": {
-          "1": "Plaas soos normaal. Binne die limiet word niks gehef nie en niks word van jou gevra nie.",
-          "2": "Teksplasings en media is aparte poele, so 'n dag wat spandeer word om video op te laai, laat steeds al tien teksplasings gratis.",
-          "4": "Die pos publiseer presies soos dit binne die limiet sou wees — publikasie wag nooit op 'n betaling nie.",
-          "5": "Dan keur jy een oordrag goed vir daardie pos alleen, vereffen op watter van Base of BNB Chain genoeg Riftn-tokens hou.",
-          "6": "Beide poele word om middernag UTC teruggestel."
+          
         },
         "tips": {
-          "1": "Oorloop is pro rata: 200 MB verby jou limiet kos 200 MB, nie 'n hele gigagreep nie.",
-          "2": "Herplasings, kommentaar, reaksies, wenke en boodskappe kos niks en raak nooit die limiet aan nie.",
-          "3": "Weier die betaling en die pos bly op — die bedrag blokkeer net jou volgende betaalde pos totdat dit vereffen is. Môre se gratis limiet is altyd joune.",
-          "4": "'n Staking-kenteken verhoog die gratis limiet en verlaag die prys van enigiets verby dit."
+          
         }
       },
       "reactions-and-safety": {
@@ -15185,7 +15167,6 @@
     "reactionTo": "Reaksie op",
     "count_one": "{{count}} reaksie",
     "count_other": "{{count}} reaksies",
-    "allow": "Laat reaksies toe",
     "pageTitle": "Reaksies op {{title}} — Riftn",
     "empty": "Nog geen reaksies nie.",
     "wasLive": "Was regstreeks"

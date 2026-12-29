@@ -74,3 +74,36 @@ it("keeps the spaces at the ends of a line", () => {
   }
   expect(found.slice(0, 40)).toEqual([]);
 }, 30_000);
+
+/**
+ * One English word, the wrong meaning: "Pin post" was a pin for paper, "Shorts"
+ * were trousers, "Mint post" a peppermint one and "Feed" food for animals.
+ */
+const WRONG_SENSE: Record<string, RegExp> = {
+  de: /Stiftpfosten|Münzpfosten|Brieftasche|Geldbörse|Geldbeutel|Portemonnaie|Kopfgeld|Gewerke/,
+  pt: /hortelã|calções|crachá/i,
+  it: /pantaloncini|fiammiferi|seguaci|gettoni/i,
+  ru: /хуй|бассейн|корм(а|ом)?(?![а-я])|гусениц|подтитр/i,
+  fr: /jalonn/i,
+  tr: /darphane/i,
+  nl: /pepermunt|zwembad/i,
+};
+
+it("gives a word the meaning it has here", () => {
+  const found: string[] = [];
+  for (const [language, pattern] of Object.entries(WRONG_SENSE)) {
+    for (const [key, value] of read(`${language}.json`)) {
+      if (pattern.test(value)) found.push(`${language} ${key}: ${value.slice(0, 60)}`);
+    }
+  }
+  expect(found.slice(0, 40)).toEqual([]);
+});
+
+/** One line said "Sie", the next one "du". German speaks to people as "du", everywhere. */
+it("speaks German to people as du", () => {
+  const formal = /\b(Ihnen|Ihrem|Ihren|Ihrer|Ihres)\b|(?<!^|[.!?:…] ?)\bIhre?\b/;
+  const found = [...read("de.json")]
+    .filter(([, value]) => formal.test(value))
+    .map(([key, value]) => `${key}: ${value.slice(0, 60)}`);
+  expect(found.slice(0, 40)).toEqual([]);
+});

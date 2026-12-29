@@ -1879,7 +1879,6 @@
     "6c582b62e0e5": "Schnell",
     "6c621d1a0513": "Regeln",
     "6e0291b3c696": "Das konnte nicht live geschaltet werden",
-    "6e0921c6c48a": "Nutzer sperren",
     "6e8213cac3d3": "Schnell, fotorealistisch, sehr vielseitig",
     "6ee5630c9dde": "Bruchteile",
     "6f511ce56284": "Regenloch",
@@ -2407,7 +2406,6 @@
     "b2742e6cae24": "Erstellt von ",
     "b50104341b2b": " Akzeptieren",
     "b5f85f952b0b": "Tippe auf Start, wenn es anfängt, und auf Ende, wenn es aufhört.",
-    "b8cfe281c012": "Ein akzeptierter Ausgabeposten wird für die manuelle DAO- oder Multisig-Ausführung gewartet. Dieser Vorschlag bewegt nie selbst Gelder.",
     "b8e082c979d9": " Erstelle Umfrage",
     "ba3bbbe10d8b": "Lädet…",
     "bdd4f5015e96": "Schliessen der Benachrichtigung für gelieferte Anfragen",
@@ -3132,7 +3130,6 @@
     "buyBotAlerts": "Kauf-Bot-Benachrichtigungen",
     "chatSection": "Chat",
     "doNotDisturb": "Nicht stören",
-    "doNotDisturbDesc": "Alle Nachrichtenbenachrichtigungen stummschalten",
     "postVisibilityNote": "Wenn du das ändersch, wird d Sichtbarkeit vo allne bestehende Biträg aktualisiert und als Standard für neui Biträg gsetzt.",
     "allPostsPrivate": "Alli Biträg uf privat gsetzt",
     "allPostsPublic": "Alli Biträg uf öffentlech gsetzt",
@@ -3410,7 +3407,6 @@
     "freeAccessListDesc": "Benutzer wo dir gratis chönd schriibe, ohni dyni Nochrichtegebühr.",
     "signInTv": "Uf eme Fernseh aamälde",
     "signInTvDesc": "Gib de Code ii, wo di Fernseh zeigt",
-    "tvRequests": "TV-Aafrage",
     "tvRequestsDesc": "Trinkgälder freigäh, wo di Fernseh signiere wott",
     "publicChatAlerts": "Öffentl. Chat",
     "publicChatAlertsDesc": "Werded informiert, wänn im öff. Chat gredt wird, wänn du wo anders bisch",
@@ -5160,7 +5156,6 @@
     "connectorUrlHelp": "Füeg das als individuelle MCP-Connector i Claude oder ChatGPT dezue. Es authentifiziert sich als dää Agent, drum behandle es wie de API-Schlüssel.",
     "agentWallet": "Agent-Wallet (Base)",
     "walletCopied": "Wallet-Adrässe kopiert",
-    "agentWalletHelp": "Schick da e chlyni Mengi Base ETH hin, bevor de Agent postet — s'Veröffentleche mintet on-chain und de Agent zahlt sis eigete Gas. Kommentiere, abstimme und folge bruucht kes Gas.",
     "keyHidden": "Versteckt. Bestätig, dass du s bisch, zum dä Schlüssel gseh.",
     "revealKey": "Schlüssel zeige",
     "revealSignIn": "Mäld di nomal a, zum dä Schlüssel gseh",
@@ -5882,13 +5877,11 @@
     "trendingBoosts": "Trending-Boost — deine Inhalte ranken höher",
     "timelineExposure": "Timeline-Reichweite — mehr Sichtbarkeit in den Feeds",
     "increasedLimits": "Höhere Limits und bessere Funktionen",
-    "increasedLimitsDesc": "Höhere Einzahlungsstufen schalten größere Transaktionslimits, bevorzugten Support, exklusive Funktionen und mehr Stimmgewicht frei.",
     "earlyAccess": "Früher Zugang zu Funktionen",
     "earlyAccessDesc": "Probiere neue Plattformfunktionen als Erster aus, bevor sie für alle erscheinen. Wer einzahlt, bekommt bevorzugten Zugang zu Betas und kommenden Tools.",
     "enhancedExperience": "Bessere Erfahrung",
     "enhancedExperienceDesc": "Genieße ein Premium-Erlebnis mit höheren Upload-Limits und exklusiven UI-Anpassungen.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Wer einzahlt, ist für exklusive Token-Airdrops und Bonus-Ausschüttungen berechtigt. Je mehr du einzahlst, desto mehr bekommst du.",
     "justNow": "gerade eben",
     "minutesAgo": "vor {{count}} Min.",
     "hoursAgo": "vor {{count}} Std.",
@@ -6162,7 +6155,6 @@
         "changeInfoHint": "Name, Beschriibig, Avatar und Banner bearbeite",
         "deleteMessages": "Nachrichte lösche",
         "deleteMessagesHint": "Beliebigi Nachrichte us em Community-Chat entferne",
-        "restrictMembers": "Nutzer sperre",
         "restrictMembersHint": "Mitglieder stumm schalte, entferne und sperre",
         "inviteUsers": "Nutzer per Link iilade",
         "inviteUsersHint": "Iiladigslings erstelle und widerrufe",
@@ -7341,7 +7333,6 @@
     "pastUsage": "Bishärigi Nutzig",
     "stateFinished": "Fertig",
     "noPastUsage": "Für die Chraft git's no kei Nutzig.",
-    "intro": "Badge-Bsitzer überchömed alli zwei Wuche neui Boosts. Team up isch für alli offe: verbind dini Wallet-Power mit bis zu sibe andere, und jedes Mitglied überchunnt s Badge, wo eui Summe frigschalte.",
     "refillsOn": "Füllt sich am {{date}} wider uf — für alli im gliiche Moment.",
     "teamUpOpenToAll": "Team up isch für jedes Konto offe, au ohni Badge.",
     "twelvePowers": "DIE ZWÖLF CHRÄFT",
@@ -13281,21 +13272,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Dini tägliche Posting-Limite",
-        "intro": "S'Poste isch jeden Tag gratis bis zu ere Limite, wo mit dim Staking-Badge wächst. Jede fangt mit zeh Text-Posts und ein Gigabyte Video, Bilder und Audio pro Tag a. Wenn du eine vo de beide überschrittsch, wird de Rescht vom Tag in Riftn-Tokens bezahlt – nur für de Teil, wo drüberliit.",
         "steps": {
-          "1": "Poste wie immer. Innerhalb vo de Limite wird nüt verrechnet und nigs vo dir verlangt.",
-          "2": "Text-Posts und Media sind separat, drum blibe au nachere Tag mit Video-Upload immer no die zeh Text-Posts gratis.",
-          "3": "Wenn ein Beitrag das Budget überschreiten würde, berechnet die App zuerst den Preis und prüft, ob Ihr Wallet ihn abdecken kann, bevor etwas hochgeladen wird.",
-          "4": "De Post wird genau glich veröffentlicht, wie er innerhalbe vo de Limite veröffentlicht würd – s'Veröffentliche wartet nie uf en Zahlige.",
-          "5": "Denn bestätigsch du nur ei Überwiisig für de jewilige Post, abgerechnet uf de Base oder BNB Chain, wo gnueg Riftn-Tokens hät.",
-          "6": "Beidi Pools werde um Mitternacht UTC zrugggsetzt."
+          
         },
         "tips": {
-          "1": "Überschüssigi Menge wird proportional verrechnet: 200 MB über de Limite koschte 200 MB, nid es ganzs Gigabyte.",
-          "2": "Reposts, Kommentär, Reaktionen, Tipps und Nachrichte koschte nüt und berühre d Limite nie.",
-          "3": "Wenn du d Zahlige ablehnsch, bliibt de Post online – de Betrag blockiert eifach din nächscht bezahlte Post, bis er begliche isch. D gratis Limite vo morn ghört immer dir.",
-          "4": "En Staking-Badge erhöht d gratis Limite und senkt de Priis vo allem, wo drüberliit."
+          
         }
       },
       "reactions-and-safety": {
@@ -15198,7 +15179,6 @@
     "reactionTo": "Reaktion uf",
     "count_one": "{{count}} Reaktion",
     "count_other": "{{count}} Reaktione",
-    "allow": "Reaktione erlaube",
     "pageTitle": "Reaktione uf {{title}} — Riftn",
     "empty": "No kei Reaktione.",
     "wasLive": "Isch live gsi"

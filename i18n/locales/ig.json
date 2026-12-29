@@ -1864,7 +1864,6 @@
     "6c582b62e0e5": "Ọsọ",
     "6c621d1a0513": "iwu",
     "6e0291b3c696": "Enweghị ike itinye nke ahụ na ikuku",
-    "6e0921c6c48a": "Mmachibido ọrụ",
     "6e8213cac3d3": "Ọsọ, photoreal, nnọọ vasatail",
     "6ec282d40a8a": "Mgbanwe",
     "6ee5630c9dde": "Ọnwa na Ọkụ",
@@ -2385,7 +2384,6 @@
     "b2742e6cae24": "Emepụtara site na ",
     "b50104341b2b": " Nabata",
     "b5f85f952b0b": "Pịa Mmalite mgbe ọ malitere na Ọgwụgwụ mgbe ọ kwụsịrị.",
-    "b8cfe281c012": "A na-edobe ego a kwadoro maka mmezu aka DAO ma ọ bụ multisig. Atụmatụ a anaghị ebugharị ego n'onwe ya.",
     "b8e082c979d9": " Kewapụta ntuliaka",
     "ba3bbbe10d8b": "Na-ebu…",
     "bdd4f5015e96": "Mechie mbubata ozi mbubata",
@@ -3109,7 +3107,6 @@
     "buyBotAlerts": "Zụta Ngwaọrụ Ịdọpụta",
     "chatSection": "Nkata",
     "doNotDisturb": "Ejila M",
-    "doNotDisturbDesc": "Gbanyụọ ọkwa niile nke ozi",
     "postVisibilityNote": "Ịgbanwe nke a ga-emelite ịhụ ozi gị niile dị ugbu a wee tọọ ndabara maka nke ọhụrụ.",
     "allPostsPrivate": "Etinyela ozi niile ka ọ bụrụ nzuzo",
     "allPostsPublic": "Etinyela ozi niile ka ọ bụrụ nke ọha",
@@ -3384,7 +3381,6 @@
     "freeAccessListDesc": "Ndị ọrụ nwere ike izitere gị ozi n'efu, na-agafe ụgwọ ozi gị.",
     "signInTv": "Banye na TV",
     "signInTvDesc": "Pịnye koodu TV gị na-egosi",
-    "tvRequests": "Arịrịọ TV",
     "tvRequestsDesc": "Kwado ntụrụ TV gị na-arịọ ka ị bịanye aka",
     "publicChatAlerts": "Mkparịta ụka ọha",
     "publicChatAlertsDesc": "Gwa gị mgbe nkwurịta okwu ọha na eze na-ekwu okwu mgbe ị nọ ebe ọzọ",
@@ -5129,7 +5125,6 @@
     "connectorUrlHelp": "Tinye nke a dị ka njikọ MCP nke gị n'ime Claude ma ọ bụ ChatGPT. Ọ na-egosi onwe ya dị ka Agent a, ya mere jiri ya kpọrọ ihe dị ka API key.",
     "agentWallet": "Obere akpa ego Agent (Base)",
     "walletCopied": "Edetuola adreesị obere akpa ego",
-    "agentWalletHelp": "Zipu obere ETH Base ebe a tupu Agent ebipụta ihe — ibipụta na-emepụta ihe n'agbụ, Agent na-akwụkwa gaasị nke ya. Ịkọwa okwu, ịtụ vootu na iso adịghị achọ gaasị.",
     "keyHidden": "E zoro ezo. Kwado na ọ bụ gị iji hụ igodo a.",
     "revealKey": "Gosi igodo",
     "revealSignIn": "Banye ọzọ iji hụ igodo a",
@@ -5848,13 +5843,11 @@
     "trendingBoosts": "Mgbasa ozi na-ewu ewu — ọdịnaya gị na-arịgo elu",
     "timelineExposure": "Ngosi oge — nghọta karịa na nri",
     "increasedLimits": "Oke ndị e welitere & atụmatụ ndị ka mma",
-    "increasedLimitsDesc": "Ọkwa itinye ego ndị ka elu na-eme ka oke azụmahịa dị elu, nkwado mbụ, atụmatụ pụrụ iche, na ike ịtụ vootu maka ọchịchị siri ike.",
     "earlyAccess": "Ohere mbụ maka atụmatụ",
     "earlyAccessDesc": "Bụrụ onye mbụ ga-anwale atụmatụ ikpo okwu ọhụrụ tupu ha apụta maka mmadụ niile. Ndị tinyegoro ego na-enweta ohere mbụ maka ntọhapụ beta na ngwaọrụ ndị na-abịa.",
     "enhancedExperience": "Ahụmahụ e welitere elu",
     "enhancedExperienceDesc": "Nwee ahụmịhe dị elu na oke nbudata dị elu na nhazi UI pụrụ iche.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Ndị na-akwụ ụgwọ tozuru maka airdrops token pụrụ iche na nkesa onyinye ego. Ka ị na-akwụ ụgwọ, ka ị na-enweta.",
     "justNow": "ugbu a",
     "minutesAgo": "{{count}}nkeji gara aga",
     "hoursAgo": "{{count}}awa gara aga",
@@ -6129,7 +6122,6 @@
         "changeInfoHint": "Dezie aha, nkọwa, avatar na ọkọlọtọ",
         "deleteMessages": "Hichapụ ozi",
         "deleteMessagesHint": "Wepụ ozi ọ bụla na mkparịta ụka obodo",
-        "restrictMembers": "Machibido ndị ọrụ",
         "restrictMembersHint": "Gbanyụọ, wepụ ma machibido ndị otu",
         "inviteUsers": "Kpọọ ndị ọrụ site na njikọ",
         "inviteUsersHint": "Mepụta ma kagbuo njikọ oku",
@@ -7296,7 +7288,6 @@
     "pastUsage": "Ojiji gara aga",
     "stateFinished": "Emechaala",
     "noPastUsage": "Enwebeghị ojiji ọ bụla maka ike a.",
-    "intro": "Ndị ji baajị na-enweta nkwalite ọhụrụ kwa izu abụọ. Team up meghere onye ọ bụla: jikọta ike obere akpa gị na mmadụ asaa ọzọ, onye ọ bụla na-enweta baajị ngụkọta unu na-emeghe.",
     "refillsOn": "Ọ na-ejuputa na {{date}} — otu oge ahụ maka onye ọ bụla.",
     "teamUpOpenToAll": "Team up meghere akaụntụ ọ bụla, ọbụna n'enweghị baajị.",
     "twelvePowers": "IKE IRI NA ABỤỌ",
@@ -13200,20 +13191,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Nkwado mbipụta kwa ụbọchị gị",
-        "intro": "Mbipụta bụ n'efu kwa ụbọchị ruo n'ókè nke na-agbanwe agbanwe na akara ngosi nkwado gị. Onye ọ bụla na-amalite site na iri mbipụta ederede na otu gigabyte nke vidiyo, onyonyo na ọdịyo kwa ụbọchị. Gaafe otu n'ime ha, ma ihe fọdụrụ n'ụbọchị ahụ ka a na-akwụ ya na Riftn tokens — naanị maka akụkụ ahụ na-agbapụ.",
         "steps": {
-          "1": "Bipụta dị ka ọgbụgba ndụ. N'ime oke ahụ, ọ nweghị ihe a na-ana ma ọ nweghị ihe a rịọrọ gị.",
-          "2": "Mbipụta ederede na mgbasa ozi bụ ọdọ mmiri dị iche, yabụ ụbọchị ejiri nbudata vidiyo ka na-ahapụ mbipụta ederede iri niile n'efu.",
-          "4": "Mbipụta ahụ na-ebipụta dị ka ọ ga-adị n'ime oke ahụ — mbipụta anaghị echere ịkwụ ụgwọ.",
-          "5": "Mgbe ahụ, ị ​​kwadoro otu mbufe maka mbipụta ahụ naanị, nke edobere na nke ọ bụla n'ime Base ma ọ bụ BNB Chain nwere zuru ezu Riftn tokens.",
-          "6": "Ọdọ mmiri abụọ ahụ na-amaliteghachi etiti abalị UTC."
+          
         },
         "tips": {
-          "1": "Overage bụ pro-rata: 200 MB gafere oke gị na-eri 200 MB, ọ bụghị otu gigabyte zuru oke.",
-          "2": "Mbipụta ọzọ, nkọwa, mmeghachi omume, ndụmọdụ na ozi anaghị akwụ ụgwọ ma ọ dịghị mgbe ha metụrụ oke ahụ aka.",
-          "3": "Jụ ịkwụ ụgwọ ahụ, mbipụta ahụ ka na-adị — ego ahụ na-egbochi naanị mbipụta akwụ ụgwọ gị sochirinụ ruo mgbe edobere ya. Oke n'efu echi mgbe niile bụ nke gị.",
-          "4": "Akara ngosi nkwado na-ebuli oke n'efu ma na-ebelata ọnụahịa nke ihe ọ bụla gafere ya."
+          
         }
       },
       "reactions-and-safety": {
@@ -15118,7 +15100,6 @@
     "reactionTo": "Mmeghachi omume na",
     "count_one": "Mmeghachi omume {{count}}",
     "count_other": "Mmeghachi omume {{count}}",
-    "allow": "Kwe ka e meghachi omume",
     "empty": "Enwebeghị mmeghachi omume.",
     "wasLive": "Ọ nọ live",
     "pageTitle": "Mmeghachi na {{title}} — Riftn"

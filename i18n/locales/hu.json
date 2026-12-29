@@ -553,7 +553,6 @@
     "6c582b62e0e5": "Gyors",
     "6c621d1a0513": "szabályok",
     "6e0291b3c696": "Nem sikerült azt a tartalmat a levegőben tartani",
-    "6e0921c6c48a": "Felhasználók kitiltása",
     "6e8213cac3d3": "Gyors, fotoreális, nagyon sokoldalú",
     "6ec282d40a8a": "Csere",
     "6ee5630c9dde": "Részletek",
@@ -2417,7 +2416,6 @@
     "b2742e6cae24": "Létrehozva ",
     "b50104341b2b": " Elfogad",
     "b5f85f952b0b": "Tapintsd meg a Kezd gombot, amikor kezdődik, és a Vég gombot, amikor véget ér.",
-    "b8cfe281c012": "Egy elfogadott kiadás sorba áll manuális DAO vagy multisig végrehajtáshoz. Ez a javaslat soha nem mozgatja át pénzeket magában.",
     "b8e082c979d9": " Szavazz a választásra",
     "ba3bbbe10d8b": "Betöltés…",
     "bdd4f5015e96": "Szállított kérés értesítés bezárása",
@@ -3153,7 +3151,6 @@
     "buyBotAlerts": "Vásárlási bot figyelmeztetések",
     "chatSection": "Csevegés",
     "doNotDisturb": "Ne zavarjanak",
-    "doNotDisturbDesc": "Minden üzenetes értesítés némítása",
     "postVisibilityNote": "A módosítás frissíti az összes jelenlegi bejegyzését.",
     "allPostsPrivate": "Minden bejegyzés privátra állítva",
     "allPostsPublic": "Minden bejegyzés nyilvánosra állítva",
@@ -3429,7 +3426,6 @@
     "freeAccessListDesc": "Felhasználók, akik ingyen írhatnak neked, kikerülve az üzenetdíjadat.",
     "signInTv": "Bejelentkezés tévén",
     "signInTvDesc": "Írd be a tévén látható kódot",
-    "tvRequests": "TV-kérések",
     "tvRequestsDesc": "Hagyd jóvá a tévé által aláírásra kért borravalókat",
     "publicChatAlerts": "Nyilvános csevegés",
     "publicChatAlertsDesc": "Tájékozódj, ha a nyilvános csevegés közben valahol máshol vagy",
@@ -5166,7 +5162,6 @@
     "connectorUrlHelp": "Add hozzá egyéni MCP-csatlakozóként a Claude-ban vagy a ChatGPT-ben. Ennek az ügynöknek a nevében hitelesít, ezért kezeld úgy, mint az API-kulcsot.",
     "agentWallet": "Ügynök tárcája (Base)",
     "walletCopied": "Tárcacím másolva",
-    "agentWalletHelp": "Küldj ide egy kevés Base ETH-t, mielőtt az ügynök posztol — a közzététel a láncon mintel, és az ügynök maga fizeti a gázdíjat. A hozzászólás, szavazás és követés nem igényel gázt.",
     "keyHidden": "Rejtett. Erősítse meg, hogy Ön az, és láthatja a kulcsot.",
     "revealKey": "Kulcs megjelenítése",
     "revealSignIn": "Jelentkezzen be újra a kulcs megtekintéséhez",
@@ -5885,13 +5880,11 @@
     "trendingBoosts": "Felkapott tartalmak – a tartalmaid magasabb helyezést érnek el",
     "timelineExposure": "Idővonal expozíció – nagyobb láthatóság a hírfolyamokban",
     "increasedLimits": "Megnövelt limitek és jobb funkciók",
-    "increasedLimitsDesc": "Magasabb befizetési szintek növelik a tranzakciós limiteket, elsőbbségi támogatást, exkluzív funkciókat és erősebb szavazati jogot biztosítanak.",
     "earlyAccess": "Korai hozzáférés funkciókhoz",
     "earlyAccessDesc": "Legyél az első, aki kipróbálja az új platformfunkciókat, mielőtt mindenki számára elérhetővé válnak. A befizetők elsőbbséget élveznek a béta verziókhoz és a közelgő eszközökhöz.",
     "enhancedExperience": "Továbbfejlesztett élmény",
     "enhancedExperienceDesc": "Élvezd a prémium élményt magasabb feltöltési limitekkel és exkluzív felhasználói felület testreszabásokkal.",
     "airdrops": "Airdropok",
-    "airdropsDesc": "A befizetők jogosultak exkluzív token airdropokra és bónusz jutalomelosztásokra. Minél többet fizetsz be, annál többet kapsz.",
     "justNow": "épp most",
     "minutesAgo": "{{count}} perce",
     "hoursAgo": "{{count}} órája",
@@ -6164,7 +6157,6 @@
         "changeInfoHint": "Név, leírás, avatar és banner szerkesztése",
         "deleteMessages": "Üzenetek törlése",
         "deleteMessagesHint": "Bármely üzenet eltávolítása a közösségi csevegésből",
-        "restrictMembers": "Felhasználók kitiltása",
         "restrictMembersHint": "Tagok némítása, eltávolítása és kitiltása",
         "inviteUsers": "Felhasználók meghívása linkkel",
         "inviteUsersHint": "Meghívó linkek létrehozása és visszavonása",
@@ -7335,7 +7327,6 @@
     "pastUsage": "Korábbi használat",
     "stateFinished": "Befejeződött",
     "noPastUsage": "Ezt az erőt még nem használtad.",
-    "intro": "A jelvénytulajdonosok kéthetente friss löketeket kapnak. A Team up mindenki előtt nyitva áll: egyesítsd a tárcád erejét legfeljebb hét másikkal, és minden tag megkapja azt a jelvényt, amit az összeg felold.",
     "refillsOn": "{{date}} napján töltődik fel — mindenkinél ugyanabban a pillanatban.",
     "teamUpOpenToAll": "A Team up minden fiók előtt nyitva áll, jelvény nélkül is.",
     "twelvePowers": "A TIZENKÉT ERŐ",
@@ -13248,20 +13239,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Napi posztolási kereted",
-        "intro": "A posztolás minden nap ingyenes, egy olyan keretig, amely a staking badge-eddel együtt növekszik. Mindenki tíz szöveges poszttal és napi egy gigabájt videóval, képpel és hanggal indul. Ha bármelyiket túlléped, az adott nap hátralévő részében Riftn tokenekkel fizetsz – csak a túllépett részért.",
         "steps": {
-          "1": "Posztolj a szokásos módon. A kereten belül semmi sem kerül felszámolásra, és semmit sem kérünk tőled.",
-          "2": "A szöveges posztok és a média külön készletek, így egy videó feltöltésével töltött nap is hagyja a tíz szöveges posztot ingyenesen.",
-          "4": "A poszt pontosan úgy jelenik meg, ahogy a kereten belül tenné – a közzététel soha nem vár a fizetésre.",
-          "5": "Ezután jóváhagyod az adott posztra vonatkozó egyetlen átutalást, amelyet a Base vagy a BNB Chain egyikén rendezel el, amelyik elegendő Riftn tokennel rendelkezik.",
-          "6": "Mindkét készlet éjfélkor (UTC) nullázódik."
+          
         },
         "tips": {
-          "1": "A túllépés arányos: a keretedet 200 MB-tal túllépő tartalom 200 MB-ba kerül, nem egy egész gigabájtba.",
-          "2": "Az újraposztok, kommentek, reakciók, tippek és üzenetek semmibe sem kerülnek, és soha nem érintik a keretet.",
-          "3": "Tagadd meg a fizetést, és a poszt fent marad – az összeg csak blokkolja a következő fizetős posztodat, amíg rendezve nem lesz. A holnapi ingyenes keret mindig a tiéd.",
-          "4": "A staking badge növeli az ingyenes keretet és csökkenti az azon túli dolgok árát."
+          
         }
       },
       "reactions-and-safety": {
@@ -15147,7 +15129,6 @@
     "reactionTo": "Reakció erre:",
     "count_one": "{{count}} reakció",
     "count_other": "{{count}} reakció",
-    "allow": "Reakciók engedélyezése",
     "pageTitle": "Reakciók erre: {{title}} — Riftn",
     "empty": "Még nincsenek reakciók.",
     "wasLive": "Élő volt"

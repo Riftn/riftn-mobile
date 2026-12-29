@@ -1848,7 +1848,6 @@
     "6c582b62e0e5": "Tiz",
     "6c621d1a0513": "düzgünler",
     "6e0291b3c696": "Çağryp çýkarmak olmadi",
-    "6e0921c6c48a": "Ulyjylary gadagan etmek",
     "6e8213cac3d3": "Çalt, fotoreal, örän ýönekeý",
     "6ec282d40a8a": "Çap",
     "6ee5630c9dde": "Qat'lar",
@@ -2374,7 +2373,6 @@
     "b2742e6cae24": "Ýaradylan ",
     "b50104341b2b": " Kabul et",
     "b5f85f952b0b": "Başlananda \"Başlangyjy\", gutaranda bolsa \"Soňy\" düwmesine basyň.",
-    "b8cfe281c012": "Kabul edilen çykdajy el bilen DAO ýa-da multisig ýerine ýetirilmegi üçin nobatda dur. Bu tekliip özbaşdak pul serişdelerini geçirmeýär.",
     "b8e082c979d9": " Poll ýarat",
     "ba3bbbe10d8b": "Ýüklenýär…",
     "bdd4f5015e96": "Dileg bildirişini ýapmak",
@@ -3098,7 +3096,6 @@
     "buyBotAlerts": "Bot bildirişlerini satyn alyň",
     "chatSection": "Söhbet",
     "doNotDisturb": "Garaşmaň",
-    "doNotDisturbDesc": "Ähli habar bildirişlerini öçüriň",
     "postVisibilityNote": "Muny üýtgetmek ähli bar bolan ýazgylaryňyzyň görünmegini täzelär.",
     "allPostsPrivate": "Ähli ýazgylar şahsy",
     "allPostsPublic": "Ähli ýazgylar açyk",
@@ -3371,7 +3368,6 @@
     "freeAccessListDesc": "Habar tölegiňizi tölemän size mugt habar iberip bilýän ulanyjylar.",
     "signInTv": "Telewizorda giriň",
     "signInTvDesc": "Telewizoryň görkezýän koduny ýazyň",
-    "tvRequests": "TV haýyşlary",
     "tvRequestsDesc": "Telewizoryň gol çekmegi soraýan çaý pullaryny tassyklaň",
     "publicChatAlerts": "Halkara gürrüňdeşlik",
     "publicChatAlertsDesc": "Başga bir ýerde bolanyňda, jemagat gürrüňi gepleşende, habar beriň",
@@ -5126,7 +5122,6 @@
     "connectorUrlHelp": "Muny Claude ýa-da ChatGPT-de özbaşdak MCP birikdirijisi hökmünde goşuň. Ol şu agent hökmünde tanalýar, şonuň üçin ony API açary ýaly saklaň.",
     "agentWallet": "Agent gapjygy (Base)",
     "walletCopied": "Gapjyk salgysy göçürildi",
-    "agentWalletHelp": "Agent ýazgy ibermezden öň bu ýere birazajyk Base ETH iberiň — çap etmek zynjyrda mint edýär we agent öz gazyny özi töleýär. Teswir ýazmak, ses bermek we yzarlamak gaz talap etmeýär.",
     "keyHidden": "Gizlin. Bu açary görmek üçin özüňizdigiňizi tassyklaň.",
     "revealKey": "Açary görkez",
     "revealSignIn": "Bu açary görmek üçin täzeden giriň",
@@ -5847,13 +5842,11 @@
     "trendingBoosts": "Trendleri güýçlendirmek — mazmunyňyz ýokary orun alýar",
     "timelineExposure": "Wagtlaýyn görkezme — iýmitlerde has köp görnüşlilik",
     "increasedLimits": "Artýan çäkler we has gowy aýratynlyklar",
-    "increasedLimitsDesc": "Goýum derejeleriniň ýokarlanmagy söwda çäklerini, ileri tutulýan goldawy, ýörite aýratynlyklary we has güýçli dolandyryş ses bermek hukugyny açýar.",
     "earlyAccess": "Aýratynlyklara irki elýeterlilik",
     "earlyAccessDesc": "Ilkinji bolup platformanyň täze aýratynlyklaryny synap görüň, olar hemmelere ýaýramazdan ozal. Goýum goýýanlar beta çykyşlaryna we geljekdäki gurallara ileri tutulýan elýeterlilik alýarlar.",
     "enhancedExperience": "Gowulandyrylan tejribe",
     "enhancedExperienceDesc": "Ýokary ýükleme çäkleri we ýörite UI sazlamalary bilen premium tejribeden lezzet alyň.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Goýum goýýanlar ýörite token airdroplaryna we bonus baýrak paýlanyşlaryna mynasypdyr. Köp goýum goýsaňyz, köp alarsyňyz.",
     "justNow": "hic wagt",
     "minutesAgo": "{{count}}m ozal",
     "hoursAgo": "{{count}}h ozal",
@@ -6124,7 +6117,6 @@
         "changeInfoHint": "Ady, düşündirişi, awatary we banneri redaktirlemek",
         "deleteMessages": "Hatary aýyryň",
         "deleteMessagesHint": "Jemgyýetdäki islendik haty aýyryň",
-        "restrictMembers": "Ulanyjylary gadagan ediň",
         "restrictMembersHint": "Agzalaryň sesini öçüriň, aýyryň we gadagan ediň",
         "inviteUsers": "Link arkaly ulanyjylary çagyryň",
         "inviteUsersHint": "Çakylyşyk linklerini dörediň we ýatyryň",
@@ -7294,7 +7286,6 @@
     "pastUsage": "Öňki ulanyş",
     "stateFinished": "Tamamlandy",
     "noPastUsage": "Bu güýç heniz ulanylmady.",
-    "intro": "Nyşan eýeleri her iki hepdede täze güýçlendirmeler alýar. Team up hemmä üçin açyk: gapjygyňyzyň güýjüni ýene ýedi adam bilen birleşdiriň, her agza jemiňiziň açýan nyşanyny alar.",
     "refillsOn": "{{date}} güni doldurylýar — hemme üçin şol bir pursat.",
     "teamUpOpenToAll": "Team up her hasap üçin açyk, hatda nyşansyz hem.",
     "twelvePowers": "ON IKI GÜÝÇ",
@@ -13185,20 +13176,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Günlük ýaýratmak mümkinçiligiňiz",
-        "intro": "Ýaýratmak, siziň paýlaşma nyşanyňyz bilen deňleşýän mümkinçilige çenli her gün mugtdyr. Her kim günde on sany ýazgyny we bir gigabaýt wideo, surat we audio bilen başlaýar. Her ikisiniňem birini aşsaňyz, şol günüň galany Riftn nyşanlary bilen tölenýär — diňe geçýän bölegi üçin.",
         "steps": {
-          "1": "Adaty ýaly ýaýradiň. Mümkinçiligiň içinde hiç zat çykarylmaýar we sizden hiç zat soralmaýar.",
-          "2": "Ýazgylar we media aýry görnüşler, şonuň üçin wideo ýüklemek bilen geçen günem on sany ýazgy mugt galýar.",
-          "4": "Ýazgy mümkinçiligiň içinde bolşy ýaly çap edilýär — çap etmek töleg üçin asla garaşmaýar.",
-          "5": "Soňra şol ýazgy üçin bir gezeklik geçirişlige rugsat berýärsiňiz, ol Base ýa-da BNB Chain-iň ýeterlik Riftn nyşanlary bar bolsa, şol ýerde çözülýär.",
-          "6": "Iki görnüşem UTC-niň ýary gijesinde täzelenýär."
+          
         },
         "tips": {
-          "1": "Artuk tölegler deň paýlanýar: mümkinçiligiňizden 200 MB artyk töleg 200 MB, bir gigabaýt däl.",
-          "2": "Gaýtadan ýaýratmak, teswirler, reaksiýalar, sowgatlar we hatlar mugtdyr we mümkinçilige asla degmeýär.",
-          "3": "Tölegden ýüz öwirseňiz, ýazgy galýar — mukdar ony çözýänçä täze tölegli ýazgyňyzy bloklar. Ertiriň mugt mümkinçiligi hemişe siziňki.",
-          "4": "Paýlaşma nyşany mugt mümkinçiligi artyr we ondan aşýan zatlaryň bahasyny peselder."
+          
         }
       },
       "reactions-and-safety": {
@@ -15099,7 +15081,6 @@
     "reactionTo": "Reaksiýa",
     "count_one": "{{count}} reaksiýa",
     "count_other": "{{count}} reaksiýa",
-    "allow": "Reaksiýalara rugsat ber",
     "pageTitle": "{{title}} üçin reaksiýalar — Riftn",
     "empty": "Entek reaksiýa ýok.",
     "wasLive": "Göni ýaýlymdady"

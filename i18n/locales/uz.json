@@ -529,7 +529,6 @@
     "6c582b62e0e5": "Tez",
     "6c621d1a0513": "qoidalar",
     "6e0291b3c696": "Buni efirga uzatib bo'lmadi",
-    "6e0921c6c48a": "Foydalanuvchilarni taqiqlash",
     "6e8213cac3d3": "Tez, fotorealistik, juda ko‘p qirrali",
     "6ec282d40a8a": "O'zgarish",
     "6ee5630c9dde": "Qismlar",
@@ -2393,7 +2392,6 @@
     "b2742e6cae24": "Yaratgan ",
     "b50104341b2b": " Qabul qilish",
     "b5f85f952b0b": "Mark sponsor yozuvini o'qish yoki kiritish va har bir kishi uni o'tib o'tishga ruxsat bering. Video qo'ng'iroqni bosib, boshlanishida Start, tugatishida End tugmasini bosish orqali o'tkazishga ruxsat bering.",
-    "b8cfe281c012": "Qabul qilingan xarajatlar qo'lda DAO yoki multisign ijrosi uchun navbatga qo'yiladi. Bu taklif hech qachon mablag'larni o'zi harakatga keltirmaydi.",
     "b8e082c979d9": " So'rovnoma yaratish",
     "ba3bbbe10d8b": "Yuklanmoqda…",
     "bdd4f5015e96": "Yetkazib berish so'rovi bildirishnomasini yopish",
@@ -3128,7 +3126,6 @@
     "buyBotAlerts": "Bot xarid qilish haqida ogohlantirishlar",
     "chatSection": "Suhbat",
     "doNotDisturb": "Bezovta qilinmasin",
-    "doNotDisturbDesc": "Barcha xabar bildirishnomalarini oʻchirish",
     "postVisibilityNote": "Bu oʻzgarish barcha mavjud postlar koʻrinishini oʻzgartiradi va yangi postlar uchun standartni belgilaydi.",
     "allPostsPrivate": "Barcha postlar shaxsiy",
     "allPostsPublic": "Barcha postlar ommaviy",
@@ -3405,7 +3402,6 @@
     "freeAccessListDesc": "Xabar to'lovingizni to'lamasdan sizga bepul yoza oladigan foydalanuvchilar.",
     "signInTv": "Televizorda kirish",
     "signInTvDesc": "Televizorda ko‘rsatilgan kodni kiriting",
-    "tvRequests": "TV so‘rovlari",
     "tvRequestsDesc": "Televizor imzolashni so‘ragan choy pullarini tasdiqlang",
     "publicChatAlerts": "Ommaviy chat",
     "publicChatAlertsDesc": "Boshqa joyda bo'lganingizda ommaviy chat suhbatlashayotganini bilib oling",
@@ -5157,7 +5153,6 @@
     "connectorUrlHelp": "Buni Claude yoki ChatGPT'ga maxsus MCP konnektori sifatida qo'shing. U shu agent sifatida autentifikatsiyadan o'tadi, shuning uchun unga API kaliti kabi munosabatda bo'ling.",
     "agentWallet": "Agent hamyoni (Base)",
     "walletCopied": "Hamyon manzili nusxalandi",
-    "agentWalletHelp": "Agent post joylashdan oldin bu yerga Base tarmog'ida ozgina ETH yuboring — nashr qilish zanjirda mint qiladi va agent o'z gazini o'zi to'laydi. Izoh, ovoz va obuna gaz talab qilmaydi.",
     "keyHidden": "Yashirilgan. Bu kalitni koʻrish uchun bu siz ekanligingizni tasdiqlang.",
     "revealKey": "Kalitni koʻrsatish",
     "revealSignIn": "Bu kalitni koʻrish uchun qayta kiring",
@@ -5876,13 +5871,11 @@
     "trendingBoosts": "Trendni kuchaytirish — kontentingiz yuqori o'rinni egallaydi",
     "timelineExposure": "Vaqt jadvali ta'siri — lentada ko'proq ko'rinish",
     "increasedLimits": "Oshirilgan chegaralar va yaxshi xususiyatlar",
-    "increasedLimitsDesc": "Yuqori depozit darajalari oshirilgan tranzaksiya chegaralarini, ustuvor qo'llab-quvvatlashni, eksklyuziv xususiyatlarni va kuchliroq boshqaruv ovoz berish huquqini ochadi.",
     "earlyAccess": "Xususiyatlarga erta kirish",
     "earlyAccessDesc": "Barcha uchun chiqarilishdan oldin yangi platforma xususiyatlarini birinchi bo'lib sinab ko'ring. Depozitga joylashtiruvchilar beta-versiyalar va kelgusi vositalarga ustuvor kirish huquqiga ega.",
     "enhancedExperience": "Kengaytirilgan tajriba",
     "enhancedExperienceDesc": "Yuqori yuklash chegaralari va eksklyuziv UI sozlamalari bilan premium tajribadan bahramand bo'ling.",
     "airdrops": "Airdroplar",
-    "airdropsDesc": "Depozitga joylashtiruvchilar eksklyuziv token airdroplari va bonus mukofot taqsimotlariga mos keladi. Qancha ko'p depozit qilsangiz, shuncha ko'p olasiz.",
     "justNow": "hamma hozir",
     "minutesAgo": "{{count}}min ago",
     "hoursAgo": "{{count}}soat oldin",
@@ -6155,7 +6148,6 @@
         "changeInfoHint": "Ismni, tavsifni, avatarni va bannerini tahrirlash",
         "deleteMessages": "Xabarlarni o'chirish",
         "deleteMessagesHint": "Jamiyat chatidan istalgan xabarni olib tashlash",
-        "restrictMembers": "Foydalanuvchilarni taqiqlash",
         "restrictMembersHint": "A'zolarning ovozini o'chirish, olib tashlash va taqiqlash",
         "inviteUsers": "Foydalanuvchilarni havola orqali taklif qilish",
         "inviteUsersHint": "Taklifnomalarni yaratish va bekor qilish",
@@ -7325,7 +7317,6 @@
     "pastUsage": "Oldingi foydalanish",
     "stateFinished": "Tugadi",
     "noPastUsage": "Bu kuch hali ishlatilmagan.",
-    "intro": "Nishon egalari har ikki haftada yangi boostlar oladi. Team up hammaga ochiq: hamyon kuchingizni yana yetti kishi bilan birlashtiring va har bir a'zo umumiy summa ochadigan nishonni oladi.",
     "refillsOn": "{{date}} kuni to'ldiriladi — hamma uchun bir xil payt.",
     "teamUpOpenToAll": "Team up har qanday hisobga ochiq, nishonsiz ham.",
     "twelvePowers": "O'N IKKI KUCH",
@@ -13238,20 +13229,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Sizning kundalik post yaratish kvotangiz",
-        "intro": "Post yaratish har kuni staking belgisi bilan o'zgarib turadigan kvotagacha bepul. Har bir kishi kuniga o'n tagina matnli post va bir gigabayt video, rasmlar va audio bilan boshlaydi. Ulardan birortasidan oshib ketsangiz, o'sha kunning qolgan qismi Riftn tokenlarida to'lanadi — faqat oshib ketgan qismi uchun.",
         "steps": {
-          "1": "Oddiydek post yarating. Kvota ichida hech narsa o'chirilmaydi va sizdan hech narsa talab qilinmaydi.",
-          "2": "Matnli postlar va media alohida havuzlardir, shuning uchun video yuklash bilan o'tgan kun ham o'nta matnli postni bepul qoldiradi.",
-          "4": "Post kvota ichidagidek chop etiladi — chop etish hech qachon to'lovni kutmaydi.",
-          "5": "Keyin siz faqat o'sha post uchun bir marta o'tkazmani tasdiqlaysiz, bu Base yoki BNB Chaindan qaysi birida yetarli Riftn tokenlari borligiga qarab hal qilinadi.",
-          "6": "Ikkala havuz ham UTC yarim tungi vaqtida yangilanadi."
+          
         },
         "tips": {
-          "1": "Oshib ketish pro-rata hisoblanadi: kvotangizdan 200 MB oshib ketish 200 MBni tashkil qiladi, butun gigabaytni emas.",
-          "2": "Qayta postlar, sharhlar, reaksiyalar, maslahatlar va xabarlar bepul va hech qachon kvotaga tegmaydi.",
-          "3": "To'lovni rad etsangiz, post qoladi — miqdor faqat keyingi to'langan postingizni hal qilinmaguncha bloklaydi. Ertangi bepul kvota har doim sizniki.",
-          "4": "Staking belgisi bepul kvotani oshiradi va undan oshib ketgan har qanday narsaning narxini pasaytiradi."
+          
         }
       },
       "reactions-and-safety": {
@@ -15157,7 +15139,6 @@
     "reactionTo": "Reaksiya:",
     "count_one": "{{count}} ta reaksiya",
     "count_other": "{{count}} ta reaksiya",
-    "allow": "Reaksiyalarga ruxsat berish",
     "pageTitle": "{{title}} ga reaksiyalar — Riftn",
     "empty": "Hali reaksiyalar yo'q.",
     "wasLive": "Jonli edi"

@@ -520,7 +520,6 @@
     "6c582b62e0e5": "Mabilis",
     "6c621d1a0513": "mga tuntunin",
     "6e0291b3c696": "Hindi maaaring ilagay ito sa hangin",
-    "6e0921c6c48a": "I - ban ang mga user",
     "6e8213cac3d3": "Mabilis, photoreal, napaka maraming nalalaman",
     "6ec282d40a8a": "Swap",
     "6ee5630c9dde": "Bahagi",
@@ -2386,7 +2385,6 @@
     "b2742e6cae24": "Ginawa ng ",
     "b50104341b2b": " Ipatupad",
     "b5f85f952b0b": "Markahan ang isang sponsor na basahin o intro at lahat ng may laktawan sa jumps nakalipas na ito. Hayaang tumakbo ang video — i — tap ang Magsimula kapag nagsimula ito at Magtapos kapag tumigil ito.",
-    "b8cfe281c012": "Ang isang napagkaloob na gastusin ay nakahihintay para sa manual na pagpapatupad ng DAO o multisig. Hindi ito naglilipat ng pera sa sarili nito.",
     "b8e082c979d9": " Gumawa ng Poll",
     "ba3bbbe10d8b": "Nagsisilid",
     "bdd4f5015e96": "Isara ang naipadala na notification sa kahilingan",
@@ -3141,7 +3139,6 @@
     "buyBotAlerts": "Bumili ng Mga Alerto sa Bot",
     "chatSection": "Mag-chat",
     "doNotDisturb": "Huwag Istorbohin",
-    "doNotDisturbDesc": "I-mute ang lahat ng mga abiso sa mensahe",
     "postVisibilityNote": "Ang pagbabago nito ay mag-a-update sa visibility ng lahat ng iyong kasalukuyang mga post at itatakda ang default para sa mga bagong post.",
     "allPostsPrivate": "Lahat ng post ay itinakda sa pribado",
     "allPostsPublic": "Lahat ng post ay itinakda sa pampubliko",
@@ -3418,7 +3415,6 @@
     "freeAccessListDesc": "Mga user na puwedeng mag-message sa iyo nang libre, laktawan ang bayad mo sa mensahe.",
     "signInTv": "Mag-sign in sa TV",
     "signInTvDesc": "I-type ang code na ipinapakita ng iyong TV",
-    "tvRequests": "Mga kahilingan mula sa TV",
     "tvRequestsDesc": "Aprubahan ang mga tip na hinihiling ng iyong TV na pirmahan",
     "publicChatAlerts": "Pampublikong chat",
     "publicChatAlertsDesc": "Makakuha ng sinabi kapag ang mga pampublikong chat ay pakikipag - usap habang ikaw ay sa ibang lugar",
@@ -5162,7 +5158,6 @@
     "connectorUrlHelp": "Idagdag ito bilang custom na MCP connector sa Claude o ChatGPT. Nagpapatunay ito bilang ahenteng ito, kaya ituring mo itong parang API key.",
     "agentWallet": "Wallet ng ahente (Base)",
     "walletCopied": "Nakopya ang address ng wallet",
-    "agentWalletHelp": "Magpadala rito ng kaunting ETH sa Base bago mag-post ang ahente — ang paglalathala ay nagmi-mint sa chain at ang ahente mismo ang nagbabayad ng gas nito. Hindi kailangan ng gas sa pagkomento, pagboto at pagsunod.",
     "keyHidden": "Nakatago. Kumpirmahin na ikaw ito para makita ang key na ito.",
     "revealKey": "Ipakita ang key",
     "revealSignIn": "Mag-sign in muli para makita ang key na ito",
@@ -5879,13 +5874,11 @@
     "trendingBoosts": "Trending boosts — mas mataas ang ranggo ng iyong content",
     "timelineExposure": "Timeline exposure — mas maraming visibility sa mga feed",
     "increasedLimits": "Mas Mataas na Limitasyon at Mas Magandang Features",
-    "increasedLimitsDesc": "Ang mas mataas na deposit tier ay nagbubukas ng mas mataas na transaction limit, priority support, eksklusibong features, at mas malakas na governance voting power.",
     "earlyAccess": "Maagang Pag-access sa mga Features",
     "earlyAccessDesc": "Maging una sa pagsubok ng mga bagong feature ng platform bago ito ilabas sa lahat. Ang mga nag-deposit ay may priority access sa mga beta release at mga paparating na tool.",
     "enhancedExperience": "Pinahusay na Karanasan",
     "enhancedExperienceDesc": "Mag-enjoy sa isang premium na karanasan na may mas mataas na upload limit at eksklusibong UI customizations.",
     "airdrops": "Mga airdrop",
-    "airdropsDesc": "Ang mga nag-deposit ay karapat-dapat para sa mga eksklusibong token airdrops at bonus reward distributions. Kung mas marami kang ide-deposit, mas marami kang matatanggap.",
     "justNow": "kamakailan lang",
     "minutesAgo": "{{count}}m ang nakalipas",
     "hoursAgo": "{{count}}h ang nakalipas",
@@ -6157,7 +6150,6 @@
         "changeInfoHint": "I-edit ang pangalan, deskripsyon, avatar, at banner",
         "deleteMessages": "Burahin ang mga mensahe",
         "deleteMessagesHint": "Alisin ang anumang mensahe mula sa chat ng komunidad",
-        "restrictMembers": "I-ban ang mga user",
         "restrictMembersHint": "I-mute, alisin, at i-ban ang mga miyembro",
         "inviteUsers": "Mag-imbita ng mga user sa pamamagitan ng link",
         "inviteUsersHint": "Gumawa at bawiin ang mga invite link",
@@ -7325,7 +7317,6 @@
     "pastUsage": "Nakaraang paggamit",
     "stateFinished": "Tapos na",
     "noPastUsage": "Wala pang nakaraang paggamit ang kapangyarihang ito.",
-    "intro": "Ang may badge ay tumatanggap ng bagong boost tuwing dalawang linggo. Bukas sa lahat ang Team up: pagsamahin ang lakas ng wallet mo sa hanggang pitong iba pa at makukuha ng bawat miyembro ang badge na binubuksan ng kabuuan ninyo.",
     "refillsOn": "Mapupunan sa {{date}} — iisang sandali para sa lahat.",
     "teamUpOpenToAll": "Bukas ang Team up sa bawat account, kahit walang badge.",
     "twelvePowers": "ANG LABINDALAWANG KAPANGYARIHAN",
@@ -13295,20 +13286,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Ang iyong Pang-araw-araw na Allowans sa Pag-post",
-        "intro": "Ang pag-post ay libre araw-araw hanggang sa isang allowans na lumalaki kasama ang iyong staking badge. Lahat ay nagsisimula sa sampung text post at isang gigabyte ng video, mga larawan at audio bawat araw. Lumampas sa alinman sa dalawa at ang natitira sa araw na iyon ay babayaran sa Riftn tokens — tanging sa bahaging lumampas.",
         "steps": {
-          "1": "Mag-post gaya ng dati. Sa loob ng allowans walang sinisingil at walang hinihingi sa iyo.",
-          "2": "Ang mga text post at media ay magkahiwalay na pool, kaya ang isang araw na ginugol sa pag-upload ng video ay nag-iiwan pa rin ng lahat ng sampung text post na libre.",
-          "4": "Ang post ay nai-publish gaya ng sa loob ng allowans — ang pag-publish ay hindi kailanman naghihintay sa isang bayad.",
-          "5": "Pagkatapos ay aprubahan mo ang isang paglilipat para lamang sa post na iyon, na naayos sa alinman sa Base o BNB Chain na may sapat na Riftn tokens.",
-          "6": "Parehong pool ay nagre-reset sa hatinggabi UTC."
+          
         },
         "tips": {
-          "1": "Ang sobrang paggamit ay pro-rata: ang 200 MB na lumampas sa iyong allowans ay nagkakahalaga ng 200 MB, hindi isang buong gigabyte.",
-          "2": "Ang mga repost, komento, reaksyon, tip at mensahe ay walang gastos at hindi kailanman dumadampi sa allowans.",
-          "3": "Tanggihan ang bayad at mananatiling nakalathala ang post — ang halaga ay humaharang lamang sa iyong susunod na bayad na post hanggang sa ito ay maayos. Ang libreng allowans bukas ay palaging sa iyo.",
-          "4": "Ang isang staking badge ay nagpapataas ng libreng allowans at nagpapababa ng presyo ng anumang lumampas dito."
+          
         }
       },
       "reactions-and-safety": {
@@ -15218,7 +15200,6 @@
     "reactionTo": "Reaksyon sa",
     "count_one": "{{count}} reaksyon",
     "count_other": "{{count}} reaksyon",
-    "allow": "Payagan ang mga reaksyon",
     "pageTitle": "Mga reaksyon sa {{title}} — Riftn",
     "empty": "Wala pang reaksyon.",
     "wasLive": "Nag-live"

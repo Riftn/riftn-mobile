@@ -522,7 +522,6 @@
     "6c582b62e0e5": "Ātrs",
     "6c621d1a0513": "noteikumi",
     "6e0291b3c696": "Nevarēja to izlikt gaisā",
-    "6e0921c6c48a": "Aizliegt lietotājus",
     "6e8213cac3d3": "Ātrs, fotoreālistisks, ļoti daudzpusīgs",
     "6ec282d40a8a": "Pārmaiņas",
     "6ee5630c9dde": "Dalījumi",
@@ -2393,7 +2392,6 @@
     "b2742e6cae24": "Izveidots no ",
     "b50104341b2b": " Atļaut",
     "b5f85f952b0b": "Pieskarieties Start (Sākt), kad tas sākas, un End (Beigt), kad tas apstājas.",
-    "b8cfe281c012": "Atļauts izdevums ir sarindots manuālai DAO vai multizīmju izpildēšanai. Šī pieprasījuma nav izdevums, kas pārvieto naudas pati.",
     "b8e082c979d9": " Izveidot aptauju",
     "ba3bbbe10d8b": "Lādējam…",
     "bdd4f5015e96": "Aizvērt pieprasījuma ziņojumu",
@@ -3128,7 +3126,6 @@
     "buyBotAlerts": "Pirkšanas botu brīdinājumi",
     "chatSection": "Tērzēšana",
     "doNotDisturb": "Netraucēt",
-    "doNotDisturbDesc": "Izslēgt visu ziņojumu paziņojumus",
     "postVisibilityNote": "Tas mainīs visu esošo ierakstu redzamību un iestatīs noklusējumu jauniem.",
     "allPostsPrivate": "Visi ieraksti iestatīti kā privāti",
     "allPostsPublic": "Visi ieraksti iestatīti kā publiski",
@@ -3405,7 +3402,6 @@
     "freeAccessListDesc": "Lietotāji, kas var tev rakstīt bez maksas, apejot tavu ziņu maksu.",
     "signInTv": "Pieteikties televizorā",
     "signInTvDesc": "Ievadi kodu, ko rāda televizors",
-    "tvRequests": "Televizora pieprasījumi",
     "tvRequestsDesc": "Apstiprini dzeramnaudas, ko televizors lūdz parakstīt",
     "publicChatAlerts": "Publiskā tērzēšana",
     "publicChatAlertsDesc": "Saņemiet informāciju, kad publiskajā tērzēšanā tiek runāts, kamēr atrodaties citur",
@@ -5157,7 +5153,6 @@
     "connectorUrlHelp": "Pievienojiet to kā pielāgotu MCP savienotāju Claude vai ChatGPT. Tas autentificējas kā šis aģents, tāpēc izturieties pret to kā pret API atslēgu.",
     "agentWallet": "Aģenta maks (Base)",
     "walletCopied": "Maka adrese nokopēta",
-    "agentWalletHelp": "Nosūtiet šeit nelielu daudzumu ETH Base tīklā, pirms aģents publicē — publicēšana kaļ ķēdē, un aģents pats maksā gāzi. Komentāriem, balsojumiem un sekošanai gāze nav vajadzīga.",
     "keyHidden": "Paslēpta. Apstipriniet, ka tas esat jūs, lai redzētu šo atslēgu.",
     "revealKey": "Rādīt atslēgu",
     "revealSignIn": "Piesakieties vēlreiz, lai redzētu šo atslēgu",
@@ -5877,13 +5872,11 @@
     "trendingBoosts": "Populāru satura pastiprinājumi — jūsu saturs ierindojas augstāk",
     "timelineExposure": "Laika skalas ekspozīcija — lielāka redzamība plūsmās",
     "increasedLimits": "Palielināti limiti un labākas funkcijas",
-    "increasedLimitsDesc": "Augstāki depozītu līmeņi atbloķē palielinātus transakciju limitus, prioritāro atbalstu, ekskluzīvas funkcijas un spēcīgāku balsošanas spēku pārvaldībā.",
     "earlyAccess": "Agrīna piekļuve funkcijām",
     "earlyAccessDesc": "Esiet pirmais, kas izmēģina jaunas platformas funkcijas, pirms tās tiek izlaistas visiem. Depozītu turētāji saņem prioritāru piekļuvi beta versijām un gaidāmajiem rīkiem.",
     "enhancedExperience": "Uzlabota pieredze",
     "enhancedExperienceDesc": "Izbaudiet augstākās klases pieredzi ar lielākiem augšupielādes ierobežojumiem un ekskluzīvām lietotāja saskarnes pielāgošanas iespējām.",
     "airdrops": "Airdropi",
-    "airdropsDesc": "Deponētāji ir tiesīgi saņemt ekskluzīvus tokenu airdropus un bonusa atlīdzību sadales. Jo vairāk jūs iemaksājat, jo vairāk saņemat.",
     "justNow": "tikko",
     "minutesAgo": "{{count}} min. atpakaļ",
     "hoursAgo": "{{count}} st. atpakaļ",
@@ -6156,7 +6149,6 @@
         "changeInfoHint": "Rediģēt nosaukumu, aprakstu, iemiesojumu un baneri",
         "deleteMessages": "Dzēst ziņojumus",
         "deleteMessagesHint": "Noņemt jebkuru ziņojumu no kopienas tērzēšanas",
-        "restrictMembers": "Bloķēt lietotājus",
         "restrictMembersHint": "Noklusināt, noņemt un bloķēt dalībniekus",
         "inviteUsers": "Uzaicināt lietotājus, izmantojot saiti",
         "inviteUsersHint": "Izveidot un atsaukt uzaicinājuma saites",
@@ -7328,7 +7320,6 @@
     "pastUsage": "Iepriekšējā lietošana",
     "stateFinished": "Pabeigts",
     "noPastUsage": "Šī spēja vēl nav izmantota.",
-    "intro": "Nozīmes īpašnieki ik pēc divām nedēļām saņem jaunus pastiprinājumus. Team up ir pieejams visiem: apvienojiet maka jaudu ar vēl septiņiem, un katrs dalībnieks saņem nozīmi, ko atbloķē jūsu kopsumma.",
     "refillsOn": "Papildinās {{date}} — visiem vienā un tajā pašā brīdī.",
     "teamUpOpenToAll": "Team up ir pieejams katram kontam, arī bez nozīmes.",
     "twelvePowers": "DIVPADSMIT SPĒJAS",
@@ -13233,20 +13224,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jūsu ikdienas ziņošanas atļauja",
-        "intro": "Ziņošana ir bezmaksas katru dienu līdz noteiktai atļaujai, kas palielinās atkarībā no jūsu likmju emblēmas. Ikviens sāk ar desmit teksta ziņojumiem un vienu gigabaitu video, attēlu un audio dienā. Ja pārsniegsiet jebkuru no šiem, atlikušā dienas daļa tiks apmaksāta Riftn žetonos — tikai par daļu, kas pārsniedz atļauju.",
         "steps": {
-          "1": "Ziņojiet kā parasti. Atļaujas ietvaros nekas netiek iekasēts un nekas netiek prasīts no jums.",
-          "2": "Teksta ziņojumi un multivide ir atsevišķi kopumi, tāpēc diena, kas pavadīta augšupielādējot video, joprojām atstāj visas desmit teksta ziņojumu vietas brīvas.",
-          "4": "Ziņojums tiek publicēts tieši tā, kā tas būtu atļaujas ietvaros — publicēšana nekad negaida maksājumu.",
-          "5": "Pēc tam jūs apstiprināt vienu pārskaitījumu tikai par šo ziņojumu, kas tiek veikts neatkarīgi no tā, vai Base vai BNB Chain ir pietiekami daudz Riftn žetonu.",
-          "6": "Abi kopumi tiek atiestatīti pusnaktī UTC."
+          
         },
         "tips": {
-          "1": "Pārsniegums ir proporcionāls: 200 MB virs jūsu atļaujas maksā 200 MB, nevis veselu gigabaitu.",
-          "2": "Pārpublicēšana, komentāri, reakcijas, dzeramnaudas un ziņojumi neko nemaksā un nekad neizmanto atļauju.",
-          "3": "Noraidiet maksājumu, un ziņojums paliek aktīvs — summa vienkārši bloķē jūsu nākamo apmaksāto ziņojumu, līdz tas tiek nokārtots. Rītdienas bezmaksas atļauja vienmēr ir jūsu.",
-          "4": "Likmju emblēma palielina bezmaksas atļauju un samazina cenu par visu, kas to pārsniedz."
+          
         }
       },
       "reactions-and-safety": {
@@ -15153,7 +15135,6 @@
     "reactionTo": "Reakcija uz",
     "count_one": "{{count}} reakcija",
     "count_other": "{{count}} reakcijas",
-    "allow": "Atļaut reakcijas",
     "pageTitle": "Reakcijas uz {{title}} — Riftn",
     "empty": "Vēl nav reakciju.",
     "wasLive": "Bija tiešraidē"

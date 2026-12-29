@@ -1879,7 +1879,6 @@
     "6c582b62e0e5": "Da sauri",
     "6c621d1a0513": "dokokin",
     "6e0291b3c696": "Ba za a iya sanya wannan a kan iska ba",
-    "6e0921c6c48a": "Dakatar da masu amfani",
     "6e8213cac3d3": "Fast, photoreal, sosai versatile",
     "6ec282d40a8a": "Kawo",
     "6f511ce56284": "Rain Pond",
@@ -2386,7 +2385,6 @@
     "b2742e6cae24": "An halicce shi da ",
     "b50104341b2b": " Karba",
     "b5f85f952b0b": "Tap Fara lokacin da ya fara kuma ya ƙare lokacin da ya tsaya.",
-    "b8cfe281c012": "An amince da kashe kudin da aka jera don aiwatarwa ta hannu ta DAO ko multisig. Wannan shawarar ba ta taba motsa kudi da kanta ba.",
     "b8e082c979d9": " Ƙirƙiri Zaɓuɓɓuka",
     "ba3bbbe10d8b": "Loading...",
     "bdd4f5015e96": "Rufe aikawa request sanarwar",
@@ -3120,7 +3118,6 @@
     "buyBotAlerts": "Sayi Sanarwar Bot",
     "chatSection": "Hira",
     "doNotDisturb": "Kada ku damu",
-    "doNotDisturbDesc": "Yanke duk sanarwar saƙo",
     "postVisibilityNote": "Canja wannan zai sabunta bayyanar duk rubutun ka na yanzu kuma ya saita tsohon ga sababbi.",
     "allPostsPrivate": "An saita duk rubutu zuwa sirri",
     "allPostsPublic": "An saita duk rubutu zuwa jama'a",
@@ -3397,7 +3394,6 @@
     "freeAccessListDesc": "Masu amfani da za su iya aiko maka saƙo kyauta, ba tare da biyan kuɗin saƙonka ba.",
     "signInTv": "Shiga a TV",
     "signInTvDesc": "Rubuta lambar da talabijin ɗinka ke nunawa",
-    "tvRequests": "Buƙatun TV",
     "tvRequestsDesc": "Amince da tips da talabijin ɗinka ke neman ka sa hannu",
     "publicChatAlerts": "Tattaunawar jama'a",
     "publicChatAlertsDesc": "Samun gaya lokacin da tattaunawar jama'a ke magana yayin da kake wani wuri",
@@ -5135,7 +5131,6 @@
     "connectorUrlHelp": "Ƙara wannan a matsayin haɗin MCP na musamman a Claude ko ChatGPT. Yana tantancewa a matsayin wannan wakilin, don haka ka kula da shi kamar makullin API.",
     "agentWallet": "Walat na wakili (Base)",
     "walletCopied": "An kwafi adireshin walat",
-    "agentWalletHelp": "Aika ɗan kuɗin ETH kaɗan a kan Base nan kafin wakilin ya wallafa — wallafawa yana yin mint a kan sarkar kuma wakilin yana biyan gas ɗin kansa. Sharhi, kuri'a da bibiya ba sa buƙatar gas.",
     "keyHidden": "A ɓoye. Tabbatar cewa kai ne don ganin wannan makulli.",
     "revealKey": "Nuna makulli",
     "revealSignIn": "Sake shiga don ganin wannan makulli",
@@ -5855,13 +5850,11 @@
     "trendingBoosts": "Ƙarfafa abubuwan da ke tasowa — abubuwan da kuke ƙunsawa suna samun matsayi mafi girma",
     "timelineExposure": "Fitarwa a cikin Timeline — ƙarin ganuwa a cikin abinci",
     "increasedLimits": "Ƙaruwar Ƙayyadaddun & Kyawawan Fasali",
-    "increasedLimitsDesc": "Matakan saka jari mafi girma suna buɗe ƙayyadaddun ma'amala, tallafin fifiko, fasali na musamman, da ƙarfin jefa ƙuri'a na mulki.",
     "earlyAccess": "Samun damar Fasali Kafin Lokaci",
     "earlyAccessDesc": "Kasance na farko don gwada sabbin fasalulluka na dandamali kafin a fitar da su ga kowa. Masu saka jari suna samun damar fifiko ga sakin beta da kayan aiki masu zuwa.",
     "enhancedExperience": "Ingantacciyar Ƙwarewa",
     "enhancedExperienceDesc": "Ji daɗin ƙwarewar premium tare da ƙayyadaddun lodawa mafi girma da keɓantattun gyare-gyaren UI.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Masu saka jari suna cancanta don keɓantattun airdrops na alama da rarraba kari na kari. Yawan kuɗin da kuka saka, yawan abin da kuka samu.",
     "justNow": "yanzu haka",
     "minutesAgo": "{{count}}m da suka wuce",
     "hoursAgo": "{{count}}h da suka wuce",
@@ -6134,7 +6127,6 @@
         "changeInfoHint": "Gyara suna, bayani, avatar da banner",
         "deleteMessages": "Share saƙonni",
         "deleteMessagesHint": "Cire kowane saƙo daga tattaunawar al'umma",
-        "restrictMembers": "Hana masu amfani",
         "restrictMembersHint": "Hana magana, cirewa da hana membobi",
         "inviteUsers": "Gayyatar masu amfani ta hanyar hanyar haɗi",
         "inviteUsersHint": "Ƙirƙiri da janye hanyoyin gayyata",
@@ -7304,7 +7296,6 @@
     "pastUsage": "Amfani da ya gabata",
     "stateFinished": "An gama",
     "noPastUsage": "Har yanzu babu amfani da wannan iko.",
-    "intro": "Masu lamba suna samun sabbin ƙarfafawa duk mako biyu. Team up a buɗe yake ga kowa: haɗa ƙarfin walat ɗinka da wasu bakwai kuma kowane memba yana samun lambar da jimlarku ta buɗe.",
     "refillsOn": "Yana cikawa a {{date}} — lokaci ɗaya ga kowa.",
     "teamUpOpenToAll": "Team up a buɗe yake ga kowane asusu, ko da babu lamba.",
     "twelvePowers": "IKON GUDA GOMA SHA BIYU",
@@ -13213,20 +13204,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Yawan Bayanan Ku na Rana",
-        "intro": "Bayarwa kyauta ce kowace rana har zuwa iyaka wanda ke girma tare da lambar yabo ta staking ɗin ku. Kowace mutum yana farawa da bayanan rubutu goma da gigabyte ɗaya na bidiyo, hotuna da odiyo kowace rana. Wuce ɗaya daga cikin waɗannan kuma sauran wannan ranar ana biyan su da kuɗin Riftn — kawai akan ɓangaren da ya wuce iyaka.",
         "steps": {
-          "1": "Yi bayani kamar yadda aka saba. A cikin iyaka babu abin da ake caji kuma babu abin da ake tambaya daga gare ku.",
-          "2": "Bayanan rubutu da kafofin watsa labarai rukunin raba ne, don haka yinin da aka ciyar da loda bidiyo har yanzu yana barin duk bayanan rubutu goma kyauta.",
-          "4": "Bayanan yana bugawa kamar yadda yake a cikin iyaka — bugawa ba ta jira biya ba.",
-          "5": "Sannan kuna amincewa da canja wuri ɗaya don wannan bayanin kawai, wanda aka tsai da shi akan wanne daga cikin Base ko BNB Chain ke da isassun kuɗin Riftn.",
-          "6": "Duk rukunin suna sake saitawa da tsakar dare UTC."
+          
         },
         "tips": {
-          "1": "Wucewa yana daidai da yawa: 200 MB da ya wuce iyaka yana kashe 200 MB, ba duka gigabyte ɗaya ba.",
-          "2": "Sake bugawa, sharhi, martani, ba da kuɗi da saƙonni ba su da tsada kuma ba sa taɓa iyaka.",
-          "3": "Karyata biyan kuɗin kuma bayanin ya kasance — adadin yana toshe bayanin ku na gaba da za a biya har sai an tsai da shi. Iyakacin kyauta na gobe koyaushe naku ne.",
-          "4": "Alamar staking tana haɓaka iyaka kyauta kuma tana rage farashin duk abin da ya wuce shi."
+          
         }
       },
       "reactions-and-safety": {
@@ -15133,7 +15115,6 @@
     "reactionTo": "Martani ga",
     "count_one": "Martani {{count}}",
     "count_other": "Martani {{count}}",
-    "allow": "Bada izinin martani",
     "pageTitle": "Martani ga {{title}} — Riftn",
     "empty": "Babu martani tukuna.",
     "wasLive": "Ya kasance kai tsaye"

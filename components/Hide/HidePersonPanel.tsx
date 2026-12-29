@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import CustomSwitch from '../ui/CustomSwitch';
@@ -46,12 +46,13 @@ export default function HidePersonPanel({ person, onChange }: { person: HidePers
 
   const name = profile ? personName(profile) : person.name || '';
   const picture = getAvatarUrl(profile?.avatarImageUrl || '');
+  // The whole row flips the switch; a screen reader lands on the switch itself.
   const row = (field: keyof PersonView, label: string) => (
-    <View className="flex-row items-center" style={{ minHeight: 48 }}>
+    <TouchableOpacity className="flex-row items-center" style={{ minHeight: 48 }} activeOpacity={0.7} accessible={false} disabled={!view || isPending} onPress={() => mutate({ [field]: !view?.[field] })}>
       <Icon name={field.endsWith('Stories') ? 'CircleDashed' : 'Image'} size={20} color="#F4F4F5" />
       <Text className="flex-1 text-white text-[15px] font-medium ml-3 mr-3">{label}</Text>
       <CustomSwitch value={view?.[field] ?? true} disabled={!view || isPending} onValueChange={(on) => mutate({ [field]: on })} accessibilityLabel={label} />
-    </View>
+    </TouchableOpacity>
   );
 
   return (

@@ -520,7 +520,6 @@
     "6c582b62e0e5": "Ràpid",
     "6c621d1a0513": "normes",
     "6e0291b3c696": "No s'ha pogut posar aquest element en antena",
-    "6e0921c6c48a": "Bloqueja els usuaris",
     "6e8213cac3d3": "Ràpida, fotorealista, molt versàtil",
     "6ec282d40a8a": "Intercanviar",
     "6ee5630c9dde": "Fractions",
@@ -2389,7 +2388,6 @@
     "b2742e6cae24": "Creat per ",
     "b50104341b2b": " Acceptar",
     "b5f85f952b0b": "Marca un patrocinador com a llegit o presentat i tothom que hagi saltat saltarà més enllà. Deixa que el vídeo s'executi: toca Iniciar quan comenci i Finalitzar quan s'aturi.",
-    "b8cfe281c012": "Un gast acceptat està en col·la per a l'execució manual de la DAO o multisig. Aquesta proposta mai no mou fons per si mateixa.",
     "b8e082c979d9": " Crea enquesta",
     "ba3bbbe10d8b": "Carregant…",
     "bdd4f5015e96": "Tanca la notificació de sol·licitud enviada",
@@ -3125,7 +3123,6 @@
     "buyBotAlerts": "Comprar alertes de bot",
     "chatSection": "Xat",
     "doNotDisturb": "No molestar",
-    "doNotDisturbDesc": "Silencia totes les notificacions de missatges",
     "postVisibilityNote": "Canviar això actualitzarà la visibilitat de totes les teves publicacions existents i establirà el valor per defecte per a les noves.",
     "allPostsPrivate": "Totes les publicacions establertes com a privades",
     "allPostsPublic": "Totes les publicacions establertes com a públiques",
@@ -3402,7 +3399,6 @@
     "freeAccessListDesc": "Usuaris que et poden escriure de franc, sense la teva tarifa de missatges.",
     "signInTv": "Inicia sessió en un televisor",
     "signInTvDesc": "Escriu el codi que mostra el televisor",
-    "tvRequests": "Sol·licituds del televisor",
     "tvRequestsDesc": "Aprova les propines que el televisor et demana signar",
     "publicChatAlerts": "Xat públic",
     "publicChatAlertsDesc": "S'indica quan el xat públic està parlant mentre estàs en un altre lloc",
@@ -5138,7 +5134,6 @@
     "connectorUrlHelp": "Afegeix-ho com a connector MCP personalitzat a Claude o ChatGPT. S'autentica com aquest agent, així que tracta'l com la clau d'API.",
     "agentWallet": "Cartera de l'agent (Base)",
     "walletCopied": "Adreça de la cartera copiada",
-    "agentWalletHelp": "Envia aquí una petita quantitat d'ETH a Base abans que l'agent publiqui: publicar encunya on-chain i l'agent paga el seu propi gas. Comentar, votar i seguir no necessiten gas.",
     "keyHidden": "Amagada. Confirma que ets tu per veure aquesta clau.",
     "revealKey": "Mostra la clau",
     "revealSignIn": "Torna a iniciar sessió per veure aquesta clau",
@@ -5858,13 +5853,11 @@
     "trendingBoosts": "Impulsos de tendència: el teu contingut es classifica més alt",
     "timelineExposure": "Exposició en la línia de temps: més visibilitat en els feeds",
     "increasedLimits": "Límits augmentats i millors funcions",
-    "increasedLimitsDesc": "Els nivells de dipòsit més alts desbloquegen límits de transacció augmentats, suport prioritari, funcions exclusives i un poder de vot de governança més fort.",
     "earlyAccess": "Accés anticipat a funcions",
     "earlyAccessDesc": "Sigues el primer a provar les noves funcions de la plataforma abans que es publiquin per a tothom. Els dipositants tenen accés prioritari a les versions beta i a les eines properes.",
     "enhancedExperience": "Experiència millorada",
     "enhancedExperienceDesc": "Gaudeix d'una experiència premium amb límits d'acció més alts i personalitzacions exclusives de la interfície d'usuari.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Els dipositants són elegibles per a airdrops de fitxes exclusius i distribucions de recompenses addicionals. Com més diposis, més reps.",
     "justNow": "ara mateix",
     "minutesAgo": "fa {{count}}m",
     "hoursAgo": "fa {{count}}h",
@@ -6137,7 +6130,6 @@
         "changeInfoHint": "Editar el nom, la descripció, l'avatar i el bàner",
         "deleteMessages": "Eliminar missatges",
         "deleteMessagesHint": "Eliminar qualsevol missatge del xat de la comunitat",
-        "restrictMembers": "Banejar usuaris",
         "restrictMembersHint": "Silenciar, eliminar i bannejar membres",
         "inviteUsers": "Convidar usuaris mitjançant enllaç",
         "inviteUsersHint": "Crear i revocar enllaços d'invitació",
@@ -7309,7 +7301,6 @@
     "pastUsage": "Ús anterior",
     "stateFinished": "Finalitzat",
     "noPastUsage": "Encara no hi ha cap ús d'aquest poder.",
-    "intro": "Els posseïdors d'insígnia reben impulsos nous cada quinze dies. Team up és obert a tothom: combina la potència de la teva cartera amb fins a set persones més i cada membre rep la insígnia que desbloqueja el total.",
     "refillsOn": "Es recarrega el {{date}} — el mateix moment per a tothom.",
     "teamUpOpenToAll": "Team up és obert a qualsevol compte, fins i tot sense insígnia.",
     "twelvePowers": "ELS DOTZE PODERS",
@@ -13223,20 +13214,11 @@
         }
       },
       "posting-allowance": {
-        "title": "La teva assignació diària de publicacions",
-        "intro": "Les publicacions són gratuïtes cada dia fins a una assignació que escala amb la teva insígnia d'aposta. Tothom comença amb deu publicacions de text i un gigabyte de vídeo, imatges i àudio per dia. Si superes alguna de les dues, la resta d'aquell dia es paga amb fitxes Riftn, només per la part que excedeix.",
         "steps": {
-          "1": "Publica com de costum. Dins de l'assignació no es cobra res i no se't demana res.",
-          "2": "Les publicacions de text i els mitjans són grups separats, de manera que un dia dedicat a penjar vídeos encara deixa les deu publicacions de text gratuïtes.",
-          "4": "La publicació es mostra exactament com ho faria dins de l'assignació; la publicació mai no espera un pagament.",
-          "5": "A continuació, aproves una transferència només per a aquesta publicació, liquidada a la cadena Base o BNB que tingui prou fitxes Riftn.",
-          "6": "Ambdós grups es reinicien a la mitjanit UTC."
+          
         },
         "tips": {
-          "1": "L'excés és proporcional: 200 MB per sobre de la teva assignació costen 200 MB, no un gigabyte sencer.",
-          "2": "Les reposticions, els comentaris, les reaccions, les propines i els missatges no costen res i mai no afecten l'assignació.",
-          "3": "Rebutja el pagament i la publicació es manté activa; l'import simplement bloqueja la teva propera publicació de pagament fins que es liquidi. L'assignació gratuïta de demà és sempre teva.",
-          "4": "Una insígnia d'aposta augmenta l'assignació gratuïta i redueix el preu de qualsevol cosa que la superi."
+          
         }
       },
       "reactions-and-safety": {
@@ -15133,7 +15115,6 @@
     "reactionTo": "Reacció a",
     "count_one": "{{count}} reacció",
     "count_other": "{{count}} reaccions",
-    "allow": "Permet reaccions",
     "pageTitle": "Reaccions a {{title}} — Riftn",
     "empty": "Encara no hi ha reaccions.",
     "wasLive": "Va ser en directe"

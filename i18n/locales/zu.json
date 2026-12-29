@@ -1862,7 +1862,6 @@
     "6c582b62e0e5": "Kuyashesha",
     "6c621d1a0513": "imithetho",
     "6e0291b3c696": "Ayikwazanga ukubekwa emoyeni",
-    "6e0921c6c48a": "Vimbela abasebenzisi",
     "6e8213cac3d3": "Okusheshayo, okungokoqobo, okuguquguqukayo kakhulu",
     "6ec282d40a8a": "Shintsha",
     "6ee5630c9dde": "Izifakazi",
@@ -2391,7 +2390,6 @@
     "b2742e6cae24": "Kusungulwe ngu- ",
     "b50104341b2b": " Yamukela",
     "b5f85f952b0b": "Thepha u-Qala lapho iqala bese u-Isiphetho lapho iyeka.",
-    "b8cfe281c012": "Ukuchithwa okwamukelwe kufakwe emgqeni ukuze kwenziwe ngesandla yi-DAO noma i-multisig. Lesi siphakamiso asiwuhambisi uqobo lwaso umnotho.",
     "b8e082c979d9": " Sungula Inhlolovo",
     "ba3bbbe10d8b": "Iyalayisha…",
     "bdd4f5015e96": "Vala isaziso sesicelo esithunyelwe",
@@ -3125,7 +3123,6 @@
     "buyBotAlerts": "Thenga Izexwayiso ze-Bot",
     "chatSection": "Ingxoxo",
     "doNotDisturb": "Ungaphazamisi",
-    "doNotDisturbDesc": "Thulisa zonke izaziso zemiyalezo",
     "postVisibilityNote": "Ukushintsha lokhu kuzobuyekeza ukubonakala kwakho konke okuthunyelwe kwakho okukhona futhi kusethe okuzenzakalelayo okokusha.",
     "allPostsPrivate": "Konke okuthunyelwe kusetelwe kube okwangasese",
     "allPostsPublic": "Konke okuthunyelwe kusetelwe kube okomphakathi",
@@ -3402,7 +3399,6 @@
     "freeAccessListDesc": "Abasebenzisi abangakuthumelela umyalezo mahhala, bedlula imali yakho yomyalezo.",
     "signInTv": "Ngena ku-TV",
     "signInTvDesc": "Thayipha ikhodi ebonisa i-TV yakho",
-    "tvRequests": "Izicelo ze-TV",
     "tvRequestsDesc": "Vumela amathiphu i-TV yakho ecela ukuthi uwasayine",
     "publicChatAlerts": "Ingxoxo yomphakathi",
     "publicChatAlertsDesc": "Tshelwa lapho ingxoxo yomphakathi ikhuluma ngenkathi ukwezinye izindawo",
@@ -5141,7 +5137,6 @@
     "connectorUrlHelp": "Yengeza lokhu njengesixhumanisi se-MCP esizenzakalelayo ku-Claude noma ku-ChatGPT. Sifakazela njengale ejenti, ngakho siphathe njengokhiye we-API.",
     "agentWallet": "Isikhwama se-ejenti (Base)",
     "walletCopied": "Ikheli lesikhwama likopishiwe",
-    "agentWalletHelp": "Thumela imali encane ye-ETH ku-Base lapha ngaphambi kokuba i-ejenti iposte — ukushicilela kwenza i-mint ku-chain futhi i-ejenti ikhokha igesi yayo. Ukuphawula, ukuvota nokulandela akudingi gesi.",
     "keyHidden": "Kufihliwe. Qinisekisa ukuthi nguwe ukuze ubone lo khiye.",
     "revealKey": "Bonisa ukhiye",
     "revealSignIn": "Ngena futhi ukuze ubone lo khiye",
@@ -5858,13 +5853,11 @@
     "trendingBoosts": "Ukukhushulwa okudumile — okuqukethwe kwakho kuthola isikhundla esiphakeme",
     "timelineExposure": "Ukuchayeka kwesikhathi — ukubonakala okwengeziwe kuma-feed",
     "increasedLimits": "Imikhawulo Eyandisiwe & Izici Ezingcono",
-    "increasedLimitsDesc": "Izinga eliphezulu lokufaka livula imikhawulo eyandisiwe yokuthengiselana, ukwesekwa okubalulekile, izici ezikhethekile, namandla aqinile okuvota kahulumeni.",
     "earlyAccess": "Ukufinyelela Okokuqala Izici",
     "earlyAccessDesc": "Yiba ngowokuqala ukuzama izici ezintsha zesikhulumi ngaphambi kokuba zithunyelwe kuwo wonke umuntu. Abafaki bathola ukufinyelela okubalulekile kumakhophi e-beta namathuluzi azayo.",
     "enhancedExperience": "Okuhlangenwe Nakho Okuthuthukisiwe",
     "enhancedExperienceDesc": "Jabulela okuhlangenwe nakho okuseqophelweni eliphezulu ngemikhawulo eyandisiwe yokulayisha nokwenza ngokwezifiso okukhethekile kwe-UI.",
     "airdrops": "Ama-Airdrop",
-    "airdropsDesc": "Abafaki bafanelekayo kuma-airdrops akhethekile we-token nokwabiwa kwemiklomelo eyengeziwe. Lapho ufaka kakhulu, yilapho uthola khona kakhulu.",
     "justNow": "manje nje",
     "minutesAgo": "{{count}}m edlule",
     "hoursAgo": "{{count}}h edlule",
@@ -6137,7 +6130,6 @@
         "changeInfoHint": "Hlela igama, incazelo, isithombe nephaneli",
         "deleteMessages": "Susa imilayezo",
         "deleteMessagesHint": "Susa noma yimuphi umlayezo engxoxweni yomphakathi",
-        "restrictMembers": "Vimba abasebenzisi",
         "restrictMembersHint": "Thulisa, susa futhi uvimbe amalungu",
         "inviteUsers": "Mema abasebenzisi nge-link",
         "inviteUsersHint": "Dala futhi ubuyekeze izixhumanisi zokumema",
@@ -7310,7 +7302,6 @@
     "pastUsage": "Ukusetshenziswa okwedlule",
     "stateFinished": "Kuphelile",
     "noPastUsage": "Alukho ukusetshenziswa kwalawa mandla okwamanje.",
-    "intro": "Abaphethe amabheji bathola ama-boost amasha njalo emasontweni amabili. I-Team up ivulelekile kuwo wonke umuntu: hlanganisa amandla esikhwama sakho nabanye abangafika kwabayisikhombisa, futhi ilungu ngalinye lithola ibheji evulwa inani lenu eliphelele.",
     "refillsOn": "Kugcwaliswa kabusha ngo-{{date}} — ngomzuzu ofanayo kuwo wonke umuntu.",
     "teamUpOpenToAll": "I-Team up ivulelekile kuwo wonke ama-akhawunti, ngisho nangaphandle kwebheji.",
     "twelvePowers": "AMANDLA AYISHUMI NAMBILI",
@@ -13215,20 +13206,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Umkhawulo Wakho Wansuku zonke Wokuthumela",
-        "intro": "Ukuthumela kumahhala nsuku zonke kuze kufike kumkhawulo ohambisana nebheji yakho yokubeka. Wonke umuntu uqala ngeposi eyishumi lombhalo kanye ne-gigabyte eyodwa yevidiyo, izithombe nomsindo ngosuku. Dlula kunoma iyiphi yazo bese okunye kwalolo suku kukhokhelwa ngamathokheni e-Riftn — kuphela engxenyeni edlula umkhawulo.",
         "steps": {
-          "1": "Thumela njengenjwayelo. Ngaphakathi komkhawulo akukho lutho olukhokhiswayo futhi akukho lutho olucelwa kuwe.",
-          "2": "Amaposi ombhalo nemidiya kungamachibi ahlukene, ngakho usuku oluchithwe ukulayisha ividiyo kusasele wonke amaposi ombhalo ayishumi mahhala.",
-          "4": "Iposi lishicilelwa njengoba bekuzokwenzeka ngaphakathi komkhawulo — ukushicilela akulokothi kulinde inkokhelo.",
-          "5": "Bese uvuma ukudluliswa okukodwa kwalolo poshi kuphela, okuxazululwe kunoma iyiphi i-Base noma i-BNB Chain enenani elanele lamathokheni e-Riftn.",
-          "6": "Amachibi omabili abuyela phansi phakathi kwamabili UTC."
+          
         },
         "tips": {
-          "1": "Ukudlula komkhawulo kulinganiselwe: 200 MB ngaphezu komkhawulo wakho kubiza u-200 MB, hhayi i-gigabyte ephelele.",
-          "2": "Ukuphinda uthumele, ukuphawula, ukusabela, amathiphu nemilayezo akubizi lutho futhi akuthinti umkhawulo.",
-          "3": "Yenqaba inkokhelo futhi iposi lihlala likhona — inani nje livimba iposi lakho elikhokhelwayo elilandelayo kuze kube yilapho selixazululwe. Umkhawulo wamahhala wangakusasa ungowakho njalo.",
-          "4": "I-bheji yokubeka yandisa umkhawulo wamahhala futhi yehlisa intengo yanoma yini edlula kuwo."
+          
         }
       },
       "reactions-and-safety": {
@@ -15135,7 +15117,6 @@
     "reactionTo": "Ukusabela ku",
     "count_one": "Ukusabela okungu-{{count}}",
     "count_other": "Ukusabela okungu-{{count}}",
-    "allow": "Vumela ukusabela",
     "pageTitle": "Ukusabela ku-{{title}} — Riftn",
     "empty": "Akukho ukusabela okwamanje.",
     "wasLive": "Ibibukhoma"
