@@ -113,10 +113,10 @@ it('keeps guest controls beside chat, with shop and chat settings in More', () =
   expect(JSON.stringify(tree.toJSON())).toContain('Guests');
   expect(tree.root.findAllByProps({ label: 'live.shopTitle' })).toHaveLength(0);
   act(() => tree.root.findByProps({ accessibilityLabel: 'live.moreTools' }).props.onPress());
-  act(() => tree.root.findByProps({ label: 'coHost.chat' }).props.onValueChange(false));
+  act(() => tree.root.findByProps({ label: 'liveStudio.groups.chat' }).props.onValueChange(false));
   expect(chat).toHaveBeenCalledTimes(1);
   act(() => tree.root.findByProps({ label: 'live.shopTitle' }).props.onPress());
   expect(shop).toHaveBeenCalledTimes(1);
-  expect(tree.root.findAllByProps({ label: 'coHost.chat' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ label: 'liveStudio.groups.chat' })).toHaveLength(0);
   act(() => tree.unmount());
 });
