@@ -1,3 +1,4 @@
+import { shortKey, shortKeyRange } from "../libs/store-links";
 import { readProducts } from "../libs/store-csv";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -434,6 +435,13 @@ export function useStoreById(storeId: string | undefined) {
   return useQuery({
     queryKey: ["store", storeId],
     queryFn: async () => {
+      const range = shortKeyRange(storeId);
+      if (range) {
+        const { data, error } = await supabase.from("stores").select("*").gte("id", range[0]).lte("id", range[1]).limit(5);
+        if (error) throw error;
+        const rows = (data || []) as Store[];
+        return rows.find((s) => shortKey(s.name, s.id) === storeId) ?? rows[0] ?? null;
+      }
       const { data, error } = await supabase
         .from("stores")
         .select("*")
@@ -454,6 +462,19 @@ export function useStoreListing(listingId: string | undefined, seed?: StoreListi
   return useQuery({
     queryKey: ["store-listing", listingId],
     queryFn: async () => {
+      const range = shortKeyRange(listingId);
+      if (range) {
+        const { data, error } = await supabase
+          .from("store_listings")
+          .select("*, stores(name, avatar_url, wallet_address)")
+          .gte("id", range[0])
+          .lte("id", range[1])
+          .neq("status", "deleted")
+          .limit(5);
+        if (error) throw error;
+        const rows = (data || []) as StoreListing[];
+        return rows.find((l) => shortKey(l.title, l.id) === listingId) ?? rows[0] ?? null;
+      }
       const { data, error } = await supabase
         .from("store_listings")
         .select("*, stores(name, avatar_url, wallet_address)")

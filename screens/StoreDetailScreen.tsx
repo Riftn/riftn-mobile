@@ -37,7 +37,8 @@ import type { AppStackParamList } from "../navigation/types";
 import { KitButton, PageEmpty } from "../components/page/PageKit";
 import { SHOW_TILE, ShowArtwork, ShowHero, ShowHeroButton, ShowHeroText, ShowHeroTitle, ShowShelf } from "../components/page/Showroom";
 import { ListingTile } from "../components/Stores/ListingTile";
-import { useStoreById, useStoreListings, type StoreListing } from "../hooks/useStores";
+import { useStoreById, useStoreListing, useStoreListings, type StoreListing } from "../hooks/useStores";
+import { isShortKey, isStoreKey } from "../libs/store-links";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 
 const GRID_GAP = 12;
@@ -58,12 +59,16 @@ export default function StoreDetailScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.StoreDetail>>();
-  const { storeId, listing: linkedListingId } = route.params;
+  const { storeId: shop, listing: linkedListingId } = route.params;
+  // A short item link carries only the shop's name, so the item says which shop it is in.
+  const byItem = !!linkedListingId && !isStoreKey(shop);
+  const { data: linkedItem, isLoading: linkedLoading } = useStoreListing(byItem ? linkedListingId : undefined);
+  const storeId = byItem ? linkedItem?.store_id : shop;
   const { width: screenW } = useWindowDimensions();
 
   const {
     data: store,
-    isLoading: storeLoading,
+    isLoading: shopLoading,
     isLoadingError: storeError,
     refetch: refetchStore,
     isRefetching: storeRefetching,
@@ -74,7 +79,8 @@ export default function StoreDetailScreen() {
     isLoadingError: listingsError,
     refetch,
     isRefetching,
-  } = useStoreListings(storeId);
+  } = useStoreListings(store?.id ?? (isShortKey(storeId) ? undefined : storeId));
+  const storeLoading = shopLoading || linkedLoading;
   const refreshing = isRefetching || storeRefetching;
   const onRefresh = () => Promise.all([refetchStore(), refetch()]);
   const leave = () =>
@@ -167,7 +173,7 @@ export default function StoreDetailScreen() {
         appearance="plain"
         title={store?.name || t("stores.store")}
         icon="stores"
-        rightContent={store ? <View style={styles.share}><ShareLinkButton url={ShareLinks.store(store.id)} title={store.name || undefined} size={21} /></View> : undefined}
+        rightContent={store ? <View style={styles.share}><ShareLinkButton url={ShareLinks.store(store)} title={store.name || undefined} size={21} /></View> : undefined}
       />
 
       {storeLoading || (isLoading && listings.length === 0) ? (

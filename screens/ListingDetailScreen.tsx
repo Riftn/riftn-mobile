@@ -131,8 +131,8 @@ export default function ListingDetailScreen() {
 
   const { data: listing, isLoading, isLoadingError, refetch, isRefetching } = useStoreListing(listingId, seed);
   const { data: prices } = useTokenPrices();
-  const reviews = useListingReviews(listingId);
-  const hasPurchased = useHasPurchased(listingId);
+  const reviews = useListingReviews(listing?.id);
+  const hasPurchased = useHasPurchased(listing?.id);
   const createReview = useCreateReview();
 
   const [imgIdx, setImgIdx] = useState(0);
@@ -193,7 +193,7 @@ export default function ListingDetailScreen() {
       return;
     }
     createReview.mutate(
-      { listing_id: listingId, rating, comment: reviewText.trim() || undefined },
+      { listing_id: listing?.id ?? listingId, rating, comment: reviewText.trim() || undefined },
       {
         onSuccess: () => {
           setRating(0);
@@ -201,7 +201,7 @@ export default function ListingDetailScreen() {
         },
       },
     );
-  }, [rating, reviewText, createReview, listingId, t, setReviewText]);
+  }, [rating, reviewText, createReview, listing?.id, listingId, t, setReviewText]);
 
   if (isLoading && !listing) {
     return (
@@ -234,7 +234,7 @@ export default function ListingDetailScreen() {
         title={listing.title}
         rightContent={
           <ShareLinkButton
-            url={ShareLinks.listing(listing.store_id, listing.id)}
+            url={ShareLinks.listing(listing)}
             title={listing.title}
           />
         }

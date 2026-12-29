@@ -28,7 +28,7 @@ import { contentTypeForExtension, fileExtension, uploadLocalFileToBucket } from 
 import { isPositiveReaction, type PostReaction } from "../libs/reactions";
 import type { Comment } from "../services/nft.service";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
-import { fileBoardRequest, isFeatureStatusEditor, patchFeatureRow } from "./useFeatureRequests";
+import { fileBoardRequest, isFeatureStatusEditor, patchFeatureRow, refreshMovedRequests } from "./useFeatureRequests";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { pingFeatureComments, watchFeatureComments } from "../libs/feature-comment-live";
 import { isAssistantAddress } from "../libs/assistant";
@@ -409,6 +409,7 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
           });
           if (error) throw error;
           void changed();
+          refreshMovedRequests(queryClient);
         })().catch((error) => log.warn("Assistant reply failed:", error));
       }
     },
