@@ -1,4 +1,4 @@
-import { FilterMode, ImageFormat, MipmapMode, Skia, TileMode, type SkData } from "@shopify/react-native-skia";
+import { FilterMode, ImageFormat, MipmapMode, Skia, TileMode, type SkData, type SkImage } from "@shopify/react-native-skia";
 
 /**
  * A real Gaussian blur of a picture for Android, made once with Skia and
@@ -38,6 +38,25 @@ export function bakeBlur(uri: string, width: number, height: number, radius: num
   return job;
 }
 
+/**
+ * A plain surface lives in the phone's memory and so does its picture. Asking
+ * for a copy out of the graphics card anyway starts the card up for this thread
+ * the first time, which held the app still for 0.2 s when a profile opened.
+ */
+function surface(w: number, h: number) {
+  const plain = Skia.Surface.Make(w, h);
+  const made = plain ?? Skia.Surface.MakeOffscreen(w, h);
+  if (!made) return null;
+  return {
+    canvas: made.getCanvas(),
+    picture: (): SkImage => {
+      made.flush();
+      const shot = made.makeImageSnapshot();
+      return plain ? shot : shot.makeNonTextureImage();
+    },
+  };
+}
+
 function run(bytes: SkData, width: number, height: number, radius: number, fit: "cover" | "contain"): string | null {
   const image = Skia.Image.MakeImageFromEncoded(bytes);
   if (!image || width <= 0 || height <= 0) return null;
@@ -49,7 +68,7 @@ function run(bytes: SkData, width: number, height: number, radius: number, fit: 
 
   // 1) Fit the picture into the small box with mipmaps, so shrinking it
   //    averages instead of picking stray pixels.
-  const fitted = Skia.Surface.Make(w, h) ?? Skia.Surface.MakeOffscreen(w, h);
+  const fitted = surface(w, h);
   if (!fitted) return null;
   let src = Skia.XYWHRect(0, 0, iw, ih);
   let dst = Skia.XYWHRect(0, 0, w, h);
@@ -62,18 +81,16 @@ function run(bytes: SkData, width: number, height: number, radius: number, fit: 
     const k = Math.min(w / iw, h / ih);
     dst = Skia.XYWHRect((w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k);
   }
-  fitted.getCanvas().drawImageRectOptions(image, src, dst, FilterMode.Linear, MipmapMode.Linear, Skia.Paint());
-  fitted.flush();
-  const small = fitted.makeImageSnapshot().makeNonTextureImage();
+  fitted.canvas.drawImageRectOptions(image, src, dst, FilterMode.Linear, MipmapMode.Linear, Skia.Paint());
+  const small = fitted.picture();
 
   // 2) Blur it, clamping the edges so the borders do not fade to clear.
-  const out = Skia.Surface.Make(w, h) ?? Skia.Surface.MakeOffscreen(w, h);
+  const out = surface(w, h);
   if (!out) return null;
   const paint = Skia.Paint();
   const sigma = Math.max(0.5, radius * s);
   paint.setImageFilter(Skia.ImageFilter.MakeBlur(sigma, sigma, TileMode.Clamp, null));
-  out.getCanvas().drawImage(small, 0, 0, paint);
-  out.flush();
-  const b64 = out.makeImageSnapshot().makeNonTextureImage().encodeToBase64(ImageFormat.PNG, 100);
+  out.canvas.drawImage(small, 0, 0, paint);
+  const b64 = out.picture().encodeToBase64(ImageFormat.PNG, 100);
   return b64 ? `data:image/png;base64,${b64}` : null;
 }

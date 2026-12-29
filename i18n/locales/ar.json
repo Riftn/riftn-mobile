@@ -8578,6 +8578,7 @@
   "transfer": {
   },
   "converter": {
+    "musicVideo": "فيديو موسيقي",
     "previousAttempt": "المحاولة السابقة",
     "title": "استيراد فيديو",
     "placeholder": "الصق رابط فيديو",
@@ -21870,6 +21871,11 @@
     "notifySetSized": "أكملت مجموعة {{name}} ({{size}} بطاقات)"
   },
   "savedFolders": {
+    "byName": "المحادثات أبجديًا",
+    "myOrder": "ترتيبي",
+    "moveUp": "تحريك لأعلى",
+    "moveDown": "تحريك لأسفل",
+    "sort": "ترتيب",
     "newFolder": "مجلد جديد",
     "byDate": "الأحدث أولًا",
     "byChat": "تجميع حسب المحادثة",

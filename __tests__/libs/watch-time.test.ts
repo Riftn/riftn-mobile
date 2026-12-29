@@ -51,4 +51,23 @@ describe('trackPlayerWatchTime', () => {
     off();
     expect(mockSendWatchTime).not.toHaveBeenCalled();
   });
+
+  it('takes the time from the ticks of a player that has them', () => {
+    let hear: (event: { currentTime: number }) => void = () => {};
+    const remove = jest.fn();
+    const asked = jest.fn(() => 0);
+    const player = Object.defineProperty({
+      playing: true, duration: 60, timeUpdateEventInterval: 0.5,
+      addListener: (_: string, listener: typeof hear) => { hear = listener; return { remove }; },
+    }, 'currentTime', { get: asked }) as any;
+    const off = trackPlayerWatchTime(player, 9);
+    for (let i = 1; i <= 6; i++) {
+      hear({ currentTime: i });
+      jest.advanceTimersByTime(1000);
+    }
+    off();
+    expect(asked).not.toHaveBeenCalled();
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(mockSendWatchTime.mock.calls[0][0]).toMatchObject({ tokenId: 9, seconds: 5, position: 6 });
+  });
 });

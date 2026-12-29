@@ -9409,6 +9409,7 @@
   "transfer": {
   },
   "converter": {
+    "musicVideo": "Müzik videosu",
     "previousAttempt": "Önceki deneme",
     "title": "Videoyu İçe Aktar",
     "placeholder": "Video bağlantısını yapıştırın",
@@ -22669,6 +22670,11 @@
     "notifySetSized": "{{name}} setini tamamladın ({{size}} kart)"
   },
   "savedFolders": {
+    "byName": "Sohbetler A'dan Z'ye",
+    "myOrder": "Benim sıram",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "sort": "Sırala",
     "newFolder": "Yeni klasör",
     "byDate": "En yeniden eskiye",
     "byChat": "Sohbete göre grupla",

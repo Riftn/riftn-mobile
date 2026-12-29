@@ -10,8 +10,8 @@
  * sessions are kept per player and counted once; a player that moves on to
  * another post starts a new session.
  *
- * A one-second poll reads `playing` and `currentTime` — no native events, so
- * nothing here needs a newer app binary. Only steps under two seconds count,
+ * A one-second poll reads `playing` and the time the player last told us
+ * (`timeUpdate`); a player that does not tick is asked. Only steps under two seconds count,
  * so a seek is not "watching". Reports go out every 15 seconds while playing,
  * on pause, and when the last screen using the player lets go of it.
  */
@@ -32,6 +32,10 @@ interface Session {
   sentPlayed: number;
   sentMaxPos: number;
   lastSentAt: number;
+  /** The clock as the player last told it, and when. */
+  heard: number | null;
+  heardAt: number;
+  stopListening: () => void;
 }
 
 const sessions = new Map<VideoPlayer, Session>();
@@ -51,13 +55,35 @@ function report(s: Session): void {
   sendWatchTime({ tokenId: Number(s.tokenId), sessionId: s.sessionId, seconds, position, duration: Math.floor(s.duration) });
 }
 
+/** A player that ticks but has been quiet this long is asked after all. */
+const QUIET_MS = 4_000;
+
+/**
+ * The time from the player's own ticks. Asking for it stops JavaScript on
+ * Android until the drawing thread answers, and this runs every second.
+ */
+function timeOf(player: VideoPlayer, s: Session): number | null {
+  if (player.timeUpdateEventInterval > 0 && Date.now() - s.heardAt < QUIET_MS) return s.heard;
+  return player.currentTime;
+}
+
+function listen(player: VideoPlayer, s: Session): void {
+  try {
+    const sub = player.addListener('timeUpdate', ({ currentTime }) => {
+      s.heard = currentTime;
+      s.heardAt = Date.now();
+    });
+    s.stopListening = () => { try { sub.remove(); } catch { /* released */ } };
+  } catch { /* released */ }
+}
+
 function tick(): void {
   for (const [player, s] of sessions) {
     let playing = false;
-    let t = 0;
+    let t: number | null = null;
     try {
       playing = player.playing;
-      t = player.currentTime;
+      if (playing) t = timeOf(player, s);
       const d = player.duration;
       if (Number.isFinite(d) && d > 0) s.duration = d;
     } catch {
@@ -71,6 +97,8 @@ function tick(): void {
       }
       continue;
     }
+    // Playing, but its first tick has not come yet.
+    if (t === null) continue;
     if (s.lastTime !== null) {
       const step = t - s.lastTime;
       if (step > 0 && step < 2) s.played += step;
@@ -96,13 +124,16 @@ export function trackPlayerWatchTime(
   let s = sessions.get(player);
   if (s && s.tokenId !== id) {
     report(s);
+    s.stopListening();
     s = undefined;
   }
   if (!s) {
     s = {
       tokenId: id, sessionId: newSessionId(), refs: 0, played: 0, maxPos: 0, lastTime: null,
       duration: 0, sentPlayed: 0, sentMaxPos: 0, lastSentAt: Date.now(),
+      heard: null, heardAt: Date.now(), stopListening: () => {},
     };
+    listen(player, s);
     sessions.set(player, s);
   }
   s.refs += 1;
@@ -112,6 +143,7 @@ export function trackPlayerWatchTime(
     mine.refs -= 1;
     if (mine.refs > 0 || sessions.get(player) !== mine) return;
     report(mine);
+    mine.stopListening();
     sessions.delete(player);
     if (sessions.size === 0 && timer) {
       clearInterval(timer);

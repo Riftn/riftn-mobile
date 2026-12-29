@@ -8792,6 +8792,7 @@
   "transfer": {
   },
   "converter": {
+    "musicVideo": "Music video",
     "previousAttempt": "Previous attempt",
     "title": "Import a video",
     "placeholder": "Paste a video link",
@@ -21804,6 +21805,11 @@
     "notifySetSized": "You completed {{name}}'s card set ({{size}} cards)"
   },
   "savedFolders": {
+    "byName": "Chats A to Z",
+    "myOrder": "My order",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "sort": "Sort",
     "newFolder": "New folder",
     "byDate": "Newest first",
     "byChat": "Group by chat",

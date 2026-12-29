@@ -1,3 +1,24 @@
+diff --git a/node_modules/react-native-reanimated/Common/cpp/reanimated/Fabric/updates/AnimatedPropsRegistry.cpp b/node_modules/react-native-reanimated/Common/cpp/reanimated/Fabric/updates/AnimatedPropsRegistry.cpp
+index ce47b06..4fca2a9 100644
+--- a/node_modules/react-native-reanimated/Common/cpp/reanimated/Fabric/updates/AnimatedPropsRegistry.cpp
++++ b/node_modules/react-native-reanimated/Common/cpp/reanimated/Fabric/updates/AnimatedPropsRegistry.cpp
+@@ -33,13 +33,15 @@ void AnimatedPropsRegistry::update(jsi::Runtime &rt, const jsi::Value &operation
+ 
+ void AnimatedPropsRegistry::remove(const Tag tag) {
+   updatesRegistry_.erase(tag);
++  timestampMap_.erase(tag);
+ }
+ 
+ jsi::Value AnimatedPropsRegistry::getUpdatesOlderThanTimestamp(jsi::Runtime &rt, const double timestamp) {
+   std::vector<std::pair<Tag, std::reference_wrapper<const folly::dynamic>>> updates;
+ 
+   for (const auto &[viewTag, pair] : updatesRegistry_) {
+-    if (timestampMap_.at(viewTag) < timestamp) {
++    auto it = timestampMap_.find(viewTag);
++    if (it != timestampMap_.end() && it->second < timestamp) {
+       updates.emplace_back(viewTag, std::cref(pair.second));
+     }
+   }
 diff --git a/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java b/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
 index 52def06..b0bd796 100644
 --- a/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
@@ -27,6 +48,36 @@ index 88f9bfa..6e43926 100644
  /** @knipIgnore */
  export const IS_WINDOWS = Platform.OS === 'windows';
  export const IS_WINDOW_AVAILABLE = isWindowAvailable();
+diff --git a/node_modules/react-native-reanimated/lib/module/common/style/processors/colors.js b/node_modules/react-native-reanimated/lib/module/common/style/processors/colors.js
+index c270952..734f9a8 100644
+--- a/node_modules/react-native-reanimated/lib/module/common/style/processors/colors.js
++++ b/node_modules/react-native-reanimated/lib/module/common/style/processors/colors.js
+@@ -58,7 +58,7 @@ export function processColorNumber(value) {
+   return normalizedColor;
+ }
+ function unprocessColorNumber(value) {
+-  const a = value >>> 24;
++  const a = (value >>> 24) / 255;
+   const r = value << 8 >>> 24;
+   const g = value << 16 >>> 24;
+   const b = value << 24 >>> 24;
+diff --git a/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/AnimatedComponent.js b/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/AnimatedComponent.js
+index 0245012..26d0ad4 100644
+--- a/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/AnimatedComponent.js
++++ b/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/AnimatedComponent.js
+@@ -138,9 +138,9 @@ export default class AnimatedComponent extends ReanimatedAnimatedComponent {
+   }
+   _syncStylePropsBackToReact(props) {
+     if (FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS) {
+-      this.setState({
+-        settledProps: props
+-      });
++      this.setState(state => ({
++        settledProps: { ...state.settledProps, ...props }
++      }));
+       // TODO(future): revert changes when animated styles are detached
+     }
+   }
 diff --git a/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js b/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js
 index df36641..40b6ca8 100644
 --- a/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js
@@ -148,6 +199,34 @@ index aa082e4..ed81148 100644
  /** @knipIgnore */
  export const IS_WINDOWS: boolean = Platform.OS === 'windows';
  
+diff --git a/node_modules/react-native-reanimated/src/common/style/processors/colors.ts b/node_modules/react-native-reanimated/src/common/style/processors/colors.ts
+index 42d2c09..d5011de 100644
+--- a/node_modules/react-native-reanimated/src/common/style/processors/colors.ts
++++ b/node_modules/react-native-reanimated/src/common/style/processors/colors.ts
+@@ -89,7 +89,7 @@ export function processColorNumber(value: unknown): number | null {
+ }
+ 
+ function unprocessColorNumber(value: number): string {
+-  const a = value >>> 24;
++  const a = (value >>> 24) / 255;
+   const r = (value << 8) >>> 24;
+   const g = (value << 16) >>> 24;
+   const b = (value << 24) >>> 24;
+diff --git a/node_modules/react-native-reanimated/src/createAnimatedComponent/AnimatedComponent.tsx b/node_modules/react-native-reanimated/src/createAnimatedComponent/AnimatedComponent.tsx
+index 4264242..8f36963 100644
+--- a/node_modules/react-native-reanimated/src/createAnimatedComponent/AnimatedComponent.tsx
++++ b/node_modules/react-native-reanimated/src/createAnimatedComponent/AnimatedComponent.tsx
+@@ -216,7 +216,9 @@ export default class AnimatedComponent
+ 
+   _syncStylePropsBackToReact(props: StyleProps) {
+     if (FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS) {
+-      this.setState({ settledProps: props });
++      this.setState((state) => ({
++        settledProps: { ...state.settledProps, ...props },
++      }));
+       // TODO(future): revert changes when animated styles are detached
+     }
+   }
 diff --git a/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx b/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx
 index 1daef1a..bfa4188 100644
 --- a/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx
@@ -167,6 +246,20 @@ index 1daef1a..bfa4188 100644
                this._initialPropsMap.set(handle, {
                  ...handle.initial.value,
                  ...initialUpdaterRun(handle.initial.updater),
+diff --git a/node_modules/react-native-reanimated/src/featureFlags/staticFlags.json b/node_modules/react-native-reanimated/src/featureFlags/staticFlags.json
+index 744981d..4286029 100644
+--- a/node_modules/react-native-reanimated/src/featureFlags/staticFlags.json
++++ b/node_modules/react-native-reanimated/src/featureFlags/staticFlags.json
+@@ -5,7 +5,7 @@
+   "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": false,
+   "EXPERIMENTAL_CSS_ANIMATIONS_FOR_SVG_COMPONENTS": false,
+   "USE_SYNCHRONIZABLE_FOR_MUTABLES": false,
+-  "USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS": false,
++  "USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS": true,
+   "ENABLE_SHARED_ELEMENT_TRANSITIONS": false,
+-  "FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS": false
++  "FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS": true
+ }
 diff --git a/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts b/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts
 index 59f036d..4649978 100644
 --- a/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts

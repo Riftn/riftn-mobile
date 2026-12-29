@@ -8552,6 +8552,7 @@
   "transfer": {
   },
   "converter": {
+    "musicVideo": "Vídeo musical",
     "previousAttempt": "Intento anterior",
     "title": "Importar un vídeo",
     "placeholder": "Pega un enlace de vídeo",
@@ -21805,6 +21806,11 @@
     "notifySetSized": "Completaste la colección de {{name}} ({{size}} cartas)"
   },
   "savedFolders": {
+    "byName": "Chats de la A a la Z",
+    "myOrder": "Mi orden",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "sort": "Ordenar",
     "newFolder": "Nueva carpeta",
     "byDate": "Más recientes primero",
     "byChat": "Agrupar por chat",

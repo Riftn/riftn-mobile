@@ -7,6 +7,7 @@ import { isPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { isOfflineNow, onBackOnline } from '../libs/network-online';
 import { replaceVideoSource } from '../libs/video-source';
 import { pendingLiveSource } from '../libs/live-source';
+import { placeOf } from '../libs/playerPlace';
 import { rewindFinishedVideo } from '../libs/video-start';
 import { keepLiveOffsetAfterReload, startReloadedLiveBehindEdge } from '../libs/videoBuffering';
 import { noteLiveStall } from '../libs/liveStallSignal';
@@ -163,10 +164,12 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
         await restoring;
         if (!allowed()) return;
       }
-      const position = player.currentTime;
+      // Asked only when it is used: on Android the answer can take a while.
+      const reloads = reload || player.status === 'error';
+      const position = reloads || completion.position !== null ? placeOf(player) : 0;
       let liveOffset: number | null = null;
-      if (live) { try { liveOffset = player.currentOffsetFromLive; } catch {} }
-      if (reload || player.status === 'error') {
+      if (live && reloads) { try { liveOffset = player.currentOffsetFromLive; } catch {} }
+      if (reloads) {
         await replaceVideoSource(player, source!, { immediate: !!latest.current.lateStallHandover });
         if (!allowed()) return;
         // A live has moved on while it was stuck. The server keeps the last
@@ -227,7 +230,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
     // Reads on a player released between closing and reopening a viewer throw;
     // treat it as a player that is not playing.
     const read = <T,>(get: () => T, fallback: T): T => { try { return get(); } catch { return fallback; } };
-    let previousTime = read(() => player.currentTime, 0);
+    let previousTime = read(() => placeOf(player), 0);
     let handover: ReturnType<typeof setInterval> | undefined;
     // Seeing a start through. Only for players whose every pause goes through
     // recovery.stop() first (the Shorts viewer), and only on iPhone.

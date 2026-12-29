@@ -5,6 +5,7 @@ import { UserContext } from '../context/AuthContext';
 import { supabase } from '../services/supabase';
 import { withWalletHeader } from '../libs/supabase-wallet-client';
 import { createDubTipClaim, foreignDubLanguage, replayFor } from '../libs/dub-discovery';
+import { tellPlace, toldPlace } from '../libs/playerPlace';
 import { getDubSettings } from './useVideoDub';
 import { toastInfo } from '../libs/toast';
 
@@ -28,7 +29,7 @@ export function useDubDiscovery(player: VideoPlayer | null, videoId: string | nu
     const audible = () => player.playing && !player.muted && player.volume > 0;
     const current = () => active && latest.current.eligible && latest.current.wallet === wallet && !getDubSettings().on && audible();
     const sample = () => {
-      if (!replay.sample(player.currentTime, player.duration, audible(), Date.now(), player.playbackRate)) return;
+      if (!replay.sample(toldPlace(player), player.duration, audible(), Date.now(), player.playbackRate)) return;
       void showTip(wallet, () => toastInfo(t('dub.dubbed'), {
         description: t('dub.menuDesc'),
         duration: 8000,
@@ -40,7 +41,9 @@ export function useDubDiscovery(player: VideoPlayer | null, videoId: string | nu
     };
     sample();
     const events = ['timeUpdate', 'playingChange', 'mutedChange', 'volumeChange', 'playToEnd'] as const;
-    const subscriptions = events.map(event => player.addListener(event, sample));
+    const subscriptions = events.map(event => player.addListener(event, event === 'timeUpdate'
+      ? (tick: { currentTime?: number }) => { if (tick?.currentTime != null) tellPlace(player, tick.currentTime); sample(); }
+      : sample));
     return () => { active = false; subscriptions.forEach(subscription => subscription.remove()); replay.detach(); };
   }, [player, videoId, source, target, eligible, wallet, t]);
 }

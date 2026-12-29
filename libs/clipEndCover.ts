@@ -1,5 +1,7 @@
 /** A clip goes back to its cover this long before its file runs out. */
 export const END_COVER_S = 0.3;
+/** How old a tick can be by the time it is heard. */
+const LATE_S = 1.5;
 
 type Clip = { currentTime: number; duration: number; playing: boolean; loop: boolean; playbackRate?: number };
 
@@ -16,14 +18,18 @@ export function clipEndCover(clip: Clip, cover: (on: boolean) => void, mayCover:
       clearTimeout(timer);
       const total = clip.duration;
       if (heard == null || !(total > 0)) return;
-      // The tick itself can be old by the time it is heard.
-      const left = total - Math.max(heard, clip.currentTime);
-      if (left > Math.min(END_COVER_S + 0.6, total / 2)) {
+      const near = Math.min(END_COVER_S + 0.6, total / 2);
+      let left = total - heard;
+      // The tick itself can be old by the time it is heard, so close to the end
+      // the player is asked. Never before: on Android the answer waits for the
+      // drawing thread, which held the whole app up twice a second.
+      if (left <= near + LATE_S && clip.playing) left = total - Math.max(heard, clip.currentTime);
+      if (left > near) {
         // Sent back to the start it has no picture yet for a moment.
         if (heard > 0.15) cover(false);
         return;
       }
-      if (!clip.playing || clip.loop || !mayCover()) return;
+      if (!clip.playing || !mayCover() || clip.loop) return;
       timer = setTimeout(() => {
         try {
           if (mayCover() && clip.playing && !clip.loop && clip.duration - clip.currentTime <= END_COVER_S + 0.1) cover(true);

@@ -50,4 +50,14 @@ describe('the cover at the end of a clip', () => {
     jest.advanceTimersByTime(1000);
     expect(cover).not.toHaveBeenCalled();
   });
+
+  it('never asks the player for its place away from the end', () => {
+    const asked = jest.fn(() => 5);
+    const player = Object.defineProperty(clip(), 'currentTime', { get: asked });
+    const end = clipEndCover(player, jest.fn(), () => true);
+    for (let at = 0; at <= 7.5; at += 0.5) end.tick(at);
+    expect(asked).not.toHaveBeenCalled();
+    end.tick(8);
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
 });

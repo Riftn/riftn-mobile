@@ -8503,6 +8503,7 @@
   "transfer": {
   },
   "converter": {
+    "musicVideo": "Muziekvideo",
     "previousAttempt": "Vorige poging",
     "title": "Een video importeren",
     "placeholder": "Plak een videolink",
@@ -21850,6 +21851,11 @@
     "notifySetSized": "Je hebt de set van {{name}} voltooid ({{size}} kaarten)"
   },
   "savedFolders": {
+    "byName": "Chats van A tot Z",
+    "myOrder": "Mijn volgorde",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "sort": "Sorteren",
     "newFolder": "Nieuwe map",
     "byDate": "Nieuwste eerst",
     "byChat": "Groeperen per chat",

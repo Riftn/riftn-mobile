@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { toldPlace } from '../libs/playerPlace';
 
 /** A short native loading transition or a moving playhead needs no overlay. */
 export function usePlaybackWait(waiting: boolean, source: string | null, clock?: { currentTime: number }) {
@@ -7,7 +8,7 @@ export function usePlaybackWait(waiting: boolean, source: string | null, clock?:
     setVisibleFor(null);
     if (!waiting || !source) return;
     const position = () => {
-      try { return clock?.currentTime; } catch { return undefined; }
+      try { return clock && toldPlace(clock); } catch { return undefined; }
     };
     let previous = position();
     const timer = setInterval(() => {

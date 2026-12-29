@@ -8552,6 +8552,7 @@
   "transfer": {
   },
   "converter": {
+    "musicVideo": "Clip musical",
     "previousAttempt": "Tentative précédente",
     "title": "Importer une vidéo",
     "placeholder": "Collez un lien vidéo",
@@ -21805,6 +21806,11 @@
     "notifySetSized": "Tu as complété la collection de {{name}} ({{size}} cartes)"
   },
   "savedFolders": {
+    "byName": "Conversations de A à Z",
+    "myOrder": "Mon ordre",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "sort": "Trier",
     "newFolder": "Nouveau dossier",
     "byDate": "Les plus récents d’abord",
     "byChat": "Grouper par conversation",

@@ -118,6 +118,7 @@ import { subscribePostTipped } from "../libs/tip-events";
 import { useSettledVideoSource } from "../hooks/useSettledVideoSource";
 import { useSettledPagerIndex } from "../hooks/useSettledPagerIndex";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
+import { tellPlace, toldPlace } from "../libs/playerPlace";
 import { setPlayerProp } from "../libs/playerProps";
 import { setThemeBackdropVisible } from "../libs/themeBackdrop";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
@@ -292,6 +293,8 @@ import NameBadge from "../components/common/NameBadge";
 const NEIGHBOUR_WAIT_MS = 500;
 /** Delay before the pager builds cells that came into its window (after the snap). */
 const CELL_BATCH_MS = 500;
+/** Ticks missing this long: read the clock directly. Later on Android, where asking holds the app up. */
+const CLOCK_QUIET_MS = Platform.OS === "android" ? 1200 : 600;
 /** Same ladder the web viewer cycles through on its speed button. */
 const PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2] as const;
 const formatRate = (rate: number) => `${rate}x`;
@@ -1462,7 +1465,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     const timer = setInterval(() => {
       let at = 0;
       let playing = false;
-      try { at = player.currentTime ?? 0; playing = player.playing; } catch { return; }
+      try { playing = player.playing; if (playing) at = toldPlace(player) ?? 0; } catch { return; }
       if (!playing) { startAt = null; return; }
       if (startAt == null) { startAt = at; return; }
       if (Math.abs(at - startAt) < 0.75) return;
@@ -1736,7 +1739,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     setScrubbing(false);
     try { player.timeUpdateEventInterval = 0.25; } catch { return; }
     let disposed = false;
-    let heardAt = 0;
+    let heardAt = Date.now();
     const show = (currentTime: number) => {
       if (disposed) return;
       let total: number;
@@ -1764,6 +1767,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     };
     const sub = player.addListener("timeUpdate", ({ currentTime }: any) => {
       heardAt = Date.now();
+      tellPlace(player, currentTime ?? 0);
       show(currentTime);
     });
     // The bar must not depend on the player's ticks alone: a short reached
@@ -1771,7 +1775,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     // its bar parked at the start under a moving picture. Read the clock
     // directly whenever the ticks go quiet.
     const fallback = setInterval(() => {
-      if (Date.now() - heardAt < 600) return;
+      if (Date.now() - heardAt < CLOCK_QUIET_MS) return;
       try { if (player.playing) show(player.currentTime); } catch {}
     }, 300);
     return () => {

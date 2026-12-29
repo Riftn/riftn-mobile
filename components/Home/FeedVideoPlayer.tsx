@@ -123,6 +123,7 @@ import { doubleTapReaction, showTapBurst, type TapBurstReaction } from "../../li
 import { reactionMeta } from "../../libs/reactions";
 import { trackPlayerWatchTime } from "../../libs/watch-time";
 import { clipEndCover } from "../../libs/clipEndCover";
+import { placeOf, tellPlace } from "../../libs/playerPlace";
 import { listenStart, listenStop } from "../../libs/now-playing";
 import { FEED_LINE_SIDE_GAIN, useFeedLineMode } from "../../libs/feedSeparator";
 
@@ -1061,6 +1062,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     try {
       subs.push(
         player.addListener("timeUpdate", ({ currentTime: ct }: any) => {
+          if (ct != null) tellPlace(player, ct);
           if (!ownsPlayerRef.current()) return;
           if (!scrubbingRef.current) {
             currentTimeRef.current = ct ?? 0;
@@ -1496,11 +1498,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     }
     setIsMuted(player.muted);
     setPlaybackRate(player.playbackRate);
-    currentTimeRef.current = player.currentTime;
-    setCurrentTime(player.currentTime);
+    const at = placeOf(player);
+    currentTimeRef.current = at;
+    setCurrentTime(at);
     setVideoDuration(player.duration);
     setVideoReady(player.status === 'readyToPlay');
-    if (playing || videoSession.userPaused || player.currentTime > 0) {
+    if (playing || videoSession.userPaused || at > 0) {
       setSourceRequested(true);
       setHasStartedAutoplay(true);
     }

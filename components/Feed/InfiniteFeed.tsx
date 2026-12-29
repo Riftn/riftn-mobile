@@ -22,6 +22,7 @@ import { useProfilePaneScroll } from "../Profile/profilePaneScroll";
 import { DeHubRefreshControl, DeHubRefreshMark } from "./DeHubRefreshControl";
 import Animated from "react-native-reanimated";
 import { feedDrawDistance, feedRenderBudget } from "../../libs/feed-render-budget";
+import { useGrowingRunway } from "../../hooks/useGrowingRunway";
 import Icon from "../ui/Icon";
 import { theme } from "../../theme";
 import { getFeedNFTs, type GetNFTsResult, type GetNFTsResponse, type SearchParams } from "../../services";
@@ -428,7 +429,8 @@ const InfiniteFeedBase: React.FC<
   const { height: screenHeight } = useUprightWindow();
   const renderBudget = useMemo(() => feedRenderBudget(items), [items]);
   // Embedded profiles stay mounted when parked and have no navigation focus.
-  const drawDistance = feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", (isFocused ?? true) && surfaceActive);
+  const runway = feedDrawDistance(screenHeight, renderBudget.windowSize, Platform.OS === "android", (isFocused ?? true) && surfaceActive);
+  const drawDistance = useGrowingRunway(runway, (numColumns ?? 1) > 1, items.length > 0);
 
   const endReached = hasNextPage === false;
   const initialLoading = isLoading;
