@@ -58,6 +58,7 @@ import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { useFeatureRequest, STATUS_LABELS, featureAttachments, isVideoAttachment } from '../../hooks/useFeatureRequests';
 import { linkablePageFor } from '../../libs/linkablePages';
 import { LinearGradient } from 'expo-linear-gradient';
+import { EventLook, StageLook, useImmersiveLook } from '../Home/ImmersiveLooks';
 import { KeepDarkScope } from '../../libs/jsx/tone';
 import { arcadeCard } from '../../services/games.service';
 import { arcadeArt, arcadeSlugOf, sharedLink } from '../../libs/arcadeCard';
@@ -400,6 +401,8 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
   fallback,
 }) => {
   const { t } = useTranslation();
+  const look = useImmersiveLook();
+  const { width: windowWidth } = useWindowDimensions();
   const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'event', eventNumber],
     queryFn: async () => {
@@ -416,6 +419,13 @@ const EventCardEmbed: React.FC<{ eventNumber: string; onOpen: () => void; fallba
 
   if (isLoading) return <SkeletonCard />;
   if (!data) return fallback;
+  if (look) {
+    return (
+      <EventLook event={data} onPress={onOpen} cover={data.cover_image_url
+        ? <Image source={storageImageSource(data.cover_image_url, windowWidth)} style={StyleSheet.absoluteFill} contentFit="cover" />
+        : <GeneratedEventCover event={data} variant="day" style={StyleSheet.absoluteFill} />} />
+    );
+  }
 
   const starts = data.starts_at ? new Date(data.starts_at) : null;
   const when = starts
@@ -495,6 +505,7 @@ const StageCardEmbed: React.FC<{
 }> = ({ stageId, stageShortId, onOpen, fallback }) => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
+  const look = useImmersiveLook();
   const { data, isLoading } = useQuery({
     queryKey: ['dehub-link', 'stage', stageId ?? `short:${stageShortId}`],
     enabled: !!stageId || !!stageShortId,
@@ -535,6 +546,34 @@ const StageCardEmbed: React.FC<{
       ? t('linkCard.ended')
       : [when, time].filter(Boolean).join(' · ') || undefined;
 
+  // An ended stage has a page of its own now; the hub was a dead end.
+  const open = isEnded ? () => navigation.navigate(ScreenNames.StageRecording, { spaceId: data.id, space: data }) : onOpen;
+  // Listen back where the card sits. What you want from a post about a
+  // stage that already happened is usually to hear it without leaving the
+  // feed, and until now the card offered nothing but a dead-end tap into an
+  // empty modal. Web's StageLinkEmbed carries the same player.
+  const recording = isEnded && data.recording_url ? (
+    <StageRecordingPlayer
+      spaceId={data.id}
+      recordingUrl={data.recording_url}
+      title={data.title}
+      startedAt={data.started_at}
+      endedAt={data.ended_at}
+      // A feed row unmounts because the list recycled it, not because
+      // anybody left — so scrolling past hands the audio to the corner
+      // player instead of killing it mid-sentence.
+      whenGone="popOut"
+    />
+  ) : undefined;
+  if (look) {
+    return (
+      <>
+        <StageLook stage={data} when={isLive ? undefined : subtitle} onPress={open} />
+        {recording && <View style={{ marginTop: 8 }}>{recording}</View>}
+      </>
+    );
+  }
+
   return (
     <RowCard
       eyebrow={isLive ? t('stages.liveNow') : isEnded ? t('linkCard.stage') : isOverdue ? t('stages.startingSoon') : t('linkCard.upcomingStage')}
@@ -548,27 +587,8 @@ const StageCardEmbed: React.FC<{
       bannerFallback={<GeneratedStageCover stage={data} />}
       fallbackIcon="Mic"
       dimmed={isEnded}
-      // Listen back where the card sits. What you want from a post about a
-      // stage that already happened is usually to hear it without leaving the
-      // feed, and until now the card offered nothing but a dead-end tap into an
-      // empty modal. Web's StageLinkEmbed carries the same player.
-      footer={
-        isEnded && data.recording_url ? (
-          <StageRecordingPlayer
-            spaceId={data.id}
-            recordingUrl={data.recording_url}
-            title={data.title}
-            startedAt={data.started_at}
-            endedAt={data.ended_at}
-            // A feed row unmounts because the list recycled it, not because
-            // anybody left — so scrolling past hands the audio to the corner
-            // player instead of killing it mid-sentence.
-            whenGone="popOut"
-          />
-        ) : undefined
-      }
-      // An ended stage has a page of its own now; the hub was a dead end.
-      onPress={isEnded ? () => navigation.navigate(ScreenNames.StageRecording, { spaceId: data.id, space: data }) : onOpen}
+      footer={recording}
+      onPress={open}
     />
   );
 };

@@ -65,8 +65,10 @@ export function useMenuGroupOrder(): readonly HomeMenuGroupId[] {
 export function writeMenuGroupOrder(ids: readonly string[]) {
   touched = true;
   const clean = sanitiseMenuGroupOrder(ids);
-  state = clean;
-  emit();
+  if (JSON.stringify(clean) !== JSON.stringify(state)) {
+    state = clean;
+    emit();
+  }
   (clean.length
     ? AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(clean))
     : AsyncStorage.removeItem(STORAGE_KEY)

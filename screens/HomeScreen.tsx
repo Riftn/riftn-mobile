@@ -413,8 +413,6 @@ function StandardHomeScreen() {
   // of the screen. Its chevron opens a feed menu rather than the tab pill;
   // the pill only comes back for a sub-view's back slot.
   const island = theme === "immersive" && !skin;
-  const kidsMode = useKidsModeLock();
-  const videoHome = island && !kidsMode;
   // Phones only (web's useCinematicPhone): the Music and Live tabs' own layouts.
   const cinematicPhone = useCinematicPhone();
   const [islandMenuOpen, setIslandMenuOpen] = useState(false);
@@ -592,9 +590,9 @@ function StandardHomeScreen() {
   const homeSlotPostType = useMemo<FeedPostType | undefined>(
     () =>
       TAB_ORDER.includes(filters.postType as TabKey) || filters.postType === "short"
-        ? (videoHome ? "video" : undefined)
+        ? undefined
         : ((namedFeedFor(filters.postType)?.apiPostType ?? filters.postType) as FeedPostType),
-    [filters.postType, videoHome, TAB_ORDER],
+    [filters.postType, TAB_ORDER],
   );
 
   // Each feed list has a hard-wired postType and its own stable query key.

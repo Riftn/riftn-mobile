@@ -90,7 +90,7 @@ export default function PrivateLiveDoor({ streamId, view, host, title, cover, en
   const ask = () => { requireAuth(() => { void act(() => askToJoinLive(streamId, askNote ? note : undefined)); }); };
   const close = () => {
     if (navigation.canGoBack()) navigation.goBack();
-    else navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home });
+    else navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true });
   };
   const otherLives = () => navigation.popTo(ScreenNames.Root, { screen: ScreenNames.Home, params: { feedTab: "live" } });
 

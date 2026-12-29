@@ -83,7 +83,7 @@ describe('post media presentation', () => {
     expect(card).toContain('borderRadius: FEED_BENTO_RADIUS');
     // Square in the minimal theme and the cinematic system feed, where the
     // bento it matches is gone too.
-    expect(containedImage).toContain('borderRadius: edgeToEdge || postPage ? 0 : FEED_BENTO_RADIUS');
+    expect(containedImage).toContain('borderRadius: edgeToEdge || postPage || frame ? 0 : FEED_BENTO_RADIUS');
     expect(containedImage).toContain('const edgeToEdge = isMinimal || bleed;');
     expect(containedImage).toContain('overflow: "hidden"');
     expect(containedImage).toContain('style={{ width: "100%", height: "100%" }}');
@@ -180,8 +180,8 @@ describe('post media presentation', () => {
     expect(containedImage).toContain('postPageMaxHeightFor(screenHeight),');
     // Whole photo, except a shorter photo filling a framed gallery, and a very
     // tall feed photo filling the column at the cap (the post page shows it whole).
-    expect(containedImage).toContain('contentFit={fills || tallCrop ? "cover" : "contain"}');
-    expect(containedImage).toContain('const tallCrop = !postPage && !compact');
+    expect(containedImage).toContain('contentFit={frame || fills || tallCrop ? "cover" : "contain"}');
+    expect(containedImage).toContain('const tallCrop = !frame && !postPage && !compact');
     expect(containedImage).toContain('alignItems: postPage ? "center" : "flex-start"');
     expect(containedImage).toContain('screenHeight * 0.55');
     expect(video).toContain('const INLINE_MAX_SCREEN = 0.55;');

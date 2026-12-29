@@ -8,6 +8,8 @@ import { usePoll, useVoteOnPoll, useRemovePollVote, useClosePoll } from "../../h
 import { useUser } from "../../context/AuthContext";
 import { usePollTranslation } from "../../hooks/usePollTranslation";
 import { ConfirmTick } from "../ui/ConfirmTick";
+import { KeepDarkScope } from "../../libs/jsx/tone";
+import { LookGlow } from "../Home/ImmersiveLooks";
 import { haptic } from "../../libs/haptics";
 
 interface PollCardProps {
@@ -23,7 +25,9 @@ interface PollCardProps {
    */
   variant?: "card" | "shorts";
   /** Told once the lookup knows whether the post has a poll. */
-  onPollState?: (hasPoll: boolean) => void;
+  onPollState?: (hasPoll: boolean, question?: string) => void;
+  /** Immersive: one big question over this picture's glow, edge to edge or in its column. */
+  glow?: { uri?: string; edge: boolean };
 }
 
 const PollCard: React.FC<PollCardProps> = (props) => {
@@ -32,7 +36,7 @@ const PollCard: React.FC<PollCardProps> = (props) => {
   return <PollCardForViewer key={`${myAddress}:${props.tokenId}`} {...props} myAddress={myAddress} />;
 };
 
-const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ tokenId, pollOwnerAddress, autoTranslate = true, postTranslated, myAddress, variant = "card", onPollState }) => {
+const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ tokenId, pollOwnerAddress, autoTranslate = true, postTranslated, myAddress, variant = "card", onPollState, glow }) => {
   const { t, i18n } = useTranslation();
   const { poll, loading, refetch } = usePoll(tokenId);
   const { vote, loading: voting } = useVoteOnPoll();
@@ -48,8 +52,8 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
   const isOwner = !!(myAddress && pollOwnerAddress?.toLowerCase() === myAddress);
   const hasPoll = loading ? null : !!poll;
   useEffect(() => {
-    if (hasPoll !== null) onPollState?.(hasPoll);
-  }, [hasPoll, onPollState]);
+    if (hasPoll !== null) onPollState?.(hasPoll, poll?.question);
+  }, [hasPoll, poll?.question, onPollState]);
   const shorts = variant === "shorts";
 
   // No skeleton while loading. Most posts have no poll, and a 120px block that
@@ -142,12 +146,17 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
       })
     : null;
 
-  return (
-    <View className={shorts ? "" : "mx-2 my-1.5 rounded-xl bg-white/5 border border-white/10 p-3"}>
+  const big = !shorts && !!glow;
+  // Before you vote the answers are the buttons.
+  const keys = big && !showResults;
+
+  const card = (
+    <View className={shorts || big ? "" : "mx-2 my-1.5 rounded-xl bg-white/5 border border-white/10 p-3"} style={big ? [BIG.card, glow!.edge ? BIG.edge : BIG.column] : undefined}>
+      {big && <LookGlow uri={glow!.uri} />}
       {shorts && <Text style={SHORTS.kicker}>{t("shorts.pollKicker", { defaultValue: "Poll" })}</Text>}
       {/* Header */}
-      <View className="flex-row items-start justify-between mb-2" style={shorts ? { marginBottom: 14 } : undefined}>
-        <Text className="text-white font-medium text-sm flex-1 mr-2" style={shorts ? SHORTS.question : undefined}>
+      <View className="flex-row items-start justify-between mb-2" style={shorts ? { marginBottom: 14 } : big ? BIG.head : undefined}>
+        <Text className="text-white font-medium text-sm flex-1 mr-2" style={shorts ? SHORTS.question : big ? BIG.question : undefined}>
           {translatedPoll?.question ?? poll.question}
           {/* The footer already says "Ended 1 day ago"; say it once. Kept
               when the poll was closed early or has no end time. */}
@@ -161,6 +170,7 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
             disabled={closing}
             hitSlop={10}
             className="px-2 py-1.5 rounded-lg bg-white/10"
+            style={big ? { alignSelf: "center" } : undefined}
           >
             <Text className="text-zinc-400 text-[12px]">{t("common.close")}</Text>
           </TouchableOpacity>
@@ -183,25 +193,25 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
               disabled={!canClick}
               activeOpacity={canClick ? 0.7 : 1}
               className="relative rounded-lg overflow-hidden py-2.5 mb-2"
-              style={shorts ? SHORTS.option : undefined}
+              style={shorts ? SHORTS.option : big ? BIG.option : undefined}
             >
               {/* Background bar */}
-              <View className="absolute inset-0 rounded-lg bg-white/10" style={shorts ? SHORTS.optionWash : undefined} />
+              <View className="absolute inset-0 rounded-lg bg-white/10" style={shorts ? SHORTS.optionWash : big ? { borderRadius: 10, backgroundColor: keys ? "hsla(0,0%,100%,1)" : "rgba(255,255,255,0.13)" } : undefined} />
               {showResults && (
                 <View
                   className="absolute inset-y-0 left-0 rounded-lg"
                   style={{
                     width: `${pct}%`,
                     backgroundColor: isVoted || won
-                      ? (shorts ? "rgba(255,255,255,0.26)" : "rgba(255,255,255,0.4)")
+                      ? (shorts ? "rgba(255,255,255,0.26)" : big ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.4)")
                       : (shorts ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.15)"),
                     ...(shorts ? { borderRadius: 0 } : null),
                   }}
                 />
               )}
 
-              <View className="relative z-10 flex-row items-center justify-between px-3" style={shorts ? { paddingHorizontal: 14 } : undefined}>
-                <View className="flex-row items-center gap-2 flex-1 min-w-0">
+              <View className="relative z-10 flex-row items-center justify-between px-3" style={shorts || big ? { paddingHorizontal: 14 } : undefined}>
+                <View className="flex-row items-center gap-2 flex-1 min-w-0" style={keys ? { justifyContent: "center" } : undefined}>
                   {poll.isMultipleChoice && !hasVoted && isOpen && (
                     <View
                       className={`w-4 h-4 rounded border items-center justify-center ${
@@ -209,20 +219,21 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
                           ? "bg-white border-white"
                           : "border-white/30"
                       }`}
+                      style={keys ? { borderColor: "hsla(240,8%,5%,0.45)", backgroundColor: isSelected ? "hsla(240,8%,5%,0.2)" : undefined } : undefined}
                     >
                       {isSelected && (
                         <View className="w-2 h-2 rounded-sm dark-surface bg-black" />
                       )}
                     </View>
                   )}
-                  {!poll.isMultipleChoice && !hasVoted && isOpen && !shorts && (
+                  {!poll.isMultipleChoice && !hasVoted && isOpen && !shorts && !big && (
                     <View className="w-4 h-4 rounded-full border border-white/30 items-center justify-center">
                       <View className="w-2 h-2 rounded-full bg-transparent" />
                     </View>
                   )}
                   <Text
                     className={`text-sm flex-shrink ${isVoted || won ? "text-white font-medium" : "text-zinc-300"}`}
-                    style={shorts ? SHORTS.optionText : undefined}
+                    style={shorts ? SHORTS.optionText : big ? [BIG.optionText, keys && BIG.keyText] : undefined}
                   >
                     {translatedPoll ? translatedPoll.option(option.index, option.text) : option.text}
                   </Text>
@@ -230,7 +241,7 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
                   {isVoted && !won && <ConfirmTick cheer={cheer} sparks={false} color="#F4F4F5" size={14} />}
                 </View>
                 {showResults && (
-                  <Text className={`text-xs ml-3 shrink-0 font-medium ${won ? "text-white" : "text-zinc-300"}`} style={[{ fontVariant: ["tabular-nums"] }, shorts && SHORTS.optionText]}>{pct}%</Text>
+                  <Text className={`text-xs ml-3 shrink-0 font-medium ${won ? "text-white" : "text-zinc-300"}`} style={[{ fontVariant: ["tabular-nums"] }, shorts ? SHORTS.optionText : big && BIG.optionText]}>{pct}%</Text>
                 )}
               </View>
             </TouchableOpacity>
@@ -255,12 +266,12 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
 
       {/* Footer */}
       <View className="flex-row items-center justify-between mt-2">
-        <Text className="text-zinc-400 text-[12px]" style={shorts ? SHORTS.foot : undefined}>
+        <Text className="text-zinc-400 text-[12px]" style={shorts ? SHORTS.foot : big ? { color: "rgba(255,255,255,0.78)" } : undefined}>
           {t("dm.pollVotes", { count: totalVotes })}
         </Text>
         <View className="flex-row items-center gap-2">
           {expiresLabel && (
-            <Text className="text-zinc-400 text-[12px]" style={shorts ? SHORTS.foot : undefined}>{expiresLabel}</Text>
+            <Text className="text-zinc-400 text-[12px]" style={shorts ? SHORTS.foot : big ? { color: "rgba(255,255,255,0.78)" } : undefined}>{expiresLabel}</Text>
           )}
           {hasVoted && isOpen && (
             <TouchableOpacity
@@ -277,7 +288,20 @@ const PollCardForViewer: React.FC<PollCardProps & { myAddress: string }> = ({ to
       </View>
     </View>
   );
+  return big ? <KeepDarkScope>{card}</KeepDarkScope> : card;
 };
+
+// Immersive: one question, set large in the middle of the author's own colours.
+const BIG = {
+  card: { marginTop: 12, paddingTop: 34, paddingBottom: 14, paddingHorizontal: 18, overflow: "hidden" },
+  edge: { marginHorizontal: -14 },
+  column: { borderRadius: 14 },
+  head: { flexDirection: "column", alignItems: "stretch", gap: 8, marginBottom: 22 },
+  question: { flex: 0, marginRight: 0, fontSize: 30, lineHeight: 35, fontWeight: "700", letterSpacing: -0.3, textAlign: "center", color: "#fff" },
+  option: { minHeight: 48, justifyContent: "center", borderRadius: 10 },
+  optionText: { fontSize: 15, fontWeight: "600", color: "#fff" },
+  keyText: { color: "hsla(240,8%,5%,1)", fontWeight: "700", textAlign: "center" },
+} as const;
 
 // The Shorts slide look: big question, 52pt vote buttons, quiet footer.
 const SHORTS = {
