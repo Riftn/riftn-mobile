@@ -1,0 +1,132 @@
+/**
+ * Give some of your channel points to another viewer. The app side of web's
+ * GivePointsSheet: only on a channel whose creator switched giving on in Live
+ * Studio, up to their daily limit. Opened from "Give points" on a chat line's
+ * hold menu (the person comes filled in) or from the points sheet (type a
+ * handle).
+ */
+import React, { useEffect, useState } from "react";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import GlassModal from "../ui/GlassModal";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
+import { toastError, toastSuccess } from "../../libs/toast";
+import { PointsIcon } from "./PointsIcon";
+import { formatCount } from "../../libs/format-count";
+import { giveErrorKey, givePoints, type PointsBalance } from "../../services/live-rewards.service";
+
+const QUICK_AMOUNTS = [10, 50, 100, 250];
+
+export interface GiveTarget {
+  /** Handle or address the server resolves. */
+  to: string;
+  name: string;
+}
+
+interface Props {
+  visible: boolean;
+  onClose: () => void;
+  streamId: string;
+  balance?: number;
+  dailyCap: number;
+  target?: GiveTarget | null;
+}
+
+export default function GivePointsSheet({ visible, onClose, streamId, balance, dailyCap, target }: Props) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [to, setTo] = useState("");
+  const [amount, setAmount] = useState(50);
+
+  useEffect(() => {
+    if (visible) {
+      setTo(target?.to ?? "");
+      setAmount(Math.min(50, dailyCap));
+    }
+  }, [visible, target, dailyCap]);
+
+  const give = useMutation({
+    mutationFn: () => givePoints(streamId, to.trim(), amount),
+    onSuccess: (res) => {
+      qc.setQueryData(["live-points", streamId], (prev: PointsBalance | undefined) => (prev ? { ...prev, balance: res.balance } : prev));
+      void qc.invalidateQueries({ queryKey: ["live-points", streamId] });
+      toastSuccess(t("livePoints.give.sent", { amount: formatCount(amount), name: target?.name || to.trim() }));
+      onClose();
+    },
+    onError: (err) => {
+      const key = giveErrorKey(err);
+      toastError(null, key === "livePoints.give.limit" ? String((err as Error)?.message || t(key)) : t(key));
+    },
+  });
+
+  const valid = !!to.trim() && amount >= 1 && amount <= dailyCap && (balance == null || amount <= balance);
+
+  return (
+    <GlassModal scrollable visible={visible} onClose={onClose} presentation="bottom" maxHeight="85%">
+      <View className="px-4 pt-2 pb-6" style={{ gap: 14 }} testID="give-points-sheet">
+        <Text className="text-theme-neutrals-100 text-lg font-bold py-2" numberOfLines={1}>
+          {target ? t("livePoints.give.titleTo", { name: target.name }) : t("livePoints.give.title")}
+        </Text>
+
+        {balance != null ? (
+          <View className="flex-row items-center justify-between">
+            <Text className="text-theme-neutrals-400 text-sm">{t("livePoints.yourPoints")}</Text>
+            <View className="flex-row items-center" style={{ gap: 6 }}>
+              <PointsIcon size={16} color="#F4F4F5" />
+              <Text className="text-theme-neutrals-100 text-base font-semibold">{formatCount(balance)}</Text>
+            </View>
+          </View>
+        ) : null}
+
+        {!target ? (
+          <View style={{ gap: 6 }}>
+            <Text className="text-theme-neutrals-400 text-xs">{t("livePoints.give.who")}</Text>
+            <TextInput
+              value={to}
+              onChangeText={setTo}
+              autoCapitalize="none"
+              autoCorrect={false}
+              placeholder="@username"
+              placeholderTextColor="#71717A"
+              className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-4 py-3 text-[15px]"
+            />
+          </View>
+        ) : null}
+
+        <View style={{ gap: 6 }}>
+          <Text className="text-theme-neutrals-400 text-xs">{t("livePoints.give.howMany")}</Text>
+          <View className="flex-row flex-wrap items-center" style={{ gap: 8 }}>
+            {QUICK_AMOUNTS.filter((n) => n <= dailyCap).map((n) => {
+              const on = amount === n;
+              return (
+                <TouchableOpacity key={n} onPress={() => setAmount(n)} accessibilityRole="button" accessibilityState={{ selected: on }} className={`flex-row items-center rounded-lg border px-3 py-2 ${on ? "bg-white border-white" : "bg-white/5 border-white/10"}`} style={{ gap: 4 }}>
+                  <PointsIcon size={12} color={on ? "#000000" : "#E4E4E7"} />
+                  <Text className={`text-sm ${on ? "text-black" : "text-theme-neutrals-100"}`}>{formatCount(n)}</Text>
+                </TouchableOpacity>
+              );
+            })}
+            <TextInput
+              value={amount ? String(amount) : ""}
+              onChangeText={(v) => setAmount(Math.max(0, Math.round(Number(v.replace(/\D/g, "")) || 0)))}
+              keyboardType="number-pad"
+              maxLength={6}
+              accessibilityLabel={t("livePoints.give.howMany")}
+              className="border border-white/10 bg-white/5 text-theme-neutrals-100 rounded-[12px] px-3 text-[15px]"
+              style={{ width: 84, height: 36 }}
+            />
+          </View>
+          <Text className="text-theme-neutrals-500 text-[11px]">{t("livePoints.give.limitNote", { cap: formatCount(dailyCap) })}</Text>
+        </View>
+
+        <KitButton
+          label={t("livePoints.give.button", { amount: formatCount(amount || 0) })}
+          onPress={() => give.mutate()}
+          disabled={!valid || give.isPending}
+          icon={give.isPending ? <ButtonLoader /> : undefined}
+        />
+      </View>
+    </GlassModal>
+  );
+}
