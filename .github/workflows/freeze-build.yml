@@ -28,6 +28,11 @@ jobs:
       - name: Install
         working-directory: app
         run: npm ci --legacy-peer-deps && npx patch-package --error-on-fail && npm i --legacy-peer-deps --no-audit --no-fund react-native-release-profiler@0.4.5
+      - name: Native switches to try
+        working-directory: app
+        run: |
+          node -e "const f='package.json',p=require('./'+f);p.reanimated={staticFeatureFlags:{FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS:true,USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS:true}};require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+          rm -rf node_modules/react-native-reanimated/android/.cxx
       - name: Build the app
         working-directory: app/android
         run: |
