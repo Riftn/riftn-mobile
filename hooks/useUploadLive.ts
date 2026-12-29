@@ -436,6 +436,7 @@ export function useUploadLive() {
                   cameraOn: !!p.settings.cameraOn,
                   cameraSide: p.settings.cameraSide,
                   micOn: !!p.settings.micOn,
+                  keepsWhole: mintingThisStream,
                   // A producer left without ever airing should take its dead
                   // post with it — but only for an immediate launch. A
                   // scheduled stream legitimately exists before it starts.

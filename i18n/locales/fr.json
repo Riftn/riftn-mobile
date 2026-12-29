@@ -4,6 +4,12 @@
     "posts": "Posts sur Accueil",
     "uploads": "Envois et rediffusions",
     "left": "{{left}} restants sur {{total}}",
+    "homeUsed": "Plus de publications sur l’accueil aujourd’hui. Celle-ci ira sur votre profil et chez vos abonnés.",
+    "homeLow_one": "{{count}} publication restante sur l’accueil aujourd’hui",
+    "homeLow_other": "{{count}} publications restantes sur l’accueil aujourd’hui",
+    "replaySoon": "Rediffusion pleine dans {{count}} min",
+    "replayFull": "Rediffusion pleine",
+    "replayFullToast": "Votre rediffusion est pleine. Vous êtes toujours en direct.",
     "resets": "Remis à zéro dans {{time}}"
   },
   "ageCheck": {
@@ -8406,6 +8412,12 @@
     "listOptions": "Options pour {{name}}",
     "allLists": "Toutes les listes",
     "noFiltered": "Personne ici",
+    "inactive": "Inactifs",
+    "noInactive": "Toutes les personnes que vous suivez ont publié ces 90 derniers jours.",
+    "unfollowMany_one": "Ne plus suivre {{n}} personne ?",
+    "unfollowMany_other": "Ne plus suivre {{n}} personnes ?",
+    "unfollowedMany_one": "Vous ne suivez plus {{count}} personne",
+    "unfollowedMany_other": "Vous ne suivez plus {{count}} personnes",
     "noNotFollowingBack": "Tous ceux que vous suivez vous suivent en retour.",
     "noNotFollowedBack": "Vous suivez en retour tous vos abonnés.",
     "noFriends": "Pas encore d'amis"
@@ -11055,6 +11067,9 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "replayWhole": "Ce direct est gardé en entier.",
+    "replayTwoHours": "Les 2 premières heures de ce direct sont gardées en rediffusion.",
+    "replayTwoHoursMore": "Au moins les 2 premières heures de ce direct sont gardées en rediffusion, et jusqu'à {{size}} s'il dure plus longtemps.",
     "flipFailed": "Impossible de changer de caméra",
     "camera": "Caméra",
     "microphone": "Micro",

@@ -4,6 +4,12 @@
     "posts": "Posts on Home",
     "uploads": "Uploads and replays",
     "left": "{{left}} of {{total}} left",
+    "homeUsed": "No posts left on Home today. This one goes to your profile and followers.",
+    "homeLow_one": "{{count}} post left on Home today",
+    "homeLow_other": "{{count}} posts left on Home today",
+    "replaySoon": "Replay full in {{count}} min",
+    "replayFull": "Replay full",
+    "replayFullToast": "Your replay is full. You are still live.",
     "resets": "Resets in {{time}}"
   },
   "ageCheck": {
@@ -8646,6 +8652,12 @@
     "listOptions": "Options for {{name}}",
     "allLists": "All lists",
     "noFiltered": "No one here",
+    "inactive": "Inactive",
+    "noInactive": "Everyone you follow has posted in the last 90 days.",
+    "unfollowMany_one": "Unfollow {{n}} person?",
+    "unfollowMany_other": "Unfollow {{n}} people?",
+    "unfollowedMany_one": "Unfollowed {{count}} person",
+    "unfollowedMany_other": "Unfollowed {{count}} people",
     "noNotFollowingBack": "Everyone you follow follows you back.",
     "noNotFollowedBack": "You follow back everyone who follows you.",
     "noFriends": "No friends yet"
@@ -11732,6 +11744,9 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "replayWhole": "This stream is kept in full.",
+    "replayTwoHours": "This stream keeps its first 2 hours as a replay.",
+    "replayTwoHoursMore": "This stream keeps at least its first 2 hours as a replay, and up to {{size}} if it runs longer.",
     "flipFailed": "Could not switch the camera",
     "camera": "Camera",
     "microphone": "Microphone",

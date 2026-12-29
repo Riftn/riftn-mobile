@@ -39,6 +39,8 @@ import HidePersonSheet from "../components/Hide/HidePersonSheet";
 import { blockUser } from "../services/block.service";
 import ReportModal from "../components/common/ReportModal";
 import NetworkPersonSheet, { type NetworkPersonAction } from "../components/Follow/NetworkPersonSheet";
+import { CleanUpBar, useFollowingCleanUp } from "../components/Follow/FollowingCleanUp";
+import { formatRelativeFromNow } from "../libs/date.util";
 import NetworkLists from "../components/Follow/NetworkLists";
 import {
   dropFromLists,
@@ -105,7 +107,7 @@ type TabKey = "friends" | "following" | "followers" | "requests" | "lists";
 type SortOption = NetworkSort;
 /** What the tab bar can stand on: "Not following you back" is a filter with a tab of its own. */
 type PaneKey = TabKey | "notFollowingBack";
-type ListFilter = "all" | "notFollowingBack" | "notFollowedBack";
+type ListFilter = "all" | "inactive" | "notFollowingBack" | "notFollowedBack";
 /** @riftn: every member follows it, so its followers open on the earliest members. */
 const OFFICIAL_ACCOUNT_ADDRESS = "0x06da979225262715ed57449d0573329a1e685140";
 
@@ -144,11 +146,16 @@ interface FollowUserRowProps {
   showFollowsYou?: boolean;
   /** Opens the row's ⋮ drawer. */
   onMore?: (item: FollowListItem) => void;
+  /** Set while cleaning up who you follow: the row ticks the person instead of opening them. */
+  picked?: boolean;
+  onPick?: (address: string) => void;
 }
 
 const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
-  ({ item, isSelf, showFollowButton, onPress, onToggleFollow, onLongPress, allowSwipeUnfollow, isNew, showFollowsYou = true, onMore }) => {
+  ({ item, isSelf, showFollowButton, onPress, onToggleFollow, onLongPress, allowSwipeUnfollow, isNew, showFollowsYou = true, onMore, picked, onPick }) => {
     const { t } = useTranslation();
+    const kit = useKitColors();
+    const picking = picked !== undefined;
     const { isMinimal } = useAppTheme();
     const user = item.user;
     const displayName = personName(user);
@@ -156,8 +163,9 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
     const hasUsername = !!user.username;
 
     const handlePress = useCallback(() => {
-      onPress(user.address);
-    }, [onPress, user.address]);
+      if (picking) onPick?.(user.address);
+      else onPress(user.address);
+    }, [picking, onPick, onPress, user.address]);
 
     const handleLongPress = useCallback(() => {
       onLongPress?.(user.address);
@@ -177,7 +185,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
      * a long press. The swipe is the discoverable route; the long press stays.
      */
     const swipeActions = useMemo<SwipeAction[]>(() => {
-      if (isSelf) return [];
+      if (isSelf || picking) return [];
       if (onLongPress) {
         return [
           {
@@ -201,13 +209,16 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
         ];
       }
       return [];
-    }, [isSelf, onLongPress, allowSwipeUnfollow, user.isFollowing, user.address, onToggleFollow, item, t]);
+    }, [isSelf, picking, onLongPress, allowSwipeUnfollow, user.isFollowing, user.address, onToggleFollow, item, t]);
 
     return (
       <SwipeableRow actions={swipeActions} backgroundClassName="bg-theme-background">
       <TouchableOpacity
         onPress={handlePress}
-        onLongPress={onLongPress ? handleLongPress : () => holdPerson(user, handlePress)}
+        onLongPress={picking ? undefined : onLongPress ? handleLongPress : () => holdPerson(user, handlePress)}
+        accessibilityRole={picking ? "checkbox" : undefined}
+        accessibilityState={picking ? { checked: picked } : undefined}
+        accessibilityLabel={picking ? displayName : undefined}
         delayLongPress={350}
         activeOpacity={0.6}
         className="flex-row items-center pl-4 pr-2 py-2.5"
@@ -249,10 +260,19 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
                 </Text>
               </View>
             )}
+            {item.lastPostAt !== undefined && (
+              <Text className="text-theme-neutrals-400 text-[13px]" style={hasUsername ? { marginLeft: 4 } : undefined} numberOfLines={1}>
+                {hasUsername ? "· " : ""}{item.lastPostAt ? formatRelativeFromNow(item.lastPostAt) : t("profile.noPostsYet")}
+              </Text>
+            )}
           </View>
         </View>
 
-        {showFollowButton && !isSelf ? (
+        {picking ? (
+          <View style={{ width: 22, height: 22, marginRight: 8, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center", borderColor: picked ? kit.activeBg : "rgba(255,255,255,0.4)", backgroundColor: picked ? kit.activeBg : "transparent" }}>
+            {picked ? <Icon name="Check" size={15} color={kit.activeInk} /> : null}
+          </View>
+        ) : showFollowButton && !isSelf ? (
           <GlassFollowButton
             isFollowing={!!user.isFollowing}
             isPending={!!user.isPending}
@@ -264,7 +284,7 @@ const FollowUserRow: React.FC<FollowUserRowProps> = React.memo(
         ) : !onMore ? (
           <Icon name="ChevronRight" size={20} color="#A1A1AA" />
         ) : null}
-        {onMore && !isSelf ? (
+        {onMore && !isSelf && !picking ? (
           <TouchableOpacity
             onPress={handleMore}
             accessibilityRole="button"
@@ -385,12 +405,15 @@ interface PeoplePaneProps extends Pick<FollowUserRowProps, "onPress" | "onToggle
   /** How many rows at the top are new. */
   newCount: number;
   newUsernames?: Set<string>;
+  /** Who is ticked, while this list is being cleaned up. */
+  picked?: ReadonlySet<string>;
+  onPick?: (address: string) => void;
 }
 
 /** One of the people tabs. While another tab is in front nothing the screen does redraws it. */
 const PeoplePane = React.memo(function PeoplePane({
   active, view: current, viewer, profile, isOwner, enabled, refreshing, onRefresh, newCount, newUsernames,
-  onPress, onToggleFollow, onMore, onLongPress,
+  onPress, onToggleFollow, onMore, onLongPress, picked, onPick,
 }: PeoplePaneProps) {
   const { t } = useTranslation();
   const [view, setView] = useState(current);
@@ -416,14 +439,17 @@ const PeoplePane = React.memo(function PeoplePane({
         onLongPress={onLongPress}
         allowSwipeUnfollow={ownFollowing}
         isNew={index < newCount || !!newUsernames?.has(lower(item.user.username))}
-        showFollowsYou={!isOwner || ownFollowing}
+        showFollowsYou={!isOwner || (ownFollowing && view.filter !== "inactive")}
         onMore={onMore}
+        picked={picked?.has(lower(item.user.address))}
+        onPick={onPick}
       /></PaneRow>
     );
-  }, [items.length, viewer, onPress, onToggleFollow, onLongPress, onMore, isOwner, ownFollowing, newCount, newUsernames, personDrawn]);
+  }, [items.length, viewer, onPress, onToggleFollow, onLongPress, onMore, isOwner, ownFollowing, newCount, newUsernames, personDrawn, view.filter, picked, onPick]);
 
   const emptyText = () => {
     if (view.search) return t("follow.noMatches", { query: view.search });
+    if (view.filter === "inactive") return t("network.noInactive");
     if (view.filter === "notFollowingBack") return t("network.noNotFollowingBack");
     if (view.filter === "notFollowedBack") return t("network.noNotFollowedBack");
     if (view.tab === "friends") return t("network.noFriends");
@@ -646,6 +672,10 @@ const FollowListScreen: React.FC = () => {
   const { items: data, hasMore, totalCount, isLoading: loading } = people;
   const shownRef = useRef({ data, hasMore });
   shownRef.current = { data, hasMore };
+  // A server that counts inactive people can also unfollow many at once.
+  const canCleanUp = isOwner && typeof counts?.inactive === "number";
+  const cleaning = canCleanUp && isOwnFollowingList && listFilter !== "all";
+  const cleanUp = useFollowingCleanUp(viewerAddress, address, view, cleaning);
 
   // Once the first tab is in, the others are read behind it.
   const firstTabIn = sortReady && (!showsPeople || !loading);
@@ -1226,8 +1256,10 @@ const FollowListScreen: React.FC = () => {
   const headerTitle = isOwner
     ? t("network.friends")
     : personHandle({ username }, someone());
-  const filterOptions: { id: ListFilter; label: string }[] | null = isOwnFollowersList
+  const filterOptions: { id: ListFilter; label: string; count?: number }[] | null = isOwnFollowersList
       ? [{ id: "all", label: t("network.filterAll") }, { id: "notFollowedBack", label: t("network.notFollowedBack") }]
+      : canCleanUp && isOwnFollowingList && listFilter !== "notFollowingBack" && !emptyTab
+      ? [{ id: "all", label: t("network.filterAll") }, { id: "inactive", label: t("network.inactive"), count: counts?.inactive || undefined }]
       : null;
   const hasVisibleFollowBacks = data.some(({ user }) => user.followsYou && !user.isFollowing && !user.isPending);
   const menuState = menuPerson ? findPerson(queryClient, viewerAddress, menuPerson.user.address) ?? menuPerson.user : null;
@@ -1491,10 +1523,13 @@ const FollowListScreen: React.FC = () => {
               onToggleFollow={handleToggleFollow}
               onLongPress={isOwnFollowersList ? handleRemoveFollower : undefined}
               onMore={viewerAddress ? handleMore : undefined}
+              picked={cleaning && active ? cleanUp.picked : undefined}
+              onPick={cleanUp.toggle}
             />
           );
         })}
       </View>
+      {cleaning && data.length > 0 ? <CleanUpBar cleanUp={cleanUp} total={totalCount} /> : null}
 
       <NetworkPersonSheet
         person={menuPerson}

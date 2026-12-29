@@ -4,6 +4,12 @@
     "posts": "Şandiyên li Malê",
     "uploads": "Barkirin û dubarekirin",
     "left": "{{left}} ji {{total}} maye",
+    "homeUsed": "Îro ji bo Rûpela sereke şandiyên te neman. Ev diçe profîl û şopînerên te.",
+    "homeLow_one": "Îro ji bo Rûpela sereke {{count}} şandî ma",
+    "homeLow_other": "Îro ji bo Rûpela sereke {{count}} şandî man",
+    "replaySoon": "Dubare di {{count}} xulekan de tijî dibe",
+    "replayFull": "Dubare tijî bû",
+    "replayFullToast": "Dubareya te tijî bû. Tu hîn jî zindî yî.",
     "resets": "Di {{time}} de nû dibe"
   },
   "coldWallet": {
@@ -654,6 +660,12 @@
     "listOptions": "Vebijêrkên {{name}}",
     "allLists": "Hemû lîste",
     "noFiltered": "Li vir tu kes tune",
+    "inactive": "Neçalak",
+    "noInactive": "Her kesê ku tu dişopînî di 90 rojên dawî de tiştek parve kiriye.",
+    "unfollowMany_one": "Şopandina {{n}} kesî rawestîne?",
+    "unfollowMany_other": "Şopandina {{n}} kesan rawestîne?",
+    "unfollowedMany_one": "Şopandina {{count}} kesî rawestiya",
+    "unfollowedMany_other": "Şopandina {{count}} kesan rawestiya",
     "noNotFollowingBack": "Her kesê ku tu dişopînî, te jî dişopîne.",
     "noNotFollowedBack": "Tu bersiva her kesê ku te dişopîne didî û tu jî wî dişopînî.",
     "noFriends": "Hêj tu heval tune"
@@ -11773,7 +11785,10 @@
     "slowKeyframesTitle": "Temaşevan nêzîkî {{secs}} çirkeyan li benda wêneyê te dimînin",
     "slowKeyframesBody": "Encoder-a te tenê her {{secs}} çirkeyan carekê keyframe dişîne, û temaşevan tenê dikarin ji yekê dest pê bikin. Di OBS de: Settings → Output → Output Mode Advanced → Keyframe Interval 2 (B-frames 0, heke dibînî), dûv re weşanê ji nû ve dest pê bike.",
     "encoderChip": "Ji encoder-a xwe weşanê dike",
-    "backToStream": "Vegere weşana minê zindî"
+    "backToStream": "Vegere weşana minê zindî",
+    "replayWhole": "Ev weşan bi tevahî tê parastin.",
+    "replayTwoHours": "2 saetên pêşîn ên vê weşanê wekî dubare tên parastin.",
+    "replayTwoHoursMore": "Herî kêm 2 saetên pêşîn ên vê weşanê wekî dubare tên parastin, û heta {{size}} heke dirêjtir be."
   },
   "nearBuy": {
     "otherCurrencies": "Diravên din",

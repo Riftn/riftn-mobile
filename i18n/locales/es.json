@@ -4,6 +4,12 @@
     "posts": "Publicaciones en Inicio",
     "uploads": "Subidas y repeticiones",
     "left": "Quedan {{left}} de {{total}}",
+    "homeUsed": "Hoy no te quedan publicaciones en Inicio. Esta irá a tu perfil y a tus seguidores.",
+    "homeLow_one": "Hoy te queda {{count}} publicación en Inicio",
+    "homeLow_other": "Hoy te quedan {{count}} publicaciones en Inicio",
+    "replaySoon": "Repetición llena en {{count}} min",
+    "replayFull": "Repetición llena",
+    "replayFullToast": "Tu repetición está llena. Sigues en directo.",
     "resets": "Se renueva en {{time}}"
   },
   "ageCheck": {
@@ -8406,6 +8412,12 @@
     "listOptions": "Opciones de {{name}}",
     "allLists": "Todas las listas",
     "noFiltered": "No hay nadie",
+    "inactive": "Inactivos",
+    "noInactive": "Todos a los que sigues han publicado en los últimos 90 días.",
+    "unfollowMany_one": "¿Dejar de seguir a {{n}} persona?",
+    "unfollowMany_other": "¿Dejar de seguir a {{n}} personas?",
+    "unfollowedMany_one": "Has dejado de seguir a {{count}} persona",
+    "unfollowedMany_other": "Has dejado de seguir a {{count}} personas",
     "noNotFollowingBack": "Todos a los que sigues te siguen.",
     "noNotFollowedBack": "Sigues de vuelta a todos tus seguidores.",
     "noFriends": "Aún no tienes amigos"
@@ -11055,6 +11067,9 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "replayWhole": "Este directo se guarda completo.",
+    "replayTwoHours": "Se guardan como repetición las primeras 2 horas de este directo.",
+    "replayTwoHoursMore": "Se guardan como repetición al menos las primeras 2 horas de este directo, y hasta {{size}} si dura más.",
     "flipFailed": "No se pudo cambiar de cámara",
     "camera": "Cámara",
     "microphone": "Micrófono",

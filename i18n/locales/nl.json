@@ -4,6 +4,12 @@
     "posts": "Posts op Home",
     "uploads": "Uploads en herhalingen",
     "left": "Nog {{left}} van {{total}}",
+    "homeUsed": "Vandaag geen berichten meer over voor Home. Deze komt op je profiel en bij je volgers.",
+    "homeLow_one": "Vandaag nog {{count}} bericht over voor Home",
+    "homeLow_other": "Vandaag nog {{count}} berichten over voor Home",
+    "replaySoon": "Herhaling vol over {{count}} min",
+    "replayFull": "Herhaling vol",
+    "replayFullToast": "Je herhaling is vol. Je bent nog steeds live.",
     "resets": "Vernieuwt over {{time}}"
   },
   "ageCheck": {
@@ -8357,6 +8363,12 @@
     "listOptions": "Opties voor {{name}}",
     "allLists": "Alle lijsten",
     "noFiltered": "Niemand hier",
+    "inactive": "Inactief",
+    "noInactive": "Iedereen die je volgt heeft de afgelopen 90 dagen iets geplaatst.",
+    "unfollowMany_one": "{{n}} persoon ontvolgen?",
+    "unfollowMany_other": "{{n}} mensen ontvolgen?",
+    "unfollowedMany_one": "{{count}} persoon ontvolgd",
+    "unfollowedMany_other": "{{count}} mensen ontvolgd",
     "noNotFollowingBack": "Iedereen die je volgt, volgt jou terug.",
     "noNotFollowedBack": "Je volgt iedereen terug die jou volgt.",
     "noFriends": "Nog geen vrienden"
@@ -11006,6 +11018,9 @@
     "tokenAmount": "{{amount}} tokens"
   },
   "goLive": {
+    "replayWhole": "Deze livestream wordt volledig bewaard.",
+    "replayTwoHours": "De eerste 2 uur van deze livestream blijven als herhaling bewaard.",
+    "replayTwoHoursMore": "Minstens de eerste 2 uur van deze livestream blijven als herhaling bewaard, en tot {{size}} als hij langer duurt.",
     "flipFailed": "Camera wisselen is niet gelukt",
     "camera": "Camera",
     "microphone": "Microfoon",
