@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import type { Socket } from 'socket.io-client';
 import { isAuthorBlocked, useBlockedAuthorsVersion } from '../libs/blocked-authors';
 import { AppState } from 'react-native';
@@ -127,7 +127,8 @@ export function useGameLobbiesLoading() {
 export function useGameLobbies(enabled = true) {
   const kidsMode = useKidsModeLock();
   const show = enabled && !kidsMode && !!getArcadeGame('trenchstar');
-  useBlockedAuthorsVersion();
+  const blocked = useBlockedAuthorsVersion();
   const rooms = useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
-  return rooms.filter(room => !isAuthorBlocked(room.hostAddress));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `blocked` changes when the block list does
+  return useMemo(() => rooms.filter(room => !isAuthorBlocked(room.hostAddress)), [rooms, blocked]);
 }

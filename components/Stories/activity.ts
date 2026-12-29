@@ -65,7 +65,17 @@ export function elapsed(at?: string | null) {
   const [size, unit, short] = steps.find(step => age >= step[0]) ?? steps[5];
   const n = Math.max(1, Math.floor(age / size));
   if (typeof Intl.RelativeTimeFormat !== "function") return n + short;
-  return new Intl.RelativeTimeFormat(appLocale(), { style: "narrow" }).format(-n, unit);
+  return formatFor("ago", () => new Intl.RelativeTimeFormat(appLocale(), { style: "narrow" })).format(-n, unit);
+}
+
+// Every tile asks on every draw, and making a formatter costs far more than using one.
+const formats = new Map<string, Intl.RelativeTimeFormat | Intl.DateTimeFormat>();
+function formatFor<T extends Intl.RelativeTimeFormat | Intl.DateTimeFormat>(use: string, make: () => T): T {
+  // The time zone too: a formatter keeps the one it was made in.
+  const key = `${use}|${appLocale()}|${new Date().getTimezoneOffset()}`;
+  let format = formats.get(key) as T | undefined;
+  if (!format) formats.set(key, format = make());
+  return format;
 }
 
 export interface Extra {
@@ -132,8 +142,10 @@ export function detailOf(row: Extra) {
   if (row.detail) return row.detail;
   if (row.kind !== "event" && !row.kind.startsWith("scheduled")) return elapsed(row.at);
   const date = new Date(row.at);
-  return date.toLocaleString(appLocale(), {
-    ...(date.toDateString() === new Date().toDateString() ? {} : { weekday: "short" as const }),
+  if (Number.isNaN(date.getTime())) return "";
+  const today = date.toDateString() === new Date().toDateString();
+  return formatFor(today ? "today" : "day", () => new Intl.DateTimeFormat(appLocale(), {
+    ...(today ? {} : { weekday: "short" as const }),
     hour: "numeric", minute: "2-digit",
-  });
+  })).format(date);
 }

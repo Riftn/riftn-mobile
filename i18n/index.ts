@@ -47,6 +47,7 @@ export function applyLayoutDirection(_lang: string): boolean {
 }
 
 import en from './locales/en.json';
+import { rememberWords } from './remember-words';
 import { fillMissingPluralForms } from './plural-fallback';
 import { sayOne } from './one-count';
 
@@ -538,6 +539,12 @@ i18n.use(initReactI18next).init({
       format ? baseFormat(value, format, lng, options) : shortenCounterPlaceholder(value, format, lng, options);
   }
 }
+
+// After the formatter above, so what is kept is the finished line.
+rememberWords(i18n, (key, lang) => {
+  const group = groupForKey(key);
+  return lang === 'en' || !group || !!loadedGroups.get(lang)?.has(group);
+});
 
 applyDateLocale(i18n.language || 'en');
 i18n.on('languageChanged', (code) => noteWork(`language ${code}`));

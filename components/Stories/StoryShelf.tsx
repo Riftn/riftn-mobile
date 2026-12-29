@@ -115,7 +115,7 @@ function useShelfState() {
   // the row is complete when that check is back.
   const vetting = !!data && !isError && (data.askedHosts ?? "") !== liveHosts;
   const ready = !waiting && !isFetching && !vetting && !liveLoading && !roomsLoading && !extrasLoading;
-  const now: ActivityRow = { live, rooms, extras, tv, storiesEnabled, data };
+  const now: ActivityRow = useMemo(() => ({ live, rooms, extras, tv, storiesEnabled, data }), [live, rooms, extras, tv, storiesEnabled, data]);
   return { user, me, now, ready, openTv, openLive, canSeeMature };
 }
 
@@ -144,22 +144,42 @@ const EMPTY_ROW: ActivityRow = { live: [], rooms: [], extras: [], tv: null, stor
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
 function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
+  const { user, me, now, ready, openTv, openLive, canSeeMature } = useShelfState();
+  const owner = rowOwner(me, canSeeMature);
+  const saved = useMemo(() => savedActivityRow(owner), [owner]);
+  const facesReady = useFacesReady(now, ready);
+  const row = useSteadyRow(now, ready && facesReady, owner, saved);
+  const latest = useRef(now);
+  latest.current = now;
+  // The lists answer one by one while the app opens and refresh every minute
+  // after that. The tiles are drawn again when what is in the row changes, and
+  // each new minute for their "5m".
+  return <ShelfRow dismissed={dismissed} user={user} me={me} owner={owner} row={row} latest={latest} complete={ready && !!row}
+    openTv={openTv} openLive={openLive} canSeeMature={canSeeMature} minute={Math.floor(Date.now() / 60_000)} />;
+}
+
+type ShelfState = ReturnType<typeof useShelfState>;
+const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row, latest, complete, openTv, openLive, canSeeMature }: Pick<ShelfState, "user" | "me" | "openTv" | "openLive" | "canSeeMature"> & {
+  dismissed: string[];
+  owner: string;
+  row: ActivityRow | null;
+  /** Today's lists, for the links of a row kept from last time. */
+  latest: React.RefObject<ActivityRow>;
+  complete: boolean;
+  /** Only here to draw the times again. */
+  minute: number;
+}) {
   const { view } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { ink } = usePillColors();
   const { requireAuth } = useAuthActions();
-  const { user, me, now, ready, openTv, openLive, canSeeMature } = useShelfState();
-  const owner = rowOwner(me, canSeeMature);
-  const saved = useMemo(() => savedActivityRow(owner), [owner]);
   const steadyFaces = useSteadyLook(owner);
-  const facesReady = useFacesReady(now, ready);
-  const row = useSteadyRow(now, ready && facesReady, owner, saved);
   const holding = !row;
   const paint = useRowPaint(holding);
   const { live, rooms, extras: rows, tv: tvUp, storiesEnabled, data } = row ?? EMPTY_ROW;
   // A row from last time can't carry its links, so a tap uses today's.
   const extras = rows.map(one => typeof one.open === "function" ? one : { ...one, open: () => {
-    const same = now.extras.find(({ kind, id }) => kind === one.kind && id === one.id);
+    const same = latest.current.extras.find(({ kind, id }) => kind === one.kind && id === one.id);
     if (same) same.open(); else if (one.path) void Linking.openURL("https://riftn.com" + one.path).catch(() => {});
   } });
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
@@ -226,7 +246,6 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   }, [holding, seat]);
   // The next launch starts from this row, or from empty seats that match it.
   const look = useRef<RowLook | null>(null);
-  const complete = ready && !!row;
   const keep = useRef<ActivityRow | null>(null);
   keep.current = complete && row ? { ...row, live: eligibleLive, rooms: lobbies, extras: more.slice(0, 40) } : null;
   const contents = [complete, owner, seat, storiesEnabled, data?.shelf.length, tv?.id, ...eligibleLive.map(liveKey), ...lobbies.map(room => room.code), ...more.map(one => one.id)].join();
@@ -453,7 +472,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       {menuElement(avatarsOnly)}
     </>
   );
-}
+});
 
 // Keep the same live and Moment children when only the Create artwork pauses.
 function ShelfScroll({ single, createIndex, showCreate, ownFace, paused, children }: React.PropsWithChildren<{
