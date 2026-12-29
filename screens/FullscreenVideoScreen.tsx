@@ -1,7 +1,6 @@
 import { MediaControlIcon, MediaControlLabel } from '../components/common/MediaControlGlyph';
 import { KeepDarkScope } from '../libs/jsx/tone';
 import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from '../components/common/HoldSpeedPill';
-import { VIDEO_CONTROL_STRIP_HEIGHT } from '../components/Home/VideoScrubZone';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "../context/VideoDownloadContext";
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
@@ -567,7 +566,7 @@ const FullscreenVideoScreen = () => {
       left: fromX.value * (1 - g),
       top: fromY.value * (1 - g),
       width: fromW.value + (winW.value - fromW.value) * g,
-      height: fromH.value + (winH.value - VIDEO_CONTROL_STRIP_HEIGHT - fromH.value) * g,
+      height: fromH.value + (winH.value - STRIP_HEIGHT - fromH.value) * g,
     };
   });
   const animChrome = useAnimatedStyle(() => ({ opacity: chrome.value }));
@@ -636,7 +635,7 @@ const FullscreenVideoScreen = () => {
       <KeepDarkScope>
       <Animated.View style={[styles.splitStrip, animChrome]}>
         <GestureDetector gesture={scrubGesture}>
-          <Animated.View style={styles.bottomSeek}>
+          <Animated.View style={styles.seek}>
             <Pressable style={styles.progressTrackPress}
               onPress={event => handleSeek(event.nativeEvent.locationX)}
               onLayout={event => {
@@ -645,7 +644,10 @@ const FullscreenVideoScreen = () => {
               }}
               accessibilityRole="adjustable" accessibilityLabel={t('player.videoProgress', { percent: Math.round(progressPercent) })}
               accessibilityHint={t('player.tapToSeek')}>
-              <View style={styles.bottomLine}><View style={[styles.progressFill, { width: `${progressPercent}%` }]} /></View>
+              <View style={styles.seekLine}>
+                <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
+                <View style={[styles.seekKnob, { left: `${progressPercent}%` }]} />
+              </View>
             </Pressable>
           </Animated.View>
         </GestureDetector>
@@ -666,7 +668,7 @@ const FullscreenVideoScreen = () => {
               }}>
               <MediaControlIcon name={isMuted ? 'VolumeX' : 'Volume2'} plain />
             </View>
-            <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+            <Text style={styles.timeText}>{formatTime(currentTime)}{videoDuration > 0 ? ` / ${formatTime(videoDuration)}` : ''}</Text>
           </View>
           <View style={styles.splitGroup}>
             <Pressable onPress={handleCycleSpeed} style={styles.speedChip} hitSlop={4}
@@ -704,7 +706,7 @@ const FullscreenVideoScreen = () => {
         duration={videoDuration}
         trackWidth={trackWidth}
         visible={isScrubbing}
-        bottom={VIDEO_CONTROL_STRIP_HEIGHT + 8}
+        bottom={STRIP_HEIGHT + 8}
       />
 
       <HoldSpeedPill visible={holdSpeed.held} style={{ top: 16 }} />
@@ -719,31 +721,38 @@ const FullscreenVideoScreen = () => {
   );
 };
 
+const SEEK_HEIGHT = 24;
+const ROW_HEIGHT = 44;
+/** The progress line with room for a thumb, over the row of buttons. */
+const STRIP_HEIGHT = SEEK_HEIGHT + ROW_HEIGHT;
+
 const styles = StyleSheet.create({
   root: {
     flex: 1,
     // See-through while the clip grows out of its box on the page behind.
     backgroundColor: "transparent",
   },
-  videoArea: { position: 'absolute', left: 0, top: 0, right: 0, bottom: VIDEO_CONTROL_STRIP_HEIGHT },
+  videoArea: { position: 'absolute', left: 0, top: 0, right: 0, bottom: STRIP_HEIGHT },
   videoWrap: {
     position: "absolute",
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
-  captionLayer: { ...StyleSheet.absoluteFillObject, bottom: VIDEO_CONTROL_STRIP_HEIGHT },
-  splitStrip: { position: 'absolute', left: 0, right: 0, bottom: 0, height: VIDEO_CONTROL_STRIP_HEIGHT, backgroundColor: '#000' },
-  splitRow: { height: 44, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  captionLayer: { ...StyleSheet.absoluteFillObject, bottom: STRIP_HEIGHT },
+  splitStrip: { position: 'absolute', left: 0, right: 0, bottom: 0, height: STRIP_HEIGHT, backgroundColor: '#000' },
+  splitRow: { height: ROW_HEIGHT, marginTop: SEEK_HEIGHT, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   splitGroup: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   plainButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   speedChip: { minWidth: 44, height: 36, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
   speedText: { color: '#FFFFFF', fontFamily: 'Manrope_700Bold', fontSize: 14, lineHeight: 18, fontVariant: ['tabular-nums'] },
   // Rises above the speaker: row padding 8, Play 36, gap 2, then centred on the 36pt speaker.
-  volumeTrack: { left: 8 + 36 + 2 + 2, bottom: VIDEO_CONTROL_STRIP_HEIGHT + 6 },
+  volumeTrack: { left: 8 + 36 + 2 + 2, bottom: STRIP_HEIGHT + 6 },
   topClose: { position: 'absolute', left: 12, top: 12 },
-  bottomSeek: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 24 },
-  bottomLine: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: '#444' },
+  // Above the buttons: at the foot of the screen the phone's home bar covered it.
+  seek: { position: 'absolute', left: 16, right: 16, top: 0, height: SEEK_HEIGHT },
+  seekLine: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)' },
+  seekKnob: { position: 'absolute', top: -4, width: 12, height: 12, marginLeft: -6, borderRadius: 6, backgroundColor: '#F4F4F5' },
   timeText: {
     color: "#fff",
     fontSize: 12,
@@ -752,7 +761,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   progressTrackPress: {
-    height: 32,
+    height: SEEK_HEIGHT,
     justifyContent: "center",
   },
   progressFill: {

@@ -285,7 +285,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     onCommit: (next) => saveSort({ by: 'mine', order: [...next, ...sort.order.filter(id => !next.includes(id))] }),
   });
   const sortNames = {
-    chat: t('savedFolders.byChat', { defaultValue: 'Group by chat' }),
+    chat: t('savedFolders.byChat', { defaultValue: 'By conversation' }),
     name: t('savedFolders.byName', { defaultValue: 'Chats A to Z' }),
     mine: t('savedFolders.myOrder', { defaultValue: 'My order' }),
     date: t('savedFolders.byDate', { defaultValue: 'Newest first' }),
