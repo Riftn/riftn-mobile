@@ -12,7 +12,7 @@ describe("Riftn Git source previews", () => {
 
   it("opens Xbox, TV, mobile and web source within the same size limit", () => {
     for (const name of ["App.xaml", "App.xaml.cs", "Package.appxmanifest", "Riftn.Xbox.csproj",
-      "Artwork.targets", "App.tsx", "remote.web.ts", "Screen.kt", "Widget.swift"]) {
+      "Artwork.targets", "Resources.resw", "Verify.ps1", "App.tsx", "remote.web.ts", "Screen.kt", "Widget.swift"]) {
       expect(canPreview(name, 256000)).toBe(true);
       expect(canPreview(name, 256001)).toBe(false);
     }
