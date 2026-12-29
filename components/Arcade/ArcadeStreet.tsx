@@ -23,6 +23,8 @@ interface Props {
   onBack: () => void;
   /** Through the big portal at the start of the street. */
   onHome: () => void;
+  onBuild: () => void;
+  onSubmit: () => void;
   onList: () => void;
   /** The street cannot run here: no 3D, no connection, or too slow. */
   onFailed: () => void;
@@ -31,14 +33,14 @@ interface Props {
 }
 
 /** The Arcade as a street at night: riftn.com's own page, with games and people opened on this app's screens. */
-export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, onFailed, onGame, onPerson }: Props) {
+export default function ArcadeStreet({ kids, covered, onBack, onHome, onBuild, onSubmit, onList, onFailed, onGame, onPerson }: Props) {
   const { i18n } = useTranslation(), focused = useIsFocused();
   const page = useRef<WebView>(null);
   const [ready, setReady] = useState(false), [lit, setLit] = useState(false), [attempt, setAttempt] = useState(0);
   const without = [...WITHHELD_GAMES, ...(kids ? ["square"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
   // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&without=${without}`);
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&make=${kids ? 0 : 1}&without=${without}`);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
@@ -64,6 +66,8 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
     else if (message === "arcade:list") { if (ready) onList(); else onFailed(); }
     else if (message === "arcade:back") onBack();
     else if (message === "arcade:home") onHome();
+    else if (message === "arcade:build" && !kids && showing) onBuild();
+    else if (message === "arcade:submit" && !kids && showing) onSubmit();
     else if (message.startsWith("arcade:game:")) {
       const [id, ...href] = message.slice("arcade:game:".length).split(":");
       onGame(id, href.join(":"));

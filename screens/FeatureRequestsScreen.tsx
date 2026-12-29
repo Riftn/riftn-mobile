@@ -161,7 +161,6 @@ import {
 } from "../hooks/useFeatureRequests";
 import { featureRequestList } from "../libs/feature-request-list";
 import { useSavedFeatureRequests } from "../libs/saved-feature-requests";
-import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import DeviceInfoPanel from "../components/FeatureRequests/DeviceInfoPanel";
 import { usePromptExpansion } from "../hooks/usePromptExpansion";
 import HoldToTalkButton from "../components/FeatureRequests/HoldToTalkButton";
@@ -181,7 +180,6 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import EmptyArt from "../components/ui/EmptyArt";
 import LoadErrorState from "../components/ui/LoadErrorState";
 const TITLE_MAX = 100;
-const DEVICE_MAX = 300;
 
 const NO_ROWS: FeatureRequest[] = [];
 type PageTab = "requests" | "options" | "shipping" | "shipped";
@@ -1006,13 +1004,10 @@ const PromptComposer: React.FC<{
 }> = ({ focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
   const { t } = useTranslation();
   const { skin } = useAppTheme();
-  const [title, setTitle] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:title", "");
   const [description, setDescription] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:description", "");
-  const [device, setDevice] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:device", "");
   const [category, setCategory] = useState<FeatureCategory>("new_feature");
   const [isPrivate, setIsPrivate] = useState(false);
   const [attachments, setAttachments] = useState<FeatureAttachment[]>([]);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [markupIndex, setMarkupIndex] = useState<number | null>(null);
   // The original picture and the edits behind each edited one, keyed by the
   // edited file, so opening it again picks up where you left off.
@@ -1020,9 +1015,7 @@ const PromptComposer: React.FC<{
   const inputRef = React.useRef<TextInput>(null);
   React.useEffect(() => { if (focusRequest) inputRef.current?.focus(); }, [focusRequest]);
   React.useEffect(() => {
-    if (!bugReportFocus) return;
-    setCategory("bug_fix");
-    setDetailsOpen(true);
+    setCategory(bugReportFocus ? "bug_fix" : "new_feature");
   }, [bugReportFocus]);
   const { isSignedIn, needsUsername } = useAuthState();
   const user = useUser();
@@ -1068,12 +1061,10 @@ const PromptComposer: React.FC<{
     Keyboard.dismiss();
     try {
       await onSubmit({
-        ...featurePromptFields(prompt, title, device),
+        ...featurePromptFields(prompt),
         category, attachments, isPrivate,
       });
-      setTitle.complete(title, "");
       setDescription.complete(description, "");
-      setDevice.complete(device, "");
       setAttachments([]); setCategory("new_feature");
     } catch { /* Keep the prompt and attachments available for retry. */ }
   };
@@ -1083,7 +1074,7 @@ const PromptComposer: React.FC<{
       <Text style={styles.promptHeading}>{t("features.promptHeading", "What should we build next?")}</Text>
       <TextInput ref={inputRef} value={description} onChangeText={setDescription}
         accessibilityLabel={t("features.promptLabel", "Your prompt")}
-        placeholder={t("features.promptPlaceholder", "Describe an idea, improvement, or bug")}
+        placeholder={t("features.promptPlaceholder", "Need a new feature? Have an idea for a game? Found a bug? Type what you want here and watch the magic happen.")}
         placeholderTextColor="#808089" multiline maxLength={DESC_MAX} editable={!submitting}
         onFocus={onInputFocus} scrollEnabled
         style={[styles.input, styles.promptInput]} textAlignVertical="top" />
@@ -1180,22 +1171,6 @@ const PromptComposer: React.FC<{
       <Text style={[styles.promptCount, { marginBottom: 8 }]}>{t("features.deviceInfoNote", "Device info is attached to help us fix bugs.")}</Text>
       <PrimaryButton title={t("features.promptPost", "Post prompt")} icon="ArrowUp"
         onPress={handleSubmit} disabled={!valid} loading={submitting} style={styles.spacedAction} />
-      <Pressable onPress={() => setDetailsOpen(value => !value)} accessibilityRole="button" accessibilityState={{ expanded: detailsOpen }} style={styles.promptDetails}>
-        <Text style={styles.promptHint}>{t("features.promptDetails", "Optional details")}</Text>
-        <CollapsibleChevron open={detailsOpen} size={14} color="#808089" />
-      </Pressable>
-      <Collapsible open={detailsOpen}>
-        <Text style={styles.fieldLabel}>{t("features.titleLabel")}</Text>
-        <TextInput value={title} onChangeText={setTitle} onFocus={onInputFocus} maxLength={TITLE_MAX} editable={!submitting} style={styles.input} />
-        <TranslateRequestField text={title} setText={setTitle} limit={TITLE_MAX} disabled={submitting} />
-        <Text style={styles.fieldLabel}>{t("features.categoryLabel")}</Text>
-        <View style={styles.catWrap}>{CATEGORY_KEYS.map(key => <Pressable key={key} onPress={() => setCategory(key)} disabled={submitting}
-          accessibilityRole="button" accessibilityState={{ selected: category === key }} style={[styles.sheetChip, category === key && styles.sheetChipActive]}>
-          <Text style={[styles.sheetChipText, category === key && styles.sheetChipTextActive]}>{t(CATEGORY_I18N[key])}</Text>
-        </Pressable>)}</View>
-        <Text style={styles.fieldLabel}>{t("features.promptDevice", "Device & OS (for bugs)")}</Text>
-        <TextInput value={device} onChangeText={setDevice} onFocus={onInputFocus} maxLength={DEVICE_MAX} editable={!submitting} style={styles.input} />
-      </Collapsible>
     </ThemePanel>
   );
 };
@@ -1558,6 +1533,7 @@ function FeatureRequestsBoard() {
   };
   const openSheet = useCallback(() => {
     changeTab("requests");
+    setSavedOnly(false);
     setCategory((current) => (current === NOT_FEASIBLE ? "all" : current));
     listRef.current?.scrollToOffset({ offset: 0, animated: !isIOS });
     setComposerFocus(value => value + 1);
@@ -1582,7 +1558,7 @@ function FeatureRequestsBoard() {
     if (composeRequest) {
       navigation.setParams({ composeRequest: undefined });
       openSheet();
-      if (composeRequest === "bug") setBugReportFocus(value => value + 1);
+      setBugReportFocus(value => composeRequest === "bug" ? value + 1 : 0);
     }
   }, [composeRequest, navigation, openSheet]);
 
@@ -2132,7 +2108,7 @@ const styles = StyleSheet.create({
   promptPanel: { padding: 16, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "#18181B", marginBottom: 12 },
   promptHeading: { color: "#FAFAFA", fontSize: 18, fontWeight: "700", marginBottom: 4 },
   promptHint: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },
-  promptInput: { height: 112, marginTop: 12, fontSize: 15, lineHeight: 22 },
+  promptInput: { height: 136, marginTop: 12, fontSize: 15, lineHeight: 22 },
   promptPreviews: { flexGrow: 0, marginTop: 12 },
   promptAttachment: { width: 112, marginRight: 8 },
   promptThumbnail: { height: 80, borderRadius: 10, overflow: "hidden" },
