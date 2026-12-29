@@ -26,6 +26,7 @@ import {
   View,
   type GestureResponderEvent,
 } from "react-native";
+import Reanimated, { FadeIn } from "react-native-reanimated";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
@@ -311,7 +312,10 @@ export default function StoryViewer({
     if (!gemId || own) return;
     return openPostGem(gemId, { light: false, measure: measureGem(() => gem.current) });
   }, [gemId, own]);
-  const still = giftInAir || covered || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  // Where a shared post was tapped: "See post" stands there and the Moment waits.
+  const [seeAt, setSeeAt] = useState<{ id: string; x: number; y: number } | null>(null);
+  const see = seeAt && seeAt.id === item?.id && !covered ? seeAt : null;
+  const still = giftInAir || covered || see !== null || !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
   const paused = still || focus !== null;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -861,18 +865,18 @@ export default function StoryViewer({
   const mediaFit: "cover" | "contain" = linkedPostId != null && !item.postFill && linkedKind !== "text" ? "cover" : fit;
 
   /**
-   * One tap on a shared post opens it (a private creator: their profile).
-   * A boxed card already leaves the screen's sides free for skipping, so any
-   * tap on it (its video included) opens the post; only a post filling the
-   * Moment keeps its outer edges for skipping.
+   * One tap on a shared post offers it: "See post" comes up at the finger and
+   * a tap there opens it. The screen's outer edges always skip.
    */
   const onCardPress = (event: GestureResponderEvent) => {
-    if (item.postFill === true) {
-      const rel = viewport.width ? event.nativeEvent.pageX / viewport.width : 0.5;
-      if (rel <= POST_EDGE) return goItem(-1);
-      if (rel >= 1 - POST_EDGE) return goItem(1);
-    }
-    openLinkedPost();
+    if (see) return setSeeAt(null);
+    const { pageX, pageY } = event.nativeEvent;
+    // A screen reader's tap has no place on the screen: open the post at once.
+    if (!pageX && !pageY) return openLinkedPost();
+    const rel = viewport.width ? pageX / viewport.width : 0.5;
+    if (rel <= POST_EDGE) return goItem(-1);
+    if (rel >= 1 - POST_EDGE) return goItem(1);
+    setSeeAt({ id: item.id, x: Math.min(Math.max(pageX, 96), viewport.width - 96), y: Math.max(pageY, insets.top + 130) });
   };
   const openLinkedPost = () => {
     if (item.postTokenId == null) return;
@@ -1028,6 +1032,20 @@ export default function StoryViewer({
             </SharedMomentCard>
           )}
           {linkedPostId != null && overlay}
+          {see ? (
+            <>
+              <Pressable style={StyleSheet.absoluteFill} onPress={() => setSeeAt(null)} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
+              <Reanimated.View entering={FadeIn.duration(160)} pointerEvents="box-none" style={[styles.seeSpot, { left: see.x - 96, top: see.y - 58 }]}>
+                <Pressable testID="story-see-post" onPress={() => { setSeeAt(null); openLinkedPost(); }} accessibilityRole="button">
+                  <View style={styles.see}>
+                    <Text style={styles.seeText} numberOfLines={1}>{t("votedOff.seePost", { defaultValue: "See post" })}</Text>
+                    <Icon name="ChevronRight" size={16} color="#fff" />
+                  </View>
+                </Pressable>
+                <View style={styles.seeTip} pointerEvents="none" />
+              </Reanimated.View>
+            </>
+          ) : null}
           {words && !boxed ? <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" fade={linkedPostId == null ? "soft" : "picture"} /> : null}
           {/* All of them at once: a title that came later pushed the label up. */}
           {words && (item.caption || linkedPostId == null || !linkedPost.isPending) ? (
@@ -1605,6 +1623,10 @@ const styles = { ...pageStyles, ...StyleSheet.create({
   iconBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   status: { position: "absolute", left: 0, right: 0, height: 28, flexGrow: 0 },
   statusRow: { paddingHorizontal: 8, gap: 8, alignItems: "center" },
+  seeSpot: { position: "absolute", width: 192, height: 50, alignItems: "center", zIndex: 6 },
+  see: { height: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingStart: 16, paddingEnd: 12, borderRadius: 10, backgroundColor: "rgba(28,28,32,0.94)" },
+  seeText: { color: "#fff", fontSize: 15, fontWeight: "600", flexShrink: 1 },
+  seeTip: { width: 12, height: 12, marginTop: -7, borderRadius: 2, backgroundColor: "rgba(28,28,32,0.94)", transform: [{ rotate: "45deg" }], zIndex: -1 },
   pill: { height: 28, paddingHorizontal: 4, flexDirection: "row", alignItems: "center", gap: 6 },
   pillText: { color: "rgba(255,255,255,0.9)", fontSize: 11, fontWeight: "600", ...TEXT_SHADOW },
   key: {

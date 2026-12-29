@@ -1542,6 +1542,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const noticeIcon: IconName = !isMember ? "Users" : readOnlyChannel ? ("Megaphone" as IconName) : abilities.isMuted ? "MicOff" : "Lock";
 
   const tooLong = text.length > MAX_LEN;
+  const showMic = canSendMedia && !editing && !pendingMedia && !text.trim() && !sending && !(cooldown > 0);
   const sendDisabled = (!pendingMedia && !text.trim()) || tooLong || sending || cooldown > 0;
 
   const pinItems = pinnedMessages.map((m) => ({
@@ -1833,25 +1834,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   >
                     <Icon name="Image" size={20} color={COMPOSER_ICON} />
                   </Pressable>
-                  {!pendingMedia && !text.trim() ? (
-                    <View
-                      {...noteHandlers}
-                      style={[styles.mediaBtn, (sending || cooldown > 0) && { opacity: 0.45 }]}
-                      hitSlop={4}
-                      accessible
-                      accessibilityRole="button"
-                      accessibilityLabel={noteMode === "video"
-                        ? t("dm.videoNoteButton", { defaultValue: "Video note. Hold to record, tap for voice" })
-                        : t("dm.voiceNoteButton", { defaultValue: "Voice note. Hold to record, tap for video" })}
-                    >
-                      <Icon name={noteMode === "video" ? "Video" : "Mic"} size={20} color={COMPOSER_ICON} />
-                    </View>
-                  ) : (
-                    // Typing: the mic rests (a hold would drop the words), its seat stays.
-                    <View style={styles.mediaBtn} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                      <Icon name={noteMode === "video" ? "Video" : "Mic"} size={20} color={COMPOSER_ICON_OFF} />
-                    </View>
-                  )}
                 </>
               ) : null}
               {giftsOn && !editing && (
@@ -1889,23 +1871,40 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
               >
                 {enhancing ? <ActivityIndicator size="small" color={COMPOSER_ACTIVE} /> : <Icon name="Sparkles" size={22} color={text.trim() ? COMPOSER_ACTIVE : COMPOSER_ICON_OFF} />}
               </Pressable>
-              <Pressable
-                onPress={() => void (pendingMedia ? sendPendingMedia(pendingMedia) : handleSend())}
-                disabled={sendDisabled}
-                style={styles.mediaBtn}
-                hitSlop={6}
-                accessibilityRole="button"
-                accessibilityLabel={t("dm.sendMessage")}
-                accessibilityState={{ disabled: sendDisabled }}
-              >
-                {sending ? (
-                  <ActivityIndicator size="small" color={COMPOSER_ACTIVE} />
-                ) : cooldown > 0 ? (
-                  <Text style={styles.cooldownText}>{mmss(cooldown)}</Text>
-                ) : (
-                  <Icon name={editing ? "Check" : "Send"} size={22} color={sendDisabled ? COMPOSER_ICON_OFF : COMPOSER_ACTIVE} />
-                )}
-              </Pressable>
+              {/* One place for both: the mic while the box is empty, Send as soon as
+                  there is something to send. */}
+              {showMic ? (
+                <View
+                  {...noteHandlers}
+                  style={styles.mediaBtn}
+                  hitSlop={6}
+                  accessible
+                  accessibilityRole="button"
+                  accessibilityLabel={noteMode === "video"
+                    ? t("dm.videoNoteButton", { defaultValue: "Video note. Hold to record, tap for voice" })
+                    : t("dm.voiceNoteButton", { defaultValue: "Voice note. Hold to record, tap for video" })}
+                >
+                  <Icon name={noteMode === "video" ? "Video" : "Mic"} size={22} color={COMPOSER_ICON} />
+                </View>
+              ) : (
+                <Pressable
+                  onPress={() => void (pendingMedia ? sendPendingMedia(pendingMedia) : handleSend())}
+                  disabled={sendDisabled}
+                  style={styles.mediaBtn}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("dm.sendMessage")}
+                  accessibilityState={{ disabled: sendDisabled }}
+                >
+                  {sending ? (
+                    <ActivityIndicator size="small" color={COMPOSER_ACTIVE} />
+                  ) : cooldown > 0 ? (
+                    <Text style={styles.cooldownText}>{mmss(cooldown)}</Text>
+                  ) : (
+                    <Icon name={editing ? "Check" : "Send"} size={22} color={sendDisabled ? COMPOSER_ICON_OFF : COMPOSER_ACTIVE} />
+                  )}
+                </Pressable>
+              )}
             </View>
           </View>
         )}

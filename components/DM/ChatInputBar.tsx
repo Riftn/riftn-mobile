@@ -893,6 +893,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
       ? tipAmount // tip covers the fee — single payment
       : effectiveFee + tipAmount;
   const showCostOnSend = totalCost > 0;
+  const showMic = !showSendButton && !editingMessage && !sending;
   const canAddTip = true; // Tips allowed even with per-message fee (tip must cover the fee)
   // When fee required, tip must be >= fee to cover it
   const tipBelowFee = feeRequired && tipAmount > 0 && tipAmount < effectiveFee;
@@ -1263,7 +1264,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             </Animated.View>
           )}
           {/* The Public Chat composer, line for line: the words on top, one
-              row of tools under them (+, emoji, photo, mic, translate, AI,
+              row of tools under them (+, emoji, photo, translate, AI, mic or
               send). What a DM has on top of that (files, tip, poll, schedule,
               note) lives in the drawer the + opens. */}
           <ColourfulComposerFrame>
@@ -1314,21 +1315,6 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             <TouchableOpacity onPress={() => { void handlePickGallery(); }} disabled={enhancing} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.attachPhotoOrVideo", { defaultValue: "Photo or video" })} testID="dm-photo">
               <Icon name="Image" size={20} color={ICON} />
             </TouchableOpacity>
-            {noteGesture ? (
-              <NoteButton gesture={noteGesture} disabled={enhancing || insufficientBalance || !!editingMessage} />
-            ) : (
-              <TouchableOpacity
-                delayLongPress={380} onLongPress={onStartVoice} onAccessibilityTap={onStartVoice}
-                disabled={enhancing || insufficientBalance || !!editingMessage}
-                style={CONTROL_BOX}
-                className="items-center justify-center"
-                accessibilityRole="button"
-                accessibilityLabel={t("dm.trayVoice", { defaultValue: "Voice note" })}
-                accessibilityState={{ disabled: enhancing || insufficientBalance || !!editingMessage }}
-              >
-                <Icon name="Mic" size={20} color={editingMessage ? ICON_OFF : ICON} />
-              </TouchableOpacity>
-            )}
             <TouchableOpacity
               onPress={() => void translator.translate()}
               onLongPress={translator.openPicker}
@@ -1355,7 +1341,27 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             >
               {enhancing ? <ActivityIndicator size={18} color={ICON_ACTIVE} /> : <Icon name="Sparkles" size={22} color={text.trim() ? ICON_ACTIVE : ICON_OFF} />}
             </TouchableOpacity>
-            {showCostOnSend ? (
+            {/* One place for both, like every messenger: the mic while the box is
+                empty, Send as soon as there is something to send. */}
+            {showMic ? (
+              <Animated.View key="mic" entering={FadeIn.duration(120)}>
+                {noteGesture ? (
+                  <NoteButton gesture={noteGesture} disabled={enhancing || insufficientBalance} />
+                ) : (
+                  <TouchableOpacity
+                    delayLongPress={380} onLongPress={onStartVoice} onAccessibilityTap={onStartVoice}
+                    disabled={enhancing || insufficientBalance}
+                    style={CONTROL_BOX}
+                    className="items-center justify-center"
+                    accessibilityRole="button"
+                    accessibilityLabel={t("dm.trayVoice", { defaultValue: "Voice note" })}
+                    accessibilityState={{ disabled: enhancing || insufficientBalance }}
+                  >
+                    <Icon name="Mic" size={22} color={ICON} />
+                  </TouchableOpacity>
+                )}
+              </Animated.View>
+            ) : showCostOnSend ? (
               <TouchableOpacity
                 onPress={handleSend}
                 disabled={!showSendButton || sending || enhancing || insufficientBalance || tipBelowFee}
@@ -1533,7 +1539,7 @@ const NoteButton: React.FC<{ gesture: NoteGesture; disabled?: boolean }> = ({ ge
       style={{ opacity: disabled ? 0.35 : 1 }}
     >
       <View className="items-center justify-center" style={CONTROL_BOX}>
-        <Icon name={video ? "Video" : "Mic"} size={20} color={ICON} />
+        <Icon name={video ? "Video" : "Mic"} size={22} color={ICON} />
       </View>
     </View>
   );
