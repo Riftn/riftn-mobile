@@ -43,9 +43,7 @@ export function isCompletePairingCode(code: string): boolean {
  * code exists.
  *
  * Returns 'error' when the lookup itself failed and says nothing about the
- * code: no connection, a timeout, a server fault, or a session that could not
- * be refreshed (all of which arrive without a status, or with a 5xx). Any other
- * 4xx is still the server's answer about the code, so it stays null.
+ * code, including a timeout, a rate limit or a session that needs a refresh.
  */
 export async function lookupPairing(code: string): Promise<TvPairingTarget | null | "error"> {
   try {
@@ -58,7 +56,7 @@ export async function lookupPairing(code: string): Promise<TvPairingTarget | nul
   } catch (e) {
     log.warn("lookupPairing failed", e);
     const status = (e as { status?: number } | null)?.status;
-    return !status || status >= 500 ? "error" : null;
+    return status && [400, 404, 410, 422].includes(status) ? null : "error";
   }
 }
 
