@@ -1,3 +1,4 @@
+import { noteWork } from "../libs/workNotes";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Settings — restructured to mirror web's settings system
@@ -135,8 +136,12 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const helping = !!useLiveTeamSession(user?.address ?? user?.walletAddress ?? null);
   const { isSignedIn, needsUsername } = useAuthState();
   const { signOut } = useAuthActions();
-  const [activeTab, setActiveTab] = useState<TabKey>(() =>
+  const [activeTab, showTab] = useState<TabKey>(() =>
     (route?.params?.initialTab as TabKey) ?? restoredTab() ?? "profile");
+  const setActiveTab = useCallback((tab: TabKey) => {
+    noteWork(`settings ${tab}`);
+    showTab(tab);
+  }, []);
   useEffect(() => { lastTab = { tab: activeTab, live: true, closedAt: 0 }; }, [activeTab]);
   useEffect(() => () => {
     if (lastTab) lastTab = { ...lastTab, live: false, closedAt: Date.now() };
@@ -189,7 +194,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const handleSearchSelect = useCallback((hit: SettingsSearchHit) => {
     setActiveTab(hit.tab as TabKey);
     revealSetting(hit.anchor);
-  }, []);
+  }, [setActiveTab]);
 
   useEffect(() => () => resetSettingsReveal(), []);
 

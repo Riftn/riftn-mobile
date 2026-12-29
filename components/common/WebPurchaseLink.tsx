@@ -11,12 +11,12 @@
  * rule is "link out to the default browser".
  */
 import React from "react";
-import { Linking, type StyleProp, type ViewStyle } from "react-native";
+import { Linking, Text, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { KitButton } from "../page/PageKit";
 import { WEBSITE_LINK } from "../../config/links";
-import { iosWebPurchaseLinkAllowed, IS_APP_STORE_BUILD, usePurchaseOfferVisible } from "../../config/storefront";
+import { iosWebPurchaseLinkAllowed, IS_APP_STORE_BUILD, usePurchaseOfferVisible, useWebPurchaseLinkAllowed } from "../../config/storefront";
 
 /** Full riftn.com URL for a site path such as "/app/buy". */
 export function webPurchaseUrl(path: string): string {
@@ -57,5 +57,17 @@ export default function WebPurchaseLink({
         if (openWebPurchase(path)) onOpened?.();
       }}
     />
+  );
+}
+
+/** The same link as underlined words, to sit beside "Not available in this version of the app". */
+export function WebPurchaseWords({ path, style }: { path: string; style?: StyleProp<TextStyle> }) {
+  const { t } = useTranslation();
+  if (!useWebPurchaseLinkAllowed()) return null;
+  return (
+    <Text accessibilityRole="link" suppressHighlighting onPress={() => { openWebPurchase(path); }}
+      style={[{ color: "#fff", fontSize: 14, lineHeight: 20, textDecorationLine: "underline", paddingVertical: 12 }, style]}>
+      {t("storefront.continueOnWeb", { defaultValue: "Continue on riftn.com" })}
+    </Text>
   );
 }

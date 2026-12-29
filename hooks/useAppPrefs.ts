@@ -13,6 +13,7 @@
  * `useDataSaver` stays in its own module: it also listens to NetInfo, which
  * none of these need.
  */
+import { noteWork } from '../libs/workNotes';
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isAppThemeName, type AppThemeName } from '../theme/colors';
@@ -398,6 +399,7 @@ export function getAppPrefs(): AppPrefs {
 
 export function setAppPref<K extends AppPrefKey>(key: K, value: AppPrefs[K]) {
   init();
+  noteWork(`setting ${key}`);
   if (key === 'postingChainId') postingChainExplicit = true;
   if (key === 'theme') themeIsDefault = false;
   cache = { ...cache, [key]: value };

@@ -3,6 +3,7 @@ import { normalizeLanguageCode } from './language-code';
 import { applyDateLocale } from './date-locale';
 import manifest from './locale-manifest.json';
 import packUpdates from './pack-updates.json';
+import { noteWork } from '../libs/workNotes';
 /**
  * i18n Configuration — Mobile (Expo/React Native)
  *
@@ -532,6 +533,7 @@ i18n.use(initReactI18next).init({
 }
 
 applyDateLocale(i18n.language || 'en');
+i18n.on('languageChanged', (code) => noteWork(`language ${code}`));
 i18n.on('languageChanged', applyDateLocale);
 
 // iPhone number pads have no return key, so every one of them gets a bar with

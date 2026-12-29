@@ -20,7 +20,7 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isMinimal
 jest.mock('../../theme', () => ({ theme: { colors: { accent: '#fff' } } }));
 jest.mock('../../libs', () => ({ badgeImage: () => null, toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xgranted' }) }));
-jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { return mockPurchases; } }));
+jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { return mockPurchases; }, useWebPurchaseLinkAllowed: () => false }));
 jest.mock('../../hooks/useSuperpowers', () => ({
   useSuperpowers: () => ({ data: mockStatus, isLoading: false, refetch: jest.fn() }),
   useSuperpowerLadder: () => ({ data: { powers: [

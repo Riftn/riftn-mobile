@@ -108,6 +108,7 @@ import { useFlatStyles } from "../components/page/openPage";
 import { themePageIcon } from "../theme/pageIcons";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
+import { BACK_TO_TOP_SCREENS, BackToTop } from '../components/ui/BackToTop';
 import NavPillSurface from '../components/ui/NavPillSurface';
 import {
   MINIMAL_TAB_TEXT,
@@ -1241,11 +1242,14 @@ function FeatureRequestsBoard() {
   // Not feasible only lives on the Requests tab; leaving it falls back to All.
   const queryClient = useQueryClient();
   const changeTab = useCallback((next: PageTab) => {
+    // The open tab again glides up. Another tab starts at its top before its rows
+    // swap in: a far-down offset on a shorter list made the page flicker upward.
+    listRef.current?.scrollToOffset({ offset: 0, animated: next === tab });
     setTab(next);
     // Requests answered since the last look leave the Options list now.
     if (next === "options") void queryClient.refetchQueries({ queryKey: ["feature-requests-options"], stale: true });
     if (next !== "requests") setCategory((current) => (current === NOT_FEASIBLE ? "all" : current));
-  }, [queryClient]);
+  }, [queryClient, tab]);
   const [search, setSearch] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:search", "");
   const scenePane = useTilePane();
   const searchField = useSearchFieldMaterial(!scenePane);
@@ -1263,6 +1267,7 @@ function FeatureRequestsBoard() {
   // The list is still at the top when a notification opens it, so the row's
   // place on screen is its offset: scroll until it sits a third of the way down.
   const scrollOffsetRef = React.useRef(0);
+  const [farDown, setFarDown] = useState(false);
 
   // iOS's automatic keyboard inset scrolls the list to the selection's text
   // coordinates. For a long prompt those may be far below its visible box.
@@ -1992,7 +1997,11 @@ function FeatureRequestsBoard() {
           // sizes itself once loaded, the reply bar, more lines), which pushed
           // the field back under the keyboard. Reveal it again on every growth.
           onContentSizeChange={() => revealListInput(true)}
-          onScroll={(e) => { scrollOffsetRef.current = e.nativeEvent.contentOffset.y; }}
+          onScroll={(e) => {
+            const { contentOffset, layoutMeasurement } = e.nativeEvent;
+            scrollOffsetRef.current = contentOffset.y;
+            setFarDown(contentOffset.y > layoutMeasurement.height * BACK_TO_TOP_SCREENS);
+          }}
           scrollEventThrottle={16}
           keyboardDismissMode="on-drag"
           data={loading || showListError ? [] : items}
@@ -2082,6 +2091,7 @@ function FeatureRequestsBoard() {
           }
         />
         </SwipeBackList>
+        <BackToTop show={farDown} bottom={insets.bottom + TAB_BAR_CONTENT_INSET - 12} onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })} />
       </KeyboardAvoidingView>
       </MenuViewport>
       <DeHubRefreshMark refreshing={refreshing} />

@@ -58,6 +58,8 @@ import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { ARTICLE_BODY_MIN, ARTICLE_IMAGE_MAX, articleImages, articleTextLength } from '../../libs/article';
 
+const isMusic = (category: string) => category.toLowerCase() === "music";
+
 interface EditPostModalProps {
   visible: boolean;
   onClose: () => void;
@@ -641,6 +643,11 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
           )}
         </View>
       </View>
+      {canReplaceVideo ? (
+        <SwitchRow title={t("converter.musicVideo")} value={selectedCategories.some(isMusic)}
+          disabled={selectedCategories.length >= 5 && !selectedCategories.some(isMusic)}
+          onChange={(on) => setSelectedCategories((prev) => [...prev.filter((c) => !isMusic(c)), ...(on ? ["music"] : [])])} />
+      ) : null}
     </>
   );
 

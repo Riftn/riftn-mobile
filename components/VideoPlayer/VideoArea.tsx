@@ -1,6 +1,6 @@
 import { TokenText } from "../common/TokenAmount";
 import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
-import { openWebPurchase } from "../common/WebPurchaseLink";
+import { openWebPurchase, WebPurchaseWords } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { isDhbSymbol } from "../../libs/dhb-symbols";
@@ -272,6 +272,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
           <Text className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5" numberOfLines={3}>
             {t("storefront.unavailable")}
           </Text>
+          <WebPurchaseWords path={`/app/post/${tokenId}`} />
         </View>
       );
     }

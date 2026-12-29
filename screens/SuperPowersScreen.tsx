@@ -53,6 +53,7 @@ import {
 import SuperPowerIcon from "../components/common/SuperPowerIcon";
 import SuperPowersOrbit, { type OrbitPower } from "../components/superpowers/SuperPowersOrbit";
 import BuyDhbSheet from "../components/Dpay/BuyDhbSheet";
+import { WebPurchaseWords } from "../components/common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -254,7 +255,10 @@ export default function SuperPowersScreen() {
                 <Text style={styles.detailUses}>{t("superpowers.usesLeft", { count: allowance })}</Text>
               ) : null}
               {!DIGITAL_PURCHASES_ENABLED && !isTeamUp && usable ? (
-                <Text style={styles.detailUses}>{t("storefront.unavailable")}</Text>
+                <>
+                  <Text style={styles.detailUses}>{t("storefront.unavailable")}</Text>
+                  <WebPurchaseWords path="/superpowers" />
+                </>
               ) : null}
               {canViewHistory || showAction ? (
                 <View style={styles.detailActions}>
