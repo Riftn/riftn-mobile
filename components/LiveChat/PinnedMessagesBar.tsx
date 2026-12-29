@@ -102,7 +102,7 @@ const PinnedMessagesBar: React.FC<PinnedMessagesBarProps> = ({
 
       {/* Unpin button — mods only */}
       {isModerator && onUnpin && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("publicChat.unpin")}
           onPress={handleUnpin}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           activeOpacity={0.6}

@@ -21,7 +21,6 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import Icon from "../ui/Icon";
-import { Gem } from "../ui/cut-icons";
 import { BASE_GIFT_TIER, GIFT_TIERS, type GiftTierSpec } from "../../config/gift-tiers";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { limitTip, supportedTokens } from "../../config/constants";
@@ -479,13 +478,9 @@ const GiftModal: React.FC<GiftModalProps> = ({
       scrollable
     >
       <View className="p-5">
-        {/* The diamond leads the sheet on web too — same mark, same side.
-            No recipient wallet line under it: you are already on the
+        {/* No recipient wallet line under it: you are already on the
             streamer's live, and the room goes to the gift tiles. */}
-        <View className="flex-row items-center gap-2">
-          <Gem size={20} color="#fff" />
-          <Text className="text-white text-lg font-bold">{t("liveGift.sendAGift") as string}</Text>
-        </View>
+        <Text accessibilityRole="header" className="text-white text-lg font-bold">{t("liveGift.sendAGift") as string}</Text>
 
         <>
             {minimumGift < BASE_GIFT_TIER.min && (

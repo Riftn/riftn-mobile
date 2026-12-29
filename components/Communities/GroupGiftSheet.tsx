@@ -72,7 +72,7 @@ export default function GroupGiftSheet({ communityId, walletAddress, post, onClo
       attempt.current = null;
       id = gift.id;
       queryClient.setQueryData(groupGiftKey(id, walletAddress), gift);
-      await post(groupGiftLine(t("groupGift.line", { amount: show(tier.min), count: people, defaultValue_one: "Gift: {{amount}} Tokens for {{count}} person", defaultValue_other: "Gift: {{amount}} Tokens for {{count}} people" }), id));
+      await post(groupGiftLine(t("groupGift.line", { amount: show(tier.min), count: people, defaultValue_one: "Gift: {{amount}} tokens for {{count}} person", defaultValue_other: "Gift: {{amount}} tokens for {{count}} people" }), id));
       onClose();
     } catch (err) {
       if (id) {

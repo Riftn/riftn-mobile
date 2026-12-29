@@ -139,6 +139,7 @@ interface ChatBubbleProps {
 }
 
 const ChatBubble = memo<ChatBubbleProps>(({ message, onImagePress }) => {
+  const { t } = useTranslation();
   const imageWidth = useWindowDimensions().width * 0.55;
   const isUser = message.role === "user";
 
@@ -180,7 +181,7 @@ const ChatBubble = memo<ChatBubbleProps>(({ message, onImagePress }) => {
             <Text style={styles.bubbleText}>{displayText}</Text>
           )}
           {imageUrls.map((url) => (
-            <Pressable
+            <Pressable accessibilityRole="imagebutton" accessibilityLabel={t("upload.viewImageFullscreen")}
               key={url}
               onPress={() => handlePress(url)}
               style={styles.bubbleImageWrap}
@@ -537,7 +538,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
                   <Text style={styles.headerTitle}>{t("nav.assistant")}</Text>
                 </View>
                 <View style={styles.headerActions}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")}
                     onPress={closeSheet}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     style={styles.headerBtn}
@@ -585,7 +586,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
                   submitBehavior="submit"
                   editable={!isLoading}
                 />
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("liveChat.sendMessage")}
                   onPress={handleSend}
                   disabled={!inputText.trim() || isLoading}
                   style={[

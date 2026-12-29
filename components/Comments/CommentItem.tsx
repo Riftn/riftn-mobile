@@ -699,7 +699,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
       onAccessibilityAction={handleAccessibilityAction}
     >
       <Animated.View ref={containerRef} collapsable={false} style={[{ flexDirection: "row", paddingVertical: dense ? 6 : 10 }, landStyle, onHide && comment.hiddenByCreator ? { opacity: 0.5 } : null]}>
-        <Pressable onPress={handleUserPress}>
+        <Pressable accessibilityRole="button" accessibilityLabel={displayName} onPress={handleUserPress}>
           {landsNow && (
             <Animated.View
               pointerEvents="none"
@@ -941,7 +941,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
           ) : null}
 
           {comment.gifUrl ? (
-            <Pressable
+            <Pressable accessibilityLabel={t("liveChat.attachGif")}
               onPress={() => setViewing([outsideImage(comment.gifUrl!)])}
               onLongPress={handleLongPress}
               accessibilityRole="imagebutton"

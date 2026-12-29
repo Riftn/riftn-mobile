@@ -221,13 +221,13 @@ export function BuyTokensDial({ packs, value, onChange, owned, balance, price, p
         style={({ pressed }) => ({ marginTop: 4, opacity: busy ? 0.45 : pressed ? 0.85 : 1 })}>
         <View style={{ minHeight: 46, borderRadius: colors.isMinimal ? 0 : 10, paddingHorizontal: 12, alignItems: "center", justifyContent: "center", backgroundColor: colors.activeBg }}>
           <Text style={{ color: colors.activeInk, fontSize: 15, fontWeight: "700", textAlign: "center" }}>
-            {t("tokenPacks.buy", { defaultValue: "Buy {{amount}} Tokens for {{price}}", amount: value.toLocaleString(), price })}
+            {t("tokenPacks.buy", { defaultValue: "Buy {{amount}} tokens for {{price}}", amount: value.toLocaleString(), price })}
           </Text>
         </View>
       </Pressable>
       <Text style={{ color: muted, fontSize: 13, marginTop: 10, textAlign: "center" }}>
         {known && after.tier && !after.grandfathered
-          ? t("tokenPacks.wear", { defaultValue: "You wear the badge while you hold {{amount}} Tokens.", amount: after.currentThreshold >= 1e6 ? formatCount(after.currentThreshold) : after.currentThreshold.toLocaleString() })
+          ? t("tokenPacks.wear", { defaultValue: "You wear the badge while you hold {{amount}} tokens.", amount: after.currentThreshold >= 1e6 ? formatCount(after.currentThreshold) : after.currentThreshold.toLocaleString() })
           : t("tokenPacks.once", { defaultValue: "One payment. It never renews." })}
       </Text>
     </View>

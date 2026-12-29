@@ -135,10 +135,9 @@ const TemplatesSheetComponent: React.FC<TemplatesSheetProps> = ({
             </View>
             <View style={s.headerRow}>
               <View style={s.headerLeft}>
-                <Icon name="Sparkles" size={20} color="#F9FBFF" />
                 <Text style={s.title}>{t('creator.presets')}</Text>
               </View>
-              <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
+              <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
                 <Icon name="X" size={20} color="#6F7174" />
               </TouchableOpacity>
             </View>

@@ -83,7 +83,7 @@ export default function GroupGiftCard({ id, communityId, walletAddress, canTake,
         <View style={{ backgroundColor: colors.activeBg, height: 6, borderRadius: 3, width: `${(gift.taken / gift.people) * 100}%` }} />
       </View>
       {gift.mine ? (
-        <Text style={styles.got}>{t("groupGift.youGot", { share: count(gift.share), defaultValue: "You got {{share}} Tokens" })}</Text>
+        <Text style={styles.got}>{t("groupGift.youGot", { share: count(gift.share), defaultValue: "You got {{share}} tokens" })}</Text>
       ) : !gift.open ? (
         <Text style={styles.over}>
           {gift.taken >= gift.people ? t("groupGift.allTaken", { defaultValue: "Every share is taken" }) : t("groupGift.ended", { defaultValue: "This gift has ended" })}

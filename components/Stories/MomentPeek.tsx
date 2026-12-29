@@ -36,7 +36,7 @@ export function useOpenMoments(address: string | null | undefined) {
       const ready = playable(items ?? []);
       if (!author || !ready.length) {
         refreshMomentPeeks([address]);
-        toastInfo(t("stories.momentEnded", { defaultValue: "That Story has ended" }));
+        toastInfo(t("stories.momentEnded", { defaultValue: "That story has ended" }));
         return;
       }
       const own = !!viewer && viewer === author.address.toLowerCase();
@@ -45,7 +45,7 @@ export function useOpenMoments(address: string | null | undefined) {
         0,
       );
     } catch (e) {
-      toastError(e, t("stories.momentOpenFailed", { defaultValue: "Couldn't open that Story" }));
+      toastError(e, t("stories.momentOpenFailed", { defaultValue: "Couldn't open that story" }));
     } finally {
       busy.current = false;
     }

@@ -172,7 +172,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
           returnKeyType="search"
         />
         {search.length > 0 && (
-          <Pressable onPress={() => setSearch.complete(search, "")} hitSlop={8} accessibilityRole="button">
+          <Pressable accessibilityLabel={t("sidebar.clearSearch")} onPress={() => setSearch.complete(search, "")} hitSlop={8} accessibilityRole="button">
             <Icon name="X" size={15} color="#808089" />
           </Pressable>
         )}

@@ -464,7 +464,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                 {!payGap && <Icon name={icon} size={22} color="#F9FBFF" />}
                 <Text style={s.title}>{payGap ? t('topUp.gapTitle', { defaultValue: 'Pay the missing {{amount}}', amount: Math.ceil(priceDhb - inAppDhb).toLocaleString() }) : title}</Text>
               </View>
-              <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
                 <Icon name="X" size={20} color="#6F7174" />
               </TouchableOpacity>
             </View>

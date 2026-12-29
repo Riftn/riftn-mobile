@@ -369,7 +369,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               {editingMessage.content}
             </Text>
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.cancel")}
             onPress={() => { onCancelEdit(); setText.complete(text, ""); }}
             hitSlop={8}
           >

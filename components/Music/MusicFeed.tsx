@@ -536,7 +536,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
                 autoCorrect={false}
               />
               {search.length > 0 && (
-                <TouchableOpacity onPress={() => setSearch.complete(search, "")} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} onPress={() => setSearch.complete(search, "")} hitSlop={8}>
                   <Icon name="X" size={15} color="rgba(255,255,255,0.4)" />
                 </TouchableOpacity>
               )}

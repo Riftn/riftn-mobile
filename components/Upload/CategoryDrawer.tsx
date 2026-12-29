@@ -124,7 +124,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
               >
                 {categories.length}/{max}
               </Text>
-              <TouchableOpacity onPress={onClose} hitSlop={14}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} hitSlop={14}>
                 <Icon name="X" size={22} color="#9CA3AF" />
               </TouchableOpacity>
             </View>
@@ -167,7 +167,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
               autoCorrect={false}
             />
             {query.length > 0 && (
-              <TouchableOpacity onPress={() => setQuery.complete(query, "")} hitSlop={14}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} onPress={() => setQuery.complete(query, "")} hitSlop={14}>
                 <Icon name="CircleX" size={16} color="#6F7174" />
               </TouchableOpacity>
             )}

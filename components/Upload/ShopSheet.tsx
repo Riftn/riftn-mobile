@@ -136,7 +136,7 @@ export default function ShopSheet({
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" blurIntensity={40}>
       <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
         <Text className="flex-1 text-white text-lg font-bold">{t("upload.shop")}</Text>
-        <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={10}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} activeOpacity={0.7} hitSlop={10}>
           <Icon name="X" size={18} color="#A1A1AA" />
         </TouchableOpacity>
       </View>
@@ -212,7 +212,7 @@ export default function ShopSheet({
             >
               <View className="flex-row items-center justify-between mb-2">
                 <Text className="text-theme-neutrals-400 text-xs">{t("upload.shopLinkN", { n: index + 1 })}</Text>
-                <TouchableOpacity onPress={() => remove(index)} activeOpacity={0.7} hitSlop={10}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")} onPress={() => remove(index)} activeOpacity={0.7} hitSlop={10}>
                   <Icon name="Trash2" size={15} color="#808089" />
                 </TouchableOpacity>
               </View>

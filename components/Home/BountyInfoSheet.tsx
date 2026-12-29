@@ -299,10 +299,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
 
   const renderInfoContent = () => (
     <View style={styles.content}>
-      <View style={styles.headerRow}>
-        <Icon name="Gift" size={18} color="#F9FBFF" />
-        <Text style={styles.headerTitle}>{t("drawers.bountyTitle")}</Text>
-      </View>
+      <Text accessibilityRole="header" style={styles.headerTitle}>{t("drawers.bountyTitle")}</Text>
 
       {claimState.loading ? (
         <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 8 }} />
@@ -382,12 +379,9 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
 
   const renderConfirmContent = () => (
     <View style={styles.content}>
-      <View style={styles.headerRow}>
-        <Icon name="Gift" size={18} color="#F9FBFF" />
-        <Text style={styles.headerTitle}>
-          {t(isViewerClaim ? "bounty.claimViewerTitle" : "bounty.claimCommenterTitle")}
-        </Text>
-      </View>
+      <Text accessibilityRole="header" style={styles.headerTitle}>
+        {t(isViewerClaim ? "bounty.claimViewerTitle" : "bounty.claimCommenterTitle")}
+      </Text>
 
       <View style={styles.detailRow}>
         <Text style={styles.detailLabel}>{t("bounty.rewardType")}</Text>
@@ -513,13 +507,8 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     gap: 8,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 16,
-  },
   headerTitle: {
+    marginBottom: 12,
     color: "#F9FBFF",
     fontSize: 18,
     fontWeight: "700",

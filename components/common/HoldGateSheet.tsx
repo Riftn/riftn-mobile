@@ -131,10 +131,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
         <View style={{ alignItems: "center", paddingTop: 12 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
         </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Icon name="Lock" size={18} color="#fff" />
-          <Text className="text-white text-lg font-semibold">{t("drawers.gatedTitle", { defaultValue: "Gated content" })}</Text>
-        </View>
+        <Text accessibilityRole="header" className="text-white text-lg font-bold">{t("drawers.gatedTitle", { defaultValue: "Gated content" })}</Text>
 
         {needed > 0 && (
           <View

@@ -127,7 +127,7 @@ const CommentRow: React.FC<{
           through the avatars is what says they belong together. */}
       {threadLineAbove && <View style={styles.threadLineAbove} />}
       {threadLineBelow && <View style={styles.threadLineBelow} />}
-      <Pressable
+      <Pressable accessibilityRole="button" accessibilityLabel={comment.username || comment.wallet_address}
         onPress={() => showUserProfile?.(comment.username || comment.wallet_address)}
         style={{ flexShrink: 0 }}
       >

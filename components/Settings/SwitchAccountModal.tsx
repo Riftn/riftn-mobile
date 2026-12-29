@@ -213,7 +213,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
               autoComplete="off"
               className="flex-1 text-white text-sm"
             />
-            <TouchableOpacity onPress={() => setShowPk((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPk ? t("auth.hidePrivateKey") : t("auth.showPrivateKey")} onPress={() => setShowPk((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
               <Icon name={showPk ? "EyeOff" : "Eye"} size={18} color="#9CA3AF" />
             </TouchableOpacity>
           </View>
@@ -239,7 +239,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
             secureTextEntry={!showPw}
             className="flex-1 text-white text-sm"
           />
-          <TouchableOpacity onPress={() => setShowPw((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPw ? t("walletSetup.hidePassword") : t("walletSetup.showPassword")} onPress={() => setShowPw((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
             <Icon name={showPw ? "EyeOff" : "Eye"} size={18} color="#9CA3AF" />
           </TouchableOpacity>
         </View>

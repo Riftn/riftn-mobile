@@ -123,14 +123,14 @@ const PhotoTagSheet: React.FC<Props> = ({ visible, images, initialTags, onClose,
           {images.length > 1 && (
             <>
               {index > 0 && (
-                <Pressable onPress={() => { setIndex(index - 1); setSpot(null); }} hitSlop={8} style={{ position: "absolute", left: 8 }} accessibilityRole="button">
+                <Pressable accessibilityLabel={t("upload.studio.prev")} onPress={() => { setIndex(index - 1); setSpot(null); }} hitSlop={8} style={{ position: "absolute", left: 8 }} accessibilityRole="button">
                   <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)" }}>
                     <Icon name="ChevronLeft" size={18} color="rgba(255,255,255,1)" />
                   </View>
                 </Pressable>
               )}
               {index < images.length - 1 && (
-                <Pressable onPress={() => { setIndex(index + 1); setSpot(null); }} hitSlop={8} style={{ position: "absolute", right: 8 }} accessibilityRole="button">
+                <Pressable accessibilityLabel={t("upload.studio.next")} onPress={() => { setIndex(index + 1); setSpot(null); }} hitSlop={8} style={{ position: "absolute", right: 8 }} accessibilityRole="button">
                   <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)" }}>
                     <Icon name="ChevronRight" size={18} color="rgba(255,255,255,1)" />
                   </View>

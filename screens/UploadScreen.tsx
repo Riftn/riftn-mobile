@@ -3260,7 +3260,7 @@ export default function UploadScreen() {
                 className="flex-row items-center px-2 py-1 rounded-lg bg-theme-neutrals-800 border border-theme-neutrals-700"
               >
                 <Text className="text-white text-xs">{c.charAt(0).toUpperCase() + c.slice(1)}</Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")}
                   onPress={() => removeCategory(c)}
                   className="ml-1"
                 >
@@ -3316,7 +3316,7 @@ export default function UploadScreen() {
                 <Text className="text-white text-xs ml-1">
                   {selectedCommunity.name}
                 </Text>
-                <TouchableOpacity onPress={handleClearCommunity} className="ml-1">
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")} onPress={handleClearCommunity} className="ml-1">
                   <Icon name="CircleX" size={14} color="#6F7174" />
                 </TouchableOpacity>
               </View>
@@ -4170,7 +4170,7 @@ export default function UploadScreen() {
             {!isLiveMode && mediaMode === "audio" && pickedAudio && !isAudioRecording && (
               <ThemePanel className="mt-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 p-4" style={isMinimal ? minimalFlat : undefined}>
                 <View className="flex-row items-center">
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={isAudioPreviewPlaying ? t("audioPost.pause") : t("audioPost.play")}
                     onPress={handleToggleAudioPreview}
                     activeOpacity={0.7}
                     className="w-10 h-10 rounded-xl bg-theme-neutrals-700 items-center justify-center mr-3"
@@ -4242,7 +4242,7 @@ export default function UploadScreen() {
               <ThemePanel className="mt-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 p-4" style={isMinimal ? minimalFlat : undefined}>
                 <View className="flex-row items-center justify-between mb-3">
                   <Text className="text-white font-semibold text-sm">{t("publicChat.poll")}</Text>
-                  <TouchableOpacity onPress={handleTogglePoll} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")} onPress={handleTogglePoll} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                     <Icon name="X" size={16} color="#6F7174" />
                   </TouchableOpacity>
                 </View>
@@ -4274,7 +4274,7 @@ export default function UploadScreen() {
                       />
                     </View>
                     {pollOptions.length > 2 && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")}
                         onPress={() => setPollOptions((prev) => prev.filter((_, i) => i !== idx))}
                         className="ml-2"
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}

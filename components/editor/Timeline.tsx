@@ -248,6 +248,7 @@ function Row(props: {
   muteLabel: string;
   beats: number[];
 }) {
+  const { t } = useTranslation();
   const { track, project, pps, offset, label, onTransition } = props;
   const h = track.kind === "audio" ? AUDIO_ROW_H : ROW_H;
   // This row re-renders on every playhead tick (its offset moves), so what only depends on
@@ -260,6 +261,7 @@ function Row(props: {
     if (!next) return null;
     return (
       <Pressable
+        accessibilityLabel={t("editor.video.transition")}
         key={`tr-${c.id}`}
         onPress={() => onTransition(c.id)}
         hitSlop={8}
@@ -269,7 +271,7 @@ function Row(props: {
         <Icon name="ArrowLeftRight" size={12} color={c.transitionOut ? "#000" : "#fff"} />
       </Pressable>
     );
-  }), [track.kind, clips, project, pps, h, onTransition]);
+  }), [track.kind, clips, project, pps, h, onTransition, t]);
   return (
     <View style={{ height: h + 6, justifyContent: "center" }}>
       <View style={{ position: "absolute", left: offset, top: 3, height: h, width: 1 }}>

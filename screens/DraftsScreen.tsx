@@ -97,7 +97,7 @@ export const DraftItem: React.FC<DraftItemProps> = React.memo(
         </View>
 
         {/* Trash button */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.delete")}
           onPress={handleDelete}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           className="w-9 h-9 items-center justify-center"

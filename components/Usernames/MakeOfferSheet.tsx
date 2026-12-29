@@ -91,7 +91,7 @@ const MakeOfferSheet: React.FC<Props> = ({ username, visible, onClose, isAuthed,
             <Text style={styles.title}>
               {t("profile.makeOffer", { handle: username ? `@${username}` : "" })}
             </Text>
-            <Pressable onPress={onClose} hitSlop={10}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} hitSlop={10}>
               <Icon name="X" size={18} color="#A1A1AA" />
             </Pressable>
           </View>

@@ -126,8 +126,8 @@ export function TopUpAndCreate({ cost, held, icon, prompt, picture, model, detai
       <View className="flex-row items-center justify-between" style={{ minHeight: 32, gap: 12 }}>
         <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 20, fontWeight: "700", flexShrink: 1 }}>
           {view === "models"
-            ? t("topUp.smallerTitle", { defaultValue: "Make it with {{amount}} Tokens", amount: amount(held) })
-            : t("topUp.short", { defaultValue: "{{amount}} Tokens short", amount: missing.toLocaleString() })}
+            ? t("topUp.smallerTitle", { defaultValue: "Make it with {{amount}} tokens", amount: amount(held) })
+            : t("topUp.short", { defaultValue: "{{amount}} tokens short", amount: missing.toLocaleString() })}
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} disabled={paying} onPress={onClose}
           style={{ width: 44, height: 44, marginEnd: -12, alignItems: "center", justifyContent: "center" }}>
@@ -168,7 +168,7 @@ export function TopUpAndCreate({ cost, held, icon, prompt, picture, model, detai
               </Pressable>
             ))}
           </View>
-          {link(t("topUp.keep", { defaultValue: "Add Tokens and keep {{model}}", model: model.name }), () => setView("packs"))}
+          {link(t("topUp.keep", { defaultValue: "Add tokens and keep {{model}}", model: model.name }), () => setView("packs"))}
         </> : <>
           <View style={{ marginTop: 16 }}>
             {row(coins(t("tokenPacks.have", { defaultValue: "You have {{amount}}", amount: amount(held) })),

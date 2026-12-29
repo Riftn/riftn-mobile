@@ -115,7 +115,7 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress }) => {
   if (!imageUri) return <View style={{ width: size, height: size, backgroundColor: "#262626" }} />;
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="imagebutton" accessibilityLabel={item.title || item.minterDisplayName || item.minterUsername}
       activeOpacity={0.85}
       onPress={handlePress}
       style={{ width: size, height: size, backgroundColor: "#262626" }}
@@ -735,7 +735,7 @@ const FeedScreen = () => {
 
       {!isGridView && (
         <View style={[styles.floatingButtonContainer, { bottom: insets.bottom }]}>
-          <TouchableOpacity activeOpacity={0.8} onPress={toggleViewMode} style={styles.floatingButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("profile.viewGrid")} activeOpacity={0.8} onPress={toggleViewMode} style={styles.floatingButton}>
             <View style={[styles.floatingButtonFill, styles.floatingButtonSurface]}>
               <View style={styles.glassOverlay} />
               <Icon name="LayoutGrid" size={18} color="#FFFFFF" />

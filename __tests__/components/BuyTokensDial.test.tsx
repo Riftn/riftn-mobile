@@ -65,7 +65,7 @@ test("counts what a pack makes, with a short clip for the smallest", () => {
 
 test("names the badge the pack unlocks, and moves a stop at a time", () => {
   const on = show(10000, 520);
-  expect(texts()).toEqual(expect.arrayContaining(["You get the Crab badge", "14,480 more for Ghost Lobster", "Buy 10,000 Tokens for $9.99"]));
+  expect(texts()).toEqual(expect.arrayContaining(["You get the Crab badge", "14,480 more for Ghost Lobster", "Buy 10,000 tokens for $9.99"]));
   view.root.findByProps({ accessibilityRole: "adjustable" }).props.onAccessibilityAction({ nativeEvent: { actionName: "increment" } });
   expect(on.change).toHaveBeenCalledWith(25000);
 });

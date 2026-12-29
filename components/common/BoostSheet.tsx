@@ -196,10 +196,7 @@ export default function BoostSheet({
     <>
     <GlassModal visible={visible && !buyOpen} onClose={onClose} presentation="bottom" dragFromContent>
       <View className="px-5 pb-8 pt-4" style={{ flexShrink: 1 }}>
-        <View className="mb-4 flex-row items-center gap-2">
-          <Icon name="Zap" size={20} color="#fff" />
-          <Text className="text-lg font-semibold text-white">{t("superpowers.screenTitle")}</Text>
-        </View>
+        <Text accessibilityRole="header" className="mb-4 text-lg font-bold text-white">{t("superpowers.screenTitle")}</Text>
 
         {isLoading ? (
           <PageContentSkeleton section shape="controls" style={{ paddingHorizontal: 0, paddingVertical: 12 }} />

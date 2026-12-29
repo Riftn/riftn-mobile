@@ -134,8 +134,7 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%" scrollable>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Icon name={isChannel ? "Megaphone" : "Users"} size={20} color="#fff" />
-            <Text style={styles.title}>
+            <Text accessibilityRole="header" style={styles.title}>
               {kind === "group"
                 ? t("communities.newChat.newGroup", { defaultValue: "New group" })
                 : isChannel

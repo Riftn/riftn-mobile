@@ -221,7 +221,7 @@ export default function DaoScreen() {
                 <Text style={styles.balance}>{formatDhb(data?.totalBalance ?? 0)} <DhbCoin size={24} /></Text>
               )}
             </View>
-            <Pressable onPress={() => refetch()} hitSlop={8} style={styles.iconBtn}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("common.refresh")} onPress={() => refetch()} hitSlop={8} style={styles.iconBtn}>
               <Icon name="RefreshCw" size={16} color="#A1A1AA" />
             </Pressable>
           </View>

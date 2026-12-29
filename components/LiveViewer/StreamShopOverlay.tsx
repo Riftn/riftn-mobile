@@ -272,7 +272,7 @@ function CheckoutSheetInner({
             <Text className="text-white font-semibold text-base flex-1 mr-3" numberOfLines={1}>
               {quote?.variantLabel ? `${listing.title} · ${quote.variantLabel}` : listing.title}
             </Text>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} hitSlop={10}>
               <X size={20} color="#a1a1aa" />
             </TouchableOpacity>
           </View>
@@ -425,7 +425,7 @@ function ProductSheet({
           <DrawerSurface />
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white font-bold text-lg">{t("liveShop.title")}</Text>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} hitSlop={10}>
               <X size={20} color="#a1a1aa" />
             </TouchableOpacity>
           </View>
@@ -516,7 +516,7 @@ const StreamShopOverlay = memo(function StreamShopOverlay({ tokenId }: Props) {
           >
             <Text className="text-[#09090B] text-xs font-semibold">{t("commandCentre.buy")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")}
             onPress={() => setDismissedId(activePinned.id)}
             hitSlop={8}
             className="ml-1.5 w-6 h-6 items-center justify-center"

@@ -1061,7 +1061,7 @@ const LiveStageModal: React.FC = () => {
                 />
                 <CharCount style={{ color: "rgba(255,255,255,0.6)", fontSize: 11, marginTop: 2, alignSelf: "flex-end" }} length={ttsText.length} max={500} />
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("liveChat.sendMessage")}
                 onPress={sendSpeech}
                 disabled={isTtsGenerating || !ttsText.trim()}
                 style={{

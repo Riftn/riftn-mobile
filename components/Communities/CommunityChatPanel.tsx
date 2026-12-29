@@ -325,7 +325,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
       {/* Club layout: picture on the left, name and time on one line, the
           words straight on the page with no bubble. A Bubble colour picked
           for this chat still fills your own lines. */}
-      <Pressable onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
+      <Pressable accessibilityRole="button" accessibilityLabel={displayName} onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
         <Avatar uri={avatarUrl} size={36} name={displayName} />
       </Pressable>
 

@@ -544,7 +544,7 @@ export default function PostInfoScreen() {
               <Text style={styles.value} numberOfLines={1}>{creatorName}</Text>
               <Text style={styles.muted} numberOfLines={1}>{personHandle({ username: post.mintername })}</Text>
             </View>
-            <Pressable onPress={() => copy(minter)} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("common.copy")} onPress={() => copy(minter)} hitSlop={8}>
               <Icon name="Copy" size={18} color="rgba(255,255,255,0.6)" />
             </Pressable>
           </Pressable>

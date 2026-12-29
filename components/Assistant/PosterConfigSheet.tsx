@@ -466,10 +466,9 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
           </View>
           <View style={s.headerRow}>
             <View style={s.headerLeft}>
-              <Icon name="Palette" size={20} color="#F9FBFF" />
               <Text style={s.title}>{t('assistant.dehubPoster')}</Text>
             </View>
-            <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
+            <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
               <Icon name="X" size={20} color="#A1A1AA" />
             </TouchableOpacity>
           </View>

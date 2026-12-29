@@ -131,10 +131,7 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
     <GlassModal visible={visible} onClose={onClose} onBack={step > 1 ? back : undefined} presentation="bottom" maxHeight="90%" blurIntensity={40}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 16 }}>
         <View style={{ gap: 4 }}>
-          <View className="flex-row items-center" style={{ gap: 8 }}>
-            <Icon name="Handshake" size={18} color="#D4D4D8" />
-            <Text className="text-white text-lg font-bold">{t("conversation.commonGround.title")}</Text>
-          </View>
+          <Text accessibilityRole="header" className="text-white text-lg font-bold">{t("conversation.commonGround.title")}</Text>
           <Text className="text-theme-neutrals-400 text-xs">{t("conversation.commonGround.sheetHint")}</Text>
         </View>
 

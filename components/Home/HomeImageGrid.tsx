@@ -145,7 +145,7 @@ const GridItem = memo<GridItemProps>(({ item, index, size, onPress, store, rowKe
   if (!imageUri) return <View style={[styles.tile, { width: size, height: size, backgroundColor: fill }]} />;
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="imagebutton" accessibilityLabel={item.title || item.minterDisplayName || item.minterUsername}
       activeOpacity={0.85}
       onPress={handlePress}
       style={[styles.tile, { width: size, height: size, backgroundColor: fill }]}

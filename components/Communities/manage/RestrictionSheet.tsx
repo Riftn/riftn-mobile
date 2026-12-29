@@ -140,8 +140,7 @@ export function RestrictionSheet({
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%" scrollable>
           <View style={styles.sheet}>
             <View style={styles.header}>
-              <Icon name={isMute ? "VolumeX" : "Ban"} size={18} color={isMute ? "#D4D4D8" : "#F4F4F5"} />
-              <Text style={styles.title} numberOfLines={1}>
+              <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>
                 {title}
               </Text>
               <TouchableOpacity

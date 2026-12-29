@@ -308,7 +308,7 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
 
     return (
       <View className="flex-row items-center px-4 py-3">
-        <TouchableOpacity activeOpacity={0.6} onPress={handlePress}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} activeOpacity={0.6} onPress={handlePress}>
           <Avatar uri={avatarUrl} size={48} name={displayName} />
         </TouchableOpacity>
 
@@ -1316,7 +1316,7 @@ const FollowListScreen: React.FC = () => {
                   onBlur={searchMaterial.onBlur}
               />
               {searchQuery.length > 0 && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")}
                   onPress={() => setSearchQuery.complete(searchQuery, "")}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >

@@ -91,7 +91,7 @@ const HistoryItem = memo<{
           )}
         </View>
       </View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.delete")}
         onPress={() => onDelete(item)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         style={s.deleteBtn}

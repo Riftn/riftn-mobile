@@ -544,7 +544,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     {smsRowDescription ? <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{smsRowDescription}</Text> : null}
                   </View>
                 </TouchableOpacity>
-                <CustomSwitch
+                <CustomSwitch accessibilityLabel={t('settings.smsNotifications')}
                   value={prefs.smsEnabled && smsReady}
                   onValueChange={(v) => updatePrefs({ smsEnabled: v })}
                   disabled={!smsReady}

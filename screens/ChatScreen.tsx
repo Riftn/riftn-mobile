@@ -2586,7 +2586,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const openPeerMoments = useOpenMoments(peer.address);
   const LeftHeader = useMemo(
     () => (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={peer.displayName || peer.username}
         activeOpacity={0.8}
         onPress={() => {
           if (peerMoment) {

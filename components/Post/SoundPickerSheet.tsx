@@ -599,7 +599,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
               )}
               <Text style={styles.title}>{picked ? t("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : t("upload.addSound")}</Text>
             </View>
-            <TouchableOpacity onPress={closePicker} disabled={uploading} hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={closePicker} disabled={uploading} hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}>
               <Icon name="X" size={24} color="#fff" />
             </TouchableOpacity>
           </View>
@@ -751,7 +751,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                 autoCorrect={false}
               />
               {searchText.length > 0 && (
-                <TouchableOpacity onPress={() => setSearchText.complete(searchText, "")} hitSlop={CLEAR_SLOP}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} onPress={() => setSearchText.complete(searchText, "")} hitSlop={CLEAR_SLOP}>
                   <Icon name="CircleX" size={18} color="#6F7174" />
                 </TouchableOpacity>
               )}
@@ -872,6 +872,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
     paddingHorizontal: 8,
+    marginHorizontal: -8,
     borderRadius: 10,
     marginBottom: 2,
   },

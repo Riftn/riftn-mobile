@@ -93,7 +93,7 @@ export function CommunityPinBar({ pins, colors, canUnpin, seenAt, onJump, onUnpi
       <Pressable testID="pin-list" hitSlop={10} onPress={onOpenList} accessibilityLabel={t("communities.chatPanel.allPins", { defaultValue: "All pinned messages" })}>
         <Icon name="List" size={14} color={colors.mutedForeground} />
       </Pressable>
-      <Pressable testID="pin-collapse" hitSlop={10} onPress={() => setCollapsed((c) => !c)} accessibilityState={{ expanded: !collapsed }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("communities.chatPanel.pinnedMessages")} testID="pin-collapse" hitSlop={10} onPress={() => setCollapsed((c) => !c)} accessibilityState={{ expanded: !collapsed }}>
         <Icon name={collapsed ? "ChevronDown" : "ChevronUp"} size={14} color={colors.mutedForeground} />
       </Pressable>
       {canUnpin && (

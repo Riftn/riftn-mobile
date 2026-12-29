@@ -393,7 +393,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
           {showCreator && creator && (
             <View className="flex-row items-baseline mt-1">
               {avatarUrl ? (
-                <TouchableOpacity activeOpacity={0.7} onPress={handlePressAvatar}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={creator} activeOpacity={0.7} onPress={handlePressAvatar}>
                   <SmartImage
                     source={{ uri: avatarUrl }}
                     recyclingKey={avatarUrl}

@@ -216,7 +216,7 @@ function RepostShareSheetComponent({
         </View>
 
         {onViewQuotes && onViewReposts && (
-        <View style={[styles.lists, { borderRadius: radius }]}>
+        <View style={styles.lists}>
           <Pressable
             onPress={() => later(onViewQuotes)}
             accessibilityRole="button"
@@ -225,7 +225,7 @@ function RepostShareSheetComponent({
           >
             <Icon name="Quote" size={18} color={TEXT} />
             <Text style={styles.listLabel}>{t("feedCard.viewQuotes")}</Text>
-            <Text style={styles.listCount}>{formatCompactNumber(quoteCount)}</Text>
+            {quoteCount > 0 ? <Text style={styles.listCount}>{formatCompactNumber(quoteCount)}</Text> : null}
             <Icon name="ChevronRight" size={16} color={MUTED} />
           </Pressable>
           <View style={styles.listDivider} />
@@ -237,7 +237,7 @@ function RepostShareSheetComponent({
           >
             <Icon name="Repeat2" size={18} color={TEXT} />
             <Text style={styles.listLabel}>{t("feedCard.viewReposts")}</Text>
-            <Text style={styles.listCount}>{formatCompactNumber(repostCount)}</Text>
+            {repostCount > 0 ? <Text style={styles.listCount}>{formatCompactNumber(repostCount)}</Text> : null}
             <Icon name="ChevronRight" size={16} color={MUTED} />
           </Pressable>
         </View>
@@ -252,8 +252,8 @@ function RepostShareSheetComponent({
 const styles = StyleSheet.create({
   grabWrap: { alignItems: "center", paddingTop: 10, paddingBottom: 2 },
   grab: { width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
-  body: { paddingHorizontal: 14, paddingBottom: 18 },
-  title: { color: TEXT, fontSize: 18, fontWeight: "700", paddingTop: 8, paddingBottom: 12, paddingHorizontal: 2 },
+  body: { paddingHorizontal: 16, paddingBottom: 18 },
+  title: { color: TEXT, fontSize: 18, fontWeight: "700", paddingTop: 8, paddingBottom: 12 },
   tiles: { flexDirection: "row", gap: 8 },
   bigTile: { flex: 1, padding: 12, backgroundColor: CHIP, borderWidth: 1, borderColor: LINE },
   tileHead: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -265,7 +265,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     paddingTop: 16,
     paddingBottom: 8,
-    paddingHorizontal: 2,
   },
   // Four to a row, so no name is cut short.
   targets: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
@@ -281,8 +280,8 @@ const styles = StyleSheet.create({
   },
   glyph: { color: TEXT, fontSize: 19, fontWeight: "800" },
   targetLabel: { color: "#D4D4D8", fontSize: 11.5 },
-  lists: { marginTop: 16, borderWidth: 1, borderColor: LINE, overflow: "hidden" },
-  listRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 13 },
+  lists: { marginTop: 12 },
+  listRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48 },
   listLabel: { flex: 1, color: TEXT, fontSize: 15, fontWeight: "700" },
   listCount: { color: MUTED, fontSize: 14, fontWeight: "700" },
   listDivider: { height: StyleSheet.hairlineWidth, backgroundColor: LINE },

@@ -126,7 +126,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")}
           onPress={() => detach.mutate(product.listing_id)}
           disabled={detach.isPending}
           hitSlop={8}
@@ -170,7 +170,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
                     {adding ? t("common.done") : t("live.shopAdd")}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setOpen(false)} hitSlop={10}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={() => setOpen(false)} hitSlop={10}>
                   <X size={20} color="#a1a1aa" />
                 </TouchableOpacity>
               </View>

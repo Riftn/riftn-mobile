@@ -78,7 +78,7 @@ const SettingsSearchBar: React.FC<{
           }}
         />
         {open ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")}
             onPress={() => setQuery('')}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
