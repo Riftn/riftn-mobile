@@ -34,8 +34,17 @@ export const GAME_FACTS: Record<string, GameFacts> = {
 /** A game nobody has described yet still turns up in a search. */
 export const factsOf = (id: string): GameFacts => GAME_FACTS[id] ?? { genre: 'casual', ways: ['single'], added: '' };
 
+// Keep same-day releases in catalog order, independent of creator groups.
+const catalog = Object.keys(GAME_FACTS);
+export function newestFirst(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a === 'square') return 1;
+  if (b === 'square') return -1;
+  return factsOf(b).added.localeCompare(factsOf(a).added) || catalog.indexOf(a) - catalog.indexOf(b);
+}
+
 export interface Look { query: string; way: Way | null; genre: Genre | null; creator: string | null; sort: Sort }
-export const ANY: Look = { query: '', way: null, genre: null, creator: null, sort: 'street' };
+export const ANY: Look = { query: '', way: null, genre: null, creator: null, sort: 'newest' };
 
 export interface Findable { id: string; title: string; line: string; creator: string; handle?: string; words: string }
 
@@ -51,6 +60,6 @@ export function findGames<T>(games: readonly T[], read: (game: T) => Findable, {
     return typed.every((word) => all.includes(word));
   });
   if (sort === 'name') rows.sort((a, b) => a.about.title.localeCompare(b.about.title));
-  if (sort === 'newest') rows.sort((a, b) => factsOf(b.about.id).added.localeCompare(factsOf(a.about.id).added));
+  if (sort === 'newest') rows.sort((a, b) => newestFirst(a.about.id, b.about.id));
   return rows.map(({ game }) => game);
 }
