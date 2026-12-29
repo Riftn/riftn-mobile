@@ -14,6 +14,10 @@ jest.mock('react-native', () => ({
   Linking: { openURL: jest.fn(async () => true) }, useWindowDimensions: () => ({ width: 390, height: 844 }),
 }));
 jest.mock('@react-native-async-storage/async-storage', () => ({ __esModule: true, default: { getItem: jest.fn(async () => null), setItem: jest.fn(async () => undefined) } }));
+jest.mock('react-native-svg', () => ({
+  __esModule: true, default: 'Svg', Circle: 'Circle', Defs: 'Defs', LinearGradient: 'LinearGradient',
+  Path: 'Path', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop',
+}));
 jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'Animated.View' }, FadeOut: { duration: () => undefined } }));
@@ -86,19 +90,35 @@ it('opens the games and people the street names on the app\'s own screens', asyn
 it('waits with a way back, and keeps its buttons off the bottom bar', async () => {
   await open();
   expect(all('WebView')[0].props.source.uri).toContain('?top=0&bottom=80&');
-  expect(all('ButtonLoader')).toHaveLength(1);
+  expect(all('ButtonLoader')).toHaveLength(0);
+  expect(all('Svg')).toHaveLength(1);
   act(() => { all('Pressable').find((node) => node.props.accessibilityLabel === 'common.goBack')!.props.onPress(); });
   expect(mockBack).toHaveBeenCalledTimes(1);
   say('arcade:ready');
+  expect(all('Svg')).toHaveLength(0);
   expect(all('ButtonLoader')).toHaveLength(0);
 });
 
 it('steps back once the street lights itself, and keeps the way out', async () => {
   await open();
+  const page = all('WebView')[0];
   say('arcade:lights');
+  expect(all('Svg')).toHaveLength(0);
+  expect(all('WebView')[0]).toBe(page);
   expect(all('ButtonLoader')).toHaveLength(0);
   act(() => { all('Pressable').find((node) => node.props.accessibilityLabel === 'common.goBack')!.props.onPress(); });
   expect(mockBack).toHaveBeenCalledTimes(1);
+});
+
+it('restores moonlight on renderer recovery without starting a second street', async () => {
+  await open();
+  say('arcade:lights');
+  say('arcade:ready');
+  act(() => { all('WebView')[0].props.onRenderProcessGone(); });
+  expect(all('Svg')).toHaveLength(1);
+  expect(all('WebView')).toHaveLength(1);
+  say('arcade:lights');
+  expect(all('Svg')).toHaveLength(0);
 });
 
 it('only listens to its own page', async () => {
@@ -117,15 +137,25 @@ it('remembers who prefers the list, and has a way back to the street', async () 
   expect(all('WebView')).toHaveLength(1);
 });
 
-it('shows the list, and no way back, when the street cannot run or takes too long', async () => {
+it('allows a retry after a transient failure without saving a list preference', async () => {
   await open();
   say('arcade:list');
   expect(all('WebView')).toHaveLength(0);
   expect(AsyncStorage.setItem).not.toHaveBeenCalled();
-  expect(all('PrimaryButton').some((node) => node.props.title === 'arcade.walkStreet')).toBe(false);
-  act(() => tree.unmount());
-  await open();
+  act(() => { all('PrimaryButton').find((node) => node.props.title === 'arcade.walkStreet')!.props.onPress(); });
+  expect(all('WebView')).toHaveLength(1);
   act(() => { jest.advanceTimersByTime(21_000); });
+  expect(all('WebView')).toHaveLength(0);
+});
+
+it('allows time for the first frame after the lights appear but bounds the wait', async () => {
+  await open();
+  act(() => { jest.advanceTimersByTime(15_000); });
+  say('arcade:lights');
+  act(() => { jest.advanceTimersByTime(10_000); });
+  expect(all('WebView')).toHaveLength(1);
+  say('arcade:lights');
+  act(() => { jest.advanceTimersByTime(11_000); });
   expect(all('WebView')).toHaveLength(0);
 });
 

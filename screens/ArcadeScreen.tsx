@@ -226,7 +226,6 @@ const ArcadeScreen = () => {
   const { showUserProfile } = useUserProfileSheet();
   const kids = useKidsModeLock();
   const [view, setView] = React.useState<"street" | "list" | null>(null);
-  const [able, setAble] = React.useState(true);
   const [squareOpen, setSquareOpen] = React.useState(false);
   React.useEffect(() => {
     let left = false;
@@ -258,21 +257,21 @@ const ArcadeScreen = () => {
     navigation.setOptions({ animation: "fade" });
     requestAnimationFrame(() => requestAnimationFrame(() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })));
   };
-  if (view === null) return <StreetWait onBack={leave} />;
+  if (view === null) return <StreetWait moonlight onBack={leave} />;
   return (
     <View style={styles.screen}>
-      {view === "street" && able ? (
+      {view === "street" ? (
         <ArcadeStreet
           kids={kids}
           covered={squareOpen}
           onBack={leave}
           onHome={throughPortal}
           onList={() => choose("list")}
-          onFailed={() => setAble(false)}
+          onFailed={() => setView("list")}
           onGame={openPlace}
           onPerson={openPerson}
         />
-      ) : <ArcadeShelves squareOpen={squareOpen} onSquare={() => setSquareOpen(true)} onStreet={able ? () => choose("street") : undefined} />}
+      ) : <ArcadeShelves squareOpen={squareOpen} onSquare={() => setSquareOpen(true)} onStreet={() => choose("street")} />}
       {squareOpen && <SquareWorld onLeave={() => setSquareOpen(false)} />}
     </View>
   );

@@ -16,6 +16,9 @@ import SmartImage from '../common/SmartImage';
 import Icon from '../ui/Icon';
 import { Tick } from '../ui/TickRow';
 import { PageSection } from '../page/PageKit';
+import { SettingsToggleRow } from '../Settings/SettingsPrimitives';
+import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
+import { markForMint } from '../../hooks/useConverterMint';
 import { toastError, toastInfo } from '../../libs';
 import {
   previewPodcastFeed,
@@ -84,7 +87,7 @@ const EpisodeRow = memo(function EpisodeRow({ episode, checked, onToggle }: {
   );
 });
 
-const PodcastImportSection: React.FC = () => {
+const PodcastImportSection: React.FC<{ onQueued?: () => void }> = ({ onQueued }) => {
   const { t } = useTranslation();
 
   const [feedUrl, setFeedUrl] = useSurfaceDraft("components/Converter/PodcastImportSection.tsx:feedUrl", '');
@@ -92,6 +95,7 @@ const PodcastImportSection: React.FC = () => {
   const [preview, setPreview] = useState<PodcastPreview | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
+  const [mint, setMint] = useState(false);
   const [importing, setImporting] = useState(false);
   const [results, setResults] = useState<{ guid: string; title: string; state: 'queued' | 'skipped' }[]>([]);
 
@@ -157,6 +161,9 @@ const PodcastImportSection: React.FC = () => {
           state: job.jobId ? 'queued' : 'skipped',
         })),
       );
+      if (DIGITAL_PURCHASES_ENABLED && mint) await markForMint(res.jobs.flatMap(job => (job.jobId ? [job.jobId] : [])));
+      setMint(false);
+      onQueued?.();
       toastInfo(t('converter.toastQueued'));
       setSelected(new Set());
     } catch (err) {
@@ -164,7 +171,7 @@ const PodcastImportSection: React.FC = () => {
     } finally {
       setImporting(false);
     }
-  }, [feedUrl, ownershipConfirmed, preview, selected, t]);
+  }, [feedUrl, mint, onQueued, ownershipConfirmed, preview, selected, t]);
 
   const canFetch = !fetching && !!feedUrl.trim();
   const canImport = !importing && selected.size > 0 && ownershipConfirmed;
@@ -260,6 +267,13 @@ const PodcastImportSection: React.FC = () => {
                 <Tick checked={ownershipConfirmed} />
                 <Text className="flex-1 text-theme-neutrals-400 text-sm">{t('converter.ownership')}</Text>
               </Pressable>
+
+              {/* The iPhone app can't mint (App Store 3.1.1). */}
+              {DIGITAL_PURCHASES_ENABLED && (
+                <View className="-mx-4">
+                  <SettingsToggleRow icon="Coins" label={t('postInfo.mintPost')} value={mint} onValueChange={setMint} />
+                </View>
+              )}
 
               <Pressable
                 onPress={() => void handleImport()}
