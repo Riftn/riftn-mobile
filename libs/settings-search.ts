@@ -97,6 +97,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
 
   // Notifications
   { tab: 'notifications', anchor: 'master-controls', label: 'Master controls', labelKey: 'settings.masterControls', keywords: 'push in-app enable disable all' },
+  { tab: 'notifications', anchor: 'notify-read-button', label: 'Mark all read button', labelKey: 'notifications.readButton', keywords: 'clear all notifications thumb double check left right' },
   { tab: 'notifications', anchor: 'muted-notification-accounts', label: 'Muted accounts', labelKey: 'notifications.mutedAccounts', keywords: 'alerts unmute silence muted users accounts' },
   { tab: 'notifications', anchor: 'notify-engagement', label: 'Engagement', labelKey: 'settings.categoryEngagement', keywords: 'likes reactions comments replies' },
   { tab: 'notifications', anchor: 'notify-liked-request-completion', label: 'Notify me when a liked request is completed.', labelKey: 'settings.notifyLikedRequestCompletion', keywords: 'build feature shipped request alert' },

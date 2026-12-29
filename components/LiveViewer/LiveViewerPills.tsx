@@ -50,6 +50,8 @@ interface Props {
    * pause and a tag that turns white when the viewer is behind live.
    */
   liveTag?: React.ReactNode;
+  /** Subtitles over the picture. Left out for a live that has none. Memoised by the caller. */
+  captions?: { on: boolean; onToggle: () => void } | null;
 }
 
 const two = (n: number) => (n < 10 ? "0" + n : String(n));
@@ -97,6 +99,7 @@ const LiveViewerPills: React.FC<Props> = ({
   faces,
   onOpenAudience,
   liveTag,
+  captions,
 }) => {
   const { t } = useTranslation();
   /* Reused keys, not new ones: these five words are already translated
@@ -167,6 +170,20 @@ const LiveViewerPills: React.FC<Props> = ({
         ) : null}
       </ScrollView>
       <View style={styles.counters}>
+        {captions ? (
+          <Pressable
+            onPress={captions.onToggle}
+            hitSlop={{ top: 9, bottom: 9, left: 8, right: 4 }}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: captions.on }}
+            accessibilityLabel={t("stages.subtitles")}
+            testID="live-captions-button"
+          >
+            <Pill>
+              <Icon name="Captions" size={18} color={captions.on ? "#fff" : "rgba(255,255,255,0.6)"} strokeWidth={2} />
+            </Pill>
+          </Pressable>
+        ) : null}
         {(giftTotal ?? 0) > 0 ? (
           <Pill>
             <DhbCoin size={11} />

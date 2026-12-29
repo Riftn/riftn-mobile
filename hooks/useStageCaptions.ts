@@ -58,6 +58,10 @@ export interface StageCaptionLine {
 const SHOW_KEY = "dehub.stage.captions.show";
 const LANG_KEY = "dehub.stage.captions.lang";
 const SEND_KEY = "dehub.stage.captions.send";
+/** Over a live they start off: a live is only listened to while somebody reads it. */
+const LIVE_SHOW_KEY = "dehub.live.captions.show";
+let showLive = false;
+let showLivePicked = false;
 let show = true;
 let sending = true;
 let sendPicked = false;
@@ -78,10 +82,11 @@ const subscribe = (cb: () => void) => {
     subs.delete(cb);
   };
 };
-AsyncStorage.multiGet([SHOW_KEY, LANG_KEY, SEND_KEY])
-  .then(([[, s], [, l], voice]) => {
+AsyncStorage.multiGet([SHOW_KEY, LANG_KEY, SEND_KEY, LIVE_SHOW_KEY])
+  .then(([[, s], [, l], voice, live]) => {
     // A choice made while storage is loading wins over the old saved value.
     if (!showPicked && s !== null) show = s === "1";
+    if (!showLivePicked && live?.[1]) showLive = live[1] === "1";
     if (!sendPicked && voice?.[1]) sending = voice[1] === "1";
     if (pickedLanguage === undefined) {
       pickedLanguage = l === SOURCE_LANGUAGE ? null : validLanguage(l) ? l : undefined;
@@ -100,6 +105,13 @@ i18n.on?.("languageChanged", () => {
 });
 
 export const useShowCaptions = () => useSyncExternalStore(subscribe, () => show);
+export const useShowLiveCaptions = () => useSyncExternalStore(subscribe, () => showLive);
+export function setShowLiveCaptions(value: boolean) {
+  showLivePicked = true;
+  showLive = value;
+  AsyncStorage.setItem(LIVE_SHOW_KEY, value ? "1" : "0").catch(() => {});
+  emit();
+}
 export const useCaptionLanguage = () => useSyncExternalStore(subscribe, () => language);
 /** Whether my own voice is subtitled while I speak. On until switched off, as on web. */
 export const useSendCaptions = () => useSyncExternalStore(subscribe, () => sending);

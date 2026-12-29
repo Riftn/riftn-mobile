@@ -93,6 +93,9 @@ import type { TranslateToggle } from "../ui/TranslateButton";
 import { StreamChatRewards } from "../LiveViewer/StreamChatRewards";
 import LiveViewerChat, { colorForUser, type ChatActivity, type ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
 import LiveChatFlyer from "../LiveViewer/LiveChatFlyer";
+import LiveCaptionLine from "../LiveViewer/LiveCaptionLine";
+import { useLiveCaptions } from "../../hooks/useLiveCaptions";
+import { setShowLiveCaptions } from "../../hooks/useStageCaptions";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
@@ -2386,6 +2389,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return () => { show.remove(); hide.remove(); };
   }, []);
 
+  // Subtitles, for the live this person is actually watching.
+  const behindLive = useCallback(() => timeshift.snapshot()?.behind ?? 0, [timeshift]);
+  const captions = useLiveCaptions(streamId, !!isPlayable && isLiveEffective && !isEndedEffective && !isPausedEffective && !roomPreview, behindLive);
+  const captionsKey = useMemo(
+    () => (captions.offered ? { on: captions.on, onToggle: () => setShowLiveCaptions(!captions.on) } : null),
+    [captions.offered, captions.on],
+  );
+
   // No pause or skip buttons on the picture: one tap pauses or plays, a
   // double tap on the left or right of the middle jumps back or forward.
   // Taps above or below the middle still clear or restore the screen.
@@ -3308,6 +3319,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 faces={audienceFaces}
                 onOpenAudience={() => setAudienceOpen(true)}
                 liveTag={isPlayable ? liveTimeshiftTag : undefined}
+                captions={captionsKey}
               />
 
               {!!originalId && (
@@ -3405,6 +3417,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           </>
         )}
 
+        {captions.offered ? (
+          <LiveCaptionLine
+            text={keysUp ? null : captions.line?.text ?? null}
+            bottom={chromeHidden || panelWidth ? Math.max(insets.bottom + 8, 16) + 40 : bottomPadding + (barHeight ?? 0) + chatHeight + 8}
+          />
+        ) : null}
         {/* Floating Reaction Bubbles - right side */}
         <ReactionOverlay flow={reactionFlow} counterFor={streamId || undefined} />
 
