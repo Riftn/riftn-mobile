@@ -57,6 +57,9 @@ export function drawOrder(widgets: OverlayWidget[]): OverlayWidget[] {
     .map(({ widget }) => widget);
 }
 
+/** A long thin goal bar (size XS) draws as one line of text over a hairline of a track. */
+export const isSlimGoal = (width: number, height: number) => height > 0 && width / height >= 9;
+
 /** Store only the usual frame fractions so manual sizing and existing layouts still work. */
 export function tipGoalSizes(widget: OverlayWidget | null, portrait: boolean) {
   if (!widget || widget.kind !== "goal_bar" || widget.settings?.metric === "followers") return [];
@@ -64,11 +67,11 @@ export function tipGoalSizes(widget: OverlayWidget | null, portrait: boolean) {
   const rect = rectFor(widget, portrait);
   // Text and track scale with height. Leave room for the title and both amounts.
   const dimensions = portrait
-    ? [[0.76, 0.075], [0.84, 0.09], [0.92, 0.105], [1, 0.12]]
-    : [[0.6, 0.2], [0.72, 0.24], [0.84, 0.28], [0.96, 0.32]];
+    ? [[0.56, 0.034], [0.76, 0.075], [0.84, 0.09], [0.92, 0.105], [1, 0.12]]
+    : [[0.42, 0.07], [0.6, 0.2], [0.72, 0.24], [0.84, 0.28], [0.96, 0.32]];
 
   return dimensions.map(([w, h], index) => ({
-    label: ["S", "M", "L", "XL"][index],
+    label: ["XS", "S", "M", "L", "XL"][index],
     selected: rect.w === w && rect.h === h,
     rect: {
       w,

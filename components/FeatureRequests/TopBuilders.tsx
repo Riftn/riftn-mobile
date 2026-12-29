@@ -21,7 +21,7 @@ import Avatar from "../common/Avatar";
 import AccountBadge from "../common/AccountBadge";
 import { ThemeIcon } from "../page/PageKit";
 import { getAvatarUrl } from "../../libs/misc";
-import { useFlatStyles } from "../page/openPage";
+import { useFlatCards } from "../page/openPage";
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { getAccountProfile, getAccountSummaries } from "../../services/user.service";
@@ -267,7 +267,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const base = compact ? 3 : SHOWN;
   const [visible, setVisible] = useState(base);
   const { skin, theme } = useAppTheme();
-  const { flat: boxless } = useFlatStyles();
+  const { flat: boxless } = useFlatCards();
   // Scroller: 8pt corners, and the pick is filled on an inner view because the
   // theme paints a pressable's own fill.
   const flat = theme === "scroller" ? skin : null;

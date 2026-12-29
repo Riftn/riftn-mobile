@@ -20,6 +20,7 @@ import type { CoAuthorUser } from "../../libs/coAuthors";
 import { avatarRadius } from "../../libs/avatar-shape";
 import NameBadge from "../common/NameBadge";
 import { PostShopButton } from "./PostShopButton";
+import { FeedFollowButton } from "./FeedFollowButton";
 
 const ICON_GREY = "#6F7174";
 /** Grey sinks into a theme's picture, so there the corner icons are drawn as light as the row below. */
@@ -62,6 +63,8 @@ export interface FeedCardHeaderProps {
   /** Where the lit bolt goes for a viewer who cannot boost this post. */
   onBoostedPress?: () => void;
   isHidden?: boolean;
+  /** On a feed post: shows the follow icon for people the viewer doesn't follow. */
+  onFollowChange?: (following: boolean, pending?: boolean) => void;
   /** People who made the post with its creator and said yes to it. */
   coAuthors?: CoAuthorUser[];
 }
@@ -128,6 +131,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   boosted,
   onBoostedPress,
   isHidden,
+  onFollowChange,
   coAuthors,
 }) => {
   usePerfProbe("CardHeader");
@@ -244,6 +248,21 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
         }}
       >
         {isHidden && <Icon name="EyeOff" size={16} color={iconColor} />}
+        {onFollowChange && !postPage && address ? (
+          <FeedFollowButton
+            address={address}
+            name={displayName}
+            size={HEADER_ICON_SIZE}
+            color={iconColor}
+            pad={HEADER_ICON_PAD}
+            shopTokenId={shopTokenId}
+            dotsSpace={BOOST_END_SPACE}
+            iconSpace={14 - 8 - 2 * HEADER_ICON_PAD}
+            boosted={boosted}
+            drop={CORNER_ICON_DROP}
+            onFollowChange={onFollowChange}
+          />
+        ) : null}
         {shopTokenId != null && (
           <PostShopButton tokenId={shopTokenId}>
             {(open) => (

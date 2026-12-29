@@ -83,3 +83,13 @@ export function useFlatStyles() {
     chosen: open ? OPEN_CHOSEN : undefined,
   };
 }
+
+/**
+ * The cards a screen draws itself, without their box on every flat page: light
+ * System and Immersive too, which keep their pills and their solid chips.
+ */
+export function useFlatCards() {
+  const page = useFlatPage();
+  const { row, flat } = useFlatStyles();
+  return { row: row ?? (page ? OPEN_ROW : undefined), flat: flat ?? (page ? OPEN_FLAT : undefined) };
+}

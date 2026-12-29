@@ -123,8 +123,8 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
                 (i < pin.length
                   ? 'bg-white'
                   : i < PIN_MIN
-                    ? 'bg-theme-neutrals-600'
-                    : 'bg-theme-neutrals-800')
+                    ? 'bg-white/35'
+                    : 'bg-white/15')
               }
             />
           ))}

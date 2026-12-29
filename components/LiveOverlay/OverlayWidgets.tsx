@@ -31,6 +31,7 @@ import { useLiveAudience } from "../../hooks/useLiveAudience";
 import type { LiveAudience } from "../../services/live.service";
 import { tierFromGift } from "../../config/gift-tiers";
 import { getAvatarUrl } from "../../libs/misc";
+import { isSlimGoal } from "../../libs/live-overlay/layout";
 import { setting, type OverlayKind } from "../../libs/live-overlay/registry";
 import type { OverlayStats } from "../../libs/live-overlay/types";
 import {
@@ -266,26 +267,34 @@ function GoalBar({ settings, stats, box }: WidgetProps) {
   const value = base + delta;
   const reached = value >= target;
   const progress = Math.min(1, value / target);
-  const font = box.height * 0.22;
+  // Size XS: one line of text over a slim track.
+  const slim = isSlimGoal(box.width, box.height);
+  const font = box.height * (slim ? 0.42 : 0.22);
   const [trackWidth, setTrackWidth] = useState(0);
 
   return (
-    <Glass radius={box.height * 0.26} shadow={false} style={{ flex: 1, justifyContent: "center", paddingHorizontal: box.height * 0.24 }}>
+    <Glass radius={box.height * (slim ? 0.3 : 0.26)} shadow={false} style={{ flex: 1, justifyContent: "center", paddingHorizontal: box.height * (slim ? 0.42 : 0.24) }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
         {/* Two lines and tighter tracking so a short goal name is never cut to a few letters. */}
-        <Eyebrow size={box.height * 0.15} lines={2} style={{ flexShrink: 1, minWidth: 0, letterSpacing: box.height * 0.15 * 0.06 }}>
-          {reached ? t("liveOverlay.goalReached") : title}
-        </Eyebrow>
-        <Text style={{ color: "#fff", fontWeight: "800", fontSize: font, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
-          {Math.floor(value).toLocaleString()} / {target.toLocaleString()}{" "}
-          {metric === "tips" ? <DhbCoin size={Math.max(10, font)} /> : t("liveOverlay.followersUnit")}
+        {slim ? (
+          <Text style={{ flexShrink: 1, minWidth: 0, color: "rgba(255,255,255,0.72)", fontWeight: "600", fontSize: box.height * 0.4, lineHeight: box.height * 0.48 }} numberOfLines={1}>
+            {reached ? t("liveOverlay.goalReached") : title}
+          </Text>
+        ) : (
+          <Eyebrow size={box.height * 0.15} lines={2} style={{ flexShrink: 1, minWidth: 0, letterSpacing: box.height * 0.15 * 0.06 }}>
+            {reached ? t("liveOverlay.goalReached") : title}
+          </Eyebrow>
+        )}
+        <Text style={{ color: "#fff", fontWeight: "800", flexShrink: 0, fontSize: font, lineHeight: slim ? box.height * 0.5 : undefined, fontVariant: ["tabular-nums"] }} numberOfLines={1}>
+          {formatCount(Math.floor(value))} / {formatCount(target)}{" "}
+          {metric === "tips" ? <DhbCoin size={slim ? font : Math.max(10, font)} /> : t("liveOverlay.followersUnit")}
         </Text>
       </View>
       <View
         onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
         style={{
-          marginTop: box.height * 0.11,
-          height: box.height * 0.18,
+          marginTop: box.height * (slim ? 0.09 : 0.11),
+          height: box.height * (slim ? 0.12 : 0.18),
           borderRadius: 999,
           backgroundColor: "rgba(255,255,255,0.07)",
           boxShadow: "inset 0px 1px 2px rgba(0,0,0,0.55)",

@@ -78,6 +78,7 @@ import {
   type VisualizerStyle,
 } from "./AudioVisualizers";
 import AudioDeckView, { type AudioDeckControls } from "./AudioDeck";
+import { AudioRow } from "./AudioRow";
 
 /* ─── Constants ─────────────────────────────────────────────── */
 // Matches FeedVideoPlayer's AUTOPLAY_DELAY: how long a card must stay visible
@@ -605,6 +606,8 @@ export interface AudioPostPlayerProps {
   flushTop?: boolean;
   /** The artist's picture, on the record's label when the song has no cover. */
   labelUrl?: string;
+  /** One short row for the feed (see AudioRow); a tap on its cover or title opens the post. */
+  row?: { onOpen?: () => void };
   /** Draws the Music page's deck instead of a card (see AudioDeck). */
   deck?: AudioDeckControls;
 }
@@ -625,6 +628,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   postPage = false,
   flushTop = false,
   labelUrl,
+  row,
   deck,
 }) => {
   const { t } = useTranslation();
@@ -1371,6 +1375,25 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const onFullLayout = useCallback((e: LayoutChangeEvent) => {
     if (e.nativeEvent.layout.width > 0) setFullHeight(Math.round(e.nativeEvent.layout.height));
   }, []);
+
+  if (row) {
+    return (
+      <AudioRow
+        title={resolvedTitle}
+        cover={(artworkUrl && !artworkUrl.split('?')[0].endsWith('/placeholder.svg') ? artworkUrl : undefined) || labelUrl}
+        seed={seed}
+        position={position}
+        light={isLight}
+        playing={shownPlaying}
+        loading={shownLoading}
+        playGlyph={(color) => <StudioPlayGlyph playing={shownPlaying} color={color} />}
+        time={fmtDuration(shownPlaying || shownTime > 0 ? shownTime : shownDuration)}
+        onPlay={handlePlayPause}
+        onOpen={row.onOpen}
+        seekable={(wave) => <ScrubSurface surface={compactSurface}>{wave}</ScrubSurface>}
+      />
+    );
+  }
 
   if (compact) {
     return (

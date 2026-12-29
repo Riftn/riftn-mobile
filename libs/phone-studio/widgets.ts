@@ -17,6 +17,7 @@
  * spin_wheel, poll, subathon_timer, points_board, streamer_level, tip_jar.
  */
 import { tierFromGift } from "../../config/gift-tiers";
+import { formatCount } from "../format-count";
 import { drawOrder, rectFor } from "../live-overlay/layout";
 import { isAlertKind, setting, type OverlayKind } from "../live-overlay/registry";
 import type { OverlayControls, OverlayRect, OverlayStats, OverlayWidget } from "../live-overlay/types";
@@ -413,7 +414,7 @@ export class WidgetBoard {
         return {
           type: "goal",
           title: reached ? t("liveOverlay.goalReached") : setting(settings, "title", ""),
-          value: `${formatNumber(value)} / ${formatNumber(target)}`,
+          value: `${formatCount(Math.floor(value))} / ${formatCount(target)}`,
           unit: metric === "followers" ? t("liveOverlay.followersUnit") : undefined,
           coin: metric === "tips",
           progress: Math.min(1, value / target),

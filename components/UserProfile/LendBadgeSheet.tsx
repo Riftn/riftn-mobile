@@ -16,7 +16,7 @@ import { View, Text, Image, TouchableOpacity, ActivityIndicator } from 'react-na
 import PageContentSkeleton from '../common/PageContentSkeleton';
 import { useTranslation } from 'react-i18next';
 import GlassModal from '../ui/GlassModal';
-import Icon from '../ui/Icon';
+import SheetTitle from '../ui/SheetTitle';
 import {
   useBadgeDelegations,
   useGrantDelegation,
@@ -74,13 +74,8 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
       maxHeight="80%"
       blurIntensity={50}
     >
-      <View className="pb-4 pt-3 px-4">
-        <View className="flex-row items-center mb-3">
-          <Icon name="Award" size={18} color="#fff" />
-          <Text className="text-white text-[15px] font-medium ml-2">
-            {t('settings.badgeDelegation')}
-          </Text>
-        </View>
+      <SheetTitle>{t('settings.badgeDelegation')}</SheetTitle>
+      <View className="pb-4 pt-1 px-5">
 
         {isLoading || !data ? (
           <PageContentSkeleton section count={2} style={{ paddingHorizontal: 0, paddingVertical: 12 }} />

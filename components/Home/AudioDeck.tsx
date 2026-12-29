@@ -42,32 +42,32 @@ const BARS = 64;
 const WAVE_HEIGHT = 44;
 
 /** The song's shape on a middle line; the played part in full ink. */
-const DeckWave = memo(({ seed, position, ink }: { seed: string; position: SharedValue<number>; ink: string }) => {
+export const DeckWave = memo(({ seed, position, ink, bars: count = BARS, height = WAVE_HEIGHT }: { seed: string; position: SharedValue<number>; ink: string; bars?: number; height?: number }) => {
   const [width, setWidth] = useState(0);
   const bars = useMemo(() => {
-    const peaks = generateBars(seed, BARS);
-    const shaped = peaks.map((peak, i) => peak * (0.1 + 0.9 * Math.pow(Math.sin((Math.PI * i) / (BARS - 1)), 0.8)));
+    const peaks = generateBars(seed, count);
+    const shaped = peaks.map((peak, i) => peak * (0.1 + 0.9 * Math.pow(Math.sin((Math.PI * i) / (count - 1)), 0.8)));
     const low = Math.min(...shaped);
     const span = Math.max(0.01, Math.max(...shaped) - low);
     return shaped.map((v) => 0.14 + (0.86 * (v - low)) / span);
-  }, [seed]);
+  }, [seed, count]);
   const played = useAnimatedStyle(() => ({ width: Math.max(0, Math.min(1, position.value)) * width }));
-  const slot = width / BARS;
+  const slot = width / count;
   const row = (opacity: number) => (
-    <View style={{ width, height: WAVE_HEIGHT, flexDirection: "row", alignItems: "center", opacity }}>
+    <View style={{ width, height, flexDirection: "row", alignItems: "center", opacity }}>
       {bars.map((bar, i) => (
         <View key={i} style={{ width: slot, alignItems: "flex-start" }}>
-          <View style={{ width: Math.max(2, slot * 0.55), height: Math.max(3, bar * WAVE_HEIGHT), borderRadius: 2, backgroundColor: ink }} />
+          <View style={{ width: Math.max(2, slot * 0.55), height: Math.max(3, bar * height), borderRadius: 2, backgroundColor: ink }} />
         </View>
       ))}
     </View>
   );
   return (
-    <View pointerEvents="none" style={{ height: WAVE_HEIGHT }} onLayout={(e) => { const next = e.nativeEvent.layout.width; if (next > 0) setWidth(next); }}>
+    <View pointerEvents="none" style={{ height }} onLayout={(e) => { const next = e.nativeEvent.layout.width; if (next > 0) setWidth(next); }}>
       {width > 0 && (
         <>
           {row(0.36)}
-          <Animated.View style={[styles.played, played]}>{row(1)}</Animated.View>
+          <Animated.View style={[styles.played, { height }, played]}>{row(1)}</Animated.View>
         </>
       )}
     </View>

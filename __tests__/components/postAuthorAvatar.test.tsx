@@ -60,6 +60,7 @@ jest.mock('../../hooks/useIsUserLive', () => ({
 jest.mock('../../libs/openLiveTarget', () => ({ openLiveTarget: jest.fn() }));
 jest.mock('../../components/common/CoAuthorBits', () => ({ CoAuthorAvatarBadge: () => null, CoAuthorNames: () => null }));
 jest.mock('../../components/Home/PostShopButton', () => ({ PostShopButton: () => null }));
+jest.mock('../../components/Home/FeedFollowButton', () => ({ FeedFollowButton: () => null }));
 jest.mock('../../components/Stories/MomentPeek', () => ({
   MomentAvatarOutline: jest.fn(() => null),
   useFaceMoment: jest.fn(() => null),

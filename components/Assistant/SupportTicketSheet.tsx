@@ -209,15 +209,17 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="88%">
       <View style={s.header}>
-        <TouchableOpacity
-          onPress={composing ? () => setComposing(false) : onClose}
-          hitSlop={8}
-          activeOpacity={0.7}
-          accessibilityRole="button"
-          accessibilityLabel={composing ? t('support.backToTickets') : t('support.title')}
-        >
-          <Icon name={composing ? 'ArrowLeft' : 'LifeBuoy'} size={18} color={OPEN_COLOR} />
-        </TouchableOpacity>
+        {composing && (
+          <TouchableOpacity
+            onPress={() => setComposing(false)}
+            hitSlop={8}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={t('support.backToTickets')}
+          >
+            <Icon name="ArrowLeft" size={18} color={OPEN_COLOR} />
+          </TouchableOpacity>
+        )}
         <View style={s.headerText}>
           <Text style={s.title}>{composing ? t('support.newTicket') : t('support.title')}</Text>
           {composing ? <Text style={s.subtitle}>{t('support.newTicketHint')}</Text> : null}
@@ -348,12 +350,10 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
   },
   headerText: { flex: 1 },
   title: { color: '#F9FBFF', fontSize: 18, fontWeight: '700' },
-  subtitle: { color: '#6F7174', fontSize: 12, marginTop: 2 },
+  subtitle: { color: '#A1A1AA', fontSize: 12, marginTop: 2 },
   body: { maxHeight: 520 },
   bodyContent: { padding: 16, paddingBottom: 24 },
   newTicket: {

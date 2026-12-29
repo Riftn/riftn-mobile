@@ -105,7 +105,7 @@ import { getAuthToken } from "../libs/auth.utils";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useAppTheme } from "../context/ThemeContext";
 import { useMetaGrey } from "../theme/metaGrey";
-import { useFlatStyles } from "../components/page/openPage";
+import { useFlatCards, useFlatStyles } from "../components/page/openPage";
 import { themePageIcon } from "../theme/pageIcons";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
@@ -337,7 +337,7 @@ const PromptVideoPreview: React.FC<{ uri: string }> = ({ uri }) => {
 const BoardSkeleton: React.FC<{ count?: number; below?: boolean }> = ({ count = 3, below = false }) => {
   useRouteBusy(!below);
   const { skin } = useAppTheme();
-  const flatCard = useFlatStyles().row;
+  const flatCard = useFlatCards().row;
   return (
     <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.boardSkeleton}>
       {Array.from({ length: count }, (_, i) => (
@@ -425,7 +425,7 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
   const metaGrey = useMetaGrey();
   // The usual grey sinks into the scenery behind the card.
   const cardIcon = skin?.quiet ?? "#808089";
-  const flatCard = useFlatStyles().row;
+  const flatCard = useFlatCards().row;
   const user = useUser() as any;
   const { showUserProfile } = useUserProfileSheet();
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
@@ -1028,7 +1028,7 @@ const PromptComposer: React.FC<{
   const user = useUser();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
-  const { flat: boxless } = useFlatStyles();
+  const { flat: boxless } = useFlatCards();
   const expansion = usePromptExpansion(description, setDescription, () => toastWarning(t("conversation.coach.rewriteFailed")));
   const valid = description.trim().length > 0 && description.length <= DESC_MAX && !expansion.busy;
   const addSpoken = useCallback((spoken: string) => {
@@ -1212,7 +1212,9 @@ function FeatureRequestsBoard() {
   const { isMinimal, skin, theme: themeName } = useAppTheme();
   const scroller = themeName === "scroller";
   // Scroller fills the picked chip, like every other filter row there.
-  const { flat } = useFlatStyles();
+  const { flat } = useFlatCards();
+  // Dark pages write these two as words, light ones keep a soft key.
+  const wordKeys = !!useFlatStyles().flat;
   // Flat pages and Scroller share the title row and underlined tabs of every
   // other page. The rest keep the head on one pane.
   const sharedHead = scroller || !!flat;
@@ -1837,7 +1839,7 @@ function FeatureRequestsBoard() {
               onPress={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
               style={styles.mineFilter}
             >
-              <FilterBox bare={!!flat} neutral={!skin || mineOnly} style={[styles.searchFilter, mineOnly && !flat && (scroller ? chipOn : styles.searchFilterActive)]}>
+              <FilterBox bare={wordKeys} neutral={!skin || mineOnly} style={[styles.searchFilter, mineOnly && !wordKeys && (scroller ? chipOn : styles.searchFilterActive)]}>
                 <Text numberOfLines={1} style={[styles.searchFilterText, scroller && mineOnly && chipTextOn]}>
                   {t("features.myRequests", "My prompts")}
                 </Text>
@@ -1851,7 +1853,7 @@ function FeatureRequestsBoard() {
             onPress={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
             style={styles.savedFilter}
           >
-            <FilterBox bare={!!flat} neutral={!skin || savedOnly} style={[styles.searchFilter, savedOnly && !flat && (scroller ? chipOn : styles.searchFilterActive)]}>
+            <FilterBox bare={wordKeys} neutral={!skin || savedOnly} style={[styles.searchFilter, savedOnly && !wordKeys && (scroller ? chipOn : styles.searchFilterActive)]}>
               <Text numberOfLines={1} style={[styles.searchFilterText, scroller && savedOnly && chipTextOn]}>
                 {t("buildSaved.chip")}
               </Text>
