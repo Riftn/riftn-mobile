@@ -9,7 +9,10 @@ import { WITHHELD_GAMES } from "../../config/arcade-games";
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import StreetWait, { STREET_NIGHT } from "./StreetWait";
 
-const PAGE = "https://riftn.com/arcade/street";
+const ORIGIN = "https://riftn.com";
+const PAGE = `${ORIGIN}/arcade/street`;
+// Android WebMessageListener reports the source origin. Older bridges send the page URL.
+const fromStreet = (url: string) => url === ORIGIN || url === ORIGIN + "/" || url === PAGE || url.startsWith(PAGE + "?");
 /** A connection too slow for the street gets the list instead. */
 const PATIENCE_MS = 20_000;
 
@@ -40,15 +43,19 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
   failed.current = onFailed;
 
   useEffect(() => {
-    if (ready) return;
+    // A real progress event gives the renderer one fresh deadline. Repeated
+    // messages cannot keep a stalled page alive. Pause while off screen.
+    if (ready || !focused || covered) return;
     const timer = setTimeout(() => failed.current(), PATIENCE_MS);
     return () => clearTimeout(timer);
-  }, [ready, attempt]);
+  }, [ready, attempt, lit, focused, covered]);
 
   // Leaving a game puts you back outside its building.
   const showing = focused && !covered;
   useEffect(() => {
-    if (showing) page.current?.injectJavaScript("window.dispatchEvent(new Event('arcade:outside'));true;");
+    page.current?.injectJavaScript(showing
+      ? "window.dispatchEvent(new Event('arcade:outside'));true;"
+      : "window.dispatchEvent(new Event('blur'));true;");
   }, [showing]);
 
   const said = (message: string) => {
@@ -78,7 +85,7 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
         onHttpError={onFailed}
         onContentProcessDidTerminate={() => { setReady(false); setLit(false); page.current?.reload(); }}
         onRenderProcessGone={() => { setReady(false); setLit(false); setAttempt((n) => n + 1); }}
-        originWhitelist={["https://riftn.com"]}
+        originWhitelist={[ORIGIN]}
         onShouldStartLoadWithRequest={({ url }) => url === address || url === "about:blank"}
         contentInsetAdjustmentBehavior="never"
         overScrollMode="never"
@@ -86,7 +93,7 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onList, on
         scrollEnabled={false}
         setSupportMultipleWindows={false}
         onMessage={({ nativeEvent: { url, data: message } }) => {
-          if (url.startsWith(PAGE) && typeof message === "string") said(message);
+          if (typeof url === "string" && fromStreet(url) && typeof message === "string") said(message);
         }}
       />
       {!ready && (
