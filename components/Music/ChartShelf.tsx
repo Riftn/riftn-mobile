@@ -274,7 +274,7 @@ function ChartShelf<S extends string>({
         <View style={styles.empty}>
           <Text style={styles.emptyText}>
             {query
-              ? searchingMore ? t("explorePage.searching", { defaultValue: "Searching..." }) : t("explorePage.noResults", { defaultValue: "No results found" })
+              ? searchingMore ? t("explorePage.searching", { defaultValue: "Searching…" }) : t("explorePage.noResults", { defaultValue: "No results found" })
               : emptyText}
           </Text>
         </View>

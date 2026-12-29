@@ -99,7 +99,7 @@ export function CharactersTab({ onUse }: { onUse: (character: UserCharacter) => 
       ]} />
       {(inFilter.length > 4 || !!needle) && (
         <TextInput value={search} onChangeText={setSearch} onFocus={searchField.onFocus} onBlur={searchField.onBlur}
-          placeholder={t('copy.ca569b663bd7', { defaultValue: 'Search characters…' })} accessibilityLabel={t('copy.ca569b663bd7', { defaultValue: 'Search characters…' })}
+          placeholder={t('copy.ca569b663bd7', { defaultValue: 'Search characters' })} accessibilityLabel={t('copy.ca569b663bd7', { defaultValue: 'Search characters' })}
           placeholderTextColor="#a1a1aa" style={[{ borderRadius: 10 }, searchField.surface]} className="mx-4 mt-1 min-h-11 px-4 text-theme-neutrals-100" />
       )}
       {query.isLoading ? <PageContentSkeleton /> : query.isLoadingError ? (

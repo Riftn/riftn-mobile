@@ -73,7 +73,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => 
         )}
         {item.followers !== undefined && parseFollowLists((item as any).customs).showCounts && (
           <Text style={{ color: "#8B8D90", fontSize: 12, marginTop: 2 }}>
-            {formatCompactNumber(item.followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
+            {formatCompactNumber(item.followers)}{countWord(_copy("copy.916a8b871759", { defaultValue: " followers" }), item.followers)}</Text>
         )}
       </View>
       <Icon name="ChevronRight" size={16} color="#6F7174" />
@@ -219,6 +219,7 @@ import { personName } from "../../libs/person-name";
 import { StyleSheet } from "react-native";
 import { holdPerson } from "../../libs/item-menu";
 import NameBadge from "../common/NameBadge";
+import { countWord } from '../../libs/count-word';
 
 export const RepostTab = memo(RepostTabComponent);
 export default RepostTab;

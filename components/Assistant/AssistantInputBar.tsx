@@ -141,7 +141,7 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
         {glass.frost}
         <TextInput
           style={[s.input, { height: Math.min(Math.max(21, height), maxInputHeight) }]}
-          placeholder={placeholder ?? (attachedImage ? _copy("copy.413880aa438d", { defaultValue: "Describe your edits…" }) : _copy("copy.ff918d248470", { defaultValue: "Ask me anything..." }))}
+          placeholder={placeholder ?? (attachedImage ? _copy("copy.413880aa438d", { defaultValue: "Describe your edits" }) : _copy("copy.ff918d248470", { defaultValue: "Ask me anything…" }))}
           placeholderTextColor="#8B8D90"
           value={field.text}
           onChangeText={field.onChangeText}

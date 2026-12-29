@@ -398,7 +398,7 @@ function NotePage({ entry, onSend, onTyping, gestures }: { entry: NoteEntry; onS
     // The note's words ride along, so the chat shows what was answered.
     onSend(note.text ? `📝 “${note.text}”\n${reply}` : reply);
   };
-  const replyLabel = t("notes.replyTo", { defaultValue: "Reply to {{name}}…", name });
+  const replyLabel = t("notes.replyTo", { defaultValue: "Reply to {{name}}", name });
   const chipLabel = words.isLoading
     ? t("stories.translating", { defaultValue: "Translating…" })
     : words.isTranslated
@@ -643,7 +643,7 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
             blurOnSubmit
             returnKeyType="done"
             onSubmitEditing={share}
-            placeholder={t("notes.placeholder", { defaultValue: "Share a thought…" })}
+            placeholder={t("notes.placeholder", { defaultValue: "Share a thought" })}
             placeholderTextColor="rgba(255,255,255,0.55)"
             selectionColor={WHITE}
             style={[{ alignSelf: "stretch", padding: 0, borderWidth: 0, color: WHITE, fontSize: size, minHeight: text ? undefined : HINT_ROOM * size, textAlignVertical: "center", lineHeight: Math.round(size * 1.18), fontWeight: "800", textAlign: "center" }, WORD_SHADOW, NO_OUTLINE]}

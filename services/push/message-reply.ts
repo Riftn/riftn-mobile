@@ -42,7 +42,7 @@ export async function registerMessageReplyCategory(): Promise<void> {
   const copy = {
     reply: translateCopy('quickReply.reply', { defaultValue: 'Reply' }),
     send: translateCopy('quickReply.send', { defaultValue: 'Send' }),
-    placeholder: translateCopy('quickReply.placeholder', { defaultValue: 'Write a reply…' }),
+    placeholder: translateCopy('quickReply.placeholder', { defaultValue: 'Write a reply' }),
     hiddenPreview: translateCopy('quickReply.hiddenPreview', { defaultValue: 'New message on Riftn' }),
   };
   const key = JSON.stringify(copy);

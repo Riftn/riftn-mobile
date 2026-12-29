@@ -214,7 +214,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
     : isScheduled
       ? _copy("copy.e8df30b3017f", { defaultValue: "Chat will open when live" })
       : !isLive
-        ? _copy("copy.489ef3352bdf", { defaultValue: "Waiting for stream..." })
+        ? _copy("copy.489ef3352bdf", { defaultValue: "Waiting for stream…" })
         : !chatEnabled
           ? _copy("copy.7acfdcb49adf", { defaultValue: "Chat is disabled" })
           : blockedReason === "banned"

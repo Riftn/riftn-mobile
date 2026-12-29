@@ -219,7 +219,7 @@ const ProfileArrangeSheet: React.FC<ProfileArrangeSheetProps> = ({ visible, onCl
             style={[styles.button, styles.buttonMain, (saving || state !== "ready" || rows.length === 0) && styles.disabled]}
           >
             <Text className="text-black text-sm font-semibold" numberOfLines={1}>
-              {saving ? t("profile.arrange.saving", "Saving...") : t("profile.arrange.save", "Save order")}
+              {saving ? t("profile.arrange.saving", "Saving…") : t("profile.arrange.save", "Save order")}
             </Text>
           </Pressable>
         </View>}

@@ -48,6 +48,7 @@ export function applyLayoutDirection(_lang: string): boolean {
 
 import en from './locales/en.json';
 import { fillMissingPluralForms } from './plural-fallback';
+import { sayOne } from './one-count';
 
 import { shortenCounterPlaceholder } from '../libs/format-count';
 const STORAGE_KEY = 'user-preferred-language';
@@ -409,6 +410,12 @@ i18n.use({
     return value;
   },
 });
+i18n.use({
+  type: 'postProcessor', name: 'oneCount',
+  process(value: string, _keys: string[], options: { lng?: unknown }) {
+    return sayOne(value, typeof options.lng === 'string' ? options.lng : i18n.language || 'en', options);
+  },
+});
 // The navigator and account sync wait only for the local preference and
 // cached core copy. Downloading new language packs never holds up startup.
 let languageSettled = false;
@@ -510,7 +517,7 @@ i18n.use(initReactI18next).init({
   },
   lng: 'en',
   fallbackLng: 'en',
-  postProcess: ['featurePacks'],
+  postProcess: ['featurePacks', 'oneCount'],
   react: { bindI18nStore: 'added' },
   interpolation: {
     escapeValue: false,

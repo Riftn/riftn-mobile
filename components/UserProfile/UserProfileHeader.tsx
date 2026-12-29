@@ -61,6 +61,7 @@ import { PinnedCommunityWash } from "../Communities/PinnedCommunityStage";
 import ProfileFieldsList, { type ProfileField } from "../Profile/ProfileFieldsList";
 import ProfileExperience from "../Profile/ProfileExperience";
 import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalTime";
+import { countWord } from '../../libs/count-word';
 
 const GLASS_GRADIENT: [string, string, string] = [
   "rgba(255,255,255,0.20)",
@@ -599,7 +600,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               >
                 <Text style={{ fontSize: 14, lineHeight: 20 }}>
                   <Text className="text-white font-bold">{formatCount(followersItem.value)}</Text>
-                  <Text className="text-zinc-400"> {t("profile.followers")}</Text>
+                  <Text className="text-zinc-400"> {countWord(t("profile.followers"), followersItem.value)}</Text>
                 </Text>
               </TouchableOpacity>
             )}

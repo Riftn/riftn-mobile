@@ -80,8 +80,8 @@ const GroupCallModal: React.FC = () => {
       ? t("calls.isCalling", { name: caller.name, defaultValue: "{{name}} is calling" })
       : isRinging
         ? currentCall?.group_id === PUBLIC_CHAT_CALL_ID
-          ? t("calls.waitingForPeople", { defaultValue: "Waiting for people to join..." })
-          : t("calls.callingGroup", { defaultValue: "Ringing the group..." })
+          ? t("calls.waitingForPeople", { defaultValue: "Waiting for people to join…" })
+          : t("calls.callingGroup", { defaultValue: "Ringing the group…" })
         : t("calls.connecting");
     return (
       <CallStage peer={stagePeer} onRequestClose={minimize} onCorner={isIncoming ? undefined : minimize}>

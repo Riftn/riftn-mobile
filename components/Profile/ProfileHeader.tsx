@@ -93,6 +93,7 @@ import { PinnedCommunityWash } from "../Communities/PinnedCommunityStage";
 import ProfileFieldsList from "./ProfileFieldsList";
 import ProfileExperience from "./ProfileExperience";
 import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalTime";
+import { countWord } from '../../libs/count-word';
 
 // Minimal header buttons: no glass slab, just a 1px outline, and a 44pt box so
 // losing the padded pill does not shrink the tap target.
@@ -713,7 +714,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 <Text className="text-white font-bold">
                   {formatCount(followersCount)}
                 </Text>
-                <Text className="text-zinc-400"> {t("profile.followers")}</Text>
+                <Text className="text-zinc-400"> {countWord(t("profile.followers"), followersCount)}</Text>
               </Text>
             </TouchableOpacity>
             </>}

@@ -185,7 +185,7 @@ interface CommentSectionProps {
    * Must be stable; it is an effect dependency.
    */
   onDirtyChange?: (dirty: boolean) => void;
-  /** Composer hint for a new top-level comment; Shorts says "Say something...". */
+  /** Composer hint for a new top-level comment; Shorts says "Say something". */
   placeholder?: string;
 }
 

@@ -284,7 +284,7 @@ export default function MessageBannerHost() {
               autoFocus
               value={text}
               onChangeText={setText}
-              placeholder={t("quickReply.placeholder", { defaultValue: "Write a reply…" })}
+              placeholder={t("quickReply.placeholder", { defaultValue: "Write a reply" })}
               placeholderTextColor={muted}
               style={[styles.input, { color: ink, backgroundColor: wash, borderColor: hairline }]}
               multiline

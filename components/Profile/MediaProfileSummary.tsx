@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { formatCount } from "../../libs/format-count";
+import { countWord } from '../../libs/count-word';
 
 export const ProfilePins = React.createContext<React.ReactNode>(null);
 
@@ -40,7 +41,7 @@ export default function MediaProfileSummary(props: Props) {
   const stat = (label: string, value?: number, onPress?: () => void) => value == null ? null : (
     <Pressable disabled={!onPress} onPress={onPress} style={styles.stat}>
       <Text style={styles.value}>{formatCount(value)}</Text>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.caption}>{label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.caption}>{countWord(label, value)}</Text>
     </Pressable>
   );
   const line = [
@@ -56,7 +57,7 @@ export default function MediaProfileSummary(props: Props) {
           <Pressable key={item.key} disabled={!press} onPress={press} hitSlop={{ top: 12, bottom: 12 }}>
             <Text style={styles.lineText}>
               {index > 0 && "  ·  "}
-              <Text style={styles.lineValue}>{formatCount(item.value!)}</Text> {item.label}
+              <Text style={styles.lineValue}>{formatCount(item.value!)}</Text> {countWord(item.label, item.value)}
             </Text>
           </Pressable>
         );

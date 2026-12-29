@@ -395,7 +395,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 8, marginBottom: 8, borderRadius: 16, backgroundColor: isLight ? '#0000000D' : '#FFFFFF12' }}>
               <TextInput testID="saved-message-input" accessibilityLabel={title} multiline maxLength={4000}
                 value={draft} editable={!sending} onChangeText={setDraft}
-                placeholder={t('dm.messagePlaceholder', { defaultValue: 'Message…' })}
+                placeholder={t('dm.messagePlaceholder', { defaultValue: 'Message' })}
                 placeholderTextColor={MUTED}
                 style={{ flex: 1, minHeight: 44, maxHeight: 128, paddingHorizontal: 8, fontSize: 16, color: INK }} />
               <TouchableOpacity testID="send-saved-message" accessibilityRole="button"

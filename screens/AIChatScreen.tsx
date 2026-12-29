@@ -2318,7 +2318,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
                 <View style={s.typingBubble}>
                   <ThinkingDots />
                   <Text style={s.typingText}>
-                    {activeTools.length > 0 ? describeTools(activeTools) : _copy("copy.b4739a4f0865", { defaultValue: "Thinking..." })}
+                    {activeTools.length > 0 ? describeTools(activeTools) : _copy("copy.b4739a4f0865", { defaultValue: "Thinking…" })}
                   </Text>
                 </View>
               </Animated.View>

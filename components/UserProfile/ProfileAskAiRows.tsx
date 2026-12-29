@@ -122,7 +122,7 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
           submitBehavior="submit"
           onSubmitEditing={submit}
           returnKeyType="send"
-          placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}…' })}
+          placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}' })}
           placeholderTextColor="rgba(255,255,255,0.4)"
           style={{ flex: 1, color: "#fff", fontSize: 14 }}
         />
