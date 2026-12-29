@@ -1,0 +1,29 @@
+diff --git a/node_modules/react-native-gesture-handler/src/handlers/gestures/GestureDetector/useMountReactions.ts b/node_modules/react-native-gesture-handler/src/handlers/gestures/GestureDetector/useMountReactions.ts
+index 61190d2..75ac84d 100644
+--- a/node_modules/react-native-gesture-handler/src/handlers/gestures/GestureDetector/useMountReactions.ts
++++ b/node_modules/react-native-gesture-handler/src/handlers/gestures/GestureDetector/useMountReactions.ts
+@@ -1,4 +1,4 @@
+-import { transformIntoHandlerTags } from '../../utils';
++import { handlerIDToTag } from '../../handlersRegistry';
+ import { MountRegistry } from '../../../mountRegistry';
+ import { AttachedGestureState } from './types';
+ import { useEffect } from 'react';
+@@ -8,12 +8,15 @@ function shouldUpdateDetector(
+   relation: GestureRef[] | undefined,
+   gesture: { handlerTag: number }
+ ) {
+-  if (relation === undefined) {
++  // Every detector on every kept page is asked this each time any gesture
++  // mounts, so it compares in place instead of building two lists per question.
++  if (relation === undefined || relation.length === 0) {
+     return false;
+   }
+ 
+-  for (const tag of transformIntoHandlerTags(relation)) {
+-    if (tag === gesture.handlerTag) {
++  for (const ref of relation as any[]) {
++    const tag = handlerIDToTag[ref] || ref?.current?.handlerTag || -1;
++    if (tag > 0 && tag === gesture.handlerTag) {
+       return true;
+     }
+   }
