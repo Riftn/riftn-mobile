@@ -87,7 +87,7 @@ import { createViewRecorder } from "../../services/view.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { getCachedMuted, getFeedSound, setFeedSound, setMutedState, useFeedSound } from "../../libs/videoMutedState";
 import { useVolumeUpUnmute } from "../../libs/volumeKeyUnmute";
-import { useDataSaver } from "../../hooks/useDataSaver";
+import { playsSmall, useDataSaver } from "../../hooks/useDataSaver";
 import { getAppPrefs, useAppPrefs } from "../../hooks/useAppPrefs";
 import { getAudioPostPlaybackState } from "../../libs/audio-post-playback";
 import { useAutoplayPausePrompt } from "../../hooks/useAutoplayPausePrompt";
@@ -468,7 +468,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const [atEnd, setAtEnd] = useState(false);
   const isPlayingRef = useRef(false);
   const autoplayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { holdAutoplay } = useDataSaver();
+  const holdAutoplay = useDataSaver().holdAutoplay && !playsSmall(videoUrl);
   const { autoplay: autoplayEnabled, skipSegments: skipSegmentsPref } = useAppPrefs();
   const playerRef = useRef<VideoPlayer | null>(null);
   /* "Listening on Riftn": a music video playing with sound. */
@@ -1120,8 +1120,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     // Visible, but the scroll position gave autoplay to another card. This one
     // stays mounted and tappable; it just does not start itself.
     if (!isAutoplayActive) return;
-    // Data Saver: skip autoplay entirely, same as web's VideoCard lite-mode
-    // guard. The card stays tappable — this only suppresses *auto* playback.
+    // Data Saver: a video that can't come in its smallest quality waits for a
+    // tap, same as web's VideoCard. This only suppresses *auto* playback.
     if (holdAutoplay) return;
     // Settings → Appearance → Auto-play videos, mirroring web's AutoplayContext
     // gate in VideoCard. Same as Data Saver, this only suppresses *auto* play.
@@ -2655,7 +2655,7 @@ function keepPostCardWidth(key: string, width: number): void {
  * One player at a time.
  *
  * The real component is mounted for exactly two cards: the one the scroll has
- * handed autoplay to (and only while autoplay is on and Data Saver is off),
+ * handed autoplay to (and only while autoplay is on and Data Saver doesn't hold this video),
  * and any card the person has tapped play on. Every other card — including
  * the visible ones — is the poster, which holds no ExoPlayer at all. Cards
  * that need the full component for their chrome (gated, processing, failed)
@@ -2667,7 +2667,6 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   const surfaceActive = useFeedSurfaceActive();
   const callInProgress = useCallInProgress();
   const { autoplay: autoplayEnabled } = useAppPrefs();
-  const { holdAutoplay } = useDataSaver();
   // Which post this wrapper is showing. A tap and picture-in-picture belong to
   // one post: handed another, the wrapper forgets both in the same render, or
   // the next post would mount a player and start by itself.
@@ -2677,6 +2676,7 @@ const FeedVideoPlayer: React.FC<FeedVideoPlayerProps> = (props) => {
   const [inPictureInPicture, setInPictureInPicture] = useCellState(false, [postKey]);
 
   const { isVisible, isAutoplayActive = true, isContentGated, videoUrl, onPress } = props;
+  const holdAutoplay = useDataSaver().holdAutoplay && !playsSmall(videoUrl);
   const transcodingStatus = useVideoProcessingStatus(props.tokenId, props.transcodingStatus, isVisible && playbackAllowed);
   const previewEnabled = props.ppvPreviewReady && props.isPPVLocked && !props.isHoldingsLocked && !props.isSubLocked
     && !props.isBounty && props.tokenId != null && transcodingStatus !== "pending" && transcodingStatus !== "on" && transcodingStatus !== "failed";

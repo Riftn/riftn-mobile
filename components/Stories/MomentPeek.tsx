@@ -41,7 +41,7 @@ export function useOpenMoments(address: string | null | undefined) {
       }
       const own = !!viewer && viewer === author.address.toLowerCase();
       openStoryViewer(
-        [{ author, own, following: false, seen: ready.every((i) => i.viewed), latestAt: ready[ready.length - 1].createdAt, items: ready }],
+        [{ author, own, following: false, seen: ready.every((i) => i.viewed), latestAt: ready[0].createdAt, items: ready }],
         0,
       );
     } catch (e) {

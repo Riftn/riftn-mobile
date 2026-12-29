@@ -1,12 +1,12 @@
 import type { ShelfEntry, StoryItem } from '../../services/stories.service';
 import { activityItem, groupFor, type ActivityPlay } from '../../components/Stories/activity-play';
-import { startIndex } from '../../components/Stories/story-utils';
+import { playable, startIndex } from '../../components/Stories/story-utils';
 
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => null }));
 jest.mock('../../services/stories.service', () => ({}));
 
 const author = { address: 'maker', username: null, displayName: null, avatarImageUrl: null };
-const thing = (key: string) => activityItem(author, key, null, null, { kind: key.split(':')[0], hideIds: [key] } as unknown as ActivityPlay);
+const thing = (key: string) => activityItem(author, key, `2026-12-28T0${9 - Number(key.split(':')[1] || 0)}:00:00Z`, null, { kind: key.split(':')[0], hideIds: [key] } as unknown as ActivityPlay);
 const story = (id: string, viewed: boolean) => ({ id, viewed }) as StoryItem;
 const replays = ['replay:1', 'replay:2', 'replay:3'].map(thing);
 const ids = (entry: ShelfEntry) => entry.items.map(item => item.id.replace(thing('').id, ''));
@@ -25,4 +25,10 @@ it('opens a story tile on the first unwatched story, or the first one once all a
   };
   expect(open(true, false)).toBe('s1');
   expect(open(true, true)).toBe('s0');
+});
+
+it('plays stories newest first, then replays newest first', () => {
+  const at = (id: string, hour: number) => ({ id, viewed: false, status: 'ready', mediaUrl: 'x', createdAt: `2026-12-28T1${hour}:00:00Z` }) as StoryItem;
+  const entry = groupFor(author, playable([at('old', 1), at('new', 5), at('mid', 3)]), [...replays].reverse(), undefined, 'moment');
+  expect(ids(entry)).toEqual(['new', 'mid', 'old', 'replay:1', 'replay:2', 'replay:3']);
 });
