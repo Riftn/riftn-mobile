@@ -5692,7 +5692,7 @@
     "transferCount": "Transfer {{count}}",
     "transferCount_one": "Transfer {{count}}",
     "transferCount_other": "Przelewy: {{count}}",
-    "power": "moc",
+    "power": "głosów",
     "contributeIntro": "Wyślij tokeny Riftn z portfela do skarbca. Każdy dodany token zwiększa Twój udział w puli, a Twój udział stanowi wagę Twojego głosu, gdy DAO decyduje o sposobie jego wydatkowania.",
     "amountLabel": "Ilość (tokeny)",
     "youHold": "Posiadasz {{amount}} tokenów",
@@ -7587,7 +7587,7 @@
     "boostsLeftOf": "Pozostało {{left}} z {{total}} wzmocnień",
     "flaresCount_one": "{{count}} flary",
     "flaresCount_other": "{{count}} flary",
-    "refillsShort": "uzupełnia {{date}}",
+    "refillsShort": "odnowienie {{date}}",
     "minutesUnit": "minut",
     "sendSignalFlare": "Wyślij flarę sygnałową",
     "spend": "Wydaj",
@@ -9584,7 +9584,7 @@
     "topTier": "Najwyższa ranga",
     "everyTierUnlocked": "Każda ranga odblokowana",
     "yourBalance": "Twoje saldo · {{amount}} tokenów",
-    "toNextTier": "{{amount}} tokenów do {{tier}}",
+    "toNextTier": "Jeszcze {{amount}} tokenów do {{tier}}",
     "holdNote": "Gdy odznaka zostanie odblokowana, jest Twoja tak długo, jak długo będziesz posiadać swoje tokeny. Liczba tokenów potrzebnych do odblokowania nowej odznaki może się zmieniać wraz z ceną tokena."
   },
   "badgeShowcase": {

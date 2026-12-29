@@ -3,6 +3,7 @@ import {
   secondsToHMMSS, msToHHMMSS, formatJoinedDate,
   formatRelativeFromNow, formatChatTimeSmart, formatMessageTime, forgetPhoneClockSetting,
 } from '../../libs/date.util';
+import { periodLabels } from '../../libs/clockWheel';
 
 describe('libs/date.util', () => {
   describe('secondsToHMMSS', () => {
@@ -117,6 +118,27 @@ describe('libs/date.util', () => {
       'formats local hour %i and minute %i as %s',
       (hour, minute, expected) => {
         expect(formatMessageTime(new Date(2026, 0, 1, hour, minute))).toBe(expected);
+      }
+    );
+
+    // The word itself comes from the language data of the phone or computer (some versions say "PM" in Korean).
+    it.each([['ko', '{pm} 6:30'], ['zh_tw', '{pm}6:30'], ['ja', '{pm}6:30'], ['en', '6:30 {pm}']])(
+      'puts the part of the day where %s puts it',
+      (language, pattern) => {
+        const expected = pattern.replace('{pm}', periodLabels(language.replace('_', '-'))[1]);
+        const i18n = require('i18next');
+        const before = i18n.language;
+        const calendars = require('expo-localization').getCalendars as jest.Mock;
+        calendars.mockReturnValue([{ uses24hourClock: false }]);
+        forgetPhoneClockSetting();
+        i18n.language = language;
+        try {
+          expect(formatMessageTime(new Date(2026, 0, 1, 18, 30))).toBe(expected);
+        } finally {
+          i18n.language = before;
+          calendars.mockReturnValue([{ uses24hourClock: true }]);
+          forgetPhoneClockSetting();
+        }
       }
     );
 

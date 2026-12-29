@@ -1,3 +1,4 @@
+import { spanText } from "../libs/short-span";
 /**
  * SuperPowersScreen
  * =================
@@ -65,10 +66,10 @@ import { shortDay, shortDayTime } from "../libs/date.util";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
-  if (total < 60) return `${total}m`;
+  if (total < 60) return spanText({ minute: total });
   const hours = Math.floor(total / 60);
   const rest = total % 60;
-  return rest ? `${hours}h ${rest}m` : `${hours}h`;
+  return spanText({ hour: hours, minute: rest || undefined });
 }
 
 export default function SuperPowersScreen() {
@@ -322,7 +323,7 @@ export default function SuperPowersScreen() {
                   <Text style={[styles.rungTotal, mine && styles.rungTextMine]}>
                     {formatMinutes(tier.boostsPerCycle * tier.minutesPerBoost)}
                   </Text>
-                  <Text style={styles.rungSplit}>{tier.boostsPerCycle} × {tier.minutesPerBoost}m</Text>
+                  <Text style={styles.rungSplit}>{tier.boostsPerCycle} × {formatMinutes(tier.minutesPerBoost)}</Text>
                 </View>
               );
             })}

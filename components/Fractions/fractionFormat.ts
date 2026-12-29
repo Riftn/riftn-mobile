@@ -4,6 +4,7 @@
  * call them inside a render without each one subscribing to i18n.
  */
 import type { TFunction } from "i18next";
+import { spanText } from "../../libs/short-span";
 
 export function shortAddress(address: string | null | undefined): string {
   if (!address) return "";
@@ -42,17 +43,17 @@ export function deadlineLabel(settleBy: string | null, t: TFunction): { text: st
   const abs = Math.abs(ms);
   const hours = Math.floor(abs / 3_600_000);
   const mins = Math.floor((abs % 3_600_000) / 60_000);
-  const span = hours > 0 ? `${hours}h` : `${mins}m`;
+  const span = hours > 0 ? spanText({ hour: hours }) : spanText({ minute: mins });
   return { text: t(overdue ? "fractions.overdueBy" : "fractions.timeLeft", { span }), overdue };
 }
 
 /** "4m", "2h" — how fast a seller usually settles. */
 export function formatSettleTime(seconds: number | null | undefined): string | null {
   if (!seconds || seconds <= 0) return null;
-  if (seconds < 90) return `${Math.round(seconds)}s`;
-  if (seconds < 5400) return `${Math.round(seconds / 60)}m`;
-  if (seconds < 172800) return `${Math.round(seconds / 3600)}h`;
-  return `${Math.round(seconds / 86400)}d`;
+  if (seconds < 90) return spanText({ second: Math.round(seconds) });
+  if (seconds < 5400) return spanText({ minute: Math.round(seconds / 60) });
+  if (seconds < 172800) return spanText({ hour: Math.round(seconds / 3600) });
+  return spanText({ day: Math.round(seconds / 86400) });
 }
 
 /** Parse a typed whole number, clamped into [min, max]. */

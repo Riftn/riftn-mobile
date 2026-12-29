@@ -1,5 +1,6 @@
 import StatusWord from '../ui/StatusWord';
 import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '../../i18n/stage-room-copy';
+import { spanText } from "../../libs/short-span";
 /**
  * Stage cards — one shape per state, shared by every stage surface
  * ================================================================
@@ -77,7 +78,7 @@ export function stageDuration(space: AudioSpace, clock = false): string | null {
     const minutes = hours ? `${hours}:${String(m % 60).padStart(2, "0")}` : String(m);
     return `${minutes}:${String(s).padStart(2, "0")}`;
   }
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  return m > 0 ? spanText({ minute: m, second: s }) : spanText({ second: s });
 }
 
 /**

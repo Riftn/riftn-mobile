@@ -13,6 +13,7 @@ import { findHighlights, highlightCaptionWords, sameHighlightSource, type Highli
 import { shotTime } from "../../libs/editor/shots";
 import type { MediaClip, ProjectSnapshot } from "../../libs/editor/types";
 import { toastError, toastSuccess } from "../../libs";
+import { spanText } from "../../libs/short-span";
 
 export function HighlightTools({ clip, current, transcribe, sampleVisual, create, preview }: {
   clip: MediaClip;
@@ -91,7 +92,7 @@ export function HighlightTools({ clip, current, transcribe, sampleVisual, create
     <Text className="text-theme-neutrals-100 text-sm">{t("editor.highlights.title")}</Text>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><CustomSwitch accessibilityLabel={t("editor.highlights.visual")} value={useVisual} disabled={progress !== null || applying} onValueChange={setUseVisual} /><Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.visual")}</Text></View>
     <Text className="text-theme-neutrals-400 text-xs">{t(useVisual ? "editor.highlights.visualPrivacy" : "editor.highlights.privacy")}</Text>
-    <ChipRow>{[15, 30, 60].map(value => <Chip key={value} label={`${value}s`} active={seconds === value} disabled={progress !== null} onPress={() => setSeconds(value)} />)}</ChipRow>
+    <ChipRow>{[15, 30, 60].map(value => <Chip key={value} label={spanText({ second: value })} active={seconds === value} disabled={progress !== null} onPress={() => setSeconds(value)} />)}</ChipRow>
     <TextInput className="border border-theme-neutrals-600 rounded-lg px-3 py-2 text-theme-neutrals-100 text-sm" accessibilityLabel={t("editor.highlights.focus")} placeholder={t("editor.highlights.focus")} placeholderTextColor="#9ca3af" maxLength={240} value={focus} editable={progress === null} onChangeText={setFocus} />
     {!useVisual && hasCaptions && <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><CustomSwitch accessibilityLabel={t("editor.highlights.useCaptions")} value={useCaptions} disabled={progress !== null} onValueChange={setUseCaptions} /><Text className="text-theme-neutrals-300 text-xs">{t("editor.highlights.useCaptions")}</Text></View>}
     {!useVisual && hasCaptions && useCaptions && <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.captionHint")}</Text>}

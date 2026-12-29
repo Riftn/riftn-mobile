@@ -5500,7 +5500,7 @@
     "transferCount": "{{count}} o'tkazish",
     "transferCount_one": "{{count}} o'tkazish",
     "transferCount_other": "{{count}} transferlar",
-    "power": "Quvvat",
+    "power": "ovozlar",
     "amountLabel": "Miqdor (tokenlar)",
     "youHold": "Sizda {{amount}} token bor",
     "sendAmount": "{{amount}} token yuboring",

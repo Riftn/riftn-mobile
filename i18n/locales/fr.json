@@ -6035,7 +6035,7 @@
     "transferCount": "Transfert {{count}}",
     "transferCount_one": "Transfert {{count}}",
     "transferCount_other": "{{count}} transferts",
-    "power": "puissance",
+    "power": "du pouvoir de vote",
     "contributeIntro": "Envoyez des tokens Riftn à la trésorerie. Plus vous en ajoutez, plus votre vote compte.",
     "amountLabel": "Montant (tokens)",
     "youHold": "Vous détenez {{amount}} tokens",
@@ -8274,7 +8274,7 @@
     "boostsLeftOf": "{{left}} sur {{total}} boosts restants",
     "flaresCount_one": "{{count}} fusée éclairante",
     "flaresCount_other": "{{count}} fusées éclairantes",
-    "refillsShort": "remplit {{date}}",
+    "refillsShort": "recharge le {{date}}",
     "minutesUnit": "minutes",
     "sendSignalFlare": "Envoyer une fusée éclairante",
     "spend": "Dépenser",
@@ -10902,7 +10902,7 @@
     "topTier": "Meilleur niveau",
     "everyTierUnlocked": "Chaque niveau débloqué",
     "yourBalance": "Votre solde · {{amount}} tokens",
-    "toNextTier": "{{amount}} tokens à {{tier}}",
+    "toNextTier": "Encore {{amount}} tokens pour {{tier}}",
     "holdNote": "Une fois qu'un badge est débloqué, il est à vous tant que vous détenez vos tokens. Le nombre de tokens nécessaires pour débloquer un nouveau badge peut changer avec le prix du token."
   },
   "badgeShowcase": {

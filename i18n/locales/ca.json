@@ -5484,7 +5484,7 @@
     "transferCount": "Transferència {{count}}",
     "transferCount_one": "Transferència {{count}}",
     "transferCount_other": "Transferències {{count}}",
-    "power": "potència",
+    "power": "del poder de vot",
     "contributeIntro": "Envia fitxes Riftn des de la teva cartera a la tresoreria. Cada fitxa que afegeixis augmenta la teva part de la piscina, i la teva part és el pes que té el teu vot quan la DAO decideix com es gasta.",
     "amountLabel": "Quantitat (tokens)",
     "youHold": "Tens {{amount}} tokens",

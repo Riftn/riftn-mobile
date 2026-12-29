@@ -27,6 +27,7 @@ import { BadgeBreakdown, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, 
 import { personName } from "../../../libs/person-name";
 import { cdnImage } from "../../../libs/cdnImage";
 import SmartImage from "../../common/SmartImage";
+import { spanText } from "../../../libs/short-span";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const HOURS = ["00", "03", "06", "09", "12", "15", "18", "21"];
@@ -184,10 +185,10 @@ function RangeSummary({ daily, postedAt, range, custom, onCustom, part }: {
 /** Total time like "42h 10m", "12m" or "40s". */
 function fmtTotalTime(seconds: number): string {
   const sec = Math.max(0, Math.round(seconds || 0));
-  if (sec < 60) return `${sec}s`;
+  if (sec < 60) return spanText({ second: sec });
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
-  return h ? `${h}h ${m}m` : `${m}m`;
+  return h ? spanText({ hour: h, minute: m }) : spanText({ minute: m });
 }
 
 /**

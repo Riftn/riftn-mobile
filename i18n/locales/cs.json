@@ -5514,7 +5514,7 @@
     "transferCount": "{{count}} převod",
     "transferCount_one": "{{count}} převod",
     "transferCount_other": "{{count}} převody",
-    "power": "výkon",
+    "power": "hlasů",
     "contributeIntro": "Pošlete tokeny Riftn z vaší peněženky do pokladny. Každý token, který přidáte, zvyšuje váš podíl v poolu a váš podíl je váha, kterou má váš hlas, když DAO rozhoduje o tom, jak budou prostředky utraceny.",
     "amountLabel": "Množství (tokenů)",
     "youHold": "Držíte {{amount}} tokenů",

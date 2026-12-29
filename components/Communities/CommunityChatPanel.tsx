@@ -20,6 +20,7 @@ import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/Mess
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MessageActionLayer from "../Chat/MessageActionLayer";
+import { spanText } from "../../libs/short-span";
 /**
  * CommunityChatPanel
  * =========== * Mobile counterpart to web's CommunityChat, and the community sibling of
@@ -191,9 +192,9 @@ const formatWhen = (date: Date): string =>
   `${date.getDate()} ${MONTHS[date.getMonth()]()}, ${formatClock(date)}`;
 
 const humaniseInterval = (seconds: number): string => {
-  if (seconds < 60) return `${seconds}s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
-  return `${Math.round(seconds / 3600)} h`;
+  if (seconds < 60) return spanText({ second: seconds });
+  if (seconds < 3600) return spanText({ minute: Math.round(seconds / 60) }, { roomy: true });
+  return spanText({ hour: Math.round(seconds / 3600) });
 };
 
 /** Client-only list rows for "Name joined"; never sent or stored. */

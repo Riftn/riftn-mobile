@@ -1,3 +1,4 @@
+import { spanText } from '../libs/short-span';
 /**
  * OkeyScreen
  * ==========
@@ -81,7 +82,7 @@ function SeatBadge({ seat, active, endsAt, offset, compact }: { seat: OkeySeatVi
   const meta = [
     !compact && seat.tiles > 0 ? t('games.okey.tilesLeft', { n: seat.tiles }) : null,
     !compact && seat.opened ? (seat.opened === 'pairs' ? t('games.okey.openedPairs') : t('games.okey.openedPoints', { p: formatCount(seat.openedPoints) })) : null,
-    left !== null ? `${left}s` : null,
+    left !== null ? spanText({ second: left }) : null,
   ].filter(Boolean).join(' · ');
   return (
     <View style={[styles.seat, active && styles.seatActive]}>

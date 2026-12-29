@@ -5726,7 +5726,7 @@
     "transferCount": "{{count}} transfer",
     "transferCount_one": "{{count}} transfer",
     "transferCount_other": "{{count}} trasferimenti",
-    "power": "potenza",
+    "power": "del potere di voto",
     "contributeIntro": "Invia token Riftn al fondo comune. Più ne metti, più conta il tuo voto.",
     "amountLabel": "Importo (token)",
     "youHold": "Hai {{amount}} token",
@@ -7671,7 +7671,7 @@
     "boostsLeftOf": "{{left}} di {{total}} potenziamenti rimasti",
     "flaresCount_one": "{{count}} razzo",
     "flaresCount_other": "{{count}} razzi",
-    "refillsShort": "ricarica {{date}}",
+    "refillsShort": "si ricarica il {{date}}",
     "minutesUnit": "minuti",
     "sendSignalFlare": "Invia razzo di segnalazione",
     "spend": "Spendi",
@@ -9682,7 +9682,7 @@
     "topTier": "Livello superiore",
     "everyTierUnlocked": "Tutti i livelli sbloccati",
     "yourBalance": "Il tuo saldo · {{amount}} token",
-    "toNextTier": "{{amount}} token a {{tier}}",
+    "toNextTier": "Ancora {{amount}} token per {{tier}}",
     "holdNote": "Una volta sbloccato un badge, è tuo finché detieni i tuoi token. Il numero di token necessari per sbloccare un nuovo badge può cambiare con il prezzo del token."
   },
   "badgeShowcase": {

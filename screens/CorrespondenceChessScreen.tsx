@@ -1,3 +1,4 @@
+import { spanText } from '../libs/short-span';
 /**
  * CorrespondenceChessScreen
  * =========================
@@ -56,9 +57,9 @@ function timeLeft(deadline: string | null, now: number): string {
   const d = Math.floor(ms / 86_400_000);
   const h = Math.floor((ms % 86_400_000) / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  if (d > 0) return `${d}d ${h}h`;
-  if (h > 0) return `${h}h ${m}m`;
-  return `${m}m`;
+  if (d > 0) return spanText({ day: d, hour: h });
+  if (h > 0) return spanText({ hour: h, minute: m });
+  return spanText({ minute: m });
 }
 
 function PlayerChip({ player, active, clock }: { player: GamePlayer | null; active?: boolean; clock?: string }) {

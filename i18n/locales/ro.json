@@ -5523,7 +5523,7 @@
     "transferCount": "Transfer {{count}}",
     "transferCount_one": "Transfer {{count}}",
     "transferCount_other": "Transferuri {{count}}",
-    "power": "putere",
+    "power": "din voturi",
     "contributeIntro": "Trimite tokenuri Riftn din portofelul tău către trezorerie. Fiecare token pe care îl adaugi crește partea ta din fond, iar partea ta este greutatea pe care o are votul tău atunci când DAO decide cum este cheltuit.",
     "amountLabel": "Sumă (tokenuri)",
     "youHold": "Deții {{amount}} tokenuri",
