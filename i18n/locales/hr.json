@@ -5511,7 +5511,7 @@
     "transferCount": "{{count}} prijenos",
     "transferCount_one": "{{count}} prijenos",
     "transferCount_other": "{{count}} transfera",
-    "power": "snaga",
+    "power": "glasova",
     "contributeIntro": "Pošaljite Riftn tokene iz svog novčanika u riznicu. Svaki token koji dodate povećava vaš udio u fondu, a vaš udio je težina koju vaš glas nosi kada DAO odlučuje kako će se potrošiti.",
     "amountLabel": "Iznos (tokena)",
     "youHold": "Posjedujete {{amount}} tokena",

@@ -1,4 +1,5 @@
 import { GLASS_PLAYBACK_CONTROL } from '../../theme/skins';
+import { spanText } from "../../libs/short-span";
 /**
  * AudioPostMiniPlayer — the corner player for a popped-out audio post
  * ===================================================================
@@ -237,7 +238,7 @@ const AudioPostMiniPlayer: React.FC = () => {
             accessibilityLabel={t("audioPost.crossfade")}
           >
             <Text style={[styles.fadeText, crossfade > 0 && { color: "#FFFFFF" }]}>
-              {crossfade > 0 ? `${t("audioPost.crossfade")} ${crossfade}s` : `${t("audioPost.crossfade")} ${t("audioPost.off")}`}
+              {crossfade > 0 ? `${t("audioPost.crossfade")} ${spanText({ second: crossfade })}` : `${t("audioPost.crossfade")} ${t("audioPost.off")}`}
             </Text>
           </TouchableOpacity>
         </View>

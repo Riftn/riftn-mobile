@@ -40,6 +40,7 @@ import { localFileSize, uploadLocalFileToBucket } from "../../libs/storage-uploa
 import { probeGeneratedMedia } from "../../libs/editor/generatedMediaProbe";
 import type { AttachedSound } from "../../hooks/usePostSound";
 import { PAGE_LEAD } from "../../libs/pageLead";
+import { spanText } from "../../libs/short-span";
 
 const MIN_PCT = 0.55;
 const MAX_PCT = 0.92;
@@ -688,7 +689,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                     accessibilityRole="button"
                     accessibilityState={{ selected: length === seconds }}
                   >
-                    <Text style={[styles.chipText, length === seconds && styles.chipTextOn]}>{seconds}s</Text>
+                    <Text style={[styles.chipText, length === seconds && styles.chipTextOn]}>{spanText({ second: seconds })}</Text>
                   </TouchableOpacity>
                 ))}
               </View>

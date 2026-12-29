@@ -6035,7 +6035,7 @@
     "transferCount": "{{count}} transferencia",
     "transferCount_one": "{{count}} transferencia",
     "transferCount_other": "Transferencias {{count}}",
-    "power": "potencia",
+    "power": "del poder de voto",
     "contributeIntro": "Envía tokens de Riftn a la tesorería. Cuanto más aportes, más cuenta tu voto.",
     "amountLabel": "Cantidad (tokens)",
     "youHold": "Tienes {{amount}} tokens",
@@ -8274,7 +8274,7 @@
     "boostsLeftOf": "{{left}} de {{total}} impulsos restantes",
     "flaresCount_one": "{{count}} bengala",
     "flaresCount_other": "{{count}} bengalas",
-    "refillsShort": "recargas {{date}}",
+    "refillsShort": "se recarga el {{date}}",
     "minutesUnit": "minutos",
     "sendSignalFlare": "Enviar bengala",
     "spend": "Gastar",
@@ -10902,7 +10902,7 @@
     "topTier": "Nivel superior",
     "everyTierUnlocked": "Cada nivel desbloqueado",
     "yourBalance": "Tu saldo · {{amount}} tokens",
-    "toNextTier": "{{amount}} tokens a {{tier}}",
+    "toNextTier": "Faltan {{amount}} tokens para {{tier}}",
     "holdNote": "Una vez que se desbloquea una insignia, es tuya mientras poseas tus tokens. El número de tokens necesarios para desbloquear una nueva insignia puede cambiar con el precio del token."
   },
   "badgeShowcase": {

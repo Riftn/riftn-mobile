@@ -120,6 +120,25 @@ describe('libs/date.util', () => {
       }
     );
 
+    it.each([['ko', '오후 6:30'], ['zh_tw', '下午6:30'], ['ja', '午後6:30'], ['en', '6:30 PM']])(
+      'puts the part of the day where %s puts it',
+      (language, expected) => {
+        const i18n = require('i18next');
+        const before = i18n.language;
+        const calendars = require('expo-localization').getCalendars as jest.Mock;
+        calendars.mockReturnValue([{ uses24hourClock: false }]);
+        forgetPhoneClockSetting();
+        i18n.language = language;
+        try {
+          expect(formatMessageTime(new Date(2026, 0, 1, 18, 30))).toBe(expected);
+        } finally {
+          i18n.language = before;
+          calendars.mockReturnValue([{ uses24hourClock: true }]);
+          forgetPhoneClockSetting();
+        }
+      }
+    );
+
     it('follows a 12-hour phone clock', () => {
       const calendars = require('expo-localization').getCalendars as jest.Mock;
       calendars.mockReturnValue([{ uses24hourClock: false }]);

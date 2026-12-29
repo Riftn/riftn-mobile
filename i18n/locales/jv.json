@@ -5476,7 +5476,7 @@
     "transferCount": "{{count}} transfer",
     "transferCount_one": "{{count}} transfer",
     "transferCount_other": "{{count}} transfer",
-    "power": "daya",
+    "power": "swara",
     "contributeIntro": "Kirim token Riftn saka dompet sampeyan menyang kas. Saben token sing sampeyan tambahake bakal nambah bagean sampeyan ing pool, lan bagean sampeyan minangka bobot swara sampeyan nalika DAO mutusake carane bakal dibelanjakake.",
     "amountLabel": "Jumlah (token)",
     "youHold": "Sampeyan nyekel {{amount}} token",

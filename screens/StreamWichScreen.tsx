@@ -1,3 +1,4 @@
+import { spanText } from '../libs/short-span';
 /**
  * StreamWichScreen
  * ================
@@ -64,7 +65,7 @@ const UPGRADE_BASE: Record<StreamWichUpgradeKind, { cost: number; boost: number 
 function hoursMinutes(seconds: number) {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
+  return h > 0 ? spanText({ hour: h, minute: m }) : spanText({ minute: Math.max(1, m) });
 }
 
 function useNow(active: boolean) {

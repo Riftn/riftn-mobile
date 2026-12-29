@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWholeSale, listWholeSales, type WholeSale } from '../services/whole-sales.service';
 import { pollLoaded } from '../libs/poll-loaded';
+import { spanText } from '../libs/short-span';
 
 export const wholeSaleKeys = {
   list: (status: string, tokenId?: string) => ['whole-sales', status, tokenId ?? ''] as const,
@@ -48,8 +49,8 @@ export function timeLeft(iso: string | null | undefined, now = Date.now()): { d:
 
 export function shortLeft(iso: string | null | undefined, now = Date.now()): string {
   const l = timeLeft(iso, now);
-  if (l.done) return '0m';
-  if (l.d) return `${l.d}d ${l.h}h`;
-  if (l.h) return `${l.h}h ${String(l.m).padStart(2, '0')}m`;
-  return `${l.m}m ${String(l.s).padStart(2, '0')}s`;
+  if (l.done) return spanText({ minute: 0 });
+  if (l.d) return spanText({ day: l.d, hour: l.h });
+  if (l.h) return spanText({ hour: l.h, minute: l.m }, { pad: true });
+  return spanText({ minute: l.m, second: l.s }, { pad: true });
 }

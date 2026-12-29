@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { spanText } from './short-span';
 
 /**
  * "2d 6h", "3h 20m", "45m": how long until a scheduled start, for the
@@ -12,9 +13,9 @@ export function countdownParts(at: Date | null, now: number = Date.now()): strin
   const d = Math.floor(minutes / 1440);
   const h = Math.floor((minutes % 1440) / 60);
   const m = minutes % 60;
-  if (d > 0) return h > 0 ? `${d}d ${h}h` : `${d}d`;
-  if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
-  return `${m}m`;
+  if (d > 0) return spanText({ day: d, hour: h || undefined });
+  if (h > 0) return spanText({ hour: h, minute: m || undefined });
+  return spanText({ minute: m });
 }
 
 /** Re-renders once a minute so a countdown stays current. */

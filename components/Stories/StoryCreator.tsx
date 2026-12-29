@@ -1,3 +1,4 @@
+import { spanText } from "../../libs/short-span";
 /**
  * Making a moment. Port of web's StoryCreator, on the phone's own camera:
  *
@@ -722,7 +723,7 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
         </TouchableOpacity>
         {customLifetime ? (
           <TouchableOpacity onPress={() => setChoosingLifetime(true)} style={[styles.chip, styles.darkGlass]} accessibilityRole="button" accessibilityLabel={`${lifetimeLabel}, ${lifetime}h`}>
-            <Text style={styles.chipText}>{lifetime}h</Text>
+            <Text style={styles.chipText}>{spanText({ hour: lifetime })}</Text>
           </TouchableOpacity>
         ) : (
           <View style={[styles.chip, styles.darkGlass]}><Text style={styles.chipText}>24h</Text></View>
@@ -867,7 +868,7 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setChoosingPlayback(false)} accessible={false} />
           <View style={[styles.textTools, { paddingBottom: insets.bottom + 16 }]} accessibilityViewIsModal>
             <View style={styles.textRow}>
-              <Text style={[styles.chipText, { flex: 1 }]}>{playbackLabel} · {playbackSeconds}s</Text>
+              <Text style={[styles.chipText, { flex: 1 }]}>{playbackLabel} · {spanText({ second: playbackSeconds })}</Text>
               <TouchableOpacity onPress={() => setChoosingPlayback(false)} style={[styles.chip, styles.darkGlass]} accessibilityRole="button">
                 <Text style={styles.chipText}>{t("common.done", { defaultValue: "Done" })}</Text>
               </TouchableOpacity>
@@ -895,7 +896,7 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
                 <TouchableOpacity key={hours} style={[styles.chip, lifetime === hours && styles.chipOn]}
                   accessibilityRole="button" accessibilityState={{ selected: lifetime === hours }}
                   onPress={() => { setLifetime(hours); setChoosingLifetime(false); }}>
-                  <Text style={styles.chipText}>{hours}h</Text>
+                  <Text style={styles.chipText}>{spanText({ hour: hours })}</Text>
                 </TouchableOpacity>
               ))}
             </View>

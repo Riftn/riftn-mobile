@@ -1,6 +1,7 @@
 import { formatCount } from "../libs/format-count";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { ppvTokenLabel } from '../libs/token-label';
+import { shortestSpan } from "../libs/short-span";
 /**
  * NftMarketScreen
  * ===============
@@ -57,7 +58,7 @@ import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { SceneGlass, SceneLine } from "../components/page/tileGlass";
 import { pollLoaded } from "../libs/poll-loaded";
-import { shortDay } from "../libs/date.util";
+import { formatShortAgo, shortDay } from "../libs/date.util";
 
 type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
@@ -66,10 +67,8 @@ type ActivityKind = "all" | "sale" | "listing" | "offer";
 function ago(iso: string | null | undefined): string {
   if (!iso) return "";
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "now";
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
+  if (s < 60) return formatShortAgo(iso);
+  if (s < 86400 * 30) return shortestSpan(s);
   return shortDay(iso);
 }
 /** The one card that stands for Riftn Posts on every chain. */

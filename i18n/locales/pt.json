@@ -5605,7 +5605,7 @@
     "transferCount": "Transferência de {{count}}",
     "transferCount_one": "Transferência de {{count}}",
     "transferCount_other": "Transferências {{count}}",
-    "power": "energia",
+    "power": "do poder de voto",
     "contributeIntro": "Envie tokens Riftn para o cofre. Quanto mais você põe, mais vale seu voto.",
     "amountLabel": "Quantidade (tokens)",
     "youHold": "Você possui {{amount}} tokens",
@@ -7561,7 +7561,7 @@
     "boostsLeftOf": "{{left}} de {{total}} impulsos restantes",
     "flaresCount_one": "{{count}} sinalizador",
     "flaresCount_other": "{{count}} sinalizadores",
-    "refillsShort": "reabastece {{date}}",
+    "refillsShort": "recarrega em {{date}}",
     "minutesUnit": "minutos",
     "sendSignalFlare": "Enviar sinalizador",
     "spend": "Gastar",
@@ -7895,7 +7895,7 @@
     "hours": "Horas",
     "now": "Agora",
     "listen": "Ouvir",
-    "minutes": "Mín",
+    "minutes": "Min",
     "removeCover": "Remover imagem",
     "changeCover": "Alterar imagem",
     "deleteConfirmBody": "Isso remove o evento, a lista de convidados e o chat para todos. Não pode ser desfeito.",
@@ -9563,7 +9563,7 @@
     "topTier": "Nível superior",
     "everyTierUnlocked": "Todos os níveis desbloqueados",
     "yourBalance": "Seu saldo · {{amount}} tokens",
-    "toNextTier": "{{amount}} tokens para {{tier}}",
+    "toNextTier": "Faltam {{amount}} tokens para {{tier}}",
     "holdNote": "Uma vez que um distintivo é desbloqueado, ele é seu enquanto você possuir seus tokens. O número de tokens necessários para desbloquear um novo distintivo pode mudar com o preço do token."
   },
   "badgeShowcase": {
@@ -16245,7 +16245,7 @@
     "showMore": "Mostrar mais",
     "rulesTitle": "Como funciona",
     "inviteSending": "Enviando…",
-    "minutes": "Mín",
+    "minutes": "Min",
     "verifying": "Verificando…"
   },
   "moderationPage": {

@@ -5546,7 +5546,7 @@
     "transferCount": "{{count}} överföring",
     "transferCount_one": "{{count}} överföring",
     "transferCount_other": "{{count}} överföringar",
-    "power": "ström",
+    "power": "röststyrka",
     "contributeIntro": "Skicka Riftn-tokens från din plånbok till kassan. Varje token du lägger till ökar din andel av potten, och din andel är vikten ditt röst har när DAO beslutar hur den ska spenderas.",
     "amountLabel": "Belopp (tokens)",
     "youHold": "Du har {{amount}} tokens",

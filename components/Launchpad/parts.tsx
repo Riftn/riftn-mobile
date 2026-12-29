@@ -13,6 +13,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import type { LaunchpadToken, LaunchpadTrade } from "../../services/launchpad.service";
 import { PersonName } from "../../components/common/PersonName";
 import { PageSection } from "../page/PageKit";
+import { shortestSpan } from "../../libs/short-span";
 
 /** Status is a database slug; the reader wants their own language. */
 export const STATUS_KEYS: Record<string, string> = {
@@ -35,11 +36,7 @@ export function fmtUsd(n: number): string {
 }
 
 export function fmtAge(iso: string): string {
-  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return `${Math.floor(s)}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86400)}d`;
+  return shortestSpan((Date.now() - new Date(iso).getTime()) / 1000);
 }
 
 export const shortAddress = (addr: string) => (addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : "");

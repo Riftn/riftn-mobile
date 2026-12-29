@@ -24,6 +24,7 @@ import { IS_APP_STORE_BUILD } from "../../../config/storefront";
 import { parseBannedWords } from "../../../libs/group-bots";
 import { useModerationPreview } from "../../../libs/use-moderation-preview";
 import type { Community } from "../../../types/community";
+import { spanText } from "../../../libs/short-span";
 
 /** The buy bot never posts buys under $50; admins pick any size from there up. */
 const MIN_USD_FLOOR = 50;
@@ -258,7 +259,7 @@ export function AutoModTab({ community }: { community: Community }) {
               <Chips
                 options={FLOOD_SECONDS_OPTIONS}
                 value={automod.flood_seconds}
-                label={(n) => (n >= 60 ? `${n / 60} min` : `${n}s`)}
+                label={(n) => (n >= 60 ? spanText({ minute: n / 60 }, { roomy: true }) : spanText({ second: n }))}
                 onPick={(n) => void save("am-flood", { automod: { flood_seconds: n } })}
               />
             </View>

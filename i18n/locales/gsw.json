@@ -5508,7 +5508,7 @@
     "transferCount": "{{count}} Überwiisig",
     "transferCount_one": "{{count}} Überwiisig",
     "transferCount_other": "{{count}} Überwiisige",
-    "power": "Energie",
+    "power": "Stimmgwicht",
     "contributeIntro": "Schick Riftn Tokens us dim Wallet a die Schatzkammer. Jeder Token, wo du dezue gibsch, erhöht din Anteil am Pool, und din Anteil isch s'Gwicht vo dim Stimm, wenn d'DAO entscheidet, wie s'usgä wird.",
     "amountLabel": "Betrag (Tokens)",
     "youHold": "Du hesch {{amount}} Tokens",

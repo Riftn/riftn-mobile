@@ -30,6 +30,7 @@ import {
 import NowOnTvCard from '../components/TV/NowOnTvCard';
 import PageContentSkeleton from '../components/common/PageContentSkeleton';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { spanText } from '../libs/short-span';
 
 /**
  * Requests raised by a television, waiting for this phone to sign.
@@ -260,7 +261,7 @@ RequestCard.displayName = 'RequestCard';
 function formatCountdown(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return m > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
+  return m > 0 ? spanText({ minute: m, second: s }, { pad: true }) : spanText({ second: s });
 }
 
 function shorten(address: string): string {

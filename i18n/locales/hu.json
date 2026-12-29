@@ -5511,7 +5511,7 @@
     "transferCount": "{{count}} átutalás",
     "transferCount_one": "{{count}} átutalás",
     "transferCount_other": "{{count}} átutalás",
-    "power": "teljesítmény",
+    "power": "szavazati erő",
     "contributeIntro": "Küldj Riftn tokenokat a tárcádból a kincstárba. Minden hozzáadott token növeli a részesedésedet a poolban, és a részesedésed határozza meg a szavazati súlyodat, amikor a DAO eldönti, hogyan költik el.",
     "amountLabel": "Mennyiség (token)",
     "youHold": "{{amount}} tokennel rendelkezel",

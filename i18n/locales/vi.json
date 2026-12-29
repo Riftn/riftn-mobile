@@ -5703,7 +5703,7 @@
     "transferCount": "Chuyển {{count}}",
     "transferCount_one": "Chuyển {{count}}",
     "transferCount_other": "{{count}} chuyển khoản",
-    "power": "điện",
+    "power": "quyền biểu quyết",
     "contributeIntro": "Gửi token Riftn từ ví của bạn đến kho bạc. Mỗi token bạn thêm vào sẽ nâng cao phần chia sẻ của bạn trong nhóm, và phần chia sẻ của bạn là trọng số phiếu bầu của bạn khi DAO quyết định cách chi tiêu nó.",
     "amountLabel": "Số lượng (token)",
     "youHold": "Bạn đang giữ {{amount}} token",
@@ -7923,7 +7923,7 @@
     "hours": "Giờ",
     "now": "Hiện tại",
     "listen": "Nghe",
-    "minutes": "Tối thiểu",
+    "minutes": "Phút",
     "removeCover": "Xóa ảnh",
     "changeCover": "Đổi ảnh",
     "deleteConfirmBody": "Thao tác này sẽ xóa sự kiện, danh sách khách mời và cuộc trò chuyện cho tất cả mọi người. Không thể hoàn tác.",
@@ -9593,7 +9593,7 @@
     "topTier": "Cấp cao nhất",
     "everyTierUnlocked": "Mở khóa mọi cấp độ",
     "yourBalance": "Số dư của bạn · {{amount}} token",
-    "toNextTier": "{{amount}} token đến {{tier}}",
+    "toNextTier": "Còn {{amount}} token nữa đến {{tier}}",
     "holdNote": "Khi một huy hiệu được mở khóa, nó sẽ thuộc về bạn miễn là bạn giữ token của mình. Số lượng token cần thiết để mở khóa một huy hiệu mới có thể thay đổi theo giá token."
   },
   "badgeShowcase": {
@@ -16181,7 +16181,7 @@
     "recentTitle": "Vừa tham gia",
     "showMore": "Hiển thị thêm",
     "rulesTitle": "Cách hoạt động",
-    "minutes": "Tối thiểu",
+    "minutes": "Phút",
     "potLabel": "Độc đắc"
   },
   "moderationPage": {

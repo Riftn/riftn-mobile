@@ -5480,7 +5480,7 @@
     "transferCount": "{{count}} siirto",
     "transferCount_one": "{{count}} siirto",
     "transferCount_other": "{{count}} siirtoa",
-    "power": "teho",
+    "power": "äänivallasta",
     "contributeIntro": "Lähetä Riftn-tokeneita lompakostasi rahastoon. Jokainen lisäämäsi token kasvattaa osuuttasi poolista, ja osuutesi painoarvo määrittää äänesi painon, kun DAO päättää sen käytöstä.",
     "amountLabel": "Määrä (tokenit)",
     "youHold": "Sinulla on {{amount}} tokenia",

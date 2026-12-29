@@ -190,8 +190,13 @@ export function formatClockTime(date: Date): string {
   const h = date.getHours();
   const m = pad(date.getMinutes());
   if (uses24HourClock()) return `${pad(h)}:${m}`;
-  const [am, pm] = periodLabels(appLocale());
-  return `${h % 12 || 12}:${m} ${h >= 12 ? pm : am}`;
+  const locale = appLocale() ?? 'en';
+  const period = periodLabels(locale)[h >= 12 ? 1 : 0];
+  const clock = `${h % 12 || 12}:${m}`;
+  // "오후 6:30", "下午6:30": these languages put the part of the day first.
+  if (/^(ja|zh|yue|cjy|mnp|wuu)\b/.test(locale)) return `${period}${clock}`;
+  if (/^(ko|hu|my|si|tr)\b/.test(locale)) return `${period} ${clock}`;
+  return `${clock} ${period}`;
 }
 
 /** A message clock in the viewer's local time and clock format (midnight is 00:00 on a 24-hour clock). */

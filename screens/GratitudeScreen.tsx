@@ -1,3 +1,4 @@
+import { spanText } from '../libs/short-span';
 /**
  * GratitudeScreen
  * ===============
@@ -61,10 +62,10 @@ function timeLeft(deadline: string | null, now: number, seconds = false): string
   const d = Math.floor(ms / 86_400_000);
   const h = Math.floor((ms % 86_400_000) / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  if (d > 0) return `${d}d ${h}h`;
-  if (h > 0) return `${h}h ${m}m`;
+  if (d > 0) return spanText({ day: d, hour: h });
+  if (h > 0) return spanText({ hour: h, minute: m });
   if (seconds) return `${m}:${String(Math.floor((ms % 60_000) / 1000)).padStart(2, '0')}`;
-  return `${m}m`;
+  return spanText({ minute: m });
 }
 
 /** Quick computer games (a minute or five a turn) tick by the second. */
