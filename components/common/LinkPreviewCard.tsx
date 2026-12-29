@@ -71,9 +71,11 @@ interface LinkPreviewCardProps {
   hidden?: string[] | null;
   /** Composer only: draws an X that closes this link's card. */
   onRemove?: (url: string) => void;
+  /** The post already shows a video or photo: the link is one small row. */
+  small?: boolean;
 }
 
-const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style, statsTokenId, hidden, onRemove }) => {
+const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style, statsTokenId, hidden, onRemove, small = false }) => {
   // The URL regex is a wide unicode pattern; run it per caption, not per render.
   const url = useMemo(() => firstExternalUrl(text, hidden), [text, hidden]);
   // A link this session has already read draws at its final size on the first
@@ -155,6 +157,7 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
   // of copy, or a square beside them on glass), so the swap is close to the
   // same height when a preview does have to be read.
   if (loading) {
+    if (small) return <View style={styles.smallRow}><SkeletonBlock style={styles.smallMedia} /></View>;
     if (style) return withClose(<SkeletonBlock style={[styles.skeleton, isMinimal && styles.minimalSkeleton, style]} />);
     return (
       <View style={styles.skeletonCard}>
@@ -178,6 +181,25 @@ const LinkPreviewCardComponent: React.FC<LinkPreviewCardProps> = ({ text, style,
     if (app) navigation.navigate(ScreenNames.MiniApp, { slug: app.slug, from: 'feed', url: preview.url });
     else openInApp(preview.url);
   };
+  // Live odds need their own room.
+  if (small && !preview.prediction) {
+    const title = app?.name || (hasTitle ? preview.title : domain);
+    return (
+      <TouchableOpacity activeOpacity={0.85} accessibilityRole={app ? 'button' : 'link'} style={styles.smallRow} onPress={open}>
+        <View style={styles.smallMedia}>
+          {showImage ? (
+            <Image source={{ uri: outsideImage(preview.image!) }} recyclingKey={preview.image} style={styles.smallImage} contentFit="cover" onError={() => setFailedImage(preview.image)} />
+          ) : favicon && failedFavicon !== favicon ? (
+            <Image source={{ uri: favicon }} recyclingKey={favicon} style={styles.smallFavicon} contentFit="contain" onError={() => setFailedFavicon(favicon)} accessible={false} />
+          ) : <Icon name="Globe" size={20} color="#808089" />}
+        </View>
+        <View style={styles.copy}>
+          <Text style={styles.smallTitle} numberOfLines={1}>{title}</Text>
+          {title !== domain && <Text style={styles.smallSite} numberOfLines={1}>{domain}</Text>}
+        </View>
+      </TouchableOpacity>
+    );
+  }
   if (look && showImage && !preview.prediction && !onRemove) {
     return <LinkLook image={outsideImage(preview.image!)} site={app?.name || domain} title={look.words || !hasTitle ? undefined : preview.title} onPress={open} onError={() => setFailedImage(preview.image)} />;
   }
@@ -271,6 +293,12 @@ const styles = StyleSheet.create({
   eyebrow: { color: '#808089', fontSize: 11, fontWeight: '600', flexShrink: 1 },
   title: { color: '#fff', fontSize: 13, fontWeight: '600' },
   description: { color: '#a1a1aa', fontSize: 12, marginTop: 2, lineHeight: 16 },
+  smallRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginTop: 8 },
+  smallMedia: { width: 56, height: 44, borderRadius: 8, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
+  smallImage: { width: '100%', height: '100%' },
+  smallFavicon: { width: 24, height: 24 },
+  smallTitle: { color: '#fff', fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  smallSite: { color: '#a1a1aa', fontSize: 12, lineHeight: 16 },
   skeleton: {
     height: 68,
     marginTop: 8,

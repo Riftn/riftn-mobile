@@ -42,6 +42,13 @@ describe("menu groups", () => {
     expect(groups[groups.length - 1].items.at(-1)?.labelKey).toBe("brand.new");
   });
 
+  it("opens Discover with what people watch, hear and read, not Create", () => {
+    const keys = (id: string) => MENU_GROUPS.find((group) => group.id === id)!.keys;
+    const moved = ["nav.tv", "nav.music", "nav.stages", "books.navTile"];
+    expect(keys("discover").slice(0, 4)).toEqual(moved);
+    expect(keys("create").filter((key) => moved.includes(key))).toEqual([]);
+  });
+
   it("knows the three layouts", () => {
     expect(isMenuLayout("tabs")).toBe(true);
     expect(isMenuLayout("folders")).toBe(true);

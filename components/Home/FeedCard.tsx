@@ -3123,7 +3123,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
               {lyricSongs}
               {remixCredits}
-              <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
+              <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
               <AssetRefCards refs={assetRefs} />
               {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
               {tokenId != null && <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />}
@@ -3245,7 +3245,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
             {lyricSongs}
             {remixCredits}
-            <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
+            <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
             <AssetRefCards refs={assetRefs} />
           </>
         )}
@@ -3349,7 +3349,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         )}
         <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
         {remixCredits}
-        <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
+        <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
         <AssetRefCards refs={assetRefs} />
       </>
     );
@@ -3889,7 +3889,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {/* OG-style preview for the first outside link, when the caption didn't
           already earn one of the entity cards above. */}
-      <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} /></ImmersiveLookContext.Provider>
+      <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
 
       {/* Market cards — a contract address somebody pasted, or a $TICKER */}
       <AssetRefCards refs={assetRefs} />
