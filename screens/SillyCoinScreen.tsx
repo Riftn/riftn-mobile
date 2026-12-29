@@ -35,6 +35,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Haptics } from '../libs/haptics';
 import Icon from '../components/ui/Icon';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import SwitchLine from '../components/ui/SwitchLine';
 import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -550,7 +551,7 @@ function SillyGame({ wallet, data, retry }: { wallet: string | null; data: Silly
         </View>
         <Text style={styles.note}>{t('games.sillycoin.sendNote')}</Text>
         {signedIn && typeof data?.transferNotificationsEnabled === 'boolean' ? (
-          <View style={styles.transferNotifications}>
+          <SwitchLine style={styles.transferNotifications}>
             <Text style={styles.transferNotificationsLabel}>
               {t('games.sillycoin.transferNotifications')}
             </Text>
@@ -561,7 +562,7 @@ function SillyGame({ wallet, data, retry }: { wallet: string | null; data: Silly
               disabled={transferNotifications.isPending}
               busy={transferNotifications.isPending}
             />
-          </View>
+          </SwitchLine>
         ) : null}
         {transfers.length ? (
           <View style={{ gap: 6, marginTop: 10 }}>

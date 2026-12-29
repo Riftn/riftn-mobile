@@ -79,6 +79,7 @@ import { FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import AccentButtonGradient from "../components/ui/AccentButtonGradient";
 import CustomSwitch from "../components/ui/CustomSwitch";
+import SwitchLine from "../components/ui/SwitchLine";
 import Avatar from "../components/common/Avatar";
 import { TopBuildersCard, TopBuildersProvider } from "../components/FeatureRequests/TopBuilders";
 import GlassModal from "../components/ui/GlassModal";
@@ -768,7 +769,7 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
             </Pressable>
           </View>
           {(isAuthor || canSetStatus) && (
-            <View testID="feature-edit-private" style={styles.privateRow}>
+            <SwitchLine testID="feature-edit-private" style={styles.privateRow}>
               <CustomSwitch value={editPrivate} onValueChange={setEditPrivate} disabled={editMutation.isPending}
                 accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
               <Icon name="Lock" size={16} color="#A1A1AA" />
@@ -776,7 +777,7 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
                 <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
                 <Text style={styles.promptCount}>{t("features.private.hint", "Only you and the team will see it.")}</Text>
               </View>
-            </View>
+            </SwitchLine>
           )}
           <View style={{ flexDirection: "row", gap: 8 }}>
             <PrimaryButton

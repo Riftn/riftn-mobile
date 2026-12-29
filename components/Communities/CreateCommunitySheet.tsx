@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import {
   createCommunity,
   resolveUniqueSlug,
@@ -265,10 +266,10 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
               )}
             </View>
           ) : (
-            <View style={styles.privateRow}>
+            <SwitchLine style={styles.privateRow}>
               <Text style={styles.privateLabel}>{t("communities.privateCommunity")}</Text>
-              <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} />
-            </View>
+              <CustomSwitch accessibilityLabel={t("communities.privateCommunity")} value={isPrivate} onValueChange={setIsPrivate} />
+            </SwitchLine>
           )}
 
           {!!baseSlug && !kind && (

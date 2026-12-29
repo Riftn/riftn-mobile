@@ -500,7 +500,7 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
           <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent maxHeight="70%" blurIntensity={30}>
             <KeepDark.Provider value={false}>
             <View style={[{ paddingHorizontal: 12, paddingTop: 12 }, rootStyle]}>
-              <Text style={[pickerStyles.studioLabel, { fontSize: 14, fontWeight: "600", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>
+              <Text style={[pickerStyles.studioLabel, { fontSize: 18, fontWeight: "700", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>
               <FlatList
                 ListHeaderComponent={<View style={{ flexDirection: "row", paddingHorizontal: 8 }}>{children}</View>}
                 renderScrollComponent={(props) => <SheetScrollView {...props} />}

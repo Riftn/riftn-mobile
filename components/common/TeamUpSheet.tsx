@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import CustomSwitch from '../ui/CustomSwitch';
+import SwitchLine from '../ui/SwitchLine';
 import {
   useApproveTeamUpRequest,
   useCancelTeamUpRequest,
@@ -82,17 +83,17 @@ function PrivacyToggle({
 }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.toggleRow}>
+    <SwitchLine style={styles.toggleRow}>
       <View style={styles.grow}>
         <Text style={styles.toggleLabel}>{t('teamUp.privateLabel')}</Text>
         <Text style={styles.muted}>{t('teamUp.privateHint')}</Text>
       </View>
-      <CustomSwitch
+      <CustomSwitch accessibilityLabel={t('teamUp.privateLabel')}
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
       />
-    </View>
+    </SwitchLine>
   );
 }
 

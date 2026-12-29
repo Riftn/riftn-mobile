@@ -16,6 +16,7 @@ import type { TFunction } from "i18next";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { getPostEditHistory, type PostVersion } from "../../services/nft.service";
 import { formatPostAge, formatPostDate, parsePostTimestamp } from "../../i18n/post-timestamp";
 import { diffWords } from "../../libs/post-edit-diff";
@@ -84,10 +85,10 @@ export const PostEditHistoryViewer: React.FC<{ versions: PostVersion[] }> = ({ v
         </Text>
       </View>
 
-      <View style={styles.toggle}>
+      <SwitchLine style={styles.toggle}>
         <Text style={styles.toggleText}>{t("postEditHistory.showChanges")}</Text>
         <CustomSwitch value={showChanges} onValueChange={setShowChanges} accessibilityLabel={t("postEditHistory.showChanges")} />
-      </View>
+      </SwitchLine>
     </View>
   );
 };
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
   lineRight: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
   lineMuted: { color: "rgba(255,255,255,0.6)", fontSize: 13, flexShrink: 1 },
   sheet: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 20 },
-  sheetTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", textAlign: "center", marginBottom: 14 },
+  sheetTitle: { color: "#FFFFFF", fontSize: 18, lineHeight: 24, fontWeight: "700", marginBottom: 12 },
   steps: { gap: 6, paddingBottom: 2 },
   step: {
     paddingHorizontal: 12,

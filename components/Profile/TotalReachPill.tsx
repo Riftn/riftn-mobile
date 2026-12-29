@@ -87,7 +87,7 @@ const TotalReachPill: React.FC<TotalReachPillProps> = ({ source, followers, wall
 
       <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
         <View className="px-5 pt-5 pb-3">
-          <Text className="text-white text-base font-semibold">{t("profile.reach.total")}</Text>
+          <Text className="text-white text-lg font-bold">{t("profile.reach.total")}</Text>
         </View>
         <View className="px-5 pb-2">
           <ReachRow

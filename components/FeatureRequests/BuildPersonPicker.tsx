@@ -60,7 +60,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
               <Text className="flex-1 text-sm text-theme-neutrals-100" numberOfLines={1}>
                 <PersonName address={p.wallet} person={p} handle />
               </Text>
-              <Text className="text-xs text-theme-neutrals-500">{formatCount(p.count)}</Text>
+              <Text className="text-xs text-theme-neutrals-400">{formatCount(p.count)}</Text>
             </Pressable>
           )}
           ListEmptyComponent={isLoading ? (
@@ -75,7 +75,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
           ) : isLoadingError ? (
             <LoadErrorState compact onRetry={refetch} />
           ) : (
-            <Text className="py-3 text-sm text-theme-neutrals-500">{t("features.noPeople", "Nobody found")}</Text>
+            <Text className="py-3 text-sm text-theme-neutrals-400">{t("features.noPeople", "Nobody found")}</Text>
           )}
         />
       </View>

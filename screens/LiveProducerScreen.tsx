@@ -2004,7 +2004,7 @@ const LiveProducerScreen: React.FC = () => {
           backdropScope="panel"
         >
           <View className="mx-8 p-6">
-            <Text className="text-white font-semibold text-base mb-2">
+            <Text className="text-white font-bold text-lg mb-2">
               {t("goLive.endStreamConfirmTitle")}
             </Text>
             <Text className="text-white/70 text-xs leading-5 mb-5">

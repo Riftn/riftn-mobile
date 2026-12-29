@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   infoSheet: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 18, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: "hidden" },
   infoHandleZone: { alignItems: "center", paddingTop: 10, paddingBottom: 6 },
   infoHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.4)", marginBottom: 12 },
-  infoTitle: { color: "#FAFAFA", fontSize: 15, fontWeight: "600", alignSelf: "flex-start" },
+  infoTitle: { color: "#FAFAFA", fontSize: 18, fontWeight: "700", alignSelf: "flex-start" },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
   infoPts: { color: "#FAFAFA", fontSize: 13, fontWeight: "700", width: 52, fontVariant: ["tabular-nums"] },
   infoText: { color: "#D4D4D8", fontSize: 13, flex: 1 },

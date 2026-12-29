@@ -60,6 +60,7 @@ import {
 } from '../services/converter.service';
 import { SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import GlassModal from '../components/ui/GlassModal';
+import SheetTitle from '../components/ui/SheetTitle';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import StatusNote from '../components/ui/StatusNote';
@@ -769,8 +770,8 @@ function ConverterSession() {
             down to a strip at the bottom of the screen (just the spinner
             showing) the moment Import was pressed. */}
         <View>
-          <View className="px-5 pt-4 flex-row items-center justify-between">
-            <Text className="text-white font-bold text-lg">{t('converter.reviewTitle')}</Text>
+          <View className="pt-2 flex-row items-center justify-between pr-5">
+            <SheetTitle>{t('converter.reviewTitle')}</SheetTitle>
             {reviewLoading && <ActivityIndicator size="small" color="#F4F4F5" />}
           </View>
 

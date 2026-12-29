@@ -9,6 +9,7 @@
 import React, { useEffect, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
@@ -131,14 +132,14 @@ export const RewardsSection = React.memo(function RewardsSection() {
                 </TouchableOpacity>
               </View>
               <View className="flex-row items-center gap-5">
-                <View className="flex-row items-center gap-2">
+                <SwitchLine className="flex-row items-center gap-2">
                   <CustomSwitch value={r.needsText} onValueChange={(v) => update(r.id, { needsText: v })} accessibilityLabel={t("livePoints.studio.needsText")} />
                   <Text className="text-theme-neutrals-400 text-xs">{t("livePoints.studio.needsText")}</Text>
-                </View>
-                <View className="flex-row items-center gap-2">
+                </SwitchLine>
+                <SwitchLine className="flex-row items-center gap-2">
                   <CustomSwitch value={r.enabled} onValueChange={(v) => update(r.id, { enabled: v })} accessibilityLabel={t("livePoints.studio.enabled")} />
                   <Text className="text-theme-neutrals-400 text-xs">{t("livePoints.studio.enabled")}</Text>
-                </View>
+                </SwitchLine>
               </View>
             </View>
           ))}

@@ -721,7 +721,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" panelHeight="90%" onBack={renamingSpeaker ? () => setRenamingSpeaker(null) : undefined}>
       <View className="flex-1 w-full rounded-t-3xl p-4 relative" style={themeVars}>
         {/* Header */}
-        <View className="flex-row items-center justify-between border-b border-white/10 pb-3 mb-3">
+        <View className="flex-row items-center justify-between pb-3">
           <View className="flex-1">
             <Text style={{ color: "#FFFFFF" }} className="font-bold text-lg" numberOfLines={1}>{t("transcript.title")}</Text>
             {space?.title && (

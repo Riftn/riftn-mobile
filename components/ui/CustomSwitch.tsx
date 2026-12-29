@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
@@ -6,6 +6,7 @@ import Animated, {
   withTiming,
   interpolateColor,
 } from "react-native-reanimated";
+import { LineTap } from "./SwitchLine";
 import { useAppTheme } from "../../context/ThemeContext";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 
@@ -31,6 +32,12 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
   busy,
   accessibilityLabel,
 }) => {
+  const line = useContext(LineTap);
+  useEffect(() => {
+    if (!line) return;
+    line.current = disabled ? null : () => onValueChange(!value);
+    return () => { line.current = null; };
+  }, [line, disabled, onValueChange, value]);
   // Animated styles bypass the JSX colour pass, so use the resolved palette.
   const { theme, pageColors, isLight } = useAppTheme();
   const isSystem = theme === 'system';

@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import LoadErrorState from "../ui/LoadErrorState";
 import Icon, { type IconName } from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import Avatar from "../common/Avatar";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
@@ -53,17 +54,22 @@ function kindLabel(t: TFunction, kind: PostKind): string {
   }
 }
 
-function Row({ lead, title, body, end, first }: { lead: React.ReactNode; title: React.ReactNode; body: string; end?: React.ReactNode; first: boolean }) {
+function Row({ lead, title, body, end, first, flips }: {
+  lead: React.ReactNode; title: React.ReactNode; body: string; end?: React.ReactNode; first: boolean;
+  /** Ends in a switch: the whole line flips it. */
+  flips?: boolean;
+}) {
   const rtl = useRtlRows();
+  const Line = flips ? SwitchLine : View;
   return (
-    <View style={[styles.row, !first && styles.line, rtl && styles.reverse]}>
+    <Line style={[styles.row, !first && styles.line, rtl && styles.reverse]}>
       {lead}
       <View style={styles.main}>
         {title}
         <Text style={[styles.sub, rtl && RTL_ALIGN]} numberOfLines={2}>{body}</Text>
       </View>
       {end}
-    </View>
+    </Line>
   );
 }
 
@@ -196,6 +202,7 @@ function Alerts({ alerts, tz, queryKey }: { alerts: EarningsInsights["alerts"]; 
         lead={null}
         title={<Text style={[styles.title, rtl && RTL_ALIGN]}>{tellMe}</Text>}
         body={t("earningsInsights.tellMeSub", { defaultValue: "One alert a day at most" })}
+        flips
         end={<CustomSwitch value={alerts.on} disabled={save.isPending} onValueChange={(on) => save.mutate(on)} accessibilityLabel={tellMe} />}
       />
     </PageSection>

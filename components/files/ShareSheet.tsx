@@ -11,6 +11,7 @@ import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { toastError, toastSuccess } from "../../libs/toast";
 import {
@@ -216,13 +217,13 @@ export default function ShareSheet({ target, onClose, onChanged }: {
           <Segments items={expiries} value={expires} onChange={setExpires} />
           {!current ? (
             <View style={{ marginTop: 16 }}>
-              <View style={styles.switchRow}>
+              <SwitchLine style={styles.switchRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.switchLabel}>{t("myFiles.password")}</Text>
                   <Text style={styles.switchHint}>{t("myFiles.passwordHint")}</Text>
                 </View>
                 <CustomSwitch value={usePassword} onValueChange={setUsePassword} accessibilityLabel={t("myFiles.password")} />
-              </View>
+              </SwitchLine>
               {usePassword ? (
                 <TextInput
                   value={password}

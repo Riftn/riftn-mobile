@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import Dropdown from "../ui/Dropdown";
 import { useUser } from "../../context/AuthContext";
 import { formatCount } from "../../libs/format-count";
@@ -18,7 +19,7 @@ export function PermissionSwitches({ offered, on, onChange, disabled }: { offere
   return (
     <View>
       {PERMISSIONS.filter(({ scope }) => offered.includes(scope)).map(({ scope, title }) => (
-        <View key={scope} style={[styles.permission, LINE]}>
+        <SwitchLine key={scope} style={[styles.permission, LINE]}>
           <Text style={[styles.fill, styles.name]}>{t(title)}</Text>
           <CustomSwitch
             value={on.includes(scope)}
@@ -26,7 +27,7 @@ export function PermissionSwitches({ offered, on, onChange, disabled }: { offere
             accessibilityLabel={t(title)}
             onValueChange={(checked) => onChange(checked ? [...on, scope] : on.filter((item) => item !== scope))}
           />
-        </View>
+        </SwitchLine>
       ))}
     </View>
   );

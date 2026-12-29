@@ -17,6 +17,7 @@ import {
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { useKitColors } from "../page/PageKit";
@@ -473,14 +474,14 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
             <>
               <TokenPayRows cost={dhbEstimate} balance={tokenPay.balance} />
               {term > 0 && (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <SwitchLine style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ color: "#fff" }}>{t("subscriptions.renewEvery", { amount: dhbEstimate.toLocaleString(undefined, { maximumFractionDigits: 3 }), days: term === 12 ? 365 : term * 30 })}</Text>
                     <Text style={s.confirmCheckoutDhb}>{t("subscriptions.renewHelp")}</Text>
                   </View>
                   <CustomSwitch value={autoRenew} disabled={subscribing} onValueChange={setAutoRenew}
                     accessibilityLabel={t("subscriptions.renewSetting")} />
-                </View>
+                </SwitchLine>
               )}
               <Text style={s.confirmCheckoutDhb}>
                 {t(tokenPay.short ? "appTokens.errorInsufficient" : "subscriptions.creatorPaidTokensNote")}

@@ -1,11 +1,9 @@
-import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   ActivityIndicator,
   ScrollView,
   Keyboard,
@@ -17,11 +15,10 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList } from '../navigation/types';
 import ScreenHeader from '../components/ScreenHeader';
-import { ScenePane, usePageTop } from "../components/page/PageKit";
+import { KitButton, ScenePane, usePageTop } from "../components/page/PageKit";
 import NowOnTvCard from '../components/TV/NowOnTvCard';
 import Icon from '../components/ui/Icon';
-import { GLASS_SHADOW } from '../components/ui/GlassIndicator';
-import { KitButton } from '../components/page/PageKit';
+import StatusNote from '../components/ui/StatusNote';
 import { toastError, toastSuccess } from '../libs';
 import {
   lookupPairing,
@@ -150,7 +147,7 @@ export default function SignInTvScreen() {
             {busy && (
               <View className="flex-row items-center justify-center mt-4">
                 <ActivityIndicator size="small" color="#9ca3af" />
-                <Text className="text-theme-neutrals-500 text-xs ml-2">{t('setProfile.checking')}</Text>
+                <Text className="text-theme-neutrals-400 text-xs ml-2">{t('setProfile.checking')}</Text>
               </View>
             )}
 
@@ -165,41 +162,28 @@ export default function SignInTvScreen() {
                 <Text className="text-white/80 text-sm text-center">
                   {t('common.somethingWentWrong')}
                 </Text>
-                <TouchableOpacity
-                  onPress={() => setRetryKey((k) => k + 1)}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  className="mt-3 px-5 py-2 rounded-[10px] border border-theme-neutrals-700"
-                >
-                  <Text className="text-theme-neutrals-300 text-sm font-semibold">
-                    {t('common.retry')}
-                  </Text>
-                </TouchableOpacity>
+                <View className="mt-3">
+                  <KitButton variant="quiet" label={t('common.retry')} onPress={() => setRetryKey((k) => k + 1)} />
+                </View>
               </View>
             )}
           </ScenePane>
         )}
 
         {phase === 'confirm' && !!target && (
-          <View>
-            <View className="rounded-xl overflow-hidden mb-4" style={GLASS_SHADOW}>
-              <ThemePanel frost={10.5} className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-4 py-5 items-center">
-                <Icon name="Tv" size={32} color="#9ca3af" />
-                <Text className="text-white text-lg font-bold mt-3">{target.deviceName}</Text>
-                <Text className="text-theme-neutrals-500 text-xs mt-1">
-                  {t('tv.wantsToSignIn')}
-                </Text>
-              </ThemePanel>
+          <ScenePane gutter={16}>
+            <View className="items-center py-4 mb-4">
+              <Icon name="Tv" size={32} color="#9ca3af" />
+              <Text className="text-white text-lg font-bold mt-3">{target.deviceName}</Text>
+              <Text className="text-theme-neutrals-400 text-sm mt-1">
+                {t('tv.wantsToSignIn')}
+              </Text>
             </View>
 
             {/* Stated plainly, on the step where the decision is made. The
                 failure mode for every device-code flow ever built is somebody
                 approving a code that arrived by message. */}
-            <ThemePanel frost={10.5} className="bg-theme-neutrals-800/60 border border-theme-neutrals-700 rounded-xl px-4 py-3 mb-4">
-              <Text className="text-theme-neutrals-300 text-xs leading-5">
-                {t('tv.pairWarning')}
-              </Text>
-            </ThemePanel>
+            <StatusNote style={{ marginBottom: 16 }}>{t('tv.pairWarning')}</StatusNote>
 
             <View style={{ gap: 12 }}>
               <KitButton
@@ -210,7 +194,7 @@ export default function SignInTvScreen() {
               />
               <KitButton variant="quiet" label={t('tv.pairDeny')} disabled={busy} onPress={() => void answer(false)} />
             </View>
-          </View>
+          </ScenePane>
         )}
 
         {phase === 'done' && (

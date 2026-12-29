@@ -8,6 +8,7 @@ import { FIELD_TEXT } from "../../theme/inputs";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import GlassModal from "../ui/GlassModal";
+import SheetTitle from "../ui/SheetTitle";
 import { SceneGlass, useOnScene } from "../page/tileGlass";
 import { useProfileViewMode, useSetProfileViewMode } from "../../libs/profileViewMode";
 
@@ -277,10 +278,8 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
       )}
 
       <GlassModal surface="theme" visible={isSortOpen} onClose={() => setIsSortOpen(false)} presentation="bottom" blurIntensity={30}>
-        <View className="pb-6 pt-2 px-3">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {t("profile.sortBy", "Sort by")}
-          </Text>
+        <View className="pb-6 pt-2">
+          <SheetTitle>{t("profile.sortBy", "Sort by")}</SheetTitle>
           {sortChoices.map(({ key, labelKey, fallback }) => {
             const isActive = sort === key;
             return (
@@ -289,9 +288,9 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
                 onPress={() => { onSortChange(key); setIsSortOpen(false); }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: isActive }}
-                className={isActive ? "flex-row items-center justify-between rounded-2xl px-4 h-12 bg-white/10" : "flex-row items-center justify-between rounded-2xl px-4 h-12"}
+                className="flex-row items-center justify-between px-5 h-12"
               >
-                <Text className={isActive ? "text-white text-base font-semibold" : "text-white/80 text-base"}>{t(labelKey, fallback)}</Text>
+                <Text className="text-white text-[15px] font-medium">{t(labelKey, fallback)}</Text>
                 {isActive && <Icon name="Check" size={18} color={ink} />}
               </Pressable>
             );
@@ -300,9 +299,9 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
             <Pressable
               onPress={() => { setIsSortOpen(false); onArrange(); }}
               accessibilityRole="button"
-              className="flex-row items-center justify-between rounded-2xl px-4 h-12 mt-1 border-t border-white/10"
+              className="flex-row items-center justify-between px-5 h-12"
             >
-              <Text className="text-white/80 text-base">{t("profile.arrangeButton", "Arrange posts")}</Text>
+              <Text className="text-white text-[15px] font-medium">{t("profile.arrangeButton", "Arrange posts")}</Text>
               <Icon name="ArrowUpDown" size={18} color={ink} />
             </Pressable>
           )}
@@ -310,9 +309,9 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
             <Pressable
               onPress={() => { setIsSortOpen(false); onSelect(); }}
               accessibilityRole="button"
-              className="flex-row items-center justify-between rounded-2xl px-4 h-12"
+              className="flex-row items-center justify-between px-5 h-12"
             >
-              <Text className="text-white/80 text-base">{t("profile.select.button", "Select posts")}</Text>
+              <Text className="text-white text-[15px] font-medium">{t("profile.select.button", "Select posts")}</Text>
               <Icon name="CircleCheck" size={18} color={ink} />
             </Pressable>
           )}

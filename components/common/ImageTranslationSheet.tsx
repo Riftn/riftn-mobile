@@ -135,7 +135,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
           >
             <DrawerSurface />
             {/* Header */}
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Icon name="Languages" size={20} color="#fff" />
                 <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{t("feedCard.imageTranslation")}</Text>

@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 8,
   },
-  sheetTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  sheetTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   sheetHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   headerPill: { minWidth: 48, height: 32, paddingVertical: 0, justifyContent: 'center', alignItems: 'center' },
   sheetClose: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },

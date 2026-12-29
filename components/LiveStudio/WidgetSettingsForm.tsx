@@ -6,6 +6,7 @@
 import React from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { tipGoalSizes } from "../../libs/live-overlay/layout";
 import { setting, type OverlayKind } from "../../libs/live-overlay/registry";
@@ -47,13 +48,13 @@ export function Chips<T extends string>({ value, options, onChange }: { value: s
 
 export function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <View className="flex-row items-center justify-between gap-4">
+    <SwitchLine className="flex-row items-center justify-between gap-4">
       <View className="flex-1">
         <Text className="text-white text-sm font-medium">{label}</Text>
         {hint ? <Text className="text-theme-neutrals-500 text-xs mt-1">{hint}</Text> : null}
       </View>
-      <CustomSwitch value={value} onValueChange={onChange} />
-    </View>
+      <CustomSwitch accessibilityLabel={label} value={value} onValueChange={onChange} />
+    </SwitchLine>
   );
 }
 

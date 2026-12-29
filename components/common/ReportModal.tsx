@@ -268,7 +268,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
               {headerConfig.title}
             </Text>
             {headerConfig.subtitle ? (
-              <Text className="text-theme-neutrals-500 text-xs" numberOfLines={1}>
+              <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>
                 {headerConfig.subtitle}
               </Text>
             ) : null}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View, TextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import CustomSwitch from '../ui/CustomSwitch';
+import SwitchLine from '../ui/SwitchLine';
 import GlassModal from '../ui/GlassModal';
 import { ButtonLoader } from '../DeHubLoader';
 import { KitButton } from '../page/PageKit';
@@ -14,10 +15,10 @@ export type DMSettingsModalProps = {
 };
 
 const Row: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <View className="flex-row items-center justify-between py-3" style={{ gap: 12 }}>
+  <SwitchLine className="flex-row items-center justify-between py-3" style={{ gap: 12 }}>
     <Text className="flex-1 text-theme-neutrals-100 text-[15px] font-medium">{title}</Text>
     {children}
-  </View>
+  </SwitchLine>
 );
 
 const DMSettingsModal: React.FC<DMSettingsModalProps> = ({ open, onOpenChange }) => {

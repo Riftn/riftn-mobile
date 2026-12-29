@@ -2,6 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import PrimaryButton from "../ui/PrimaryButton";
 import Icon from "../ui/Icon";
 import { useCall } from "../../context/CallContext";
 import { useAuth } from "../../context/AuthContext";
@@ -111,23 +112,16 @@ function VideoRoomButton({ name, topic, disabled, onOpen }: {
       </TouchableOpacity>
       <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
         <View className="px-5 pb-6 pt-3 gap-3">
-          <Text className="text-white text-xl font-semibold">{name}</Text>
+          <Text className="text-white text-lg font-bold">{name}</Text>
           {!!topic?.trim() && <Text className="text-zinc-300 text-sm">{topic}</Text>}
           <Text className="text-zinc-400 text-sm">
             {t("calls.videoRoomHint", { defaultValue: "Opens a room. Other members can join, and their phones won't ring." })}
           </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
+          <PrimaryButton
+            title={t("calls.openVideoRoom", { defaultValue: "Open video room" })}
             disabled={disabled}
-            className="bg-white items-center rounded-full py-3"
-            style={disabled && styles.dim}
             onPress={() => { setVisible(false); onOpen(); }}
-          >
-            <Text className="text-black font-semibold">{t("calls.openVideoRoom", { defaultValue: "Open video room" })}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" className="items-center py-2" onPress={() => setVisible(false)}>
-            <Text className="text-white">{t("common.cancel", { defaultValue: "Cancel" })}</Text>
-          </TouchableOpacity>
+          />
         </View>
       </GlassModal>
     </>

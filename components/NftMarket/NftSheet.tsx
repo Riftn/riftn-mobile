@@ -46,6 +46,7 @@ import {
 import { NATIVE, buildListing, buildOffer, currentPrice, feeOf, royaltyPaid, sellerProceeds } from "../../libs/market/seaport";
 import { GlowTabButton } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { PersonName } from "../common/PersonName";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 
@@ -430,10 +431,10 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           {target?.postTokenId ? (
             <Note text={t("nftMarket.burnRiftnPost", { defaultValue: "These are fractions of a Riftn post. Burned fractions stop earning and can’t be sold." })} />
           ) : null}
-          <View style={styles.burnSureRow}>
+          <SwitchLine style={styles.burnSureRow}>
             <Text style={styles.burnSureText}>{t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })}</Text>
             <CustomSwitch value={burnSure} onValueChange={setBurnSure} disabled={!!busy} accessibilityLabel={t("nftMarket.burnSure", { defaultValue: "I understand this can’t be undone" })} />
-          </View>
+          </SwitchLine>
           <PrimaryButton icon="Flame" label={t("nftMarket.burn", { defaultValue: "Burn" })} onPress={burn} loading={busy === "burn"} disabled={!burnSure || !!busy || !!wrongChain} />
           <PrimaryButton secondary label={t("nftMarket.back", { defaultValue: "Back" })} onPress={() => setMode("none")} disabled={!!busy} />
         </View>

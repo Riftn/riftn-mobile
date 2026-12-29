@@ -33,6 +33,7 @@ import {
   View,
 } from 'react-native';
 import CustomSwitch from '../ui/CustomSwitch';
+import SwitchLine from '../ui/SwitchLine';
 import Animated, {
   Easing,
   runOnJS,
@@ -597,20 +598,20 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
               );
             })}
 
-            <View style={s.toggleRow}>
+            <SwitchLine style={s.toggleRow}>
               <Text style={s.toggleLabel}>{t("poster.includeWebsite")}</Text>
-              <CustomSwitch
+              <CustomSwitch accessibilityLabel={t("poster.includeWebsite")}
                 value={includeWebsite}
                 onValueChange={setIncludeWebsite}
               />
-            </View>
-            <View style={s.toggleRow}>
+            </SwitchLine>
+            <SwitchLine style={s.toggleRow}>
               <Text style={s.toggleLabel}>{t("poster.includeSocials")}</Text>
-              <CustomSwitch
+              <CustomSwitch accessibilityLabel={t("poster.includeSocials")}
                 value={includeSocials}
                 onValueChange={setIncludeSocials}
               />
-            </View>
+            </SwitchLine>
 
             <Text style={s.label}>{t("poster.extraNotes")}</Text>
             <TextInput

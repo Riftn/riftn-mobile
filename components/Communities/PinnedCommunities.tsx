@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     maxHeight: "70%",
   },
-  modalTitle: { color: "#fff", fontSize: 16, fontWeight: "600", marginBottom: 12 },
+  modalTitle: { color: "#fff", fontSize: 18, fontWeight: "700", marginBottom: 12 },
   pickerRow: {
     flexDirection: "row",
     alignItems: "center",

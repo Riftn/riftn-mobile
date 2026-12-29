@@ -579,7 +579,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
                 <Text className="text-white text-[15px] font-medium">{paymentsHidden ? t("profileOptions.tipsDisabled") : t("profileOptions.sendTip")}</Text>
                 {/* Said only when it is off: why the row does nothing. */}
                 {paymentsHidden ? (
-                  <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t("profileOptions.privateBalanceMode")}</Text>
+                  <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("profileOptions.privateBalanceMode")}</Text>
                 ) : null}
               </View>
             </TouchableOpacity>

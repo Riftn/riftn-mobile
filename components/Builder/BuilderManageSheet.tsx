@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { openInApp } from "../../libs/links.utils";
 import { SHARE_ORIGIN } from "../../libs/dehub-links";
@@ -130,7 +131,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
           </View>
         </View>
 
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <SwitchLine style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
           <View style={{ flex: 1 }}>
             <Text style={h}>{t("builder.manage.public")}</Text>
             <Text style={dim}>{project.is_public ? t("builder.manage.publicHint") : t("builder.manage.privateHint")}</Text>
@@ -141,7 +142,7 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
             accessibilityLabel={t("builder.manage.public")}
             onValueChange={(v) => void run(() => builderApi.setVisibility(project.id, v))}
           />
-        </View>
+        </SwitchLine>
 
         <View>
           <Text style={h}>{t("builderSpace.arcadeTitle", "Arcade")}</Text>

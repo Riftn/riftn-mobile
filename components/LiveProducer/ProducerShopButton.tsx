@@ -157,7 +157,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
           <View className="overflow-hidden rounded-t-[20px] px-4 pt-4 pb-8 max-h-[75%]">
             <SheetGlass />
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-white font-semibold text-base">
+              <Text className="text-white font-bold text-lg">
                 {adding ? t("live.shopAddToStream") : t("live.shopTitle")}
               </Text>
               <View className="flex-row items-center">

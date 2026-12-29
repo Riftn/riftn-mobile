@@ -20,6 +20,7 @@ import ScheduleSheet from "./ScheduleSheet";
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { shortDayTime } from "../../libs/date.util";
 
 
@@ -207,7 +208,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
     >
       {/* A stream from the creator's own server is open to everyone. */}
       {state.externalHls === undefined && (
-        <View className="flex-row items-center justify-between py-3">
+        <SwitchLine className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 pr-3">
             <Icon name="Lock" size={20} color="#fff" />
             <View className="ml-3 flex-1">
@@ -222,10 +223,10 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             value={!!state.isPrivate}
             onValueChange={(val) => onChange({ ...state, isPrivate: val })}
           />
-        </View>
+        </SwitchLine>
       )}
       {state.externalHls === undefined && state.isPrivate && (
-        <View className="flex-row items-center justify-between py-3">
+        <SwitchLine className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 pr-3">
             <Icon name="MessageCircle" size={20} color="#fff" />
             <Text className="text-white text-sm ml-3 flex-1">{t("privateLive.noteSwitch", { defaultValue: "Ask for a short note" })}</Text>
@@ -235,10 +236,10 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
             value={!!state.askJoinNote}
             onValueChange={(val) => onChange({ ...state, askJoinNote: val })}
           />
-        </View>
+        </SwitchLine>
       )}
 
-      <View className="flex-row items-center justify-between py-3">
+      <SwitchLine className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
           <Icon name="MessageCircle" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("live.liveChat")}</Text>
@@ -248,9 +249,9 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           value={state.enableChat}
           onValueChange={handleChatToggle}
         />
-      </View>
+      </SwitchLine>
 
-      <View className="flex-row items-center justify-between py-3">
+      <SwitchLine className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center flex-1 pr-3">
           <Icon name="Users" size={20} color="#fff" />
           <View className="ml-3 flex-1">
@@ -265,17 +266,17 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           value={!!state.bigEvent}
           onValueChange={handleBigEventToggle}
         />
-      </View>
+      </SwitchLine>
 
-      <View className="flex-row items-center justify-between py-3">
+      <SwitchLine className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
           <Icon name="VideoOff" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("liveStudio.controls.recordingOff")}</Text>
         </View>
         <RecordingOffSwitch />
-      </View>
+      </SwitchLine>
 
-      <View className="flex-row items-center justify-between py-3">
+      <SwitchLine className="flex-row items-center justify-between py-3">
         <View className="flex-row items-center">
           <Icon name="Calendar" size={20} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("upload.schedule")}</Text>
@@ -285,7 +286,7 @@ const LiveSettingsPanel: React.FC<LiveSettingsPanelProps> = ({
           value={state.scheduleEnabled}
           onValueChange={handleScheduleToggle}
         />
-      </View>
+      </SwitchLine>
       <ExpandableSection
         expanded={expandedSection === "schedule" && state.scheduleEnabled}
         maxHeight={SECTION_HEIGHT_SCHEDULE}

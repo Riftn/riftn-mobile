@@ -353,7 +353,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           <SheetScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
             {recents.length > 0 ? (
               <>
-                <Text className="text-theme-neutrals-500 text-xs font-bold px-4 pt-4 pb-2">
+                <Text className="text-theme-neutrals-400 text-xs font-semibold px-4 pt-4 pb-2">
                   {t("dm.newDrawer.recent", { defaultValue: "Recent" })}
                 </Text>
                 <SheetScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
@@ -368,7 +368,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             ) : null}
             {suggested.length > 0 ? (
               <>
-                <Text className="text-theme-neutrals-500 text-xs font-bold px-4 pt-4 pb-1">
+                <Text className="text-theme-neutrals-400 text-xs font-semibold px-4 pt-4 pb-1">
                   {recents.length > 0
                     ? t("dm.newDrawer.suggested", { defaultValue: "Suggested" })
                     : t("dm.newDrawer.youFollow", { defaultValue: "People you follow" })}

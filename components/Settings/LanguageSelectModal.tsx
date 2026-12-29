@@ -91,7 +91,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
       <View className="px-5 pt-4 pb-3 border-b border-white/10">
         <Text className="text-white font-bold text-lg">{title ?? t("settings.language")}</Text>
         {subtitle ? (
-          <Text className="text-theme-neutrals-500 text-xs mt-1">
+          <Text className="text-theme-neutrals-400 text-xs mt-1">
             {subtitle}
           </Text>
         ) : null}
@@ -153,7 +153,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
                     >
                       {lang.nativeName}
                     </Text>
-                    {lang.name !== lang.nativeName && <Text className="text-theme-neutrals-500 text-xs mt-0.5" style={{ textAlign: rtl ? "right" : "left" }}>{lang.name}</Text>}
+                    {lang.name !== lang.nativeName && <Text className="text-theme-neutrals-400 text-xs mt-0.5" style={{ textAlign: rtl ? "right" : "left" }}>{lang.name}</Text>}
                   </View>
                   {isActive && (
                     <Icon name="Check" size={16} color="#e5e7eb" />

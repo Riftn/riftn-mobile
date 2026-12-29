@@ -16,6 +16,7 @@ import { CharCount } from '../components/ui/CharCount';
 import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import SwitchLine from '../components/ui/SwitchLine';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -453,10 +454,10 @@ const BinaryMetalScreen = () => {
               </View>
             </Pressable>
           </View>
-          <View style={[styles.powerRow, { borderTopColor: c.hairline }]}>
+          <SwitchLine style={[styles.powerRow, { borderTopColor: c.hairline }]}>
             <Text className="text-theme-neutrals-100" style={styles.powerLabel}>{t('binaryMetal.power')}</Text>
             <CustomSwitch value={opts.power} onValueChange={(power) => setOpts((o) => ({ ...o, power }))} accessibilityLabel={t('binaryMetal.power')} />
-          </View>
+          </SwitchLine>
         </PageSection>
 
         <PageSection>

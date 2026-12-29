@@ -23,6 +23,7 @@ import Animated, {
 import Icon from "../ui/Icon";
 import PrimaryButton from "../ui/PrimaryButton";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { isSolanaChain, SOLANA_SPL_TOKENS } from "../../config/solana.constants";
 import { DIRECT_TIP_TOKENS } from "../../libs/direct-tip-tokens";
 import { supportedTokens, ChainId } from "../../config/constants";
@@ -435,27 +436,27 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
           with no amount when there was nothing real to write, which shipped
           posts gated against nothing. No plans, no gate. */}
       {!isSolana && (
-        <View className="py-3">
-          <View className="flex-row items-center justify-between">
+        <View>
+          <SwitchLine className="flex-row items-center justify-between min-h-[48px] py-1">
             <View className="flex-row items-center">
               <Icon name="Star" size={18} color={hasPlans ? "#fff" : "rgba(255,255,255,0.4)"} />
               <Text className={hasPlans ? "text-white text-sm ml-3" : "text-white/40 text-sm ml-3"}>
                 {t("leaderboard.subscribers")}
               </Text>
             </View>
-            <CustomSwitch
+            <CustomSwitch accessibilityLabel={t("leaderboard.subscribers")}
               value={state.subscribersEnabled && hasPlans}
               onValueChange={handleSubscribersToggle}
               disabled={!hasPlans}
             />
-          </View>
+          </SwitchLine>
           {/* Two different reasons the switch can be dead, and they need
               different instructions: no plan at all, or a plan still sitting as
               a draft. Telling someone who already has two to create one is how
               a post ended up gated behind plans nobody could buy. */}
           {!hasPlans && !plansLoading && (
             hasAnyPlan ? (
-              <Text className="text-theme-neutrals-500 text-xs mt-1.5">
+              <Text className="text-theme-neutrals-400 text-xs mb-2 ml-[30px]">
                 {t("monetization.publishPlanFirst")}
               </Text>
             ) : (
@@ -466,7 +467,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={t("monetization.createPlanAction")}
               >
-                <Text className="text-theme-neutrals-400 text-xs mt-1.5 underline">
+                <Text className="text-theme-neutrals-400 text-xs mb-2 ml-[30px] underline">
                   {t("monetization.createPlanFirst")}
                 </Text>
               </TouchableOpacity>
@@ -480,16 +481,16 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
         </View>
       )}
 
-      <View className="flex-row items-center justify-between py-3">
+      <SwitchLine className="flex-row items-center justify-between min-h-[48px] py-1">
         <View className="flex-row items-center">
-          <Icon name="CreditCard" size={20} color="#fff" />
+          <Icon name="CreditCard" size={18} color="#fff" />
           <Text className="text-white text-sm ml-3">{_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}</Text>
         </View>
-        <CustomSwitch
+        <CustomSwitch accessibilityLabel={_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}
           value={state.ppvEnabled || expandedSection === "ppv"}
           onValueChange={handlePpvToggle}
         />
-      </View>
+      </SwitchLine>
       <ExpandableSection
         expanded={expandedSection === "ppv"}
         maxHeight={SECTION_HEIGHT_PPV + (isSolana ? 48 : evmPpvSymbols.length > 1 ? 56 : 0) + (canConfigurePpvPreview ? 116 : 0)}
@@ -579,16 +580,16 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
       {/* Bounty is EVM-only, as on web — the reward is locked in DHB by the
           mint transaction, and there is no Solana path for it. */}
       {!isSolana && (
-        <View className="flex-row items-center justify-between py-3">
+        <SwitchLine className="flex-row items-center justify-between min-h-[48px] py-1">
           <View className="flex-row items-center">
             <Icon name="Gift" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("filters.bounty")}</Text>
           </View>
-          <CustomSwitch
+          <CustomSwitch accessibilityLabel={t("filters.bounty")}
             value={state.bountyEnabled || expandedSection === "bounty"}
             onValueChange={handleBountyToggle}
           />
-        </View>
+        </SwitchLine>
       )}
       <ExpandableSection
         expanded={!isSolana && expandedSection === "bounty"}
@@ -713,16 +714,16 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
         </View>
       </ExpandableSection>
 
-      <View className="flex-row items-center justify-between py-3">
+      <SwitchLine className="flex-row items-center justify-between min-h-[48px] py-1">
         <View className="flex-row items-center">
           <Icon name="ShieldCheck" size={18} color="#fff" />
           <Text className="text-white text-sm ml-3">{t("monetization.tokenGated")}</Text>
         </View>
-        <CustomSwitch
+        <CustomSwitch accessibilityLabel={t("monetization.tokenGated")}
           value={state.tokenGatedEnabled || expandedSection === "tokenGated"}
           onValueChange={handleTokenGateToggle}
         />
-      </View>
+      </SwitchLine>
       <ExpandableSection
         expanded={expandedSection === "tokenGated"}
         maxHeight={

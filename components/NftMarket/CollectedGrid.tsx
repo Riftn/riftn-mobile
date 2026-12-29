@@ -19,6 +19,7 @@ import { FractionSheet } from "../Fractions/SheetParts";
 import LoadErrorState from "../ui/LoadErrorState";
 import { GlowTabs } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { KitButton, PageEmpty, PageTabs, ScenePane } from "../page/PageKit";
 import { SceneLine } from "../page/tileGlass";
 import { useSceneText } from "../../theme/sceneText";
@@ -72,7 +73,7 @@ function HideSwitch() {
     }
   }, [customs, patchUser, t]);
   return (
-    <View style={styles.switchRow}>
+    <SwitchLine style={styles.switchRow}>
       <View style={styles.switchText}>
         <Text style={styles.switchTitle}>{t("collected.showOnProfile", { defaultValue: "Show on my profile" })}</Text>
         <Text style={styles.muted}>
@@ -82,7 +83,7 @@ function HideSwitch() {
         </Text>
       </View>
       <CustomSwitch value={on} onValueChange={save} disabled={saving} accessibilityLabel={t("collected.showOnProfile", { defaultValue: "Show on my profile" })} />
-    </View>
+    </SwitchLine>
   );
 }
 
@@ -465,9 +466,9 @@ export default function CollectedGrid({ address, own, showSwitch, quickRemove, m
                 </KeepDarkScope>
               ) : null}
               {editable ? (
-                <View style={styles.switchRow}>
+                <SwitchLine style={styles.switchRow}>
                   <CustomSwitch value={!off} onValueChange={() => toggle(id)} accessibilityLabel={label} />
-                </View>
+                </SwitchLine>
               ) : null}
               </View>
               );

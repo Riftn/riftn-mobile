@@ -80,7 +80,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
         <Text className="text-white text-lg font-semibold" style={{ marginBottom: 4 }}>
           {t("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}
         </Text>
-        <Text className="text-theme-neutrals-500 text-xs" style={{ marginBottom: 12 }}>
+        <Text className="text-theme-neutrals-400 text-xs" style={{ marginBottom: 12 }}>
           {t("copy.b5f85f952b0b", {
             defaultValue:
               "Tap Start when the sponsor bit begins and End when it stops.",
@@ -171,7 +171,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
           ) : segments.length === 0 ? (
             <View style={{ paddingVertical: 18, alignItems: "center", gap: 8 }}>
               <EmptyArt icon="videos" />
-              <Text className="text-theme-neutrals-500 text-sm">
+              <Text className="text-theme-neutrals-400 text-sm">
                 {t("copy.e5f6facf9cbe", { defaultValue: "Nothing marked on this video yet" })}
               </Text>
             </View>
@@ -186,9 +186,9 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text className="text-white text-sm" numberOfLines={1}>
                       {t(`player.segmentLabel.${segment.category}`, { defaultValue: SEGMENT_LABELS[segment.category as SegmentCategory] ?? segment.category })}
-                      <Text className="text-theme-neutrals-500"> · {clock(segment.start_seconds)} – {clock(segment.end_seconds)}</Text>
+                      <Text className="text-theme-neutrals-400"> · {clock(segment.start_seconds)} – {clock(segment.end_seconds)}</Text>
                     </Text>
-                    <Text className="text-theme-neutrals-500" style={{ fontSize: 11, marginTop: 2 }}>
+                    <Text className="text-theme-neutrals-400" style={{ fontSize: 11, marginTop: 2 }}>
                       {segment.votes_up}
                       {t("copy.72915d37182e", { defaultValue: " agree" })}
                       {segment.votes_down > 0 ? t("copy.2f41333ad013", { defaultValue: " · {{value1}} disagree", value1: segment.votes_down }) : ""}
@@ -236,7 +236,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
         </SheetScrollView>
 
         {!isSignedIn && (
-          <Text className="text-theme-neutrals-500 text-xs text-center" style={{ marginTop: 10 }}>
+          <Text className="text-theme-neutrals-400 text-xs text-center" style={{ marginTop: 10 }}>
             {t("copy.3c42f559d757", { defaultValue: "Sign in to mark or vote. Skipping works either way." })}
           </Text>
         )}

@@ -22,6 +22,7 @@ import { KitButton, PageEmpty, PageSection, ScenePane, useKitColors } from '../c
 import StatusWord from '../components/ui/StatusWord';
 import ChessBoardNative, { type BoardMove } from '../components/games/ChessBoardNative';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import SwitchLine from '../components/ui/SwitchLine';
 import { useAppTheme } from '../context/ThemeContext';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
@@ -483,13 +484,13 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
         <View style={styles.chips}>
           {(['random', 'white', 'black'] as const).map((c) => <Chip key={c} label={t(`games.chess.color.${c}`)} active={color === c} onPress={() => setColor(c)} />)}
         </View>
-        <View style={styles.pickRow}>
+        <SwitchLine style={styles.pickRow}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text className="text-theme-neutrals-100" style={styles.rowTitle}>{t('games.chess.pickTitle')}</Text>
             <Text style={styles.sub}>{against === 'friend' ? t('games.chess.pickHelpFriend') : t('games.chess.pickHelp')}</Text>
           </View>
           <CustomSwitch value={pickMode} onValueChange={setPickMode} accessibilityLabel={t('games.chess.pickTitle')} />
-        </View>
+        </SwitchLine>
         <KitButton
           style={{ marginTop: 14 }}
           disabled={busy}

@@ -123,7 +123,7 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
 
             {grantableTiers.length > 1 ? (
               <View className="mb-3">
-                <Text className="text-theme-neutrals-500 text-xs mb-2">
+                <Text className="text-theme-neutrals-400 text-xs mb-2">
                   {t('settings.badgeDelegationPickTier')}
                 </Text>
                 <View className="flex-row flex-wrap">

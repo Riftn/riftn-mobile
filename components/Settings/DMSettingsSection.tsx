@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useDmMute } from "../../libs/dmMute";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import Icon from "../ui/Icon";
-import CustomSwitch from "../ui/CustomSwitch";
 import CallAccessSheet from "./CallAccessSheet";
 import RingtoneSheet, { useRingtoneName } from "./RingtoneSheet";
-import { SettingsButton, SettingsLinkRow, SettingTitle } from "./SettingsPrimitives";
+import { SettingsButton, SettingsLinkRow, SettingsToggleRow } from "./SettingsPrimitives";
 import { useDmPreferences } from "../../hooks/useDmPreferences";
 import { updateWhoCanCall, type WhoCanCall } from "../../services/dm/dm.api";
 import { toastError } from "../../libs";
@@ -54,37 +53,8 @@ const DMSettingsSection: React.FC = () => {
         {t("settings.dmSectionTitle")}
       </Text>
       <View className="-mx-4">
-        <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-          <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-            <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-              <Icon name="MessageEnvelope" size={20} color="#8B8D90" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-white text-base leading-5 font-medium">{t("settings.dmEnableLabel")}</Text>
-            </View>
-          </View>
-          <CustomSwitch
-            accessibilityLabel={t("settings.dmEnableLabel")}
-            value={dm.dmsEnabled}
-            onValueChange={dm.setDmsEnabled}
-          />
-        </View>
-        <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between ${!dm.dmsEnabled ? "opacity-40" : ""}`}>
-          <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-            <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-              <Icon name="UserPlus" size={20} color="#8B8D90" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-white text-base leading-5 font-medium">{t("dm.newPeople")}</Text>
-            </View>
-          </View>
-          <CustomSwitch
-            accessibilityLabel={t("dm.newPeople")}
-            value={dm.allowNew}
-            onValueChange={dm.setAllowNew}
-            disabled={!dm.dmsEnabled}
-          />
-        </View>
+        <SettingsToggleRow icon="MessageEnvelope" label={t("settings.dmEnableLabel")} value={dm.dmsEnabled} onValueChange={dm.setDmsEnabled} />
+        <SettingsToggleRow icon="UserPlus" label={t("dm.newPeople")} value={dm.allowNew} onValueChange={dm.setAllowNew} disabled={!dm.dmsEnabled} />
         <View className="px-4 py-2">
           {/* Charging per message is a paid feature the App Store build leaves out. */}
           {DIGITAL_PURCHASES_ENABLED && <>
@@ -128,17 +98,7 @@ const DMSettingsSection: React.FC = () => {
           value={ringtoneName}
           onPress={() => setSheet("ringtone")}
         />
-        <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-          <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-            <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-              <Icon name="BellOff" size={20} color="#8B8D90" />
-            </View>
-            <View className="flex-1">
-              <SettingTitle label={t('settings.doNotDisturb')} />
-            </View>
-          </View>
-          <CustomSwitch accessibilityLabel={t('settings.doNotDisturb')} disabled={dndDisabled} value={doNotDisturb} onValueChange={onToggleDnd} />
-        </View>
+        <SettingsToggleRow icon="BellOff" label={t('settings.doNotDisturb')} value={doNotDisturb} onValueChange={onToggleDnd} disabled={dndDisabled} />
       </View>
       <CallAccessSheet visible={sheet === "calls"} onClose={() => setSheet(null)} value={callsFrom} onPick={next => void pickCalls(next)} />
       <RingtoneSheet visible={sheet === "ringtone"} onClose={() => setSheet(null)} />

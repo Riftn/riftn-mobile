@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import SheetTitle from "../ui/SheetTitle";
 import Icon, { type IconName } from "../ui/Icon";
 import { SettingsSection, SettingsLinkRow, Divider } from "./SettingsPrimitives";
 import { toastError } from "../../libs/toast";
@@ -98,9 +99,7 @@ export default function RemixPermissionsSection({ address }: { address?: string 
 
       <GlassModal scrollable visible={!!open} onClose={() => setPicking(null)} presentation="bottom" maxHeight="50%" blurIntensity={30}>
         <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {open?.label}
-          </Text>
+          <SheetTitle>{open?.label}</SheetTitle>
           {POLICIES.map((policy) => (
             <TouchableOpacity
               key={policy}

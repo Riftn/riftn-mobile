@@ -220,7 +220,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
                     </TouchableOpacity>
                   ))}
                 </View>
-                <Text className="text-theme-neutrals-500 text-[11px]">{t("liveHype.gift.randomHint")}</Text>
+                <Text className="text-theme-neutrals-400 text-xs">{t("liveHype.gift.randomHint")}</Text>
               </View>
             ) : (
               <View style={{ gap: 8 }}>
@@ -246,7 +246,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
               icon={busy ? <ButtonLoader /> : undefined}
             />
             {!tokenPay.on ? (
-              <Text className="text-theme-neutrals-500 text-[11px]">{t("liveHype.gift.payHint")}</Text>
+              <Text className="text-theme-neutrals-400 text-xs">{t("liveHype.gift.payHint")}</Text>
             ) : tokenPay.short ? (
               <Text className="text-theme-neutrals-400 text-xs">{t("appTokens.errorInsufficient")}</Text>
             ) : DIGITAL_PURCHASES_ENABLED ? (

@@ -129,7 +129,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
           contentContainerStyle={{ paddingBottom: 16 }}
           ListEmptyComponent={
             <View className="items-center px-8 py-10">
-              <Text className="text-theme-neutrals-500 text-sm text-center">
+              <Text className="text-theme-neutrals-400 text-sm text-center">
                 {t("upload.joinCommunityToPost")}
               </Text>
             </View>

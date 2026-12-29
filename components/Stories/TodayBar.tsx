@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   clip: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   sheet: { maxHeight: "80%", borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden", paddingHorizontal: 16 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 16 },
-  title: { fontSize: 17, fontWeight: "700" },
+  title: { fontSize: 18, fontWeight: "700" },
   options: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
   option: { flexDirection: "row", width: "49%", height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: "transparent",
     paddingHorizontal: 12, alignItems: "center", overflow: "hidden", backgroundColor: "#101c38" },

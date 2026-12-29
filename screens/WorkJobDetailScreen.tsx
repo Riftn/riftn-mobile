@@ -949,5 +949,5 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     alignItems: "center",
   },
-  modalTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
+  modalTitle: { color: "#FFFFFF", fontSize: 18, lineHeight: 24, fontWeight: "700" },
 });

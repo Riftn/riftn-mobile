@@ -143,7 +143,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         </View>
         <View style={{ gap: 4 }}>
           <Text className="text-white text-lg font-semibold">{title ?? t("mintChain.title", { defaultValue: "Mint post" })}</Text>
-          <Text className="text-white/50 text-sm">
+          <Text className="text-white/60 text-sm">
             {sponsored ? "" : `${t("mintChain.paidFromWalletPlain", { defaultValue: "Paid from your wallet" })}. `}
             {t("mintChain.subtitle", { defaultValue: "Prices are live and update every minute." })}
           </Text>
@@ -181,10 +181,10 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
                   ) : cost ? (
                     <>
                       <Text className="text-white text-sm font-semibold">{cost.primary}</Text>
-                      <Text className="text-white/50 text-xs">{cost.amount ?? cost.secondary}</Text>
+                      <Text className="text-white/60 text-xs">{cost.amount ?? cost.secondary}</Text>
                     </>
                   ) : (
-                    <Text className="text-white/40 text-xs">{t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
+                    <Text className="text-white/60 text-xs">{t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
                   )}
                 </View>
                 <View style={{ width: 20, alignItems: "center" }}>

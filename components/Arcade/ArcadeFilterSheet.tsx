@@ -118,7 +118,7 @@ export default function ArcadeFilterSheet({ visible, onClose, look, onChange, on
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#FFFFFF", fontSize: 17, lineHeight: 24, fontWeight: "600", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
+  title: { color: "#FFFFFF", fontSize: 18, lineHeight: 24, fontWeight: "700", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
   scroll: { maxHeight: 520 },
   body: { paddingHorizontal: 16, paddingBottom: 16, gap: 22 },
   head: { color: "#FFFFFF", fontSize: 14, lineHeight: 20, fontWeight: "600", marginBottom: 8 },

@@ -144,7 +144,7 @@ export default function RewardsSheet({ visible, onClose, streamId, balance, rewa
           <KitButton variant="quiet" label={t("livePoints.give.open")} onPress={onGive} />
         ) : null}
 
-        <Text className="text-theme-neutrals-500 text-[11px]">{t("livePoints.howToEarn")}</Text>
+        <Text className="text-theme-neutrals-400 text-xs">{t("livePoints.howToEarn")}</Text>
       </View>
     </GlassModal>
   );

@@ -198,7 +198,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
             ListEmptyComponent={
               !showCreate ? (
                 <View className="items-center py-8">
-                  <Text className="text-theme-neutrals-500 text-sm">
+                  <Text className="text-theme-neutrals-400 text-sm">
                     {query.trim()
                       ? t("upload.noMatchingCategories")
                       : t("upload.noCategories")}

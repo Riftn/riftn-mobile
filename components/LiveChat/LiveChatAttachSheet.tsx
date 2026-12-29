@@ -25,6 +25,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import GlassModal from '../ui/GlassModal';
+import SheetTitle from '../ui/SheetTitle';
 import Icon, { type IconName } from '../ui/Icon';
 
 /**
@@ -96,9 +97,7 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
       blurIntensity={30}
     >
       <View className="pb-4 pt-2">
-        <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-          {t('liveChat.attachTitle', 'Add to your message')}
-        </Text>
+        <SheetTitle>{t('liveChat.attachTitle', 'Add to your message')}</SheetTitle>
 
         <AttachAction
           icon="Image"

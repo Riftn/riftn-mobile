@@ -199,7 +199,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
         <Text className="text-theme-neutrals-400 text-sm mb-5">{t("settings.switchAccountDesc")}</Text>
 
         <View>
-          <Text className="text-theme-neutrals-500 text-xs mb-2">{t("switchAccount.keyOfOther")}</Text>
+          <Text className="text-theme-neutrals-400 text-xs mb-2">{t("switchAccount.keyOfOther")}</Text>
           <View className={inputWrapClass}>
             <TextInput
               value={privateKey}
@@ -218,14 +218,14 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
             </TouchableOpacity>
           </View>
           {derivedAddress && !isSameAsCurrent && (
-            <Text className="text-theme-neutrals-500 text-xs mt-2">{t("switchAccount.resolvesTo", { address: derivedAddress })}</Text>
+            <Text className="text-theme-neutrals-400 text-xs mt-2">{t("switchAccount.resolvesTo", { address: derivedAddress })}</Text>
           )}
           {isSameAsCurrent && (
             <StatusNote style={{ marginTop: 8 }}>{t("switchAccount.alreadyActive")}</StatusNote>
           )}
         </View>
 
-        <Text className="text-theme-neutrals-500 text-xs mb-2 mt-4">
+        <Text className="text-theme-neutrals-400 text-xs mb-2 mt-4">
           {t("switchAccount.newPassword", { min: MIN_PASSWORD_LENGTH })}
         </Text>
         <View className={inputWrapClass}>
@@ -265,7 +265,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
         <PrimaryButton className="mt-5" title={t("settings.switchAccount")} onPress={handleSubmit} disabled={!canSubmit} loading={busy} />
 
         <TouchableOpacity onPress={handleClose} disabled={busy} className="mt-4 items-center py-2">
-          <Text className="text-theme-neutrals-500 text-xs">{t("common.cancel")}</Text>
+          <Text className="text-theme-neutrals-400 text-xs">{t("common.cancel")}</Text>
         </TouchableOpacity>
       </SheetScrollView>
     </GlassModal>

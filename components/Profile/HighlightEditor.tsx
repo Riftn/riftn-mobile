@@ -60,7 +60,7 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
   return (
     <GlassModal visible onClose={() => { if (!busy) onClose(); }} presentation="bottom" maxHeight="88%">
       <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, gap: 12 }}>
-        <Text accessibilityRole="header" style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '700' }}>
+        <Text accessibilityRole="header" style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '700' }}>
           {highlight ? t('stories.highlightEdit', { defaultValue: 'Edit highlight' }) : t('stories.highlightNewTitle', { defaultValue: 'New highlight' })}
         </Text>
         <TextInput value={title} onChangeText={setTitle} maxLength={HIGHLIGHT_NAME_MAX} placeholder={nameLabel} accessibilityLabel={nameLabel}

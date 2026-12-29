@@ -163,7 +163,7 @@ export const FILES_INK = { text: "#FFFFFF", dim: "#A1A1AA", faint: "#71717A", da
 
 const styles = StyleSheet.create({
   sheet: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
-  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
+  sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   sheetSubtitle: { color: "#A1A1AA", fontSize: 13, lineHeight: 18, marginTop: 4 },
   badge: { borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   badgePlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.18)" },

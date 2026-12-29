@@ -9,6 +9,7 @@ import { toastError, toastSuccess } from "../../libs";
 import { createFolder, deleteFolder, updateFolder, type BookmarkFolder } from "../../services/bookmark.service";
 import { KitButton } from "../page/PageKit";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 
@@ -137,13 +138,13 @@ function FolderForm({ folder, nameField, autoFocus, onSaved }: {
         multiline
         maxLength={200}
       />
-      <View style={styles.publicRow}>
+      <SwitchLine style={styles.publicRow}>
         <View style={{ flex: 1 }}>
           <Text style={styles.publicTitle}>{t("bookmarks.playlist.makePublic")}</Text>
           <Text style={styles.publicHint}>{t("bookmarks.playlist.makePublicHint")}</Text>
         </View>
-        <CustomSwitch value={isPublic} onValueChange={setPublic} />
-      </View>
+        <CustomSwitch accessibilityLabel={t("bookmarks.playlist.makePublic")} value={isPublic} onValueChange={setPublic} />
+      </SwitchLine>
       <KitButton label={folder ? t("common.saveChanges") : t("communities.create")} disabled={!name.trim() || busy} onPress={() => void save()} />
     </View>
   );

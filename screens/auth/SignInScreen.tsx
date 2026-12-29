@@ -6,6 +6,7 @@ import React, {
 } from "react";
 import { View, Text, StyleSheet, Platform, Modal, type TextStyle } from "react-native";
 import CustomSwitch from "../../components/ui/CustomSwitch";
+import SwitchLine from "../../components/ui/SwitchLine";
 import { usePhoneCheck } from "../../components/auth/usePhoneCheck";
 import { toastInfo, toastSuccess } from "../../libs";
 import { GestureDetector, GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
@@ -1021,7 +1022,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
               />
               {phoneWidget}
               {authStep === "phone-code" && canLinkPhone && (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 }}>
+                <SwitchLine style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 }}>
                   <Text style={[authText.body, { flex: 1 }]}>
                     {t("loginModal.phonePasskey", "Use a passkey next time instead of a text")}
                   </Text>
@@ -1031,7 +1032,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                     disabled={isLoading}
                     onValueChange={setAddPhonePasskey}
                   />
-                </View>
+                </SwitchLine>
               )}
               {authStep === "main" ? (
                 <>

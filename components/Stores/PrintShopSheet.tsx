@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, 
 } from "react-native";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -234,13 +235,13 @@ function Settings({ shop }: { shop: PrintShop }) {
         <Text style={styles.strong} numberOfLines={1}>{t("printShop.connected", { name: shop.storeName })}</Text>
         <Text style={styles.small}>{t(shopText(shop.provider, "tokenEnding"), { hint: shop.keyHint })}</Text>
       </View>
-      <View style={styles.between}>
+      <SwitchLine style={styles.between}>
         <Text style={styles.text}>{t("printShop.takingOrders")}</Text>
         <CustomSwitch
           value={!!shop.enabled} disabled={update.isPending} onValueChange={(enabled) => update.mutate({ enabled }, { onError })}
           accessibilityLabel={t("printShop.takingOrders")}
         />
-      </View>
+      </SwitchLine>
       {built ? <SiteChecks /> : null}
       <Text style={styles.body}>{t(moneyKey(shop.provider), { shop: name })}</Text>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-end" }}>
@@ -376,7 +377,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18, paddingTop: 16,
   },
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  title: { flex: 1, color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+  title: { flex: 1, color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   strong: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   text: { color: "#FFFFFF", fontSize: 14, lineHeight: 20 },
   body: { color: "#D4D4D8", fontSize: 13.5, lineHeight: 19 },

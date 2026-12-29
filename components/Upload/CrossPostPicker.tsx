@@ -2,10 +2,9 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import Icon from "../ui/Icon";
+import SheetRow from "../ui/SheetRow";
 import PlatformMark from "../ui/PlatformMark";
 import { useKitColors } from "../page/PageKit";
-import { useAppTheme } from "../../context/ThemeContext";
 import { selectCrossPostAccount, useSelectedCrossPosts } from "../../libs/crosspost-store";
 import { PLATFORM_NAMES, getMultipostStatus } from "../../services/multipost.service";
 import { creditsFor } from "../../libs/social-pricing";
@@ -30,52 +29,20 @@ export function useCrossPostDestinations() {
   return useCrossPostAccounts().selected;
 }
 
-/**
- * The one control for posting to other platforms, sitting in the composer's
- * icon row. With nothing connected it goes straight to setup; otherwise it
- * shows or hides the account list, and the badge counts accounts switched on.
- */
-export const CrossPostButton: React.FC<{ open: boolean; onToggle: () => void; onManage: () => void; menuItem?: boolean }> = ({
-  open,
-  onToggle,
-  onManage,
-  menuItem = false,
-}) => {
+/** The multi-posting row in the composer's options: opens the account list, or the setup when there is none yet. */
+export const CrossPostRow: React.FC<{ onToggle: () => void; onManage: () => void }> = ({ onToggle, onManage }) => {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
   const { hidden, accounts, selected, failed } = useCrossPostAccounts();
   if (hidden) return null;
   const count = accounts.filter((a) => selected.includes(a.id)).length;
-  const lit = open || count > 0;
-
   return (
-    <TouchableOpacity
+    <SheetRow
+      icon="Share2"
+      label={t("multiPost.title")}
+      hint={failed ? t("multiPost.loadFailed") : undefined}
+      end={count > 0 ? formatCount(count) : undefined}
       onPress={accounts.length ? onToggle : onManage}
-      activeOpacity={0.7}
-      className={menuItem ? "flex-row items-center px-4 py-3 rounded-xl border" : "w-9 h-9 rounded-xl items-center justify-center border"}
-      style={{
-        backgroundColor: lit ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.1)",
-        borderColor: lit ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.2)",
-      }}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
-      accessibilityLabel={accounts.length ? t("multiPost.alsoPostTo") : t("multiPost.setUp")}
-      accessibilityHint={failed ? t("multiPost.loadFailed") : undefined}
-    >
-      <Icon name="Share2" size={16} color="#fff" />
-      {menuItem && <Text className="flex-1 ml-3 text-sm" style={{ color: colors.foreground }}>{t("multiPost.title")}</Text>}
-      {count > 0 && (
-        <View
-          className={menuItem ? "w-5 h-5 rounded-full bg-white items-center justify-center" : "absolute w-4 h-4 rounded-full bg-white items-center justify-center"}
-          style={menuItem ? undefined : { top: -4, right: -4 }}
-        >
-          <Text className="text-black font-semibold" style={{ fontSize: 10 }}>
-            {formatCount(count)}
-          </Text>
-        </View>
-      )}
-    </TouchableOpacity>
+    />
   );
 };
 

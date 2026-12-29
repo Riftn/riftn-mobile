@@ -65,7 +65,7 @@ import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRo
 import ScreenHeader from "../components/ScreenHeader";
 import GlassFollowButton from "../components/ui/GlassFollowButton";
 import { reportActionError } from "../libs/error-feedback";
-import AccentButtonGradient, { useKeyInk } from "../components/ui/AccentButtonGradient";
+import PrimaryButton from "../components/ui/PrimaryButton";
 import GlassModal from "../components/ui/GlassModal";
 import { FIELD_TEXT } from "../theme/inputs";
 import { useAppTheme } from "../context/ThemeContext";
@@ -291,7 +291,6 @@ interface FollowRequestRowProps {
 const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
   ({ item, onAccept, onReject, onPress }) => {
     const { t } = useTranslation();
-    const keyInk = useKeyInk();
     const displayName = personName(item.user);
     const avatarUrl = getAvatarUrl(item.user.avatarImageUrl);
 
@@ -328,23 +327,8 @@ const FollowRequestRow: React.FC<FollowRequestRowProps> = React.memo(
         </TouchableOpacity>
 
         <View className="flex-row items-center gap-2">
-          <AccentButtonGradient inked style={{ borderRadius: 8 }}>
-            <TouchableOpacity
-              onPress={handleAccept}
-              className="px-4 py-2"
-              style={{ backgroundColor: 'transparent' }}
-              activeOpacity={0.85}
-            >
-              <Text className="text-xs font-semibold" style={{ color: keyInk }}>{t("follow.accept")}</Text>
-            </TouchableOpacity>
-          </AccentButtonGradient>
-          <TouchableOpacity
-            onPress={handleReject}
-            className="bg-theme-neutrals-800 px-4 py-2 rounded-[10px]"
-            activeOpacity={0.85}
-          >
-            <Text className="text-gray-400 text-xs font-semibold">{t("follow.decline")}</Text>
-          </TouchableOpacity>
+          <PrimaryButton size="sm" title={t("follow.accept")} onPress={handleAccept} />
+          <PrimaryButton size="sm" neutral title={t("follow.decline")} onPress={handleReject} />
         </View>
       </View>
     );

@@ -6,6 +6,7 @@
 import React from "react";
 import { Text, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError } from "../../libs";
@@ -62,7 +63,7 @@ export const QuickControls = React.memo(function QuickControls({ overlay, queryK
   return (
     <View className="gap-3">
       {SWITCHES.map((key) => (
-        <View key={key} className="flex-row items-center justify-between gap-4">
+        <SwitchLine key={key} className="flex-row items-center justify-between gap-4">
           <Text className="flex-1 text-white text-sm font-medium">{t(`liveStudio.controls.${key}`)}</Text>
           <CustomSwitch
             value={!!controls[key]}
@@ -70,7 +71,7 @@ export const QuickControls = React.memo(function QuickControls({ overlay, queryK
             onValueChange={(on) => flip.mutate({ [key]: on })}
             accessibilityLabel={t(`liveStudio.controls.${key}`)}
           />
-        </View>
+        </SwitchLine>
       ))}
     </View>
   );

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import SwitchLine from '../components/ui/SwitchLine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '../services/agent-welcome.service';
@@ -43,15 +44,15 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
 
   return <View style={styles.panel}>
     <Text style={styles.title}>{t('agents.welcome.title')}</Text>
-    <View style={styles.row}>
+    <SwitchLine style={styles.row}>
       <Text style={styles.text}>{t('agents.welcome.follow')}</Text>
       <CustomSwitch value={follow} disabled={save.isPending} accessibilityLabel={t('agents.welcome.follow')} onValueChange={value => save.mutate({ follow: value })} />
-    </View>
-    <View style={styles.row}>
+    </SwitchLine>
+    <SwitchLine style={styles.row}>
       <Text style={styles.text}>{t('agents.welcome.message')}</Text>
       <CustomSwitch value={message} disabled={save.isPending} accessibilityLabel={t('agents.welcome.message')}
         onValueChange={value => save.mutate(value ? { message: true, text: text.trim() || defaultText } : { message: false })} />
-    </View>
+    </SwitchLine>
     {message && <View style={styles.events}>
       <TextInput accessibilityLabel={t('agents.welcome.text')} multiline maxLength={list.data?.limits.maxText ?? 500} value={text} editable={!save.isPending} style={styles.input}
         onChangeText={value => { setText(value); save.reset(); }} />

@@ -2,6 +2,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TextInput } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { shareWithRef } from "../../libs/shareRef";
 import { TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
@@ -317,13 +318,13 @@ const CreateStageModal: React.FC = () => {
           maxLength={280}
         />
 
-        <View style={styles.radioRow} testID="radio-show-toggle">
+        <SwitchLine style={styles.radioRow} testID="radio-show-toggle">
           <View style={{ flex: 1 }}>
             <Text style={styles.radioTitle}>{t("stages.radioShow.toggle")}</Text>
             <Text style={styles.radioHint}>{t("stages.radioShow.hint")}</Text>
           </View>
           <CustomSwitch value={radioShow} onValueChange={setRadioShow} accessibilityLabel={t("stages.radioShow.toggle")} />
-        </View>
+        </SwitchLine>
 
         {mode === "later" && (
           <>

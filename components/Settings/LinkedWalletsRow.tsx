@@ -169,7 +169,7 @@ export default function LinkedWalletsRow() {
 
 const s = StyleSheet.create({
   sheet: { padding: 20, gap: 16 }, grow: { flex: 1, minWidth: 0 }, center: { textAlign: 'center' },
-  title: { color: '#fff', fontSize: 20, fontWeight: '600' }, total: { color: '#fff', fontSize: 34, lineHeight: 40, fontWeight: '700', textAlign: 'center' },
+  title: { color: '#fff', fontSize: 18, lineHeight: 24, fontWeight: '700' }, total: { color: '#fff', fontSize: 34, lineHeight: 40, fontWeight: '700', textAlign: 'center' },
   body: { color: '#d4d4d8', fontSize: 14, lineHeight: 21 }, label: { color: '#fff', fontSize: 15, fontWeight: '500' },
   muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 }, off: { opacity: 0.6 }, badge: { width: 20, height: 20 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 10 },

@@ -177,7 +177,7 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
         </TouchableOpacity>
 
         {mode === 'disable' ? (
-          <Text className="text-theme-neutrals-500 text-xs text-center mt-3">
+          <Text className="text-theme-neutrals-400 text-xs text-center mt-3">
             {t(
               'settings.kidsModeForgotPin',
               'Forgotten it? Sign in with your wallet on another device to turn Kids Mode off.',

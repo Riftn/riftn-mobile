@@ -117,7 +117,7 @@ export default function GivePointsSheet({ visible, onClose, streamId, balance, d
               style={{ width: 84, height: 36 }}
             />
           </View>
-          <Text className="text-theme-neutrals-500 text-[11px]">{t("livePoints.give.limitNote", { cap: formatCount(dailyCap) })}</Text>
+          <Text className="text-theme-neutrals-400 text-xs">{t("livePoints.give.limitNote", { cap: formatCount(dailyCap) })}</Text>
         </View>
 
         <KitButton

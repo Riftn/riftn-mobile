@@ -353,7 +353,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             <Text className="text-white text-lg font-semibold">{t("badgeMuseum.title")}</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 8 }}>
-            <Text className="text-white/50 text-xs">
+            <Text className="text-white/60 text-xs">
               {data
                 ? data.total > 0 ? t("badgeMuseum.summary", { earned: formatCount(data.earned), total: formatCount(data.total) }) : ""
                 : " "}
@@ -361,7 +361,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             {data?.hidden ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                 <Icon name="EyeOff" size={12} color={isLight ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)"} />
-                <Text className="text-white/50 text-xs">{t("badgeMuseum.hiddenNote")}</Text>
+                <Text className="text-white/60 text-xs">{t("badgeMuseum.hiddenNote")}</Text>
               </View>
             ) : null}
           </View>
@@ -396,7 +396,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
                   >
                     <TrophyArt trophy={tr} size={96} />
                     <Text className="text-white" numberOfLines={3} style={{ fontSize: 12, lineHeight: 15, fontWeight: "600", textAlign: "center" }}>{tr.name}</Text>
-                    {tr.status === "pending" ? <Text className="text-white/50" style={{ fontSize: 11 }}>{t("badgeMuseum.trophyPending")}</Text> : null}
+                    {tr.status === "pending" ? <Text className="text-white/60" style={{ fontSize: 11 }}>{t("badgeMuseum.trophyPending")}</Text> : null}
                   </TouchableOpacity>
                 ))}
               </View>
@@ -440,7 +440,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
                       <View style={{ width: 52, height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: isLight ? "hsla(240, 8%, 5%, 0.1)" : "hsla(0, 0%, 100%, 0.1)" }}>
                         <View style={{ width: `${progressPct(m)}%`, height: 4, borderRadius: 2, backgroundColor: rgbHsla(milestoneColour(m.id)) }} />
                       </View>
-                      <Text className="text-white/45" style={{ marginTop: -2, fontSize: 10, fontVariant: ["tabular-nums"], textAlign: "center" }}>
+                      <Text className="text-white/60" style={{ marginTop: -2, fontSize: 10, fontVariant: ["tabular-nums"], textAlign: "center" }}>
                         {t("badgeMuseum.progress", { value: formatCount(m.value), goal: formatCount(m.goal) })}
                       </Text>
                     </>
@@ -450,7 +450,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             </View>
           ) : null}
         </ScrollView>
-        <Text className="text-white/40 text-[11px]" style={{ textAlign: "center" }}>
+        <Text className="text-white/60 text-xs" style={{ textAlign: "center" }}>
           {t("badgeMuseum.footer")}
         </Text>
       </View>

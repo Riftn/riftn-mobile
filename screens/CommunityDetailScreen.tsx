@@ -63,6 +63,7 @@ import {
 } from "../libs/community-permissions";
 import { usePendingMembersQuery, useCommunityModeration } from "../hooks/useCommunityAdmin";
 import CustomSwitch from "../components/ui/CustomSwitch";
+import SwitchLine from "../components/ui/SwitchLine";
 import { CommunityInfoEditor } from "../components/Communities/CommunityInfoEditor";
 import CommunityEventsTab from "../components/Events/CommunityEventsTab";
 import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
@@ -1212,7 +1213,7 @@ const CommunityDetailScreen: React.FC = () => {
                 */}
                 {abilities.canManageSettings ? (
                   <View style={styles.settingCard}>
-                    <View className="flex-row items-center justify-between gap-3">
+                    <SwitchLine className="flex-row items-center justify-between gap-3">
                       <View className="flex-1">
                         <Text className="text-white text-sm font-medium">
                           {community.is_private
@@ -1232,12 +1233,12 @@ const CommunityDetailScreen: React.FC = () => {
                       {privacySaving ? (
                         <ActivityIndicator size="small" color="#fff" />
                       ) : (
-                        <CustomSwitch
+                        <CustomSwitch accessibilityLabel={community.is_private ? t("communities.privateLabel") : t("communities.publicLabel")}
                           value={community.is_private}
                           onValueChange={handlePrivacyToggle}
                         />
                       )}
-                    </View>
+                    </SwitchLine>
                   </View>
                 ) : (
                   <Text className="text-zinc-500 text-xs mt-4">
@@ -1249,12 +1250,12 @@ const CommunityDetailScreen: React.FC = () => {
 
                 {kind === "group" && canMute && (
                   <View style={styles.settingCard}>
-                    <View className="flex-row items-center justify-between gap-3">
+                    <SwitchLine className="flex-row items-center justify-between gap-3">
                       <View className="flex-1">
                         <Text className="text-white text-sm font-medium">{t("communities.muteChat")}</Text>
                       </View>
-                      <CustomSwitch value={chatMuted} onValueChange={toggleMute} />
-                    </View>
+                      <CustomSwitch accessibilityLabel={t("communities.muteChat")} value={chatMuted} onValueChange={toggleMute} />
+                    </SwitchLine>
                   </View>
                 )}
               </View></ScenePane>

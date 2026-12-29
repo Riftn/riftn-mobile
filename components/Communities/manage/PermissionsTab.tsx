@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import CustomSwitch from "../../ui/CustomSwitch";
+import SwitchLine from "../../ui/SwitchLine";
 import { useCommunityModeration } from "../../../hooks/useCommunityAdmin";
 import {
   DEFAULT_MEMBER_PERMISSIONS,
@@ -137,7 +138,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
 
         <View className="mt-2">
           {MEMBER_RIGHTS.map((right, index) => (
-            <View
+            <SwitchLine
               key={right.key}
               className={
                 index === MEMBER_RIGHTS.length - 1
@@ -152,12 +153,12 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
                   })}
                 </Text>
               </View>
-              <CustomSwitch
+              <CustomSwitch accessibilityLabel={t(`communities.manage.rights.${right.labelKey}`, { defaultValue: RIGHT_COPY[right.labelKey] ?? right.labelKey, })}
                 value={permissions[right.key]}
                 onValueChange={(value) => togglePermission(right.key, value)}
                 disabled={!canEdit}
               />
-            </View>
+            </SwitchLine>
           ))}
         </View>
       </View>

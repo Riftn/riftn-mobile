@@ -24,6 +24,7 @@ import {
   View,
 } from 'react-native';
 import CustomSwitch from '../ui/CustomSwitch';
+import SwitchLine from '../ui/SwitchLine';
 import Animated, {
   Easing,
   runOnJS,
@@ -243,15 +244,15 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
               />
             ))}
 
-            <View style={s.toggleRow}>
+            <SwitchLine style={s.toggleRow}>
               <View style={{ flex: 1 }}>
                 <Text style={s.rowName}>{t('assistant.alwaysSpeakReplies')}</Text>
               </View>
-              <CustomSwitch
+              <CustomSwitch accessibilityLabel={t('assistant.alwaysSpeakReplies')}
                 value={settings.alwaysSpeakReplies}
                 onValueChange={(value) => onChange({ alwaysSpeakReplies: value })}
               />
-            </View>
+            </SwitchLine>
           </SheetScrollView>
         </DraggableSheet>
       </GestureHandlerRootView>

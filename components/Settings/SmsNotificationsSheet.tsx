@@ -211,13 +211,13 @@ function SmsNotificationsSheet({
                   usd: status.minDepositUsd,
                 })}
               </Text>
-              <Text className="text-theme-neutrals-500 text-xs mt-1">
+              <Text className="text-theme-neutrals-400 text-xs mt-1">
                 {t('settings.smsUnlockExplainer')}
               </Text>
             </View>
 
             {/* Asked before the payment: some countries can't get texts at all. */}
-            <Text className="text-theme-neutrals-500 text-xs mb-1.5">
+            <Text className="text-theme-neutrals-400 text-xs mb-1.5">
               {t('settings.smsNumberLabel')}
             </Text>
             <View className="flex-row">{phoneInput}</View>
@@ -250,7 +250,7 @@ function SmsNotificationsSheet({
                 })}
               </Text>
               {status.messagesRemaining !== null && (
-                <Text className="text-theme-neutrals-500 text-xs mt-1">
+                <Text className="text-theme-neutrals-400 text-xs mt-1">
                   {t('settings.smsBalanceMessages', { count: status.messagesRemaining })}
                 </Text>
               )}
@@ -268,7 +268,7 @@ function SmsNotificationsSheet({
             {status.phoneVerified ? (
               <View className="flex-row items-center justify-between">
                 <View>
-                  <Text className="text-theme-neutrals-500 text-xs">
+                  <Text className="text-theme-neutrals-400 text-xs">
                     {t('settings.smsNumberLabel')}
                   </Text>
                   <Text className="text-white text-sm mt-0.5">{status.phone}</Text>
@@ -281,7 +281,7 @@ function SmsNotificationsSheet({
               </View>
             ) : (
               <View>
-                <Text className="text-theme-neutrals-500 text-xs mb-1.5">
+                <Text className="text-theme-neutrals-400 text-xs mb-1.5">
                   {t('settings.smsNumberLabel')}
                 </Text>
                 <View className="flex-row gap-2">
@@ -301,7 +301,7 @@ function SmsNotificationsSheet({
 
                 {!!status.pendingPhone && (
                   <View className="mt-4">
-                    <Text className="text-theme-neutrals-500 text-xs mb-1.5">
+                    <Text className="text-theme-neutrals-400 text-xs mb-1.5">
                       {t('settings.smsCodeLabel', { phone: status.pendingPhone })}
                     </Text>
                     <View className="flex-row gap-2">

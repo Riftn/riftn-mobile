@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Avatar from "../common/Avatar";
@@ -66,7 +67,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
       <Text className="text-white text-sm font-semibold">{t("livePoints.give.studio.title")}</Text>
       <Text className="text-theme-neutrals-500 text-xs">{t("livePoints.give.studio.intro")}</Text>
       <View className="rounded-xl border border-theme-neutrals-700 p-3 gap-3">
-        <View className="flex-row items-center justify-between gap-3">
+        <SwitchLine className="flex-row items-center justify-between gap-3">
           <Text className="text-white text-sm flex-1">{t("livePoints.give.studio.switch")}</Text>
           <CustomSwitch
             value={draft.enabled}
@@ -74,7 +75,7 @@ export const PointsGivingSection = React.memo(function PointsGivingSection() {
             onValueChange={(enabled) => save.mutate({ giving: { enabled, dailyCap: savedCap }, keepCapDraft: capDirty })}
             accessibilityLabel={t("livePoints.give.studio.switch")}
           />
-        </View>
+        </SwitchLine>
         <View className="flex-row items-center gap-2">
           <Text className="text-theme-neutrals-400 text-xs flex-1">{t("livePoints.give.studio.cap")}</Text>
           <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-2.5 h-10 w-28 gap-1.5">
