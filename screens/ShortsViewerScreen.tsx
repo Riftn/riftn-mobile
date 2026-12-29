@@ -1312,6 +1312,19 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     const frame = requestAnimationFrame(startOpening);
     return () => cancelAnimationFrame(frame);
   }, [firstFrameRendered, startOpening]);
+  // The still is often from later in the clip than its first frame, so a hard cut
+  // read as the picture jumping sideways. On iPhone the clip melts in over it.
+  const melts = Platform.OS === "ios";
+  const pictureIn = useSharedValue(firstFrameRendered ? 1 : 0);
+  const [stillGone, setStillGone] = useState(firstFrameRendered);
+  useEffect(() => {
+    if (!firstFrameRendered) { pictureIn.value = 0; setStillGone(false); return; }
+    if (!melts) { pictureIn.value = 1; setStillGone(true); return; }
+    pictureIn.value = withTiming(1, { duration: 160 });
+    const timer = setTimeout(() => setStillGone(true), 180);
+    return () => clearTimeout(timer);
+  }, [firstFrameRendered, melts, pictureIn]);
+  const pictureInStyle = useAnimatedStyle(() => ({ opacity: pictureIn.value }));
   const onCoverShown = opening && !opening.from.showing ? opening.start : undefined;
   const [captionExpanded, setCaptionExpanded] = useState(false);
   const captionGlide = useTextGlide(setCaptionExpanded, [tokenId]);
@@ -3087,9 +3100,10 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   // The Scroller feed plays with a bare line: the dot and the time come back on
   // a pause, and the lens with its time while a finger is on the line.
   const cleanProgress = lineOnBar && !isPausedByUser;
-  // The root safe area or Home's pager already clears navigation.
-  const playbackInset = 0;
-  const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu || (overBar && hasPlaybackRow) ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
+  // Home's pager and Android's frame already clear navigation. The iPhone viewer
+  // runs down to the glass, where the home line lay over the play buttons.
+  const playbackInset = Platform.OS === "ios" && !onFeedMenu && !overBar ? Math.max(0, insets.bottom - 10) : 0;
+  const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu || (overBar && hasPlaybackRow) ? 0 : playbackInset + EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
   // A photo's song finds its address late: its bar keeps its seat, or the caption and buttons jump up.
   const stackBottom = scrubBottom + (videoUrl || photoSongUrl ? scrubHeight : onFeedMenu ? 14 : 12);
   const watchFullscreenStyle = useAnimatedStyle(() => ({
@@ -3261,7 +3275,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
 
   // Kept, only unseen, while a surface plays: the surface goes the moment the
   // short is paged away, and a poster that has to be drawn first comes too late.
-  const posterUp = !firstFrameRendered || !viewMounted;
+  const posterUp = !firstFrameRendered || !viewMounted || (melts && !stillGone);
   const poster = (
     <Reanimated.View style={[pictureKnown ? videoBoxStyle : StyleSheet.absoluteFill, !posterUp && styles.unseen]} pointerEvents="none">
       {opening?.from.picture && pictureKnown ? <TappedPicture from={opening.from} width={restClip.width} onShown={onCoverShown} /> : null}
@@ -3309,7 +3323,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
             branch could never render and the short was a black frame until its
             first frame (or forever on a load failure). Draw the thumbnail under
             the VideoView and drop it once a frame has painted. */}
-        {noVideo ? null : thumbnail && !firstFrameRendered ? (
+        {noVideo ? null : thumbnail && (!firstFrameRendered || (melts && !stillGone)) ? (
           // One element whether or not the picture size is known yet: it sits
           // where the video will once the size arrives. Two branches swapped
           // the Image out at that moment, and the poster went black while the
@@ -3320,7 +3334,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
         )}
         {/* Leaving the app from Shorts never starts PiP; the PiP button still does. */}
         {viewMounted ? (
-          <Reanimated.View style={videoBoxStyle} pointerEvents="none">
+          <Reanimated.View style={[videoBoxStyle, melts && pictureInStyle]} pointerEvents="none">
             <PersistentVideoView
               ref={isActive ? activeVideoRef : undefined}
               allowsPictureInPicture
@@ -5685,7 +5699,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         </View>
 
         {!home && !preferSide && (toolsVisible || paused) && !videoControls && !isLiveSlide(activeItem) && !!activeItem && !isMatureCovered(activeItem) && <>
-        {toolsVisible && <View className="dark-surface" style={styles.toolsBar} pointerEvents="box-none">
+        {toolsVisible && <View className="dark-surface" style={[styles.toolsBar, Platform.OS === "ios" && !overBar && { bottom: EDGE + Math.max(0, mediaInsets.bottom - 10) }]} pointerEvents="box-none">
           {/* These two stay on every post so the row never reshuffles
               between slides; where one cannot work it says so. */}
           <ChromeTouchTarget><PictureInPictureButton videoRef={activeVideoRef} size={CHROME_SIZE} unavailable={items[activeIndex]?.postType === "feed-images"} /></ChromeTouchTarget>

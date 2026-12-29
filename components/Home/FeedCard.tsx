@@ -3120,7 +3120,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               </PostTapSurface>
               {hasSoundtrack && !soundtrackOnMedia && !isVideo && <View className="mt-2"><SoundtrackBadge key={`sound-${postKey}`} title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} isVisible={isVisible} /></View>}
               {(item as any).isQuotePost && <QuotedPostEmbed key={`quote-${postKey}`} quotedPost={(item as any).quotedPost} quotedTokenId={(item as any).quotedTokenId} revoked={(item as any).quoteRevoked} quoteTokenId={tokenId ?? undefined} />}
-              <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
+              <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
               {lyricSongs}
               {remixCredits}
               <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
@@ -3242,7 +3242,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 quoteTokenId={tokenId ?? undefined}
               />
             )}
-            <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
+            <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
             {lyricSongs}
             {remixCredits}
             <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
@@ -3347,7 +3347,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             quoteTokenId={tokenId ?? undefined}
           />
         )}
-        <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
+        <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
         {remixCredits}
         <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
         <AssetRefCards refs={assetRefs} />
@@ -3883,7 +3883,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {/* Riftn entity cards — stage, post, profile, community, invite, store,
           item, event, bounty. Placed after the quote embed to match web's PostCard. */}
-      <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} /></ImmersiveLookContext.Provider>
+      <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
       {lyricSongs}
       {remixCredits}
 

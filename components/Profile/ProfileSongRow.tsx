@@ -27,12 +27,14 @@ import { getCachedMuted } from "../../libs/videoMutedState";
 import {
   profileSongAutoplayAllowed,
   readProfileSong,
+  SELF_STARTED_LEVEL,
+  SELF_STARTED_RISE_MS,
+  selfStartedLevel,
   setProfileSongAutoplayAllowed,
   type ProfileSong as Song,
 } from "../../libs/profileSong";
 import Icon from "../ui/Icon";
 
-const FADE_IN_MS = 2000;
 const FADE_OUT_S = 1.2;
 
 function useSongInk() {
@@ -201,7 +203,7 @@ function useSong(song: Song, isOwn: boolean, autoStart: boolean): SongControls {
       const at = player.currentTime || 0;
       if (from != null) void player.seekTo(from);
       else if (at < song.start || at >= song.end - 0.25) void player.seekTo(song.start);
-      player.volume = byItself ? 0 : 1;
+      player.volume = byItself ? selfStartedLevel(0) : 1;
       player.play();
       setPlaying(true);
     } catch {
@@ -211,9 +213,9 @@ function useSong(song: Song, isOwn: boolean, autoStart: boolean): SongControls {
     if (byItself) {
       const began = Date.now();
       fade.current = setInterval(() => {
-        const k = Math.min(1, (Date.now() - began) / FADE_IN_MS);
-        try { player.volume = k * k; } catch { /* released */ }
-        if (k >= 1) stopFade();
+        const ms = Date.now() - began;
+        try { player.volume = selfStartedLevel(ms); } catch { /* released */ }
+        if (ms >= SELF_STARTED_RISE_MS) stopFade();
       }, 80);
     }
   }, [player, song.start, song.end, onFocusLost, navigation, pause]);
@@ -249,7 +251,7 @@ function useSong(song: Song, isOwn: boolean, autoStart: boolean): SongControls {
     const at = status.currentTime || 0;
     const left = song.end - at;
     if (left < FADE_OUT_S && left > 0 && !fade.current) {
-      try { if (player) player.volume = Math.max(0, left / FADE_OUT_S); } catch { /* released */ }
+      try { if (player) player.volume = Math.max(0, left / FADE_OUT_S) * (auto.current ? SELF_STARTED_LEVEL : 1); } catch { /* released */ }
     }
     if (at >= song.end || status.didJustFinish) {
       pause(false);

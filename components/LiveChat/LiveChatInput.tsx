@@ -204,6 +204,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   const recorder = useVoiceRecorder({
     onRecordingComplete: handleVoiceRecordingComplete,
     onCancel: () => {},
+    holdAtLimit: true,
   });
 
   const handleStartRecording = useCallback(() => {

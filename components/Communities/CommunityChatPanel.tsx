@@ -140,6 +140,7 @@ import RoundVideoNote from "../DM/RoundVideoNote";
 import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.service";
 import { MemberActionsSheet, canTargetMember } from "./manage/MemberActionsSheet";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
+import ChatDayPill, { chatDayKey } from "../DM/ChatDayPill";
 import { UnreadMarker, ThreadJumpButton } from "../DM/UnreadJump";
 import { CHAT_BUBBLE_HEX, useChatBubbleColor } from "../../libs/chat-bubble-color";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -1250,7 +1251,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     }
   };
 
-  const recorder = useVoiceRecorder({ onRecordingComplete: handleVoiceDone, onCancel: () => {} });
+  const recorder = useVoiceRecorder({ onRecordingComplete: handleVoiceDone, onCancel: () => {}, holdAtLimit: true });
 
   // Round video notes: uploaded like a voice note, posted as a video_note line.
   const handleVideoNoteDone = useCallback(async (uri: string) => {
@@ -1383,7 +1384,18 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   }, [setReplyTo]);
 
   const { buyBotHidden } = useAppPrefs();
-  const renderItem = useCallback(
+  // The first line of each day carries the day, as in private chats.
+  const dayStarts = useMemo(() => {
+    const starts = new Set<string>();
+    let day = "";
+    for (const row of listItems) {
+      const key = chatDayKey(row.created_at);
+      if (key !== day) starts.add(row.id);
+      day = key;
+    }
+    return starts;
+  }, [listItems]);
+  const renderLine = useCallback(
     ({ item }: { item: CommunityChatMessage }) => {
       // Buy bot posts carry the trade as JSON: draw the card web draws. The
       // iPhone app shows no token trades (App Store 3.1.1).
@@ -1419,6 +1431,10 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     },
     [t, myAddress, flashId, canSend, canChoose, isMember, holdLine, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor, mineColor, buyBotHidden],
   );
+  const renderItem = useCallback(({ item }: { item: CommunityChatMessage }) => {
+    const line = renderLine({ item });
+    return dayStarts.has(item.id) ? <View><ChatDayPill iso={item.created_at} />{line}</View> : line;
+  }, [renderLine, dayStarts]);
 
   // The list's handlers and header keep their identity between renders, so the
   // panel re-rendering (a keystroke, the countdown, the jump button showing)

@@ -3,6 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ArcadeScreen from '../../screens/ArcadeScreen';
+import { getArcadeGame } from '../../config/arcade-games';
 
 const mockInject = jest.fn();
 const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn(), mockOptions = jest.fn();
@@ -205,4 +206,11 @@ it('walks into HQ from the street', async () => {
   expect(all('WebView')[0].props.source.uri).toContain('&hq=1&');
   say('arcade:game:hq:/build?hq=1');
   expect(mockNavigate).toHaveBeenCalledWith('FeatureRequests', { hqFrom: 'arcade' });
+});
+
+it('tells the street which newer games it can open, and only names ones it has', async () => {
+  await open();
+  const opens = new URL(all('WebView')[0].props.source.uri).searchParams.get('opens')!.split(',');
+  expect(opens).toEqual(['smashed']);
+  opens.forEach((slug) => expect(getArcadeGame(slug)).toBeTruthy());
 });

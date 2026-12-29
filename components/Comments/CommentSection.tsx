@@ -420,8 +420,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     onRecordingComplete: handleVoiceRecordingComplete,
     onCancel: handleVoiceRecordingCancel,
     maxDurationMs: voiceLimitMs,
+    holdAtLimit: true,
   });
-  useKeepScreenOn(recorder.isRecording, "voice-reply");
+  useKeepScreenOn(recorder.isRecording && !recorder.isFull, "voice-reply");
 
   // GIF picker state
   const [gifPickerVisible, setGifPickerVisible] = useState(false);

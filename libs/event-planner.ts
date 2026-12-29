@@ -7,6 +7,7 @@ const strings = {
   nl: ['Mijn agenda plannen', 'Kies gratis openbare evenementen. Je aanmelding blijft ongewijzigd.', 'Titels opnemen', 'Agenda exporteren', 'Overlapt een andere keuze', 'Wissen', 'Meer tonen', 'Sluiten', 'Eén uur als de eindtijd ontbreekt.'],
   tr: ['Takvimimi planla', 'Ücretsiz herkese açık etkinlikleri seç. Katılım yanıtın değişmez.', 'Başlıkları ekle', 'Takvimi dışa aktar', 'Başka bir seçimle çakışıyor', 'Temizle', 'Daha fazla göster', 'Kapat', 'Bitiş saati yoksa bir saat ayrılır.'],
   ar: ['تخطيط تقويمي', 'اختر فعاليات عامة مجانية. لن تتغير حالة حضورك.', 'تضمين العناوين', 'تصدير التقويم', 'يتداخل مع اختيار آخر', 'مسح', 'عرض المزيد', 'إغلاق', 'المدة ساعة إذا لم يُحدد وقت النهاية.'],
+  ku: ['Salnameya min plan bike', 'Çalakiyên giştî yên belaş hilbijêre. Ev bersiva te ya beşdarbûnê naguherîne.', 'Sernavên çalakiyan jî têxe', 'Salnameyê derxîne', 'Bi hilbijartineke din re li hev tê', 'Paqij bike', 'Zêdetir nîşan bide', 'Bigire', 'Heke dema dawiyê nehatibe nivîsandin, demjimêrek e.'],
 };
 
 export function plannerLabels(language: string) {

@@ -7,6 +7,13 @@ import { closeStoryViewer, openStoryViewer } from "../../store/stories.store";
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+jest.mock("react-native-reanimated", () => ({
+  __esModule: true,
+  default: { View: ({ children }: any) => children },
+  useAnimatedStyle: () => ({}),
+  useSharedValue: (value: number) => jest.requireActual("react").useRef({ value }).current,
+  withTiming: (value: number) => value,
+}));
 jest.mock("@react-navigation/native", () => ({
   NavigationContainerRefContext: jest.requireActual("react").createContext(null),
   CommonActions: { reset: jest.fn() },

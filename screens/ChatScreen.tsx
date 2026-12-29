@@ -83,6 +83,7 @@ import { scheduleDm } from "../services/dm/dm.scheduled";
 import { useQueryClient } from "@tanstack/react-query";
 import FullScreenVideoPlayer from "../components/common/FullScreenVideoPlayer";
 import type { DmVideoPlayExtra } from "../components/DM/MessageBubble";
+import { useDmVoiceLimit } from "../hooks/useVoiceReplyLimit";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../components/Comments/VoiceNoteRecorder";
 import type { VoiceNoteResult } from "../components/Comments/VoiceNoteRecorder";
 import { useNoteMode, useVideoNoteRecorder, VideoNoteOverlay, NoteHoldHint, type NoteGesture } from "../components/DM/VideoNote";
@@ -2007,9 +2008,12 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   const handleVoiceCancel = useCallback(() => {}, []);
 
+  const voiceLimitMs = useDmVoiceLimit(true, address);
   const voiceRecorder = useVoiceRecorder({
     onRecordingComplete: handleVoiceComplete,
     onCancel: handleVoiceCancel,
+    maxDurationMs: voiceLimitMs,
+    holdAtLimit: true,
   });
 
   const onStartVoice = useCallback(() => {
@@ -2018,7 +2022,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   }, [voiceRecorder]);
 
   // A voice note has no keystrokes to report, so it repeats until it ends.
-  const recordingVoice = voiceRecorder.isRecording;
+  const recordingVoice = voiceRecorder.isRecording && !voiceRecorder.isFull;
   useEffect(() => {
     if (!recordingVoice || !typingChatId) return;
     const beat = () => ws.emitAuthed(DMSocketEvent.Typing, { dmId: typingChatId, kind: "voice" });

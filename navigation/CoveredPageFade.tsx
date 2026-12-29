@@ -77,7 +77,7 @@ const RETURNS: [number, number] = Platform.OS === "android" ? [0.25, 0.85] : [0.
 export default function CoveredPageFade({ navigation, routeKey, children }: { navigation: Listenable; routeKey?: string; children: React.ReactNode }) {
   const { skin } = useAppTheme();
   const { progress, closing, goingForward } = useTransitionProgress();
-  useBackHalfway(routeKey, progress, closing);
+  useBackHalfway(routeKey, progress, closing, goingForward);
   // Covered by a push: closing 1, goingForward 1.
   const leaving = useMemo(() => Animated.multiply(
     Animated.multiply(closing, goingForward),

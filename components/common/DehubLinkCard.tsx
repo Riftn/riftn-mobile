@@ -82,6 +82,9 @@ const CardHostContext = createContext<{ inBubble: boolean; onLongPress?: () => v
   inBubble: false,
 });
 
+/** The post already shows a video or photo: a card in it is one small row, like an outside link. */
+const SmallCardContext = createContext(false);
+
 interface RowCardProps {
   /** Small label above the title: "Community invite", "Item", … */
   eyebrow?: string;
@@ -131,6 +134,24 @@ const RowCard: React.FC<RowCardProps> = ({
   const onLongPress = ownLongPress ?? host.onLongPress;
   // The banner spans the card, which is at most the window's width.
   const { width: windowWidth } = useWindowDimensions();
+  const small = useContext(SmallCardContext);
+  // What plays inside the card needs its own room.
+  if (small && !footer) {
+    const picture = imageUri || bannerUri;
+    const line = meta || subtitle || eyebrow;
+    return (
+      <TouchableOpacity activeOpacity={0.85} accessibilityRole="button" onPress={onPress} onLongPress={onLongPress} delayLongPress={350}
+        style={[styles.smallRow, dimmed && styles.cardDimmed]}>
+        <View style={styles.smallMedia}>
+          {picture ? <Image source={storageImageSource(picture, 56)} style={styles.thumb} contentFit="cover" /> : <Icon name={fallbackIcon} size={20} color="#808089" />}
+        </View>
+        <View style={styles.body}>
+          <Text style={styles.smallTitle} numberOfLines={1}>{title}</Text>
+          {!!line && <Text style={styles.smallLine} numberOfLines={1}>{line}</Text>}
+        </View>
+      </TouchableOpacity>
+    );
+  }
   // Minimal: no box around the card. The banner spans the text column and the
   // row sits flush with the post text; only the thumb keeps a faint well.
   return (
@@ -208,6 +229,7 @@ const RowCard: React.FC<RowCardProps> = ({
 const SkeletonCard = () => {
   const { isMinimal } = useAppTheme();
   const { inBubble } = useContext(CardHostContext);
+  if (useContext(SmallCardContext)) return <View style={styles.smallRow}><SkeletonBlock style={styles.smallMedia} /></View>;
   return <SkeletonBlock style={[styles.skeleton, isMinimal && styles.minimalSkeleton, inBubble && styles.skeletonInBubble]} />;
 };
 
@@ -1347,6 +1369,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
+  smallRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginTop: 8 },
+  smallMedia: { width: 56, height: 44, borderRadius: 8, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
+  smallTitle: { color: '#fff', fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  smallLine: { color: '#a1a1aa', fontSize: 12, lineHeight: 16 },
   minimalRow: { paddingHorizontal: 0 },
   minimalFooter: { paddingHorizontal: 0 },
   minimalThumbWrap: { backgroundColor: 'rgba(255,255,255,0.04)' },
@@ -1360,10 +1386,11 @@ export const DehubLinkCards: React.FC<{
   links: DehubLinkMatch[];
   isMine?: boolean;
   onLongPress?: () => void;
-}> = ({ links, isMine, onLongPress }) => {
+  small?: boolean;
+}> = ({ links, isMine, onLongPress, small = false }) => {
   if (links.length === 0) return null;
   return (
-    <>
+    <SmallCardContext.Provider value={small}>
       {links.slice(0, MAX_CARDS_PER_MESSAGE).map((link) => (
         <DehubLinkCardComponent
           key={`${link.kind}-${link.path}`}
@@ -1372,6 +1399,6 @@ export const DehubLinkCards: React.FC<{
           onLongPress={onLongPress}
         />
       ))}
-    </>
+    </SmallCardContext.Provider>
   );
 };

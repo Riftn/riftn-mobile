@@ -38,6 +38,8 @@ export interface PostQuotaStatus {
    * seconds. Optional for an older API. See `libs/voice-reply-limit`.
    */
   voiceReplySeconds?: number;
+  /** Longest voice note in a private message, in seconds. Missing on an older API. */
+  dmVoiceSeconds?: number;
   /**
    * Today's mints and how many of them reach the home feed. Only reach: a
    * mint past the number still goes through. Optional for an older API.

@@ -12,7 +12,7 @@ export type { VoiceNoteResult, UseVoiceRecorderOpts, VoiceRecorderHandle } from 
  * Tap the mic icon → recording starts immediately.
  * Overlay shows: pulsing red dot + timer + waveform + trash (cancel) + ✓ (stop & send).
  *
- * Messages stop at 29 s; comments and replies at the badge's own limit.
+ * A take that reaches its limit stops there and waits for ✓ or trash.
  */
 import React, { memo, useEffect } from "react";
 import {
@@ -96,6 +96,7 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
   const {
     isRecording,
     isStopping,
+    isFull,
     elapsedMs,
     meterBars,
     stopRecording,
@@ -152,10 +153,10 @@ const OverlayComponent: React.FC<VoiceNoteRecordingOverlayProps> = ({
     >
       {header ? <View style={{ paddingTop: 10, paddingRight: 7 }}>{header}</View> : null}
       <View style={{ flexDirection: "row", alignItems: "center", height: 44 }}>
-      <Animated.View
+      {isFull ? null : <Animated.View
         style={pulseStyle}
         className="w-2.5 h-2.5 rounded-full bg-red-500 mr-2"
-      />
+      />}
       <Text
         className="mr-2"
         style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: isLightTone() ? "#B42318" : "#F87171" }}

@@ -50,6 +50,10 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
       void Share.share({ message: message.slice("square:share:".length) }).catch(() => undefined);
     }
   };
+  // The page fills the glass, but the phone's own page reader reports no clock or
+  // home line to it, so its top bar sat under the clock. Hand it the real sizes.
+  const edges = `(function(){var s=document.getElementById('app-edges')||document.head.appendChild(document.createElement('style'));s.id='app-edges';s.textContent='.square{--top:${Math.max(12, Math.round(insets.top) + 4)}px!important;--base:${Math.max(16, Math.round(insets.bottom))}px!important}'})();true;`;
+  useEffect(() => { page.current?.injectJavaScript(edges); }, [edges]);
   return (
     <DarkPageModal animationType="slide" onRequestClose={leave}>
       <View style={styles.page}>
@@ -59,6 +63,7 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
           source={{ uri: PAGE }}
           style={styles.page}
           containerStyle={styles.page}
+          injectedJavaScript={edges}
           onError={lost}
           onHttpError={lost}
           onContentProcessDidTerminate={leave}

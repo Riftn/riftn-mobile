@@ -276,7 +276,8 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
       : entry.purpose === "dao" ? t("dao.title") : t("appTokens.kindSent", { name: who }),
     // Held tokens that came back read as a refund, not as money from a person.
     receive: entry.purpose?.endsWith("_refund") ? t("appTokens.kindRefund") : t("appTokens.kindReceived", { name: who }),
-    spend: entry.purpose === "mint_storage" ? t("mintStorage.year") : t("appTokens.kindSpent"),
+    spend: entry.purpose === "mint_storage" ? t("mintStorage.year")
+      : entry.purpose === "platform_fee" ? t("appTokens.kindFee", { defaultValue: "Riftn fee" }) : t("appTokens.kindSpent"),
     refund: t("appTokens.kindRefund"),
     deposit: t("appTokens.kindDeposit"),
     adjust: t("appTokens.kindAdjust"),

@@ -1,3 +1,4 @@
+import { namedSources } from "./sourceNames";
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useQuery } from "@tanstack/react-query";
@@ -235,7 +236,7 @@ export default function FinanceSection({ days }: { days: number | null }) {
     return totalsOf(days == null ? split.live : split.live.slice(-days));
   }, [split, days]);
   if (!query.data || !split || !view) return null;
-  const sources: Source[] = query.data.sources.map(source => source.id === "operations_reinvestment" && source.label === "Estimated operations" ? { ...source, label: t("stats.money.estimatedOperations", { defaultValue: "Estimated operations" }) } : source);
+  const sources: Source[] = namedSources(query.data.sources, t).map(source => source.id === "operations_reinvestment" && source.label === "Estimated operations" ? { ...source, label: t("stats.money.estimatedOperations", { defaultValue: "Estimated operations" }) } : source);
   const labelOf = new Map(sources.map(source => [source.id, source.label] as const));
   const unavailable = sources.filter(source => source.status === "unavailable");
   const notes = new Set(query.data.notes ?? []);
