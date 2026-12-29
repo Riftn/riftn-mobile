@@ -1,3 +1,4 @@
+import { isAutoLiveTitle } from "../../libs/live-title";
 import { externalPlaylist } from "../../libs/external-playlist";
 import { updateStreamSettings } from "../../services/live.service";
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
@@ -111,7 +112,7 @@ import type { OpenFrom } from "../../libs/videoOpening";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
-import { useAutoLight } from "../../libs/useAutoLight";
+import { useAutoLight, useLightRetry } from "../../libs/useAutoLight";
 import { useGuestRoom } from "../../libs/guest-room";
 import { isSharedLiveReady, onLiveStall, isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from "../../libs/liveLightCopy";
@@ -810,7 +811,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  const failedLight = useRef<string | null>(null);
+  const { attempt: lightAttempt, ...lightRetry } = useLightRetry(lightUrl);
+  const lightRetryRef = useRef(lightRetry);
   const [readyLight, setReadyLight] = useState<string | null>(null);
   const lightOn = !!lightUrl && readyLight === lightUrl;
   const activeLive = viewerFocused && !external && isLiveEffective && !isEndedEffective && !isPausedEffective;
@@ -825,17 +827,21 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const wantLight = lightPick === "light" || autoQuality.wanted;
   useEffect(() => {
     if (!wantLight || !lightUrl || isEndedEffective) {
-      failedLight.current = null;
+      lightRetryRef.current.reset();
       setReadyLight(null);
       return;
     }
-    if (failedLight.current === lightUrl || lightOn || !activeLive || timeshifted) return;
+    if (lightRetryRef.current.blocked() || lightOn || !activeLive || timeshifted) return;
     let cancelled = false;
     void waitForLightCopy(lightUrl, () => cancelled).then((ready) => {
-      if (ready && !cancelled && AppState.currentState === "active") setReadyLight(lightUrl);
+      if (cancelled) return;
+      if (!ready) return lightRetryRef.current.failed();
+      if (AppState.currentState !== "active") return;
+      lightRetryRef.current.started();
+      setReadyLight(lightUrl);
     });
     return () => { cancelled = true; };
-  }, [wantLight, lightUrl, lightOn, activeLive, timeshifted, isEndedEffective]);
+  }, [wantLight, lightUrl, lightOn, activeLive, timeshifted, isEndedEffective, lightAttempt]);
   // The server runs the copy only while someone keeps asking for it.
   useEffect(() => (activeLive && lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [activeLive, lightOn, lightUrl]);
 
@@ -1960,7 +1966,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [hlsTroubleUrl, setHlsTroubleUrl] = useState<string | null>(null);
   const onHlsTrouble = useCallback(() => {
     if (lightOn) {
-      failedLight.current = lightUrl;
+      lightRetryRef.current.failed();
       setReadyLight(null);
     }
     else if (Platform.OS === "ios" && iosLiveUrl) setHlsTroubleUrl(iosLiveUrl);
@@ -3290,7 +3296,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 isEnded={isEndedEffective}
                 isScheduled={isScheduledEffective}
                 startedAt={startedAtDate}
-                title={resolvedTitle || undefined}
+                title={isAutoLiveTitle(resolvedTitle, creator?.username, creator?.displayName) ? undefined : resolvedTitle}
                 // A viewer watching a live is one of its audience, so never "0 here".
                 viewerCount={Math.max(liveViewers ?? 0, audience?.watching ?? 0, ownerStatus === "viewer" && isLiveEffective ? 1 : 0)}
                 giftTotal={resolvedTotalTips}
