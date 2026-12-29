@@ -456,7 +456,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   /** A tip on a post that is not on air, or on a Public Chat line: the same gifts, and the one sent flies into the diamond there. */
   const postGift = !giftTiers && requestId == null && (chatMessageId != null || gemSpot != null || (canMessage && tipContext === "content"));
   const gemId = gemSpot ?? (chatMessageId != null ? chatLineGem(chatMessageId) : String(tokenId));
-  const gifts = giftTiers || postGift;
+  // A stage plays them to everyone in it.
+  const gifts = giftTiers || postGift || !!stageId;
   useEffect(() => { if (visible && postGift) postGiftComing(); }, [visible, postGift]);
   /** Tells the post it was tipped: as the gift lands when its diamond is on screen, else straight away. */
   const tellPost = async (amountPaid: number, size: number) => {

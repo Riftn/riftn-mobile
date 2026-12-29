@@ -36,6 +36,12 @@ interface Props {
   onClose: () => void;
   onOpenProfile: (identifier: string) => void;
   audience: LiveAudience | undefined;
+  /** How many of the people here are listed. */
+  limit?: number;
+  /** A stage's host can bring a listener up from the list. */
+  action?: (account: LiveAudienceAccount) => React.ReactNode;
+  /** A stage: who set a reminder and is not in yet. */
+  going?: LiveAudienceAccount[];
 }
 
 export const audienceName = (a: LiveAudienceAccount) =>
@@ -80,7 +86,7 @@ const Row: React.FC<{
  * is on screen: the player re-renders on every chat line, and with this inline
  * the closed sheet rebuilt all of it each time.
  */
-function WhosHereBody({ audience, onOpen, onClose }: {
+function WhosHereBody({ audience, onOpen, onClose, limit = 30, action, going }: Pick<Props, "limit" | "action" | "going"> & {
   onClose: () => void;
   audience: LiveAudience | undefined;
   onOpen: (identifier: string) => void;
@@ -196,10 +202,11 @@ function WhosHereBody({ audience, onOpen, onClose }: {
         {section(
           t("liveViewer.hereNow"),
           here.length ? (
-            here.slice(0, 30).map((p, i) => (
+            here.slice(0, limit).map((p, i) => (
               <Row
                 key={p.address}
                 account={p}
+                right={action?.(p)}
                 onOpen={onOpen}
                 divider={i > 0}
                 meta={
@@ -215,12 +222,19 @@ function WhosHereBody({ audience, onOpen, onClose }: {
             <PageContentSkeleton section count={4} style={{ paddingHorizontal: 0 }} />
           ),
         )}
+
+        {going?.length
+          ? section(
+              t("stories.do.going", { defaultValue: "Going" }),
+              going.map((p, i) => <Row key={p.address} account={p} onOpen={onOpen} divider={i > 0} meta={null} />),
+            )
+          : null}
       </View>
     </>
   );
 }
 
-function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience }: Props) {
+function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience, limit, action, going }: Props) {
   const pendingProfile = useRef<string | null>(null);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishDismiss = useCallback(() => {
@@ -246,7 +260,7 @@ function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience 
 
   return (
     <GlassModal visible={visible} onClose={onClose} onDismiss={finishDismiss} presentation="bottom" scrollable dragFromContent maxHeight="82%" blurIntensity={50}>
-      <WhosHereBody audience={audience} onOpen={open} onClose={onClose} />
+      <WhosHereBody audience={audience} onOpen={open} onClose={onClose} limit={limit} action={action} going={going} />
     </GlassModal>
   );
 }

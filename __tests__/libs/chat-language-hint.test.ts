@@ -10,6 +10,15 @@ describe('chat language hint', () => {
     expect(chatLineLanguage('Good morning to all!')).toBe('en');
   });
 
+  it('reads short everyday lines that used to stay untranslated', () => {
+    for (const line of ['did you drop out or did I', 'I dropped out. Came back now.', 'i am here', 'You broke him lmao', 'No, I didn’t message him']) {
+      expect(chatLineIsForeign(line, 'es')).toBe(true);
+      expect(chatLineIsForeign(line, 'en')).toBe(false);
+    }
+    expect(chatLineLanguage('Tu esfuerzo tiene su recompensa ahora')).toBe('es');
+    expect(chatLineLanguage('você tem que ver isso')).toBe('pt');
+  });
+
   it('says nothing about slang, names and one-word lines', () => {
     expect(chatLineLanguage('hiya bashmo bro')).toBeNull();
     expect(chatLineLanguage('GM')).toBeNull();

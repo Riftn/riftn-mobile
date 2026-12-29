@@ -7,7 +7,8 @@ import React, { useRef, useEffect, useCallback, useState } from "react";
 import {
   View,
   Text,
-    Alert,
+  Alert,
+  Pressable,
   Platform,
   TouchableOpacity,
   ScrollView,
@@ -32,6 +33,7 @@ import StageRadioNowPlaying from "./StageRadioNowPlaying";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
+import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import { useStages } from "../../context/StageContext";
 import { useAuth, useAuthActions } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -57,6 +59,7 @@ import { noteCrowdChat } from "../../libs/stage-crowd-energy";
 import type { TvChatMessage } from "../../hooks/useTvChat";
 
 import { formatCount } from '../../libs/format-count';
+import { haptic } from "../../libs/haptics";
 import { personName, personHandle } from "../../libs/person-name";
 import { STAGE_REACTIONS } from "../../libs/stage-room-messages";
 import { stageRoomLabel } from "../../i18n/stage-room-copy";
@@ -323,65 +326,10 @@ const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({
   );
 });
 
-// ── ListenerCard ───────────────────────────────────────────────────────────
-
-/** Listeners shown by face; the rest are a count, the way web does it. */
-// The list scrolls, so it can hold a real crowd; past this the rest is a count.
-const LISTENERS_SHOWN = 60;
-
-interface ListenerCardProps {
-  participant: SpaceParticipant;
-  /** Host only: bring this listener up on stage. */
-  onInvite?: (addr: string) => void;
-  reaction?: string;
-  /** Opens their profile, which carries Report and Block. */
-  onOpenProfile?: (identifier: string) => void;
-}
-
-const ListenerCard = React.memo<ListenerCardProps>(function ListenerCard({ participant, onInvite, reaction, onOpenProfile }) {
-  const { t } = useTranslation();
-  const { width: SW } = useWindowDimensions();
-  const name = personName(participant);
-  return (
-    <TouchableOpacity
-      onPress={() => onOpenProfile?.(participant.username || participant.wallet_address)}
-      disabled={!onOpenProfile}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={t("liveViewer.openProfileOf", { name })}
-      style={{ alignItems: "center", width: SW / 3 - 16, marginBottom: 16 }}
-    >
-      <View>
-        <Avatar
-          {...storedAvatarSources(participant.avatar, participant.wallet_address, 48)}
-          size={48} radius={48 / 2}
-          name={participant.username || participant.wallet_address}
-        />
-        <AvatarReaction emoji={reaction} size={22} />
-      </View>
-      <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 11, marginTop: 5, textAlign: "center" }} numberOfLines={1}>
-        {name}
-      </Text>
-      {onInvite && (
-        <TouchableOpacity
-          onPress={() => onInvite(participant.wallet_address)}
-          accessibilityRole="button"
-          style={{
-            marginTop: 4,
-            paddingHorizontal: 8,
-            paddingVertical: 2,
-            borderRadius: 8,
-            backgroundColor: "rgba(255,255,255,0.15)",
-          }}
-        >
-          <Text style={{ color: "#F4F4F5", fontSize: 11 }} numberOfLines={1}>{t("stages.inviteToSpeak")}</Text>
-        </TouchableOpacity>
-      )}
-    </TouchableOpacity>
-  );
-});
-
 // ── LiveStageModal ─────────────────────────────────────────────────────────
+
+/** People listed in the "Who's here" sheet. */
+const PEOPLE_LISTED = 60;
 
 /** The stage hero: avatar size and the box the moving lines are drawn in. */
 const HERO_AVATAR = 104;
@@ -456,6 +404,13 @@ const LiveStageModal: React.FC = () => {
   // The people list and the reactions strip fold away so the chat gets the room.
   const [showPeople, setShowPeople] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const heartPop = useRef(new Animated.Value(1)).current;
+  const sendHeart = () => {
+    haptic.tap();
+    sendReaction(STAGE_REACTIONS[0]);
+    heartPop.setValue(1.22);
+    Animated.spring(heartPop, { toValue: 1, damping: 12, stiffness: 320, mass: 0.6, useNativeDriver: true }).start();
+  };
   // A tile opens that person's profile, which is where Report and Block live.
   // The profile sheet is a native Modal from the app root and iOS will not
   // present it over this one, so there the room minimises first (it keeps
@@ -518,7 +473,7 @@ const LiveStageModal: React.FC = () => {
   // server refuses.
   const { data: superpowerStatus } = useSuperpowers();
   // People who set a reminder, shown behind the listeners like web does.
-  const { faces: reminderFaces, total: reminderTotal } = useStageReminderFaces(currentSpace?.id);
+  const { faces: reminderFaces } = useStageReminderFaces(currentSpace?.id);
   const bookFrontRow = useBookBoost();
 
   // The room's chat feeds its crowd energy meter.
@@ -560,12 +515,11 @@ const LiveStageModal: React.FC = () => {
   const featured = speakers.find(p => p.role === "host") ?? speakers[0];
   const otherSpeakers = speakers.filter(p => p !== featured);
   const stageInk = stageSynthInks(theme)[0];
-  const listeners = participants.filter(p => p.role === "listener");
+  // Everyone in the room but the host: the faces and the number up top, and the list behind them.
+  const here = participants.filter(p => p.role !== "host");
   // Latest emoji per sender among the ones still floating.
   const avatarReactions: Record<string, string> = {};
   for (const r of floatingReactions) if (r.wallet) avatarReactions[r.wallet] = r.emoji;
-  const listenerCount = listeners.length;
-  const moreListeners = listenerCount - LISTENERS_SHOWN;
   const inRoom = new Set(participants.map(p => p.wallet_address.toLowerCase()));
   const waitingFaces = reminderFaces.filter(f => !inRoom.has(f.address.toLowerCase()));
 
@@ -660,10 +614,9 @@ const LiveStageModal: React.FC = () => {
         {/* Top bar: who is listening (tap for everyone), then share and minimise. */}
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 8 }}>
           <TouchableOpacity
-            onPress={() => setShowPeople(v => !v)}
+            onPress={() => setShowPeople(true)}
             accessibilityRole="button"
-            accessibilityState={{ expanded: showPeople }}
-            accessibilityLabel={t("stages.listeners", { count: listenerCount })}
+            accessibilityLabel={`${t("liveViewer.whosHere")}, ${formatCount(here.length)}`}
             style={{
               flexDirection: "row",
               alignItems: "center",
@@ -678,7 +631,7 @@ const LiveStageModal: React.FC = () => {
             }}
           >
             <View style={{ flexDirection: "row" }}>
-              {listeners.slice(0, 3).map((p, i) => (
+              {here.slice(0, 3).map((p, i) => (
                 <View key={p.wallet_address} style={{ marginLeft: i === 0 ? 0 : -8, borderWidth: 2, borderColor: "#000", borderRadius: 14 }}>
                   <Avatar
                     {...storedAvatarSources(p.avatar, p.wallet_address, 24)}
@@ -687,9 +640,11 @@ const LiveStageModal: React.FC = () => {
                   />
                 </View>
               ))}
-              {listeners.length === 0 && <Icon name="Users" size={16} color="rgba(255,255,255,0.7)" />}
             </View>
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 13 }}>{formatCount(listenerCount)}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 5, paddingLeft: here.length ? 0 : 4 }}>
+              <Icon name="Eye" size={14} color="#fff" />
+              <Text style={{ color: "#fff", fontWeight: "700", fontSize: 13 }}>{formatCount(here.length)}</Text>
+            </View>
           </TouchableOpacity>
           <View style={{ flex: 1 }} />
           {canFrontRow && (
@@ -771,8 +726,7 @@ const LiveStageModal: React.FC = () => {
           style={{
             flexGrow: 0,
             flexShrink: 1,
-            // The reactions strip takes its room from the stage, never from the chat.
-            maxHeight: Math.round(windowHeight * Math.min(showReactions ? 0.35 : 0.5, canSpeak || showPeople ? (isHostRole && handRequests.length > 0 ? 0.34 : 0.42) : 0.5)),
+            maxHeight: Math.round(windowHeight * (canSpeak ? (isHostRole && handRequests.length > 0 ? 0.34 : 0.42) : 0.5)),
           }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 8 }}
@@ -862,68 +816,6 @@ const LiveStageModal: React.FC = () => {
 
           {/* How hot the room is, from everyone's reactions and chat. */}
           <StageCrowdEnergy spaceId={currentSpace.id} theme={theme} />
-
-          {/* The whole room, folded behind the face-pile chip. */}
-          {showPeople && (
-          <View style={{ marginTop: 12 }}>
-          {/* Listeners. A host had no way to see who was in the room, or to
-              bring anyone up who had not raised a hand; web shows both. */}
-          {(listeners.length > 0 || waitingFaces.length > 0) && (
-            <>
-              <Text
-                style={{
-                  color: "rgba(255,255,255,0.45)",
-                  fontSize: 12,
-                  fontWeight: "600",
-                  marginTop: 4,
-                  marginBottom: 12,
-                  marginLeft: 4,
-                }}
-              >
-                {t("stages.listeners", { count: listeners.length })}
-                {reminderTotal > 0 ? ` · ${t("events.goingCount", { count: reminderTotal })}` : ""}
-              </Text>
-              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-                {listeners.slice(0, LISTENERS_SHOWN).map(p => (
-                  <ListenerCard
-                    key={p.wallet_address}
-                    participant={p}
-                    onInvite={isHostRole ? inviteSpeaker : undefined}
-                    reaction={avatarReactions[p.wallet_address.toLowerCase()]}
-                    onOpenProfile={openProfile}
-                  />
-                ))}
-              </View>
-              {moreListeners > 0 && (
-                <Text style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, marginLeft: 4 }}>
-                  +{formatCount(moreListeners)}
-                </Text>
-              )}
-              {/* Reminder holders who haven't arrived: dimmed, with a bell, so
-                  the room never claims they can hear it. */}
-              {waitingFaces.length > 0 && (
-                <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 8, opacity: 0.45 }}>
-                  {waitingFaces.map(face => (
-                    <View key={face.address} style={{ alignItems: "center", width: "33.33%", marginBottom: 16 }}>
-                      <View>
-                        <Avatar {...storedAvatarSources(face.avatarUrl, face.address, 48)} size={48} radius={48 / 2} name={face.username || face.address} />
-                        <View style={{ position: "absolute", bottom: -2, right: -2, width: 18, height: 18, borderRadius: 9, backgroundColor: "#27272A", alignItems: "center", justifyContent: "center" }}>
-                          <Icon name="Bell" size={10} color="#D4D4D8" />
-                        </View>
-                      </View>
-                      <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 11, marginTop: 5 }} numberOfLines={1}>
-                        {personName(face)}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-            </>
-          )}
-
-
-          </View>
-          )}
 
         {/* Voice Effects (host/speaker only) */}
         {canSpeak && (
@@ -1124,62 +1016,6 @@ const LiveStageModal: React.FC = () => {
         </MenuViewport>
 
 
-        {showReactions && (
-          <>
-        {/* Reactions slider — fade masks on both edges hint that it scrolls,
-            since a flat row of circles otherwise reads as a fixed toolbar
-            that happens to clip rather than an intentionally swipeable strip. */}
-        <View
-          style={{
-            paddingTop: 8,
-          }}
-        >
-          <View style={{ position: "relative" }}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-              decelerationRate="fast"
-              snapToInterval={STAGE_KEY + 8}
-            >
-              {STAGE_REACTIONS.map(emoji => (
-                <TouchableOpacity
-                  key={emoji}
-                  onPress={() => sendReaction(emoji)}
-                  hitSlop={4}
-                  style={{
-                    width: STAGE_KEY,
-                    height: STAGE_KEY,
-                    borderRadius: STAGE_KEY_RADIUS,
-                    backgroundColor: "rgba(255,255,255,0.07)",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  activeOpacity={0.6}
-                >
-                  <Text style={{ fontSize: 20 }}>{emoji}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <LinearGradient
-              colors={["#000", "transparent"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 20 }}
-              pointerEvents="none"
-            />
-            <LinearGradient
-              colors={["transparent", "#000"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 20 }}
-              pointerEvents="none"
-            />
-          </View>
-        </View>
-          </>
-        )}
-
         {/* The hand key alone never said it worked: people raised and lowered
             it a dozen times. This stays for as long as the hand is up. */}
         {isListenerRole && hasRaisedHand && (
@@ -1212,6 +1048,49 @@ const LiveStageModal: React.FC = () => {
               <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "700" }}>{t("stages.lowerHand")}</Text>
             </TouchableOpacity>
           </View>
+        )}
+
+        {showReactions && (
+          <>
+        {/* A tap anywhere else closes the strip; the strip and the bar draw over this. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("common.close")}
+          onPress={() => setShowReactions(false)}
+          style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+        />
+        {/* Floats over the chat, so opening it moves nothing. */}
+        <View style={{ height: 0, zIndex: 10 }}>
+          <View style={{ position: "absolute", left: 12, right: 12, bottom: 2, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "hsla(0,0%,4%,0.96)", overflow: "hidden" }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, padding: 8 }}
+              decelerationRate="fast"
+              snapToInterval={STAGE_KEY + 8}
+            >
+              {STAGE_REACTIONS.map(emoji => (
+                <TouchableOpacity
+                  key={emoji}
+                  onPress={() => { haptic.tap(); sendReaction(emoji); }}
+                  hitSlop={4}
+                  style={{
+                    width: STAGE_KEY,
+                    height: STAGE_KEY,
+                    borderRadius: STAGE_KEY_RADIUS,
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                  activeOpacity={0.6}
+                >
+                  <Text style={{ fontSize: 20 }}>{emoji}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+          </>
         )}
 
         {/* Controls. Wraps so a long guest sign-in label drops above Leave
@@ -1332,12 +1211,15 @@ const LiveStageModal: React.FC = () => {
             </TouchableOpacity>
           )}
 
-          {/* Reactions: the heart opens the emoji strip above the bar. */}
+          {/* As on a live: every tap sends a heart, holding opens the other emoji. */}
           <TouchableOpacity
-            onPress={() => setShowReactions(v => !v)}
+            onPress={sendHeart}
+            onLongPress={() => { haptic.press(); setShowReactions(true); }}
+            delayLongPress={400}
             accessibilityRole="button"
             accessibilityState={{ expanded: showReactions }}
             accessibilityLabel={t("communities.react")}
+            accessibilityHint={t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" })}
             style={{
               width: STAGE_KEY,
               height: STAGE_KEY,
@@ -1349,7 +1231,9 @@ const LiveStageModal: React.FC = () => {
               justifyContent: "center",
             }}
           >
-            <Icon name="Heart" size={20} color="rgba(255,255,255,0.85)" />
+            <Animated.View style={{ transform: [{ scale: heartPop }] }}>
+              <Icon name="Heart" size={20} color="rgba(255,255,255,0.85)" />
+            </Animated.View>
           </TouchableOpacity>
 
           <View style={{ flex: 1, minWidth: 8 }} />
@@ -1386,6 +1270,39 @@ const LiveStageModal: React.FC = () => {
         </KeyboardAvoidingView>
       </View>
       <StageGifts key={currentSpace.id} stageId={currentSpace.id} host={currentSpace.host_wallet_address} />
+      <WhenOpened open={showPeople}>
+        {() => (
+          <LiveWhosHereSheet
+            visible={showPeople}
+            onClose={() => setShowPeople(false)}
+            onOpenProfile={openProfile}
+            limit={PEOPLE_LISTED}
+            audience={{
+              host: {
+                address: currentSpace.host_wallet_address,
+                username: currentSpace.host_username ?? undefined,
+                avatarImageUrl: currentSpace.host_avatar ?? undefined,
+                startedAt: currentSpace.started_at,
+              },
+              watching: here.length,
+              here: here.map(p => ({ address: p.wallet_address, username: p.username ?? undefined, avatarImageUrl: p.avatar ?? undefined, joinedAt: p.joined_at })),
+              topTippers: [],
+              mostActive: [],
+            }}
+            going={waitingFaces.map(face => ({ address: face.address, username: face.username ?? undefined, avatarImageUrl: face.avatarUrl ?? undefined }))}
+            action={isHostRole ? account => here.some(p => p.wallet_address === account.address && p.role === "listener") ? (
+              <TouchableOpacity
+                onPress={() => inviteSpeaker(account.address)}
+                accessibilityRole="button"
+                accessibilityLabel={t("stages.inviteToSpeak")}
+                style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+              >
+                <Icon name="UserPlus" size={20} color="#F4F4F5" />
+              </TouchableOpacity>
+            ) : null : undefined}
+          />
+        )}
+      </WhenOpened>
       <WhenOpened open={tipOpen}>
         {() => (
           <GlassTipSheet
@@ -1395,6 +1312,8 @@ const LiveStageModal: React.FC = () => {
             recipientName={currentSpace.host_username || undefined}
             tipContext="user"
             stageId={currentSpace.id}
+            // The gift plays over the stage: the sheet makes way for it.
+            onSuccess={() => setTipOpen(false)}
           />
         )}
       </WhenOpened>

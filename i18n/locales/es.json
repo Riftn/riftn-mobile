@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Límite diario",
+    "posts": "Publicaciones en Inicio",
+    "uploads": "Subidas y repeticiones",
+    "left": "Quedan {{left}} de {{total}}",
+    "resets": "Se renueva en {{time}}"
+  },
   "ageCheck": {
     "refusedText": "La comprobación la necesita para ver tu cara. Toca abajo y permítela.",
     "triesLeft": "Intentos que quedan hoy: {{left}}",
@@ -4183,6 +4190,10 @@
     }
   },
   "notifications": {
+    "readButton": "Botón para marcar todo como leído",
+    "readButtonLeft": "Izquierda",
+    "readButtonRight": "Derecha",
+    "readButtonMove": "Moverlo",
     "forLater": "Para después",
     "keepForLater": "Guardar para después",
     "keepDone": "Listo",
@@ -15505,6 +15516,28 @@
     }
   },
   "creatorPacks": {
+    "names": {
+      "riftn-reactions": "Reacciones Riftn",
+      "riftn-moves": "Movimientos Riftn",
+      "love-and-magic": "Amor y magia",
+      "snack-bar": "Aperitivos",
+      "money-moves": "Dinero en marcha",
+      "love-struck": "Flechazo",
+      "daily-hellos": "Saludos diarios",
+      "crypto-mood": "Ánimo cripto",
+      "animal-club": "Club animal",
+      "love-notes": "Notas de amor",
+      "party-mode": "Modo fiesta",
+      "hype-crew": "Equipo de ánimo",
+      "party-time": "Hora de fiesta",
+      "game-on": "A jugar",
+      "main-characters": "Protagonistas",
+      "deep-sea-crew": "Equipo del fondo marino",
+      "game-day": "Día de partido",
+      "space-trip": "Viaje espacial",
+      "pet-parade": "Desfile de mascotas",
+      "big-reactions": "Grandes reacciones"
+    },
     "title": "Paquetes",
     "tabStickers": "Pegatinas",
     "tab": {

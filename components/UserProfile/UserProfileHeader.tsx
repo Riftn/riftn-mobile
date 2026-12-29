@@ -478,9 +478,23 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               a handle too long for a line on its own truncates. */}
           <View className="flex-row flex-wrap items-center mt-0.5 gap-2">
               {badgeLayout.under.map(nameBadge)}
-            {!!username && (
+            {hasUsername && (
               <TouchableOpacity onPress={handleCopyUsername} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={1}>@{username}</Text>
+              </TouchableOpacity>
+            )}
+            {/* Nobody has claimed this wallet: its address is all there is to go by. */}
+            {!hasUsername && !isOwnProfile && !!address && (
+              <TouchableOpacity
+                onPress={() => { copyToClipboard(address); toastSuccess(t("ensCard.copied")); }}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t("ensCard.copyAddress")}
+                hitSlop={8}
+                style={{ flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" }}
+              >
+                <Text className="text-zinc-400" style={{ flexShrink: 1, fontSize: 12, lineHeight: 17 }}>{address}</Text>
+                <Icon name="Copy" size={13} color="#808089" />
               </TouchableOpacity>
             )}
             {!media && identityDetails}

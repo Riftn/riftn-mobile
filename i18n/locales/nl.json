@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Dagtegoed",
+    "posts": "Posts op Home",
+    "uploads": "Uploads en herhalingen",
+    "left": "Nog {{left}} van {{total}}",
+    "resets": "Vernieuwt over {{time}}"
+  },
   "ageCheck": {
     "refusedText": "De check heeft hem nodig om je gezicht te zien. Tik hieronder en sta hem toe.",
     "triesLeft": "Pogingen over vandaag: {{left}}",
@@ -4183,6 +4190,10 @@
     }
   },
   "notifications": {
+    "readButton": "Knop alles gelezen",
+    "readButtonLeft": "Links",
+    "readButtonRight": "Rechts",
+    "readButtonMove": "Verplaatsbaar",
     "forLater": "Voor later",
     "keepForLater": "Bewaren voor later",
     "keepDone": "Klaar",
@@ -15550,6 +15561,28 @@
     }
   },
   "creatorPacks": {
+    "names": {
+      "riftn-reactions": "Riftn-reacties",
+      "riftn-moves": "Riftn-bewegingen",
+      "love-and-magic": "Liefde en magie",
+      "snack-bar": "Snackbar",
+      "money-moves": "Geldzaken",
+      "love-struck": "Verliefd",
+      "daily-hellos": "Dagelijkse groeten",
+      "crypto-mood": "Cryptostemming",
+      "animal-club": "Dierenclub",
+      "love-notes": "Liefdesbriefjes",
+      "party-mode": "Feeststand",
+      "hype-crew": "Hypeploeg",
+      "party-time": "Feesttijd",
+      "game-on": "Spelen maar",
+      "main-characters": "Hoofdrollen",
+      "deep-sea-crew": "Diepzeeploeg",
+      "game-day": "Wedstrijddag",
+      "space-trip": "Ruimtereis",
+      "pet-parade": "Huisdierenparade",
+      "big-reactions": "Grote reacties"
+    },
     "title": "Pakketten",
     "tabStickers": "Stickers",
     "tab": {

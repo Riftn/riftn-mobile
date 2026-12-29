@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Daily allowance",
+    "posts": "Posts on Home",
+    "uploads": "Uploads and replays",
+    "left": "{{left}} of {{total}} left",
+    "resets": "Resets in {{time}}"
+  },
   "ageCheck": {
     "refusedText": "The check needs it to see your face. Tap below and allow it.",
     "triesLeft": "Tries left today: {{left}}",
@@ -4392,6 +4399,10 @@
     }
   },
   "notifications": {
+    "readButton": "Mark all read button",
+    "readButtonLeft": "Left",
+    "readButtonRight": "Right",
+    "readButtonMove": "Move it",
     "forLater": "For later",
     "keepForLater": "Keep for later",
     "keepDone": "Done",
@@ -16182,6 +16193,28 @@
     }
   },
   "creatorPacks": {
+    "names": {
+      "riftn-reactions": "Riftn Reactions",
+      "riftn-moves": "Riftn Moves",
+      "love-and-magic": "Love and Magic",
+      "snack-bar": "Snack Bar",
+      "money-moves": "Money Moves",
+      "love-struck": "Love Struck",
+      "daily-hellos": "Daily Hellos",
+      "crypto-mood": "Crypto Mood",
+      "animal-club": "Animal Club",
+      "love-notes": "Love Notes",
+      "party-mode": "Party Mode",
+      "hype-crew": "Hype Crew",
+      "party-time": "Party Time",
+      "game-on": "Game On",
+      "main-characters": "Main Characters",
+      "deep-sea-crew": "Deep Sea Crew",
+      "game-day": "Game Day",
+      "space-trip": "Space Trip",
+      "pet-parade": "Pet Parade",
+      "big-reactions": "Big Reactions"
+    },
     "title": "Packs",
     "tabStickers": "Stickers",
     "tab": {

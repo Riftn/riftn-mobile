@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Quota du jour",
+    "posts": "Posts sur Accueil",
+    "uploads": "Envois et rediffusions",
+    "left": "{{left}} restants sur {{total}}",
+    "resets": "Remis à zéro dans {{time}}"
+  },
   "ageCheck": {
     "refusedText": "La vérification en a besoin pour voir votre visage. Touchez ci-dessous et autorisez-la.",
     "triesLeft": "Essais restants aujourd’hui : {{left}}",
@@ -4183,6 +4190,10 @@
     }
   },
   "notifications": {
+    "readButton": "Bouton tout marquer comme lu",
+    "readButtonLeft": "Gauche",
+    "readButtonRight": "Droite",
+    "readButtonMove": "Déplaçable",
     "forLater": "Pour plus tard",
     "keepForLater": "Garder pour plus tard",
     "keepDone": "Terminé",
@@ -15505,6 +15516,28 @@
     }
   },
   "creatorPacks": {
+    "names": {
+      "riftn-reactions": "Réactions Riftn",
+      "riftn-moves": "Mouvements Riftn",
+      "love-and-magic": "Amour et magie",
+      "snack-bar": "Coin snack",
+      "money-moves": "Argent en mouvement",
+      "love-struck": "Coup de foudre",
+      "daily-hellos": "Bonjours du jour",
+      "crypto-mood": "Humeur crypto",
+      "animal-club": "Club des animaux",
+      "love-notes": "Mots d’amour",
+      "party-mode": "Mode fête",
+      "hype-crew": "Équipe d’ambiance",
+      "party-time": "C’est la fête",
+      "game-on": "À vous de jouer",
+      "main-characters": "Personnages principaux",
+      "deep-sea-crew": "Équipe des grands fonds",
+      "game-day": "Jour de match",
+      "space-trip": "Voyage spatial",
+      "pet-parade": "Défilé d’animaux",
+      "big-reactions": "Grandes réactions"
+    },
     "title": "Packs",
     "tabStickers": "Autocollants",
     "tab": {

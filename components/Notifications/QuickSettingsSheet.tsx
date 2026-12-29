@@ -17,6 +17,7 @@ import {
   updateNotificationPreferences,
 } from "../../services/push/push.service";
 import { toastError } from "../../libs";
+import { READ_BUTTON_PLACES, setReadButtonPlace, useReadButtonPlace } from "../../libs/readButton";
 import { useCreatorTipPrefs } from "../../libs/creator-tip-prefs";
 
 interface QuickSettingsSheetProps {
@@ -83,6 +84,8 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
   const account = user as { walletAddress?: string | null; address?: string | null } | null;
   const tips = useCreatorTipPrefs(account?.walletAddress || account?.address);
   const { patchUser } = useAuthActions();
+  const readButton = useReadButtonPlace();
+  const readButtonLabels = { off: t("autoTranslate.off"), left: t("notifications.readButtonLeft"), right: t("notifications.readButtonRight"), move: t("notifications.readButtonMove") };
   const [prefs, setPrefs] = useState<NotificationPreferences>(() => readPrefs(user));
 
   // Re-read the account's saved values each time the sheet opens.
@@ -150,6 +153,24 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
             onPress={onClearAll}
             hitSlop={2}
           />
+        </View>
+
+        <Text style={{ fontSize: 12, fontWeight: "600", marginBottom: 8, color: MUTED }}>
+          {t("notifications.readButton")}
+        </Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+          {READ_BUTTON_PLACES.map((place) => (
+            <TouchableOpacity
+              key={place}
+              onPress={() => setReadButtonPlace(place)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: readButton === place }}
+              hitSlop={{ top: 5, bottom: 5 }}
+              style={{ height: 34, justifyContent: "center", paddingHorizontal: 12, borderRadius: 9, backgroundColor: readButton === place ? accentFill : "rgba(255,255,255,0.08)" }}
+            >
+              <Text style={{ fontSize: 13, fontWeight: "600", color: readButton === place ? accentInk : FG }}>{readButtonLabels[place]}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
         <Text style={{ fontSize: 12, fontWeight: "600", marginBottom: 4, color: MUTED }}>

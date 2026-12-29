@@ -114,7 +114,7 @@ function BestTime({ slots }: { slots: EarningsInsights["slots"] }) {
     <PageSection title={t("earningsInsights.bestTime", { defaultValue: "Best time to post" })}>
       <Text style={[styles.title, rtl && RTL_ALIGN]}>
         {slots.best
-          ? t("earningsInsights.bestSlot", { defaultValue: "{{day}} around {{time}} is your best slot", day: weekdayName(slots.best.day, "long"), time: hourText(slots.best.hour) })
+          ? t("earningsInsights.bestSlot", { defaultValue: "{{day}} around {{time}} is your best slot", day: weekdayName(slots.best.day, "long"), time: hourText(slots.best.hour).replace(/^\d{1,2}$/, "$&:00") })
           : t("earningsInsights.slotsEmpty", { defaultValue: "Not enough views yet to name a best time." })}
       </Text>
       <Text style={[styles.sub, { marginTop: 2, marginBottom: 12 }, rtl && RTL_ALIGN]}>{t("earningsInsights.slotsNote", { defaultValue: "When people watched your posts in the last 90 days" })}</Text>

@@ -50,6 +50,7 @@ import {
   type PackKind,
   type PickedPackImage,
 } from "../libs/creator-packs/api";
+import { packName } from "../libs/creator-packs/name";
 import { PackCover } from "../components/packs/PackPickerParts";
 import { KitButton, PageEmpty, PageSection } from "../components/page/PageKit";
 import { packErrorMessage, usePackWallet, usePacksNavigation } from "../components/packs/PackGate";
@@ -296,7 +297,7 @@ export default function PackScreen() {
               </View>
             ) : (
               <View style={styles.row}>
-                <Text numberOfLines={1} style={styles.title}>{pack.name}</Text>
+                <Text numberOfLines={1} style={styles.title}>{packName(t, pack)}</Text>
                 {isOwner && (
                   <Pressable
                     onPress={() => setEditingName.initialize(pack.name)}

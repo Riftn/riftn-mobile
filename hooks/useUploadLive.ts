@@ -36,7 +36,7 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { attachShopListings } from "../libs/attach-shop-listings";
 import { defaultChainId as DEFAULT_CHAIN_ID } from "../config/constants";
 import type { LiveSettingsState } from "../components/Upload/LiveSettingsPanel";
-import { picksLiveDevices } from "../libs/live-devices";
+import { picksLiveDevices, sharesScreen } from "../libs/live-devices";
 import {
   liveUploadErrorMessage,
   type LiveUploadStage,
@@ -120,7 +120,7 @@ export function useUploadLive() {
   const { planIds: myPlanIds } = useCreatorPlans(user?.address);
 
   const validate = useCallback((p: LiveUploadPayload): LiveValidationResult => {
-    if (p.game && !p.settings.useEncoder && !gameScreenShareSupported()) {
+    if ((p.game || sharesScreen(p.settings)) && !p.settings.useEncoder && !gameScreenShareSupported()) {
       return { valid: false, error: _copy("updateGate.title") };
     }
     const title = p.title.trim();
@@ -133,7 +133,7 @@ export function useUploadLive() {
       return { valid: false, error: _copy("copy.21026705cfc3", { defaultValue: "A thumbnail is required for livestreams." }) };
     }
 
-    if (picksLiveDevices(p.settings, p.game) && !p.settings.cameraOn && !p.settings.micOn) {
+    if (picksLiveDevices(p.settings, p.game) && !p.settings.cameraOn && !p.settings.micOn && !p.settings.screenOn) {
       return { valid: false, error: _copy("goLive.selectDevice") };
     }
 
@@ -431,7 +431,8 @@ export function useUploadLive() {
                   startExternal: !!p.settings.useEncoder,
                   // Go Live means live: the devices were picked on the post
                   // screen, so the producer goes on air by itself.
-                  autoStart: picksLiveDevices(p.settings, p.game),
+                  autoStart: picksLiveDevices(p.settings, p.game) && !p.settings.screenOn,
+                  screenOnly: !p.game && sharesScreen(p.settings),
                   cameraOn: !!p.settings.cameraOn,
                   cameraSide: p.settings.cameraSide,
                   micOn: !!p.settings.micOn,

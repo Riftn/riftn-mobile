@@ -1,5 +1,5 @@
 /** Hydrate the active profile without copying another profile’s menu into it. */
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { useUser } from "../context/AuthContext";
@@ -28,17 +28,23 @@ function applyMenu(prefs: Record<string, unknown>) {
   writeMenuFavorites(sanitiseMenuFavorites(prefs[MENU_FAVORITES_PREF_KEY]));
 }
 
+/**
+ * Whose menu is on. Kept outside Home: a new theme builds Home again, and the
+ * app opens with the menu this phone last saved, so neither has to clear it.
+ */
+let menuOf: string | null = null;
+
 export function useNavOrderServerSync(): void {
   const user = useUser() as any;
   const wallet = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
   // Home is frozen under every page opened over it, and a layout effect runs
   // again each time it comes back. Only a change of profile clears the menu,
   // and the reading below stays in a plain effect, which a freeze leaves alone.
-  const clearedFor = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (!wallet || clearedFor.current === wallet) return;
-    clearedFor.current = wallet;
-    applyMenu({});
+    if (!wallet || menuOf === wallet) return;
+    const switched = menuOf !== null;
+    menuOf = wallet;
+    if (switched) applyMenu({});
   }, [wallet]);
   useEffect(() => {
     if (!wallet) return;

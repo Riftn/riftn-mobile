@@ -12,6 +12,8 @@ import createAgoraRtcEngine, {
   UserOfflineReasonType,
   type ChannelMediaOptions,
   AudioEffectPreset,
+  AudioProfileType,
+  AudioScenarioType,
   RemoteVideoState,
   type RemoteVideoStateReason,
   VideoStreamType,
@@ -805,6 +807,9 @@ export function useStages(): UseStagesReturn {
       engine.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
       const clientRole = role === "listener" ? ClientRoleType.ClientRoleAudience : ClientRoleType.ClientRoleBroadcaster;
       engine.setClientRole(clientRole);
+      // Up to 96 kbit/s instead of the default 64. The scenario is set back too:
+      // the engine is shared, and a game or a call may have left its own behind.
+      engine.setAudioProfile(AudioProfileType.AudioProfileMusicHighQuality, AudioScenarioType.AudioScenarioDefault);
 
       // A listener never publishes a microphone track, so do not ask for one:
       // after two refusals Android answers never_ask_again with no dialog, and
@@ -1182,7 +1187,8 @@ export function useStages(): UseStagesReturn {
 
   const sendReaction = useCallback((emoji: string) => {
     const now = Date.now();
-    if (now - lastReactionTimeRef.current < 300) return; // 300ms cooldown
+    // Fast tapping still counts, up to about what the room's channel carries.
+    if (now - lastReactionTimeRef.current < 120) return;
     lastReactionTimeRef.current = now;
 
     // Broadcast to other participants via Supabase

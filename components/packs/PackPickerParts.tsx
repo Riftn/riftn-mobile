@@ -15,6 +15,7 @@ import SkeletonBlock from "../Feed/SkeletonBlock";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
 import { usePickerPacks, type CreatorPack, type PackItem, type PackKind } from "../../libs/creator-packs/api";
+import { packName } from "../../libs/creator-packs/name";
 import { usePackWallet, usePacksNavigation } from "./PackGate";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import LoadErrorState from "../ui/LoadErrorState";
@@ -93,7 +94,7 @@ export function PackStrip({
           key={p.id}
           onPress={() => onChange(p.id)}
           accessibilityRole="tab"
-          accessibilityLabel={p.name}
+          accessibilityLabel={packName(t, p)}
           accessibilityState={{ selected: active === p.id }}
           className={`w-9 h-9 rounded-lg overflow-hidden items-center justify-center ${
             active === p.id ? "bg-white/15 border border-white/40" : ""

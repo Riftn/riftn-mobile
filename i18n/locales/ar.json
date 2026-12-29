@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "الحد اليومي",
+    "posts": "المنشورات في الرئيسية",
+    "uploads": "الملفات والإعادات",
+    "left": "متبقٍ {{left}} من {{total}}",
+    "resets": "يتجدد خلال {{time}}"
+  },
   "ageCheck": {
     "refusedText": "يحتاجها الفحص ليرى وجهك. اضغط أدناه واسمح بها.",
     "triesLeft": "المحاولات المتبقية اليوم: {{left}}",
@@ -4183,6 +4190,10 @@
     }
   },
   "notifications": {
+    "readButton": "زر تعليم الكل كمقروء",
+    "readButtonLeft": "يسار",
+    "readButtonRight": "يمين",
+    "readButtonMove": "حرّكه",
     "forLater": "لوقت لاحق",
     "keepForLater": "احتفظ به لوقت لاحق",
     "keepDone": "تم",
@@ -15534,6 +15545,28 @@
     }
   },
   "creatorPacks": {
+    "names": {
+      "riftn-reactions": "تفاعلات Riftn",
+      "riftn-moves": "حركات Riftn",
+      "love-and-magic": "حب وسحر",
+      "snack-bar": "ركن الوجبات الخفيفة",
+      "money-moves": "حركات المال",
+      "love-struck": "مغرم",
+      "daily-hellos": "تحيات يومية",
+      "crypto-mood": "مزاج الكريبتو",
+      "animal-club": "نادي الحيوانات",
+      "love-notes": "رسائل حب",
+      "party-mode": "وضع الحفلة",
+      "hype-crew": "فريق الحماس",
+      "party-time": "وقت الحفلة",
+      "game-on": "هيا نلعب",
+      "main-characters": "الشخصيات الرئيسية",
+      "deep-sea-crew": "طاقم أعماق البحر",
+      "game-day": "يوم المباراة",
+      "space-trip": "رحلة فضائية",
+      "pet-parade": "موكب الحيوانات الأليفة",
+      "big-reactions": "تفاعلات كبيرة"
+    },
     "title": "حزم",
     "tabStickers": "ملصقات",
     "tab": {

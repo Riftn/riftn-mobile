@@ -769,9 +769,9 @@ function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; s
   const { t } = useTranslation();
   const liveLabel = t("stages.live");
   const line = item.kind === "stage"
-    ? [item.count ? t("stories.play.going", { n: item.count, defaultValue: "{{n}} going" }) : ""]
+    ? [item.count ? t("liveViewer.hereCount", { formatted: formatCount(item.count), defaultValue: "{{formatted}} here" }) : ""]
     : [
-        item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : "",
+        item.count ? t("liveViewer.hereCount", { formatted: formatCount(item.count), defaultValue: "{{formatted}} here" }) : "",
         item.views != null ? t("stories.spot.views", { count: item.views, n: formatCount(item.views) }) : "",
       ];
   return (

@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Günlük hak",
+    "posts": "Ana sayfadaki gönderiler",
+    "uploads": "Yüklemeler ve tekrarlar",
+    "left": "{{total}} içinden {{left}} kaldı",
+    "resets": "{{time}} sonra yenilenir"
+  },
   "ageCheck": {
     "refusedText": "Kontrolün yüzünü görmesi için gerekli. Aşağıya dokun ve izin ver.",
     "triesLeft": "Bugün kalan deneme: {{left}}",
@@ -5038,6 +5045,10 @@
     }
   },
   "notifications": {
+    "readButton": "Tümünü okundu yap düğmesi",
+    "readButtonLeft": "Sol",
+    "readButtonRight": "Sağ",
+    "readButtonMove": "Taşınabilir",
     "forLater": "Sonrası için",
     "keepForLater": "Sonrası için sakla",
     "keepDone": "Tamam",
@@ -16368,6 +16379,28 @@
     }
   },
   "creatorPacks": {
+    "names": {
+      "riftn-reactions": "Riftn Tepkileri",
+      "riftn-moves": "Riftn Hareketleri",
+      "love-and-magic": "Aşk ve Sihir",
+      "snack-bar": "Atıştırmalıklar",
+      "money-moves": "Para Hareketleri",
+      "love-struck": "Aşık",
+      "daily-hellos": "Günlük Selamlar",
+      "crypto-mood": "Kripto Havası",
+      "animal-club": "Hayvan Kulübü",
+      "love-notes": "Aşk Notları",
+      "party-mode": "Parti Modu",
+      "hype-crew": "Coşku Ekibi",
+      "party-time": "Parti Zamanı",
+      "game-on": "Oyun Başlasın",
+      "main-characters": "Ana Karakterler",
+      "deep-sea-crew": "Derin Deniz Ekibi",
+      "game-day": "Maç Günü",
+      "space-trip": "Uzay Yolculuğu",
+      "pet-parade": "Evcil Hayvan Geçidi",
+      "big-reactions": "Büyük Tepkiler"
+    },
     "title": "Paketler",
     "tabStickers": "Çıkartmalar",
     "tab": {
