@@ -70,11 +70,15 @@ export function readSharedIn(raw: RawShare | null | undefined): SharedIn | null 
   return { id: raw.id, files, ...(text ? { text } : {}), ...(target ? { target } : {}) };
 }
 
+export function isBareShareUrl(text?: string): boolean {
+  return /^https?:\/\/\S+$/i.test(text ?? "");
+}
+
 /** Browsers send the page title as the subject and the bare link as the text. */
 export function sharedText(text?: string, subject?: string): string | undefined {
   const body = text?.trim() ?? "";
   const title = subject?.trim() ?? "";
-  const joined = title && /^https?:\/\/\S+$/i.test(body) ? `${title}\n${body}` : body || title;
+  const joined = title && isBareShareUrl(body) ? `${title}\n${body}` : body || title;
   return joined ? joined.slice(0, MAX_TEXT) : undefined;
 }
 
