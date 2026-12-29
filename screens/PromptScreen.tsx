@@ -191,7 +191,7 @@ export default function PromptScreen() {
                   returnKeyType="send"
                   onSubmitEditing={() => submit()}
                 />
-                <Pressable
+                <Pressable accessibilityRole="button" accessibilityLabel={t("stories.do.send")}
                   onPress={() => submit()}
                   disabled={!text.trim()}
                   style={[styles.sendBtn, !text.trim() && styles.sendBtnDisabled]}

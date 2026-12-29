@@ -191,11 +191,8 @@ export default memo(function ShopBoard({
           >
             <SheetGlass />
             <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
-              <View className="flex-row items-center">
-                <Icon name="ShoppingBag" size={16} color="#fff" />
-                <Text className="text-white text-lg font-bold ml-2">{t("upload.shop")}</Text>
-              </View>
-              <TouchableOpacity onPress={() => setOpen(false)} activeOpacity={0.7} hitSlop={10}>
+              <Text accessibilityRole="header" className="text-white text-lg font-bold">{t("upload.shop")}</Text>
+              <TouchableOpacity onPress={() => setOpen(false)} activeOpacity={0.7} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.close")}>
                 <Icon name="X" size={18} color="#A1A1AA" />
               </TouchableOpacity>
             </View>

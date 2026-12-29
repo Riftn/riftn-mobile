@@ -24,7 +24,6 @@ import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'reac
 import { useQueryClient } from '@tanstack/react-query';
 
 import GlassModal from '../ui/GlassModal';
-import Icon from '../ui/Icon';
 import { useUser } from '../../context/AuthContext';
 import { APP_TOKENS_QUERY_KEY } from '../../hooks/useAppTokens';
 import { payRiftn, toastTokensShort } from '../../libs/riftn-pay';
@@ -191,12 +190,9 @@ function SmsNotificationsSheet({
     <GlassModal visible={visible} onClose={onClose} presentation="bottom"
       scrollable dismissible={!working}>
       <View className="px-5 pt-5 pb-2">
-        <View className="flex-row items-center mb-3">
-          <Icon name="MessageSquare" size={18} color="#fff" />
-          <Text className="text-white text-lg font-bold ml-2">
-            {t('settings.smsNotifications')}
-          </Text>
-        </View>
+        <Text accessibilityRole="header" className="text-white text-lg font-bold mb-3">
+          {t('settings.smsNotifications')}
+        </Text>
 
         {!status?.available && (
           <Text className="text-theme-neutrals-400 text-sm">{t('settings.smsUnavailable')}</Text>

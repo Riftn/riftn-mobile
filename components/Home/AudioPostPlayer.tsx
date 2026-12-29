@@ -1377,7 +1377,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       <View className="rounded-xl overflow-hidden">
         <View className="px-3 py-2.5" style={{ backgroundColor: theme === 'glass' ? skin?.card.backgroundColor : "rgba(0,0,0,0.6)" }}>
           <View className="flex-row items-center gap-2.5">
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={isPlaying ? t("audioPost.pause") : t("audioPost.play")}
               onPress={handlePlayPause}
               activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

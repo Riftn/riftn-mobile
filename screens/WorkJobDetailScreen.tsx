@@ -83,10 +83,12 @@ const Stars: React.FC<{ value: number; size?: number; onPick?: (n: number) => vo
   value,
   size = 14,
   onPick,
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <View style={{ flexDirection: "row", gap: 3 }}>
     {[1, 2, 3, 4, 5].map((n) => (
-      <Pressable key={n} onPress={onPick ? () => onPick(n) : undefined} disabled={!onPick} hitSlop={4}>
+      <Pressable accessibilityLabel={onPick ? t("cinema.rateOutOfFive", { value: n }) : t("cinema.starsOutOfFive", { value })} key={n} onPress={onPick ? () => onPick(n) : undefined} disabled={!onPick} hitSlop={4}>
         <Icon
           name="Star"
           size={size}
@@ -96,7 +98,8 @@ const Stars: React.FC<{ value: number; size?: number; onPick?: (n: number) => vo
       </Pressable>
     ))}
   </View>
-);
+  );
+};
 
 export default function WorkJobDetailScreen() {
   const { t } = useTranslation();

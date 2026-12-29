@@ -97,12 +97,9 @@ export default function EnhanceSheet({
               <Text className="text-theme-neutrals-400 text-sm ml-1">{t("profile.back")}</Text>
             </TouchableOpacity>
           )}
-          <View className="flex-row items-center">
-            <Icon name={langView ? "Languages" : "Sparkles"} size={20} color="#fff" />
-            <Text className="text-white text-lg font-bold ml-2">
-              {suggestView ? t("upload.suggest.menu") : langView ? t("upload.translateTo") : styleView ? t("upload.chooseStyle") : t("upload.enhance")}
-            </Text>
-          </View>
+          <Text accessibilityRole="header" className="text-white text-lg font-bold">
+            {suggestView ? t("upload.suggest.menu") : langView ? t("upload.translateTo") : styleView ? t("upload.chooseStyle") : t("upload.enhance")}
+          </Text>
           {langView && (
             <View className="mt-3 h-10 flex-row items-center rounded-xl border border-white/15 bg-white/5 px-3">
               <Icon name="Search" size={16} color="#A1A1AA" />

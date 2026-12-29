@@ -612,7 +612,7 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
     <FrostCard style={[styles.card, skin?.card, flatCard && styles.minimalCard]}>
       {/* Header — avatar, name, @handle · time, author menu */}
       <View style={styles.cardHead}>
-        <Pressable
+        <Pressable accessibilityRole="button" accessibilityLabel={displayName || handle}
           onPress={() => showUserProfile?.(feature.author_username || feature.author_wallet_address)}
           style={{ flexShrink: 0 }}
         >

@@ -292,7 +292,7 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
               ? t("events.edit")
               : `${t("events.reply")} · ${replyTo?.display_name || replyTo?.username || t("liveChat.user")}`}
           </Text>
-          <Pressable
+          <Pressable accessibilityRole="button" accessibilityLabel={t("common.cancel")}
             hitSlop={8}
             onPress={() => {
               if (editingId) setText("");

@@ -206,7 +206,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           <Text className="text-white font-bold text-lg">
             {isEditing ? t("subscriptions.editPlan") : t("subscriptions.createPlanTitle")}
           </Text>
-          <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} activeOpacity={0.7} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
             <Icon name="X" size={20} color="#A1A1AA" />
           </TouchableOpacity>
         </View>
@@ -326,7 +326,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
               <View key={idx} className="flex-row items-center py-2">
                 <Icon name="Check" size={14} color="#D4D4D8" />
                 <Text className="flex-1 text-white text-sm ml-2">{b}</Text>
-                <TouchableOpacity onPress={() => removeBenefit(idx)} activeOpacity={0.7} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.remove")} onPress={() => removeBenefit(idx)} activeOpacity={0.7} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
                   <Icon name="X" size={14} color="#A1A1AA" />
                 </TouchableOpacity>
               </View>

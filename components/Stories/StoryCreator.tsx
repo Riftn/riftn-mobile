@@ -118,9 +118,9 @@ export default function StoryCreator({ onClose, remixSource, postTokenId, postIm
         if (!alive) return;
         const reason = err instanceof PostMomentError ? err.reason : "load";
         toastError(reason === "gated"
-          ? t("stories.postNotPublic", { defaultValue: "Only public posts can be shared to a Story." })
+          ? t("stories.postNotPublic", { defaultValue: "Only public posts can be shared to a story." })
           : reason === "kind"
-            ? t("stories.postNotMedia", { defaultValue: "Only photo and video posts can be shared to a Story." })
+            ? t("stories.postNotMedia", { defaultValue: "Only photo and video posts can be shared to a story." })
             : t("stories.pickFailed", { defaultValue: "Couldn't open that. Try another." }));
         onClose();
       });

@@ -49,14 +49,14 @@ export function localizeDmCallPreview(
     case "📵 Video call declined": {
       const call = describeCallNote(message.content);
       const outcome = call.kind === "declined" ? t("calls.declined") : t("calls.missed");
-      return `📵 ${callTypeLabel(call, t)} · ${outcome}`;
+      return `${callTypeLabel(call, t)} · ${outcome}`;
     }
   }
 
   const note = parseEndedCallNote(message.content) ?? parseStartedCallNote(message.content);
   if (!note) return undefined;
-  if (note.kind === "started") return `${note.video ? "📹" : "📞"} ${callTypeLabel(note, t)}`;
-  const preview = `${note.video ? "📹" : "📞"} ${callTypeLabel(note, t)} · ${endedCallLabel(t)}`;
+  if (note.kind === "started") return callTypeLabel(note, t);
+  const preview = `${callTypeLabel(note, t)} · ${endedCallLabel(t)}`;
   return note.duration ? `${preview} · ${note.duration}` : preview;
 }
 

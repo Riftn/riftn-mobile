@@ -294,7 +294,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
                 key={reason.id}
                 onPress={() => setSelectedReason(reason.id)}
                 activeOpacity={0.7}
-                className={`flex-row items-center px-3 py-3 rounded-lg ${isSelected ? "bg-white/10" : ""}`}
+                className={`-mx-3 flex-row items-center px-3 py-3 rounded-lg ${isSelected ? "bg-white/10" : ""}`}
               >
                 <Icon
                   name={reason.icon}

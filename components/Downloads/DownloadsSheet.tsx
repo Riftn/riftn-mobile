@@ -85,8 +85,7 @@ export default function DownloadsSheet({ visible, items, onClose, onCancel, onRe
         <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.glass]} />
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         <View style={styles.header}>
-          <Icon name="Download" size={18} color={INK} />
-          <Text style={styles.title}>{t("downloads.title")}</Text>
+          <Text accessibilityRole="header" style={styles.title}>{t("downloads.title")}</Text>
           <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("downloads.dismiss")}
             style={({ pressed }) => [styles.iconButton, pressed ? styles.pressed : null]}>
             <Icon name="X" size={18} color={MUTED} />

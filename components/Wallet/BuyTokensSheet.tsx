@@ -52,18 +52,18 @@ export function useTokenStorePurchase(open: boolean, onCredited?: () => void) {
       .then(result => {
         if (result.status === "credited") {
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
-          toastSuccess(t("tokenStore.added", { defaultValue: "{{amount}} Tokens added", amount: formatCount(result.tokens) }));
+          toastSuccess(t("tokenStore.added", { defaultValue: "{{amount}} tokens added", amount: formatCount(result.tokens) }));
           onCredited?.();
         } else if (result.status === "pending") {
-          setMessage(t("tokenStore.pending", { defaultValue: "Waiting for the payment to go through. Your Tokens arrive as soon as it does." }));
+          setMessage(t("tokenStore.pending", { defaultValue: "Waiting for the payment to go through. Your tokens arrive as soon as it does." }));
         } else if (result.status === "held") {
           setMessage(t("tokenStore.held", { defaultValue: "Test purchases are limited to 3 a day." }));
         } else if (result.status !== "cancelled") {
-          setMessage(t("tokenStore.failed", { defaultValue: "Couldn’t finish this purchase. If you were charged, your Tokens arrive the next time you open Riftn." }));
+          setMessage(t("tokenStore.failed", { defaultValue: "Couldn’t finish this purchase. If you were charged, your tokens arrive the next time you open Riftn." }));
         }
       })
       .catch(() => {
-        setMessage(t("tokenStore.failed", { defaultValue: "Couldn’t finish this purchase. If you were charged, your Tokens arrive the next time you open Riftn." }));
+        setMessage(t("tokenStore.failed", { defaultValue: "Couldn’t finish this purchase. If you were charged, your tokens arrive the next time you open Riftn." }));
       })
       .finally(() => {
         inFlight.current = false;

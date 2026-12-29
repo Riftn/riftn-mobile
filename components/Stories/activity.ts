@@ -42,7 +42,7 @@ export function timeLeft(at: string, now: number) {
 
 export function activityLabel(kind: ActivityKind, t: TFunction) {
   switch (kind) {
-    case "moment": return t("stories.spot.oneMoment", { defaultValue: "1 Story" });
+    case "moment": return t("stories.spot.oneMoment", { defaultValue: "1 story" });
     case "stage": case "scheduledStage": return t("profile.gridCard.stage", { defaultValue: "Stage" });
     case "stream": case "scheduledLive": return t("stages.tabLive", { defaultValue: "Live" });
     case "lobby": return t("arcade.lobbyLabel", { defaultValue: "Lobby" });

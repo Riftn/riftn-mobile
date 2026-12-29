@@ -231,7 +231,7 @@ const Avatar: React.FC<AvatarProps> = ({
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={0.8} onPress={onPress} onLongPress={onLongPress} delayLongPress={450} className={className}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={name || undefined} activeOpacity={0.8} onPress={onPress} onLongPress={onLongPress} delayLongPress={450} className={className}>
         {box}
       </TouchableOpacity>
     );

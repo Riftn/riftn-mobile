@@ -163,14 +163,14 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
         </View>
 
         <View style={styles.switcher}>
-          <Pressable onPress={() => step(-1)} style={styles.iconBtn} hitSlop={6} accessibilityRole="button">
+          <Pressable onPress={() => step(-1)} style={styles.iconBtn} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("common.previous")}>
             <Icon name="ChevronLeft" size={20} color="#FFFFFF" />
           </Pressable>
           <View style={{ minWidth: 120, alignItems: "center" }}>
             <Text style={styles.styleName}>{t(STYLES[styleIndex].key, { defaultValue: STYLES[styleIndex].fallback })}</Text>
             <Text style={styles.tags}>{t("copy.f6ec7f0c995b", { defaultValue: "Visualization" })}</Text>
           </View>
-          <Pressable onPress={() => step(1)} style={styles.iconBtn} hitSlop={6} accessibilityRole="button">
+          <Pressable onPress={() => step(1)} style={styles.iconBtn} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("common.next")}>
             <Icon name="ChevronRight" size={20} color="#FFFFFF" />
           </Pressable>
         </View>
@@ -199,7 +199,7 @@ export default function RadioFullscreen({ visible, onClose }: { visible: boolean
           >
             <Icon name={isPlaying ? "Pause" : "Play"} size={20} color="#000000" fill="#000000" />
           </Pressable>
-          <Pressable onPress={() => setRadioVolume(volume > 0 ? 0 : 0.7)} hitSlop={8} accessibilityRole="button">
+          <Pressable accessibilityLabel={volume > 0 ? t("common.mute") : t("common.unmute")} onPress={() => setRadioVolume(volume > 0 ? 0 : 0.7)} hitSlop={8} accessibilityRole="button">
             <Icon name={volume > 0 ? "Volume2" : "VolumeX"} size={18} color="#A1A1AA" />
           </Pressable>
           <Slider

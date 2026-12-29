@@ -115,7 +115,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
       <View style={{ maxHeight: drawerHeight, flexShrink: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
           <Text className="text-white text-lg font-bold">{t("upload.community")}</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={14}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} hitSlop={14}>
             <Icon name="X" size={22} color="#9CA3AF" />
           </TouchableOpacity>
         </View>

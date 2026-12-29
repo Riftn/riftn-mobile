@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Icon from "../ui/Icon";
 import { appealModerationDecision } from "../../services/moderation.service";
 import useKeyboard from "../../hooks/useKeyboard";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -133,12 +132,9 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
           <View style={{ alignItems: "center", marginTop: -8, paddingVertical: 4 }}>
             <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: handleColor }} />
           </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Icon name="Scale" size={20} color="#fff" />
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", flex: 1 }}>
-              {t("moderation.appealTitle", "Appeal this decision")}
-            </Text>
-          </View>
+          <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
+            {t("moderation.appealTitle", "Appeal this decision")}
+          </Text>
 
           <Text style={{ color: "#a1a1aa", fontSize: 13 }}>
             {subject

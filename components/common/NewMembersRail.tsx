@@ -170,7 +170,7 @@ const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) =
               // Minimal: no card fill — avatar, name and Follow stand on the black.
               className={isMinimal ? "w-28 items-center px-2 py-3" : "w-28 items-center rounded-2xl bg-theme-neutrals-800 px-2 py-3"}
             >
-              <TouchableOpacity activeOpacity={0.8} onPress={() => openProfile(member)}
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={member.displayName} activeOpacity={0.8} onPress={() => openProfile(member)}
                 onLongPress={() => holdPerson({ ...member, avatarImageUrl: member.avatarUrl }, () => openProfile(member))}>
                 <Avatar uri={member.avatarUrl} size={56} name={member.displayName} />
               </TouchableOpacity>

@@ -185,7 +185,6 @@ export default function FinanceLedgerSheet({
             <DrawerSurface />
             <View style={[styles.handle, { backgroundColor: colors.border }]} />
             <View style={styles.head}>
-              <Icon name="Receipt" size={18} color={colors.mutedForeground} />
               <Text style={[styles.title, ink, { flex: 1 }]}>{tax ? t("stats.taxLedger.title") : t("stats.ledger.title")}</Text>
             </View>
 

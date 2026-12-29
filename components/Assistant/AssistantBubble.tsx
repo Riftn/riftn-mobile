@@ -179,11 +179,12 @@ const GeneratedVideo: React.FC<Made & {
 
 /** A picture, from the wait for it to what can be done with it. */
 const GeneratedPicture: React.FC<Made & { url?: string; onPress: (url: string) => void; actions: MediaAction[] }> = ({ url, width, onPress, actions, ...wait }) => {
+  const { t } = useTranslation();
   const [loaded, setLoaded] = useState(false);
   const { there, onOver, entering } = useArrival(url);
   return (
     <View style={s.mediaWrap}>
-      <Pressable accessible={!!url} disabled={!url} onPress={() => { if (url) onPress(url); }}>
+      <Pressable accessibilityRole="imagebutton" accessibilityLabel={t("upload.viewImageFullscreen")} accessible={!!url} disabled={!url} onPress={() => { if (url) onPress(url); }}>
         <Painting kind="image" waiting={!url} picture={url} ready={loaded} onOver={onOver} width={width} height={width} {...wait}>
           {!!url && <SmartImage source={{ uri: url }} recyclingKey={url} style={{ width, height: width }} contentFit="cover" onLoad={() => setLoaded(true)} />}
         </Painting>

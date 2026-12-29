@@ -37,7 +37,7 @@ export function useStoriesEnabled() {
       await client.cancelQueries({ queryKey, exact: true });
       client.setQueryData(queryKey, enabled);
     },
-    onError: () => toastError(null, t('settings.storiesSaveFailed', 'Could not save your Stories setting.')),
+    onError: () => toastError(null, t('settings.storiesSaveFailed', 'Could not save your stories setting.')),
   });
   // Once the setting could not be read, asking again in the background must not
   // take the Moments off the row and put them back a second later.

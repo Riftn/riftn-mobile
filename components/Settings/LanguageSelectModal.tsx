@@ -88,8 +88,8 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
       maxHeight="82%"
       blurIntensity={30}
     >
-      <View className="px-5 pt-4 pb-3 border-b border-white/10">
-        <Text className="text-white font-bold text-lg">{title ?? t("settings.language")}</Text>
+      <View className="px-5 pt-4">
+        <Text accessibilityRole="header" className="text-white font-bold text-lg">{title ?? t("settings.language")}</Text>
         {subtitle ? (
           <Text className="text-theme-neutrals-400 text-xs mt-1">
             {subtitle}
@@ -99,7 +99,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
 
       {/* Shrinkable, so GlassModal's 82% cap bounds the list instead of a fixed
           420pt that overflowed the sheet and clipped the bottom rows. */}
-      <View className="px-4 pb-4" style={{ flexShrink: 1 }}>
+      <View className="px-5 pb-4" style={{ flexShrink: 1 }}>
         {/* Search */}
         <View className="mt-4 border border-white/10 bg-white/5 rounded-xl flex-row items-center px-3">
           <Icon name="Search" size={14} color="#6b7280" />
@@ -141,7 +141,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
                   key={lang.code}
                   onPress={() => handleSelect(lang.code)}
                   activeOpacity={0.7}
-                  className={`px-3 py-3.5 flex-row items-center justify-between ${!isLast ? "border-b border-white/[0.06]" : ""}`}
+                  className={`py-3.5 flex-row items-center justify-between ${!isLast ? "border-b border-white/[0.06]" : ""}`}
                 >
                   <View className="flex-1 mr-3">
                     <Text

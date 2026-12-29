@@ -152,7 +152,7 @@ const AuthorHeader: React.FC<AuthorDisplay & { time?: string; onPress?: () => vo
   onPress,
 }) => (
   <View className="flex-row items-center">
-    <TouchableOpacity onPress={onPress} disabled={!onPress} activeOpacity={0.7}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={name} onPress={onPress} disabled={!onPress} activeOpacity={0.7}>
       <Avatar uri={avatarUri} size={AVATAR_SIZE} name={name} />
     </TouchableOpacity>
     <TouchableOpacity
@@ -585,7 +585,7 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("stories.share")}
               onPress={handleShare}
               activeOpacity={0.7}
               hitSlop={ACTION_HIT_SLOP}

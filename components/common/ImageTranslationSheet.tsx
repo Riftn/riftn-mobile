@@ -136,11 +136,8 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
             <DrawerSurface />
             {/* Header */}
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 16 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Icon name="Languages" size={20} color="#fff" />
-                <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{t("feedCard.imageTranslation")}</Text>
-              </View>
-              <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}>
+              <Text accessibilityRole="header" style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{t("feedCard.imageTranslation")}</Text>
+              <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}>
                 <Icon name="X" size={22} color="#A6A9AC" />
               </TouchableOpacity>
             </View>

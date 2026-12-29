@@ -352,7 +352,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
 
             <View style={styles.header}>
               <View style={styles.headerCopy}>
-                <Text style={styles.title}>{t("addToFolder.title")}</Text>
+                <Text accessibilityRole="header" style={styles.title}>{t("addToFolder.title")}</Text>
               </View>
               <TouchableOpacity
                 onPress={closeSheet}
@@ -518,9 +518,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 20,
-    paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.1)",
+    paddingBottom: 4,
   },
   headerCopy: {
     flex: 1,
@@ -569,7 +567,7 @@ const styles = StyleSheet.create({
   folderList: {
     flex: 1,
   },
-  folderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 56, paddingHorizontal: 4, paddingVertical: 10 },
+  folderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 56, paddingVertical: 10 },
   folderInfo: {
     flexDirection: "row",
     alignItems: "center",

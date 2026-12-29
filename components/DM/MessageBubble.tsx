@@ -1106,7 +1106,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             />
           )}
           {!isMine && showAvatar && senderMoment && (
-            <TouchableOpacity activeOpacity={0.8} onPress={() => void openSenderMoments()} accessibilityRole="button">
+            <TouchableOpacity accessibilityLabel={senderUser?.displayName || senderUser?.username} activeOpacity={0.8} onPress={() => void openSenderMoments()} accessibilityRole="button">
               <Avatar
                 uri={
                   avatarUrl && avatarUrl !== "default-avatar"

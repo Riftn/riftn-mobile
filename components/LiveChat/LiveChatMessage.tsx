@@ -367,7 +367,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
         />
       ) : null}
 
-      <TouchableOpacity onPress={handleAvatar} onLongPress={handleLongPress} delayLongPress={350} activeOpacity={0.7}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} onPress={handleAvatar} onLongPress={handleLongPress} delayLongPress={350} activeOpacity={0.7}>
         <Avatar uri={avatarUrl} size={36} name={displayName} />
       </TouchableOpacity>
 

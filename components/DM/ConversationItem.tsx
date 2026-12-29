@@ -273,7 +273,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
         style={{ minHeight: CHAT_ROW_MIN_HEIGHT }}
       >
         {selecting && <BulkTick checked={checked} />}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName}
           disabled={selecting}
           onPress={moment ? () => void openMoments() : liveTarget ? () => openLiveTarget(liveTarget) : handleAvatarPress}
           activeOpacity={0.8}

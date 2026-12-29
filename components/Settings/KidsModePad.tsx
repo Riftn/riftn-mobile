@@ -153,7 +153,7 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
           >
             <Text className="text-white text-xl font-medium">0</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.delete")}
             onPress={() => {
               setError(null);
               setPin(current => current.slice(0, -1));

@@ -139,7 +139,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
             image means something else entirely. */}
         <SettingsToggleRow
           icon="Eye"
-          label={t('settings.showStories', 'Show Stories on Home')}
+          label={t('settings.showStories', 'Show stories on Home')}
           value={storiesEnabled}
           disabled={!canChange}
           onValueChange={setStoriesEnabled}

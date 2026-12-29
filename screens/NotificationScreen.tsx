@@ -1020,7 +1020,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             row ("X and 4 others liked"): it used to open the post or the
             followers list there, so the face never led to its profile
             (Requests 012cbf20). The row itself still opens the group. */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.actorUsername}
           activeOpacity={0.7}
           disabled={!item.actorUsername && !item.actorAddress}
           onPress={() => onOpenProfile(item.actorAddress, item.actorUsername, item.actor)}

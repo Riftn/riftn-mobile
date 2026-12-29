@@ -953,7 +953,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const heldLine = payerUnknown || (useApp && appBalance == null)
     ? payerUnknown || appQuery.isFetching
       ? "\u00a0"
-      : t("tip.balanceUnavailable", "Couldn’t load your Token balance.")
+      : t("tip.balanceUnavailable", "Couldn’t load your token balance.")
     : isSolanaTip
       ? t("tip.paidInSol", "Paid in SOL on Solana")
       : t("tip.youHave", "You have {{amount}} {{unit}}", {

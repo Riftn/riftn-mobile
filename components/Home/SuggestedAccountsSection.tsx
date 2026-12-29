@@ -429,7 +429,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
             {t("follow.followAll.button", "Follow all")}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")}
           onPress={handleDismissAll}
           activeOpacity={0.7}
           hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}

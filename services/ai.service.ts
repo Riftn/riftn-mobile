@@ -553,7 +553,7 @@ function providerUnavailable(body: { paymentRestored?: boolean; restoredDhb?: nu
   return new AIServiceError(
     restored > 0
       ? _translateCopy('assistant.errorPaymentReturned', {
-        defaultValue: 'This isn’t working right now, and the fault is on our side. Your {{amount}} Tokens were not spent. They go toward your next creation, so you won’t pay twice.',
+        defaultValue: 'This isn’t working right now, and the fault is on our side. Your {{amount}} tokens were not spent. They go toward your next creation, so you won’t pay twice.',
         amount: restored.toLocaleString(),
       })
       : _translateCopy('assistant.errorGeneric', { defaultValue: 'That didn\'t work. Try again.' }),

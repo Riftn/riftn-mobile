@@ -191,7 +191,7 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
                   autoCorrect={false}
                 />
                 {!!query && (
-                  <Pressable onPress={() => setQuery("")} hitSlop={8}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} onPress={() => setQuery("")} hitSlop={8}>
                     <Icon name="X" size={14} color="rgba(255,255,255,0.5)" />
                   </Pressable>
                 )}

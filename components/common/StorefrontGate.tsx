@@ -110,7 +110,7 @@ export function tokenSheet<P extends object>(
       return (
         <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
           <View style={styles.body}>
-            <Text style={styles.title}>{t("tokenStore.configError", "Couldn’t check Token availability.")}</Text>
+            <Text style={styles.title}>{t("tokenStore.configError", "Couldn’t check token availability.")}</Text>
             <Pressable accessibilityRole="button" hitSlop={12} onPress={() => void config.refetch()}>
               <Text style={styles.title}>{t("common.retry", "Retry")}</Text>
             </Pressable>

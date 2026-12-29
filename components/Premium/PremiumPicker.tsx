@@ -133,7 +133,7 @@ export function PremiumPicker({ topUp, onDone }: { topUp: TopUp; onDone?: () => 
             : t("premiumPlan.left", { defaultValue: "Left from your {{amount}}", amount: number(balance ?? 0) })}</Text>
           <View className="flex-row items-center" style={{ gap: 5 }}>
             <Text style={{ color: "#fff", fontSize: 14, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{short
-              ? t("topUp.short", { defaultValue: "{{amount}} Tokens short", amount: number(Math.ceil(cost - (balance ?? 0))) })
+              ? t("topUp.short", { defaultValue: "{{amount}} tokens short", amount: number(Math.ceil(cost - (balance ?? 0))) })
               : number(Math.floor((balance ?? 0) - cost))}</Text>
             {!short && <Image source={tokenCoin} accessibilityIgnoresInvertColors style={{ width: 16, height: 16 }} />}
           </View>

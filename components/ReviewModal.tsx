@@ -324,7 +324,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
 
       <View className="flex-row justify-center gap-3 mb-6">
         {[1, 2, 3, 4, 5].map((star) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel={t("cinema.rateOutOfFive", { value: star })}
             key={star}
             onPress={() => handleStarSelect(star)}
             activeOpacity={0.7}

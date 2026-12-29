@@ -1000,7 +1000,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                   (replyTo.msgType === "voice" ? t("dm.voiceNoteEmoji") : t("dm.mediaEmoji"))}
               </Text>
             </View>
-            <TouchableOpacity onPress={handleCancelReply} hitSlop={8}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.cancel")} onPress={handleCancelReply} hitSlop={8}>
               <Icon name="X" size={18} color="#A6A9AC" />
             </TouchableOpacity>
           </Animated.View>
@@ -1025,7 +1025,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                 {editingMessage.original?.content || editingMessage.content}
               </Text>
             </View>
-            <TouchableOpacity onPress={handleCancelEdit} hitSlop={8}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.cancel")} onPress={handleCancelEdit} hitSlop={8}>
               <Icon name="X" size={18} color="#A6A9AC" />
             </TouchableOpacity>
           </Animated.View>
@@ -1041,7 +1041,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             <Icon name="Gem" size={12} color="#D4D4D8" />
             <Text className="text-[11px] text-white font-medium ml-1">{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}{tipAmount} <DhbCoin />
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("tip.removeTip")}
               onPress={onClearTip}
               hitSlop={8}
               className="ml-2"

@@ -354,7 +354,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
             }}
           />
         ) : null}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("liveChat.sendMessage")}
           onPress={handleSend}
           disabled={!message.trim() || !canSend}
           activeOpacity={0.8}
@@ -413,7 +413,7 @@ const ChatBubble: React.FC<{
             className="mb-1.5 py-0.5 self-start max-w-[92%]"
           >
           <View className="flex-row items-start">
-            <TouchableOpacity onPress={handlePress} onLongPress={canHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} onPress={handlePress} onLongPress={canHold ? handleHold : undefined} delayLongPress={300} activeOpacity={0.7} className="mr-1.5 mt-0.5">
               <Avatar uri={avatarUrl} size={28} radius={14} name={displayName} />
             </TouchableOpacity>
             <Text className={`text-white text-[15px] leading-[21px] flex-1 flex-shrink ${item.optimistic ? "opacity-60" : ""}`} style={onVideo}>
@@ -459,7 +459,7 @@ const ChatBubble: React.FC<{
       case StreamActivityType.TIP: {
         return (
           <View className="flex-row items-center mb-1.5 py-0.5 self-start max-w-[85%]">
-            <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
               <Avatar uri={avatarUrl} size={18} name={displayName} />
             </TouchableOpacity>
             <Text className="text-white text-[11px] font-semibold" onPress={handlePress}>
@@ -502,7 +502,7 @@ const ChatBubble: React.FC<{
         if (item.meta?.kind === "pointsGift") {
           return (
             <View className="flex-row items-center mb-1.5 py-0.5 self-start max-w-[88%]" testID="producer-chat-points-gift">
-              <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
                 <Avatar uri={avatarUrl} size={18} name={displayName} />
               </TouchableOpacity>
               <PointsIcon size={12} color="rgba(255,255,255,0.85)" />
@@ -519,7 +519,7 @@ const ChatBubble: React.FC<{
         if (item.meta?.kind !== "reward") return null;
         return (
           <View className="flex-row items-start mb-1.5 py-0.5 self-start max-w-[88%]" testID="producer-chat-reward">
-            <TouchableOpacity onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} onPress={handlePress} activeOpacity={0.7} className="mr-1.5">
               <Avatar uri={avatarUrl} size={18} name={displayName} />
             </TouchableOpacity>
             <View className="flex-1 flex-shrink">

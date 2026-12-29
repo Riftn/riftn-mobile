@@ -118,7 +118,7 @@ const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onToggleReaction
       onLongPress={hold}
       className="flex-row px-3 py-1.5"
     >
-      <Pressable onPress={() => profileId && onOpenProfile(profileId)}>
+      <Pressable accessibilityRole="button" accessibilityLabel={displayName} onPress={() => profileId && onOpenProfile(profileId)}>
         <Avatar uri={avatarUrl} size={32} name={displayName} />
       </Pressable>
 

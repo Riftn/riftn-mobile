@@ -515,7 +515,7 @@ const EditProfileScreen = () => {
           keyboardDismissMode="on-drag"
         >
           <View className="px-4">
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("postFile.changeCover")}
               ref={imageMenu.coverRef as any}
               onPress={handlePickCover}
               onLongPress={() => imageMenu.open("cover")}
@@ -545,7 +545,7 @@ const EditProfileScreen = () => {
           </View>
 
           <View className="items-center -mt-11 mb-4">
-            <TouchableOpacity onPress={handlePickAvatar} onLongPress={() => imageMenu.open("avatar")} delayLongPress={450} activeOpacity={0.85}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("setProfile.changePicture")} onPress={handlePickAvatar} onLongPress={() => imageMenu.open("avatar")} delayLongPress={450} activeOpacity={0.85}>
               <View ref={imageMenu.avatarRef} collapsable={false}>
                 <Avatar
                   uri={localAvatar ? localAvatar : removeAvatar || avatarUrl === "default-avatar" ? undefined : avatarUrl}

@@ -41,7 +41,7 @@ export default function ChoiceRow<T extends string>({ icon, label, value, offVal
             <Text className="text-theme-neutrals-500 text-xs ml-2 flex-1" numberOfLines={1}>({offLabel})</Text>
           ) : null}
         </View>
-        <CustomSwitch value={on} onValueChange={(next: boolean) => onChange(next ? options[0].value : offValue)} />
+        <CustomSwitch accessibilityLabel={label} value={on} onValueChange={(next: boolean) => onChange(next ? options[0].value : offValue)} />
       </TouchableOpacity>
       {on ? (
         <View className="flex-row flex-wrap mt-2 ml-7" accessibilityRole="radiogroup">

@@ -220,10 +220,9 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
 
           <View style={s.headerRow}>
             <View style={s.headerLeft}>
-              <Icon name="Music" size={20} color="#F9FBFF" />
               <Text style={s.title}>{t('musicSheet.title')}</Text>
             </View>
-            <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
+            <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
               <Icon name="X" size={20} color="#6F7174" />
             </TouchableOpacity>
           </View>
