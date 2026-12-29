@@ -9,7 +9,8 @@ import { getAuthToken } from "../libs/auth.utils";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { createLogger } from "../libs/logger";
 import { toastError } from "../libs/toast";
-import { chatRefusalText, communityMuteText, isAuthRefusal, type ChatRefusalPayload } from "../libs/chat-refusal";
+import { chatRefusalText, communityMuteText, isAuthRefusal, isSaleRefusal, type ChatRefusalPayload } from "../libs/chat-refusal";
+import { GROUP_GIFT_MESSAGE_TYPE } from "../libs/group-gift";
 import { tokenRefreshManager } from "../libs/token-refresh";
 import { t } from "i18next";
 import type {
@@ -646,6 +647,7 @@ export const useLiveChat = (
       ? liveTextConfirmation(socket, { account, content: payload.content ?? '', room: roomId, replyTo: payload.replyTo })
       : undefined;
     let signedOut = false;
+    let sale = false;
     // The token rides with the message: a connection the server took as a
     // guest is signed in again by the send itself.
     const deliver = async (token: string | null) => {
@@ -663,7 +665,7 @@ export const useLiveChat = (
       return confirmChatDelivery({
         listen: (event, handler) => {
           if (event === EVENTS.ERROR) {
-            const onError = (data: ChatRefusalPayload) => { if (isAuthRefusal(data)) signedOut = true; handler(data); };
+            const onError = (data: ChatRefusalPayload) => { if (isAuthRefusal(data)) signedOut = true; if (isSaleRefusal(data)) sale = true; handler(data); };
             socket.on(event, onError); return () => { socket.off(event, onError); };
           }
           socket.on(event, handler); return () => { socket.off(event, handler); };
@@ -694,13 +696,16 @@ export const useLiveChat = (
     const token = await freshToken().catch(() => null);
     if (token) tokenRef.current = token;
     if (await deliver(token)) return true;
-    if (!signedOut) return false;
+    // An offer to sell tokens: the toast says why, and the box is emptied like
+    // after a send. A gift still has to know it was not posted.
+    const dropped = () => sale && payload.messageType !== GROUP_GIFT_MESSAGE_TYPE;
+    if (!signedOut) return dropped();
     // Still refused as signed out: one real refresh, then once more, quietly.
     const renewed = await tokenRefreshManager.attemptRefresh().catch(() => null);
     if (renewed) {
       tokenRef.current = renewed;
       signedOut = false;
-      if (await deliver(renewed)) return true;
+      if (await deliver(renewed) || dropped()) return true;
     }
     if (signedOut || !renewed) {
       toastError(t("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }));
@@ -712,12 +717,18 @@ export const useLiveChat = (
     const socket = socketRef.current;
     const account = user?.walletAddress || user?.address;
     if (!socket?.connected || !account) return false;
-    return confirmChatDelivery({
-      listen: (event, handler) => { socket.on(event, handler); return () => { socket.off(event, handler); }; },
+    let sale = false;
+    const confirmed = await confirmChatDelivery({
+      listen: (event, handler) => {
+        const run = event === EVENTS.ERROR ? (data: ChatRefusalPayload) => { if (isSaleRefusal(data)) sale = true; handler(data); } : handler;
+        socket.on(event, run); return () => { socket.off(event, run); };
+      },
       emit: () => { socket.emit(EVENTS.EDIT, withToken({ messageId, content })); },
       messageEvent: EVENTS.MESSAGE_EDITED, errorEvent: EVENTS.ERROR,
       matches: message => roomMessageMatches(message, { account, content, room: roomIdRef.current, messageId }),
     });
+    // Not allowed there: the edit closes and the old words stay.
+    return confirmed || sale;
   }, [user?.walletAddress, user?.address]);
 
   const deleteMessageFn = useCallback((messageId: string) => {

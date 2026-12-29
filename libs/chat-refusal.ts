@@ -77,3 +77,7 @@ export function communityMuteText(mute: { until: number }): string {
  */
 export const isAuthRefusal = (data: ChatRefusalPayload | null | undefined): boolean =>
   data?.code === "AUTH_REQUIRED" || /^authentication required\.?$/i.test(String(data?.message || "").trim());
+
+/** Public Chat refused an offer to sell tokens: the words go away instead of coming back to the box. */
+export const isSaleRefusal = (data: ChatRefusalPayload | null | undefined): boolean =>
+  data?.code === "AUTOMOD" && data.rule === "selling";
