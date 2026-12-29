@@ -1,0 +1,52 @@
+name: Riftn TV download file
+on:
+  push:
+    branches: ['tv-file/**']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: cp .env.sample .env
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_TV: '1'
+      - name: Build
+        working-directory: android
+        env:
+          EXPO_TV: '1'
+          NODE_ENV: production
+        run: |
+          for i in 1 2 3 4 5; do ./gradlew --version --no-daemon && break; sleep $((i * 15)); done
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+      - name: Check it installs over the published file
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk riftn-tv.apk
+          curl -fsSL --retry 3 https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.8-test.69/riftn-tv.apk -o old.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for f in old riftn-tv; do
+            $BT/apksigner verify --print-certs $f.apk | grep "certificate SHA-256" | tee $f.cert
+            $BT/aapt dump badging $f.apk | grep -E "^package|native-code"
+          done
+          cmp old.cert riftn-tv.cert
+          sha256sum riftn-tv.apk; ls -l *.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftn-tv-apk
+          path: riftn-tv.apk
+          retention-days: 30
