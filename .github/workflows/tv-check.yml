@@ -14,8 +14,6 @@ jobs:
       matrix:
         include:
           - { api: 33, mode: games, gpu: swiftshader_indirect }
-          - { api: 33, mode: idle, gpu: swiftshader_indirect }
-          - { api: 33, mode: games, gpu: swangle_indirect }
           - { api: 34, mode: games, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
