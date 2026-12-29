@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [ { theme: system, plan: open, code: h, apk: 52422565189, tag: r1 }, { theme: system, plan: open, code: h, apk: 52422565189, tag: r2 }, { theme: winter, plan: open, code: h, apk: 52422565189, tag: r1 } ] }
+      matrix: { include: [ { theme: system, plan: open, code: h, apk: 52422565189, tag: r1 }, { theme: system, plan: open, code: i, apk: 52422565189, tag: r1 }, { theme: system, plan: open, code: h, apk: 52422565189, tag: r2 }, { theme: system, plan: open, code: i, apk: 52422565189, tag: r2 }, { theme: winter, plan: open, code: h, apk: 52422565189, tag: r1 }, { theme: winter, plan: open, code: i, apk: 52422565189, tag: r1 } ] }
     steps:
       - uses: actions/checkout@v4
       - run: |
