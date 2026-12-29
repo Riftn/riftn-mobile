@@ -13,16 +13,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 33, mode: games, gpu: swiftshader_indirect }
-          - { api: 34, mode: games, gpu: swiftshader_indirect }
+          - { api: 30, mode: update, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: riftn-tv-test-apk
-          run-id: 52517819276
+          name: riftn-tv-amazon
+          run-id: 51705393590
           github-token: ${{ github.token }}
       - name: Enable KVM
         run: |
@@ -37,7 +36,7 @@ jobs:
           ram-size: 3072M
           disable-animations: false
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
-          script: timeout 700 bash .github/scripts/tv-games.sh ${{ matrix.mode }}
+          script: timeout 700 bash .github/scripts/tv-update.sh ${{ matrix.mode }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
