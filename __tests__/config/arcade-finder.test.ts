@@ -9,6 +9,14 @@ it("knows the kind of every game in the Arcade", () => {
   expect(ARCADE_GAMES.filter((one) => !GAME_FACTS[one.slug]).map((one) => one.slug)).toEqual([]);
 });
 
+it("shows new releases first by default and leaves the square at the end", () => {
+  const games = ["square", "okey", "frostline", "tide-crown", "home-for-christmas"].map(id => game(id, id, "Maker"));
+  expect(findGames(games, one => one, ANY).map(one => one.id)).toEqual([
+    "home-for-christmas", "frostline", "tide-crown", "okey", "square",
+  ]);
+  expect(ids({ sort: "street" })).toEqual(["tide-crown", "okey", "faultline"]);
+});
+
 it("finds, filters and orders", () => {
   expect(ids({ query: "crown arn" })).toEqual(["tide-crown"]);
   expect(ids({ query: "cagla" })).toEqual(["okey"]);
