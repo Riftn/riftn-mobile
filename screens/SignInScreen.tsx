@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Txt } from '../components/Txt';
@@ -55,7 +55,18 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SignInError | null>(null);
+  const emailRef = useRef<TextInput>(null);
   const codeRef = useRef<TextInput>(null);
+
+  // The button that opened the email box is gone once it is pressed, and the
+  // remote then lands on the menu, which opens over the box. Move it into the
+  // box, which also brings up the keyboard.
+  const askingEmail = mode === 'email' && step === 'email';
+  useEffect(() => {
+    if (!askingEmail) return;
+    const timer = setTimeout(() => emailRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, [askingEmail]);
 
   const emailValid = EMAIL_RE.test(email.trim());
 
@@ -89,6 +100,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
     } catch (e) {
       setError(describeExchangeError(e));
       setCode('');
+      setTimeout(() => codeRef.current?.focus(), 250);
     } finally {
       setBusy(false);
     }
@@ -131,6 +143,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
             <Txt variant="rail">{t('What is your email address?')}</Txt>
             <Txt variant="meta" color={colors.mutedForeground}>{t('Use the email on your Riftn account. No account? You can watch without one.')}</Txt>
             <Field
+              inputRef={emailRef}
               value={email}
               onChangeText={(v) => {
                 setEmail(v);
@@ -144,7 +157,8 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
             <Action
               label={busy ? t('Sending…') : t('Send me a code')}
               icon="mail-outline"
-              disabled={!emailValid || busy}
+              // Stays on while sending: a button that switches off loses the remote.
+              disabled={!emailValid}
               onPress={requestCode}
             />
           </>
@@ -170,7 +184,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
               <Action
                 label={busy ? t('Checking…') : t('Sign in')}
                 icon="log-in-outline"
-                disabled={code.length < 6 || busy}
+                disabled={code.length < 6}
                 onPress={submitCode}
               />
               <Action

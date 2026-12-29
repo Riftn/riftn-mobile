@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [28, 30]
+        api: [30, 33]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +73,7 @@ jobs:
           target: android-tv
           arch: x86
           profile: tv_1080p
-          ram-size: 2048M
+          ram-size: 3072M
           disable-animations: false
           script: bash .github/scripts/tv-smoke.sh
       - uses: actions/upload-artifact@v4

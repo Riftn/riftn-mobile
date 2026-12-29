@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { GameFrame } from '../components/GameFrame';
 import { ErrorState, Loading } from '../components/States';
 import { t } from '../lib/i18n';
 import { gameUrl } from '../services/games.service';
@@ -15,6 +14,9 @@ export function GameScreen({ route, navigation }: NativeStackScreenProps<RootSta
   const { slug, title } = route.params;
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   useKeepAwake();
+  // Read with the first game, not with the app. A TV app installed before the
+  // web view was added gets this code too, and there reading it throws.
+  const { GameFrame } = require('../components/GameFrame') as typeof import('../components/GameFrame');
 
   useEffect(() => {
     if (state !== 'loading') return;
