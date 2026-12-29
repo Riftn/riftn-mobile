@@ -989,10 +989,10 @@ const CommunityDetailScreen: React.FC = () => {
               )}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} className="text-theme-neutrals-100 text-[15px] font-semibold">
+              <Text numberOfLines={1} className="text-theme-neutrals-100 font-semibold" style={styles.pillName}>
                 {community.name}
               </Text>
-              <Text numberOfLines={1} className="text-theme-neutrals-400 text-xs">
+              <Text numberOfLines={1} className="text-theme-neutrals-400" style={styles.pillCount}>
                 {typingText ?? memberCountLabel(t, community.member_count)}
               </Text>
             </View>
@@ -1404,8 +1404,10 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(255,255,255,0.1)",
     paddingVertical: 16,
   },
-  pillAvatar: { width: 32, height: 32, borderRadius: 7, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  pillAvatarImg: { width: 32, height: 32 },
+  pillName: { fontSize: 14, lineHeight: 18 },
+  pillCount: { fontSize: 11, lineHeight: 14 },
+  pillAvatar: { width: 28, height: 28, borderRadius: 7, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  pillAvatarImg: { width: 28, height: 28 },
   tabBar: {
     flexDirection: "row",
     borderBottomWidth: StyleSheet.hairlineWidth,

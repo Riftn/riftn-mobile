@@ -1126,7 +1126,10 @@ const withFrontRoute = ({ state, children }: { state: Parameters<typeof frontRou
 const MENU_TRIP_LISTENERS = ({ route }: { route: { key: string } }) => ({
   transitionStart: (e: { data?: { closing?: boolean } }) => {
     holdThemeBackdrop(PAGE_SLIDE_HOLD_MS);
-    if (!e?.data?.closing || !navigationRef.isReady()) return;
+    // Coming back into view: it was only covered, by the photo picker or an
+    // editor, and never left. A swipe that is let go says gestureCancel instead.
+    if (!e?.data?.closing) { notePageBackCancelled(route.key); return; }
+    if (!navigationRef.isReady()) return;
     notePageLeaving(route.key, navigationRef.getRootState() as any);
   },
   transitionEnd: (e: { data?: { closing?: boolean } }) => {

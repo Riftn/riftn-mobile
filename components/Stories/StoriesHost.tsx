@@ -9,8 +9,9 @@
  * again. As a page, the post goes over the viewer and Back shows it at once,
  * on the same Moment. The creator is still a window above the app.
  */
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
+import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import DarkPageModal from "../ui/DarkPageModal";
 import { CommonActions, NavigationContainerRefContext, StackActions } from "@react-navigation/native";
 import { subscribe, useSnapshot } from "valtio";
@@ -146,6 +147,17 @@ export default function StoriesHost() {
     return () => clearTimeout(timer);
   }, [creator, nav, viewerLeftAt]);
 
+  // Closing emptied the page first, so a black sheet slid down over Home. The
+  // story stays on it while it fades, and steps back a little as it goes.
+  const lastCreator = useRef(creator);
+  if (creator) lastCreator.current = creator;
+  const drawn = creator ?? lastCreator.current;
+  const back = useSharedValue(1);
+  useEffect(() => {
+    back.value = creator ? 1 : withTiming(0.9, { duration: 260 });
+  }, [creator, back]);
+  const backStyle = useAnimatedStyle(() => ({ transform: [{ scale: back.value }] }));
+
   return (
     <DarkPageModal
       visible={!!creator && creatorShown}
@@ -154,8 +166,10 @@ export default function StoriesHost() {
       statusBarTranslucent
       onRequestClose={requestCloseStoryCreator}
     >
-      {creator ? (
-        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} post={creator.post} filter={creator.filter as MadeFilter | undefined} photo={creator.photo} />
+      {drawn ? (
+        <Reanimated.View style={[{ flex: 1 }, backStyle]} pointerEvents={creator ? "auto" : "none"}>
+          <StoryCreator onClose={closeStoryCreator} remixSource={drawn.remixSource} postTokenId={drawn.postTokenId} postImageIndex={drawn.postImageIndex} post={drawn.post} filter={drawn.filter as MadeFilter | undefined} photo={drawn.photo} />
+        </Reanimated.View>
       ) : null}
     </DarkPageModal>
   );

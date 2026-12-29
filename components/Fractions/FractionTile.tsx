@@ -60,8 +60,8 @@ interface Props {
   /** Asking price per fraction, on the picture of one of yours that is for sale. */
   ask?: number | NftAsk;
   showYours?: boolean;
-  /** A free giveaway listing. */
-  showFree?: boolean;
+  /** False when the title already says which post it is. */
+  numbered?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
   /** A ⋯ beside the title. */
@@ -136,7 +136,7 @@ const FractionTile: React.FC<Props> = ({
   units,
   ask,
   showYours,
-  showFree,
+  numbered = true,
   onPress,
   onLongPress,
   onMore,
@@ -155,7 +155,7 @@ const FractionTile: React.FC<Props> = ({
   const heading = (title || "").trim() || post?.title || "";
   const body = post?.text || "";
   const isAudio = /audio/.test(postType || post?.postType || "");
-  const postNumber = fractionPostNumber(heading, tokenId);
+  const postNumber = numbered ? fractionPostNumber(heading, tokenId) : null;
   const name = heading || t("fractions.postNumber", { id: tokenId });
   return (
     <View style={[styles.card, pane, selected && styles.cardSelected]}>
@@ -209,11 +209,6 @@ const FractionTile: React.FC<Props> = ({
               </View>
             )}
           </View>
-          {showFree && !showYours && (
-            <View style={[styles.chip, styles.chipRight]}>
-              <Text style={styles.chipText}>{t("fractions.freeBadge")}</Text>
-            </View>
-          )}
           {selected !== undefined && (
             <View style={[styles.tick, selected && styles.tickOn]}>
               {selected && <Icon name="Check" size={14} color="hsla(240, 6%, 5%, 1)" />}
@@ -221,10 +216,12 @@ const FractionTile: React.FC<Props> = ({
           )}
         </View>
         <View style={[styles.body, !!onMore && styles.bodyMore]}>
-          <Text style={styles.title} numberOfLines={1}>
-            {name}
-          </Text>
-          {postNumber && <Text style={styles.postNumber}>{postNumber}</Text>}
+          <View style={styles.titleRow}>
+            <Text style={styles.title} numberOfLines={1}>
+              {name}
+            </Text>
+            {postNumber && <Text style={styles.postNumber}>{postNumber}</Text>}
+          </View>
           {children}
         </View>
       </Pressable>
@@ -317,13 +314,13 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: "hsla(0, 0%, 0%, 0.7)",
   },
-  chipRight: { position: "absolute", top: 8, right: 8 },
   chipYours: { paddingHorizontal: 4, marginStart: "auto", maxWidth: "100%", backgroundColor: "hsla(0, 0%, 100%, 0.9)" },
   chipText: { color: "hsla(0, 0%, 100%, 0.9)", fontSize: 10, fontWeight: "700", flexShrink: 0 },
   chipYoursText: { textAlign: "center", color: "hsla(240, 10%, 4%, 1)" },
   body: { padding: 10, gap: 3 },
-  postNumber: { color: "#A1A1AA", fontSize: 12 },
-  title: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  titleRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  postNumber: { color: "#A1A1AA", fontSize: 11, flexShrink: 0 },
+  title: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
 });
 
 export default memo(FractionTile);

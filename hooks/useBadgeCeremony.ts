@@ -23,6 +23,10 @@
  * the profile that was opened. `none` is noted for an account without a
  * badge, so a real first badge still gets its moment.
  *
+ * Changing account hands this the new address with the last account's badge, or
+ * no badge, for a moment. So a tier has to hold still before it is compared, and
+ * "no badge" for longer still before it is noted.
+ *
  * @module hooks/useBadgeCeremony
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,7 +38,11 @@ const KEY_PREFIX = "dehub.badgeCeremonySeen.";
 /** `address:tier` pairs already played this session. */
 const played = new Set<string>();
 /** The marker of an account seen without a badge. */
-const NO_BADGE = "none";
+const NO_BADGE = "no-badge";
+/** Noted too early by older versions, so it says nothing. */
+const OLD_NO_BADGE = "none";
+const HOLD_MS = 1200;
+const NO_BADGE_HOLD_MS = 10_000;
 
 function storageKey(address: string | null | undefined): string | null {
   const a = address?.trim().toLowerCase();
@@ -70,35 +78,37 @@ export function useBadgeCeremony({ enabled, address, tier, settled = false }: Ar
     const playedKey = `${key}:${current}`;
     if (played.has(playedKey)) return;
 
-    checking.current = true;
     let cancelled = false;
-
-    AsyncStorage.getItem(key)
-      .then((raw) => {
-        if (cancelled) return;
-        if (!raw) {
-          AsyncStorage.setItem(key, current ?? NO_BADGE).catch(() => undefined);
-          return;
-        }
-        const seen = raw === NO_BADGE ? undefined : canonicalTierName(raw);
-        if (!current || seen === current) return;
-        // A demotion, or a tier already shown: nothing plays, and the marker
-        // stays on the highest tier seen.
-        if (!isPromotion(seen, current)) return;
-        played.add(playedKey);
-        AsyncStorage.setItem(key, current).catch(() => undefined);
-        setCeremony({ from: seen, to: current });
-      })
-      .catch(() => {
-        // Storage unavailable. The ceremony simply does not play, which is
-        // quieter than playing on every profile visit forever.
-      })
-      .finally(() => {
-        checking.current = false;
-      });
+    const timer = setTimeout(() => {
+      checking.current = true;
+      AsyncStorage.getItem(key)
+        .then((raw) => {
+          if (cancelled) return;
+          if (!raw || raw === OLD_NO_BADGE) {
+            AsyncStorage.setItem(key, current ?? NO_BADGE).catch(() => undefined);
+            return;
+          }
+          const seen = raw === NO_BADGE ? undefined : canonicalTierName(raw);
+          if (!current || seen === current) return;
+          // A demotion, or a tier already shown: nothing plays, and the marker
+          // stays on the highest tier seen.
+          if (!isPromotion(seen, current)) return;
+          played.add(playedKey);
+          AsyncStorage.setItem(key, current).catch(() => undefined);
+          setCeremony({ from: seen, to: current });
+        })
+        .catch(() => {
+          // Storage unavailable. The ceremony simply does not play, which is
+          // quieter than playing on every profile visit forever.
+        })
+        .finally(() => {
+          checking.current = false;
+        });
+    }, current ? HOLD_MS : NO_BADGE_HOLD_MS);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [enabled, address, current, ceremony, settled]);
 

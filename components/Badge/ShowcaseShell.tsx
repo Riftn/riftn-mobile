@@ -31,6 +31,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import { FullWindowOverlay } from "react-native-screens";
 import Animated, {
   Easing,
   FadeIn,
@@ -751,7 +752,7 @@ export default function ShowcaseShell({
     );
 
   return (
-    <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={requestClose}>
+    <Stage onRequestClose={requestClose}>
       {/* The showcase is a dark stage in every theme; System Light's colour
           pass would turn its white type to ink on the black backdrop. */}
       <KeepDarkScope>
@@ -917,6 +918,20 @@ export default function ShowcaseShell({
         </Animated.View>
       </GestureHandlerRootView>
       </KeepDarkScope>
+    </Stage>
+  );
+}
+
+/**
+ * The window it plays in. On iPhone a profile opened over a video, a live or a
+ * sheet is already a window of its own, and the system drops a second one asked
+ * for underneath it: the tap did nothing. A layer over the whole app always shows.
+ */
+function Stage({ onRequestClose, children }: { onRequestClose: () => void; children: ReactNode }) {
+  if (Platform.OS === "ios") return <FullWindowOverlay><View style={StyleSheet.absoluteFill}>{children}</View></FullWindowOverlay>;
+  return (
+    <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onRequestClose}>
+      {children}
     </Modal>
   );
 }

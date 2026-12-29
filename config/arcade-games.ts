@@ -151,6 +151,8 @@ export interface ArcadeGame {
   exitPlacement?: 'left' | 'center';
   /** Enables the Riftn opt-in location bridge in the player WebView. */
   socialPresence?: boolean;
+  /** A game with a site of its own: that site is the only other one its screen may show. */
+  site?: string;
   /** The game's page opens its own manual on `#manual`; the card links there. */
   manual?: boolean;
 }
@@ -168,6 +170,23 @@ export interface ArcadeGame {
  */
 
 const ALL_ARCADE_GAMES: ArcadeGame[] = [
+  {
+    slug: 'smashed',
+    creator: 'riftn',
+    title: 'Smashed',
+    tagline: 'Armed cars. Last one running wins.',
+    description: 'Race with rockets, mines and flamethrowers, and shove your rivals off the road. Ten cars, sixteen weapons and five tracks, for one to four players.',
+    action: 'Play',
+    art: 'https://riftn.com/arcade/smashed.webp',
+    artAlt: 'Three armed cars racing towards an explosion on a mountain road',
+    credit: { name: 'Smashed', author: 'Riftn', url: 'https://riftn.com/arcade/smashed', licence: 'Proprietary', licenceFile: 'LICENSE-Smashed' },
+    // It draws its own loading bar, so this one only covers the first paint.
+    bootTauMs: 1500,
+    // `app` keeps the game's top row below this screen's own buttons.
+    url: 'https://smashed-game.pages.dev/?app=1',
+    site: 'https://smashed-game.pages.dev',
+    landscape: true,
+  },
   {
     slug: 'home-for-christmas',
     creator: 'riftn',

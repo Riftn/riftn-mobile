@@ -40,7 +40,7 @@ describe('a clip that has ended', () => {
     expect(viewer).toContain('return () => { try { player.loop = !!photoMedia || getIsLooping(); } catch {} };');
     expect(viewer).toContain('if (RUNS_ON) noteShortSeek();');
     // Its poster is there the moment the surface goes, on the way to the next one.
-    expect(viewer).toContain('const posterUp = !firstFrameRendered || !viewMounted;');
+    expect(viewer).toContain('const posterUp = !firstFrameRendered || !viewMounted || (melts && !stillGone);');
     expect(viewer).toContain('{directSurface && !noVideo && thumbnail ? poster : null}');
     expect(viewer).toContain('player.currentTime >= player.duration - 0.15) player.currentTime = 0;');
   });

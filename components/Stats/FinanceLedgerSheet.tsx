@@ -7,6 +7,7 @@
  * On-chain lines link to their transaction on BscScan/BaseScan in an in-app
  * browser; off-chain lines (card payments, plan invoices) say so.
  */
+import { namedSources } from "./sourceNames";
 import React, { useEffect, useMemo, useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -127,7 +128,8 @@ export default function FinanceLedgerSheet({
     staleTime: 4 * 60_000,
     retry: 1,
   });
-  const ledger = query.data;
+  // The token-tax view names the same ids differently, so it keeps the server's words.
+  const ledger = useMemo(() => query.data && (tax ? query.data : { ...query.data, sources: namedSources(query.data.sources, t) }), [query.data, tax, t]);
 
   const start = tax ? null : rangeStart(days);
   const list = useMemo(() => {

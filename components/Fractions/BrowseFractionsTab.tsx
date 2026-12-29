@@ -34,7 +34,12 @@ import {
   type FractionSellerStats,
   type MarketSort,
 } from "../../hooks/useFractionMarket";
-import { PersonName } from "../../components/common/PersonName";
+import Avatar from "../common/Avatar";
+import { sharedTitles } from "../../libs/fractionPostNumber";
+import NameBadge from "../common/NameBadge";
+import { usePersonLookup } from "../../hooks/usePersonName";
+import { getAvatarUrl } from "../../libs/misc";
+import { personHandle, personName, shortWallet } from "../../libs/person-name";
 import { SceneGlass, SceneLine } from "../page/tileGlass";
 
 interface Props {
@@ -53,14 +58,41 @@ const NO_ROWS: (FractionListing | null)[] = [];
 
 const listingKey = (l: FractionListing | null, i: number) => l?.id ?? `spacer-${i}`;
 
+/** Cents stop mattering, and stop fitting, from a thousand. */
+const usd = (n: number) => {
+  const cents = n >= 1000 ? 0 : 2;
+  return `$${n.toLocaleString(undefined, { minimumFractionDigits: cents, maximumFractionDigits: cents })}`;
+};
+
+/** Who sells it, drawn the way a feed post draws its author. Keeps its height while the account loads. */
+function Seller({ address }: { address: string }) {
+  const person = usePersonLookup(address);
+  if (person === undefined) return <View style={styles.seller} />;
+  const name = person ? personName(person) : shortWallet(address);
+  const handle = personHandle(person);
+  return (
+    <View style={styles.seller}>
+      <Avatar uri={getAvatarUrl(person?.avatarImageUrl)} size={28} name={name} />
+      <View style={styles.sellerText}>
+        <View style={styles.sellerNameRow}>
+          <Text style={styles.sellerName} numberOfLines={1}>{name}</Text>
+          <NameBadge address={address} user={person ? { ...person, username: person.username ?? undefined, badgeBalance: person.badgeBalance ?? undefined } : null} size={11} lineHeight={14} />
+        </View>
+        {handle && handle !== name ? <Text style={styles.sellerHandle} numberOfLines={1}>{handle}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
 /**
  * One listing in the grid, memoised: the search field lives in the same
  * component as the list, so every keystroke used to re-render (and re-format
  * the prices of) every tile on screen.
  */
-const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpenListing, t }: {
+const ListingTile = memo(function ListingTile({ item, mine, numbered, dhbUsd, stats, onOpenListing, t }: {
   item: FractionListing;
   mine: boolean;
+  numbered: boolean;
   dhbUsd: number;
   stats: FractionSellerStats | undefined;
   onOpenListing: (listing: FractionListing) => void;
@@ -69,7 +101,7 @@ const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpe
   const onPress = useCallback(() => onOpenListing(item), [onOpenListing, item]);
   const available = item.quantity - item.filled_quantity;
   const totalDhb = available * item.price_per_fraction;
-  const sharePct = ((available / TOTAL_FRACTIONS) * 100).toFixed(1);
+  const sharePct = fmt((available / TOTAL_FRACTIONS) * 100, 1);
   const free = Number(item.price_per_fraction) === 0;
   return (
     <FractionTile
@@ -77,38 +109,28 @@ const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpe
       title={item.post_title}
       imageUrl={item.post_image_url ? cdnImage(item.post_image_url, { width: 200 }) : null}
       postType={item.post_type}
-      units={available}
       showYours={mine}
-      showFree={free}
+      numbered={numbered}
       onPress={onPress}
     >
-      <View style={styles.inline}>
-        <Icon name="Users" size={11} color="#808089" />
-        <Text style={styles.creator} numberOfLines={1}>
-          <PersonName address={item.seller_address} person={{ username: item.creator_username }} />
-        </Text>
-      </View>
-      {free ? (
-        <>
-          <Text style={styles.price}>{t("fractions.claim")}</Text>
-          <Text style={styles.meta} numberOfLines={2}>
-            {t("fractions.freeShare", { pct: sharePct })}
-          </Text>
-        </>
-      ) : (
-        <>
-          <View style={styles.inline}>
-            <DhbCoin size={14} />
+      <View style={styles.priceRow}>
+        {free ? (
+          <Text style={styles.price}>{t("fractions.freeBadge")}</Text>
+        ) : (
+          <>
+            <DhbCoin size={15} />
             <Text style={styles.price}>{fmt(item.price_per_fraction, 4)}</Text>
-            <Text style={styles.unit}>{t("fractions.perFractionShort")}</Text>
-          </View>
-          <Text style={styles.meta} numberOfLines={2}>
-            {fmt(totalDhb)} <DhbCoin size={10} /> {t("fractions.forShareOfPost", { pct: sharePct })}
-            {dhbUsd > 0 ? ` · $${fmt(totalDhb * dhbUsd)}` : ""}
-          </Text>
-        </>
-      )}
-      <SellerTrustBadge stats={stats} compact />
+            <Text style={styles.unit} numberOfLines={1}>{t("fractions.perFractionShort")}</Text>
+          </>
+        )}
+      </View>
+      <Text style={styles.meta} numberOfLines={2}>
+        {free ? t("fractions.pctOfPost", { pct: sharePct }) : t("fractions.pctForSale", { pct: sharePct, defaultValue: "{{pct}}% for sale" })}
+        {!free && dhbUsd > 0 ? ` · ${usd(totalDhb * dhbUsd)}` : ""}
+      </Text>
+      <Seller address={item.seller_address} />
+      {/* A clean record is on the buy sheet; only a late one is worth a line here. */}
+      {Number(stats?.overdue_trades || 0) > 0 ? <SellerTrustBadge stats={stats} compact /> : null}
     </FractionTile>
   );
 });
@@ -123,6 +145,7 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
   const searchMaterial = useSearchFieldMaterial(true);
   const debounced = useDebouncedValue(search, 300);
   const { data: listings = NO_LISTINGS, isLoading, isLoadingError, refetch, isRefetching } = useMarketListings(sort, debounced, chains);
+  const shared = useMemo(() => sharedTitles(listings), [listings]);
   const { data: sellerStats = NO_STATS } = useSellerStatsBatch(listings.map((l) => l.seller_address));
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
@@ -145,13 +168,14 @@ const BrowseFractionsTab: React.FC<Props> = ({ sort, onSort, chains, onChains, o
       <ListingTile
         item={item}
         mine={item.seller_address.toLowerCase() === wallet}
+        numbered={shared.has(item.post_title?.trim() ?? "")}
         dhbUsd={dhbUsd}
         stats={sellerStats[item.seller_address.toLowerCase()]}
         onOpenListing={onOpenListing}
         t={t}
       />
     );
-  }, [wallet, dhbUsd, sellerStats, onOpenListing, t]);
+  }, [wallet, dhbUsd, sellerStats, shared, onOpenListing, t]);
   const rows = useMemo(() => (isLoading || isLoadingError ? NO_ROWS : padGrid(listings)), [isLoading, isLoadingError, listings]);
 
   const header = (
@@ -243,11 +267,15 @@ const styles = StyleSheet.create({
   floorRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap" },
   floor: { color: "#808089", fontSize: 11.5 },
   floorValue: { color: "#D4D4D8", fontSize: 11.5, fontWeight: "600" },
-  inline: { flexDirection: "row", alignItems: "center", gap: 4 },
-  creator: { flex: 1, color: "#A1A1AA", fontSize: 11 },
-  price: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", flexShrink: 0 },
-  unit: { color: "#808089", fontSize: 11, flexShrink: 0 },
-  meta: { color: "#808089", fontSize: 11, lineHeight: 14 },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3 },
+  price: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", flexShrink: 0 },
+  unit: { color: "#A1A1AA", fontSize: 12, flexShrink: 1 },
+  meta: { color: "#A1A1AA", fontSize: 12, lineHeight: 16 },
+  seller: { flexDirection: "row", alignItems: "center", gap: 8, height: 28, marginTop: 6 },
+  sellerText: { flex: 1, minWidth: 0 },
+  sellerNameRow: { flexDirection: "row", alignItems: "center" },
+  sellerName: { color: "#FFFFFF", fontSize: 11, lineHeight: 14, fontWeight: "600", flexShrink: 1 },
+  sellerHandle: { color: "#A1A1AA", fontSize: 11, lineHeight: 14 },
 });
 
 export default BrowseFractionsTab;

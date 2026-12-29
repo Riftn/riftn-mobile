@@ -137,3 +137,14 @@ export function setProfileSongAutoplayAllowed(allowed: boolean): void {
 
 // A choice MMKV lost comes back from its copy on launch (see durable-setting).
 export const profileSongAutoplayRestored = restoreDurable(AUTOPLAY_OFF_KEY, "string", () => {});
+
+/** A song that starts by itself: quiet at first, then up to a level that never shouts. */
+const QUIET_MS = 2500;
+const RISE_MS = 1500;
+const QUIET = 0.2;
+export const SELF_STARTED_LEVEL = 0.7;
+export function selfStartedLevel(ms: number): number {
+  const k = Math.min(1, Math.max(0, (ms - QUIET_MS) / RISE_MS));
+  return QUIET + (SELF_STARTED_LEVEL - QUIET) * k * k * (3 - 2 * k);
+}
+export const SELF_STARTED_RISE_MS = QUIET_MS + RISE_MS;

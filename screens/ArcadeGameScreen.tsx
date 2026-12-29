@@ -60,6 +60,7 @@ const WEBSITE_LINK = "https://dehub.io";
 const GAME_ORIGINS = [WEBSITE_LINK, "https://riftn.com", "https://www.riftn.com"];
 import { colors } from "../theme/colors";
 import { useAuth } from "../context/AuthContext";
+import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import { getAuthToken } from "../libs/auth.utils";
 import { parsePresenceRequest } from "../libs/map-presence";
 import env from "../config/env";
@@ -246,7 +247,10 @@ const ArcadeGameScreen = () => {
   const inLobby = online && !solo && !(arena.room && (entered || !hostingRoom));
   const arenaSeed = arena.room?.seed ?? null;
 
+  const kids = useKidsModeLock();
   const gameUrl = React.useMemo(() => {
+    // No talking and no strangers in Kids Mode: the game leaves both out itself.
+    if (slug === 'smashed' && kids && game) return `${game.url}&kids=1`;
     if (game?.online) {
       // The game shows its own name on its pause menu; it is handed the listing's.
       const named = `${game.url}${game.url.includes('?') ? '&' : '?'}title=${encodeURIComponent(game.title)}`;
@@ -256,7 +260,7 @@ const ArcadeGameScreen = () => {
     const query = ['room', 'symbol', 'lobby'].filter(key => typeof route.params?.[key] === 'string')
       .map(key => `${key}=${encodeURIComponent(route.params[key])}`).join('&');
     return `${game.url}${query ? '&' + query : ''}`;
-  }, [game, slug, route.params, arenaSeed, solo]);
+  }, [game, slug, route.params, arenaSeed, solo, kids]);
   const presenceBusy = useRef(false);
   const presenceLifetime = useRef(new AbortController());
   useEffect(() => {
@@ -566,7 +570,7 @@ const ArcadeGameScreen = () => {
    * (the ~44 MB of armies from upstream's bucket) do not pass through here.
    */
   const onShouldStartLoadWithRequest = useCallback((req: WebViewNavigation) => {
-    if (GAME_ORIGINS.some((origin) => req.url.startsWith(`${origin}/`) || req.url === origin)) return true;
+    if ((game?.site ? [...GAME_ORIGINS, game.site] : GAME_ORIGINS).some((origin) => req.url.startsWith(`${origin}/`) || req.url === origin)) return true;
     // about:blank and the initial load are allowed through; anything else that
     // is a real http(s) destination goes out to the system browser.
     if (/^https?:\/\//i.test(req.url)) {
@@ -574,7 +578,7 @@ const ArcadeGameScreen = () => {
       return false;
     }
     return true;
-  }, []);
+  }, [game?.site]);
 
   if (!game) {
     return (

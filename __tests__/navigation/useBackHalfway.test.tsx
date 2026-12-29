@@ -19,10 +19,11 @@ const state = (...keys: string[]) => ({ type: "stack", index: keys.length - 1, r
 describe("useBackHalfway", () => {
   const progress = new Value();
   const closing = new Value();
+  const forward = new Value();
   let halves = 0;
   let off = () => {};
   let tree: any;
-  const Page = () => { useBackHalfway("build", progress as any, closing as any); return null; };
+  const Page = () => { useBackHalfway("build", progress as any, closing as any, forward as any); return null; };
 
   beforeEach(() => {
     resetReturnTrip();
@@ -45,6 +46,14 @@ describe("useBackHalfway", () => {
     expect(halves).toBe(1);
     act(() => tree.unmount());
     expect(progress.listeners.size + closing.listeners.size).toBe(0);
+  });
+
+  it("does not take a page covered by an editor for one going back", () => {
+    notePageLeaving("build", state("home", "build"));
+    progress.send(0);
+    forward.send(1);
+    progress.send(0.7);
+    expect(halves).toBe(0);
   });
 
   it("stays quiet for a small drag that is let go", () => {
