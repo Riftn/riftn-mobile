@@ -381,9 +381,9 @@ describe('tabs layout (the default)', () => {
     view.getAllByLabelText('nav.stages', all).forEach((tile, i) => expect(tile).toBe(next[i]));
   });
 
-  it('shows Stages in Create and keeps it searchable by voice rooms', () => {
+  it('shows Stages in Discover and keeps it searchable by voice rooms', () => {
     const view = render(<AppDrawer visible onClose={jest.fn()} />);
-    fireEvent.press(view.getByText('nav.groups.create'));
+    fireEvent.press(view.getByText('nav.groups.discover'));
     expect(view.getByLabelText('nav.stages', { includeHiddenElements: false })).toBeTruthy();
     fireEvent.press(view.getByLabelText('sidebar.searchMenu'));
     fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), 'voice rooms');
