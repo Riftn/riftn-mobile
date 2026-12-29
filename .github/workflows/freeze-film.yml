@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [ { theme: system, plan: taps, code: a }, { theme: system, plan: taps, code: b }, { theme: winter, plan: taps, code: a }, { theme: winter, plan: taps, code: b } ] }
+      matrix: { include: [ { theme: system, plan: settings, code: c, apk: 52402368145, tag: old }, { theme: winter, plan: taps, code: b, apk: 52402368145, tag: old }, { theme: winter, plan: taps, code: b, apk: 52413355207, tag: new }, { theme: system, plan: taps, code: b, apk: 52402368145, tag: old }, { theme: system, plan: taps, code: b, apk: 52413355207, tag: new } ] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -27,7 +27,7 @@ jobs:
       - name: Put our code in the app
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh run download "$(cat check/apk-run)" -R ${{ github.repository }} -n freeze-apk -D apk
+          gh run download ${{ matrix.apk }} -R ${{ github.repository }} -n freeze-apk -D apk
           mv "$(find apk -name '*.apk' | head -1)" app.apk
           xz -dkc check/code-${{ matrix.code }}.xz > /tmp/code.hbc && python3 check/embed.py app.apk /tmp/code.hbc
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
@@ -49,6 +49,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: walk-${{ matrix.code }}-${{ matrix.theme }}-${{ matrix.plan }}
+          name: walk-${{ matrix.tag }}-${{ matrix.code }}-${{ matrix.theme }}-${{ matrix.plan }}
           path: shots/
           retention-days: 5

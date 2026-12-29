@@ -1,0 +1,9 @@
+-home | wait 20 ; link dehub://app ; wait 8 ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 300 360 1300 150 ; wait 3 ; link dehub://build ; wait 10 ; shot s0
+-open | link dehub://app/settings ; wait 9 ; shot s1 ; swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 1200 360 300 200 ; wait 4 ; labels s2
+-look | tap Appearance ; wait 7 ; labels s3
+-theme | tap Hazy ; wait 12 ; shot s4 ; tap Classic ; wait 12 ; shot s5
+-scroll | swipe 360 1200 360 300 200 ; wait 3 ; swipe 360 1200 360 300 200 ; wait 4 ; shot s6
+-tabs | tap Notifications ; wait 7 ; shot s7 ; swipe 360 1200 360 300 200 ; wait 4 ; tap Privacy ; wait 7 ; shot s8 ; swipe 360 1200 360 300 200 ; wait 4
+-tabs2 | tap Content ; wait 6 ; shot s9 ; tap Messages ; wait 6 ; tap Assets ; wait 6 ; shot s10 ; tap Support ; wait 5
+-out | back ; wait 5 ; shot s11
+-idle | wait 20
