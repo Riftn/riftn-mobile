@@ -1210,7 +1210,6 @@
     "a4b20535c6fc": "Dis device no go have screen lock or biometric set up yet.",
     "a4c80a06f105": "Subject 3 Fever",
     "a556f2012423": "One market street wey dey wake up for early morning",
-    "a5784b46e3aa": "Tell support dis transaction: {{value1}}…{{value2}}",
     "a5813ef6159a": "Stream don end",
     "a58930922cc9": "Film reviews never ready",
     "a58fc5eaa457": "Mint signature payload missing",
@@ -1770,7 +1769,7 @@
     "25d36bfae913": "No live streams yet.",
     "269ad0d90f5a": "Communities",
     "26c4675bcba1": "Waka waka new replies.",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27c7325ba6f7": "This costs ",
     "28411e5e86b6": "Email don copy",
     "2adfe76a55e2": "Big Broda",
@@ -4351,7 +4350,6 @@
     "art": "Art",
     "programming": "Programming",
     "crypto": "Crypto",
-    "entertainment": "Entertainment (e.g., Netflix, YouTube)",
     "all": "All",
     "global": "Global"
   },
@@ -13008,7 +13006,6 @@
         },
         "tips": {
           "1": "Teko don sabi kontext for inside konversayshon.",
-          "2": "Wen you wan ask am, ask am.",
           "3": "Conversation don dey save and fit dey access anytime."
         }
       },
@@ -13885,7 +13882,6 @@
       "news-media": "News & Media (e.g., BBC, CNN)",
       "shopping": "Shopping (e.g., Jumia, Konga)",
       "developer-tools": "Developer Tools (e.g., VS Code, GitHub)",
-      "entertainment": "Entertainment (e.g., Netflix, YouTube)",
       "art-creativity": "Art & Creativity (e.g., Canva, Procreate)",
       "games": "Games",
       "music": "Music"

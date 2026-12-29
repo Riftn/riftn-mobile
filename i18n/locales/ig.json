@@ -259,7 +259,7 @@
     "03bbf31aa251": "Onye na-ede video na-eme ihe n'ụlọ",
     "08c66888e11d": "Ihe na-erule n'ụzọ dị elu",
     "1d2c73dc01f2": "Static",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "9677cceec070": "Post Interactions",
     "ab9ea682af4e": "Asụsụ gụọ",
     "afde82a73cab": "Scheduled",
@@ -4478,7 +4478,6 @@
   "auth": {
     "walletImported": "E bubatara obere akpa",
     "importWallet": "Bubata obere akpa",
-    "migrateAccountBody": "Wanna mara ebe na otú na-ebipụta ihe ebook? Banye na otu email, ekwentị, Google ma ọ bụ Apple nbanye ị na-eji azụ mgbe ahụ. Ọ bụrụ na o kwekọọ na akaụntụ mbụ, a ga-enye gị ka ị weta obere akpa ya, aha njirimara ya na nguzozi ya.",
     "pasteFromClipboard": "Mapụta site na clipboard",
     "accountsOnDevice": "Akaụntụ dị na ngwaọrụ a",
     "use": "Jiri",
@@ -4890,7 +4889,6 @@
     "noSearchResults": "Ọ dịghị ihe dabara na nchọta gị"
   },
   "ads": {
-    "subtitle": "Ruo ndị nwere tokens site n'ọkwa akara",
     "tabs": {
       "overview": "Nchịkọta",
       "campaigns": "Mkpọsa",

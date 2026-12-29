@@ -40,8 +40,8 @@ if (!projectId) {
 }
 
 export const metadata = {
-  name: "Riftn.io",
-  get description() { return _translateCopy("copy.273655f6d663", { defaultValue: "Riftn.io Mobile" }); },
+  name: "Riftn",
+  get description() { return _translateCopy("copy.273655f6d663", { defaultValue: "Riftn mobile" }); },
   url: "https://dehub.io",
   icons: ["https://avatars.githubusercontent.com/u/179229932"],
   redirect: {

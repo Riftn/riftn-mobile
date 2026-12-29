@@ -350,7 +350,7 @@
     "2695e9e3ae52": "Verwyder 'n pos permanent van die voed. Die on-chain rekord bly maar die inhoud word nie meer weergegee nie.",
     "269ad0d90f5a": "Gemeenskappe",
     "26c4675bcba1": "Ontwerp nuwe antwoede",
-    "273655f6d663": "Riftn.io Mobiele",
+    "273655f6d663": "Riftn Mobiele",
     "27873a08f25d": "Voorkeur versoek ingedien",
     "27c7325ba6f7": "Hierdie koste ",
     "28411e5e86b6": "E-pos gekopieer",
@@ -5417,7 +5417,6 @@
     "didYouMean": "Het jy {{email}} bedoel?"
   },
   "careers": {
-    "title": "Loopbane",
     "subtitle": "Sluit aan by die span wat die toekoms van gedesentraliseerde sosiale media bou",
     "open": "Oop",
     "bdmTitle": "Besigheidsontwikkelingsbestuurders",
@@ -9957,7 +9956,6 @@
       "reviewTitle": "Verfyn wysigings",
       "title": "Hoogtepunte",
       "undoSelection": "Ontruim seleksie",
-      "useCaptions": "Ek gebruik die meeste van my tyd om te kyk na YouTube-video's.",
       "visual": "Visuele hoogtepunte",
       "visualPrivacy": "Stuur gekose rame vir visuele ontleding."
     },

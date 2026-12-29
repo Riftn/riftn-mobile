@@ -353,7 +353,7 @@
     "2695e9e3ae52": "Natrvalo odstráňte príspevok z feedu. Záznam v reťazci (on-chain) zostáva, ale obsah sa už nezobrazuje.",
     "269ad0d90f5a": "Komunity",
     "26c4675bcba1": "Návrh nových odpovedí",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27873a08f25d": "Žiadosť o funkciu bola odoslaná",
     "27c7325ba6f7": "Tieto náklady ",
     "28411e5e86b6": "E-mail bol skopírovaný",
@@ -5421,7 +5421,6 @@
     "didYouMean": "Mysleli ste {{email}}?"
   },
   "careers": {
-    "title": "Kariéra",
     "subtitle": "Pripojte sa k tímu, ktorý buduje budúcnosť decentralizovaných sociálnych médií",
     "open": "Otvorené",
     "bdmTitle": "Manažéri rozvoja obchodu",
@@ -14592,7 +14591,6 @@
     "cancelled": "Zrušené",
     "sold": "Predané",
     "listed": "Predané na predaj",
-    "feeRow": "Poplatok za prasklinu ({{pct}}%)",
     "royaltyRow": "Autorove honoráre",
     "youGet": "Vy dostanete",
     "holderGets": "Vlastník dostane",

@@ -143,7 +143,7 @@
     "mode": "Imodi yokulungisa",
     "ownership": "Umthombo ovulekile. Ngokwabasebenzisi.",
     "title": "Umsebenzi omncane.\nI-Riftn engcono.",
-    "brand": "I-Riftn",
+    "brand": "Riftn",
     "checkFailed": "Asikwazanga ukuhlola ukutholakala. Sicela uzame futhi.",
     "checking": "Iyahlola...",
     "community": "Umphakathi kuqala. Njalo.",
@@ -1700,7 +1700,7 @@
     "2695e9e3ae52": "Susa iphosti unomphela ku-feed. Irekhodi eliku-chain lisahlala kodwa okusunguliwe akusaboniswa.",
     "269ad0d90f5a": "Imiphakathi",
     "26c4675bcba1": "Bhala izimpendulo ezintsha",
-    "273655f6d663": "I-Riftn.io Mobile",
+    "273655f6d663": "I-Riftn Mobile",
     "27873a08f25d": "Isicelo sesici sithunyelwe",
     "27c7325ba6f7": "Lokhu kuyabiza ",
     "28411e5e86b6": "I-imeyili ikopishiwe",
@@ -2817,7 +2817,7 @@
     "groups": {
       "create": "Dala",
       "discover": "Thola",
-      "riftn": "I-Riftn",
+      "riftn": "Riftn",
       "main": "Okuyinhloko",
       "money": "Imali"
     },

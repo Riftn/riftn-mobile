@@ -1684,7 +1684,6 @@
     "2695e9e3ae52": "Posty lentaňyzdan hemişelik aýryň. Blokçeýndäki ýazgy galýar, ýöne mazmuny indi görkezilmeýär.",
     "269ad0d90f5a": "Topluluklar",
     "26c4675bcba1": "Täze jogaplar",
-    "273655f6d663": "EMI kalkulatory .IO Mobil",
     "27873a08f25d": "Özellik talepi yollandi",
     "27c7325ba6f7": "Bu bahalar ",
     "28411e5e86b6": "E-posta nusgalanyldy",
@@ -4474,7 +4473,6 @@
   "auth": {
     "walletImported": "Gapjyk import edildi",
     "importWallet": "Gapjygy import et",
-    "migrateAccountBody": "Sen öň hiç kime päsgel bermediňmi? Şol wagt ulanýan e-poçt, telefon, Google ýa-da Apple login bilen gir. Eger bu öňki hasabat bilen deňeşdirilse, siz onuň puluny, ulanýan adyny we balansyny getirmegi teklip edersiňiz.",
     "pasteFromClipboard": "Alyş-çalyş tagtasyndan goý",
     "accountsOnDevice": "Bu enjamdaky hasaplar",
     "use": "Ulan",
@@ -4551,7 +4549,6 @@
     "listenLive": "Ýaşaýyşy diňläň",
     "listeningCount_one": "{{count}} din",
     "listeningCount_other": "{{count}} din",
-    "listeningTo": "Dinlerini dinlemek {{name}}-da",
     "liveRadio": "Ýaşaýyş radiosy",
     "mostLiked": "Men ony gowy görýärin",
     "mostListened": "Şonuň üçin hem ünsli diňläň",
@@ -13373,7 +13370,7 @@
         "title": "Ticaret bölekleri",
         "intro": "Fraksiýa söwda — seretmek, teklip etmek, özüňi ýazmak — riftn.com web-de, her bir postyň Post Info sahypasynda ýaşaýar.",
         "steps": {
-          "1": "Riftn.io-y brauzerde açyň we şol bir hasabat bilen gir.",
+          "1": "riftn.com-y brauzerde açyň we şol bir hasabat bilen gir.",
           "2": "Post Info sahypasyny açyň we Marketplace tabyna geçiň.",
           "3": "Çykyşlary barlaň, öz bahasyňyz bilen teklip ediň ýa-da saklaýan bölekleriňizi agzap geçiň.",
           "4": "Bir söwda tamamlanandan soň, üýtgeşik mobil telefonda fraksiýa tabynda görünýär."

@@ -142,7 +142,7 @@
   "maintenance": {
     "title": "做点儿营生。\n更好的 Riftn。",
     "retry": "再试一下",
-    "brand": "德赫布",
+    "brand": "Riftn",
     "checkFailed": "我们无法检查可用性。请再试一次。",
     "checking": "正在检查...",
     "community": "社区优先。永远如此。",
@@ -1766,7 +1766,7 @@
     "2695e9e3ae52": "永久删除帖子从 feed 中。链上记录仍然存在，但内容不再显示。",
     "269ad0d90f5a": "社群",
     "26c4675bcba1": "草稿新回复",
-    "273655f6d663": "Riftn.io移動版",
+    "273655f6d663": "Riftn移動版",
     "27c7325ba6f7": "这将花费 ",
     "28411e5e86b6": "电子邮件已复制",
     "291f54d83723": "多樣化風格與易於創作的草圖",
@@ -2827,7 +2827,7 @@
     "groups": {
       "create": "发布",
       "discover": "寻寻",
-      "riftn": "德赫布",
+      "riftn": "Riftn",
       "main": "主要",
       "money": "钱"
     },
@@ -7536,7 +7536,7 @@
     "reviewConfirm": "导入",
     "podcast": {
       "tab": "播客",
-      "feedUrlLabel": "播客 RSS feed URL",
+      "feedUrlLabel": "播客RSS源网址",
       "fetchFeed": "获取 feed",
       "fetching": "正在获取 feed…",
       "showBy": "作者 {{author}}",
@@ -7761,12 +7761,12 @@
     },
     "taxSplit": {
       "open": "查看每个{{part}}行",
+      "team": "Riftn操作",
       "burned": "回收并烧毁",
       "footnote": "仅保留的运营资金部分计入上述收入。股份回购和分红记录在单独的账户中。所有金额及原始货币均可在账本中查阅。",
       "intro": "历史收入资助运营、代币回购和持有者及质押者的奖励。金额以每次支付日期时的美元价值显示。展开每个部分以查看其原始货币和每一笔交易。",
       "see": "看每一行",
       "shared": "支付给持有者和质押者",
-      "team": "德赫伯运营",
       "title": "收入去哪儿了？"
     },
     "chart": {
@@ -12980,7 +12980,6 @@
     "add": "添加表情符号",
     "addedName": "已添加 {{name}}",
     "packPlaceholder": "mastodon.social、misskey.io 或 JSON 链接",
-    "packHint": "导入 Mastodon、Pleroma、Akkoma 或 Misskey 服务器上的所有表情符号，或来自任何表情符号 JSON 列表。已使用的名称将被跳过。",
     "importPack": "导入",
     "packAdded": "已添加 {{count}} 个表情符号（跳过 {{skipped}} 个）",
     "errors": {

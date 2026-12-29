@@ -2147,7 +2147,6 @@
     "51ecd50df62f": "强调提示和表达性运动与声音",
     "faf1dcdc4029": "更快的H3 Max，适合于经济实惠的迭代",
     "c68ce1242bc4": "电影级动画和同步音频",
-    "f304ae0e5df9": "预算Groove视频与原生音频",
     "a395ff857683": "长镜头、连贯动作和原生音频",
     "2d82ce39408d": "从提示或静止图像中获得详细、生动的视频",
     "d827c0e4fea8": "电影级视频和音频，具有开始和结束帧",
@@ -2194,7 +2193,7 @@
     "96e0787938ec": "快速图像到网格，适合迭代",
     "1e8777bc4d46": "Studio-grade PBR，导出FBX/OBJ/USDZ",
     "5386ea5db81c": "平衡",
-    "273655f6d663": "Riftn.io 移动",
+    "273655f6d663": "Riftn 移动",
     "8d771bfa99a9": "BNB 测试网",
     "e5b3ca7e464e": "Robinhood 链",
     "d1c9a01d57e9": "钱包",
@@ -12938,7 +12937,6 @@
     "add": "添加表情符号",
     "addedName": "已新增{{name}}",
     "packPlaceholder": "mastodon.social、misskey.io或JSON链接",
-    "packHint": "从Mastodon、Pleroma、Akkoma或Misskey服务器或任何表情符号JSON列表中导入每个表情符号。",
     "importPack": "进口",
     "packAdded": "已添加{{count}}表情符号（已跳过{{skipped}} ）",
     "errors": {
@@ -14474,7 +14472,7 @@
   },
   "maintenance": {
     "title": "小小维护。\n更好的 Riftn。",
-    "brand": "德赫布",
+    "brand": "Riftn",
     "mode": "维护模式",
     "description": "我们正在进行维护，稍后再回来。",
     "retry": "重试",

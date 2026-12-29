@@ -145,7 +145,7 @@
   "maintenance": {
     "checking": "Mirkaneessaa jira...",
     "title": "Hojii xiqqoo.\nRiftn caalaatti fooyya'e.",
-    "brand": "Riftn jedhamuun beekama",
+    "brand": "Riftn",
     "checkFailed": "Argamuu isaa ilaaluu hin dandeenye. Mee irra deebi'ii yaalaa.",
     "community": "Hawaasa dursa. Yeroo hunda.",
     "description": "Suphaa hojjechaa jirra. Mee yeroo gabaabaa keessatti deebi'aa.",
@@ -1686,7 +1686,7 @@
     "2695e9e3ae52": "Dhaabbataan maxxansa tokko feed irraa haqi. Galmeen on-chain ni hafa garuu qabiyyeen kana booda hin agarsiifamu.",
     "269ad0d90f5a": "Hawaasota",
     "26c4675bcba1": "Deebii haaraa qopheessi",
-    "273655f6d663": "Riftn.io Mobile",
+    "273655f6d663": "Riftn Mobile",
     "27873a08f25d": "Gaaffiin amala dhiyaateera",
     "27c7325ba6f7": "Kun baasii guddaa gaafata ",
     "28411e5e86b6": "Imeelii waraabame",
@@ -2816,7 +2816,7 @@
     "groups": {
       "create": "Uumi",
       "discover": "Argadhu",
-      "riftn": "Riftn jedhamuun beekama",
+      "riftn": "Riftn",
       "main": "Ijoo",
       "money": "Maallaqa"
     },
@@ -13042,7 +13042,7 @@
           "8": "Ergaa tokko guutumaan guutuutti ilaaluuf ergaa irratti cuqaasi."
         },
         "tips": {
-          "1": "Kaffaltiin gara galmeetti galmaa'aa DaHHub keessatti argamu.",
+          "1": "Kaffaltiin gara galmeetti galmaa'aa Riftn keessatti argamu.",
           "2": "Kaffaltii baay'ina filannoo ykn baay'ina mataa kee barreessi.",
           "3": "Ergaawwan galmeessitan galmeetti keessatti argamu."
         }

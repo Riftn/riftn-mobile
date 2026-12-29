@@ -87,7 +87,6 @@
   },
   "accountConnect": {
     "profilePrompt": "N ka Riftn biyo yɛlɛma ka kɛ: Kɔrɛatɛri yɛrɛmahɔrɔnya min bɛ filimuw ani fɔli kɛ.",
-    "account": "Ka fara o kan, baara kɛbagaw tun tɛ dugu kɔnɔ, u tun tɛ baara kɛ ni naani ye. I ka kan ka sɛbɛri kɛ ka sɔrɔ ka sɛbɛri kɛ.",
     "allow": "Sirili dabila",
     "body": "I ka kɔntu ka kɛnɛ walasa ka i ka profil kɔlɔsi, ka barokunw daminɛ ani ka kɔntɛnu kɛ chat kɔnɔ. Kɔnɛkisɔnw bɛ ban dɔgɔkun 24 kɔnɔ. I bɛ se ka i ka kɔnɛkisɔn bɔ tuma o tuma.",
     "deny": "A dabila",
@@ -137,7 +136,7 @@
     "title": "Baara dɔɔni.\nRiftn ka fisa.",
     "checkFailed": "An tun tɛ se k'a filɛ a be se ka kɛ cogo min na. N'i b'a fɛ ka dɔ fara a kan, i ka segi k'a ɲini.",
     "retry": "A lajɛ kokura",
-    "brand": "O ye kooba ye.",
+    "brand": "Riftn",
     "checking": "Kɛnɛ",
     "community": "Jama ka kɔnɔ. Tuma bɛɛ.",
     "mode": "Fɛɛn min be se ka kɛ",
@@ -169,7 +168,6 @@
     "disconnect": "Twitch ka baara dabila",
     "error": "Mɔgɔ minw be filɛli kɛ, olu mako be dɛmɛ na",
     "live": "Ka to ka ɲɛnamaya kɛ Riftn kan",
-    "open": "A filɛ, a be se ka kɛ cogo di",
     "refresh": "Fanga kura",
     "retry": "O kɔ, a ye filɛli kɛ",
     "starting": "Ka videwo nin bila sen kan",
@@ -566,7 +564,6 @@
     "37540e858a4b": "Fɛn ja kunba nɔgɔman, yeelen barikama",
     "375b0bb85e71": "I tɛ se ka mɔgɔ weele ka na i ka site web kan",
     "376263ed51c3": "Jɛ waati sira kurayaliw tɛ sɔrɔ",
-    "37b05565987b": "Aw ye a to a ka se ka yɛlɛ",
     "38506cde9f80": "I be se ka wari min sɔrɔ, o ka ɲi",
     "38b68cf08de7": "Jean Phil - Press scrum",
     "38d4c602d69c": "O kɔ, u ye sira dɔ ta ka taga kungo kɔnɔ.",
@@ -609,7 +606,6 @@
     "400bab0f0c7b": "O kɔ, a ye kurun dɔ ta ka taga n'a ye.",
     "402a1d0d6737": "Riviera Maison Rookie Star Card",
     "40345a8f538e": "I ka wari hakɛ yɛlɛmana wala i ma se k'a sɛgɛsɛgɛ. I ka filɛli kɛ ani i ka segi k'a ɲini.",
-    "404b95ecc333": "DNA: WhatsApp kan, foyi tɛ furakɛ",
     "4055d45303d8": "o kɔ, a ye fani dɔ don min tun ka ɲi ka kɛ fani ye.",
     "405d438698a8": "Riviera Maison Karate Dance Challenge",
     "40b93447f633": "I ka telefɔni tɛ se ka wari mara wala k'a kalan cogo nɔgɔman na. I ka kan ka tugu k'a ɲini k'a ɲini k'a lɔn n'i ma a bila kokura wala n'i ma a ka kunnafoniw bɔ.",
@@ -669,13 +665,11 @@
     "4a7a008f12a2": "fɛɛn minw be se ka kɛ ni kura ye",
     "4ac29e43f631": "Tɔgɔ ka kan ka kɛ sisan jɛnsɛnniw na.",
     "4aeadee78066": "O tɛ se ka kɛ sisan yɛrɛ.",
-    "4af83339a6f1": "I ka kan ka taga yɔrɔ min na, o yɔrɔ la, i",
     "4b54a74e0a54": "Video kɛrɛbɔ daminɛta...",
     "4b6b806e9540": "O kɔ, a ye sira ta ka taga n'a ye.",
     "4c236daafb44": "Ka bonya la a kan",
     "4c502df8f80e": "I ka kan ka min kɛ, o ye ka i ka sɛbɛri kɛ.",
     "4caa0b158c25": "minɛn dɔ tun be yen min tun be se ka kɛ jii ye.",
-    "4cef372919b2": "O ye Jehova ka Masaya tagamasiɲɛ ye",
     "4d1b8116e93e": "O la, a ka ɲi ka wari caaman sɔrɔ ka tɛmɛ a ka wari hakɛ kan.",
     "4d21bead5362": "A kasira kosɔbɛ.",
     "4d2d2ab0ce1c": "Tɔgɔ minw be se ka kɛ, olu ka dɔgɔ",
@@ -733,7 +727,6 @@
     "5776503c1a52": "Filɛriw",
     "5780d87b77f8": "Bounty: Mɔgɔ kelen kelen bɛɛ ka kan ka sara min sɔrɔ, o ka kan ka kɛ jatiden ɲuman ye.",
     "579cddb816f2": "Fɛɛn minw ka kan ka sɔrɔ",
-    "57e0b6c29ec3": "I ka kan ka sɛbɛri kɛ ka ɲɛsin o ma.",
     "580bfac1001b": "Upload fail — Aw ye aw ka yɔrɔ lajɛ ani aw ka segi k'a ɲini",
     "587836d66925": "Fanga min be mɔgɔ la, o be se k'a to a be se k'a yɛrɛ tanga o",
     "58801e6907f0": "Ɔngirikan",
@@ -1415,7 +1408,6 @@
     "dddd7b822f00": "Kalkulatɛri ka wagati be tɛmɛ. N'i b'a fɛ ka dɔ fara a kan, i ka segi k'a ɲini.",
     "dde0530f217f": "Michico ka dɔnkilila ka gwɛlɛyaw",
     "de1ad7135e96": "O la, u ye lajɛnba dɔ kɛ. N'i b'a fɛ ka dɔ fara a kan, a to i ka sɛbɛri kɛ.",
-    "de1f4a628d37": "O kama, u y'a fɔ ko u tɛ se ka don o yɔrɔ la. N'i b'a fɛ ka baara kɛ n'i ka ladɛrɛsi ye, i → → ka la a la ko → i ka ladɛrɛsi be se ka kɛ baara ye.",
     "de9e2132fd4d": "O wari tun kisira Riftn ka version kura dɔ fɛ. N'i b'a fɛ ka dɔ fara a kan, i ka segi k'a ɲini.",
     "deaf6f9d23bc": "A be to ka to ka to",
     "deeab29dde62": "I tɛ se ka kunnafoniw ci",
@@ -1438,7 +1430,6 @@
     "e51c5f7d0545": "A ka kunnafoniw ma se ka yɛlɛma",
     "e534338e293d": "O kɔ, u y'a fɔ ko: \"Aw ye wari min di, aw ye o di\".",
     "e5935a46b477": "Dɔnkililabaga",
-    "e602fff0b674": "Ka fara o kan, a ka ɲi ka sɛbɛri kɛ ani ka sɛbɛri kɛ yɔrɔ dɔ la min be daminɛ ni /",
     "e6255632a5bb": "An ka jaabili dɔ lajɛ min be ɲɛsin mɔgɔ ka koo ma.",
     "e66dce25fbed": "o kɔ, a ye fani dɔ don a kaan na ani a ye sanbara dɔ don a kaan na.",
     "e6bae7d28e51": "O kama, a tun man kan ka kɛ komi a tun ye mɔgɔ dɔ ye.",
@@ -1474,7 +1465,6 @@
     "ec7a209392d9": "O la, u y'a fɔ ko: \"Aw ye to yen.",
     "ec963ffc911b": "A filɛ, u...",
     "eccadd137f2c": "I ka PNG, JPG, WebP wala GIF dɔ sugandi min ka ca ni MB 5 ye.",
-    "ed75327daad7": "DNA: WhatsApp kan, foyi tɛ furakɛ.",
     "ee356cd65459": "Dɔnnikɛla ka fɔrɔmasɔn",
     "ee3f2683c6a0": "Ka segi ka taga a ka yɔrɔ la",
     "ee84533836d4": "Dɔnkililabaga",
@@ -1506,7 +1496,6 @@
     "f1c682d2deb1": "o ye yeelenba ye.",
     "f1db1cc9b120": "See sɔrɔli",
     "f21771ab7856": "O kɔrɔ ko:",
-    "f22b5983f90d": "DNA: WhatsApp kan, foyi tɛ furakɛ. O kama, u ma foyi fɔ a ye.",
     "f25499e9df5c": "Viyetnam jamana",
     "f2661a2edcee": "Link min be sɔrɔ a kɔnɔ",
     "f2835d753fbd": "Aw ye nin mɔgɔ in datugu.",
@@ -1514,7 +1503,6 @@
     "f2a0cfbcf191": "DEC ka koo",
     "f2e9e8168f00": "O kɔrɔ ko [mun'dran] wala [mundrans].",
     "f302f0ea1db5": "Rock",
-    "f3dc7d1cb603": "I ka kan ka min kɛ, o filɛ nin ye:",
     "f42ceacc6bc8": "N'i b'a fɛ ka segi ka na, i ka kan ka segi ka na.",
     "f47cb864f127": "Dɔgɔminfɛn minw be se ka kɛ i ko nɔnɔ,",
     "f4def7ee0b28": "O la, a tun be se ka kɛ ko a tun ye mɔgɔ dɔ ye min tun ye mɔgɔ dɔ ye.",
@@ -1643,7 +1631,7 @@
     "24a657b7384e": "AI dɛmɛbagatɔ",
     "2695e9e3ae52": "O kama, a ka ɲi ka to ka dumuni kɛ n'a ye. O la, a tun be se ka kɛ ko a tun ye mɔgɔ dɔ ye min tun ye mɔgɔ dɔ ye.",
     "269ad0d90f5a": "Kɔmɛnɛtɛs",
-    "273655f6d663": "Riftn.io mobili",
+    "273655f6d663": "Riftn mobili",
     "27873a08f25d": "Fɛɛri ɲinini lasigira",
     "27c7325ba6f7": "O be wari di ",
     "28411e5e86b6": "Kopi kɛ",
@@ -1727,7 +1715,6 @@
     "4fdd3b6201a2": "o man ca",
     "4fe3cdd404ea": "mɔgɔ min y'a ka sɛbɛ ci,",
     "50c8afc2eec1": "Stɔrɛs",
-    "50d8d34a787b": "Dɔnkiliw",
     "50e7258dccec": "@{{value1}} bɛ fɔ",
     "511c14feaf85": "Wari kɔnɔta tugun tora ka teli. Tɛmɛ a kan tugun.",
     "5190ff487713": "Ka to ka to",
@@ -1919,7 +1906,6 @@
     "9e9fa15a8dfa": "Ni mɔgɔ dɔ ye a ka baara kɛ ni a ye, a ka ɲi ka a ka baara kɛ ni a ye.",
     "9ec39f767fbb": "O kɔ, u y'a daminɛ ka baro kɛ ɲɔgɔn fɛ.",
     "9f68c44b21cf": "Yɛlɛ {{value1}}",
-    "a0b9c4ce5f29": "Dɛhɛb Rɛdiɔ",
     "a145ab342a4a": "Bɛɛw",
     "a17c49cfedad": "Sɛbɛ #{{value1}}",
     "a256fa7383a6": "Fanga min be mɔgɔ la ka kɛ mɔgɔ ye, o ye ka kɛ mɔgɔ ye.",
@@ -2168,7 +2154,6 @@
     "fab618372ef2": "Dɔnkili ka teli, a ka fisa dɔnkili fɔli kɔnɔ",
     "fae745ccad9a": "o ye sɛbɛ ɲuman ye",
     "faf1dcdc4029": "H3 Max ka teli ka tɛmɛ a kan ka tɛmɛ a kan",
-    "fb673c9c986e": "O kɔ, a ye wari caaman sɔrɔ.",
     "fbd1210fffc5": "{{value1}} baliyara",
     "fc26f8c718dd": "Voti bɔra",
     "fc2a9b868770": "Kalidoskopi",
@@ -2696,7 +2681,7 @@
     "groups": {
       "create": "Dilan",
       "discover": "A ɲini",
-      "riftn": "O ye kooba ye.",
+      "riftn": "Riftn",
       "main": "Kunba",
       "money": "Wari"
     },
@@ -3435,7 +3420,6 @@
     "smsBalance": "{{dhb}} tokens left (${{usd}})",
     "tokenBalanceAmount": "{{amount}} o ye koo ɲuman ye.",
     "dhbBalanceIncludesStaked": "O kɔ, u ye wari caaman di u ma.",
-    "badgeDelegationNoBadge": "O yɔrɔ la, u be taga ni batɛmu ye. O kɔ, a ye dɔ fara a ka baara kan.",
     "badgeDelegationEarn": "Riftn ka tagamasiɲɛw yira walisa ka batɛmu sɔrɔ. O be na ni juru ye i ka yɛlɛyɔrɔ bɛɛ la.",
     "smsNotificationsLocked": "Ka ban ni {{dhb}} tokens (${{usd}}) ye",
     "smsUnlockPrice": "{{dhb}} tokens ($ {{usd}}) be kuma dɔw yɛlɛ ka kɛ i ka balansi fɔlɔ ye.",
@@ -3613,11 +3597,8 @@
     "insufficientDhb": "O tɛ se ka kɛ",
     "payViaBridge": "Swapped to Riftn tokens on Uniswap, arrive in ~{{seconds}}s",
     "payViaSwap": "Riftn ka tagamasiɲɛw ye Uniswap kan",
-    "stageSwap": "O kama, a tun ka kan ka kɛ i n'a fɔ a tun y'a fɔ cogo min na.",
     "payFailed": "Can't convert {{symbol}} to Riftn tokens",
-    "stageDelivering": "O kɔ, a ye wari di a ma.",
     "payViaDpay": "Riftn ka wari sara, tagamasiyɛnw be se ka kɛ saan 30 ɲɔgɔn kɔnɔ",
-    "payViaBridgeDpay": "O kɔ, a ye wari di a ma. A ye wari di a ma.",
     "messagePublic": "Bɛɛ ye",
     "railTitle": "Bonyaw",
     "railTotal": "{{amount}} o ye koo ɲuman ye.",
@@ -4347,7 +4328,6 @@
   "auth": {
     "walletImported": "Wallet donna",
     "importWallet": "Wallet don",
-    "migrateAccountBody": "Yala i tun ye koo dɔ kɛ min tun be se ka kɛ i ka ɲɛnamaya kɔnɔ wa? I ye e-mail, telefɔni, Google wala Apple login min kɛ o wagati la, i ka se k'o lo kɛ. N'o be bɛn ni kɔnkɔn dɔ ye, u b'a ɲini i fɛ i k'a ka wari, i tɔgɔ ani i ka wari cɛtigɛ.",
     "pasteFromClipboard": "A fara ka bɔ marayɔrɔ la",
     "accountsOnDevice": "Jate minnu bɛ nin minɛn kan",
     "use": "A baara",
@@ -5392,7 +5372,6 @@
       "empty": "O kama, n' tun b'a fɛ ka kuma n' fɛ.",
       "authorChip": "Sɛbɛbaga"
     },
-    "holdTokensToVote": "N'i b'a fɛ ka vote, i ka vote kɛ",
     "mustHoldTokens": "I ka kan ka Riftn ka tagamasiɲɛw mara walisa ka se ka gofɛrɛnɛman ka cikanw labato.",
     "optionVoters_one": "kalatabaga {{count}}",
     "optionVoters_other": "kalatabaga {{count}}",
@@ -5470,7 +5449,6 @@
     "noLikesYet": "Ne t'a fɛ ka kɛ ten halibi.",
     "anchoredFor_other": "O ye {{count}} min.",
     "anchorFailed": "Ne tɛ se ka o fɔ",
-    "assistantReplying": "A tun b'a fɛ ka min fɔ, a tun b'o le fɔra.",
     "noneYetBeFirst": "No comments yet.",
     "turnedOff": "Ka kuma o koo la",
     "anchoredFor_one": "A sirilen don sanfɛ miniti {{count}} kɔnɔ",
@@ -5759,7 +5737,6 @@
       "add": "Ka tɛmɛ sanga ni wagati kan",
       "added": "Ka fara o kan, an ka kan ka baro kɛ ni mɔgɔw ye",
       "failed": "Jamana ka postw tɛ se ka kura. I ka kɛnɛ tugun.",
-      "invalidLink": "N'i ye mɔgɔ dɔ weele ka na i ka site web kan, i ka kan ka a ka site web kan.",
       "more": "N'i b'a fɛ ka dɔ fara a kan, i ka taga a filɛ",
       "placeholder": "Riftn post link walima post ID",
       "remove": "Ka bɔ kafo kɔnɔ",
@@ -6360,7 +6337,6 @@
     "payout": {
       "alreadySent": "A cira ka ban ({{ref}}). Kana sara tugun — baara da yɛlɛ tuma dɔɔni kɔfɛ, a bɛna yira ko a sarala."
     },
-    "subtitle": "O la, a tun ka kan ka kɛ i n'a fɔ a tun y'a fɔ cogo min na. O kama, a tun ka di a ye ka wari di a ma.",
     "adminsOnly": "Ɲɛmɔgɔw dɔrɔn",
     "disputesTitle": "Sɔsɔli dayɛlɛlenw",
     "disputesIntroEscrowed": "Wari min marala escrow kɔnɔ, o tila baarakɛla ni bilala cɛ. On-chain wele ni database cogoya kuraya bɛ kɛ ɲɔgɔn fɛ.",
@@ -6702,7 +6678,6 @@
     "history": "Tariku",
     "sold": "A feerela",
     "bought": "A sanna",
-    "subtitle": "O la, an bena a ye ko an ye wari caaman sɔrɔ.",
     "payingOn": "Ka wari sara ni Riftn ka tagamasiyɛnw ye {{chain}}",
     "walletStays": "I ka wari man kan ka feere: tagamasiyɛnw, tagamasiyɛnw, ani wari min be sɔrɔ i ka wari la, o be to i ka konnigɛw fɛ."
   },
@@ -6743,9 +6718,7 @@
     "glossaryTokenIdDesc": "Zɛnɛ kan tɔgɔ kelenpe min dɔnna post ma n'a mintira i n'a fɔ NFT.",
     "noResultsFor": "Foyi ma sɔrɔ \"{{query}}\" kama",
     "glossaryTipDesc": "Riftn ye tagamasiɲɛ dɔ ci a danbaga ma min b'a yira ko a be bonya la a kan.",
-    "glossaryPpvDesc": "O kama, a ka ɲi ka wari caaman sɔrɔ walisa k'a yira ko a ka ɲi ka wari caaman sɔrɔ. Danbaga be wari di ani a be wari sɔrɔ a ka miiriya bɛɛ la.",
     "glossaryStakingDesc": "I ka Riftn ka tagamasiɲɛw datugu walisa ka sara sɔrɔ wagati tɛmɛnin na. O b'a to i be se ka fanga sɔrɔ ka tɛmɛ fɔlɔ kan.",
-    "glossaryGovernanceDesc": "O kama, a ka ɲi ka kuma ni mɔgɔ wɛrɛw ye. I be se ka min kɛ, o b'a to i be se ka dɔ fara i ka fanga kan.",
     "glossaryStakingBadgesDesc": "I ka batɛmu minw be yira i ka tɔgɔ gɛrɛfɛ, u basiginin be i ka Riftn ka siginidenw bɛɛ kan (wallet + staked). I be se ka batɛmu ta cogo min na, o be se ka kɛ i ka batɛmu ta cogo min na, o be se ka kɛ i ta ye. O kama, a ka ɲi ka kɛ ni fanga ye ka tɛmɛ sanga ni wagati bɛɛ kan.",
     "glossaryLeaderboardDesc": "O la, a ka ɲi ka kɛ ni Riftn ka wari ye min be se ka kɛ a ka baara ye. O la, a ka ɲi ka kɛ ni miiriya ɲuman ye. I be se ka ladiliw ci, ladiliw sɔrɔ, i ka kalandenw, i ka mɔgɔ minw koo ka di i ye, wala i ka sɛbɛw.",
     "glossaryDhbTokenDesc": "Riftn yɛrɛ ka baara token. A bɛ kɛ tip la, sarali ka filɛli kɛ, gouvernance kalata la ani staking la."
@@ -6765,7 +6738,6 @@
     "couldNotPlaceOnGlobe": "Ne tɛ se k'i bila diɲɛ na.",
     "couldNotReach": "A tun tɛ se ka taga o yɔrɔ la.",
     "didNotLoad": "{{title}} No loading",
-    "needsConnection": "O la, a ka ɲi ka baara kɛ ni ɲɔgɔn ye siɲɛ fɔlɔ. I ka koo lajɛ ani i ka segi k'a ɲini.",
     "backToArcade": "O la, an bena segi ka na.",
     "privacyWarning": "N'i ye tagamasiɲɛ caaman ta wala n'i be yɔrɔ min na i tɛ se ka la a la, i ka banba k'i ka tagamasiɲɛ n'i ka sumanikɛnan dogo sanni i ka baara kɛ n'o ye. O la, i ka ladɛrɛsi be se ka kɛ i ka ladɛrɛsi ye.",
     "leaveGame": "Aw ye taga a fɔ a ye ko a ka na",
@@ -7261,7 +7233,6 @@
     "stopAndClose": "I ka kan ka taga ni a ye yɔrɔ dɔ la min ka ɲi ka kɛ",
     "untitled": "Fɛɛn min be mɔgɔ lasun ka kuma",
     "closeCornerPlayer": "Klɔɔz dɛ kɔɔnɛɛ plɛɛɛ",
-    "creator": "Dɛhɛɛb kriiɛtɔɔ",
     "play": "Plɛɛ",
     "pause": "Pɔɔz",
     "listens_one": "{{count}} lisɛŋ",
@@ -7276,7 +7247,6 @@
     "title": "Ka videwo nin bila sen kan",
     "placeholder": "Aw ye videwo dɔ bila a kan",
     "paste": "Paste ka koo",
-    "ownership": "N' ye nin gafe nin tigi ye, walima n' ye sira di a tigi ma k'a bila a ka site web kan.",
     "import": "Ka don",
     "queueHeading": "Fɛɛn minw be se ka kɛ jamana kɔnɔ",
     "queueRunning": "{{n}} in the queue — a ka nɔgɔ ka tab nin datugu, u be to ka taga.",
@@ -7524,7 +7494,6 @@
     "money": {
       "costs": "Musakaw",
       "covered": "An ka wari min di, o be se ka kɛ",
-      "grossBnbSharingNote": "O kama, a ka ɲi ka wari caaman sɔrɔ. O kama, a tun man nɔgɔ ka wari caaman sɔrɔ.",
       "group": {
         "buys": "I be se ka baara kɛ ni app dɔw ye",
         "compute": "Ka jatiminɛ kɛ",
@@ -7642,7 +7611,6 @@
     "howItWorksBody": "Riftn tokenw ci pon relay adirɛsi ma sira daminɛ kan. Jɛkulu bɛ tokenw ci sira laban kan, tuma caman na baarakɛlon 1-5 kɔnɔ.",
     "insufficient": "Ko to awọn tokens lori {{chain}}.",
     "insufficientOnChain": "Ko to awọn tokens lori {{chain}}. Iwọntọnwọnsi lori-ẹwọn le yatọ si ti o han.",
-    "subtitle": "O kɔ, a ye dɔ fara a ka jɔrɔkɔw kan.",
     "transferCount": "Ka sɛbɛri kɛ: {{count}}",
     "searchPlaceholder": "I be se ka taga yɔrɔ min na, i ka taga yɔrɔ min na, i ka taga yɔrɔ min na.",
     "showMore": "Yira ka ca"
@@ -8518,7 +8486,6 @@
     "repost": "Ka segi ka taga",
     "capturing": "Sɛbɛ ye…",
     "loadingQuoted": "A fɔra yen ko: \"An ka kan ka taga yɔrɔ min na, o",
-    "dehubCreator": "Danbaga",
     "imageTranslation": "Jaa min bayɛlɛmana",
     "imageTranslating": "Ka Bibulu bayɛlɛma ani ka a bayɛlɛma...",
     "imageNoText": "O jaa nin tɛ yen tugun.",
@@ -8957,8 +8924,6 @@
   "calls": {
     "reconnecting": "A bɛ ka segin ka jɛ...",
     "ringing": "A bɛ ka wele...",
-    "voiceCall": "O ye kumakanw ye.",
-    "videoCall": "O ye videokanw ye.",
     "incoming": "O kɔ, u ye mɔgɔ dɔw weele ka na u",
     "incomingVideo": "Wideyo wele nana",
     "calling": "N' ye telefɔni ta...",
@@ -9002,7 +8967,6 @@
       "blueWhale": "Mɔgɔ si ma deli ka ɲɛnamaya kɛ cogo min na, o ye koo ɲuman ye. O ye i yɛrɛ lo ye.",
       "megalodon": "I ka masafugulan filɛ nin ye — i ye App Royalty ye sisan"
     },
-    "continue": "An ka kɔsegi ka na.",
     "none": "Mɔgɔ si tɛ yen",
     "noBadgeYet": "Nɔ bɛj yɛt",
     "next": "O kɔ, o kɔ, o",
@@ -9217,7 +9181,6 @@
     "balanceUnknown": "Hakɛ tɛ sɔrɔ",
     "balanceAmount": "Min bɛ yen: {{amount}} {{symbol}}",
     "description": "O kama, a tun ka ɲi ka wari caaman sɔrɔ. Riftn ka tagamasiyɛnw don i ka warifaniw kɔnɔ.",
-    "dhbAmount": "O kɔ, a ye dɔ fara a ka hakɛ kan.",
     "delivered": "Fanga min be sɔrɔ a ka baara la",
     "settled": "O kɔ, a ye wari di a ma.",
     "confirmationTime": "N'i ye mɔgɔ dɔ weele ka na i ka site web kan, i be se k'a fɔ ko i ye mɔgɔ dɔ weele ka na i Ayi, a tɛ kɛ i n'a fɔ a dilanna cogo min na, a tɛ kɛ i n'a fɔ a dilanna cogo min na.",
@@ -9226,7 +9189,6 @@
     "phase_delivering": "Ka wari di mɔgɔ ma, o kɔrɔ ko ka wari di mɔgɔ ma.",
     "detail_delivering": "I ka tagamasiyɛnw be sira kan.",
     "phase_deliveryDelayed": "Token delivery delayed",
-    "detail_deliveryDelayed": "I ka juru sara ka ban, nka i ka juru sara ka kan ka segi ka kɛ i ka juru sara ye. N'i tora ka mɛn, i ka la a la ko i ye mɔgɔ dɔ weele ka na i ka soo. O kama, ne tɛ se k'a sara tugun.",
     "phase_gasPending": "Tokens delivered · gas pending",
     "detail_delivered": "I ka Riftn tagamasiyɛnw donna i ka wari sɔrɔyɔrɔ la.",
     "directTiming": "I ka wari sara ka ban tuma min na, i ka wari sara ka ban."
@@ -9315,7 +9277,6 @@
     "minimum": "USD dɔgɔman tokens kelen o kelen",
     "maximum": "Fanga min be sɔrɔ o la, o ye ka wari caaman sɔrɔ.",
     "balance": "{{chain}} · {{amount}} tokens labɛnnen",
-    "noBalance": "DNA: WhatsApp kan, foyi tɛ furakɛ",
     "approve": "Ka sɔn ani ka fɛɛn dɔ dilan",
     "review": "Ka lɔyɔrɔ lajɛ",
     "allListings": "Lisiw bɛɛ",
@@ -9356,7 +9317,6 @@
       "quoting": "Idiyele idiyele…",
       "paying": "Sanwo idiyele…",
       "feeDhb": "≈ {{amount}} Riftn tokens",
-      "priceUnavailable": "O kama, an ka ɲi k'a ɲini k'a lɔn ko an ka ɲi ka mun lo kɛ walisa ka se k'an yɛrɛ tanga o ma. I ka segi k'a kɛ miniti kelen kɔnɔ.",
       "swapNote": "I ka {{symbol}} be yɛlɛma ka kɛ Riftn ka tagamasiɲɛw ye wari min sara o wari kelen na. O kɔ, i ka wari bɛɛ to i ka wari la."
     },
     "pool": {
@@ -9428,8 +9388,7 @@
     "sellExplanation": "tokens dɔrɔn bila. I ka feereli sɔngɔ dɔgɔman ye sɔngɔ duguma ye; position bɛ fa ni tokens sɔngɔ bɛ yɛlɛn ka tɛmɛ dan cɛ la.",
     "newPosition": "tokens / USDC position kura",
     "reviewDetail": "Lajɛ: {{amount}} tokens feere {{chain}} kan {{minPrice}}–{{maxPrice}} USDC la tokens kelen o kelen. I ka wallet bɛna sɔnw ɲini ka position dilan.",
-    "reviewSwap": "{{amountIn}} {{symbol}} ɲɔgɔn fala ni {{usdc}} USDC ye Base kan fɔlɔ. {{symbol}} min ma baara kɛ, o bɛ segin jago kelen kɔnɔ.",
-    "buyWithBnbNote": "O kɔ, u y'a fɔ ko: \"An ka kan ka taga bɔ an ka jamana na. O kama, a tun ka kan ka kɛ i n'a fɔ a tun y'a fɔ cogo min na."
+    "reviewSwap": "{{amountIn}} {{symbol}} ɲɔgɔn fala ni {{usdc}} USDC ye Base kan fɔlɔ. {{symbol}} min ma baara kɛ, o bɛ segin jago kelen kɔnɔ."
   },
   "onboarding": {
     "optIn": {
@@ -12622,7 +12581,6 @@
         },
         "tips": {
           "1": "Sosiyalisitiw, e-mailw ani smsw tɛ wari sara abada - Riftn b'o wari di. O la, a ka ɲi ka kɛ ni wari ye min be se ka kɛ a ka wari ye.",
-          "2": "Yala i be se ka segi ka na ni a ye wa? I ka e-mail wala telefɔni nimɔrɔ sɛbɛn k'a yira ko i be se ka taga jamana wɛrɛ la.",
           "3": "I be se ka kunnafoni caaman mara i ka baarakɛminan kelen kan ani k'u yɛlɛma ka kɛ i ka → ladɛrɛsi ye."
         }
       },
@@ -12668,7 +12626,6 @@
         "steps": {
           "1": "N'i ye kunnafoni dɔ bila a kan, a to a ka kɛ i n'a fɔ a ye kunnafoni dɔ bila a kan.",
           "2": "N'i b'a fɛ ka kuma dɔ fɔ, i ka kumaden nin lajɛ ani i ka jaabili dɔ bila a kan.",
-          "3": "N'i b'a fɛ ka tagamasiɲɛ dɔ ci a danbaga ma, i ka sɛbɛn ɲɛ GEM/TIP tagamasiɲɛ kan.",
           "4": "I ka kan ka sɛbɛri kɛ ka sɔrɔ ka sɛbɛri kɛ.",
           "5": "N'i b'a fɛ ka tɛmɛ o kan, i ka tɛmɛ o kan ka tɛmɛ o kan.",
           "6": "I ka kan ka tɛmɛ o kan ka sɛbɛri kɛ i ka kaan na.",
@@ -12676,7 +12633,6 @@
           "8": "O la, i ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko i be se ka fɛɛn dɔ ye min be se ka mɔgɔ bali ka fɛɛn dɔ ye."
         },
         "tips": {
-          "1": "O la, a tun be se ka kɛ ko a tun ye mɔgɔ dɔ ye min tun ye mɔgɔ dɔ ye.",
           "2": "I be se ka wari dɔ sigi ni mansinw ye joona joona wala ka wari dɔ don i yɛrɛ la.",
           "3": "O la, a ka ɲi ka kɛ ni sɛbɛri ye min be se k'a dɛmɛ ka baara kɛ ni sɛbɛri ye."
         }
@@ -12936,10 +12892,8 @@
       },
       "arcade": {
         "title": "Tulonkɛyɔrɔ",
-        "intro": "O la, a tun ka kan ka kɛ i n'a fɔ a tun y'a fɔ cogo min na.",
         "steps": {
           "1": "Aw ye \"Arcade\" yɛlɛ barokɛyɔrɔ la.",
-          "2": "O la, a tun be se ka kɛ ko a tun ye masacɛ ye. A tun be se ka kɛ ko a tun ye masacɛ ye.",
           "3": "Fɛɛrɛ tab kɔnɔ. King's Gambit ani Street Slayer bɛ leaderboard mara.",
           "4": "Chartopia fana be baara kɛ VR ka telefɔni na WebXR sababu fɛ."
         },
@@ -12955,8 +12909,7 @@
           "1": "I be se ka baara kɛ ni \"Bounties\" ye ka baara kɛ ni \"Bounties\" ye.",
           "2": "O la, mɔgɔ si tɛ se ka kɛ jagokɛla ye. O tigi tɛ se ka kɛ jagokɛla ye.",
           "3": "I yɛrɛ ka wari di a ma ni wari dɔɔni ye ani a sara dɔ ye Riftn ka tagamasiɲɛw wala USDC kɔnɔ. I ye min sɛbɛ, o ye tiɲɛ ye.",
-          "4": "I ka \"Stores\" dayɛlɛ walisa ka furaburu dɔ lɔ a yɛrɛ ka site web kan, a ka tagamasiɲɛw ani a ka sɛbɛninw.",
-          "5": "O la, a tun be se ka kɛ ko a tun be wari min sɔrɔ, a tun b'o wari di a ma."
+          "4": "I ka \"Stores\" dayɛlɛ walisa ka furaburu dɔ lɔ a yɛrɛ ka site web kan, a ka tagamasiɲɛw ani a ka sɛbɛninw."
         },
         "tips": {
           "1": "O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ ka mɔgɔw dɛmɛ u ka se ka baara kɛ ni ɲɔgɔn ye.",
@@ -12976,7 +12929,6 @@
         },
         "tips": {
           "1": "O yɔrɔ la, i be se ka fɛɛn o fɛɛn sɔrɔ, i tɛ se k'o sɔrɔ.",
-          "2": "O la, i bena a yira ko i ye baara dɔ kɛ min sara ka tɛmɛ i ka wari hakɛ kan.",
           "3": "Heavier ka baarakɛlaw be se ka Ultra, Team wala Scale labɛn ta min be kalo o kalo token sara ci u ka wari la"
         }
       },
@@ -13087,8 +13039,7 @@
         "steps": {
           "1": "Aw ka taga \"Glossary\" yɔrɔ la.",
           "2": "I ka kuma kɔrɔw lajɛ wala i ka ɲinini kɛ ka kuma kɔrɔw ɲini.",
-          "3": "O kɔrɔ ko, a ka ɲi ka kuma ni mɔgɔ dɔ ye min be se k'a yɛrɛ tanga a ka bana ma.",
-          "4": "O kɔrɔ ye ko mɔgɔ be se ka baara kɛ ni fɛɛrɛ dɔw ye minw be se k'a to a be se ka baara kɛ ni fɛɛrɛ wɛrɛw ye."
+          "3": "O kɔrɔ ko, a ka ɲi ka kuma ni mɔgɔ dɔ ye min be se k'a yɛrɛ tanga a ka bana ma."
         },
         "tips": {
           "1": "O ye fɛɛrɛ ɲuman ye minw be se ka mɔgɔ kuraw dɛmɛ ka se ka baara kɛ ni crypto ani Web3 ye.",
@@ -13261,7 +13212,6 @@
       "noVersions": "O kama, a ma fɔ ko mɔgɔ si tɛna se ka sinsin o filimu la.",
       "current": "Bi, mɔgɔ caaman be se k'a",
       "restore": "Ka segi ka na",
-      "inStore": "WhatsApp ka kan ka bila a ka version kura dɔ la min be sɔrɔ App Store kɔnɔ.",
       "restored": "Version {{version}} seginna"
     }
   },
@@ -13285,7 +13235,6 @@
     "faqOfflineQ": "Mun lo be kɛ n'i ka jɔrɔkɔ be cɛnna?",
     "faqOfflineA": "O la, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ. O kɔ, a be se ka kɛ ko a ye Riftn ka yɔrɔ dɔ bila a nɔɔ na.",
     "faqCanOperatorSeeQ": "Yala a be se ka kɛ ko a be fɛɛn min fɛ, a be se k'o ye wa?",
-    "faqCanOperatorSeeA": "Ni mɔgɔ dɔ ye kunnafoni sɔrɔ, a be se k'a fɔ ko a ye kunnafoni sɔrɔ. O kama, a ka ɲi ka kɛ ni miiriya ɲuman ye.",
     "faqHowMuchQ": "I be se ka mun lo sɔrɔ n'i ye mɔgɔ dɔ weele ka na i ka soo?",
     "faqHowMuchA": "Ni kura tɛ yen, ni fɔrɔmasɔn yɛlɛmabaga tɛ yen, walima ni a sonna. Ni wari min be sɔrɔ o la, o be se ka kɛ wari ye min be sɔrɔ o la. O kama, a ka ɲi ka kɛ ni miiriya ɲuman ye ko a ka ɲi ka wari caaman sɔrɔ.",
     "faqSoftwareAvailableQ": "Yala i be se ka sɛbɛri kɛ sisan wa?",
@@ -13435,7 +13384,6 @@
     "aiImagesDetail": "Fɛɛn bɛɛ be dan na ni cɛɲa ye",
     "aiVideoLabel": "20 seconds of AI video / mo",
     "fiveSeatsLabel": "Up to 5 @usernames",
-    "fiveSeatsDetail": "I ka kan ka mɔgɔ dɔ weele ka na i ka soo",
     "perksPerSeatLabel": "Full Extra perks per seat",
     "perksPerSeatDetail": "Each member gets their own quotas",
     "oneBillLabel": "One bill, one plan",
@@ -13469,9 +13417,6 @@
     "notAvailableHere": "Izinhlelo azikwazi ukuthengwa kulolu hlelo lokusebenza esifundeni sakho.",
     "checkoutUnavailable": "I-Checkout ayitholakali njengamanje. Sicela uzame futhi kamuva.",
     "diveBackgroundBody": "I ka telefɔni, i ka appw yɛlɛma, i ka tabw bɔ - i ka videwo ni i ka dɔnkiliw be to ka to ka dɔnkili la. Aw ka Riftn minɛ i n'a fɔ a be kɛ cogo min na.",
-    "faqWhatIsAnAdQ": "Mun lo be se k'a to a be se ka kɛ ko a be koo dɔ kɛ min be se k'a bali ka koo dɔ kɛ?",
-    "faqFamilySeatsA": "O tigi be se ka mɔgɔ 5 weele ka na a ka soo. O la, mɔgɔ kelen kelen bɛɛ b'a ka wari mara, ka wari mara ani ka wari mara.",
-    "faqTopTierStakerA": "O la, a tun ka kan ka kɛ i n'a fɔ mɔgɔ min be se ka dɔ fara a ka baara kan. O kɔ, a ye n' ka denbaya bila ka taga n'a ye. O kɔ, u kɔsegira ka na.",
     "checkoutNotice": "Sarali bɛ riftn.com dayɛlɛ i ka navigateur kɔnɔ. Riftn de bɛ sarali ɲɛnabɔ, Google Play tɛ."
   },
   "pricing": {
@@ -13483,7 +13428,6 @@
     "seats_other": "{{count}} ijoko",
     "earlyAccess": "O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka",
     "sso": "O ye kooba ye.",
-    "lookingForPremium": "Yala i b'a fɛ ka dɔ fara i ka baara kan wa?",
     "seePremiumPlans": "O la, an ka kan ka wari caaman sɔrɔ."
   },
   "connect": {
@@ -13675,7 +13619,6 @@
     "skipCheck": "Skip check ka koo",
     "signingIn": "A y'a daa di ko a bena a ka...",
     "warnOwns": "Mɔgɔ o mɔgɔ b'o kumaw fɔ, o tigi b'a ka wari mara.",
-    "warnNeverAsk": "Dauzat fɛ, tɔgɔ be fɔ yɔrɔ min na (mɔgɔ tɛ fɔ yɔrɔ min na).",
     "warnPaper": "I ka sɛbɛri kɛ a kan, i kana a kɛ i ka filɛli kɛyɔrɔ wala i ka sɛbɛri kɛyɔrɔ la.",
     "tabWords": "12 Kumaw",
     "passwordToShowWords": "I ka tɛmɛsira don ka i ka kumaden 12 yira.",
@@ -13849,7 +13792,6 @@
       "title": "Ka baara kɛ ni OBS ye",
       "connected": "OMS ka ɲɛsin mɔgɔ wɛrɛw ma",
       "showIn": "- I ka widgetw yira",
-      "inApp": "O ye baara kɛcogo dɔ ye min be se k'a to mɔgɔ be se ka baara kɛ n'a",
       "inVideo": "Ne ka videwo kɔnɔ (OBS)",
       "warnDoubles": "I ka OBS ka kan ka bila ɲɔgɔn na, nka i ka widgetw fana bena yira Riftn ka porogramu kɔnɔ walisa mɔgɔ minw be filɛli kɛ, olu ka se k'u ka lasɔmini kumaw bɛɛ ye siɲɛ fila.",
       "switchToVideo": "N' tun b'a fɛ k'a ye n' ka videwo kɔnɔ",
@@ -14100,7 +14042,6 @@
     "disconnect": "Ka bɔ ɲɔgɔn na",
     "connected": "GitHub ka koo",
     "disconnected": "GitHub ka baara dabila",
-    "taken": "GitHub ka kunnafoniw be sɔrɔ yɔrɔ wɛrɛ la.",
     "failed": "Ne tɛ se ka GitHub bila ɲɔgɔn na."},
   "comic": {
     "showAll": "Ɲɛ {{count}} bɛɛ jira",
