@@ -1,3 +1,4 @@
+import { isShortKey } from "./store-links";
 import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 /**
  * Riftn Entity Links
@@ -241,9 +242,12 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
   }
 
   // ── store / listing ──
+  if (DIGITAL_PURCHASES_ENABLED && scoped[0] === 'stores' && scoped.length === 3 && isShortKey(scoped[2])) {
+    return { ...base, kind: 'listing', storeId: scoped[1], listingId: scoped[2] };
+  }
   if (DIGITAL_PURCHASES_ENABLED && scoped[0] === 'stores' && scoped.length === 2) {
     const storeId = scoped[1];
-    if (!/^[a-fA-F0-9-]{8,}$/.test(storeId)) return null;
+    if (!/^[a-fA-F0-9-]{8,}$/.test(storeId) && !isShortKey(storeId)) return null;
     const listingId = queryParam(parts.search, 'listing');
     if (listingId && /^[a-fA-F0-9-]{8,}$/.test(listingId)) {
       return { ...base, kind: 'listing', storeId, listingId };

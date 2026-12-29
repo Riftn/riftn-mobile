@@ -308,12 +308,16 @@ describe('parseDeepLink', () => {
     });
   });
 
-  it('shares one public address per shop and keeps the selected listing', () => {
-    expect(ShareLinks.store('shop')).toBe('https://riftn.com/stores/shop');
-    const item = ShareLinks.listing('shop', 'item');
-    expect(item).toBe('https://riftn.com/stores/shop?listing=item');
-    expect(parseDeepLink(item)).toEqual(parseDeepLink('https://riftn.com/app/stores/shop?listing=item'));
-    expect(ShareLinks.listing('a/b', 'c&d')).toBe('https://riftn.com/stores/a%2Fb?listing=c%26d');
+  it('shares one short address per shop and per item, and still opens the old ones', () => {
+    const shop = { id: '9d16ede8-d57c-4df1-9d5c-0441faff7ab8', name: 'Shades & Co' };
+    const item = { id: 'a1b2c3d4-0000-4000-8000-000000000001', title: 'Black Hoodie', store_id: shop.id, stores: shop };
+    expect(ShareLinks.store(shop)).toBe('https://riftn.com/stores/shades-co-9d16ed');
+    expect(ShareLinks.listing(item)).toBe('https://riftn.com/stores/shades-co/black-hoodie-a1b2c3');
+    expect(parseDeepLink(ShareLinks.listing(item))).toEqual({
+      type: 'listing',
+      params: { storeId: 'shades-co', listing: 'black-hoodie-a1b2c3' },
+    });
+    expect(parseDeepLink('https://riftn.com/stores/shop?listing=item')).toEqual(parseDeepLink('https://riftn.com/app/stores/shop?listing=item'));
   });
 
   it('reads the fraction market at /app/fractions and the bare /fractions', () => {
