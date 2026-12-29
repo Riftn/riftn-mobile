@@ -110,7 +110,10 @@ export function useAutoLight(url: string | null | undefined, onLight: boolean, p
   return {
     wanted: !!url && requested === url,
     stall: () => {
-      if (url && session.current.stall() && !onLight) setRequested(url);
+      if (!url || !session.current.stall() || onLight) return;
+      // Coming back to this live, or opening the next, starts on the light copy.
+      slowStartAt = Date.now();
+      setRequested(url);
     },
   };
 }

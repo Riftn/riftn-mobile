@@ -26,7 +26,7 @@ import SmartImage from "./SmartImage";
 import { MediaControlIcon as BareIcon } from "./MediaControlGlyph";
 import { sharedLivePlayerHolders, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { pendingLiveSource } from "../../libs/live-source";
-import { liveMiniOwnsPlayer, subscribeLiveMini } from "../../libs/live-mini";
+import { liveMiniOwnsPlayer, liveMiniShows, subscribeLiveMini } from "../../libs/live-mini";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useStreamPresence } from '../../hooks/useStreamPresence';
 import { useLivePaused } from '../../hooks/useLivePaused';
@@ -128,7 +128,12 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       try { player.pause(); } catch { /* Already released. */ }
     };
   }, [inStory, player, url]);
-  const inMini = useSyncExternalStore(subscribeLiveMini, () => liveMiniOwnsPlayer(url));
+  const inMini = useSyncExternalStore(subscribeLiveMini, () => liveMiniShows(url));
+  // The small window plays another copy of this live: one stream is enough.
+  useEffect(() => {
+    if (!inMini || liveMiniOwnsPlayer(url) || sharedLivePlayerHolders(url) > 1) return;
+    try { player.pause(); } catch { /* Already released. */ }
+  }, [inMini, player, url]);
   const focused = useScreenFocused();
   const playbackAllowed = useFeedPlaybackAllowed(inStory);
   const allowedNow = inStory ? visualActivity.isStoryPlaybackAllowed : visualActivity.isFeedPlaybackAllowed;
@@ -198,7 +203,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       if (restoring) {
         let cancelled = false;
         void restoring.then(() => {
-          if (!cancelled && !visualActivity.isCallBusy() && allowedNow() && !liveMiniOwnsPlayer(url)) player.play();
+          if (!cancelled && !visualActivity.isCallBusy() && allowedNow() && !liveMiniShows(url)) player.play();
         }).catch(() => {});
         return () => { cancelled = true; };
       }

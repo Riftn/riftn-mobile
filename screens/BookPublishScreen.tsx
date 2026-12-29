@@ -26,7 +26,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import Icon from "../components/ui/Icon";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import { KitButton, PageEmpty, ScenePane, useFlatPage, useGutter } from "../components/page/PageKit";
-import { useAuthState } from "../context/AuthContext";
+import { useAuthState, useUser } from "../context/AuthContext";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { formatCount } from "../libs/format-count";
 import { toastError, toastSuccess } from "../libs/toast";
@@ -37,7 +37,7 @@ import {
 } from "../libs/books-api";
 import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from "../libs/book-genres";
 import { personName } from "../libs/person-name";
-import { getAccountSummariesByUsernames } from "../services/user.service";
+import { FreeReaderSearch } from "../components/Books/FreeReaderSearch";
 import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, type Manuscript } from "../libs/manuscript-text";
 import { singleChapterManuscript, splitManuscriptText } from "../libs/manuscript-split";
 import {
@@ -131,13 +131,13 @@ export default function BookPublishScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
+  const user = useUser() as any;
+  const myAddress = (user?.walletAddress || user?.address || "").toLowerCase();
   const openSignIn = useOpenSignIn();
   const c = useBookColors();
   const flat = useFlatPage();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft>(EMPTY);
-  const [readerName, setReaderName] = useState("");
-  const [addingReader, setAddingReader] = useState(false);
   const [chapters, setChapters] = useState<SplitChapter[]>([]);
   const [fileName, setFileName] = useState("");
   const [found, setFound] = useState<{ words: number; skipped: string[] } | null>(null);
@@ -373,26 +373,6 @@ export default function BookPublishScreen() {
     </View>
   );
 
-  const addReader = async () => {
-    const name = readerName.trim().replace(/^@/, "");
-    if (!name || addingReader) return;
-    if (draft.freeReaders.some((p) => p.username?.toLowerCase() === name.toLowerCase())) { setReaderName(""); return; }
-    if (draft.freeReaders.length >= MAX_FREE_READERS) { toastError(tx("readersFull", { n: MAX_FREE_READERS })); return; }
-    setAddingReader(true);
-    try {
-      const found = (await getAccountSummariesByUsernames([name]).catch(() => []))
-        .find((a) => a.address && a.username?.toLowerCase() === name.toLowerCase());
-      if (!found) { toastError(tx("readerNotFound", { name })); return; }
-      const address = found.address.toLowerCase();
-      if (!draft.freeReaders.some((p) => p.address === address)) {
-        set("freeReaders", [...draft.freeReaders, { address, username: found.username ?? name, displayName: found.displayName ?? null, avatar: found.avatarImageUrl ?? null }]);
-      }
-      setReaderName("");
-    } finally {
-      setAddingReader(false);
-    }
-  };
-
   const genreChips = (list: readonly string[]) => (
     <View style={styles.wrap}>
       {list.map((g) => (
@@ -620,23 +600,20 @@ export default function BookPublishScreen() {
           <View style={[styles.rowStack, { borderBottomColor: c.hairline }]}>
             <Text style={styles.rowLabel}>{tx("readersByName")}</Text>
             <Text style={styles.hint}>{tx("readersByNameHint")}</Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
-              <View style={[bookInputStyle(c.hairline, c.chipBg), { flex: 1, minWidth: 0 }]}>
-                <TextInput
-                  value={readerName}
-                  onChangeText={(s) => setReaderName(s.slice(0, 40))}
-                  placeholder={tx("readersAddPlaceholder")}
-                  placeholderTextColor={BOOK_FAINT}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  onSubmitEditing={() => { void addReader(); }}
-                  accessibilityLabel={tx("readersByName")}
-                  style={booksStyles.input}
-                />
-              </View>
-              <KitButton fit variant="quiet" label={tx("readersAdd")} disabled={!readerName.trim() || addingReader} onPress={() => { void addReader(); }} />
-            </View>
+            <FreeReaderSearch
+              label={tx("readersByName")}
+              placeholder={tx("readersAddPlaceholder")}
+              placeholderColor={BOOK_FAINT}
+              boxStyle={bookInputStyle(c.hairline, c.chipBg)}
+              inputStyle={booksStyles.input}
+              ink={BOOK_INK}
+              muted={BOOK_MUTED}
+              exclude={new Set([myAddress, ...draft.freeReaders.map((p) => p.address)])}
+              onPick={(person) => {
+                if (draft.freeReaders.length >= MAX_FREE_READERS) { toastError(tx("readersFull", { n: MAX_FREE_READERS })); return; }
+                set("freeReaders", [...draft.freeReaders, person]);
+              }}
+            />
             {draft.freeReaders.length ? (
               <View style={[styles.wrap, { marginTop: 8 }]}>
                 {draft.freeReaders.map((p) => {

@@ -62,6 +62,7 @@ import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { useCallInProgress, visualActivity } from "../../libs/visualActivity";
 import { acquireStreamViewer } from "../../libs/stream-presence";
 import { useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { isLightCopyUrl, keepLightCopy, waitForLightCopy } from "../../libs/liveLightCopy";
 import { pendingLiveSource } from "../../libs/live-source";
 import { isPictureInPicturePlayer, setPictureInPicturePlayer } from "../../libs/pictureInPicture";
 import { closeInAppVideoMini } from "../../libs/in-app-video-mini";
@@ -77,6 +78,7 @@ import {
   setLiveMiniSeat,
   STEADY_CHECK_MS,
   subscribeLiveMini,
+  swapLiveMiniCopy,
   trackSteadyPlayback,
   type LiveMini,
 } from "../../libs/live-mini";
@@ -88,6 +90,8 @@ const ABOVE_MENU = 96;
 const BELOW_TOP_BAR = 64;
 /** A stall this long gets the stream checked: ended lives close themselves. */
 const STALL_CHECK_MS = 15_000;
+/** Standing still this long after it counts as stuck moves the window to the other copy. */
+const OTHER_COPY_LOOKS = 4;
 const OPEN_MS = 240;
 const CLOSE_MS = 180;
 
@@ -157,6 +161,37 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     markPicture(size);
     if (isRealPicture(size)) setAspect(size.width / size.height);
   }, [markPicture]);
+
+  // The server makes the light copy only while someone asks for it.
+  useEffect(() => (
+    !ended && !paused && isLightCopyUrl(entry.url) ? keepLightCopy(entry.url) : undefined
+  ), [entry.url, ended, paused]);
+  // No picture on this copy: try the other one. A weak line gets the light
+  // copy, and a light copy that went away gives way to the full stream.
+  const { url, otherUrl } = entry;
+  const watching = !!otherUrl && !ended && !paused && !viewerPaused && !inCall && !whep.hasPicture;
+  useEffect(() => {
+    if (!watching || !otherUrl) return;
+    const look = trackSteadyPlayback();
+    let still = 0;
+    let asking = false;
+    let cancelled = false;
+    const timer = setInterval(() => {
+      let stuckNow = false;
+      try { stuckNow = look(player.currentTime, player.playing).stuck; } catch { return; }
+      still = stuckNow && !isOfflineNow() ? still + 1 : 0;
+      if (still < OTHER_COPY_LOOKS || asking) return;
+      asking = true;
+      const ready = isLightCopyUrl(otherUrl) ? waitForLightCopy(otherUrl, () => cancelled) : Promise.resolve(true);
+      void ready.then((up) => {
+        asking = false;
+        // The picture may have come back while the other copy was starting.
+        if (up && !cancelled && still) swapLiveMiniCopy(url);
+        still = 0;
+      });
+    }, STEADY_CHECK_MS);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [watching, url, otherUrl, player]);
   /** One sound at a time: this player is silent while WebRTC carries it. */
   const silent = !!entry.muted || whep.hasPicture;
 
