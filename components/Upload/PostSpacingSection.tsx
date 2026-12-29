@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useKitColors } from "../page/PageKit";
 import { UserContext } from "../../context/AuthContext";
 import { appLocale } from "../../libs/date.util";
@@ -78,7 +79,7 @@ export function PostSpacingSection() {
 
   return (
     <View style={styles.section} testID="post-spacing">
-      <View style={styles.row}>
+      <SwitchLine style={styles.row}>
         <Icon name="AlignLeft" size={16} color="rgba(255,255,255,0.7)" />
         <View style={styles.rowText}>
           <Text style={styles.title}>{t("postSpacing.title", { defaultValue: "Space out my posts" })}</Text>
@@ -89,7 +90,7 @@ export function PostSpacingSection() {
           accessibilityLabel={t("postSpacing.title", { defaultValue: "Space out my posts" })}
           onValueChange={(v) => save.mutate(v ? (gap || 60) : 0)}
         />
-      </View>
+      </SwitchLine>
       {on ? (
         <>
           <View style={styles.chips} accessibilityRole="radiogroup">

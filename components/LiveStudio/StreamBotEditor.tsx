@@ -9,6 +9,7 @@ import LoadErrorState from "../ui/LoadErrorState";
 import React, { useEffect, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "../../libs";
@@ -29,10 +30,10 @@ const CHATTINESS: StreamBotChattiness[] = ["quiet", "normal", "lots"];
 
 function Row({ label, value, onChange, disabled }: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <View className={`flex-row items-center justify-between gap-4 ${disabled ? "opacity-50" : ""}`}>
+    <SwitchLine className={`flex-row items-center justify-between gap-4 ${disabled ? "opacity-50" : ""}`}>
       <Text className="flex-1 text-white text-sm font-medium">{label}</Text>
       <CustomSwitch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={label} />
-    </View>
+    </SwitchLine>
   );
 }
 

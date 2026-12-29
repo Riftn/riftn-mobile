@@ -30,6 +30,7 @@ import { MOTION } from "../../theme/motion";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import { KitButton } from "../page/PageKit";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -218,10 +219,10 @@ function PostShotBody({ tokenId, commentId }: Pick<Props, "tokenId" | "commentId
       </SheetScrollView>
 
       {isComment && failure !== "restricted" && (
-        <View style={styles.option}>
+        <SwitchLine style={styles.option}>
           <Text style={styles.optionText}>{t("postShot.showPost")}</Text>
           <CustomSwitch value={showPost} onValueChange={setShowPost} disabled={!!failure} accessibilityLabel={t("postShot.showPost")} />
-        </View>
+        </SwitchLine>
       )}
 
       {!failure && (

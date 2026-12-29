@@ -7,6 +7,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import SheetTitle from "../ui/SheetTitle";
 import WhenOpened from "../ui/WhenOpened";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import { setAppPref, useAppPrefs } from "../../hooks/useAppPrefs";
@@ -45,10 +46,7 @@ export function ChatTextSizePicker({ visible, onClose }: { visible: boolean; onC
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" blurIntensity={30}>
       <View style={[{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }, rootStyle]}>
-        {/* Inline dark values: the tone pass (libs/jsx/tone.js) turns them for System Light. */}
-        <Text className="text-xs text-center py-3 font-semibold" style={{ color: "#A1A1AA" }}>
-          {t("settings.chatTextSize")}
-        </Text>
+        <View style={{ marginHorizontal: -20 }}><SheetTitle>{t("settings.chatTextSize")}</SheetTitle></View>
         {/* Height fixed at the largest step, so the sheet never jumps while sliding. */}
         <View style={{ height: Math.ceil(PREVIEW_BASE * CHAT_TEXT_SCALE.largest * 1.3), justifyContent: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text numberOfLines={1} style={{ color: "#FFFFFF", fontSize: PREVIEW_BASE * CHAT_TEXT_SCALE[size], lineHeight: Math.round(PREVIEW_BASE * CHAT_TEXT_SCALE[size] * 1.3) }}>

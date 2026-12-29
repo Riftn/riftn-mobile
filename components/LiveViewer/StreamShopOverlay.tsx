@@ -288,7 +288,7 @@ function CheckoutSheetInner({
                       size={20}
                       style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "700" }}
                     />
-                    <Text className="text-zinc-500 text-xs mt-0.5">
+                    <Text className="text-zinc-400 text-xs mt-0.5">
                       ${money(quote.priceUsd)} USD
                     </Text>
                   </>
@@ -390,7 +390,7 @@ function CheckoutSheetInner({
           />
 
           {buy.isPending && !quote?.payWithTokens ? (
-            <Text className="text-zinc-500 text-[11px] text-center mt-2">
+            <Text className="text-zinc-400 text-xs text-center mt-2">
               {t("liveShop.dontClose")}
             </Text>
           ) : null}
@@ -424,7 +424,7 @@ function ProductSheet({
         >
           <DrawerSurface />
           <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-white font-semibold text-base">{t("liveShop.title")}</Text>
+            <Text className="text-white font-bold text-lg">{t("liveShop.title")}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={10}>
               <X size={20} color="#a1a1aa" />
             </TouchableOpacity>

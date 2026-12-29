@@ -14,6 +14,7 @@ import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { SettingsFieldLabel } from "../Settings/SettingsPrimitives";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import PrimaryButton from "../ui/PrimaryButton";
 import AutoSaveStatus from "../ui/AutoSaveStatus";
 import { useAutoSave, AUTO_SAVE_TYPING_MS } from "../../hooks/useAutoSave";
@@ -302,7 +303,7 @@ export function ExperienceFormSheet({
   return (
     <GlassModal visible onClose={close} presentation="bottom" scrollable>
       <View className="px-5 pt-5 pb-3 flex-row items-center justify-between" style={{ gap: 12 }}>
-        <Text className="flex-1 text-white text-base font-semibold">
+        <Text className="flex-1 text-white text-lg font-bold">
           {picking === "start"
             ? t("experience.start", { defaultValue: "Started" })
             : picking === "end"
@@ -364,14 +365,14 @@ export function ExperienceFormSheet({
         </View>
 
         <MonthRow label={t("experience.start", { defaultValue: "Started" })} value={draft.start} locale={locale} onPress={() => setPicking("start")} />
-        <View className="flex-row items-center" style={{ gap: 16 }}>
+        <SwitchLine className="flex-row items-center" style={{ gap: 16 }}>
           <Text className="flex-1 text-white text-sm">{t("experience.current", { defaultValue: "I work here now" })}</Text>
           <CustomSwitch
             accessibilityLabel={t("experience.current", { defaultValue: "I work here now" })}
             value={draft.current}
             onValueChange={(current) => set({ current })}
           />
-        </View>
+        </SwitchLine>
         {!draft.current && (
           <MonthRow label={t("experience.end", { defaultValue: "Finished" })} value={draft.end} locale={locale} onPress={() => setPicking("end")} />
         )}

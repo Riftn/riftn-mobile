@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../../ui/GlassModal";
 import Icon from "../../ui/Icon";
 import CustomSwitch from "../../ui/CustomSwitch";
+import SwitchLine from "../../ui/SwitchLine";
 import { CharCount } from "../../ui/CharCount";
 import {
   RESTRICTION_DURATIONS,
@@ -199,14 +200,14 @@ export function RestrictionSheet({
                 />
 
                 {canPurge && (
-                  <View className="flex-row items-center justify-between py-3">
+                  <SwitchLine className="flex-row items-center justify-between py-3">
                     <Text className="text-zinc-300 text-sm flex-1 pr-3">
                       {t("communities.manage.alsoDeleteMessages", {
                         defaultValue: "Also delete all their messages",
                       })}
                     </Text>
-                    <CustomSwitch value={alsoDelete} onValueChange={setAlsoDelete} disabled={submitting} />
-                  </View>
+                    <CustomSwitch accessibilityLabel={t("communities.manage.alsoDeleteMessages", { defaultValue: "Also delete all their messages", })} value={alsoDelete} onValueChange={setAlsoDelete} disabled={submitting} />
+                  </SwitchLine>
                 )}
               </>
             )}

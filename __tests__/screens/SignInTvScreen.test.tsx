@@ -18,12 +18,11 @@ jest.mock('../../components/page/PageKit', () => ({
   ScenePane: ({ children }: any) => children,
   KitButton: ({ label, ...rest }: any) => jest.requireActual('react').createElement('TouchableOpacity', rest, jest.requireActual('react').createElement('Text', null, label)),
 }));
-jest.mock('../../components/ui/ThemePanel', () => 'ThemePanel');
+jest.mock('../../components/ui/StatusNote', () => 'StatusNote');
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../components/TV/NowOnTvCard', () => 'NowOnTvCard');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null, isMinimal: false }) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
-jest.mock('../../components/ui/GlassIndicator', () => ({ __esModule: true, default: 'GlassIndicator', GLASS_SHADOW: {} }));
 jest.mock('../../libs', () => ({ apiClient: { get: jest.fn(), post: jest.fn() }, toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../libs/logger', () => ({ createLogger: () => ({ warn: jest.fn() }) }));
 

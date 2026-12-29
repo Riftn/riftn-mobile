@@ -49,6 +49,7 @@ import { PageEmpty, ScenePane, PaneRow, useFlatPage, usePageTop } from "../compo
 import Icon from '../components/ui/Icon';
 import { Tick } from '../components/ui/TickRow';
 import GlassModal from '../components/ui/GlassModal';
+import SheetTitle from '../components/ui/SheetTitle';
 import { useAuthState, useUser } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -715,11 +716,9 @@ export default function MigrateScreen() {
         maxHeight="80%"
         blurIntensity={30}
       >
-        <View>
-          <View className="px-5 pt-4 pb-3 border-b border-white/10">
-            <Text className="text-white font-bold text-base">{t('migrate.editTitle')}</Text>
-          </View>
-          <View className="px-5 pt-3 gap-3">
+        <View className="pt-2 pb-4">
+          <SheetTitle>{t('migrate.editThis')}</SheetTitle>
+          <View className="px-5 pt-1 gap-3">
             <View className="gap-1.5">
               <Text className="text-theme-neutrals-400 text-xs">{t('migrate.editTitle')}</Text>
               <TextInput

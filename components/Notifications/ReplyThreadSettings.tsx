@@ -6,6 +6,7 @@ import { apiClient } from "../../libs/api.client";
 import { useUser } from "../../context/AuthContext";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import PrimaryButton from "../ui/PrimaryButton";
 
@@ -57,7 +58,7 @@ export default function ReplyThreadSettings({
         <Text className="text-lg font-bold text-theme-neutrals-100" accessibilityRole="header">
           {t("notifications.title")}
         </Text>
-        <View className="flex-row items-center justify-between gap-4" style={{ minHeight: 32 }}>
+        <SwitchLine className="flex-row items-center justify-between gap-4" style={{ minHeight: 32 }}>
           <Text className="flex-1 text-sm text-theme-neutrals-200">{t("notifications.muteThread", "Mute replies")}</Text>
           {status.isLoadingError ? (
             <PrimaryButton neutral size="sm" title={t("common.retry", "Retry")} onPress={() => void status.refetch()} loading={status.isFetching} />
@@ -71,7 +72,7 @@ export default function ReplyThreadSettings({
               accessibilityLabel={t("notifications.muteThread", "Mute replies")}
             />
           )}
-        </View>
+        </SwitchLine>
         {saveFailed && (
           <Text className="text-sm text-theme-neutrals-300" accessibilityRole="alert">
             {t("notifications.threadSettingsError", "Couldn’t update thread notifications. Try again.")}

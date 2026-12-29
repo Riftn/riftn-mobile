@@ -121,7 +121,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
 
       <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
         <View className="px-5 pt-5 pb-3">
-          <Text className="text-white text-base font-semibold">{label}</Text>
+          <Text className="text-white text-lg font-bold">{label}</Text>
         </View>
         <View className="mb-5 px-5">
           {links.map((l) => (

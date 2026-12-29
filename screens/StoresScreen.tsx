@@ -2,6 +2,8 @@ import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../config/sto
 import { useAfterSheet } from "../hooks/useAfterSheet";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import GlassModal from "../components/ui/GlassModal";
+import SheetRow from "../components/ui/SheetRow";
+import SheetTitle from "../components/ui/SheetTitle";
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
@@ -320,43 +322,35 @@ export default function StoresScreen() {
         />
       )}
       <GlassModal visible={sortOpen} onClose={() => setSortOpen(false)} presentation="bottom" dragFromContent>
-        <Text style={styles.sheetTitle}>{t("stores.sortBy", "Sort by")}</Text>
-        {STORE_SORTS.map((s) => (
-          <Pressable
-            key={s.value}
-            onPress={() => { setSort(s.value); setSortOpen(false); }}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: sort === s.value }}
-            style={styles.createRow}
-          >
-            <Text style={[styles.createTitle, { flex: 1 }]}>{t(`stores.sorts.${s.value}`)}</Text>
-            {sort === s.value && <Icon name="Check" size={18} color="#fff" />}
-          </Pressable>
-        ))}
+        <View className="pt-2 pb-2">
+          <SheetTitle>{t("stores.sortBy", "Sort by")}</SheetTitle>
+          {STORE_SORTS.map((s) => (
+            <Pressable
+              key={s.value}
+              onPress={() => { setSort(s.value); setSortOpen(false); }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: sort === s.value }}
+              style={styles.sortRow}
+            >
+              <Text style={styles.sortLabel}>{t(`stores.sorts.${s.value}`)}</Text>
+              {sort === s.value && <Icon name="Check" size={18} color="#fff" />}
+            </Pressable>
+          ))}
+        </View>
       </GlassModal>
       {canSell && (
         <GlassModal visible={plusOpen} onClose={() => setPlusOpen(false)} onDismiss={afterPlus.onDismiss} presentation="bottom" dragFromContent>
-          <Text style={styles.sheetTitle}>{t("stores.create", "Create")}</Text>
-          <Pressable onPress={() => createFromPlus("store")} accessibilityRole="button" style={styles.createRow}>
-            <Icon name="Store" size={20} color="#fff" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.createTitle}>{t("stores.openStore", "Open a store")}</Text>
-              <Text style={styles.createHint}>{t("stores.openStoreHint", "Your own shop with one link to share")}</Text>
-            </View>
-            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-          </Pressable>
-          <Pressable onPress={() => createFromPlus("product")} accessibilityRole="button" style={styles.createRow}>
-            <Icon name="Package" size={20} color="#fff" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.createTitle}>{t("stores.addProduct", "Add a product")}</Text>
-              <Text style={styles.createHint}>
-                {myStores.length > 0
-                  ? t("stores.addProductHint", "Photos, price and stock")
-                  : t("stores.addProductNoStoreHint", "Set up your store first, then add it")}
-              </Text>
-            </View>
-            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-          </Pressable>
+          <View className="pt-2 pb-2">
+            <SheetTitle>{t("stores.create", "Create")}</SheetTitle>
+            <SheetRow icon="Store" label={t("stores.openStore", "Open a store")} opens onPress={() => createFromPlus("store")} />
+            <SheetRow
+              icon="Package"
+              label={t("stores.addProduct", "Add a product")}
+              hint={myStores.length > 0 ? undefined : t("stores.addProductNoStoreHint", "Set up your store first, then add it")}
+              opens
+              onPress={() => createFromPlus("product")}
+            />
+          </View>
         </GlassModal>
       )}
       {browseOnly && preview && <ProductPreview item={preview} close={() => setPreview(null)} />}
@@ -369,10 +363,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
 
   actions: { flexDirection: "row", alignItems: "center" },
-  sheetTitle: { color: "#fff", fontSize: 17, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
-  createRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 },
-  createTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  createHint: { color: "rgba(255,255,255,0.55)", fontSize: 12, marginTop: 2 },
+  sortRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 20 },
+  sortLabel: { flex: 1, color: "#fff", fontSize: 15, fontWeight: "500" },
 
   header: { gap: 20 },
   bleed: { marginHorizontal: -H_PADDING },

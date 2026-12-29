@@ -560,7 +560,7 @@ export function Danger({ label, busy, onPress }: { label: string; busy: boolean;
 
 const s = StyleSheet.create({
   sheet: { padding: 20, gap: 16 }, stack: { gap: 14 }, choices: { gap: 8 }, grow: { flex: 1, minWidth: 0 },
-  title: { color: '#fff', fontSize: 20, fontWeight: '600' }, body: { color: '#d4d4d8', fontSize: 14, lineHeight: 21 },
+  title: { color: '#fff', fontSize: 18, lineHeight: 24, fontWeight: '700' }, body: { color: '#d4d4d8', fontSize: 14, lineHeight: 21 },
   label: { color: '#fff', fontSize: 15, fontWeight: '500' }, small: { color: '#fff', fontSize: 12, fontWeight: '500' },
   muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 }, center: { textAlign: 'center' },
   link: { color: '#fff', fontSize: 14, fontWeight: '600' }, error: { fontSize: 13, lineHeight: 19 },

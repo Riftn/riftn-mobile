@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { KitButton } from "../page/PageKit";
 import { ButtonLoader } from "../DeHubLoader";
 import Icon from "../ui/Icon";
@@ -152,10 +153,10 @@ export default function AgentFeeSheet({
               ))}
             </View>
 
-            <View style={s.renewRow}>
+            <SwitchLine style={s.renewRow}>
               <Text style={s.renewText}>{t("agents.fee.autoRenew", { defaultValue: "Renew each month automatically" })}</Text>
-              <CustomSwitch value={autoRenew} onValueChange={toggleRenew} />
-            </View>
+              <CustomSwitch accessibilityLabel={t("agents.fee.autoRenew", { defaultValue: "Renew each month automatically" })} value={autoRenew} onValueChange={toggleRenew} />
+            </SwitchLine>
 
             {overview.tokensEnabled && overview.tokenBalance !== null && (
               <Text style={s.balance}>{t("agents.fee.balance", { defaultValue: "You hold {{amount}} tokens", amount: feeTokens(held) })}</Text>

@@ -27,8 +27,10 @@
  * the App Store build (guideline 3.1.1).
  */
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Pressable, Text } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import GlassModal from "../components/ui/GlassModal";
+import SheetRow from "../components/ui/SheetRow";
+import SheetTitle from "../components/ui/SheetTitle";
 import { shareWithRef } from "../libs/shareRef";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -263,23 +265,23 @@ export default function FractionsScreen() {
       <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
       <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom" dragFromContent>
-        <Text style={styles.sheetTitle}>{t("fractions.create", { defaultValue: "Create" })}</Text>
-        <Pressable onPress={startNft} accessibilityRole="button" style={styles.createRow}>
-          <Icon name="Gem" size={20} color="#fff" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.createTitle}>{t("fractions.createNft", { defaultValue: "NFT" })}</Text>
-            <Text style={styles.createHint}>{t("nftCreate.kindNftHint", { defaultValue: "1 of 1, or as many copies as you like" })}</Text>
-          </View>
-          <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-        </Pressable>
-        <Pressable onPress={startFraction} accessibilityRole="button" style={styles.createRow}>
-          <Icon name="PieChart" size={20} color="#fff" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.createTitle}>{t("fractions.createFraction", { defaultValue: "Fraction" })}</Text>
-            <Text style={styles.createHint}>{t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" })}</Text>
-          </View>
-          <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
-        </Pressable>
+        <View className="pt-2 pb-2">
+          <SheetTitle>{t("fractions.create", { defaultValue: "Create" })}</SheetTitle>
+          <SheetRow
+            icon="Gem"
+            label={t("fractions.createNft", { defaultValue: "NFT" })}
+            hint={t("nftCreate.kindNftHint", { defaultValue: "1 of 1, or as many copies as you like" })}
+            opens
+            onPress={startNft}
+          />
+          <SheetRow
+            icon="PieChart"
+            label={t("fractions.createFraction", { defaultValue: "Fraction" })}
+            hint={t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" })}
+            opens
+            onPress={startFraction}
+          />
+        </View>
       </GlassModal>
     </View>
   );
@@ -289,10 +291,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
   actions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  createRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 },
-  createTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  createHint: { color: "rgba(255,255,255,0.55)", fontSize: 12, marginTop: 2 },
-  sheetTitle: { color: "#fff", fontSize: 17, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   islandBtn: {
     width: 36,
     height: 36,

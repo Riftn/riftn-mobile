@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   },
   countryText: { flex: 1, color: "#FFFFFF", fontSize: 14 },
   flag: { fontSize: 18 },
-  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
+  sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
   sheetRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   sheetRowActive: { backgroundColor: "rgba(255,255,255,0.06)" },
   sheetRowText: { flex: 1, color: "#FFFFFF", fontSize: 15 },

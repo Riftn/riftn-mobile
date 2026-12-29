@@ -25,6 +25,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LinearGradient as Fill } from 'expo-linear-gradient';
 import Icon from '../components/ui/Icon';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import SwitchLine from '../components/ui/SwitchLine';
 import PersonAvatar from '../components/common/PersonAvatar';
 import ScreenHeader from '../components/ScreenHeader';
 import ArcadeShareSheet from '../components/games/ArcadeShareSheet';
@@ -352,7 +353,7 @@ function StreamWichGame({ wallet, data, retry }: { wallet: string | null; data: 
           <SkinButton skin={skin} label={t('games.streamwich.sendButton')} icon="Send" busy={busy === 'send'} onPress={() => void send()} />
         </View>
         {signedIn && typeof data?.transferNotificationsEnabled === 'boolean' ? (
-          <View style={styles.switchRow}>
+          <SwitchLine style={styles.switchRow}>
             <Text style={[styles.body, { flex: 1, color: skin.dim }]}>{t('games.streamwich.transferNotifications')}</Text>
             <CustomSwitch
               accessibilityLabel={t('games.streamwich.transferNotifications')}
@@ -361,7 +362,7 @@ function StreamWichGame({ wallet, data, retry }: { wallet: string | null; data: 
               disabled={transferNotifications.isPending}
               busy={transferNotifications.isPending}
             />
-          </View>
+          </SwitchLine>
         ) : null}
         {transfers.length ? (
           <View style={{ gap: 6, marginTop: 10 }}>

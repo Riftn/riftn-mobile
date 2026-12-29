@@ -20,10 +20,9 @@ import {
 import { getProfileViewDefault, getProfileViewReaderPref, type ProfileViewMode, type ProfileViewReaderPref } from '../libs/profileViewMode';
 import Icon from '../components/ui/Icon';
 import LoadErrorState from '../components/ui/LoadErrorState';
-import CustomSwitch from '../components/ui/CustomSwitch';
 import GlassModal from '../components/ui/GlassModal';
 import { SheetScrollView } from '../components/ui/DraggableSheet';
-import AccentButtonGradient, { useKeyInk } from '../components/ui/AccentButtonGradient';
+import PrimaryButton from '../components/ui/PrimaryButton';
 import Avatar from '../components/common/Avatar';
 import { useUser, useAuthState, useAuthActions } from '../context/AuthContext';
 import { useGateToHome } from '../hooks/useGateToHome';
@@ -41,8 +40,10 @@ import {
   acceptFollowRequest,
   rejectFollowRequest,
   getAccount,
+  type FollowRequestItem,
 } from '../services/user.service';
 import { getAvatarUrl } from '../libs/misc';
+import { personName } from '../libs/person-name';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { blockedAuthorCount, useBlockedAuthorsVersion } from '../libs/blocked-authors';
 import BlockedAccountsModal from '../components/Settings/BlockedAccountsModal';
@@ -59,6 +60,7 @@ import { TV_TIPS_CUSTOMS_KEY, tvTipsOn } from '../libs/tv-tips';
 import { AUTO_CHAPTERS_KEY, autoChaptersShown } from '../libs/auto-chapters';
 import DataPortabilitySection from '../components/Settings/DataPortabilitySection';
 import {
+  SettingsOptionModal,
   SettingsSection,
   SettingsLinkRow,
   SettingsToggleRow,
@@ -77,20 +79,13 @@ import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
 import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, TIP_NAME_VISIBILITY_KEY, VISITS_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic, tipNameShown, visitsArePublic } from '../libs/profile-privacy';
 import { useRtlRows } from '../libs/rtl-rows';
-import EmptyArt from '../components/ui/EmptyArt';
+import SheetEmpty from '../components/ui/SheetEmpty';
+import SheetTitle from '../components/ui/SheetTitle';
 
 const logger = createLogger('PrivacySettings');
 
 type FollowerVisibility = 'public' | 'counts-only' | 'hidden';
 type PostVisibility = 'public' | 'private';
-
-interface FollowRequest {
-  requestId: string;
-  requesterAddress: string;
-  requesterUsername?: string;
-  requesterDisplayName?: string;
-  requesterAvatarImageUrl?: string;
-}
 
 const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const { t: _copy } = _useCopy();
@@ -101,7 +96,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
   const { t } = useTranslation();
-  const keyInk = useKeyInk();
   const rtl = useRtlRows();
 
   const {
@@ -158,12 +152,14 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [followLists, setFollowLists] = useState({ followers: true, following: true, counts: true });
 
   const [showPublicModal, setShowPublicModal] = useState(false);
-  const [publicModalBusy, setPublicModalBusy] = useState(false);
+  // Which of the two answers is on its way: only that button turns.
+  const [publicModalBusy, setPublicModalBusy] = useState<'accept' | 'decline' | null>(null);
 
   // Follow requests modal
   const [showRequestsModal, setShowRequestsModal] = useState(false);
-  const [requests, setRequests] = useState<FollowRequest[]>([]);
+  const [requests, setRequests] = useState<FollowRequestItem[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
+  const [requestsFailed, setRequestsFailed] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
   // Post visibility modal
@@ -505,7 +501,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const pendingCount = (user as any)?.pendingFollowRequests || 0;
 
   const handleAcceptAllAndGoPublic = useCallback(async () => {
-    setPublicModalBusy(true);
+    setPublicModalBusy('accept');
     try {
       await acceptAllFollowRequests();
       patchUser({ pendingFollowRequests: 0 });
@@ -515,12 +511,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     } catch (error) {
       toastError(error, t('settings.failedAcceptRequests'));
     } finally {
-      setPublicModalBusy(false);
+      setPublicModalBusy(null);
     }
   }, [saveSetting, patchUser]);
 
   const handleRejectAllAndGoPublic = useCallback(async () => {
-    setPublicModalBusy(true);
+    setPublicModalBusy('decline');
     try {
       await rejectAllFollowRequests();
       patchUser({ pendingFollowRequests: 0 });
@@ -530,17 +526,18 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     } catch (error) {
       toastError(error, t('settings.failedRejectRequests'));
     } finally {
-      setPublicModalBusy(false);
+      setPublicModalBusy(null);
     }
   }, [saveSetting, patchUser]);
 
   const loadRequests = useCallback(async () => {
     setRequestsLoading(true);
+    setRequestsFailed(false);
     try {
       const res = await getFollowRequests(1, 50);
-      setRequests(res.items as any[]);
-    } catch (e) {
-      toastError(e, t('settings.failedLoadRequests'));
+      setRequests(res.items);
+    } catch {
+      setRequestsFailed(true);
     } finally {
       setRequestsLoading(false);
     }
@@ -616,34 +613,18 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {t('settings.accountVisibility')}
             </Text>
             <View className="-mx-4">
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Lock" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <SettingTitle label={t('settings.privateAccount')} />
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {t('settings.privateAccountOnlyFollowers')}
-                    </Text>
-                  </View>
-                </View>
-                <CustomSwitch value={isPrivate} onValueChange={handleTogglePrivate} accessibilityLabel={t('settings.privateAccount')} />
-              </View>
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="EyeOff" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.hideBadgeAndBalance')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {t('settings.hideBadgeAndBalanceDesc')}
-                    </Text>
-                  </View>
-                </View>
-                <CustomSwitch value={hideBadgeAndBalance} onValueChange={handleTogglePrivateBalance} />
-              </View>
+              <SettingsToggleRow
+                icon="Lock"
+                label={t('settings.privateAccount')}
+                description={t('settings.privateAccountOnlyFollowers')}
+                value={isPrivate} onValueChange={handleTogglePrivate}
+              />
+              <SettingsToggleRow
+                icon="EyeOff"
+                label={t('settings.hideBadgeAndBalance')}
+                description={t('settings.hideBadgeAndBalanceDesc')}
+                value={hideBadgeAndBalance} onValueChange={handleTogglePrivateBalance}
+              />
               <ActivityPrivacyToggle address={userAddressKey} />
               {hideBadgeAndBalance && (
                 <View
@@ -656,121 +637,48 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
               )}
               <SettingsAnchor id="show-online">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="Radio" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showOnline')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showOnline} onValueChange={handleToggleShowOnline} />
-                </View>
+                <SettingsToggleRow icon="Radio" label={t('settings.showOnline')} value={showOnline} onValueChange={handleToggleShowOnline} />
               </SettingsAnchor>
               <SettingsAnchor id="show-last-seen">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="History" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showLastSeen')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showLastSeen} onValueChange={handleToggleShowLastSeen} />
-                </View>
+                <SettingsToggleRow icon="History" label={t('settings.showLastSeen')} value={showLastSeen} onValueChange={handleToggleShowLastSeen} />
               </SettingsAnchor>
               <SettingsAnchor id="show-listening">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="Music" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showListening')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showListening} onValueChange={handleToggleShowListening} />
-                </View>
+                <SettingsToggleRow
+                  icon="Music"
+                  label={t('settings.showListening')}
+                  value={showListening} onValueChange={handleToggleShowListening}
+                />
               </SettingsAnchor>
               <SettingsAnchor id="auto-chapters">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="ListVideo" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.autoChapters')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={autoChapters} onValueChange={handleToggleAutoChapters} />
-                </View>
+                <SettingsToggleRow
+                  icon="ListVideo"
+                  label={t('settings.autoChapters')}
+                  value={autoChapters} onValueChange={handleToggleAutoChapters}
+                />
               </SettingsAnchor>
               <SettingsAnchor id="show-likes">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="Heart" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showLikes')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showLikes} onValueChange={handleToggleShowLikes} />
-                </View>
+                <SettingsToggleRow icon="Heart" label={t('settings.showLikes')} value={showLikes} onValueChange={handleToggleShowLikes} />
               </SettingsAnchor>
               <SettingsAnchor id="tip-name">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="Coins" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showTipName')} info={t('settings.showTipNameDesc')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showTipName} onValueChange={handleToggleShowTipName} />
-                </View>
+                <SettingsToggleRow
+                  icon="Coins"
+                  label={t('settings.showTipName')}
+                  info={t('settings.showTipNameDesc')}
+                  value={showTipName} onValueChange={handleToggleShowTipName}
+                />
               </SettingsAnchor>
               <SettingsAnchor id="show-dislikes">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="ThumbsDown" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showDislikes')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showDislikes} onValueChange={handleToggleShowDislikes} />
-                </View>
+                <SettingsToggleRow
+                  icon="ThumbsDown"
+                  label={t('settings.showDislikes')}
+                  value={showDislikes} onValueChange={handleToggleShowDislikes}
+                />
               </SettingsAnchor>
               <SettingsAnchor id="show-replies">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="Reply" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showReplies')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showReplies} onValueChange={handleToggleShowReplies} />
-                </View>
+                <SettingsToggleRow icon="Reply" label={t('settings.showReplies')} value={showReplies} onValueChange={handleToggleShowReplies} />
               </SettingsAnchor>
               <SettingsAnchor id="show-visits">
-                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                      <Icon name="Eye" size={20} color="#8B8D90" />
-                    </View>
-                    <View className="flex-1">
-                      <SettingTitle label={t('settings.showVisits')} />
-                    </View>
-                  </View>
-                  <CustomSwitch value={showVisits} onValueChange={handleToggleShowVisits} />
-                </View>
+                <SettingsToggleRow icon="Eye" label={t('settings.showVisits')} value={showVisits} onValueChange={handleToggleShowVisits} />
               </SettingsAnchor>
 
               {isPrivate && pendingCount > 0 && (
@@ -796,7 +704,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </>
               )}
             </View>
-            <Text className="mt-3 px-4 text-theme-neutrals-300 text-xs leading-5">
+            <Text className="mt-3 text-theme-neutrals-300 text-xs leading-5">
               {t('settings.onChainPublicWarning')}
             </Text>
           </View>
@@ -924,20 +832,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {t('settings.aiScraping.section')}
             </Text>
             <View className="-mx-4">
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Bot" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-white text-base leading-5 font-medium">{t('settings.aiScraping.label')}</Text>
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
-                      {aiScraping === 'allow' ? t('settings.aiScraping.hintAllow') : t('settings.aiScraping.hintDeny')}
-                    </Text>
-                  </View>
-                </View>
-                <CustomSwitch value={aiScraping === 'allow'} onValueChange={handleToggleAiScraping} />
-              </View>
+              <SettingsToggleRow
+                icon="Bot"
+                label={t('settings.aiScraping.label')}
+                info={aiScraping === 'allow' ? t('settings.aiScraping.hintAllow') : t('settings.aiScraping.hintDeny')}
+                value={aiScraping === 'allow'} onValueChange={handleToggleAiScraping}
+              />
             </View>
           </View>
         </SettingsAnchor>
@@ -949,39 +849,21 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {t('settings.followerVisibilitySection')}
             </Text>
             <View className="-mx-4">
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Users" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <SettingTitle label={t('settings.showFollowersList')} />
-                  </View>
-                </View>
-                <CustomSwitch value={followLists.followers} onValueChange={(v: boolean) => handleFollowListToggle('followers', v)} />
-              </View>
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="UserCheck" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <SettingTitle label={t('settings.showFollowingList')} />
-                  </View>
-                </View>
-                <CustomSwitch value={followLists.following} onValueChange={(v: boolean) => handleFollowListToggle('following', v)} />
-              </View>
-              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
-                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                    <Icon name="Hash" size={20} color="#8B8D90" />
-                  </View>
-                  <View className="flex-1">
-                    <SettingTitle label={t('settings.showFollowCounts')} />
-                  </View>
-                </View>
-                <CustomSwitch value={followLists.counts} onValueChange={(v: boolean) => handleFollowListToggle('counts', v)} />
-              </View>
+              <SettingsToggleRow
+                icon="Users"
+                label={t('settings.showFollowersList')}
+                value={followLists.followers} onValueChange={(v: boolean) => handleFollowListToggle('followers', v)}
+              />
+              <SettingsToggleRow
+                icon="UserCheck"
+                label={t('settings.showFollowingList')}
+                value={followLists.following} onValueChange={(v: boolean) => handleFollowListToggle('following', v)}
+              />
+              <SettingsToggleRow
+                icon="Hash"
+                label={t('settings.showFollowCounts')}
+                value={followLists.counts} onValueChange={(v: boolean) => handleFollowListToggle('counts', v)}
+              />
             </View>
           </View>
         </SettingsAnchor>
@@ -1142,53 +1024,33 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           <Text className="text-white font-bold text-lg text-center mb-2">
             {t('settings.switchToPublicTitle')}
           </Text>
-          <Text className="text-theme-neutrals-300 text-sm text-center leading-5 mb-1">
+          <Text className="text-theme-neutrals-300 text-sm text-center leading-5 mb-5">
             {pendingCount === 1
               ? t('settings.pendingFollowRequestSingular', { count: pendingCount })
               : t('settings.pendingFollowRequestPlural', { count: pendingCount })}
           </Text>
-          <Text className="text-theme-neutrals-400 text-sm text-center leading-5 mb-5">
-            {t('settings.switchToPublicDesc')}
-          </Text>
-          <View className="gap-3">
-            <AccentButtonGradient inked style={{ borderRadius: 12 }}>
-              <TouchableOpacity
-                onPress={handleAcceptAllAndGoPublic}
-                disabled={publicModalBusy}
-                className="py-3 items-center"
-                style={{ backgroundColor: 'transparent' }}
-                activeOpacity={0.85}
-              >
-                {publicModalBusy ? (
-                  <ActivityIndicator color={keyInk} size="small" />
-                ) : (
-                  <Text className="font-semibold text-sm" style={{ color: keyInk }}>
-                    {t('settings.acceptAllGoPublic')}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </AccentButtonGradient>
-            <TouchableOpacity
+          <View className="gap-2">
+            <PrimaryButton
+              title={t('settings.acceptAllGoPublic')}
+              onPress={handleAcceptAllAndGoPublic}
+              loading={publicModalBusy === 'accept'}
+              disabled={!!publicModalBusy}
+            />
+            <PrimaryButton
+              neutral
+              title={t('settings.declineAllGoPublic')}
               onPress={handleRejectAllAndGoPublic}
-              disabled={publicModalBusy}
-              className="bg-white/15 py-3 rounded-xl items-center border border-white/20"
-              activeOpacity={0.85}
-            >
-              {publicModalBusy ? (
-                <ActivityIndicator color="#F4F4F5" size="small" />
-              ) : (
-                <Text className="text-white/80 font-semibold text-sm">
-                  {t('settings.declineAllGoPublic')}
-                </Text>
-              )}
-            </TouchableOpacity>
+              loading={publicModalBusy === 'decline'}
+              disabled={!!publicModalBusy}
+            />
             <TouchableOpacity
               onPress={() => setShowPublicModal(false)}
-              disabled={publicModalBusy}
-              className="py-3 rounded-xl items-center"
+              disabled={!!publicModalBusy}
+              accessibilityRole="button"
+              className="h-11 items-center justify-center"
               activeOpacity={0.7}
             >
-              <Text className="text-theme-neutrals-400 font-medium text-sm">{t('common.cancel')}</Text>
+              <Text className="text-theme-neutrals-300 font-medium text-sm">{t('common.cancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -1203,62 +1065,40 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         panelHeight="80%"
         blurIntensity={30}
       >
-        <View className="flex-1">
-          <View className="px-5 pt-4 pb-3 flex-row items-center justify-between border-b border-white/10">
-            <Text className="text-white font-bold text-base">{t('settings.followRequests')}</Text>
-            {requestsLoading && <ActivityIndicator size="small" color="#F4F4F5" />}
-          </View>
-          {requests.length === 0 && !requestsLoading ? (
-            <View className="flex-1 items-center justify-center py-12">
-              <EmptyArt icon="accounts" />
-              <Text className="text-theme-neutrals-500 text-sm mt-3">{t('settings.noPendingRequests')}</Text>
-            </View>
+        <View className="flex-1 pt-2">
+          <SheetTitle>{t('settings.followRequests')}</SheetTitle>
+          {requestsFailed && requests.length === 0 ? (
+            <LoadErrorState onRetry={loadRequests} />
+          ) : requestsLoading && requests.length === 0 ? (
+            <View className="px-5"><PageContentSkeleton shape="rows" section style={{ paddingHorizontal: 0 }} /></View>
+          ) : requests.length === 0 ? (
+            <SheetEmpty icon="accounts" text={t('settings.noPendingRequests')} />
           ) : (
             <FlatList
               renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={requests}
               keyExtractor={item => item.requestId}
-              contentContainerStyle={{ padding: 16, gap: 8 }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16 }}
               renderItem={({ item }) => {
                 const busy = processingId === item.requestId;
-                const avatarUri = item.requesterAvatarImageUrl
-                  ? getAvatarUrl(item.requesterAvatarImageUrl)
-                  : undefined;
+                const name = personName(item.user);
                 return (
-                  <View className="flex-row items-center px-1 py-2 gap-3">
-                    <Avatar
-                      uri={avatarUri === 'default-avatar' ? undefined : avatarUri}
-                      size={40}
-                      name={item.requesterDisplayName || item.requesterUsername}
-                    />
+                  <View className="flex-row items-center py-2 gap-3">
+                    <Avatar uri={getAvatarUrl(item.user.avatarImageUrl)} size={40} name={name} />
                     <View className="flex-1">
                       <Text className="text-white text-base leading-5 font-medium" numberOfLines={1}>
-                        {item.requesterDisplayName || item.requesterUsername || t('settings.unknown')}
+                        {name}
                       </Text>
-                      {item.requesterUsername && (
-                        <Text className="text-theme-neutrals-500 text-xs">@{item.requesterUsername}</Text>
+                      {!!item.user.displayName && !!item.user.username && (
+                        <Text className="text-theme-neutrals-400 text-[13px]" numberOfLines={1}>@{item.user.username}</Text>
                       )}
                     </View>
                     {busy ? (
                       <ActivityIndicator size="small" color="#F4F4F5" />
                     ) : (
                       <View className="flex-row gap-2">
-                        <TouchableOpacity
-                          onPress={() => handleAcceptOne(item.requestId)}
-                          hitSlop={{ top: 8, bottom: 8 }}
-                          className="bg-theme-accent px-3 py-1.5 rounded-lg"
-                          activeOpacity={0.7}
-                        >
-                          <Text className="text-theme-accent-foreground text-xs font-semibold">{t('settings.accept')}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => handleRejectOne(item.requestId)}
-                          hitSlop={{ top: 8, bottom: 8 }}
-                          className="bg-theme-neutrals-700 px-3 py-1.5 rounded-lg"
-                          activeOpacity={0.7}
-                        >
-                          <Text className="text-theme-neutrals-300 text-xs font-semibold">{t('settings.decline')}</Text>
-                        </TouchableOpacity>
+                        <PrimaryButton size="sm" title={t('settings.accept')} onPress={() => handleAcceptOne(item.requestId)} />
+                        <PrimaryButton size="sm" neutral title={t('settings.decline')} onPress={() => handleRejectOne(item.requestId)} />
                       </View>
                     )}
                   </View>
@@ -1270,170 +1110,66 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       </GlassModal>
 
 
-      {/* Post Visibility Picker */}
-      <GlassModal scrollable
+      <SettingsOptionModal
         visible={showPostVisModal}
         onClose={() => setShowPostVisModal(false)}
-        presentation="bottom"
-        maxHeight="40%"
-        blurIntensity={30}
-      >
-        <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {t('settings.defaultPostVisibility')}
-          </Text>
-          {([
-            { value: 'public', label: t('settings.public'), desc: t('settings.publicPostsDesc') },
-            { value: 'private', label: t('settings.private'), desc: t('settings.privatePostsDesc') },
-          ] as { value: PostVisibility; label: string; desc: string }[]).map(opt => (
-            <TouchableOpacity
-              key={opt.value}
-              onPress={() => handlePostVisChange(opt.value)}
-              activeOpacity={0.7}
-              className="flex-row items-center px-5 py-3.5"
-            >
-              <View className="flex-1">
-                <Text className="text-white text-[15px] font-medium">{opt.label}</Text>
-                <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{opt.desc}</Text>
-              </View>
-              {defaultPostVisibility === opt.value && (
-                <Icon name="Check" size={18} color="#D4D4D8" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-      </GlassModal>
+        title={t('settings.defaultPostVisibility')}
+        value={defaultPostVisibility}
+        options={[
+          { value: 'public', label: t('settings.public'), description: t('settings.publicPostsDesc') },
+          { value: 'private', label: t('settings.private'), description: t('settings.privatePostsDesc') },
+        ]}
+        onSelect={(value) => handlePostVisChange(value as PostVisibility)}
+      />
 
-      {/* Default License Picker */}
-      <GlassModal scrollable
+      <SettingsOptionModal
         visible={showLicenseModal}
         onClose={() => setShowLicenseModal(false)}
-        presentation="bottom"
+        title={t('postLicense.default')}
+        value={defaultLicense}
+        options={POST_LICENSES.map((id) => ({
+          value: id,
+          label: id === 'all-rights-reserved' ? t('postLicense.allRightsReserved') : CC_LICENSE_NAMES[id],
+          description: t(`postLicense.desc.${id}`),
+        }))}
+        onSelect={(value) => handleLicenseChange(value as PostLicense)}
         maxHeight="70%"
-        blurIntensity={30}
-      >
-        <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {t('postLicense.default')}
-          </Text>
-          {POST_LICENSES.map(id => (
-            <TouchableOpacity
-              key={id}
-              onPress={() => handleLicenseChange(id)}
-              activeOpacity={0.7}
-              className="flex-row items-center px-5 py-3.5"
-            >
-              <View className="flex-1">
-                <Text className="text-white text-[15px] font-medium">
-                  {id === 'all-rights-reserved' ? t('postLicense.allRightsReserved') : CC_LICENSE_NAMES[id]}
-                </Text>
-                <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t(`postLicense.desc.${id}`)}</Text>
-              </View>
-              {defaultLicense === id && (
-                <Icon name="Check" size={18} color="#D4D4D8" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-      </GlassModal>
+      />
 
-      {/* Landing Tab Picker */}
-      <GlassModal scrollable
+      <SettingsOptionModal
         visible={showProfileTabModal}
         onClose={() => setShowProfileTabModal(false)}
-        presentation="bottom"
+        title={t('settings.defaultProfileTab')}
+        value={defaultProfileTab}
+        options={PROFILE_DEFAULT_TAB_OPTIONS}
+        onSelect={(value) => handleProfileTabChange(value as ProfileDefaultTab)}
         maxHeight="70%"
-        blurIntensity={30}
-      >
-        <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {t('settings.defaultProfileTab')}
-          </Text>
-          {PROFILE_DEFAULT_TAB_OPTIONS.map(opt => (
-            <TouchableOpacity
-              key={opt.value}
-              onPress={() => handleProfileTabChange(opt.value)}
-              activeOpacity={0.7}
-              className={`${rtl ? "flex-row-reverse" : "flex-row"} items-center px-5 py-3.5`}
-            >
-              <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                <Icon name={opt.icon} size={18} color="#8B8D90" />
-              </View>
-              <Text className="flex-1 text-white text-[15px] font-medium">{opt.label}</Text>
-              {defaultProfileTab === opt.value && (
-                <Icon name="Check" size={18} color="#D4D4D8" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-      </GlassModal>
+      />
 
-      {/* Profile posts layout picker */}
-      <GlassModal
+      <SettingsOptionModal
         visible={showProfileViewModal}
         onClose={() => setShowProfileViewModal(false)}
-        presentation="bottom" dragFromContent
-        blurIntensity={30}
-      >
-        <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {t('settings.defaultProfileView')}
-          </Text>
-          {([
-            { value: 'grid' as const, icon: 'LayoutGrid' as const, label: t('profile.viewGrid') },
-            { value: 'list' as const, icon: 'List' as const, label: t('profile.viewList') },
-          ]).map(opt => (
-            <TouchableOpacity
-              key={opt.value}
-              onPress={() => handleProfileViewChange(opt.value)}
-              activeOpacity={0.7}
-              className={`${rtl ? "flex-row-reverse" : "flex-row"} items-center px-5 py-3.5`}
-            >
-              <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                <Icon name={opt.icon} size={18} color="#8B8D90" />
-              </View>
-              <Text className="flex-1 text-white text-[15px] font-medium">{opt.label}</Text>
-              {defaultProfileView === opt.value && (
-                <Icon name="Check" size={18} color="#D4D4D8" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-      </GlassModal>
+        title={t('settings.defaultProfileView')}
+        value={defaultProfileView}
+        options={[
+          { value: 'grid', icon: 'LayoutGrid', label: t('profile.viewGrid') },
+          { value: 'list', icon: 'List', label: t('profile.viewList') },
+        ]}
+        onSelect={(value) => handleProfileViewChange(value as ProfileViewMode)}
+      />
 
-      {/* Open other profiles as: picker */}
-      <GlassModal
+      <SettingsOptionModal
         visible={showReaderViewModal}
         onClose={() => setShowReaderViewModal(false)}
-        presentation="bottom" dragFromContent
-        blurIntensity={30}
-      >
-        <View className="pb-4 pt-2">
-          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold">
-            {t('settings.readerProfileView')}
-          </Text>
-          {([
-            { value: 'owner' as const, icon: 'Users' as const, label: t('settings.readerProfileViewOwner') },
-            { value: 'grid' as const, icon: 'LayoutGrid' as const, label: t('profile.viewGrid') },
-            { value: 'list' as const, icon: 'List' as const, label: t('profile.viewList') },
-          ]).map(opt => (
-            <TouchableOpacity
-              key={opt.value}
-              onPress={() => handleReaderViewChange(opt.value)}
-              activeOpacity={0.7}
-              className={`${rtl ? "flex-row-reverse" : "flex-row"} items-center px-5 py-3.5`}
-            >
-              <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-                <Icon name={opt.icon} size={18} color="#8B8D90" />
-              </View>
-              <Text className="flex-1 text-white text-[15px] font-medium">{opt.label}</Text>
-              {readerProfileView === opt.value && (
-                <Icon name="Check" size={18} color="#D4D4D8" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-      </GlassModal>
+        title={t('settings.readerProfileView')}
+        value={readerProfileView}
+        options={[
+          { value: 'owner', icon: 'Users', label: t('settings.readerProfileViewOwner') },
+          { value: 'grid', icon: 'LayoutGrid', label: t('profile.viewGrid') },
+          { value: 'list', icon: 'List', label: t('profile.viewList') },
+        ]}
+        onSelect={(value) => handleReaderViewChange(value as ProfileViewReaderPref)}
+      />
     </View>
   );
 };
@@ -1442,7 +1178,6 @@ export default PrivacySettingsScreen;
 
 function ActivityPrivacyToggle({ address }: { address: string }) {
   const { t } = useTranslation();
-  const rtl = useRtlRows();
   const client = useQueryClient();
   const queryKey = ['activity-privacy', address.toLowerCase()];
   const path = '/market/activity/privacy';
@@ -1462,21 +1197,14 @@ function ActivityPrivacyToggle({ address }: { address: string }) {
     onError: (error) => toastError(error, t('settings.failedUpdateSetting')),
   });
   if (typeof preference.data?.hidden !== 'boolean') return null;
-  const title = t('settings.activityPrivacy', 'Hide transactions from Activity');
   return (
-    <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
-      <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
-        <Icon name="EyeOff" size={20} color="#8B8D90" />
-      </View>
-      <View className="flex-1 pr-3">
-        <SettingTitle label={title} info={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')} />
-      </View>
-      <CustomSwitch
-        value={preference.data.hidden}
-        onValueChange={(hidden) => save.mutate(hidden)}
-        disabled={save.isPending || preference.isFetching}
-        accessibilityLabel={title}
-      />
-    </View>
+    <SettingsToggleRow
+      icon="EyeOff"
+      label={t('settings.activityPrivacy', 'Hide transactions from Activity')}
+      info={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
+      value={preference.data.hidden}
+      onValueChange={(hidden) => save.mutate(hidden)}
+      disabled={save.isPending || preference.isFetching}
+    />
   );
 }

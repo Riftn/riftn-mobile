@@ -6,6 +6,7 @@ import { Image } from "expo-image";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { useAppTheme } from "../../context/ThemeContext";
 import { TokenAmount } from "../common/TokenAmount";
@@ -89,10 +90,10 @@ export function AdField({ label, error, ...input }: TextInputProps & { label: st
 
 export function AdSwitchRow({ label, value, onChange, disabled }: { label: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return (
-    <View style={adStyles.between}>
+    <SwitchLine style={adStyles.between}>
       <Text style={[adStyles.strong, { flexShrink: 1 }]}>{label}</Text>
       <CustomSwitch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={label} />
-    </View>
+    </SwitchLine>
   );
 }
 
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
   choiceLabel: { fontSize: 13, fontWeight: "600" },
   input: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, color: "#FFFFFF", fontSize: 16 },
   sheet: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 },
-  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
+  sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   bar: { height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.18)" },
   barFill: { height: "100%", borderRadius: 3, backgroundColor: "#FFFFFF" },
 });

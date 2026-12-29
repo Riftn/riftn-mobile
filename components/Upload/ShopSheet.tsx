@@ -144,7 +144,7 @@ export default function ShopSheet({
       <SheetScrollView className="px-4" keyboardShouldPersistTaps="handled">
         {/* How badge tiers raise the allowance: not in the App Store build. */}
         {IS_APP_STORE_BUILD ? null : (
-          <Text className="text-theme-neutrals-500 text-xs mb-3 leading-4">
+          <Text className="text-theme-neutrals-400 text-xs mb-3 leading-4">
             {tier ? t("upload.shopAllowanceTier", { tier, allowance }) : t("upload.shopAllowanceBase", { allowance })}
           </Text>
         )}
@@ -157,7 +157,7 @@ export default function ShopSheet({
         ) : listingsFailed ? (
           <LoadErrorState compact onRetry={refetchListings} />
         ) : sellable.length === 0 ? (
-          <Text className="text-theme-neutrals-500 text-xs mb-3">
+          <Text className="text-theme-neutrals-400 text-xs mb-3">
             {t("upload.shopNothingOnSale")}
           </Text>
         ) : (
@@ -192,7 +192,7 @@ export default function ShopSheet({
                   <Text className="text-white text-sm" numberOfLines={1}>
                     {listing.title}
                   </Text>
-                  <Text className="text-theme-neutrals-500 text-xs mt-0.5">
+                  <Text className="text-theme-neutrals-400 text-xs mt-0.5">
                     ${Number(listing.price).toLocaleString()}
                   </Text>
                 </View>
@@ -211,7 +211,7 @@ export default function ShopSheet({
               className="py-3"
             >
               <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-theme-neutrals-500 text-xs">{t("upload.shopLinkN", { n: index + 1 })}</Text>
+                <Text className="text-theme-neutrals-400 text-xs">{t("upload.shopLinkN", { n: index + 1 })}</Text>
                 <TouchableOpacity onPress={() => remove(index)} activeOpacity={0.7} hitSlop={10}>
                   <Icon name="Trash2" size={15} color="#808089" />
                 </TouchableOpacity>
@@ -255,7 +255,7 @@ export default function ShopSheet({
             <Text className="text-white text-sm font-semibold ml-2">{t("upload.shopAddLink")}</Text>
           </TouchableOpacity>
         ) : IS_APP_STORE_BUILD ? null : (
-          <Text className="text-theme-neutrals-500 text-xs text-center py-2">
+          <Text className="text-theme-neutrals-400 text-xs text-center py-2">
             {t("upload.shopAllowanceUsed", { allowance })}
           </Text>
         )}

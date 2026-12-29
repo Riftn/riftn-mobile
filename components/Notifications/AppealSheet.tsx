@@ -173,7 +173,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             }}
           />
 
-          <Text style={{ color: "#808089", fontSize: 11, textAlign: "right" }}>
+          <Text style={{ color: "#A1A1AA", fontSize: 12, textAlign: "right" }}>
             {trimmed.length < MIN_REASON
               ? t("moderation.appealMore", {
                   defaultValue: "Characters still needed: {{count}}",
@@ -202,7 +202,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             )}
           </Pressable>
 
-          <Text style={{ color: "#808089", fontSize: 11 }}>
+          <Text style={{ color: "#A1A1AA", fontSize: 12 }}>
             {t(
               "moderation.appealFootnote",
               "You get a reference number, and the answer comes back here. One appeal per decision.",

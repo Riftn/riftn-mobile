@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Avatar from "../common/Avatar";
@@ -61,10 +62,10 @@ function ColorPicker({ value, onChange, disabled }: { value: PetColor; onChange:
 
 function Toggle({ label, value, onChange, disabled }: { label: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <View className="flex-row items-center justify-between gap-3">
+    <SwitchLine className="flex-row items-center justify-between gap-3">
       <Text className="text-white text-sm flex-1">{label}</Text>
       <CustomSwitch value={value} disabled={disabled} onValueChange={onChange} accessibilityLabel={label} />
-    </View>
+    </SwitchLine>
   );
 }
 

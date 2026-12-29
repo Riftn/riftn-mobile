@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { FilesSheet } from "../files/FilesParts";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { checkLink, type LinkCheck } from "../../services/safety.service";
@@ -79,10 +80,10 @@ export default function LeaveSheet({ url, visible, onClose, onShow, onOpen, onRe
         )}
 
         {!stop && !saves && !short && !hidden && !named ? (
-          <View style={styles.always}>
+          <SwitchLine style={styles.always}>
             <Text style={styles.alwaysText}>{t("safety.alwaysOpen", { site })}</Text>
             <CustomSwitch value={always} onValueChange={setAlways} accessibilityLabel={t("safety.alwaysOpen", { site })} />
-          </View>
+          </SwitchLine>
         ) : null}
 
         <View style={styles.buttons}>

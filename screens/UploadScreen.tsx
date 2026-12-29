@@ -42,6 +42,8 @@ import SmartImage from "../components/common/SmartImage";
 import { useNavigation, useRoute, CommonActions, useFocusEffect } from "@react-navigation/native";
 import type { RouteProp } from "@react-navigation/native";
 import Icon, { type IconName } from "../components/ui/Icon";
+import SheetRow from "../components/ui/SheetRow";
+import SheetTitle from "../components/ui/SheetTitle";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import PollDurationChips from "../components/Post/PollDurationChips";
 import Animated, {
@@ -171,7 +173,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { uploadState } from "../store/upload.store";
 import { postLandingActions } from "../libs/postLanding";
 import type { PostLandingStyle } from "../libs/postLandingStyle";
-import CrossPostPicker, { CrossPostButton, useCrossPostDestinations } from "../components/Upload/CrossPostPicker";
+import CrossPostPicker, { CrossPostRow, useCrossPostDestinations } from "../components/Upload/CrossPostPicker";
 import MultiPostSheet from "../components/Upload/MultiPostSheet";
 import QuotedPostEmbed from "../components/common/QuotedPostEmbed";
 import { enhanceText, suggestVideoMeta } from "../services/ai.service";
@@ -3205,7 +3207,7 @@ export default function UploadScreen() {
           web's first PostAccessToggles row. Off by default, so a first
           post needs no wallet at all. */}
       {!isQuoteMode && DIGITAL_PURCHASES_ENABLED && (
-        <TouchableOpacity accessible={false} disabled={mintRequired} onPress={() => handleSetShouldMint(!effectiveShouldMint)} className="flex-row items-center justify-between min-h-[44px] py-1">
+        <TouchableOpacity accessible={false} disabled={mintRequired} onPress={() => handleSetShouldMint(!effectiveShouldMint)} className="flex-row items-center justify-between min-h-[48px] py-1">
           <View className="flex-row items-center flex-1 mr-3">
             <Icon name="Coins" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("upload.mintPost")}</Text>
@@ -3236,7 +3238,7 @@ export default function UploadScreen() {
       ) : null}
 
       <View>
-        <View className="flex-row items-center justify-between min-h-[44px] py-1">
+        <View className="flex-row items-center justify-between min-h-[48px] py-1">
           <TouchableOpacity onPress={openCategoryDrawer} activeOpacity={0.7} className="flex-row items-center flex-1 self-stretch">
             <Icon name="Tag" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("upload.categories")}</Text>
@@ -3274,7 +3276,7 @@ export default function UploadScreen() {
           toggleable for the rest — same rule as web's PostAccessToggles. Non-video
           quotes can't carry a title, so the switch hides there. */}
       {!isQuoteMode && !isLiveMode && !isStageMode && !articleMode && !hasVideoOrAudio && (
-        <TouchableOpacity accessible={false} onPress={() => handleToggleTitle(!showTitle)} className="flex-row items-center justify-between min-h-[44px] py-1">
+        <TouchableOpacity accessible={false} onPress={() => handleToggleTitle(!showTitle)} className="flex-row items-center justify-between min-h-[48px] py-1">
           <View className="flex-row items-center">
             <Icon name="Type" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("features.titleLabel")}</Text>
@@ -3336,7 +3338,7 @@ export default function UploadScreen() {
       <TouchableOpacity accessible={false}
         onPress={() => (isForKids ? setIsForKids(false) : setForKidsConfirmOpen(true))}
         activeOpacity={0.7}
-        className="flex-row items-center justify-between py-3"
+        className="flex-row items-center justify-between min-h-[48px] py-1"
       >
         <View className="flex-row items-center flex-1 mr-3">
           <Icon name="Baby" size={18} color="#fff" />
@@ -3374,7 +3376,7 @@ export default function UploadScreen() {
       <TouchableOpacity accessible={false}
         activeOpacity={0.7}
         onPress={() => setShopSheetVisible(true)}
-        className="flex-row items-center justify-between py-3"
+        className="flex-row items-center justify-between min-h-[48px] py-1"
       >
         <View className="flex-row items-center flex-1 mr-3">
           <Icon name="ShoppingBag" size={18} color="#fff" />
@@ -3433,7 +3435,7 @@ export default function UploadScreen() {
       )}
 
       {canOfferLyrics && (
-        <TouchableOpacity accessible={false} onPress={() => setAllowLyricSongs(!allowLyricSongs)} className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} onPress={() => setAllowLyricSongs(!allowLyricSongs)} className="flex-row items-center justify-between min-h-[48px] py-1">
           <View className="flex-1 mr-3">
             <Text className="text-white text-sm">{t("musicSheet.lyrics")}</Text>
             <Text className="text-theme-neutrals-500 text-xs">
@@ -3491,7 +3493,7 @@ export default function UploadScreen() {
       )}
 
       {MATURE_CONTENT_ENABLED && (
-        <TouchableOpacity accessible={false} onPress={() => setIsMature(!isMature)} className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} onPress={() => setIsMature(!isMature)} className="flex-row items-center justify-between min-h-[48px] py-1">
           <View className="flex-row items-center flex-1 mr-3">
             <Icon name="EyeOff" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("upload.matureContent")}</Text>
@@ -4753,22 +4755,10 @@ export default function UploadScreen() {
                 { key: "remove", icon: "Trash2" as IconName, label: t("upload.removeImage"), run: () => handleRemoveImage(idx), danger: true },
               ];
               return (
-                <View className="px-4 pt-2 pb-4" style={{ gap: 4 }}>
-                  <Text className="text-base font-semibold mb-2" style={{ color: themeColors.foreground }}>
-                    {t("upload.photoN", { defaultValue: "Photo {{n}} of {{total}}", n: idx + 1, total: pickedImages.length })}
-                  </Text>
+                <View className="pt-2 pb-4">
+                  <SheetTitle>{t("upload.photoN", { defaultValue: "Photo {{n}} of {{total}}", n: idx + 1, total: pickedImages.length })}</SheetTitle>
                   {rows.map((r) => (
-                    <TouchableOpacity
-                      key={r.key}
-                      onPress={() => { setPhotoMenu(null); r.run(); }}
-                      accessibilityRole="button"
-                      className="flex-row items-center px-4 py-3 rounded-xl"
-                    >
-                      <Icon name={r.icon} size={20} color={r.danger ? "#f87171" : themeColors.foreground} />
-                      <Text className="flex-1 ml-3 text-sm" style={{ color: r.danger ? "#f87171" : themeColors.foreground }}>
-                        {r.label}
-                      </Text>
-                    </TouchableOpacity>
+                    <SheetRow key={r.key} icon={r.icon} label={r.label} danger={r.danger} onPress={() => { setPhotoMenu(null); r.run(); }} />
                   ))}
                 </View>
               );
@@ -4781,9 +4771,9 @@ export default function UploadScreen() {
         {() => (
           <GlassModal visible={showPreview} onClose={() => setShowPreview(false)} presentation="bottom" scrollable>
             {showPreview ? (
-              <View className="px-4 pt-2 pb-4">
-                <Text className="text-base font-semibold mb-3" style={{ color: themeColors.foreground }}>{t("upload.preview.title")}</Text>
-                <View pointerEvents="none">
+              <View className="pt-2 pb-4">
+                <SheetTitle>{t("upload.preview.title")}</SheetTitle>
+                <View pointerEvents="none" className="px-4 pt-1">
                   <FeedCard item={previewItem} isVisible={false} isAutoplayActive={false} enablePreview={false} disablePress />
                 </View>
               </View>
@@ -4808,104 +4798,62 @@ export default function UploadScreen() {
       <WhenOpened open={showPostOptions}>
         {() => (
           <GlassModal visible={showPostOptions} onClose={() => setShowPostOptions(false)} presentation="bottom" scrollable>
-            <View className="px-4 pt-2 pb-4" style={{ gap: 8 }}>
-              <Text className="text-base font-semibold mb-2" style={{ color: themeColors.foreground }}>{t("player.moreOptions")}</Text>
+            <View className="pt-2 pb-4">
+              <SheetTitle>{t("player.moreOptions")}</SheetTitle>
               {takesFile && (
-                <TouchableOpacity
+                <SheetRow
+                  icon="File"
+                  label={postFile ? t("postFile.change") : t("postFile.option")}
+                  on={!!postFile}
                   onPress={() => { setShowPostOptions(false); setFilePickerOpen(true); }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: !!postFile }}
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: postFile ? "rgba(255,255,255,0.15)" : "transparent" }}
-                >
-                  <Icon name="File" size={20} color={themeColors.foreground} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{postFile ? t("postFile.change") : t("postFile.option")}</Text>
-                </TouchableOpacity>
+                />
               )}
               {showPollButton && (
-                <TouchableOpacity
+                <SheetRow
+                  icon="ChartBarBig"
+                  label={t("upload.addPoll")}
+                  on={pollEnabled}
                   onPress={() => { setShowPostOptions(false); handleTogglePoll(); }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: pollEnabled }}
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: pollEnabled ? "rgba(255,255,255,0.15)" : "transparent" }}
-                >
-                  <Icon name="ChartBarBig" size={20} color={themeColors.foreground} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("upload.addPoll")}</Text>
-                  {pollEnabled && <Icon name="Check" size={18} color={themeColors.foreground} />}
-                </TouchableOpacity>
+                />
               )}
               {/* Comic lives here, under Polls, rather than as a top tab. */}
               {!isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && !pollEnabled && !fileOn && (
-                <TouchableOpacity
+                <SheetRow
+                  icon="BookOpen"
+                  label={t("comic.tab")}
+                  on={comicMode}
                   onPress={() => {
                     setShowPostOptions(false);
                     if (comicMode) { setComicMode(false); setShowTitle(false); }
                     else { setShowTitle(true); setComicMode(true); setPollEnabled(false); setMonetization(emptyMonetization()); }
                   }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: comicMode }}
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: comicMode ? "rgba(255,255,255,0.15)" : "transparent" }}
-                >
-                  <Icon name="BookOpen" size={20} color={themeColors.foreground} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("comic.tab")}</Text>
-                  {comicMode && <Icon name="Check" size={18} color={themeColors.foreground} />}
-                </TouchableOpacity>
+                />
               )}
               {/* Painting sits beside Comic: it paints a picture and adds it as a photo. */}
               {PaintingStudio && !isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && pickedImages.length < imageLimit && (
-                <TouchableOpacity
-                  onPress={() => { setShowPostOptions(false); setPaintingOpen(true); }}
-                  accessibilityRole="button"
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: "transparent" }}
-                >
-                  <Icon name="Paintbrush" size={20} color={themeColors.foreground} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("painting.title")}</Text>
-                </TouchableOpacity>
+                <SheetRow icon="Paintbrush" label={t("painting.title")} onPress={() => { setShowPostOptions(false); setPaintingOpen(true); }} />
               )}
               {!isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && pickedImages.length < imageLimit && (
-                <TouchableOpacity
-                  onPress={() => { setShowPostOptions(false); setFreeImagesTarget("post"); }}
-                  accessibilityRole="button"
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: "transparent" }}
-                >
-                  <Icon name="Image" size={20} color={themeColors.foreground} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("freeImages.title")}</Text>
-                </TouchableOpacity>
+                <SheetRow icon="Image" label={t("freeImages.title")} onPress={() => { setShowPostOptions(false); setFreeImagesTarget("post"); }} />
               )}
               {/* NFT: opens the create / mint NFT flow. Back returns to this draft. */}
               {DIGITAL_PURCHASES_ENABLED && !isLiveMode && !isStageMode && (
-                <TouchableOpacity
+                <SheetRow
+                  icon={<ThemeIcon icon="nfts" size={20} />}
+                  label={t("nftMarket.createNft", { defaultValue: "NFT" })}
+                  opens
                   onPress={() => { setShowPostOptions(false); nav.navigate(ScreenNames.Fractions, { tab: "nfts", view: "create" }); }}
-                  accessibilityRole="button"
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: "transparent" }}
-                >
-                  <ThemeIcon icon="nfts" size={20} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("nftMarket.createNft", { defaultValue: "NFT" })}</Text>
-                  <Icon name="ChevronRight" size={18} color={themeColors.mutedForeground ?? themeColors.foreground} />
-                </TouchableOpacity>
+                />
               )}
               {!isLiveMode && (
-                <TouchableOpacity
+                <SheetRow
+                  icon="TriangleAlert"
+                  label={contentWarning !== null ? t("contentWarning.remove") : t("contentWarning.add")}
                   onPress={() => { setShowPostOptions(false); setContentWarning(prev => prev === null ? "" : null); }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: contentWarning !== null }}
-                  className="flex-row items-center px-4 py-3 rounded-xl"
-                  style={{ backgroundColor: contentWarning !== null ? "rgba(255,255,255,0.15)" : "transparent" }}
-                >
-                  <Icon name="TriangleAlert" size={20} color={themeColors.foreground} />
-                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{contentWarning !== null ? t("contentWarning.remove") : t("contentWarning.add")}</Text>
-                  {contentWarning !== null && <Icon name="Check" size={18} color={themeColors.foreground} />}
-                </TouchableOpacity>
+                />
               )}
               {visibility === "public" && !isLiveMode && !isStageMode && !articleMode && !isQuoteMode && (
-                <CrossPostButton
-                  menuItem
-                  open={crossPostOpen}
+                <CrossPostRow
                   onToggle={() => { setShowPostOptions(false); setCrossPostOpen(v => !v); }}
                   onManage={() => { setShowPostOptions(false); setCrossPostSetupOpen(true); }}
                 />
@@ -5078,82 +5026,46 @@ export default function UploadScreen() {
             maxHeight="65%"
             blurIntensity={40}
           >
-            <View className="p-5">
-              <Text className="text-white text-base font-semibold text-center mb-4">
-                {t("upload.liveFeaturesTitle")}
-              </Text>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
+            <View className="pt-2 pb-4">
+              <SheetTitle>{t("upload.liveFeaturesTitle")}</SheetTitle>
+              <SheetRow
+                icon="Radio"
+                label={t("upload.goLive")}
                 onPress={() => {
                   setShowLiveOptions(false);
                   setLiveSettings((prev) => ({ ...prev, externalHls: undefined, useEncoder: false }));
                   handleToggleLiveMode();
                 }}
-                className="flex-row items-center gap-3 py-4 px-4 rounded-xl mb-3"
-                style={{ backgroundColor: "rgba(255,255,255,0.15)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" }}
-              >
-                <Icon name="Radio" size={22} color="#F4F4F5" />
-                <View className="flex-1">
-                  <Text className="text-white font-semibold text-sm">{t("upload.goLive")}</Text>
-                  <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("upload.startLivestream")}</Text>
-                </View>
-                <Icon name="ChevronRight" size={18} color="#6F7174" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
+              />
+              <SheetRow
+                icon="MonitorPlay"
+                label={t("upload.encoderTitle")}
                 onPress={() => {
                   setShowLiveOptions(false);
                   setLiveSettings((prev) => ({ ...prev, externalHls: undefined, useEncoder: true }));
                   handleToggleLiveMode();
                 }}
-                className="flex-row items-center gap-3 py-4 px-4 rounded-xl mb-3"
-                style={{ backgroundColor: "rgba(255,255,255,0.15)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" }}
-              >
-                <Icon name="MonitorPlay" size={22} color="#D4D4D8" />
-                <View className="flex-1">
-                  <Text className="text-white font-semibold text-sm">{t("upload.encoderTitle")}</Text>
-                  <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("upload.encoderHint")}</Text>
-                </View>
-                <Icon name="ChevronRight" size={18} color="#6F7174" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
+              />
+              <SheetRow
+                icon="Link"
+                label={t("externalLive.own")}
                 onPress={() => {
                   setShowLiveOptions(false);
                   setLiveSettings(prev => ({ ...prev, useEncoder: false, externalHls: '', scheduleEnabled: false, scheduledDate: null }));
                   handleToggleLiveMode();
                 }}
-                className="flex-row items-center gap-3 py-4 px-4 rounded-xl mb-3 bg-white/10"
-              >
-                <Icon name="Radio" size={22} color="#F4F4F5" />
-                <View className="flex-1">
-                  <Text className="text-white font-semibold text-sm">{t("externalLive.source")}</Text>
-                  <Text className="text-theme-neutrals-400 text-xs">{t("externalLive.own")}</Text>
-                </View>
-                <Icon name="ChevronRight" size={18} color="#6F7174" />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
+              />
+              <SheetRow
+                icon="Mic"
+                label={t("upload.joinStage")}
+                opens
                 onPress={() => {
                   setShowLiveOptions(false);
                   // Navigate only after this sheet has dismissed, so the push does
                   // not race the dismissal animation.
                   setTimeout(() => openStages("browse"), 250);
                 }}
-                className="flex-row items-center gap-3 py-4 px-4 rounded-xl"
-                style={{ backgroundColor: "rgba(255,255,255,0.15)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" }}
-              >
-                <Icon name="Mic" size={22} color="#D4D4D8" />
-                <View className="flex-1">
-                  <Text className="text-white font-semibold text-sm">{t("nav.stages")}</Text>
-                  <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("upload.joinStage")}</Text>
-                </View>
-                <Icon name="ChevronRight" size={18} color="#6F7174" />
-              </TouchableOpacity>
+              />
             </View>
           </GlassModal>
         )}

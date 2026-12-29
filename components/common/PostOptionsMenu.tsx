@@ -1021,7 +1021,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
 
         {whyOpen && !niTopics ? (
           <View className="pb-6">
-            <Text style={{ color: "#F4F4F5" }} className="mx-6 mt-1 text-[17px] font-semibold">
+            <Text style={{ color: "#F4F4F5" }} className="mx-6 mt-1 text-lg font-bold">
               {t("whySeeing.title")}
             </Text>
             {whyList.map((r) => (

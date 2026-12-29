@@ -3,6 +3,7 @@ import PageContentSkeleton from '../common/PageContentSkeleton';
 import LoadErrorState from '../ui/LoadErrorState';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import CustomSwitch from '../ui/CustomSwitch';
+import SwitchLine from '../ui/SwitchLine';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import GlassModal from '../ui/GlassModal';
@@ -164,10 +165,10 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
           </TouchableOpacity>
         </View>
 
-        <View className="mt-3 flex-row items-center justify-between">
+        <SwitchLine className="mt-3 flex-row items-center justify-between">
           <Text className="text-white text-sm">{t('keywordFilters.wholeWord')}</Text>
-          <CustomSwitch value={wholeWord} onValueChange={setWholeWord} />
-        </View>
+          <CustomSwitch accessibilityLabel={t('keywordFilters.wholeWord')} value={wholeWord} onValueChange={setWholeWord} />
+        </SwitchLine>
 
         <Text className="text-theme-neutrals-400 text-xs mt-4 mb-2">{t('keywordFilters.whenMatches')}</Text>
         <View className="flex-row flex-wrap">
@@ -209,7 +210,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
               <View key={filter.id} className="py-3 border-b border-white/[0.06] flex-row items-center">
                 <View className="flex-1 min-w-0 mr-3">
                   <Text className="text-white text-sm font-medium" numberOfLines={1}>{filter.phrase}</Text>
-                  <Text className="text-theme-neutrals-400 text-[11px] mt-0.5" numberOfLines={1}>{summaries.get(filter.id)}</Text>
+                  <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>{summaries.get(filter.id)}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => void handleRemove(filter)}

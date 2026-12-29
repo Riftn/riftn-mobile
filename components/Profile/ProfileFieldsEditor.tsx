@@ -222,7 +222,7 @@ export default function ProfileFieldsEditor({
 
       <GlassModal visible={!!picking} onClose={() => setPicking(null)} presentation="bottom" scrollable>
         <View className="px-5 pt-5 pb-3">
-          <Text className="text-white text-base font-semibold">{t("profileFields.type", { defaultValue: "Field type" })}</Text>
+          <Text className="text-white text-lg font-bold">{t("profileFields.type", { defaultValue: "Field type" })}</Text>
         </View>
         <View className="mb-5 px-5">
           {[...PROFILE_FIELD_PRESETS.map((p) => p.id), "custom" as const].map((id, i) => (

@@ -6,6 +6,7 @@ import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import AutoSaveStatus from "../ui/AutoSaveStatus";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import BadgeArtwork from "../common/BadgeArtwork";
 import StreamerBadge from "../Live/StreamerBadge";
 import { EarlySupporterBadgeArt } from "../common/EarlySupporterChip";
@@ -217,7 +218,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
                 })}
               </View>
               {!!category && (
-                <View testID="badge-order-category-word" style={[styles.switchRow, { borderColor: rowLine }]}>
+                <SwitchLine testID="badge-order-category-word" style={[styles.switchRow, { borderColor: rowLine }]}>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={[styles.label, { color: ink }]}>{t("badgeOrder.asWord", { name: t(category.labelKey) })}</Text>
                     <Text style={[styles.switchHint, { color: muted }]}>{t("badgeOrder.asWordHint")}</Text>
@@ -231,7 +232,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
                       if (on) setLayout((prev) => layoutForCategoryWord(prev));
                     }}
                   />
-                </View>
+                </SwitchLine>
               )}
             </>
           )}

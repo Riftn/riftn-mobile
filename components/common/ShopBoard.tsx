@@ -193,7 +193,7 @@ export default memo(function ShopBoard({
             <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
               <View className="flex-row items-center">
                 <Icon name="ShoppingBag" size={16} color="#fff" />
-                <Text className="text-white text-base font-semibold ml-2">{t("upload.shop")}</Text>
+                <Text className="text-white text-lg font-bold ml-2">{t("upload.shop")}</Text>
               </View>
               <TouchableOpacity onPress={() => setOpen(false)} activeOpacity={0.7} hitSlop={10}>
                 <Icon name="X" size={18} color="#A1A1AA" />
@@ -219,7 +219,7 @@ export default memo(function ShopBoard({
                   {sellable.length > 0 ? (
                     <View className="h-px bg-white/10 my-2" />
                   ) : null}
-                  <Text className="px-1 pb-2 text-theme-neutrals-500 text-xs leading-4">
+                  <Text className="px-1 pb-2 text-theme-neutrals-400 text-xs leading-4">
                     {t("liveShop.affiliateDisclosure")}
                   </Text>
                   {linkRows.map((link, index) => (
@@ -233,7 +233,7 @@ export default memo(function ShopBoard({
                         <Text className="text-white text-sm" numberOfLines={1}>
                           {link.label}
                         </Text>
-                        <Text className="text-theme-neutrals-500 text-xs mt-0.5" numberOfLines={1}>
+                        <Text className="text-theme-neutrals-400 text-xs mt-0.5" numberOfLines={1}>
                           {hostOf(link.url)}
                         </Text>
                       </View>
@@ -247,7 +247,7 @@ export default memo(function ShopBoard({
                   listing sold out, was de-listed, or came off the rail since
                   this post was published. Saying so beats an empty panel. */}
               {failed ? <LoadErrorState compact onRetry={refetch} /> : !isLoading && sellable.length === 0 && linkRows.length === 0 ? (
-                <Text className="py-4 text-center text-theme-neutrals-500 text-xs">
+                <Text className="py-4 text-center text-theme-neutrals-400 text-xs">
                   {t("liveShop.nothingOnSale")}
                 </Text>
               ) : null}

@@ -14,6 +14,7 @@ import { ActivityIndicator, View, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from '../ui/Icon';
 import CustomSwitch from '../ui/CustomSwitch';
+import SheetTitle from '../ui/SheetTitle';
 import GlassModal from '../ui/GlassModal';
 import { useOpenedOnce } from '../ui/WhenOpened';
 import { InSettingsBento, SettingsAnchor } from './SettingsAnchor';
@@ -55,7 +56,7 @@ export const SettingInfoButton: React.FC<{ label: string; info: SettingInfo }> =
       {openedOnce ? (
         <GlassModal scrollable visible={open} onClose={() => setOpen(false)} presentation="bottom" maxHeight="60%">
           <View className="px-5 pt-3 pb-6" style={[rootStyle, { gap: 8 }]}>
-            <Text className="text-base font-semibold" style={[{ color: '#FFFFFF' }, rtl ? RTL_ALIGN : null]}>{label}</Text>
+            <Text className="text-lg font-bold" style={[{ color: '#FFFFFF' }, rtl ? RTL_ALIGN : null]}>{label}</Text>
             {lines.map((line) => (
               <Text key={line} className="text-sm leading-5" style={[{ color: '#D4D4D8' }, rtl ? RTL_ALIGN : null]}>{line}</Text>
             ))}
@@ -463,6 +464,7 @@ export type SettingOption = {
   value: string;
   label: string;
   description?: string;
+  icon?: IconName;
 };
 
 /**
@@ -486,6 +488,7 @@ export const SettingsOptionModal: React.FC<{
   // has one) and they are almost always closed. GlassModal draws nothing
   // until first shown, so don't build the option rows before that either.
   const openedOnce = useOpenedOnce(visible);
+  const rtl = useRtlRows();
   if (!openedOnce) return null;
   return (
   <GlassModal scrollable
@@ -496,12 +499,7 @@ export const SettingsOptionModal: React.FC<{
     blurIntensity={30}
   >
     <View className="pb-4 pt-2" style={rootStyle}>
-      {/* Inline dark values on purpose: the colour pass (libs/jsx/tone.js)
-          turns them for System Light, which class colours missed on Android
-          (labels came out white on the pale sheet in Global Chat). */}
-      <Text className="text-xs text-center py-3 font-semibold" style={{ color: '#A1A1AA' }}>
-        {title}
-      </Text>
+      <SheetTitle>{title}</SheetTitle>
       {options.map((opt) => (
         <TouchableOpacity
           key={opt.value}
@@ -510,12 +508,16 @@ export const SettingsOptionModal: React.FC<{
             onClose();
           }}
           activeOpacity={0.7}
-          className="flex-row items-center px-5 py-3.5"
+          accessibilityRole="radio"
+          accessibilityState={{ checked: value === opt.value }}
+          className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center gap-3 px-5 py-3`}
+          style={{ minHeight: 48 }}
         >
+          {opt.icon ? <Icon name={opt.icon} size={20} color="#D4D4D8" /> : null}
           <View className="flex-1">
-            <Text className="text-[15px] font-medium" style={{ color: '#FFFFFF' }}>{opt.label}</Text>
+            <Text className="text-[15px] font-medium" style={[{ color: '#FFFFFF' }, rtl && RTL_ALIGN]}>{opt.label}</Text>
             {opt.description ? (
-              <Text className="text-xs mt-0.5" style={{ color: '#71717A' }}>{opt.description}</Text>
+              <Text className="text-[13px] leading-[18px] mt-0.5" style={[{ color: '#A1A1AA' }, rtl && RTL_ALIGN]}>{opt.description}</Text>
             ) : null}
           </View>
           {value === opt.value ? <Icon name="Check" size={18} color="#D4D4D8" /> : null}

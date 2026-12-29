@@ -27,6 +27,7 @@ import { shareWithRef } from "../../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import Icon from "../../ui/Icon";
 import CustomSwitch from "../../ui/CustomSwitch";
+import SwitchLine from "../../ui/SwitchLine";
 import { useCommunityInvitesQuery, useCommunityModeration } from "../../../hooks/useCommunityAdmin";
 import { getCommunityAbilities } from "../../../libs/community-permissions";
 import { WEBSITE_LINK } from "../../../config";
@@ -354,14 +355,14 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           })}
         </View>
 
-        <View className="flex-row items-center gap-3 mt-4">
+        <SwitchLine className="flex-row items-center gap-3 mt-4">
           <Text className="flex-1 text-white text-sm font-medium">
             {t("communities.manage.inviteRequireApproval", {
               defaultValue: "Require admin approval",
             })}
           </Text>
-          <CustomSwitch value={requiresApproval} onValueChange={setRequiresApproval} disabled={creating} />
-        </View>
+          <CustomSwitch accessibilityLabel={t("communities.manage.inviteRequireApproval", { defaultValue: "Require admin approval", })} value={requiresApproval} onValueChange={setRequiresApproval} disabled={creating} />
+        </SwitchLine>
 
         <KitButton
           label={t("communities.manage.createLink", { defaultValue: "Create link" })}

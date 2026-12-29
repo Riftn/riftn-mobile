@@ -556,7 +556,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     <ActivityIndicator size="small" color="#fff" />
                   )}
                   {appTokensOn && appTokens && (
-                    <Text className="text-[11px] text-white/60">
+                    <Text className="text-xs text-white/60">
                       {t("appTokens.rowHint")} · {formatNumber(Number(appTokens.balance), 6)} <TokenWord size={11} />
                     </Text>
                   )}

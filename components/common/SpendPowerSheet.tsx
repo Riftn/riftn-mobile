@@ -356,7 +356,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
 
               {!loadingPosts && postsFailed ? <LoadErrorState compact onRetry={refetchPosts} /> : null}
               {!loadingPosts && !postsFailed && posts.length === 0 ? (
-                <Text className="py-4 text-xs text-zinc-500">
+                <Text className="py-4 text-xs text-zinc-400">
                   {home === "gift" && query.trim().length < 2
                     ? t("superpowers.searchToGift", {
                         defaultValue: "Search for a post, or paste a link to one.",
@@ -405,11 +405,11 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                         {postText || postTitle || _copy("copy.a17c49cfedad", { defaultValue: "Post #{{value1}}", value1: id })}
                       </Text>
                       {postText && postTitle && postText !== postTitle ? (
-                        <Text numberOfLines={1} className="mt-0.5 text-[11px] text-zinc-400">
+                        <Text numberOfLines={1} className="mt-0.5 text-xs text-zinc-400">
                           {postTitle}
                         </Text>
                       ) : null}
-                      <Text className="mt-0.5 text-[11px] text-zinc-500">
+                      <Text className="mt-0.5 text-xs text-zinc-400">
                         {post.createdAt ? shortDay(post.createdAt) : `#${id}`}
                       </Text>
                     </View>
@@ -422,7 +422,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
 
           {home === "comment" ? (
             <>
-              <Text className="text-xs text-zinc-500">
+              <Text className="text-xs text-zinc-400">
                 {t("superpowers.anchorNeedsTheirThread", {
                   defaultValue:
                     "Pins your comment to the top of someone else's thread. On your own post it's free.",
@@ -433,7 +433,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               ) : null}
               {!loadingComments && commentsFailed ? <LoadErrorState compact onRetry={refetchComments} /> : null}
               {!loadingComments && !commentsFailed && ((replies as any)?.result?.items ?? []).length === 0 ? (
-                <Text className="py-4 text-xs text-zinc-500">
+                <Text className="py-4 text-xs text-zinc-400">
                   {t("superpowers.noComments", { defaultValue: "You have not commented yet." })}
                 </Text>
               ) : null}
@@ -465,7 +465,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               ) : null}
               {!loadingStages && stagesFailed ? <LoadErrorState compact onRetry={refetchStages} /> : null}
               {!loadingStages && !stagesFailed && (stages ?? []).length === 0 ? (
-                <Text className="py-4 text-xs text-zinc-500">
+                <Text className="py-4 text-xs text-zinc-400">
                   {t("superpowers.noStages", {
                     defaultValue: "No Stage of yours is live or scheduled right now.",
                   })}
@@ -483,7 +483,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                       <Text numberOfLines={1} className="text-sm text-white">
                         {stage.title}
                       </Text>
-                      <Text className="text-[11px] text-zinc-500">{stage.status === "live" ? t("stages.liveNow") : t("stages.scheduled")}</Text>
+                      <Text className="text-xs text-zinc-400">{stage.status === "live" ? t("stages.liveNow") : t("stages.scheduled")}</Text>
                     </View>
                     {picked ? <Icon name="Check" size={16} color="#F4F4F5" /> : null}
                   </Pressable>

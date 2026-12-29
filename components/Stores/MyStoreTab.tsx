@@ -30,6 +30,7 @@ import {
 } from "react-native";
 import LoadErrorState from "../ui/LoadErrorState";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { Image } from "expo-image";
 import { storageImage, storageImageSource } from "../../libs/cdnImage";
@@ -571,9 +572,9 @@ const ListingForm: React.FC<{
                 ))}
               </View>
 
-              <View style={styles.switchRow}>
+              <SwitchLine style={styles.switchRow}>
                 <Text style={styles.switchLabel}>{t("stores.podToggle")}</Text>
-                <CustomSwitch
+                <CustomSwitch accessibilityLabel={t("stores.podToggle")}
                   value={isPod}
                   onValueChange={(v) => {
                     setIsPod(v);
@@ -583,7 +584,7 @@ const ListingForm: React.FC<{
                     }
                   }}
                 />
-              </View>
+              </SwitchLine>
 
               {isPod && (
                 <>
@@ -620,13 +621,13 @@ const ListingForm: React.FC<{
               )}
 
               {!isPod && (
-              <View style={styles.switchRow}>
+              <SwitchLine style={styles.switchRow}>
                 <Text style={styles.switchLabel}>{t("stores.digitalItem")}</Text>
-                <CustomSwitch
+                <CustomSwitch accessibilityLabel={t("stores.digitalItem")}
                   value={isDigital}
                   onValueChange={setIsDigital}
                 />
-              </View>
+              </SwitchLine>
               )}
 
               {!isDigital && !isPod && (
@@ -1187,7 +1188,7 @@ const styles = StyleSheet.create({
   rowTitle: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "600" },
   rowMeta: { color: "#A1A1AA", fontSize: 12, marginTop: 3, textTransform: "capitalize" },
 
-  menuTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", marginBottom: 6 },
+  menuTitle: { color: "#FFFFFF", fontSize: 18, lineHeight: 24, fontWeight: "700", marginBottom: 6 },
   menuRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 },
   menuText: { color: "#FFFFFF", fontSize: 15, fontWeight: "500" },
   menuCancel: {
@@ -1214,7 +1215,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
-  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "700" },
+  sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
 
   bannerPick: {
     width: "100%",

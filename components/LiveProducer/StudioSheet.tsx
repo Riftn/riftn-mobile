@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import SoundPanel from "./SoundPanel";
 import { liveSoundModesSupported } from "../../modules/media-bridge";
 import type { PhoneStudio } from "../../hooks/usePhoneStudio";
@@ -108,7 +109,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, shareId = nu
       >
         <SheetGlass />
         <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-white text-base font-semibold">{t("studioDeck.phone.title")}</Text>
+          <Text className="text-white text-lg font-bold">{t("studioDeck.phone.title")}</Text>
           <TouchableOpacity
             onPress={onClose}
             activeOpacity={0.8}
@@ -254,14 +255,14 @@ function SourcesPanel({ studio }: { studio: PhoneStudio }) {
             <Image source={{ uri: image.uri }} className="w-14 h-14 rounded-lg mr-3" resizeMode="contain" />
             <View className="flex-1">
               <Text className="text-white text-sm font-semibold">{t("studioDeck.sources.image")}</Text>
-              <View className="flex-row items-center mt-1">
+              <SwitchLine className="flex-row items-center mt-1">
                 <Text className="text-white/60 text-xs mr-2">{t("studioDeck.sources.show")}</Text>
                 <CustomSwitch
                   value={image.visible}
                   onValueChange={studio.setImageVisible}
                   accessibilityLabel={t("studioDeck.sources.show")}
                 />
-              </View>
+              </SwitchLine>
             </View>
             <TouchableOpacity
               onPress={studio.removeImage}
@@ -302,7 +303,7 @@ function SourcesPanel({ studio }: { studio: PhoneStudio }) {
 function WidgetsPanel({ studio }: { studio: PhoneStudio }) {
   const { t } = useTranslation();
   return (
-    <View className="flex-row items-center">
+    <SwitchLine className="flex-row items-center">
       <View className="flex-1 pr-3">
         <Text className="text-white text-sm font-medium">{t("studioDeck.widgets.title")}</Text>
         <Text className="text-white/50 text-[11px] mt-0.5">{t("studioDeck.widgets.hint")}</Text>
@@ -313,7 +314,7 @@ function WidgetsPanel({ studio }: { studio: PhoneStudio }) {
         disabled={!studio.widgetsAvailable || studio.widgetsBusy}
         accessibilityLabel={t("studioDeck.widgets.title")}
       />
-    </View>
+    </SwitchLine>
   );
 }
 

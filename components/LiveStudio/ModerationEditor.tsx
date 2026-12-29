@@ -9,6 +9,7 @@ import React, { useEffect, useState } from "react";
 import LoadErrorState from "../ui/LoadErrorState";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,10 +40,10 @@ const nameOf = (p: StreamModerationPerson) => personName(p);
 
 function Row({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <View className="flex-row items-center justify-between gap-4">
+    <SwitchLine className="flex-row items-center justify-between gap-4">
       <Text className="flex-1 text-white text-sm font-medium">{label}</Text>
-      <CustomSwitch value={value} onValueChange={onChange} />
-    </View>
+      <CustomSwitch accessibilityLabel={label} value={value} onValueChange={onChange} />
+    </SwitchLine>
   );
 }
 

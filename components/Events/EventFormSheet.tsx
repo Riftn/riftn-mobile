@@ -16,6 +16,7 @@ import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { DhbCoin } from "../common/DhbCoin";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useUser } from "../../context/AuthContext";
@@ -405,20 +406,20 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
 
           {!editing && (
             <>
-              <View style={styles.toggleRow}>
+              <SwitchLine style={styles.toggleRow}>
                 <Icon name={isPrivate ? "Lock" : "Globe"} size={16} color="#A1A1AA" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.toggleTitle}>{t("events.privateEvent")}</Text>
                   <Text style={styles.faint}>{t("events.privateEventHint")}</Text>
                 </View>
                 <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} accessibilityLabel={t("events.privateEvent")} />
-              </View>
+              </SwitchLine>
               {DIGITAL_PURCHASES_ENABLED && (
-                <View style={styles.toggleRow}>
+                <SwitchLine style={styles.toggleRow}>
                   <DhbCoin size={16} />
                   <Text style={[styles.toggleTitle, { flex: 1 }]}>{t("events.chargeEntryFee")}</Text>
                   <CustomSwitch value={hasFee} onValueChange={setHasFee} accessibilityLabel={t("events.chargeEntryFee")} />
-                </View>
+                </SwitchLine>
               )}
               {hasFee && (
                 <View>

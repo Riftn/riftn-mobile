@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   },
   grabWrap: { alignItems: "center", paddingBottom: 8 },
   grab: { width: 36, height: 4, borderRadius: 2 },
-  title: { fontSize: 16, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
+  title: { fontSize: 18, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   rowIcon: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   rowText: { flex: 1, minWidth: 0, gap: 2 },

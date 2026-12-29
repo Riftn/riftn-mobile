@@ -12,6 +12,7 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, StyleSheet, Image 
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../../ui/CustomSwitch";
+import SwitchLine from "../../ui/SwitchLine";
 import { useWalletAddress } from "../../../hooks/useCommunityAdmin";
 import { DEHUB_TOKEN_BY_CHAIN, HOLDER_GATE_CHAINS, holderGateOf, isDehubToken, readTokenMeta, setHolderGate } from "../../../libs/holder-gate";
 
@@ -85,12 +86,12 @@ export function HoldersTab({ community, onSaved }: { community: Community; membe
   return (
     <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 16 }} keyboardShouldPersistTaps="handled">
       <View style={styles.card}>
-        <View className="flex-row items-center justify-between gap-3">
+        <SwitchLine className="flex-row items-center justify-between gap-3">
           <Text className="flex-1 pr-2 text-white text-sm font-medium">
             {t("communities.holderGate.title", { defaultValue: "Holders only" })}
           </Text>
-          <CustomSwitch value={enabled} onValueChange={toggle} disabled={saving} />
-        </View>
+          <CustomSwitch accessibilityLabel={t("communities.holderGate.title", { defaultValue: "Holders only" })} value={enabled} onValueChange={toggle} disabled={saving} />
+        </SwitchLine>
 
         {enabled && (
           <View>

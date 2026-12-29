@@ -79,7 +79,7 @@ const SubscriptionCreditsPill: React.FC = () => {
             style={{ position: "absolute", right: 16, top: cardTop ?? 0, width: 256 }}
             className="rounded-2xl bg-zinc-950 border border-white/10 p-3"
           >
-            <Text className="mb-3 text-[11px] leading-4 text-zinc-400">
+            <Text className="mb-3 text-xs text-zinc-400">
               {t("credits.canSpendHint", { defaultValue: "What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet." })}
             </Text>
             {/* The balance opens the wallet, where the tokens are listed. */}
@@ -99,7 +99,7 @@ const SubscriptionCreditsPill: React.FC = () => {
                 </View>
                 <View className="items-end">
                   <Text className="text-sm font-semibold text-white">{data.tokens.toLocaleString(undefined, { maximumFractionDigits: 2 })}</Text>
-                  <Text className="text-[11px] text-zinc-500">≈ {usd(data.usd)} USD</Text>
+                  <Text className="text-xs text-zinc-400">≈ {usd(data.usd)} USD</Text>
                 </View>
               </View>
               <View
@@ -112,15 +112,15 @@ const SubscriptionCreditsPill: React.FC = () => {
               <View className="mt-1.5 flex-row items-center justify-between">
                 {total > 0 ? (
                   <>
-                    <Text className="text-[11px] text-zinc-500">
+                    <Text className="text-xs text-zinc-400">
                       {t("credits.percentUsed", { percent: percentUsed })}
                     </Text>
-                    <Text className="text-[11px] text-zinc-500">
+                    <Text className="text-xs text-zinc-400">
                       {t("credits.spentOfTotal", { spent: usd(spent), total: usd(total) })}
                     </Text>
                   </>
                 ) : (
-                  <Text className="text-[11px] text-zinc-500">{t("credits.topUpEmptyHint")}</Text>
+                  <Text className="text-xs text-zinc-400">{t("credits.topUpEmptyHint")}</Text>
                 )}
               </View>
             </TouchableOpacity>

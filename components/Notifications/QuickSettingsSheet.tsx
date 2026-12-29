@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import PrimaryButton from "../ui/PrimaryButton";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import Icon, { type IconName } from "../ui/Icon";
 import { notificationAccentFill } from "./notificationAccent";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -155,22 +156,22 @@ const QuickSettingsSheet: React.FC<QuickSettingsSheetProps> = ({
           {t("notifications.notificationTypes")}
         </Text>
         {ROWS.map((row) => (
-          <View key={row.key} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
+          <SwitchLine key={row.key} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
             <Icon name={row.icon} size={19} color={FG} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 14.5, color: FG }}>{t(row.title)}</Text>
             </View>
-            <CustomSwitch value={prefs.inApp[row.key] !== false} onValueChange={(v) => toggle(row.key, v)} />
-          </View>
+            <CustomSwitch accessibilityLabel={t(row.title)} value={prefs.inApp[row.key] !== false} onValueChange={(v) => toggle(row.key, v)} />
+          </SwitchLine>
         ))}
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
+        <SwitchLine style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }}>
           <Icon name="Lightbulb" size={19} color={FG} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14.5, color: FG }}>{t("creatorTip.setting", "Creator tips")}</Text>
             <Text style={{ fontSize: 12.5, color: MUTED }}>{t("creatorTip.settingDesc", "One short tip a week from your own numbers")}</Text>
           </View>
-          <CustomSwitch value={!!tips.prefs && tips.prefs.pace !== "off"} onValueChange={(on) => tips.setPace(on ? "week" : "off")} />
-        </View>
+          <CustomSwitch accessibilityLabel={t("creatorTip.setting", "Creator tips")} value={!!tips.prefs && tips.prefs.pace !== "off"} onValueChange={(on) => tips.setPace(on ? "week" : "off")} />
+        </SwitchLine>
 
         <TouchableOpacity
           onPress={() => { onClose(); onOpenAllSettings(); }}

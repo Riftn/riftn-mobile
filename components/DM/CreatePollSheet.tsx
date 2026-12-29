@@ -146,7 +146,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
         >
           <DrawerSurface backdropBlurred={backdrop.blurred} />
           {/* Header */}
-          <View className="flex-row items-center justify-between px-4 pt-4 pb-2 border-b border-theme-neutrals-700/50">
+          <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
             <TouchableOpacity
               onPress={onClose}
               className="p-1"
@@ -201,7 +201,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
                 className="flex-row items-center gap-2 mb-2"
               >
                 <View className="flex-1 flex-row items-center border border-white/10 bg-white/5 rounded-xl px-3 py-2.5 gap-2">
-                  <Text className="text-zinc-500 text-xs font-medium w-4">
+                  <Text className="text-zinc-400 text-xs font-medium w-4">
                     {idx + 1}
                   </Text>
                   <TextInput

@@ -124,7 +124,7 @@ function ChatPetBadgeBody({ pet, fontSize, lineHeight, marginLeft }: { pet: Chat
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={72} chomp={chomp} alive />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text className="text-white text-base font-bold" numberOfLines={1}>{pet.name}</Text>
+              <Text className="text-white text-lg font-bold" numberOfLines={1}>{pet.name}</Text>
               <Text className="text-white/70 text-[13px]" style={{ marginTop: 2 }}>{stage} · {mood}</Text>
               {toNext != null && nextStage ? (
                 <Text className="text-white/60 text-xs" style={{ marginTop: 2 }}>

@@ -11,6 +11,7 @@ import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../../ui/CustomSwitch";
+import SwitchLine from "../../ui/SwitchLine";
 import { useWalletAddress } from "../../../hooks/useCommunityAdmin";
 import {
   getGroupBotSettings,
@@ -101,11 +102,11 @@ export function AutoModTab({ community }: { community: Community }) {
   const Toggle = ({ id, title, value, onChange, disabled }: {
     id: string; title: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean;
   }) => (
-    <View className="flex-row items-center gap-3 py-3 border-b border-white/5">
+    <SwitchLine className="flex-row items-center gap-3 py-3 border-b border-white/5">
       <Text className="flex-1 pr-2 text-white text-sm font-medium">{title}</Text>
       {saving === id && <ActivityIndicator size="small" color="#fff" />}
-      <CustomSwitch value={value} onValueChange={onChange} disabled={busy || disabled} />
-    </View>
+      <CustomSwitch accessibilityLabel={title} value={value} onValueChange={onChange} disabled={busy || disabled} />
+    </SwitchLine>
   );
 
   const Chips = ({ options, value, label, onPick, disabled }: {

@@ -9,6 +9,7 @@ import Icon from "../ui/Icon";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { getMySubscriptions, setSubscriptionRenewal, type Subscription } from "../../services/subscription.service";
 import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
@@ -163,7 +164,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
                 ? <Image source={{ uri: getAvatarUrl(recipient.avatarImageUrl, 24) }} className="w-6 h-6 rounded" />
                 : <Icon name="User" size={22} color="#aaa" />}
               <Text className="text-sm text-white" numberOfLines={1}>{recipient.displayName || personName(recipient)}</Text>
-              {!!recipient.displayName && <Text className="text-xs text-white/50" numberOfLines={1}>{personName(recipient)}</Text>}
+              {!!recipient.displayName && <Text className="text-xs text-white/60" numberOfLines={1}>{personName(recipient)}</Text>}
             </View>
           ) : to.trim().length >= 2 ? (
             <Text className="text-xs text-white/60 mt-2">{t("appTokens.errorNoRecipient")}</Text>
@@ -379,7 +380,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
         )}
         {data?.held && <Text className="text-sm text-white/75">{t("banned.held")}</Text>}
         {renewals.data?.filter(s => s.isActive && s.renewalTokens && s.renewalMonths).map(sub => (
-          <View key={sub.id} className="flex-row items-center gap-3">
+          <SwitchLine key={sub.id} className="flex-row items-center gap-3">
             <View className="flex-1">
               <Text className="text-white">{sub.plan?.name} · {shortDay(sub.endDate)}</Text>
               <Text className="text-white/75">{t("subscriptions.renewEvery", {
@@ -388,7 +389,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
             </View>
             <CustomSwitch value={!!sub.autoRenew} disabled={savingRenewal}
               accessibilityLabel={t("subscriptions.renewSetting")} onValueChange={() => void changeRenewal(sub)} />
-          </View>
+          </SwitchLine>
         ))}
         {renewals.isLoadingError && !!data && <LoadErrorState compact onRetry={renewals.refetch} />}
         <Text className="text-[15px] font-semibold text-white">{t("appTokens.history")}</Text>
@@ -402,7 +403,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
         ) : !data ? (
           <LoadErrorState compact onRetry={() => { void refetch(); if (renewals.isLoadingError) void renewals.refetch(); }} />
         ) : (
-          <Text className="text-sm text-white/50">{t("appTokens.noHistory")}</Text>
+          <Text className="text-sm text-white/60">{t("appTokens.noHistory")}</Text>
         )}
       </View>
     </GlassModal>

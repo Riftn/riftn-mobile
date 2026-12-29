@@ -22,6 +22,7 @@ import { systemRingtoneSupported } from "../../modules/call-screen";
 import { KitButton, PageTabs } from "../page/PageKit";
 import { fetchRiftn, waveFor, type SoundCandidate } from "../Post/SoundPickerSheet";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -301,14 +302,14 @@ function RingtoneMaker({ preview, onSave, initialSource }: { preview: Preview; o
             </View>
           </View>
           <View>
-            <View style={[row, styles.toggle]}>
+            <SwitchLine style={[row, styles.toggle]}>
               <Text style={[styles.name, styles.fill, rtl && RTL_ALIGN]}>{t("ringtone.fadeIn")}</Text>
               <CustomSwitch value={fadeIn} onValueChange={setFadeIn} accessibilityLabel={t("ringtone.fadeIn")} />
-            </View>
-            <View style={[row, styles.toggle, styles.hairline]}>
+            </SwitchLine>
+            <SwitchLine style={[row, styles.toggle, styles.hairline]}>
               <Text style={[styles.name, styles.fill, rtl && RTL_ALIGN]}>{t("ringtone.vibrate")}</Text>
               <CustomSwitch value={vibrate} onValueChange={setVibrate} accessibilityLabel={t("ringtone.vibrate")} />
-            </View>
+            </SwitchLine>
           </View>
           <KitButton label={t("ringtone.use")} onPress={() => void confirm()} disabled={busy} />
         </SheetScrollView>

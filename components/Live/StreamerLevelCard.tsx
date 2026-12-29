@@ -179,7 +179,7 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
 
       <GlassModal visible={cardsOpen} onClose={() => setCardsOpen(false)} presentation="bottom" scrollable>
         <View className="px-5 pt-5 pb-2">
-          <Text className="text-white text-base font-semibold">{t("live.progress.cardsTitle")}</Text>
+          <Text className="text-white text-lg font-bold">{t("live.progress.cardsTitle")}</Text>
           <Text className="text-theme-neutrals-400 text-xs mt-1">{t("live.progress.rule")}</Text>
         </View>
         {canSelect && (

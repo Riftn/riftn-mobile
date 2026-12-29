@@ -18,6 +18,7 @@ import { View, Text, TextInput, TouchableOpacity, Pressable, ActivityIndicator }
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
 import CustomSwitch from '../ui/CustomSwitch';
+import SwitchLine from '../ui/SwitchLine';
 import PersonAvatar from '../common/PersonAvatar';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import { SettingsSection, Divider } from './SettingsPrimitives';
@@ -193,7 +194,7 @@ function PermSwitches({
               accessible={false}
               testID={`team-perm-${perm}`}
             >
-              <View className="flex-row items-center py-2.5">
+              <SwitchLine className="flex-row items-center py-2.5">
                 <View className="flex-1 min-w-0 mr-3">
                   <Text className="text-white text-sm font-medium">{title}</Text>
                   <Text className="text-theme-neutrals-400 text-[13px] leading-[18px]">
@@ -208,7 +209,7 @@ function PermSwitches({
                   disabled={disabled}
                   accessibilityLabel={title}
                 />
-              </View>
+              </SwitchLine>
             </TouchableOpacity>
           </React.Fragment>
         );

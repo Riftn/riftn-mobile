@@ -202,7 +202,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
       blurIntensity={30}
     >
       <View style={{ flex: 1 }}>
-        <View className="flex-row items-center justify-between px-5 pt-4 pb-3 border-b border-white/10">
+        <View className="flex-row items-center justify-between px-5 pt-4 pb-1">
           <Text className="text-white font-bold text-lg">
             {isEditing ? t("subscriptions.editPlan") : t("subscriptions.createPlanTitle")}
           </Text>
@@ -265,11 +265,11 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
                 </Text>
               </View>
             </View>
-            <Text className="text-theme-neutrals-500 text-xs mt-1.5">
+            <Text className="text-theme-neutrals-400 text-xs mt-1.5">
               {t("subscriptions.creatorEarnsDirect")}
             </Text>
             {!existingIsUsdPriced && (
-              <Text className="text-theme-neutrals-500 text-xs mt-1.5">
+              <Text className="text-theme-neutrals-400 text-xs mt-1.5">
                 {t("subscriptions.legacyMigrationNote")}
               </Text>
             )}
@@ -334,7 +334,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           </View>
         </SheetScrollView>
 
-        <View className="px-5 pb-6 pt-2 border-t border-white/10">
+        <View className="px-5 pb-6 pt-2">
           <KitButton
             label={isEditing ? t("common.saveChanges") : t("subscriptions.createAndPublish")}
             onPress={handleSave}

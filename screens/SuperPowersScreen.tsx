@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   },
   historyHeaderText: { flex: 1, minWidth: 0 },
   historyTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  historyTitle: { color: systemColors.foreground, fontSize: 18, fontWeight: "600" },
+  historyTitle: { color: systemColors.foreground, fontSize: 18, lineHeight: 24, fontWeight: "700" },
   historyList: { maxHeight: 440 },
   historyListContent: { gap: 8 },
   historyRow: {

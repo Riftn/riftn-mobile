@@ -160,7 +160,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
             activeOpacity={0.7}
             className="items-center py-3 mb-2 mt-1"
           >
-            <Text className="text-theme-neutrals-500 text-sm">
+            <Text className="text-theme-neutrals-400 text-sm">
               {t("onboarding.checklist.dismiss")}
             </Text>
           </TouchableOpacity>

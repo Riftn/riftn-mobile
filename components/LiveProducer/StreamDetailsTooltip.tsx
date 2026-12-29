@@ -88,55 +88,55 @@ const StreamDetailsTooltip: React.FC<StreamDetailsTooltipProps> = ({
                 {streamEntity.title || ''}
               </Text>
               {streamEntity.description ? (
-                <Text className="text-white/70 text-[11px] mt-1.5" style={{ lineHeight: 17 }}>
+                <Text className="text-white/70 text-xs mt-1.5" style={{ lineHeight: 17 }}>
                   {streamEntity.description}
                 </Text>
               ) : null}
               <View className="mt-3">
-                <Text className="text-white/50 text-[11px]">
+                <Text className="text-white/70 text-xs">
                   {t('live.detailsStatus')} <Text className="text-white/70">{streamEntity.status || t('live.detailsUnknown')}</Text>
                 </Text>
                 {streamEntity.playbackId && (
-                  <Text className="text-white/50 text-[11px] mt-1">
+                  <Text className="text-white/70 text-xs mt-1">
                     {t('live.detailsPlaybackId')} <Text className="text-white/70">{truncate(streamEntity.playbackId, 28)}</Text>
                   </Text>
                 )}
                 <View className="mt-1">
                   <View className="flex-row items-center">
-                    <Text className="text-white/50 text-[11px] mr-1">{t('live.detailsKey')}</Text>
+                    <Text className="text-white/70 text-xs mr-1">{t('live.detailsKey')}</Text>
                     {streamKeyLoading ? (
                       <SkeletonBlock style={{ width: 90, height: 9 }} />
                     ) : streamKeyError ? (
-                      <Text className="text-white/70 text-[11px]" numberOfLines={1}>{truncate(streamKeyError, 32)}</Text>
+                      <Text className="text-white/70 text-xs" numberOfLines={1}>{truncate(streamKeyError, 32)}</Text>
                     ) : streamKeyValue && serverUrl ? (
                       <TouchableOpacity
                         onPress={onCopy('key', streamKeyValue)}
                         className="flex-1"
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                       >
-                        <Text className="text-white/70 text-[11px]" numberOfLines={1}>
+                        <Text className="text-white/70 text-xs" numberOfLines={1}>
                           {copiedKey ? t('toasts.copied') : '••••••••••••'}
                         </Text>
                       </TouchableOpacity>
                     ) : (
-                      <Text className="text-white/40 text-[11px]">{t('live.detailsUnavailable')}</Text>
+                      <Text className="text-white/70 text-xs">{t('live.detailsUnavailable')}</Text>
                     )}
                     {!copiedKey && !streamKeyLoading && !streamKeyError && serverUrl && streamKeyValue && <Copy size={14} color="white" />}
                   </View>
                 </View>
                 {streamEntity.livepeerId && (
-                  <Text className="text-white/50 text-[11px] mt-1">
+                  <Text className="text-white/70 text-xs mt-1">
                     {t('live.detailsLivepeerId')} <Text className="text-white/70">{truncate(streamEntity.livepeerId, 28)}</Text>
                   </Text>
                 )}
                 {serverUrl && streamKeyValue && !streamKeyLoading && !streamKeyError && <View className="mt-2 flex-row items-center">
-                  <Text className="text-white/50 text-[11px] mr-1">{_copy("copy.8d6f0c73fbaf", { defaultValue: "RTMP:" })}</Text>
+                  <Text className="text-white/70 text-xs mr-1">{_copy("copy.8d6f0c73fbaf", { defaultValue: "RTMP:" })}</Text>
                   <TouchableOpacity
                     onPress={onCopy('server', serverUrl)}
                     className="flex-1"
                     hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                   >
-                    <Text className="text-white/70 text-[11px]" numberOfLines={1}>
+                    <Text className="text-white/70 text-xs" numberOfLines={1}>
                       {copiedServer ? t('toasts.copied') : truncate(serverUrl, 40)}
                     </Text>
                   </TouchableOpacity>

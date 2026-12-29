@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../../ui/GlassModal";
 import Icon from "../../ui/Icon";
 import CustomSwitch from "../../ui/CustomSwitch";
+import SwitchLine from "../../ui/SwitchLine";
 import {
   ADMIN_RIGHTS,
   DEFAULT_ADMIN_PERMISSIONS,
@@ -209,7 +210,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
             {ADMIN_RIGHTS.map((right) => {
               const locked = lockedRights[right.key];
               return (
-                <View
+                <SwitchLine
                   key={right.key}
                   className="flex-row items-center gap-3 py-3 border-b border-white/5"
                 >
@@ -237,7 +238,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
                       </Text>
                     ) : null}
                   </View>
-                  <CustomSwitch
+                  <CustomSwitch accessibilityLabel={t(`communities.manage.rights.${right.labelKey}`, { defaultValue: RIGHT_COPY[right.key].label, })}
                     value={locked ? false : permissions[right.key] === true}
                     onValueChange={(next) =>
                       setPermissions((prev) => {
@@ -248,7 +249,7 @@ export function AdminRightsSheet({ community, membership, target, visible, onClo
                     }
                     disabled={locked || busy}
                   />
-                </View>
+                </SwitchLine>
               );
             })}
 

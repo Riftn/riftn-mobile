@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import SwitchLine from '../components/ui/SwitchLine';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -50,14 +51,14 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
   const alive = toggle.isPending ? !!toggle.variables : !!data?.sentient;
   const state = data?.sentient && data.home ? t(data.status === 'asleep' ? 'agents.life.asleep' : 'agents.life.awake', { home: data.home }) : null;
   return <View style={styles.panel}>
-    <View style={styles.header}>
+    <SwitchLine style={styles.header}>
       <View style={styles.name}>
         <Text style={styles.title}>{t('agents.life.title')}</Text>
         <SettingInfoButton label={t('agents.life.title')} info={t('agents.life.help')} />
       </View>
       <CustomSwitch value={alive} disabled={life.isLoading || toggle.isPending} accessibilityLabel={t('agents.life.title')}
         onValueChange={value => toggle.mutate(value)} />
-    </View>
+    </SwitchLine>
     {toggle.isPending && toggle.variables && !data?.has_persona && <Text style={styles.text}>{t('agents.life.starting')}</Text>}
     {toggle.error && <Text accessibilityRole="alert" style={styles.error}>{errorLine(toggle.error)}</Text>}
     {data?.sentient && data.daily && <Text style={styles.text}>{t('agents.life.daily', { defaultValue: 'Posts today: {{posts}} · Daily target: {{target}}', ...data.daily })}</Text>}

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
 import ConfirmModal from "../common/ConfirmModal";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { SettingInfoButton } from "../Settings/SettingsPrimitives";
 import { KitButton, PageSection } from "../page/PageKit";
 import { TokenLimit } from "./ConnectionControls";
@@ -121,13 +122,13 @@ export default function PlugIn() {
           const never = chatgpt && (item.id === "pay" || item.id === "gpu");
           const note = never ? t("plugIn.notInChatgpt") : item.id === "pay" && pays && limit > 0 ? t("plugIn.spentOf", { spent: formatCount(connection?.spent_today ?? 0), limit: formatCount(limit) }) : "";
           return (
-            <View key={item.id} style={[styles.row, index > 0 && styles.line]}>
+            <SwitchLine key={item.id} style={[styles.row, index > 0 && styles.line]}>
               <View style={styles.fill}>
                 <Text style={styles.label}>{t(LABEL[item.id])}</Text>
                 {!!note && <Text style={styles.small}>{note}</Text>}
               </View>
               <CustomSwitch value={!never && isOn(item, held)} disabled={!connection || never || busy} accessibilityLabel={t(LABEL[item.id])} onValueChange={(on) => flip(item, on)} />
-            </View>
+            </SwitchLine>
           );
         })}
         {connection && pays && !chatgpt && (

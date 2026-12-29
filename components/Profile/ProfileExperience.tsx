@@ -99,7 +99,7 @@ export default function ProfileExperience({ experience }: { experience?: unknown
 
       <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" scrollable>
         <View className="px-5 pt-5 pb-3">
-          <Text className="text-white text-base font-semibold">{t("experience.title", { defaultValue: "Experience" })}</Text>
+          <Text className="text-white text-lg font-bold">{t("experience.title", { defaultValue: "Experience" })}</Text>
         </View>
         <View className="mb-5 px-5">
           {list.map((entry, index) => {

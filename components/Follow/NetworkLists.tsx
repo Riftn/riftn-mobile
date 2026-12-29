@@ -304,7 +304,7 @@ function NetworkLists({
           ) : null}
           <GlassModal visible={addOpen} onClose={() => setAddOpen(false)} presentation="bottom" maxHeight="70%" scrollable>
             <View className="pb-4">
-              <Text className="text-white text-[17px] font-semibold px-4 pt-2 pb-3" numberOfLines={1}>{t("network.addSelectedToList", { count: selected.length })}</Text>
+              <Text className="text-white text-lg font-bold px-4 pt-2 pb-3" numberOfLines={1}>{t("network.addSelectedToList", { count: selected.length })}</Text>
               {groups.filter((g) => g.id !== open.id).length === 0 ? (
                 <Text className="text-theme-neutrals-400 text-[13px] px-4 py-3">{t("network.noOtherLists")}</Text>
               ) : groups.filter((g) => g.id !== open.id).map((g) => (
@@ -389,7 +389,7 @@ function NetworkLists({
       <GlassModal visible={!!optionsFor} onClose={closeOptions} onBack={optionsView !== "menu" ? () => setOptionsView("menu") : undefined} presentation="bottom" maxHeight="70%" scrollable>
         {optionsFor ? (
           <View className="pb-4">
-            <Text className="text-white text-[17px] font-semibold px-4 pt-2 pb-3" numberOfLines={1}>{labelOf(optionsFor)}</Text>
+            <Text className="text-white text-lg font-bold px-4 pt-2 pb-3" numberOfLines={1}>{labelOf(optionsFor)}</Text>
             {optionsView === "menu" ? (
               <>
                 {optionsFor.id !== FAVORITES_GROUP_ID ? (

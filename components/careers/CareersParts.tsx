@@ -183,5 +183,5 @@ const styles = StyleSheet.create({
   choice: { minHeight: 36, justifyContent: "center", paddingHorizontal: 12, borderWidth: 1 },
   choiceLabel: { fontSize: 13, fontWeight: "600" },
   sheet: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 },
-  sheetTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "600" },
+  sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
 });

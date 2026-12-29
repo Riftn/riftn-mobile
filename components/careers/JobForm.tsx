@@ -3,6 +3,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { KitButton } from "../page/PageKit";
 import { employmentLabel, jobProblem, workplaceLabel } from "../../libs/careers";
 import { EMPLOYMENTS, WORKPLACES, type JobDraft } from "../../services/careers.service";
@@ -45,13 +46,13 @@ export function JobForm({ company, slug, job, onChange, onSubmit, onCancel, savi
       />
       <JobPicture job={job} company={company} onChange={(imageUrl) => set({ imageUrl })} />
       {canSkipVideo ? (
-        <View style={careersStyles.row}>
+        <SwitchLine style={careersStyles.row}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={careersStyles.label}>{t("careers.interviewTitle")}</Text>
             <Text style={careersStyles.muted}>{t("careers.skipVideo")}</Text>
           </View>
           <CustomSwitch value={job.riftnInterview} onValueChange={(riftnInterview: boolean) => set({ riftnInterview })} accessibilityLabel={t("careers.interviewTitle")} />
-        </View>
+        </SwitchLine>
       ) : (
         <Text style={careersStyles.muted}>{t("careers.mustInterview")}</Text>
       )}

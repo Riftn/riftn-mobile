@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   initial: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(128,128,128,0.35)" },
   initialText: { fontSize: 12, fontWeight: "700" },
   sheetHead: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
-  sheetTitle: { fontSize: 16, fontWeight: "700" },
+  sheetTitle: { fontSize: 18, fontWeight: "700" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingHorizontal: 16, paddingVertical: 7 },
   rank: { minWidth: 18, fontSize: 12, fontWeight: "700", opacity: 0.6, fontVariant: ["tabular-nums"] },
   who: { flex: 1, minWidth: 0 },

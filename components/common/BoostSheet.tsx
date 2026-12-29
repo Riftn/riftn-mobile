@@ -257,7 +257,7 @@ export default function BoostSheet({
               </View>
               <View className="items-end">
                 <Text className="text-lg font-semibold text-white">{status.minutesPerBoost}</Text>
-                <Text className="text-xs text-zinc-500">{t("superpowers.minutesUnit")}</Text>
+                <Text className="text-xs text-zinc-400">{t("superpowers.minutesUnit")}</Text>
               </View>
             </View>
 
@@ -281,7 +281,7 @@ export default function BoostSheet({
                     >
                       <SuperPowerIcon power={booking.power} style={{ width: 24, height: 24 }} />
                       <Text className="min-w-0 flex-1 text-[13px] leading-snug text-white">{line}</Text>
-                      <Text className="text-[11px] text-zinc-400">{formatShortAgo(booking.startsAt)}</Text>
+                      <Text className="text-xs text-zinc-400">{formatShortAgo(booking.startsAt)}</Text>
                       {booking.signalDeliveryStatus === "sent" && (
                         <Icon name="Check" size={13} color="#4ADE80" />
                       )}
@@ -311,7 +311,7 @@ export default function BoostSheet({
                           <Icon name="Check" size={13} color="#F4F4F5" />
                         )}
                       </View>
-                      <Text className="text-xs text-zinc-500">
+                      <Text className="text-xs text-zinc-400">
                         {power.blockedReason || power.summary}
                       </Text>
                     </View>
@@ -367,7 +367,7 @@ export default function BoostSheet({
                 more often, so what is bought is a window plus a share of voice
                 — never sole possession of the top of the feed. */}
             {chosen !== "signal_flare" && (
-              <Text className="text-xs text-zinc-500">
+              <Text className="text-xs text-zinc-400">
                 {t("superpowers.rotationNote")}
               </Text>
             )}

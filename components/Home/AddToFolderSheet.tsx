@@ -32,6 +32,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
+import SwitchLine from "../ui/SwitchLine";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import {
@@ -430,13 +431,13 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
                     maxLength={200}
                     returnKeyType="done"
                   />
-                  <View style={styles.publicRow}>
+                  <SwitchLine style={styles.publicRow}>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.publicTitle}>{t("bookmarks.playlist.makePublic")}</Text>
                       <Text style={styles.publicHint}>{t("bookmarks.playlist.makePublicHint")}</Text>
                     </View>
-                    <CustomSwitch value={newFolderPublic} onValueChange={setNewFolderPublic} />
-                  </View>
+                    <CustomSwitch accessibilityLabel={t("bookmarks.playlist.makePublic")} value={newFolderPublic} onValueChange={setNewFolderPublic} />
+                  </SwitchLine>
                   <View style={styles.formButtons}>
                     <TouchableOpacity
                       onPress={() => setShowCreateForm(false)}
