@@ -49,6 +49,13 @@ export function featurePromptFields(prompt: string, title = '', device = '') {
   };
 }
 
+const BROKEN = /\b(?:bugs?|buggy|broken|glitch\w*|crash\w*|error|stuck|freez\w*|frozen|laggy|(?:please|can you|could you|pls) fix|fix (?:this|it|the)|(?:does ?n[o']?t|is ?n[o']?t|not|stopped|never|won'?t|can(?:no|')t) (?:work|load|open|play|show|sav|updat|send)\w*|(?:is|are|went) missing)\b/i;
+
+/** What a prompt is about when its writer picked nothing. They can change it under Edit. */
+export function featurePromptCategory(prompt: string): 'bug_fix' | 'new_feature' {
+  return BROKEN.test(prompt.replace(/\u2019/g, "'")) ? 'bug_fix' : 'new_feature';
+}
+
 /** Keep wallet-only rows separate from the public lists and their caches. */
 export function promptSection(status: string) {
   switch (status) {

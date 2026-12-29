@@ -56,6 +56,8 @@ import { getSenderUser } from "../../services/dm/dm.types";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import DehubLinkCard from "../common/DehubLinkCard";
 import LinkedText from "../common/LinkedText";
+import { SoloEmoji } from "./SoloEmoji";
+import { soloEmoji } from "../../libs/solo-emoji";
 import PublicChatQuoteCard, { readPublicQuote } from "./PublicChatQuoteCard";
 import { useChatTextScale } from "../../hooks/useAppPrefs";
 import MomentReplyPreview from "./MomentReplyPreview";
@@ -944,9 +946,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   ), [timeStr, isMine, message.isRead, message.encrypted, message, isUploadFailed, t]);
 
 
+  const bigEmoji = msgType === "msg" && hasText && mediaItems.length === 0 && !encMedia && !isMarker && !ownPrivatePhoto && !publicQuote
+    && !momentReply && !message.undecryptable && !isPaidMsg && !translated ? soloEmoji(bodyContent) : null;
   // Beside the words only when the bubble is nothing but words. Cards, photos and
   // right-to-left lines (which end on the left) keep their own line under them.
-  const ticksInline = isMine && hasText && mediaItems.length === 0 && !encMedia && !isVoice && !isMarker
+  const ticksInline = !bigEmoji && isMine && hasText && mediaItems.length === 0 && !encMedia && !isVoice && !isMarker
     && !ownPrivatePhoto && !publicQuote && !momentReply && !sharedLink && !translationStatus && !message.undecryptable
     && assetRefs.length === 0 && assistantActions.length === 0 && !isPaidMsg && !isUploadFailed
     && !/https?:\/\/|[\u0590-\u08FF]/i.test(translated ?? assetDisplayText ?? "");
@@ -983,16 +987,16 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     (viewOnceForMe && (mediaItems.some((m) => m.kind === "image") || encMedia?.kind === "image"));
   const isMediaOnly = (mediaItems.length > 0 || encVisual) && !hasText && !isVoice && !isOpenTimerTile && !isMarker;
   // Media-only paid msgs need a background for PaymentBadge; plain media-only don't
-  const activeBubbleBg = isMediaOnly
+  const activeBubbleBg = bigEmoji ? "" : isMediaOnly
     ? (isPaidMsg
         ? bubbleBg + " overflow-hidden"  // full bubble bg for payment badge area
         : `rounded-[18px] ${tailCorner}${topCorner} overflow-hidden`)
     : bubbleBg;
-  const plainFill = !isMediaOnly || isPaidMsg
+  const plainFill = bigEmoji ? undefined : !isMediaOnly || isPaidMsg
     ? (isMine ? (mineColor ? { backgroundColor: mineColor } : GLOBAL_MINE_FILL) : GLOBAL_THEIRS_FILL)
     : undefined;
   // Colourful: yours in the violet gradient, theirs indigo glass with a violet rim.
-  const colourfulBubble = bubbleTheme.themeChoice === COLOURFUL && (!isMediaOnly || isPaidMsg);
+  const colourfulBubble = bubbleTheme.themeChoice === COLOURFUL && !bigEmoji && (!isMediaOnly || isPaidMsg);
   const bubbleFill = colourfulBubble
     ? (isMine ? { backgroundColor: mineColor || "#7A4CFF" } : { backgroundColor: CF_THEM_BG, borderWidth: 1, borderColor: CF_THEM_LINE })
     : plainFill;
@@ -1503,7 +1507,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             })()}
 
             {/* Shared Riftn link — rich preview card that opens it on tap */}
-            {publicQuote ? (
+            {bigEmoji ? (
+              <SoloEmoji emoji={bigEmoji} />
+            ) : publicQuote ? (
               <View>
                 <PublicChatQuoteCard quote={publicQuote} text={translated ?? (bodyContent ?? "")} isMine={isMine} onLongPress={handleLongPress} fontSize={15 * textScale} />
                 {translationStatus}

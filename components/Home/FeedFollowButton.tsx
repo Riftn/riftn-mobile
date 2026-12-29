@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { followStatusOptions } from "../../hooks/useSearchFollowState";
 import { usePostForSale } from "../../hooks/usePostForSale";
+import { usePostNftListing } from "../../hooks/usePostNftListing";
 import { useProfileFeedSource } from "../../libs/profileFeedOrigin";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { followUser } from "../../services/user.service";
@@ -51,7 +52,8 @@ function FollowIcon({ address, name, size, color, pad, shopTokenId, dotsSpace, i
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
   const { data: status } = useQuery({ ...followStatusOptions(viewer, address), staleTime: STATUS_STALE_MS });
-  const forSale = !!usePostForSale(shopTokenId);
+  const inFractions = !!usePostForSale(shopTokenId);
+  const forSale = !!usePostNftListing(shopTokenId) || inFractions;
   const endSpace = boosted || forSale ? iconSpace : dotsSpace;
   const [ticked, setTicked] = useState(false);
   const busy = useRef(false);

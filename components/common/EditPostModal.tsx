@@ -9,7 +9,7 @@ import { CC_LICENSE_NAMES, POST_LICENSES, parsePostLicense, type PostLicense } f
  * pinned to the bottom of the sheet and ride above the keyboard.
  */
 import { normalizeCategoryName } from "../../libs/strings.util";
-import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, MATURE_CONTENT_ENABLED } from "../../config/storefront";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -27,7 +27,6 @@ import {
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
 import Icon, { type IconName } from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
-import { featureInputScrollOffset } from "../../libs/feature-prompt";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Reanimated, { FadeIn } from "react-native-reanimated";
 import { KitButton, useKitColors } from "../page/PageKit";
@@ -39,7 +38,10 @@ import CategoryDrawer from "../Upload/CategoryDrawer";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import * as ImagePicker from "expo-image-picker";
 import { ensureMediaLibraryPermission } from "../../libs/permissions.util";
-import { editPost, getCategoriesCached, replaceVideoFile, type ShopLink } from "../../services/nft.service";
+import { useNavigation } from "@react-navigation/native";
+import { useQuery } from "@tanstack/react-query";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import { editPost, getNFT, getCategoriesCached, replaceVideoFile, type ShopLink } from "../../services/nft.service";
 import { pickWithVideoExport } from "../../libs/video-pick-export";
 import { getPostQuota } from "../../services/post-quota.service";
 import { BASE_POST_TEXT_CHARS, formatCharCount, postTextLimit } from "../../libs/post-text-limit";
@@ -274,32 +276,24 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
 
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
-  const titleRef = useRef<TextInput>(null);
-  const contentRef = useRef<View>(null!);
-  const viewportHeight = useRef(0);
   const scrollOffset = useRef(0);
+  const barHeight = useRef(63);
+  /** Where the finger last touched the list: the line being edited. */
+  const touchedAt = useRef<number | null>(null);
 
-  // GlassModal already fits the sheet above the iOS keyboard. Measure in
-  // list coordinates so the pinned header and Save bar are both excluded.
-  const revealEditField = useCallback(() => {
-    if (Platform.OS !== "ios" || !Keyboard.isVisible()) return;
-    const input = titleRef.current?.isFocused() ? titleRef.current : descriptionRef.current;
-    const content = contentRef.current;
-    if (!content || !input?.isFocused() || !viewportHeight.current) return;
-    const start = scrollOffset.current;
-    input.measureLayout(content, (_x, y, _width, height) => {
-      if (!height || !input.isFocused() || !Keyboard.isVisible() || contentRef.current !== content) return;
-      if (start !== scrollOffset.current) return;
-      const offset = featureInputScrollOffset(start, viewportHeight.current, y, height);
-      if (Math.abs(offset - start) > 1) scrollRef.current?.scrollTo({ y: offset, animated: false });
-    }, () => {});
-  }, []);
-
+  // The sheet gets shorter when the keyboard opens. Move the list once, and
+  // only as far as it takes to keep the touched line above Cancel and Save.
+  // Lining the whole field up fought with iOS following the cursor: a long
+  // description jumped to its end and back.
   useEffect(() => {
     if (!visible) return;
-    const sub = Keyboard.addListener("keyboardDidShow", () => {
-      if (Platform.OS === "ios" && (titleRef.current?.isFocused() || descriptionRef.current?.isFocused())) {
-        revealEditField();
+    const sub = Keyboard.addListener("keyboardDidShow", (event) => {
+      const y = touchedAt.current;
+      touchedAt.current = null;
+      if (Platform.OS === "ios") {
+        if (y === null) return;
+        const hidden = y + 28 - (event.endCoordinates.screenY - barHeight.current);
+        if (hidden > 0) scrollRef.current?.scrollTo({ y: scrollOffset.current + hidden, animated: true });
         return;
       }
       const input = (TextInput as any).State?.currentlyFocusedInput?.();
@@ -308,9 +302,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     return () => {
       sub.remove();
       scrollOffset.current = 0;
-      viewportHeight.current = 0;
     };
-  }, [visible, revealEditField]);
+  }, [visible]);
 
   // Fill the fields once, when the editor opens on a post. Re-running this on
   // every prop change put the switches back while they were being changed:
@@ -567,8 +560,6 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       {initialTitle || alwaysShowTitle ? (
         <Field label={t("work.fields.title")} count={title.length >= 112 ? `${title.length}/140` : undefined}>
           <TextInput
-            ref={titleRef}
-            onFocus={revealEditField}
             value={title}
             onChangeText={(t) => titleMentions.handleChangeText(t.slice(0, 140))}
             onSelectionChange={titleMentions.handleSelectionChange}
@@ -600,7 +591,6 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         <Field label={t("work.fields.description")} count={description.length >= descriptionMax * 0.8 ? `${formatCharCount(description.length)}/${formatCharCount(descriptionMax)}` : undefined}>
           <TextInput
             ref={descriptionRef}
-            onFocus={revealEditField}
             value={description}
             onChangeText={(t) => descMentions.handleChangeText(t.slice(0, descriptionMax))}
             onBlur={hideDescriptionSelectionMenu}
@@ -746,6 +736,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         icon="ShoppingBag"
         onPress={() => setShopSheetVisible(true)}
       />
+      {visible && tokenId != null && DIGITAL_PURCHASES_ENABLED ? <MintRow tokenId={tokenId} disabled={busy} onLeave={onClose} /> : null}
       {/* Replace the file behind the post. Same link, views and comments. */}
       {canReplaceVideo ? (
         <LinkRow
@@ -807,19 +798,13 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         )}>
           <SheetScrollView
             ref={scrollRef}
-            innerViewRef={contentRef}
             onScroll={event => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
-            onLayout={event => {
-              const height = event.nativeEvent.layout.height;
-              const shrank = height < viewportHeight.current;
-              viewportHeight.current = height;
-              if (shrank) revealEditField();
-            }}
+            onTouchStart={event => { touchedAt.current = event.nativeEvent.pageY; }}
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 16 }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="interactive"
+            keyboardDismissMode="none"
           >
             {/* Each tab fades in where the last one was: nothing jumps. */}
             <Reanimated.View key={tab} entering={FadeIn.duration(160).withInitialValues({ opacity: 0.45 })}>
@@ -828,7 +813,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
           </SheetScrollView>
         </ErrorBoundary>
         {/* Cancel and Save are always here, pinned under the list. */}
-        <View style={[sheetStyles.bar, { borderTopColor: kit.hairline }]}>
+        <View onLayout={event => { barHeight.current = event.nativeEvent.layout.height; }} style={[sheetStyles.bar, { borderTopColor: kit.hairline }]}>
           <KitButton variant="quiet" label={t("common.cancel")} onPress={close} disabled={busy} style={{ flex: 1 }} />
           {/* Save in the theme's accent, like the active tab: on the glass
               themes the plain primary is the same glass as Cancel. */}
@@ -1023,6 +1008,23 @@ function SwitchRow({
       </Pressable>
       <Hairline />
     </>
+  );
+}
+
+/** Puts a post that is not on-chain yet there, whichever device it was posted from. */
+function MintRow({ tokenId, disabled, onLeave }: { tokenId: number | string; disabled: boolean; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+  const id = String(tokenId);
+  const { data: post } = useQuery({
+    queryKey: ["post-info", id],
+    queryFn: async () => (await getNFT(id)).result as any,
+    staleTime: 60_000,
+  });
+  if (post?.status !== "signed") return null;
+  return (
+    <LinkRow title={t("postInfo.mintPost")} icon="Coins" disabled={disabled}
+      onPress={() => { onLeave(); navigation.navigate(ScreenNames.PostInfo, { tokenId: id, mint: true }); }} />
   );
 }
 

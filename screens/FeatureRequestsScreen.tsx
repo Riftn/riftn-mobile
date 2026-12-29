@@ -94,7 +94,7 @@ import { useComposeTranslate, languageLabel } from "../hooks/useComposeTranslate
 import LanguageSelectModal from "../components/Settings/LanguageSelectModal";
 import type { DraftSetter } from "../hooks/useDraftState";
 import { localFileSize } from "../libs/storage-upload";
-import { requestCommentScroll, featureInputScrollOffset, postedCommentShift, promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
+import { requestCommentScroll, featureInputScrollOffset, postedCommentShift, promptSection, featurePromptCategory, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
 import { optionalSkia } from "../libs/skia";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import { theme } from "../theme";
@@ -1006,7 +1006,7 @@ const PromptComposer: React.FC<{
   const { t } = useTranslation();
   const { skin } = useAppTheme();
   const [description, setDescription] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:description", "");
-  const [category, setCategory] = useState<FeatureCategory>("new_feature");
+  const [category, setCategory] = useState<FeatureCategory | null>(null);
   const [isPrivate, setIsPrivate] = useState(false);
   const [attachments, setAttachments] = useState<FeatureAttachment[]>([]);
   const [markupIndex, setMarkupIndex] = useState<number | null>(null);
@@ -1016,7 +1016,7 @@ const PromptComposer: React.FC<{
   const inputRef = React.useRef<TextInput>(null);
   React.useEffect(() => { if (focusRequest) inputRef.current?.focus(); }, [focusRequest]);
   React.useEffect(() => {
-    setCategory(bugReportFocus ? "bug_fix" : "new_feature");
+    setCategory(bugReportFocus ? "bug_fix" : null);
   }, [bugReportFocus]);
   const { isSignedIn, needsUsername } = useAuthState();
   const user = useUser();
@@ -1063,10 +1063,10 @@ const PromptComposer: React.FC<{
     try {
       await onSubmit({
         ...featurePromptFields(prompt),
-        category, attachments, isPrivate,
+        category: category ?? featurePromptCategory(description), attachments, isPrivate,
       });
       setDescription.complete(description, "");
-      setAttachments([]); setCategory("new_feature");
+      setAttachments([]); setCategory(null);
     } catch { /* Keep the prompt and attachments available for retry. */ }
   };
 

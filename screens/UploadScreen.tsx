@@ -163,6 +163,7 @@ import { isPaintingFile } from "../libs/painting/engine";
 import FreeImagesSheet, { type FreeImagePick } from "../components/Upload/FreeImagesSheet";
 import type { SavedPainting } from "../components/Upload/paintingSkia";
 import EmojiSheet from "../components/Upload/EmojiSheet";
+import GifPicker from "../components/DM/GifPicker";
 import WhenOpened from "../components/ui/WhenOpened";
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import type { UploadPayload, UploadStage, PickedAudio } from "../hooks/useUploadPost";
@@ -772,6 +773,7 @@ export default function UploadScreen() {
   // until the post goes out or the writer types over it.
   const [draftTranslation, setDraftTranslation] = useState<{ original: string; translated: string; from: string | null } | null>(null);
   const [showEmojiSheet, setShowEmojiSheet] = useState(false);
+  const [showGifs, setShowGifs] = useState(false);
   /** Caret position in the body input, so emoji land where the cursor is. */
   const {
     selectionRef: bodySelectionRef, hasSelection: bodyHasSelection,
@@ -1086,6 +1088,7 @@ export default function UploadScreen() {
   // stream's cover. A video or an audio clip is a post, not a preview.
   const showLiveButton =
     isLiveMode || (!pickedVideo && !pickedAudio && !isAudioRecording);
+  const showGifButton = !isLiveMode && !isStageMode && !articleMode && !comicMode && !pickedVideo && !pickedAudio && !isAudioRecording && pickedImages.length < imageLimit;
   // A poll can ride on any post: text, photos or a video (same as web).
   const showPollButton = !isLiveMode && !isStageMode && !articleMode && !comicMode;
 
@@ -2826,6 +2829,22 @@ export default function UploadScreen() {
     void adoptImageAssets([{ ...image, type: "image", assetId: null } as unknown as PickedAsset]);
     if (credit) setBodyText((prev) => (prev.includes(credit) ? prev : prev ? `${prev}\n\n${credit}` : credit));
   }, [adoptImageAssets, freeImagesTarget, setArticleCover, setBodyText]);
+
+  /** A GIF joins the post as a picture that keeps moving. */
+  const handleGifPick = useCallback(async (url: string) => {
+    setShowGifs(false);
+    try {
+      const target = `${FileSystem.cacheDirectory}post-gif-${Date.now()}.gif`;
+      const res = await FileSystem.downloadAsync(url, target);
+      if (res.status < 200 || res.status >= 300) throw new Error(`gif ${res.status}`);
+      const size = await new Promise<{ width: number; height: number }>((resolve) => {
+        Image.getSize(res.uri, (width, height) => resolve({ width, height }), () => resolve({ width: 0, height: 0 }));
+      });
+      await adoptImageAssets([{ uri: res.uri, ...size, type: "image", mimeType: "image/gif", fileName: target.split("/").pop(), assetId: null } as unknown as PickedAsset]);
+    } catch {
+      toastError(t("freeImages.failed"));
+    }
+  }, [adoptImageAssets, t]);
 
   const handleStudioDone = useCallback((results: StudioResult[]) => {
     setImageEdit(null);
@@ -4579,6 +4598,18 @@ export default function UploadScreen() {
           >
             <Icon name="Smile" size={20} color="#fff" />
           </TouchableOpacity>
+          {showGifButton && (
+            <TouchableOpacity
+              onPress={() => setShowGifs(true)}
+              activeOpacity={0.7}
+              className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              accessibilityRole="button"
+              accessibilityLabel={t("comments.addGif")}
+            >
+              <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}>GIF</Text>
+            </TouchableOpacity>
+          )}
           {(isLiveMode || isStageMode) && !activeIsUploading && (
             <TouchableOpacity
               onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
@@ -5009,6 +5040,10 @@ export default function UploadScreen() {
             onSelect={handleInsertEmoji}
           />
         )}
+      </WhenOpened>
+
+      <WhenOpened open={showGifs}>
+        {() => <GifPicker visible={showGifs} onClose={() => setShowGifs(false)} onPick={(url) => void handleGifPick(url)} />}
       </WhenOpened>
 
       {/* Inside the video edit screen while it is open (its Sound tab), else here. */}
