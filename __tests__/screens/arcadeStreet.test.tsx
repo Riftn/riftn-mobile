@@ -59,6 +59,18 @@ const say = (data: string, url = 'https://riftn.com/arcade/street?top=47') => ac
 beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); mockKids = false; });
 afterEach(() => { act(() => tree.unmount()); jest.useRealTimers(); });
 
+it('opens the regular Build prompt for ideas and keeps playable submissions separate', async () => {
+  await open();
+  expect(all('WebView')[0].props.source.uri).toContain('&make=1&');
+  say('arcade:ready');
+  say('arcade:build', 'https://example.com');
+  expect(mockNavigate).not.toHaveBeenCalled();
+  say('arcade:build');
+  expect(mockNavigate).toHaveBeenCalledWith('FeatureRequests', { composeRequest: true });
+  say('arcade:submit');
+  expect(Linking.openURL).toHaveBeenCalledWith(expect.stringMatching(/\/arcade\?submit=1$/));
+});
+
 it('opens the games and people the street names on the app\'s own screens', async () => {
   await open();
   say('arcade:ready');
@@ -181,4 +193,9 @@ it('keeps the square off the street in Kids Mode', async () => {
   mockKids = true;
   await open();
   expect(all('WebView')[0].props.source.uri).toContain('without=square');
+  expect(all('WebView')[0].props.source.uri).toContain('&make=0&');
+  say('arcade:build');
+  say('arcade:submit');
+  expect(mockNavigate).not.toHaveBeenCalled();
+  expect(Linking.openURL).not.toHaveBeenCalled();
 });

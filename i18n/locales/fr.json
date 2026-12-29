@@ -938,7 +938,7 @@
     "title": "Builder",
     "signIn": "Connectez-vous pour voir vos créations.",
     "loading": "Chargement de vos créations…",
-    "emptyHint": "Essayez « crée-moi un jeu du serpent » dans ce chat.",
+    "emptyHint": "Publiez votre idée sur la page Construire.",
     "state": {
       "building": "Création…",
       "failed": "Échec de la création",
@@ -955,7 +955,7 @@
     "arcadeTitle": "Arcade",
     "arcadeOn": "Tout le monde peut le trouver et y jouer sur l'Arcade.",
     "arcadeHint": "Tout le monde pourra y jouer. Cela la rend publique.",
-    "shelfTitle": "Créé avec Builder"
+    "shelfTitle": "Jeux de la communauté"
   },
   "autoTranslate": {
     "chatHeld": "Ses messages restent dans la langue d’origine. Touchez Traduire sur deux d’entre eux pour revenir.",
@@ -4547,7 +4547,7 @@
     "promptHeading": "Que devrions-nous créer ensuite ?",
     "promptHint": "Décrivez votre idée. Ajoutez une capture. Réalisons-la.",
     "promptLabel": "Votre prompt",
-    "promptPlaceholder": "Décrivez une idée, une amélioration ou un bug",
+    "promptPlaceholder": "Besoin d’une nouvelle fonctionnalité ? Une idée de jeu ? Un bug à signaler ? Écrivez ici ce que vous voulez et laissez la magie opérer.",
     "promptAttach": "Joindre des images",
     "promptPost": "Publier",
     "promptDetails": "Détails facultatifs",
@@ -7721,6 +7721,7 @@
     "walkStreet": "Parcourir la rue",
     "submitAccessibility": "Soumettre un jeu à l'arcade",
     "submitTitle": "Vous avez créé un jeu ?",
+    "buildGame": "Créer un jeu",
     "submitDescription": "Envoyez-nous un lien jouable pour examen.",
     "submitAction": "Soumettre un jeu",
     "intro": "Des jeux à jouer ici même dans l’appli.",

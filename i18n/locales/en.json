@@ -938,7 +938,7 @@
     "title": "Builder",
     "signIn": "Sign in to see your builds.",
     "loading": "Loading your builds…",
-    "emptyHint": "Try \"build me a snake game\" in this chat.",
+    "emptyHint": "Post your idea on Build.",
     "state": {
       "building": "Building…",
       "failed": "Didn't build",
@@ -955,7 +955,7 @@
     "arcadeTitle": "Arcade",
     "arcadeOn": "Anyone can find and play it on the Arcade.",
     "arcadeHint": "Anyone can play it. This makes it public.",
-    "shelfTitle": "Made with Builder"
+    "shelfTitle": "Community games"
   },
   "autoTranslate": {
     "chatHeld": "Keeping their messages in the original. Tap Translate on two to switch back.",
@@ -4777,7 +4777,7 @@
     "promptHeading": "What should we build next?",
     "promptHint": "Describe it. Drop in a screenshot. Make it happen.",
     "promptLabel": "Your prompt",
-    "promptPlaceholder": "Describe an idea, improvement, or bug",
+    "promptPlaceholder": "Need a new feature? Have an idea for a game? Found a bug? Type what you want here and watch the magic happen.",
     "promptAttach": "Attach images",
     "voiceTapDone": "Tap when done",
     "voiceWorking": "Writing it up…",
@@ -7960,6 +7960,7 @@
     "gameCount_other": "{{count}} games",
     "walkStreet": "Walk the street",
     "submitAccessibility": "Submit a game to the arcade",
+    "buildGame": "Build game",
     "submitTitle": "Made a game?",
     "submitDescription": "Send us a playable link for review.",
     "submitAction": "Submit a game",
