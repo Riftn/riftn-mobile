@@ -80,13 +80,15 @@ it("keeps the spaces at the ends of a line", () => {
  * were trousers, "Mint post" a peppermint one and "Feed" food for animals.
  */
 const WRONG_SENSE: Record<string, RegExp> = {
-  de: /Stiftpfosten|Münzpfosten|Brieftasche|Geldbörse|Geldbeutel|Portemonnaie|Kopfgeld|Gewerke/,
-  pt: /hortelã|calções|crachá/i,
-  it: /pantaloncini|fiammiferi|seguaci|gettoni/i,
-  ru: /хуй|бассейн|корм(а|ом)?(?![а-я])|гусениц|подтитр/i,
-  fr: /jalonn/i,
-  tr: /darphane/i,
-  nl: /pepermunt|zwembad/i,
+  de: /\bBenzin|Konto-Handschuh|Stiftpfosten|Münzpfosten|Brieftasche|Geldbörse|Geldbeutel|Portemonnaie|Kopfgeld|Gewerke|Kipper|Absteck|geprägt|Prägung|Kurzfilm|Signierwalze|\bBount(y|ies|ys)\b/,
+  pt: /última ceia|hortelã|calções|crachá|casa da moeda|\bcunh(ar|ad|agem|e\b)|estocagem|alfinet|emblema|insígnia|curta-metragem|\bbount(y|ies)\b/i,
+  it: /pantaloncini|fiammiferi|seguaci|gettoni|\bla (tua |mia )?borsa\b|ribaltabil|fiches|distintivo|\bconi(at[oaie]|are)\b|\bbount(y|ies)\b/i,
+  ru: /подачи газа|хуй|бассейн|корм(а|ом)?(?![а-я])|гусениц|подтитр|самосвал|наконечник|чекан|дескриптор|булавк|баунти|бейдж|позвоночник|теперь жив/i,
+  fr: /jalonn|mintage|publications? frapp|frais de frappe|porte-badge|\bembout|indemnité journalière/i,
+  es: /\bmint(ear|ead|eó|éa|eando|eos?)|\bminting\b|monedero|goteo|jugador (cercano|de esquina)/i,
+  tr: /darphane|para bas|yemdeki|bulut projeleriniz/i,
+  nl: /pepermunt|zwembad|topkipper|zaaigoed|\bgemunt|en kantelen\. Streams/i,
+  ar: /توكن|بقشيش|نعناع(?!ي)|سك العملة/,
 };
 
 it("gives a word the meaning it has here", () => {
@@ -106,6 +108,35 @@ it("speaks German to people as du", () => {
     .filter(([, value]) => formal.test(value))
     .map(([key, value]) => `${key}: ${value.slice(0, 60)}`);
   expect(found.slice(0, 40)).toEqual([]);
+});
+
+/** French and Dutch jumped between two ways of talking to people. French says "vous", Dutch "je". */
+it("speaks French as vous and Dutch as je", () => {
+  // An invite one friend sends to another stays between friends.
+  const friends = /-moi\b|^Viens |^Bats-toi /;
+  const french = /(?<!\p{L})(tu|toi|tes|ta)(?!\p{L})/iu;
+  const dutch = /(?<![\d}/] ?)\b([Uu]|[Uu]w|[Uu]we|[Uu]zelf)\b/;
+  const found: string[] = [];
+  for (const [key, value] of read("fr.json")) if (french.test(value) && !friends.test(value)) found.push(`fr ${key}: ${value.slice(0, 60)}`);
+  for (const [key, value] of read("nl.json")) if (value !== "u" && dutch.test(value)) found.push(`nl ${key}: ${value.slice(0, 60)}`);
+  expect(found.slice(0, 40)).toEqual([]);
+});
+
+/** "2 days left" was "2 days on the left side" in 60 languages. */
+it("counts what is left, not what is on the left side", () => {
+  const side: Record<string, RegExp> = {
+    af: /\blinks\b/, be: /злева/, ca: /esquerra/, de: /\blinks\b/, el: /αριστερ/, es: /izquierd/, fr: /gauche/, id: /\bkiri\b/,
+    it: /sinistr/, lt: /kair/, lv: /kreis/, nl: /\blinks\b/, pt: /esquerd/, ru: /слева/, vi: /\btrái\b/,
+  };
+  const remaining = /\}\}[^.;,]{0,30} left\b(?! side)/;
+  const keys = [...read("en.json")].filter(([, value]) => remaining.test(value)).map(([key]) => key);
+  expect(keys.length).toBeGreaterThan(5);
+  const found: string[] = [];
+  for (const [language, word] of Object.entries(side)) {
+    const lines = read(`${language}.json`);
+    for (const key of keys) if (word.test(lines.get(key) ?? "")) found.push(`${language} ${key}: ${lines.get(key)?.slice(0, 60)}`);
+  }
+  expect(found).toEqual([]);
 });
 
 /**

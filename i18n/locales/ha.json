@@ -7158,8 +7158,6 @@
     "buyDhb": "Sayi tokens",
     "total": "Jimla",
     "pricing": "Ana lissafa farashi…",
-    "generateFree_one": "Tsara kyauta · {{count}} hagu",
-    "generateFree_other": "Tsara kyauta · {{count}} hagu",
     "freeImagesLeft_one": "Kuna da {{count}} free image bar. Babu biyan kuɗi da ake buƙata.",
     "freeImagesLeft_other": "Kuna da {{count}} hotunan kyauta sun rage. Babu biyan kuɗi da ake buƙata.",
     "payAmount": "Biya {{amount}} tokens & {{action}}",

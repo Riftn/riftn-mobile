@@ -14386,7 +14386,6 @@
       "notLive": "Live muna. Ang isang poll ay tumatakbo sa broadcast na ikaw ay streaming ngayon.",
       "startFailed": "Hindi nagsimula ang poll. Subukan muli.",
       "closeFailed": "Hindi natapos ang pagboto. Subukan muli.",
-      "live": "Bukas ang pagboto ·{{time}} kaliwa",
       "ended": "Sarado na ang pagboto",
       "votes_one": "{{count}} bumoto",
       "votes_other": "{{count}} mga boto",

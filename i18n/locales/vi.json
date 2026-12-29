@@ -7738,7 +7738,7 @@
       "payments": "{{n}} thanh toán ngày hôm đó",
       "paymentOne": "1 giao dịch trong ngày",
       "private": "bản ghi ngoài chuỗi",
-      "more": "Hiển thị thêm ({{left}} trái)",
+      "more": "Hiện thêm (còn {{left}})",
       "addresses": "Địa chỉ kiểm tra",
       "footnote": "Các mục ghi trên blockchain liên kết đến giao dịch chính mình. Các giao dịch thẻ và hóa đơn kế hoạch không có hồ sơ công khai, vì vậy chúng xuất hiện như tổng số tiền mỗi ngày và số lượng giao dịch đã tạo ra nó. Số lượng trong USD sử dụng giá trên ngày cho lịch sử và giá ngày hôm nay cho các giao dịch token trực tuyến, như mô tả ở \"Điều gì được tính\".",
       "missing": "Không có trong sổ cái này lúc này vì chúng không thể đọc được: {{sources}}."

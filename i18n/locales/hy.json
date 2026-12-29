@@ -7140,8 +7140,6 @@
     "buyDhb": "Գնել թոքեններ",
     "total": "Ընդամենը",
     "pricing": "Գինը հաշվարկվում է…",
-    "generateFree_one": "Ստեղծել անվճար · {{count}} ձախ",
-    "generateFree_other": "Ստեղծել անվճար · {{count}} ձախ",
     "freeImagesLeft_one": "Մնացել է {{count}} անվճար պատկեր ։ Վճարում չի պահանջվում ։",
     "freeImagesLeft_other": "Մնացել են {{count}} անվճար նկարներ ։ Վճարում չի պահանջվում ։",
     "payAmount": "Վճարեք {{amount}} թոքեններով և {{action}}",

@@ -7162,7 +7162,6 @@
     "pricing": "Mikajy ny vidiny…",
     "generateFree_one": "Hiteraka maimaim-poana · {{count}} left",
     "generateFree_other": "Hiteraka maimaim-poana · {{count}} left",
-    "freeImagesLeft_one": "Manana ny {{count}} maimaim-poana ny sary havia ianao. Tsy misy vola miditra loatra manko no dikan'izany.",
     "freeImagesLeft_other": "Manana ny {{count}} free images left ianao. Tsy misy vola miditra loatra manko no dikan'izany.",
     "payAmount": "Mandoava {{amount}} token & {{action}}",
     "payWithDhb": "Mandoava amin'ny token",
