@@ -938,7 +938,7 @@
     "title": "Builder",
     "signIn": "Yapımlarını görmek için giriş yap.",
     "loading": "Yapımların yükleniyor…",
-    "emptyHint": "Bu sohbette \"bana bir yılan oyunu yap\" yazmayı dene.",
+    "emptyHint": "Fikrini İnşa Et sayfasında paylaş.",
     "state": {
       "building": "Yapılıyor…",
       "failed": "Yapılamadı",
@@ -955,7 +955,7 @@
     "arcadeTitle": "Arcade",
     "arcadeOn": "Herkes onu Arcade'de bulup oynayabilir.",
     "arcadeHint": "Herkes oynayabilir. Bu, onu herkese açık yapar.",
-    "shelfTitle": "Builder ile yapıldı"
+    "shelfTitle": "Topluluk oyunları"
   },
   "autoTranslate": {
     "chatHeld": "Mesajları orijinal dilinde kalacak. Geri dönmek için iki mesajda Çevir'e dokun.",
@@ -5402,7 +5402,7 @@
     "promptHeading": "Sırada ne geliştirelim?",
     "promptHint": "Anlat. Ekran görüntüsü ekle. Birlikte yapalım.",
     "promptLabel": "İstemin",
-    "promptPlaceholder": "Bir fikir, iyileştirme veya hata açıkla",
+    "promptPlaceholder": "Yeni bir özellik mi istiyorsun? Bir oyun fikrin mi var? Hata mı buldun? Ne istediğini buraya yaz ve sihri izle.",
     "promptAttach": "Görsel ekle",
     "promptPost": "İstemi paylaş",
     "promptDetails": "İsteğe bağlı ayrıntılar",
@@ -8578,6 +8578,7 @@
     "walkStreet": "Sokakta yürü",
     "submitAccessibility": "Bir oyunu arcade'e gönder",
     "submitTitle": "Bir oyun mu yaptın?",
+    "buildGame": "Oyun oluştur",
     "submitDescription": "İnceleme için oynanabilir bir bağlantı gönder.",
     "submitAction": "Bir oyun gönder",
     "intro": "Doğrudan uygulamada oynayabileceğin oyunlar.",
