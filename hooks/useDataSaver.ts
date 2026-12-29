@@ -17,6 +17,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isLowLadder } from '../libs/low-ladder';
 import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 
 const LITE_KEY = 'dehub_lite_mode';
@@ -84,9 +85,14 @@ export function isLiteMode(): boolean {
   return cachedPref === 'on' ? true : cachedPref === 'off' ? false : cachedAutoSlow;
 }
 
-/** Data Saver is on, or the link is too slow for video: feed videos wait for a tap. */
+/** Data Saver is on, or the link is too slow for video: feed videos wait for a tap, unless they come small. */
 export function isAutoplayHeld(): boolean {
   return cachedPref === 'on' || (cachedPref === 'auto' && cachedVerySlow);
+}
+
+/** This video is served in its smallest quality, which Data Saver lets play by itself. A 2g link carries no video. */
+export function playsSmall(url: string | null | undefined): boolean {
+  return isLowLadder(url) && !cachedVerySlow;
 }
 
 const subscribe = (listener: () => void) => {
@@ -94,6 +100,12 @@ const subscribe = (listener: () => void) => {
   return () => { listeners.delete(listener); };
 };
 const readPref = () => cachedPref;
+
+/** Only the part that decides what a feed video loads, so a card re-renders for nothing else. */
+export function useAutoplayHeld(): boolean {
+  init();
+  return useSyncExternalStore(subscribe, isAutoplayHeld, isAutoplayHeld);
+}
 
 export function useDataSaver(): { liteMode: boolean; holdAutoplay: boolean; pref: DataSaverPref } {
   init();
