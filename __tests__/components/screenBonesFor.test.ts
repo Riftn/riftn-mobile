@@ -60,6 +60,20 @@ it("draws today's page, without boxes on the plain themes", () => {
   expect(panels(PHONE.Earnings[1])).toBeLessThan(panels(PHONE.Earnings[0]));
 });
 
+it("opens Guide with the search icon and hint but no panel on plain pages", () => {
+  mockOS = "android";
+  const { screenBonesFor } = load();
+  for (const look of ["plain", "light"] as const) {
+    const shapes = screenBonesFor("Guide", look)?.[3].split(";") ?? [];
+    const search = shapes.filter(shape => {
+      const y = Number(shape.split(",")[1]);
+      return y >= 50 && y < 92;
+    });
+    expect(search.map(shape => shape.split(",")[5])).toEqual(["i", "t"]);
+  }
+  expect(screenBonesFor("Guide", "scene")?.[3]).toContain("31,50,938,40,12,s");
+});
+
 it("draws Scroller's own layout of a page, and the plain one where it has none", () => {
   mockOS = "android";
   const { screenBonesFor } = load();
