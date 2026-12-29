@@ -19,7 +19,7 @@ import {
   showBroadcastPicker,
   stopLiveBroadcast,
 } from "../../modules/media-bridge";
-import { GuestMixView, type MixHost } from "./GuestMixView";
+import type { MixHost } from "./GuestMixView";
 import type { LiveMix } from "./phoneMixController";
 import type { MixedUplink } from "../../services/liveMix";
 import { visualActivity } from "../../libs/visualActivity";
@@ -200,6 +200,9 @@ async function resolveWhipEndpoint(
     return { url: probe };
   }
 }
+
+// Solo preview, external encoders and games never need the guest runtime.
+const GuestMixView = React.lazy(() => import("./GuestMixView").then(module => ({ default: module.GuestMixView })));
 
 // Component
 const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
@@ -1737,14 +1740,16 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       ) : null}
 
       {mixHost && active && localReady && streamRef.current && !gameOnly && !screenSharing && !sharingScreen && (
-        <GuestMixView
-          key={mixHost.identity.streamId + ":" + mixHost.identity.wallet}
-          host={mixHost}
-          input={{ stream: streamRef.current, video: currentVideoTrackRef.current, camera: !cameraOff, mic: !micMuted }}
-          epoch={videoTrackEpoch + deviceEpoch}
-          visible={mixPreview}
-          select={selectMix}
-        />
+        <React.Suspense fallback={null}>
+          <GuestMixView
+            key={mixHost.identity.streamId + ":" + mixHost.identity.wallet}
+            host={mixHost}
+            input={{ stream: streamRef.current, video: currentVideoTrackRef.current, camera: !cameraOff, mic: !micMuted }}
+            epoch={videoTrackEpoch + deviceEpoch}
+            visible={mixPreview}
+            select={selectMix}
+          />
+        </React.Suspense>
       )}
 
       {!localReady && (

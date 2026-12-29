@@ -148,7 +148,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
             label={micMuted ? t("live.unmuteMic") : t("live.muteMic")} onPress={() => choose(onToggleMic)} />}
           {canToggleCamera && !screenOnly && <SheetRow icon={cameraOff ? <VideoOff size={20} /> : <Video size={20} />}
             label={cameraOff ? t("live.cameraOn") : t("live.cameraOffAction")} onPress={() => choose(onToggleCamera)} />}
-          {liveChat && <SettingsToggleRow icon={<MessageCircle size={20} color="#fff" />} label={t("coHost.chat", "Chat")}
+          {liveChat && <SettingsToggleRow icon={<MessageCircle size={20} color="#fff" />} label={t("liveStudio.groups.chat")}
             value={liveChat.enabled} disabled={liveChat.updating} onValueChange={liveChat.toggle} />}
           {onOpenLooks && <SheetRow icon={<Palette size={20} color="#fff" />} label={t("videoLooks.button")}
             opens onPress={() => choose(onOpenLooks)} />}

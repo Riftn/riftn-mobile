@@ -1,4 +1,15 @@
 {
+  "coHost": {
+    "title": "Konuklar",
+    "awaiting": "Bekleyen katılma istekleri var",
+    "inviteSomeone": "Birini davet et",
+    "requestsOn": "İsteklere izin ver",
+    "guest": "Konuk",
+    "changed": "Konuklar güncellenemedi. Tekrar dene.",
+    "shareError": "Paylaşılamadı. Tekrar dene.",
+    "disconnected": "Konuk bağlantısı kesildi. Tekrar dene.",
+    "stopFirst": "Ekranını paylaşmadan önce konukları çıkar."
+  },
   "ageCheck": {
     "refusedText": "Kontrolün yüzünü görmesi için gerekli. Aşağıya dokun ve izin ver.",
     "triesLeft": "Bugün kalan deneme: {{left}}",

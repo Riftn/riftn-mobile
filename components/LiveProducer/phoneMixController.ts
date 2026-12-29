@@ -22,14 +22,16 @@ async function offerSource(pc: RTCPeerConnection) {
   await pc.setLocalDescription(offer);
   if (pc.iceGatheringState !== "complete") {
     await new Promise<void>(resolve => {
+      // The native module defines this event property on the peer prototype.
+      const events: RTCPeerConnection & { onicegatheringstatechange?: (() => void) | null } = pc;
       const finish = () => {
         clearTimeout(timer);
-        pc.removeEventListener("icegatheringstatechange", check);
+        events.onicegatheringstatechange = null;
         resolve();
       };
       const check = () => { if (pc.iceGatheringState === "complete") finish(); };
       const timer = setTimeout(finish, 4000);
-      pc.addEventListener("icegatheringstatechange", check);
+      events.onicegatheringstatechange = check;
       check();
     });
   }

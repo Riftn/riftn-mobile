@@ -151,7 +151,7 @@ function ConnectedHost({ host, output, onGuests }: Controls & { output: GuestOut
           <View className="flex-1"><SheetTitle>{page === "invite" ? invite : title}</SheetTitle></View>
           <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close")} className="w-11 h-11 items-center justify-center"><X size={20} color="#fff" /></Pressable>
         </View>
-        {query.isPending ? <PageContentSkeleton section round count={3} /> : query.isError ? (
+        {query.isPending ? <PageContentSkeleton section round count={3} /> : query.isLoadingError ? (
           <LoadErrorState compact onRetry={query.refetch} />
         ) : page === "invite" ? (
           <InvitePeople host={host} room={room ?? null} busy={busy} onInvite={guest => void run(async () => {
@@ -168,12 +168,12 @@ function ConnectedHost({ host, output, onGuests }: Controls & { output: GuestOut
                 if (room) await changeRoom(host, room.id, on);
                 else if (on) await ensureRoom(true);
               })} />
-            {room?.requests && !full && <SheetRow icon={<Link2 size={20} color="#fff" />} label={t("coHost.share", "Share invite link")}
+            {room?.requests && !full && <SheetRow icon={<Link2 size={20} color="#fff" />} label={t("affiliate.shareInviteLink")}
               onPress={() => { void Share.share({ message: "https://riftn.com/app/live/join/" + encodeURIComponent(room.id) })
                 .catch(() => toastError(t("coHost.shareError", "Couldn't share. Try again."))); }} />}
-            {people(requests, t("coHost.requests", "Requests"))}
-            {people(invited, t("coHost.invited", "Invited"))}
-            {people(accepted, t("coHost.accepted", "Accepted"))}
+            {people(requests, t("teamUp.joinRequests"))}
+            {people(invited, t("jackpotPage.inviteAsked"))}
+            {people(accepted, t("dao.status.accepted"))}
           </View>
         )}
       </GlassModal>
@@ -202,11 +202,11 @@ function Seat({ seat, busy, full, onChange }: {
       <Avatar size={30} name={name} />
       <Text numberOfLines={1} className="text-sm text-white flex-1">{name}</Text>
       {seat.status === "requested" ? <>
-        {button("decline", t("coHost.decline", "Decline"))}
-        {button("accept", full ? t("coHost.full", "Full") : t("coHost.accept", "Accept"), true, full)}
-      </> : seat.status === "invited" ? button("cancel", t("coHost.cancel", "Cancel invite")) : <>
-        {seat.muted ? button("unmute", t("coHost.unmute", "Unmute")) : button("mute", t("coHost.mute", "Mute"))}
-        {button("remove", t("coHost.remove", "Remove"))}
+        {button("decline", t("calls.decline"))}
+        {button("accept", full ? t("calls.full") : t("calls.accept"), true, full)}
+      </> : seat.status === "invited" ? button("cancel", t("teamAccess.cancelInvite")) : <>
+        {seat.muted ? button("unmute", t("common.unmute")) : button("mute", t("common.mute"))}
+        {button("remove", t("common.remove"))}
       </>}
     </View>
   );
@@ -238,11 +238,11 @@ function InvitePeople({ host, room, onInvite, busy }: {
   return (
     <View className="px-4 pb-4">
       <TextInput autoFocus autoCapitalize="none" autoCorrect={false} value={input} onChangeText={setInput}
-        accessibilityLabel={t("coHost.username", "Find by username")} placeholder={t("coHost.username", "Find by username")}
+        accessibilityLabel={t("settings.freeDmSearch")} placeholder={t("settings.freeDmSearch")}
         placeholderTextColor="#a1a1aa" className="rounded-xl bg-white/10 min-h-11 text-white text-base px-3 mb-2" />
       {!word ? null : term !== word || result.isPending ? <PageContentSkeleton section round count={3} /> :
-        result.isError ? <LoadErrorState compact onRetry={result.refetch} /> :
-        !people.length ? <Text className="text-zinc-400 text-sm py-4">{t("coHost.noMatches", "No matches")}</Text> :
+        result.isLoadingError ? <LoadErrorState compact onRetry={result.refetch} /> :
+        !people.length ? <Text className="text-zinc-400 text-sm py-4">{t("filters.noMatches")}</Text> :
         people.map(person => {
           const label = person.username ? "@" + person.username : person.displayName!;
           return (
@@ -250,7 +250,7 @@ function InvitePeople({ host, room, onInvite, busy }: {
               onPress={() => onInvite(person)} className="min-h-14 flex-row items-center gap-3">
               <Avatar uri={getAvatarUrl(person.avatarImageUrl)} size={32} name={label} />
               <Text numberOfLines={1} className="flex-1 text-white text-sm">{label}</Text>
-              <Text className="text-white text-sm font-semibold">{t("coHost.invite", "Invite")}</Text>
+              <Text className="text-white text-sm font-semibold">{t("coAuthors.inviteButton")}</Text>
             </Pressable>
           );
         })}

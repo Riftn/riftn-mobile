@@ -1,4 +1,15 @@
 {
+  "coHost": {
+    "title": "Invitados",
+    "awaiting": "Hay solicitudes para unirse al directo",
+    "inviteSomeone": "Invitar a alguien",
+    "requestsOn": "Permitir solicitudes",
+    "guest": "Invitado",
+    "changed": "No se pudieron actualizar los invitados. Inténtalo de nuevo.",
+    "shareError": "No se pudo compartir. Inténtalo de nuevo.",
+    "disconnected": "Se perdió la conexión con los invitados. Inténtalo de nuevo.",
+    "stopFirst": "Quita a los invitados antes de compartir la pantalla."
+  },
   "ageCheck": {
     "refusedText": "La comprobación la necesita para ver tu cara. Toca abajo y permítela.",
     "triesLeft": "Intentos que quedan hoy: {{left}}",

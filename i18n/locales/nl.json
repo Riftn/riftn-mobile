@@ -1,4 +1,15 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "awaiting": "Co-host, openstaande verzoeken",
+    "inviteSomeone": "Iemand uitnodigen",
+    "requestsOn": "Verzoeken toestaan",
+    "guest": "Gast",
+    "changed": "Gasten bijwerken lukt niet. Probeer het opnieuw.",
+    "shareError": "Delen lukt niet. Probeer het opnieuw.",
+    "disconnected": "De verbinding met de co-host is verbroken. Probeer het opnieuw.",
+    "stopFirst": "Verwijder gasten voordat je je scherm deelt."
+  },
   "ageCheck": {
     "refusedText": "De check heeft hem nodig om je gezicht te zien. Tik hieronder en sta hem toe.",
     "triesLeft": "Pogingen over vandaag: {{left}}",

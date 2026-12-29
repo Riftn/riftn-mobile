@@ -1,3 +1,4 @@
+import { PUT_AWAY } from "../../libs/put-away";
 import { measureMessageRow } from "../Chat/measureMessageRow";
 import { formatCount } from '../../libs/format-count';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -333,7 +334,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
         )}
       </View>
       {/* Keep room controls mounted while the input has the available width. */}
-      {trailing ? <View style={typing ? { display: "none" } : undefined}>{trailing}</View> : null}
+      {trailing ? <View style={typing ? PUT_AWAY : undefined}>{trailing}</View> : null}
       </View>
     </View>
   );
