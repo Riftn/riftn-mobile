@@ -1534,6 +1534,7 @@ function FeatureRequestsBoard() {
     setReading(false);
   }, []);
   React.useEffect(() => () => stopReading(), [stopReading]);
+  const cameFromArcade = useRef(false);
   const closeOffice = () => {
     stopReading();
     setOffice(false);
@@ -1541,6 +1542,9 @@ function FeatureRequestsBoard() {
     setOfficeReady(false);
     setRecipient("");
     setOfficeText("");
+    // Back out onto the street you came in from.
+    if (cameFromArcade.current && navigation.canGoBack()) navigation.goBack();
+    cameFromArcade.current = false;
   };
   const openSheet = useCallback(() => {
     changeTab("requests");
@@ -1562,6 +1566,14 @@ function FeatureRequestsBoard() {
     if (/^[A-Z0-9]{4,8}$/.test(hqFloor)) setFloor(hqFloor);
     enterOffice();
   }, [hqFloor, navigation, enterOffice, isSigningIn]);
+  // The Arcade has HQ on its street: straight in, and back there on the way out.
+  const hqFrom = route.params?.hqFrom;
+  React.useEffect(() => {
+    if (!hqFrom || isSigningIn) return;
+    navigation.setParams({ hqFrom: undefined });
+    cameFromArcade.current = true;
+    enterOffice();
+  }, [hqFrom, navigation, enterOffice, isSigningIn]);
   const officeUrl = "https://riftn.com/build?hq=app" + (floor && `&floor=${floor}`);
 
   const composeRequest = route.params?.composeRequest;

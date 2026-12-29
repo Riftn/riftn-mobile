@@ -7719,6 +7719,7 @@
     "gameCount_one": "{{count}} juego",
     "gameCount_other": "{{count}} juegos",
     "walkStreet": "Recorrer la calle",
+    "hqLine": "Pasea por nuestra oficina en 3D, mira lo que se está creando y habla con quien esté dentro.",
     "submitAccessibility": "Envía un juego a la sala de juegos",
     "submitTitle": "¿Has hecho un juego?",
     "buildGame": "Crear juego",

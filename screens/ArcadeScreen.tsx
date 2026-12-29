@@ -174,6 +174,19 @@ const GameCard = ({
 /** The town hall square: its own world, first on the Originals shelf. */
 const SQUARE = { slug: "square", creator: "riftn" } as const;
 
+/** Riftn HQ: the 3D office behind Build. */
+const HQ = { slug: "hq", creator: "riftn" } as const;
+
+const HqCard = ({ onPress }: { onPress: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <GameCard
+      game={{ slug: HQ.slug, title: "Riftn HQ", description: t("arcade.hqLine"), action: t("hq.enter"), art: "https://riftn.com/arcade/hq.webp", artAlt: "" }}
+      onPress={onPress}
+    />
+  );
+};
+
 const SquareCard = ({ open, onPress }: { open: boolean; onPress: () => void }) => {
   const { t } = useTranslation();
   const now = useSquareNow(useIsFocused() && !open);
@@ -216,7 +229,7 @@ function arcadeListingSlug(game: { slug: string } | { screen: ScreenNames }): st
 /** The games whose maker can ask tokens for a start. */
 const PRICED = ["okey", "gratitude", "spend", "chestard"];
 
-const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
+const CREATOR_GROUPS = groupArcadeGames([SQUARE, HQ, ...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = ["riftn", ...CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : [])];
 
 const LIST_KEY = "riftn.arcade.list";
@@ -239,6 +252,7 @@ const ArcadeScreen = () => {
 
   const openPlace = (id: string, href: string) => {
     if (id === SQUARE.slug) { setSquareOpen(true); return; }
+    if (id === HQ.slug) { navigation.navigate(ScreenNames.FeatureRequests, { hqFrom: "arcade" }); return; }
     if (href.startsWith("https://")) { void Linking.openURL(href); return; }
     const link = LINK_GAMES.find((game) => arcadeListingSlug(game) === id);
     if (link) navigation.navigate(link.screen);
@@ -380,7 +394,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
     const profile = group.username ? profiles.find((entry) => entry.username?.toLowerCase() === group.username) : undefined;
     const name = profile?.displayName?.trim() || group.name || (group.id === "riftn" ? "Riftn" : t("arcade.otherGames"));
     const games = group.games.filter((game) => {
-      if (game === SQUARE) return !kids;
+      if (game === SQUARE || game === HQ) return !kids;
       const slug = arcadeListingSlug(game);
       return !slug || (listings.data && (!listings.data.hidden.includes(slug) || listings.data.editable.includes(slug)));
     }).map((game) => ({ game, by: name }));
@@ -394,7 +408,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
   const about = ({ game, by }: Shown) => {
     const id = "slug" in game ? game.slug : arcadeListingSlug(game) ?? "";
     const { genre, ways } = factsOf(id);
-    const [title, line] = !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : [t(game.title), t(game.body)];
+    const [title, line] = game === HQ ? ["Riftn HQ", t("arcade.hqLine")] : !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : [t(game.title), t(game.body)];
     return { id, title, line, creator: by, handle: shelves.find(({ name }) => name === by)?.group.username, words: [genreWords[genre], ...ways.map((way) => wayWords[way])].join(" ") };
   };
   const all = shelves.flatMap(({ games }) => games);
@@ -419,7 +433,9 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
     const action = t(hidden ? "arcade.showListing" : "arcade.hideListing");
     return (
       <View key={"slug" in game ? game.slug : game.screen} style={[styles.listingCard, { width }]}>
-        {!("title" in game) ? (
+        {game === HQ ? (
+          <HqCard onPress={() => navigation.navigate(ScreenNames.FeatureRequests, { hqFrom: "arcade" })} />
+        ) : !("title" in game) ? (
           <SquareCard open={squareOpen} onPress={onSquare} />
         ) : "slug" in game ? (
           <GameCard

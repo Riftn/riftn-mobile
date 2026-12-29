@@ -7959,6 +7959,7 @@
     "gameCount_one": "{{count}} game",
     "gameCount_other": "{{count}} games",
     "walkStreet": "Walk the street",
+    "hqLine": "Walk round our 3D office, see what is being built and talk to whoever is in.",
     "submitAccessibility": "Submit a game to the arcade",
     "buildGame": "Build game",
     "submitTitle": "Made a game?",
