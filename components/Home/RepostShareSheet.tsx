@@ -20,9 +20,8 @@ const MUTED = "#9A9AA2";
 const CHIP = "rgba(255,255,255,0.08)";
 const LINE = "rgba(255,255,255,0.10)";
 
-// Brand names, the same in every language.
+// Brand name, the same in every language.
 const BRAND_X = "X";
-const BRAND_WHATSAPP = "WhatsApp";
 
 export interface RepostShareSheetProps {
   visible: boolean;
@@ -55,16 +54,13 @@ export interface RepostShareSheetProps {
 }
 
 /** Share targets that take a link in their URL; each falls back to its web page. */
-export function shareTargetUrl(target: "x" | "telegram" | "whatsapp", url: string, text?: string): string {
+export function shareTargetUrl(target: "x" | "telegram", url: string, text?: string): string {
   const u = encodeURIComponent(url);
-  const msg = encodeURIComponent(text ? `${text} ${url}` : url);
   switch (target) {
     case "x":
       return `https://x.com/intent/post?url=${u}${text ? `&text=${encodeURIComponent(text)}` : ""}`;
     case "telegram":
       return `https://t.me/share/url?url=${u}${text ? `&text=${encodeURIComponent(text)}` : ""}`;
-    case "whatsapp":
-      return `https://wa.me/?text=${msg}`;
   }
 }
 
@@ -121,7 +117,7 @@ function RepostShareSheetComponent({
     setTimeout(fn, ms);
   }, [onClose]);
 
-  const openTarget = useCallback((target: "x" | "telegram" | "whatsapp") => {
+  const openTarget = useCallback((target: "x" | "telegram") => {
     onClose();
     const url = liveShare ? withLiveShareRef(shareUrl, canRepost) : withShareRef(shareUrl);
     Linking.openURL(shareTargetUrl(target, url, shareText)).catch(() => {});
@@ -181,7 +177,6 @@ function RepostShareSheetComponent({
           </Pressable>
         </View>
 
-        <Text style={styles.section}>{t("feedCard.shareTo")}</Text>
         <View style={styles.targets}>
           <ShareTarget
             icon="Link"
@@ -198,7 +193,7 @@ function RepostShareSheetComponent({
           )}
           <ShareTarget glyph="𝕏" label={BRAND_X} radius={radius} onPress={() => openTarget("x")} />
           <ShareTarget icon="Send" label={t("careers.telegram")} radius={radius} onPress={() => openTarget("telegram")} />
-          <ShareTarget icon="MessageCircle" label={BRAND_WHATSAPP} radius={radius} onPress={() => openTarget("whatsapp")} />
+          <ShareTarget icon="Share2" label={t("feedCard.shareTo")} radius={radius} onPress={nativeShare} />
           {embedTokenId != null && (
             <ShareTarget
               icon="CodeXml"
@@ -212,7 +207,6 @@ function RepostShareSheetComponent({
               }}
             />
           )}
-          <ShareTarget icon="Ellipsis" label={t("feedCard.moreShare")} radius={radius} onPress={nativeShare} />
         </View>
 
         {onViewQuotes && onViewReposts && (
@@ -259,15 +253,8 @@ const styles = StyleSheet.create({
   tileHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   tileTitle: { color: TEXT, fontSize: 15, fontWeight: "800", flexShrink: 1 },
   tileHint: { color: MUTED, fontSize: 12, marginTop: 4 },
-  section: {
-    color: MUTED,
-    fontSize: 12,
-    fontWeight: "800",
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
   // Four to a row, so no name is cut short.
-  targets: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
+  targets: { marginTop: 16, flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
   target: { width: "25%", alignItems: "center", gap: 6 },
   targetIcon: {
     width: 48,
