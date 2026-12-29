@@ -1,4 +1,5 @@
 import type { AdCampaign, AdCreative, AdDailyStat } from '../../hooks/useAds';
+import { adTransfer, forgetTransfer, paidForAds } from '../../libs/adPayment';
 import { abPair, abState, adTotals, ctrText, daysLeft, perDay, postAd, reportCsv, stillOwed } from '../../libs/adsManager';
 
 const NOW = Date.parse('2026-12-22T12:00:00Z');
@@ -7,6 +8,33 @@ const stat = (day: string, over: Partial<AdDailyStat> = {}): AdDailyStat => ({
 });
 const ad = (id: string, over: Partial<AdCreative> = {}) => ({ id, status: 'approved', created_at: `2026-12-0${id}`, headline: id, ...over }) as AdCreative;
 const campaign = (over: Partial<AdCampaign> = {}) => ({ id: 'c', name: 'Winter drop', end_at: null, ab_test: true, ...over }) as AdCampaign;
+
+describe('Ad balance payments', () => {
+  it('only submits after an exact, settled credit', () => {
+    const input = { wallet: 'buyer', usd: 25, key: 'payment-key' };
+    const paid = { ok: true, state: 'paid' as const, usd: 25, amount: '25000' };
+    expect(paidForAds(input, paid)).toBe(true);
+    expect(paidForAds(input, { ...paid, state: 'pending' })).toBe(false);
+    expect(paidForAds(input, { ...paid, ok: false })).toBe(false);
+    expect(paidForAds(input, { ...paid, usd: 5 })).toBe(false);
+    expect(paidForAds(input, { ...paid, amount: '5000' })).toBe(false);
+  });
+
+  it('keeps the key on a retry and isolates accounts and amounts', () => {
+    const first = adTransfer('Buyer', 25, () => 'original');
+    const changed = adTransfer('buyer', 50, () => 'different');
+    const other = adTransfer('someone-else', 25, () => 'other');
+    expect(changed.key).toBe('different');
+    expect(other.key).toBe('other');
+    expect(adTransfer('buyer', 25, () => 'retry').key).toBe('original');
+    forgetTransfer(first);
+    const next = adTransfer('buyer', 25, () => 'next');
+    expect(next.key).toBe('next');
+    forgetTransfer(first);
+    expect(adTransfer('buyer', 25, () => 'retry').key).toBe('next');
+    [changed, other, next].forEach(forgetTransfer);
+  });
+});
 
 describe('Ads Manager numbers', () => {
   it('adds days up and keeps empty days as 0', () => {
