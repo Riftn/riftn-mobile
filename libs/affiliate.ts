@@ -35,7 +35,7 @@ export const MAX_AFFILIATE_LANDING_CTAS = 5;
 export const AFFILIATE_CTA_PRESETS: Array<AffiliateLandingCta & { key: string }> = [
   { key: "edit", label: "Edit", destination: "/editor" },
   { key: "create", label: "Create", destination: "/creator" },
-  { key: "build", label: "Build", destination: "/builder" },
+  { key: "build", label: "Build", destination: "/build" },
   { key: "import", label: "Import", destination: "/converter" },
   { key: "explore", label: "Explore", destination: "/app" },
 ];
