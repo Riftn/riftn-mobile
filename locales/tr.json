@@ -1,4 +1,9 @@
 {
+  "Use the email on your Riftn account. No account? You can watch without one.": "Riftn hesabındaki e-postayı kullan. Hesabın yok mu? Hesapsız da izleyebilirsin.",
+  "No Riftn account uses this email, so no code was sent": "Bu e-postayı kullanan bir Riftn hesabı yok, bu yüzden kod gönderilmedi",
+  "1. Open {host} on your phone or computer and sign up free with this email": "1. Telefonunda veya bilgisayarında {host} adresini aç ve bu e-postayla ücretsiz kaydol",
+  "2. Come back here and send the code again": "2. Buraya dön ve kodu yeniden gönder",
+  "Already on Riftn with a wallet? Add this email in Settings → Profile → Sign-in. Or press Back and keep watching without an account.": "Riftn'i zaten cüzdanla mı kullanıyorsun? Bu e-postayı Ayarlar → Profil → Giriş bölümünden ekle. Ya da Geri'ye bas ve hesapsız izlemeye devam et.",
   "Games": "Oyunlar",
   "Play with your remote, a gamepad or your phone.": "Kumanda, oyun kolu veya telefonunla oyna.",
   "Loading games": "Oyunlar yükleniyor",

@@ -33,6 +33,17 @@
       "android": {
         "buildType": "apk"
       }
+    },
+    "amazon": {
+      "extends": "base",
+      "distribution": "store",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_TV": "1",
+        "RIFTN_STORE": "amazon"
+      }
     }
   },
   "submit": {

@@ -1,4 +1,9 @@
 {
+  "Use the email on your Riftn account. No account? You can watch without one.": "استخدم البريد المرتبط بحسابك في Riftn. ليس لديك حساب؟ يمكنك المشاهدة بدونه.",
+  "No Riftn account uses this email, so no code was sent": "لا يوجد حساب Riftn يستخدم هذا البريد، لذلك لم يُرسل أي رمز",
+  "1. Open {host} on your phone or computer and sign up free with this email": "1. افتح {host} على هاتفك أو حاسوبك وسجّل مجانًا بهذا البريد",
+  "2. Come back here and send the code again": "2. ارجع إلى هنا وأرسل الرمز مرة أخرى",
+  "Already on Riftn with a wallet? Add this email in Settings → Profile → Sign-in. Or press Back and keep watching without an account.": "تستخدم Riftn بمحفظة؟ أضف هذا البريد من الإعدادات ← الملف الشخصي ← تسجيل الدخول. أو اضغط رجوع وواصل المشاهدة بدون حساب.",
   "Games": "الألعاب",
   "Play with your remote, a gamepad or your phone.": "العب بجهاز التحكم أو يد الألعاب أو هاتفك.",
   "Loading games": "جارٍ تحميل الألعاب",

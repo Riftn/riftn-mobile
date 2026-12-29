@@ -129,6 +129,7 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
           (step === 'email' ? (
           <>
             <Txt variant="rail">{t('What is your email address?')}</Txt>
+            <Txt variant="meta" color={colors.mutedForeground}>{t('Use the email on your Riftn account. No account? You can watch without one.')}</Txt>
             <Field
               value={email}
               onChangeText={(v) => {
@@ -205,7 +206,20 @@ export function SignInScreen({ onDone }: { onDone?: () => void }) {
 function Problem({ error, appOrigin }: { error: SignInError; appOrigin: string }) {
   const host = appOrigin.replace(/^https?:\/\//, '');
 
-  if (error.reason === 'WALLET_NOT_LINKED' || error.reason === 'NO_ACCOUNT') {
+  if (error.reason === 'NO_ACCOUNT') {
+    return (
+      <View style={styles.problem}>
+        <View style={styles.problemHead}>
+          <Ionicons name="alert-circle-outline" size={s(20)} color={colors.foreground} />
+          <Txt variant="card">{t('No Riftn account uses this email, so no code was sent')}</Txt>
+        </View>
+        <Txt variant="meta" color={colors.neutrals[200]} style={styles.steps}>{t('1. Open {host} on your phone or computer and sign up free with this email', { host })}{'\n'}{t('2. Come back here and send the code again')}</Txt>
+        <Txt variant="meta" color={colors.mutedForeground}>{t('Already on Riftn with a wallet? Add this email in Settings → Profile → Sign-in. Or press Back and keep watching without an account.')}</Txt>
+      </View>
+    );
+  }
+
+  if (error.reason === 'WALLET_NOT_LINKED') {
     return (
       <View style={styles.problem}>
         <View style={styles.problemHead}>
