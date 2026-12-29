@@ -1,0 +1,33 @@
+name: Send Riftn TV to Google Play
+on:
+  push:
+    branches: ['tv-send/**']
+permissions:
+  contents: read
+concurrency:
+  group: tv-send
+  cancel-in-progress: false
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install -g eas-cli@28.5.0
+      - name: Find the tested bundle
+        run: |
+          eas build:list --platform android --status finished --limit 15 --json --non-interactive > builds.json
+          jq -er 'map(select(.appVersion=="0.4.9" and .appBuildVersion=="13" and .buildProfile=="production"))[0]|.id' builds.json > id.txt
+          curl -fsSL --retry 3 "$(jq -er --arg i "$(cat id.txt)" '.[]|select(.id==$i)|.artifacts.buildUrl' builds.json)" -o riftn-tv.aab
+          echo "ac1919db07441272015fb9994e29bf2c2d3bb9cbe70aa63a9c7b415e3ad8fa21  riftn-tv.aab" | sha256sum -c
+      - name: Send to Google Play
+        run: eas submit --platform android --profile production --id "$(cat id.txt)" --non-interactive --wait
