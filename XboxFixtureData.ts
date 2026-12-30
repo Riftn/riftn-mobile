@@ -1,0 +1,40 @@
+const delay = () => new Promise(resolve => setTimeout(resolve, 320));
+const pending = () => new Promise<never>(() => {});
+const file = (name: string, size = 0) => ({ name, type: "file", size });
+
+export const apiClient = {
+  async get() {
+    const { state } = globalThis.__sample;
+    if (state === "checking") return pending();
+    await delay();
+    if (state === "retry") throw { status: 429 };
+    if (state === "invalid") throw { status: 410 };
+    const deviceName = state === "long" ? "Riftn Xbox (Living Room • Upstairs • Very Long Home Entertainment System Name)" : "Riftn Xbox";
+    return { deviceName, expiresAt: new Date(Date.now() + 180000).toISOString() };
+  },
+  post: pending,
+};
+
+export function fixturePath() {
+  switch (globalThis.__sample.state) {
+    case "source": return [file("App.xaml.cs", 2100)];
+    case "binary": return [file("Riftn.png", 27000)];
+    default: return [];
+  }
+}
+
+export async function fixtureFetch() {
+  const { state } = globalThis.__sample;
+  if (state === "loading") return pending();
+  await delay();
+  const readme = file("README.md", 1823);
+  const rows = state === "empty" ? [] : state === "docs" ? [readme] : [
+    { type: "dir", name: "Assets" }, file("App.xaml.cs", 2100), readme,
+    file("Riftn.png", 27000), file("Riftn.Xbox.Sample.Long.Document.Name.for.the.ApplicationManifest.appxmanifest"),
+  ];
+  return {
+    ok: state !== "error",
+    json: async () => rows,
+    text: async () => "namespace Riftn.Xbox\n{\n    sealed partial class App : Application\n    {\n    }\n}",
+  };
+}
