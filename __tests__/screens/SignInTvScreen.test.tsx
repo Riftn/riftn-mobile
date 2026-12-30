@@ -34,8 +34,26 @@ jest.mock('../../services/tvPairing.service', () => ({
 }));
 
 import SignInTvScreen from '../../screens/SignInTvScreen';
+import { resolvePairing } from '../../services/tvPairing.service';
 
 beforeEach(() => { mockLookup.mockReset(); mockRoute.params = undefined; });
+
+it('keeps the same TV on screen after a refusal loses its response', async () => {
+  mockRoute.params = { code: 'abcd1234' };
+  mockLookup.mockResolvedValue({ deviceName: 'Xbox', expiresAt: '' });
+  const answer = resolvePairing as jest.Mock;
+  answer.mockResolvedValueOnce('error').mockResolvedValueOnce(true);
+  const view = render(<SignInTvScreen />);
+  await view.findByText('Xbox');
+  await act(async () => { fireEvent.press(view.getByText('tv.pairDeny')); });
+  expect(view.getByText('Xbox')).toBeTruthy();
+  expect(view.getByText('tv.pairCheckTv')).toBeTruthy();
+  expect(answer).toHaveBeenCalledTimes(1);
+  await act(async () => { fireEvent.press(view.getByText('tv.pairDeny')); });
+  expect(answer).toHaveBeenNthCalledWith(2, 'ABCD-1234', false);
+  expect(view.queryByText('tv.pairCheckTv')).toBeNull();
+  expect(view.queryByText('Xbox')).toBeNull();
+});
 
 it('looks up the code the TV link brought along', async () => {
   mockRoute.params = { code: 'abcd1234' };
@@ -47,13 +65,15 @@ it('looks up the code the TV link brought along', async () => {
 
 // Offline, a good code used to read "no television is waiting on that code",
 // and the only way to try again was to retype it.
-it('offers a retry when the lookup fails, and names the device once it succeeds', async () => {
-  mockLookup.mockResolvedValueOnce('error').mockResolvedValueOnce({ deviceName: 'Living room TV', expiresAt: '' });
+it.each(['error', 'rate-limit'])('offers a retry after %s and names the device once it succeeds', async (failure) => {
+  mockLookup.mockResolvedValueOnce(failure).mockResolvedValueOnce({ deviceName: 'Living room TV', expiresAt: '' });
   const view = render(<SignInTvScreen />);
   fireEvent.changeText(view.UNSAFE_getByType('TextInput' as any), 'ABCD1234');
 
   await waitFor(() => expect(view.getByText('common.retry')).toBeTruthy());
-  expect(view.getByText('common.somethingWentWrong')).toBeTruthy();
+  expect(view.getByText(failure === 'rate-limit' ? 'tv.pairWaitToRetry' : 'common.somethingWentWrong')).toBeTruthy();
+  expect(view.queryByText(failure === 'rate-limit' ? 'common.somethingWentWrong' : 'tv.pairWaitToRetry')).toBeNull();
+  expect(view.UNSAFE_getByType('TextInput' as any).props.value).toBe('ABCD-1234');
   expect(view.queryByText('tv.pairNotFound')).toBeNull();
 
   await act(async () => { fireEvent.press(view.getByText('common.retry')); });
@@ -81,4 +101,29 @@ it('clears the error as soon as the code is edited', async () => {
   fireEvent.changeText(input, 'ABCD123');
   expect(view.queryByText('common.retry')).toBeNull();
   expect(view.queryByText('common.somethingWentWrong')).toBeNull();
+});
+
+it('drops an unfinished lookup when a code is edited', async () => {
+  let finish!: (value: { deviceName: string }) => void;
+  mockLookup.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+  const view = render(<SignInTvScreen />);
+  const input = view.UNSAFE_getByType('TextInput' as any);
+  fireEvent.changeText(input, 'abcd1234');
+  await waitFor(() => expect(view.getByText('setProfile.checking')).toBeTruthy());
+  fireEvent.changeText(input, 'abcd123');
+  await act(async () => { finish({ deviceName: 'Old TV' }); });
+  expect(view.queryByText('setProfile.checking')).toBeNull();
+  expect(view.queryByText('Old TV')).toBeNull();
+});
+
+it('looks up the new Xbox code instead of confirming the previous TV', async () => {
+  mockRoute.params = { code: 'abcd1234' };
+  mockLookup.mockResolvedValueOnce({ deviceName: 'Old TV' }).mockResolvedValueOnce({ deviceName: 'Riftn TV (Xbox)' });
+  const view = render(<SignInTvScreen />);
+  await waitFor(() => expect(view.getByText('Old TV')).toBeTruthy());
+  mockRoute.params = { code: 'wxyz-5678' };
+  view.rerender(<SignInTvScreen />);
+  await waitFor(() => expect(view.getByText('Riftn TV (Xbox)')).toBeTruthy());
+  expect(view.queryByText('Old TV')).toBeNull();
+  expect(mockLookup).toHaveBeenLastCalledWith('WXYZ-5678');
 });
