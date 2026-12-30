@@ -93,12 +93,21 @@ it('opens the games and people the street names on the app\'s own screens', asyn
   expect(all('SquareWorld')).toHaveLength(1);
   say('arcade:game:frostline:https://frostline-tatry.onrender.com/');
   expect(Linking.openURL).toHaveBeenLastCalledWith('https://frostline-tatry.onrender.com/');
-  say('arcade:home');
-  expect(mockOptions).toHaveBeenLastCalledWith({ animation: 'fade' });
-  act(() => { jest.advanceTimersByTime(50); });
-  expect(mockNavigate).toHaveBeenLastCalledWith('Root', { screen: 'Home' }, { pop: true });
+  expect(mockOptions).not.toHaveBeenCalled();
   say('arcade:back');
   expect(mockBack).toHaveBeenCalled();
+});
+
+it('returns from the portal once on the next frame without a second animation', async () => {
+  await open();
+  say('arcade:ready');
+  say('arcade:home');
+  expect(mockOptions).toHaveBeenCalledWith({ animation: 'none' });
+  act(() => { jest.advanceTimersByTime(17); });
+  expect(mockNavigate).toHaveBeenCalledWith('Root', { screen: 'Home' }, { pop: true });
+  act(() => { jest.advanceTimersByTime(500); });
+  expect(mockNavigate).toHaveBeenCalledTimes(1);
+  expect(mockBack).not.toHaveBeenCalled();
 });
 
 it('waits with a way back, and keeps its buttons off the bottom bar', async () => {

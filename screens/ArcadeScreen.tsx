@@ -266,10 +266,10 @@ const ArcadeScreen = () => {
   };
 
   const leave = () => navigation.canGoBack() ? navigation.goBack() : navigation.navigate(ScreenNames.Home);
-  // The portal has filled the screen with light by now, so that fades off Home instead of the page sliding away.
+  // The street has already animated the return. Apply the stack option before popping.
   const throughPortal = () => {
-    navigation.setOptions({ animation: "fade" });
-    requestAnimationFrame(() => requestAnimationFrame(() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true })));
+    navigation.setOptions({ animation: "none" });
+    requestAnimationFrame(() => navigation.navigate(ScreenNames.Root, { screen: ScreenNames.Home }, { pop: true }));
   };
   if (view === null) return <StreetWait moonlight onBack={leave} />;
   return (
