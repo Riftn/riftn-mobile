@@ -533,8 +533,8 @@ function usePillColors() {
   return useMemo(() => {
     const acc = skin && accent ? `rgba(${accent[0]},${accent[1]},${accent[2]},0.65)` : null;
     return isLight
-      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", wash: "hsla(240,5%,50%,0.2)", light: 0.6 }
-      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", wash: "rgba(127,127,135,0.25)", light: 0.34 };
+      ? { ink: "hsla(240,8%,7%,1)", sub: "hsla(240,8%,4%,0.56)", line: "hsla(240,8%,4%,0.08)", fill: "transparent", ring: "hsla(240,8%,7%,0.45)", ringSeen: "hsla(240,8%,7%,0.3)", wash: "hsla(240,5%,50%,0.2)", light: 0.6 }
+      : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.6)", line: skin ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.09)", fill: skin ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.03)", ring: acc ?? "hsla(0,0%,100%,0.5)", ringSeen: "hsla(0,0%,100%,0.38)", wash: "rgba(127,127,135,0.25)", light: 0.34 };
   }, [isLight, skin, accent]);
 }
 
@@ -602,9 +602,9 @@ function Pill({ label, onPress, onMenu, children }: {
   );
 }
 
-/** The face with its ring: none once viewed, green for Close Friends on full pills.
+/** The face with its ring: none once viewed (faint on your own story), green for Close Friends on full pills.
     Without a ring the picture grows into its place, so every tile looks the same size. */
-function PillFace({ children, seen, closeFriends, kind, plus }: { children: (face: { size: number; radius: number }) => React.ReactNode; seen?: boolean; plus?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
+function PillFace({ children, seen: viewed, own, closeFriends, kind, plus }: { children: (face: { size: number; radius: number }) => React.ReactNode; seen?: boolean; own?: boolean; plus?: boolean; closeFriends?: boolean; kind?: ActivityKind }) {
   const c = usePillColors();
   const { isLight } = useAppTheme();
   // One even ring for every kind, in its tag's colour. Once viewed only the ring goes, the word tag stays.
@@ -612,7 +612,8 @@ function PillFace({ children, seen, closeFriends, kind, plus }: { children: (fac
   const { tagsHidden } = useActivityShelfPreferences();
   const painting = useIsPainting();
   const kindRing = kind ? tagFills[kind][isLight ? 2 : 0] : c.ring;
-  const ring = closeFriends && !busy ? "#22c55e" : kindRing;
+  const seen = viewed && !own;
+  const ring = viewed && own ? c.ringSeen : closeFriends && !busy ? "#22c55e" : kindRing;
   const outer = busy ? BUSY_FACE + 8 : FACE_SIZE + 7;
   const size = seen ? outer : busy ? BUSY_FACE : FACE_SIZE;
   const ringed = (
@@ -768,7 +769,7 @@ function MeTile({
       onPress={failed ? () => pending?.retry?.() : entry ? onOpen : onAdd}
       onMenu={onMenu}
     >
-      <PillFace kind="moment" seen={seen} plus={avatarsOnly}>
+      <PillFace kind="moment" seen={seen} own plus={avatarsOnly}>
         {face => failed && !avatarsOnly
           ? <View style={[styles.retry, { backgroundColor: c.wash }]}><Icon name="RotateCcw" size={16} color={c.ink} /></View>
           : <Avatar uri={avatar} {...face} name={name} />}
