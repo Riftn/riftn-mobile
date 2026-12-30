@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 33]
+        ram: [1024, 2048]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: riftn-tv-amazon
-          run-id: 52572117122
+          run-id: 52597044839
           github-token: ${{ github.token }}
       - run: ls -l riftn-tv-amazon.apk && sha256sum riftn-tv-amazon.apk
       - name: Enable KVM
@@ -29,16 +29,16 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 30
           target: android-tv
           arch: x86
           profile: tv_1080p
-          ram-size: 3072M
+          ram-size: ${{ matrix.ram }}M
           disable-animations: false
           script: bash .github/scripts/tv-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tv-shots-${{ matrix.api }}
+          name: tv-shots-ram-${{ matrix.ram }}
           path: shots/
           retention-days: 30
