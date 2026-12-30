@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import type { CommunityEvent } from '../../services/events.service';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '../../services/stories.service';
 import type { ActivityKind } from './activity';
 import { newestFirst } from './story-utils';
@@ -21,7 +22,7 @@ export type ActivityShow =
   | { type: 'countdown'; at: string; spaceId?: string }
   | { type: 'replay'; url: string; views?: number | null }
   | { type: 'mint'; postId: string; price?: string | null; chain?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
-  | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number }
+  | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number; event?: CommunityEvent }
   | { type: 'tv'; url: string }
   | { type: 'post'; text?: string | null; video?: string | null; views?: number | null };
 
@@ -116,7 +117,7 @@ export function openWord(kind: ActivityKind, t: TFunction): string {
 const ORDER: ActivityKind[] = ['stream', 'stage', 'lobby', 'moment', 'replay', 'mint', 'post', 'scheduledLive', 'scheduledStage', 'event'];
 /** What is already up plays newest first; what is on now or coming keeps the row's order. */
 const DATED = new Set<ActivityKind>(['replay', 'mint', 'post']);
-const CAP: Partial<Record<ActivityKind, number>> = { replay: 3, mint: 3 };
+const CAP: Partial<Record<ActivityKind, number>> = { replay: 3, mint: 10 };
 
 /** `lead` is what the person's tile shows (an activity key, or 'moment'), so that opens first. */
 export function groupFor(author: StoryAuthor, stories: StoryItem[], activity: StoryItem[], base?: ShelfEntry, lead?: string): ShelfEntry {
@@ -128,7 +129,8 @@ export function groupFor(author: StoryAuthor, stories: StoryItem[], activity: St
     count[kind] = (count[kind] ?? 0) + 1;
     return count[kind]! <= (CAP[kind] ?? 99);
   });
-  const rank = (item: StoryItem) => leads(item) ? -1 : ORDER.indexOf(item.activity?.kind ?? 'moment');
+  // More of what the tile shows comes straight after it: a mint tile runs through all their mints.
+  const rank = (item: StoryItem) => leads(item) ? -2 : item.activity && lead?.startsWith(item.activity.kind + ':') ? -1 : ORDER.indexOf(item.activity?.kind ?? 'moment');
   const items = [...stories, ...kept].sort((a, b) => rank(a) - rank(b));
   return {
     author,

@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import type { CommunityEvent } from "../../services/events.service";
 import { appLocale } from "../../libs/date.util";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
@@ -106,6 +107,8 @@ export interface Extra {
   going?: number;
   /** Paid events can't be joined with one tap. */
   rsvpOpen?: boolean;
+  /** The event itself, to open its details over the page. */
+  event?: CommunityEvent;
   text?: string | null;
   video?: string | null;
 }
