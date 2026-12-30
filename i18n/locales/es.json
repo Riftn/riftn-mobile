@@ -5036,6 +5036,7 @@
     "shareChannel": "Compartir canal",
     "noSearchResults": "Ningún canal coincide con tu búsqueda",
     "noChannels": "No hay canales disponibles",
+    "pairCheckTv": "No pudimos confirmar el resultado. Comprueba el televisor antes de volver a intentarlo.",
     "pairCodeExpired": "Ese código ha caducado. Pídele al televisor uno nuevo.",
     "signedInOnTv": "Sesión iniciada en tu televisor",
     "pairRefused": "Rehusado",
