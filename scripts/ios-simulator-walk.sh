@@ -6,6 +6,10 @@
 #   scripts/ios-simulator-walk.sh <simulator udid> <path to .app> <output dir>
 set -uo pipefail
 
+if [ "${THEMES:-}" = xbox ]; then
+  exec bash scripts/xbox-visuals.sh "$@"
+fi
+
 UDID="$1"
 APP="$2"
 OUT="$3"

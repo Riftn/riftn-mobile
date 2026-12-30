@@ -5229,6 +5229,8 @@
     "unavailable": "Profile not available"
   },
   "tv": {
+    "pairWaitToRetry": "Too many tries. Wait a moment.",
+    "pairCheckTv": "We couldn't confirm the result. Check your TV before trying again.",
     "nowOn": "Now on {{device}}",
     "tipNow": "Tip",
     "sortAZ": "A to Z",
