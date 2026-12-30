@@ -409,3 +409,49 @@ export function filterNavRows<T extends { labelKey: string; searchOnly?: boolean
     .sort((a, b) => a.tier - b.tier || a.order - b.order)
     .map((entry) => entry.row);
 }
+
+type ExploreGame = { slug: string; title: string };
+
+// Match the game's subject without searching every word in its description.
+const GAME_TERMS: Record<string, string[]> = {
+  'gods-eye': ['globe', 'world map', 'community map', 'earth'],
+  'kings-gambit': ['chess', '3d chess', 'board game', 'multiplayer'],
+  'claude-of-duty': ['fps', 'shooter', 'first person', 'call of duty'],
+  'jungle-trail': ['rainforest', 'exploration', 'nature'],
+  'street-slayer': ['beat em up', 'brawler', 'fighting', 'arcade fighter'],
+  faultline: ['puzzle', 'crystals', 'falling blocks', 'match four'],
+  smashed: ['cars', 'racing', 'driving', 'combat'],
+  'home-for-christmas': ['squirrel', 'snow', 'endless runner'],
+  'tide-crown': ['strategy', 'island', 'turn based', 'kingdom'],
+  trenchstar: ['chartopia', 'trading floor', 'stocks'],
+};
+
+/** Use only the viewer's menu and the games playable in this build. */
+export function exploreDestinations<T extends { labelKey: string; disabled?: boolean; searchOnly?: boolean }>(
+  rows: readonly T[],
+  games: readonly ExploreGame[],
+  query: string,
+  t: TranslateFn,
+): (T | ExploreGame)[] {
+  const term = fold(query);
+  if (term.length < 2 || /^\s*[@#$]/.test(query)) return [];
+
+  const allowed = rows.filter(row => !row.disabled && row.labelKey !== 'nav.explore');
+  const matches = filterNavRows(allowed, query, t);
+  const arcade = allowed.find(row => row.labelKey === 'nav.arcade');
+  if (!arcade) return matches;
+  if (/^(?:arcade|games?|gaming|arcade games?)$/.test(term) || term === fold(t('nav.arcade', 'Arcade'))) {
+    return [arcade, ...games, ...matches.filter(row => row !== arcade)];
+  }
+
+  const titles: ExploreGame[] = [];
+  const related: ExploreGame[] = [];
+  for (const game of games) {
+    if (matchPhrase(foldOnce(game.title), term) !== NO_MATCH || matchPhrase(foldOnce(game.slug), term) !== NO_MATCH) {
+      titles.push(game);
+    } else if (GAME_TERMS[game.slug]?.some(word => matchPhrase(word, term) !== NO_MATCH)) {
+      related.push(game);
+    }
+  }
+  return [...titles, ...matches, ...related];
+}

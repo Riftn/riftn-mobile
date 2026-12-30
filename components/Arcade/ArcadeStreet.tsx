@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { StatusBar, StyleSheet, View } from "react-native";
+import { BackHandler, StatusBar, StyleSheet, View } from "react-native";
 import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 import { useIsFocused } from "@react-navigation/native";
@@ -18,6 +18,7 @@ const PATIENCE_MS = 20_000;
 
 interface Props {
   kids: boolean;
+  boardsOnly?: boolean;
   /** Something is open over the street. */
   covered: boolean;
   onBack: () => void;
@@ -33,14 +34,15 @@ interface Props {
 }
 
 /** The Arcade as a street at night: riftn.com's own page, with games and people opened on this app's screens. */
-export default function ArcadeStreet({ kids, covered, onBack, onHome, onBuild, onSubmit, onList, onFailed, onGame, onPerson }: Props) {
+export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome, onBuild, onSubmit, onList, onFailed, onGame, onPerson }: Props) {
   const { i18n } = useTranslation(), focused = useIsFocused();
   const page = useRef<WebView>(null);
   const [ready, setReady] = useState(false), [lit, setLit] = useState(false), [attempt, setAttempt] = useState(0);
   const without = [...WITHHELD_GAMES, ...(kids ? ["square", "hq"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
   // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}`);
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
+  const [reading, setReading] = useState(false);
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
@@ -55,13 +57,30 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onBuild, o
   // Leaving a game puts you back outside its building.
   const showing = focused && !covered;
   useEffect(() => {
+    if (!showing || (!reading && !boardsOnly)) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (reading) page.current?.injectJavaScript("window.dispatchEvent(new Event('arcade:boards-back'));true;");
+      else onBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [showing, reading, boardsOnly, onBack]);
+
+  useEffect(() => {
     page.current?.injectJavaScript(showing
       ? "window.dispatchEvent(new Event('arcade:outside'));true;"
-      : "window.dispatchEvent(new Event('blur'));true;");
-  }, [showing]);
+      : "window.dispatchEvent(new Event('arcade:covered'));window.dispatchEvent(new Event('blur'));true;");
+  }, [showing, ready]);
 
   const said = (message: string) => {
-    if (message === "arcade:ready") setReady(true);
+    if (message === "arcade:boards:open") setReading(true);
+    else if (message === "arcade:boards:closed") setReading(false);
+    else if (message === "arcade:boards:ready" && boardsOnly) setReady(true);
+    else if (message === "arcade:ready") {
+      // Older versions of the page do not know the list shortcut.
+      if (boardsOnly) onList();
+      else setReady(true);
+    }
     else if (message === "arcade:lights") setLit(true);
     else if (message === "arcade:list") { if (ready) onList(); else onFailed(); }
     else if (message === "arcade:back") onBack();
@@ -87,8 +106,8 @@ export default function ArcadeStreet({ kids, covered, onBack, onHome, onBuild, o
         domStorageEnabled
         onError={onFailed}
         onHttpError={onFailed}
-        onContentProcessDidTerminate={() => { setReady(false); setLit(false); page.current?.reload(); }}
-        onRenderProcessGone={() => { setReady(false); setLit(false); setAttempt((n) => n + 1); }}
+        onContentProcessDidTerminate={() => { setReading(false); setReady(false); setLit(false); page.current?.reload(); }}
+        onRenderProcessGone={() => { setReading(false); setReady(false); setLit(false); setAttempt((n) => n + 1); }}
         originWhitelist={[ORIGIN]}
         onShouldStartLoadWithRequest={({ url }) => url === address || url === "about:blank"}
         contentInsetAdjustmentBehavior="never"

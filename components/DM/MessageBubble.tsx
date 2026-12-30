@@ -1060,6 +1060,15 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     );
   }
 
+  // A reply quotes the original above the text. A shared moment is a preview below it.
+  const isSharedMoment = !!momentReply && "shared" in momentReply;
+  const momentPreview = momentReply && (
+    <MomentReplyPreview shared={isSharedMoment} mention={"mention" in momentReply} id={momentReply.id} onLongPress={handleLongPress} />
+  );
+  const linkCaption = sharedLink?.caption && translated
+    ? stripDehubLinkMatches(translated, [sharedLink.link]).trim() || sharedLink.caption
+    : sharedLink?.caption;
+
   return (
     <View>
       {/* Reply arrows — sit behind the message */}
@@ -1516,27 +1525,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               </View>
             ) : momentReply ? (
               <View style={{ maxWidth: MAX_IMAGE_WIDTH }}>
-                <MomentReplyPreview shared={"shared" in momentReply} mention={"mention" in momentReply} id={momentReply.id} onLongPress={handleLongPress} />
+                {!isSharedMoment && momentPreview}
                 {!!momentReply.text && <LinkedText text={translated ?? momentReply.text} onLongPress={handleLongPress}
                   className={`px-3 pt-2 text-[15px] ${isMine ? "text-white" : "text-theme-neutrals-100"}`}
                   style={chatTextStyle} fontSize={15 * textScale} />}
                 {translationStatus}
+                {isSharedMoment && momentPreview}
               </View>
             ) : sharedLink ? (
               <>
-                {/* The card leads the bubble and the caption follows it, the
-                    way a photo with a caption reads. The post card folds the
-                    caption into itself as a title, so only the others print it. */}
-                <DehubLinkCard
-                  link={sharedLink.link}
-                  isMine={isMine}
-                  inBubble
-                  fallbackTitle={sharedLink.caption || undefined}
-                  onLongPress={handleLongPress}
-                />
-                {!!sharedLink.caption && sharedLink.link.kind !== "post" && (
+                {!!linkCaption && (
                   <LinkedText
-                    text={translated ?? sharedLink.caption}
+                    text={linkCaption}
                     className={`px-3 pt-2 text-[15px] leading-5 ${
                       isMine ? "text-white" : "text-theme-neutrals-100"
                     }`}
@@ -1545,7 +1545,13 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     fontSize={15 * textScale}
                   />
                 )}
-                {sharedLink.link.kind !== "post" && translationStatus}
+                {!!linkCaption && translationStatus}
+                <DehubLinkCard
+                  link={sharedLink.link}
+                  isMine={isMine}
+                  inBubble
+                  onLongPress={handleLongPress}
+                />
               </>
             ) : (
               hasText && (

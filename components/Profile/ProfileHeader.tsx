@@ -622,7 +622,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           ref={imageMenu.coverRef}
           collapsable={false}
           className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-          style={[immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice)]}
+          style={[immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice, COVER_WIDTH_PT)]}
         >
           <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
           {/* The same wash as the opening placeholder, until the cover is in. */}

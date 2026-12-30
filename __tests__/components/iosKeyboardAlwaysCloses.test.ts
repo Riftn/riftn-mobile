@@ -35,6 +35,13 @@ describe("the iPhone keyboard can always be closed", () => {
     expect(textInput).toContain("Platform.OS === 'ios' &&\n        restProps.inputAccessoryViewButtonLabel == null");
   });
 
+  it("keeps the Explore search icon in the header and out of the text field", () => {
+    const header = search.slice(search.indexOf("<ScreenHeader"), search.indexOf("drawerOpen="));
+    expect(header).toContain('icon="search"');
+    expect(header).toContain("<DeferredTextInput");
+    expect(header).not.toMatch(/<Icon\b[^>]*\bname=["']Search["']/);
+  });
+
   it("has an X in the Explore search pill while the keyboard is up", () => {
     // Text in the box: the X empties it (Requests board a2d7ccb4); empty, the
     // next X closes the keyboard.
