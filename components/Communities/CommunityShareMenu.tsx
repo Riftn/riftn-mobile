@@ -55,7 +55,7 @@ export default function CommunityShareMenu({ open, onClose, community, wallet, c
 
   return (
     <>
-      <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable maxHeight="70%" blurIntensity={50}>
+      <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable maxHeight="70%">
         <View style={{ padding: 12, paddingBottom: 24 }}>
           <Text numberOfLines={1} style={{ color: '#F4F4F5', fontSize: 16, fontWeight: '600', padding: 14 }}>{community.name}</Text>
           {isMember && canInvite && !!wallet && row('Users', t('communities.followerInvites.title'), () => later(() => setFollowersOpen(true)))}

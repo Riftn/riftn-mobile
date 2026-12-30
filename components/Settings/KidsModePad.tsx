@@ -107,7 +107,7 @@ const KidsModePad: React.FC<KidsModePadProps> = ({ visible, onClose, mode, onSub
         : t('common.continue', 'Continue');
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="center" maxHeight="80%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="center" maxHeight="80%">
       <View className="p-5">
         <Text className="text-white text-lg font-bold text-center mb-1">{title}</Text>
         <Text className="text-theme-neutrals-400 text-sm text-center mb-4">{help}</Text>

@@ -453,7 +453,6 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
         visible={confirmVisible}
         onClose={() => setConfirmVisible(false)}
         presentation="center"
-        blurIntensity={40}
       >
         <View style={s.confirmContent}>
           <Text style={s.confirmTitle}>{t("subscriptions.confirmTitle")}</Text>

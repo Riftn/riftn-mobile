@@ -42,7 +42,6 @@ const GettingStartedCard: React.FC = () => {
         visible
         onClose={onboarding.decline}
         presentation="center"
-        blurIntensity={80}
       >
         <View className="rounded-xl p-6 mx-6">
           <View className="items-center mb-4">

@@ -199,7 +199,6 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
       presentation="bottom" dragFromContent
       maxHeight="90%"
       panelHeight="90%"
-      blurIntensity={30}
     >
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-5 pt-4 pb-1">

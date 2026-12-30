@@ -88,7 +88,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="82%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="82%">
       <View style={styles.head}>
         <Text style={styles.title}>{t("dmTranslateTo.title", { defaultValue: "Translate to" })}</Text>
         {preview ? (

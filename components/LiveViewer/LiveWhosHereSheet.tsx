@@ -259,7 +259,7 @@ function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience,
   }, [onClose, finishDismiss]);
 
   return (
-    <GlassModal visible={visible} onClose={onClose} onDismiss={finishDismiss} presentation="bottom" scrollable dragFromContent maxHeight="82%" blurIntensity={50}>
+    <GlassModal visible={visible} onClose={onClose} onDismiss={finishDismiss} presentation="bottom" scrollable dragFromContent maxHeight="82%">
       <WhosHereBody audience={audience} onOpen={open} onClose={onClose} limit={limit} action={action} going={going} />
     </GlassModal>
   );

@@ -1017,7 +1017,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         onClose={() => !publicModalBusy && setShowPublicModal(false)}
         presentation="center"
         maxHeight="60%"
-        blurIntensity={30}
         dismissible={!publicModalBusy}
       >
         <View className="p-5">
@@ -1063,7 +1062,6 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         presentation="bottom" dragFromContent
         maxHeight="80%"
         panelHeight="80%"
-        blurIntensity={30}
       >
         <View className="flex-1 pt-2">
           <SheetTitle>{t('settings.followRequests')}</SheetTitle>

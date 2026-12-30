@@ -4955,7 +4955,6 @@ export default function UploadScreen() {
             onClose={() => setShowSaveDraftModal(false)}
             presentation="center"
             maxHeight="40%"
-            blurIntensity={30}
           >
             <View className="p-5">
               <Text className="text-lg font-bold text-center mb-2" style={DIALOG_INK}>
@@ -4983,7 +4982,6 @@ export default function UploadScreen() {
             onClose={() => setForKidsConfirmOpen(false)}
             presentation="center"
             maxHeight="55%"
-            blurIntensity={30}
           >
             <View className="p-5">
               <Text className="text-lg font-bold text-center mb-3" style={DIALOG_INK}>
@@ -5066,7 +5064,6 @@ export default function UploadScreen() {
             onClose={() => setShowLiveOptions(false)}
             presentation="bottom"
             maxHeight="65%"
-            blurIntensity={40}
           >
             <View className="pt-2 pb-4">
               <SheetTitle>{t("upload.liveFeaturesTitle")}</SheetTitle>
@@ -5153,7 +5150,6 @@ export default function UploadScreen() {
             onClose={() => setShowDiscardModal(false)}
             presentation="center"
             maxHeight="45%"
-            blurIntensity={30}
             dismissible={false}
           >
             <View className="p-5">

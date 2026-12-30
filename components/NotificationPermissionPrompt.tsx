@@ -34,7 +34,6 @@ const NotificationPermissionPrompt: React.FC<NotificationPermissionPromptProps> 
       visible={visible}
       onClose={onDecline}
       presentation="center"
-      blurIntensity={80}
     >
       <View className="rounded-xl p-6 mx-6">
         {/* Icon */}

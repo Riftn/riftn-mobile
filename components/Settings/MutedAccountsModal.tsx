@@ -59,7 +59,7 @@ export default function MutedAccountsModal({ visible, onClose }: { visible: bool
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%">
       <Text className="text-white font-bold text-lg px-4 pt-4 pb-3">{t('hidePerson.list')}</Text>
       <View style={{ height: 400 }}>
         {isLoading ? (

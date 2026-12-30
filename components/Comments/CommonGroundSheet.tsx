@@ -128,7 +128,7 @@ const CommonGroundSheet: React.FC<CommonGroundSheetProps> = ({ visible, onClose,
     step <= 3 ? t("conversation.commonGround.stepOf", { step, total: 3 }) : t("conversation.commonGround.reviewTitle");
 
   return (
-    <GlassModal visible={visible} onClose={onClose} onBack={step > 1 ? back : undefined} presentation="bottom" maxHeight="90%" blurIntensity={40}>
+    <GlassModal visible={visible} onClose={onClose} onBack={step > 1 ? back : undefined} presentation="bottom" maxHeight="90%">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 16 }}>
         <View style={{ gap: 4 }}>
           <Text accessibilityRole="header" className="text-white text-lg font-bold">{t("conversation.commonGround.title")}</Text>

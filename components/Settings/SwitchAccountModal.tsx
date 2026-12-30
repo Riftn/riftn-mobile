@@ -186,7 +186,6 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
       visible={visible && safe}
       onClose={handleClose}
       presentation="bottom" dragFromContent
-      blurIntensity={50}
       maxHeight="92%"
       dismissible={!busy}
     >
