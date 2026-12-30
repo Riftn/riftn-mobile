@@ -230,6 +230,20 @@ export function petFaces(look: PetLook, stage: number): 1 | -1 {
   return LOOKS_LEFT[look].includes(stage) ? -1 : 1;
 }
 
+/**
+ * Where a painting has its chest and the middle of its face (shares of its width), and how
+ * fast what is behind the chest tucks away as it turns round. Up to the front view the old
+ * side is seen, after it the new one, and in the front view half of each.
+ */
+const TURNS: Record<PetLook, [chest: number, face: number, behind: number][]> = {
+  halo: [[0.5, 0.5, 0], [0.5, 0.53, 0.3], [0.6, 0.67, 0.8], [0.72, 0.78, 1.1], [0.75, 0.81, 1.1], [0.68, 0.76, 1.1]],
+  dragon: [[0.5, 0.5, 0], [0.5, 0.32, 0.8], [0.5, 0.6, 0.9], [0.75, 0.81, 1.1], [0.575, 0.65, 1.1], [0.62, 0.66, 1.1]],
+  serpent: [[0.5, 0.5, 0], [0.5, 0.33, 0.7], [0.45, 0.55, 0.8], [0.7, 0.69, 1], [0.6, 0.62, 1], [0.6, 0.6, 0.9]],
+  wolf: [[0.5, 0.5, 0], [0.5, 0.32, 0.8], [0.5, 0.42, 0.9], [0.75, 0.79, 1.1], [0.73, 0.78, 1.15], [0.75, 0.77, 1.1]],
+};
+/** How far one side turns (radians) before the other takes over. */
+const TURN_FAR = 0.66;
+
 /** Needs a `vec4 legArt(vec2 uv)` above it: the painting, 0 to 1 across. */
 export const PET_SHADER = `
 uniform vec2 uSize;
@@ -244,7 +258,18 @@ uniform vec3 uKeep;
 uniform vec4 uM[7];
 uniform vec3 uGlint;
 uniform vec2 uFace;
+uniform vec4 uTurn;
+uniform vec3 uOld;
+uniform vec3 uNew;
 float ramp(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0., 1.); return t * t * (3. - 2. * t); }
+vec2 turnBack(vec2 box) {
+  float x = (box.x - .5) * uTurn.y;
+  bool crossed = x < uTurn.z;
+  vec3 seen = crossed ? uNew : uOld;
+  x = (crossed ? -x : x) - seen.x;
+  x = x * seen.y - (seen.z - seen.y) * .03 * log(1. + exp(-x / .03));
+  return vec2(.5 + (x + uTurn.x) * uTurn.y, box.y);
+}
 vec2 bend(vec2 p) {
   vec2 d = vec2(sin(uBody.x + p.y * 7.), sin(uBody.x + p.x * 5.) * .6) * uBody.y;
   for (int i = 0; i < 7; i++) {
@@ -351,10 +376,13 @@ export interface PetUniforms {
   uM: number[];
   uGlint: number[];
   uFace: number[];
+  uTurn: number[];
+  uOld: number[];
+  uNew: number[];
 }
 
-/** The shader's numbers for a pet at a moment, given its painting's shape. */
-export function petUniforms(look: PetLook, stage: number, width: number, height: number, seconds: number, asleep: boolean, stride = 0, going = 0): PetUniforms {
+/** The shader's numbers for a pet at a moment, given its painting's shape. `turned` is 1 as painted, -1 the other way round. */
+export function petUniforms(look: PetLook, stage: number, width: number, height: number, seconds: number, asleep: boolean, stride = 0, going = 0, turned = 1): PetUniforms {
   "worklet";
   const long = Math.max(width, height) || 1;
   const ax = width / long;
@@ -460,6 +488,19 @@ export function petUniforms(look: PetLook, stage: number, width: number, height:
   const blink = t - PET_LOOP * 0.62;
   const lid = asleep ? 1 : blink < 0 || blink > 0.3 ? 0 : Math.min(1, blink / 0.07, (0.3 - blink) / 0.09);
   const flame = look === "dragon" && stage === 3 ? DRAGON_FLAME : [0, 0, 0];
+  const [chestX, faceX, behind] = TURNS[look][stage] ?? TURNS[look][0];
+  const way = petFaces(look, stage);
+  const chest = (chestX - 0.5) * ax * way;
+  const ahead = (faceX - chestX) * ax * way;
+  const round = (1 - Math.max(-1, Math.min(1, turned))) / 2;
+  const sideAt = (share: number) => {
+    const angle = TURN_FAR * share;
+    const front = Math.cos(angle) - 0.15 * Math.sin(angle);
+    const back = Math.max(0.06, Math.cos(angle) - behind * Math.sin(angle));
+    // The face ends up in the middle, where the two sides meet.
+    return [chest * (1 - share) - front * ahead * share, 1 / front, 1 / back];
+  };
+  const passed = (round - 0.41) / 0.18;
   return {
     uSize: [ax, ay],
     uHip,
@@ -473,6 +514,9 @@ export function petUniforms(look: PetLook, stage: number, width: number, height:
     uM,
     uGlint: GLINT[look],
     uFace: [lid, stage === 5 && !asleep ? 0.16 + 0.16 * Math.sin(turn) : 0],
+    uTurn: [chest, way, passed <= 0 ? -9 : passed >= 1 ? 9 : (passed - 0.5) * 0.9, 0],
+    uOld: sideAt(Math.min(1, round * 2)),
+    uNew: sideAt(Math.min(1, (1 - round) * 2)),
   };
 }
 
@@ -531,7 +575,7 @@ export function petStep(look: PetLook, stage: number, seconds: number, room: num
   const back = u > WALK_OUT;
   const leg = back ? Math.max(0, Math.min(1, (u - TURNED) / (HOME - TURNED))) : u / WALK_OUT;
   const x = -far * (back ? 1 - smooth(leg) : smooth(leg));
-  // A flat picture turning at an even pace: as wide as the angle it is seen from.
+  // Turning at an even pace.
   const angle = smooth((u - WALK_OUT) / (TURNED - WALK_OUT)) - smooth((u - HOME) / (1 - HOME));
   const dir = -Math.cos(angle * Math.PI);
   const speed = 4 * leg * (1 - leg);

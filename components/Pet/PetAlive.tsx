@@ -22,6 +22,8 @@ ${PET_SHADER}
 half4 main(vec2 xy) {
   vec2 side = vec2((1. - uSize.x) * .5, 1. - uSize.y);
   vec2 box = xy / uPixels * ${PET_FRAME.toFixed(2)} - vec2(${PET_PAD.x.toFixed(2)}, ${PET_PAD.y.toFixed(2)});
+  vec2 loose = box;
+  box = turnBack(box);
   vec2 bent = unbend(box - side);
   vec2 at = bent / uSize * uArt;
   vec4 c = vec4(uOpen.eval(at));
@@ -34,7 +36,7 @@ half4 main(vec2 xy) {
   }
   c.rgb += c.rgb * uFace.y * smoothstep(.55, .95, dot(c.rgb, vec3(.3, .6, .1)));
   c.rgb = min(c.rgb, vec3(c.a));
-  vec4 m = motes(box);
+  vec4 m = motes(loose);
   return half4(m + c * (1. - m.a));
 }`;
 
@@ -61,6 +63,8 @@ function painting(uri: string): Promise<SkImage | null> {
 export interface PetLegs {
   stride: number;
   going: number;
+  /** 1 at home, -1 looking the other way, in between while it turns round. */
+  turn: number;
 }
 
 interface Props {
@@ -103,13 +107,13 @@ export default function PetAlive({ look, color, stage, asleep, size, legs, onPai
       (canvas) => {
         if (!EFFECT || !art) return;
         const { open, shut } = art;
-        const u = petUniforms(look, stage, open.width(), open.height(), seconds.value, asleep, legs?.value.stride, legs?.value.going);
+        const u = petUniforms(look, stage, open.width(), open.height(), seconds.value, asleep, legs?.value.stride, legs?.value.going, legs?.value.turn);
         const lens = (image: SkImage) => image.makeShaderOptions(TileMode.Decal, TileMode.Decal, FilterMode.Linear, MipmapMode.Linear);
         const paint = Skia.Paint();
         // In the order the shader names them.
         paint.setShader(
           EFFECT.makeShaderWithChildren(
-            [open.width(), open.height(), pixels, ...u.uSize, ...u.uA, ...u.uB, ...u.uC, ...u.uHip, ...u.uLeg, ...u.uStep, ...u.uBody, ...u.uKeep, ...u.uM, ...u.uGlint, ...u.uFace],
+            [open.width(), open.height(), pixels, ...u.uSize, ...u.uA, ...u.uB, ...u.uC, ...u.uHip, ...u.uLeg, ...u.uStep, ...u.uBody, ...u.uKeep, ...u.uM, ...u.uGlint, ...u.uFace, ...u.uTurn, ...u.uOld, ...u.uNew],
             [lens(open), lens(shut)],
           ),
         );
