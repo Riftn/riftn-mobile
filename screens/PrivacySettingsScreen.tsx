@@ -36,7 +36,7 @@ import { AuthService } from '../services/auth.service';
 import {
   acceptAllFollowRequests,
   rejectAllFollowRequests,
-  getFollowRequests,
+  allPendingFollowRequests,
   acceptFollowRequest,
   rejectFollowRequest,
   getAccount,
@@ -363,14 +363,29 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     }
   }, [optimisticPatch, initial, customs, t]);
 
-  const handleTogglePrivate = useCallback((value: boolean) => {
-    if (!value && isPrivate && (user as any)?.pendingFollowRequests > 0) {
-      setShowPublicModal(true);
-      return;
+  const checkingRequests = useRef(false);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const handleTogglePrivate = useCallback(async (value: boolean) => {
+    if (checkingRequests.current) return;
+    if (!value && isPrivate) {
+      checkingRequests.current = true;
+      try {
+        const pending = await allPendingFollowRequests();
+        if (pending.length) {
+          setPendingIds(pending.map(row => row.requestId));
+          setShowPublicModal(true);
+          return;
+        }
+      } catch (error) {
+        toastError(error, t('settings.failedUpdateSetting'));
+        return;
+      } finally {
+        checkingRequests.current = false;
+      }
     }
     setIsPrivate(value);
     saveSetting({ isPrivate: value });
-  }, [saveSetting, isPrivate, user]);
+  }, [saveSetting, isPrivate, t]);
 
   const handleToggleHideFollowers = useCallback((value: boolean) => {
     setHideFollowers(value);
@@ -498,12 +513,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     saveSetting({ hideFollowers: update.hideFollowers }, update.customs);
   }, [saveSetting, followLists]);
 
-  const pendingCount = (user as any)?.pendingFollowRequests || 0;
+  const pendingCount = showPublicModal ? pendingIds.length : ((user as any)?.pendingFollowRequests || 0);
 
   const handleAcceptAllAndGoPublic = useCallback(async () => {
     setPublicModalBusy('accept');
     try {
-      await acceptAllFollowRequests();
+      await acceptAllFollowRequests(pendingIds);
       patchUser({ pendingFollowRequests: 0 });
       setShowPublicModal(false);
       setIsPrivate(false);
@@ -513,12 +528,12 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     } finally {
       setPublicModalBusy(null);
     }
-  }, [saveSetting, patchUser]);
+  }, [saveSetting, patchUser, pendingIds, t]);
 
   const handleRejectAllAndGoPublic = useCallback(async () => {
     setPublicModalBusy('decline');
     try {
-      await rejectAllFollowRequests();
+      await rejectAllFollowRequests(pendingIds);
       patchUser({ pendingFollowRequests: 0 });
       setShowPublicModal(false);
       setIsPrivate(false);
@@ -528,14 +543,13 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     } finally {
       setPublicModalBusy(null);
     }
-  }, [saveSetting, patchUser]);
+  }, [saveSetting, patchUser, pendingIds, t]);
 
   const loadRequests = useCallback(async () => {
     setRequestsLoading(true);
     setRequestsFailed(false);
     try {
-      const res = await getFollowRequests(1, 50);
-      setRequests(res.items);
+      setRequests(await allPendingFollowRequests());
     } catch {
       setRequestsFailed(true);
     } finally {
