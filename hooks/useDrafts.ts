@@ -54,6 +54,7 @@ export interface Draft {
   /** Keep the public post reference. Resolve its current contents when reopened. */
   quotedTokenId?: number;
   articleBody?: string;
+  lyrics?: string;
   articleImageUri?: string | null;
   socialImageUri?: string | null;
   categories: string[];
@@ -157,6 +158,7 @@ const fromRow = (row: any): Draft => ({
   description: row.description ?? "",
   titleText: row.metadata?.titleText || row.metadata?.articleTitle,
   articleBody: row.metadata?.articleBody,
+  lyrics: row.metadata?.lyrics,
   articleImageUri: null,
   socialImageUri: null,
   categories: row.metadata?.categories ?? (row.selected_category ? [row.selected_category] : []),
@@ -235,6 +237,7 @@ const pushRemote = async (draft: Draft, address?: string): Promise<string | null
             monetization: draft.monetization,
             titleText: draft.titleText ?? "",
             articleBody: draft.articleBody ?? "",
+            lyrics: draft.lyrics ?? "",
             payload: {
               titleText: draft.titleText ?? "",
               selectedCategory: draft.categories[0] ?? "",

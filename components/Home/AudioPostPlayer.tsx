@@ -52,6 +52,7 @@ import { useAppForeground, visualActivity } from "../../libs/visualActivity";
 import Icon from "../ui/Icon";
 import { MediaControlIcon, MediaControlText } from "../common/MediaControlGlyph";
 import { VideoScrubZone, VideoScrubButton } from "./VideoScrubZone";
+import { registerVideoClock } from "../../libs/video-clock";
 import { AudioLyrics } from "./AudioLyrics";
 import { STYLE_PREVIEW_IMAGES } from "./stylePreviewImages";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
@@ -1264,6 +1265,17 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       }, 100);
     },
     [],
+  );
+  // The lyrics drawer reads the place of this song and jumps to a line.
+  const placeRef = useRef(0);
+  placeRef.current = shownTime;
+  const lengthRef = useRef(0);
+  lengthRef.current = shownDuration;
+  useEffect(
+    () => row ? undefined : registerVideoClock(seed, () => placeRef.current, (seconds) => {
+      if (lengthRef.current > 0) void handleSeek(seconds / lengthRef.current);
+    }),
+    [seed, handleSeek, !row],
   );
 
   // Reads progress through a ref rather than closing over it: every one of

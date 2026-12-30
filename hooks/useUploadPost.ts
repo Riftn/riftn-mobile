@@ -121,6 +121,8 @@ export type UploadPayload = {
    */
   shopListingIds?: string[];
   playlistId?: string;
+  /** The song's own words: music and music videos. */
+  lyrics?: string;
   /** Alt text in upload order: the video, or each photo by position. */
   mediaDescriptions?: string[];
   layout?: "comic";
@@ -399,6 +401,7 @@ export function useUploadPost() {
         shopLinks: p.shopLinks,
         shopListingIds: p.shopListingIds,
         playlistId: audio && !p.visibility ? p.playlistId : undefined,
+        lyrics: (audio || video) && p.lyrics?.trim() ? p.lyrics : undefined,
         crossPostAccountIds: p.crossPostAccountIds,
         mediaDescriptions: p.mediaDescriptions,
         layout: p.layout,

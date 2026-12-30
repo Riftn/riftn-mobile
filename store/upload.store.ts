@@ -88,6 +88,8 @@ export interface SerializedUploadPayload {
    */
   shopListingIds?: string[];
   playlistId?: string;
+  /** The song's own words, saved once the post is up. */
+  lyrics?: string;
   /** Connected external accounts to cross-post to once the post is up. */
   crossPostAccountIds?: string[];
   /** Alt text in upload order: the video, or each photo by position. */

@@ -39,7 +39,7 @@ import SkeletonBlock from "../Feed/SkeletonBlock";
 import * as ImagePicker from "expo-image-picker";
 import { ensureMediaLibraryPermission } from "../../libs/permissions.util";
 import { useNavigation } from "@react-navigation/native";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { editPost, getNFT, getCategoriesCached, replaceVideoFile, type ShopLink } from "../../services/nft.service";
 import { pickWithVideoExport } from "../../libs/video-pick-export";
@@ -51,6 +51,9 @@ import { useStreamProducts, useStreamProductActions } from "../../hooks/useStrea
 import { useShopLinkAllowance } from "../../hooks/useShopLinks";
 import { usePostDiscussionSettings, useSetCommonGround } from "../../hooks/usePostDiscussionSettings";
 import { useUser } from "../../context/AuthContext";
+import { postLyricsKey, usePostLyricsText } from "../../hooks/usePostLyrics";
+import { savePostLyrics } from "../../services/post-lyrics.service";
+import { LYRICS_MAX } from "../../libs/own-lyrics";
 import { toastSuccess, toastError } from "../../libs";
 import { useMentions } from "../../hooks/useMentions";
 import EditPostImages from './EditPostImages';
@@ -206,6 +209,13 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   const descMentions = useMentions(description, setDescription);
   const [selectedCategories, setSelectedCategories] =
     useDraftState<string[]>(`post:edit:${tokenId}` + ":selectedCategories", initialCategories);
+  // The song's own words: music and music videos only.
+  const queryClient = useQueryClient();
+  const isSong = alwaysShowTitle || (canReplaceVideo && selectedCategories.some(isMusic));
+  const { data: savedLyrics } = usePostLyricsText(tokenId ?? 0, visible && isSong);
+  const [lyrics, setLyrics] = useState<string | null>(null);
+  useEffect(() => { if (visible) setLyrics(null); }, [visible, tokenId]);
+  const lyricsChanged = isSong && lyrics !== null && savedLyrics !== undefined && lyrics.trim() !== savedLyrics;
   const [allCategories, setAllCategories] = useState<string[]>([]);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -451,6 +461,11 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         payload.shopListingCount = listingIds.length;
       }
 
+      if (lyricsChanged) {
+        const saved = await savePostLyrics(Number(tokenId), lyrics);
+        queryClient.setQueryData(postLyricsKey(tokenId), saved.text);
+      }
+
       if (Object.keys(payload).length === 0) {
         // Not a field on the post — a Supabase row of its own.
         if (commonGroundChanged) {
@@ -510,6 +525,9 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     isMature,
     isForKids,
     shopLinks,
+    lyrics,
+    lyricsChanged,
+    queryClient,
     listingIds,
     attachedIds,
     attach,
@@ -639,6 +657,12 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         <SwitchRow title={t("converter.musicVideo")} value={selectedCategories.some(isMusic)}
           disabled={selectedCategories.length >= 5 && !selectedCategories.some(isMusic)}
           onChange={(on) => setSelectedCategories((prev) => [...prev.filter((c) => !isMusic(c)), ...(on ? ["music"] : [])])} />
+      ) : null}
+      {isSong && savedLyrics !== undefined ? (
+        <Field label={t("audioPost.lyrics")}>
+          <TextInput value={lyrics ?? savedLyrics} onChangeText={setLyrics} multiline maxLength={LYRICS_MAX} textAlignVertical="top"
+            accessibilityLabel={t("audioPost.lyrics")} style={[sheetStyles.input, { minHeight: 72, maxHeight: 220 }]} />
+        </Field>
       ) : null}
     </>
   );

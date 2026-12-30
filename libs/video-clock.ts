@@ -10,19 +10,21 @@
  * and unmounting one player leaves the other's reader in place.
  */
 type Clock = () => number;
+type Player = { read: Clock; seek?: (seconds: number) => void };
 
-const clocks = new Map<string, Clock[]>();
+const clocks = new Map<string, Player[]>();
 
-export function registerVideoClock(tokenId: string | number | null | undefined, read: Clock): () => void {
+export function registerVideoClock(tokenId: string | number | null | undefined, read: Clock, seek?: (seconds: number) => void): () => void {
   if (tokenId == null) return () => {};
   const key = String(tokenId);
   const stack = clocks.get(key) ?? [];
-  stack.push(read);
+  const player = { read, seek };
+  stack.push(player);
   clocks.set(key, stack);
   return () => {
     const current = clocks.get(key);
     if (!current) return;
-    const at = current.lastIndexOf(read);
+    const at = current.lastIndexOf(player);
     if (at !== -1) current.splice(at, 1);
     if (current.length === 0) clocks.delete(key);
   };
@@ -33,9 +35,15 @@ export function readVideoClock(tokenId: string | number | null | undefined): num
   if (tokenId == null) return 0;
   try {
     const stack = clocks.get(String(tokenId));
-    const value = stack?.[stack.length - 1]?.();
+    const value = stack?.[stack.length - 1]?.read();
     return typeof value === "number" && Number.isFinite(value) ? value : 0;
   } catch {
     return 0;
   }
+}
+
+/** Move that player to a moment. Nothing happens when none is mounted. */
+export function seekVideoClock(tokenId: string | number, seconds: number): void {
+  const stack = clocks.get(String(tokenId));
+  stack?.[stack.length - 1]?.seek?.(seconds);
 }

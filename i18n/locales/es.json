@@ -8572,7 +8572,8 @@
     "visualizerColour": "Color del visualizador",
     "lyrics": "Letra",
     "lyricsLoading": "Buscando la letra…",
-    "lyricsNone": "No se encontró la letra"
+    "lyricsNone": "No se encontró la letra",
+    "lyricsNotAdded": "Tu publicación está lista, pero la letra no se guardó. Añádela desde Editar publicación."
   },
   "transfer": {
   },
