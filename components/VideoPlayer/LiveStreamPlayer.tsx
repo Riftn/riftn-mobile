@@ -50,6 +50,9 @@ import { coinFlightDuration } from "../../libs/coin-flight";
 import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
 import { useStreamOverlay } from "../../hooks/useStreamOverlay";
+import { usesFx } from "../../libs/live-overlay/fx/kinds";
+import { roomUser } from "../../libs/live-overlay/roomEvents";
+import { setStreamEffects, useStreamEffects } from "../../libs/live-overlay/stream-effects";
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from "../../libs/live-overlay/built-in";
 import { sentFromHere } from "../../libs/sent-gifts";
 import GiftModal, { recordGiftWithRetry } from "../Tip/GiftModal";
@@ -2141,6 +2144,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       showUserProfile(identifier);
     }
   }, [navigation, handOffToMini, showUserProfile, embedded]);
+  // Someone in a ranking on the picture: their profile, with the stream kept playing.
+  const openRanked = useCallback((user: { username?: string; address?: string }) => {
+    const identifier = user.username || user.address;
+    if (identifier) openAudienceProfile(identifier);
+  }, [openAudienceProfile]);
+  const streamEffects = useStreamEffects();
   const minimiseLive = useCallback(() => minimise(false), [minimise]);
   const floatLive = useCallback(() => minimise(true), [minimise]);
   whepStreamRef.current = rejoining ? null : whepLive.stream;
@@ -2702,6 +2711,20 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // and the phone's had no avatars because that gateway sends none.
   const chatRoomId = postTokenId != null ? `stream:${postTokenId}` : undefined;
   const liveChat = useLiveChat(chatRoomId, { requireRoom: true });
+  // Only a scene that shows the chat reads this, so nothing is mapped for anyone else.
+  const chatOnPicture = usesFx(streamOverlay?.widgets);
+  const overlayChat = useMemo(
+    () => chatOnPicture
+      ? liveChat.messages.filter((m) => m.messageType === "text" && !!m.content).slice(-12).map((m) => ({
+        id: m._id,
+        text: m.content,
+        user: roomUser({ ...m.sender, avatarImageUrl: m.sender?.avatarUrl, address: m.senderAddress }),
+      }))
+      : undefined,
+    [chatOnPicture, liveChat.messages],
+  );
+  // Drawn into the video they are part of the picture, and there is nothing here to switch off.
+  const canToggleEffects = !!streamId && !!streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === "app" && chatOnPicture && (isLiveEffective || isPlayingReplay);
 
   // A copied message link to this stream's chat: light the line up when it is
   // among the lines the room holds.
@@ -3481,10 +3504,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             cover={coverPortrait}
             initialViewers={liveViewers ?? 0}
             creator={creator?.walletAddress || creator?.address}
+            chat={overlayChat}
+            sound={giftVolume}
+            effects={streamEffects}
+            onPerson={openRanked}
           />
         ) : null}
         {streamOverlay && streamOverlay.version > 0 && streamId && isPlayingReplay ? (
-          <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} onGift={playGift} />
+          <ReplayOverlayLayer streamId={streamId} overlay={streamOverlay} videoSize={overlayVideoSize} positionRef={replayPositionRef} onGift={playGift} sound={giftVolume} effects={streamEffects} />
         ) : null}
 
         {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}
@@ -3566,6 +3593,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             modTimer.current = setTimeout(() => setPickingSecond(true), Platform.OS === "ios" ? 350 : 0);
           } : undefined}
           clearScreen={{ cleared: chromeHidden, onToggle: () => setChromeHidden((hidden) => !hidden) }}
+          streamEffects={canToggleEffects ? { on: streamEffects, onToggle: () => setStreamEffects(!streamEffects) } : undefined}
           chatPanel={availablePanelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
             ? { pick: lightPick, select: setLightChoice }

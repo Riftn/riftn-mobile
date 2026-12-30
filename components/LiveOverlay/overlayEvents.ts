@@ -28,6 +28,7 @@ export type LiveRoomEvent =
     }
   | { type: "follow" | "share" | "join"; user: RoomUser }
   | { type: "subscribe"; user: RoomUser; planName?: string }
+  | { type: "giftSub"; user: RoomUser; count: number; recipients: RoomUser[]; planName?: string }
   | { type: "viewers"; count: number }
   | { type: "reaction"; reactionType: string; user: RoomUser };
 

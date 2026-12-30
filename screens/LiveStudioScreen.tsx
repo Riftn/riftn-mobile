@@ -30,7 +30,7 @@ import { StudioStage } from "../components/LiveStudio/StudioStage";
 import { WidgetSettingsForm } from "../components/LiveStudio/WidgetSettingsForm";
 import { OverlayEventContext, createOverlayEventBus } from "../components/LiveOverlay/overlayEvents";
 import { createRuleBus, RuleAudio, RuleBusContext } from "../components/LiveOverlay/ruleBus";
-import { RulesEditor } from "../components/LiveStudio/RulesEditor";
+import { RulesEditor, myRulesKey } from "../components/LiveStudio/RulesEditor";
 import { PollEditor } from "../components/LiveStudio/PollEditor";
 import { RecapSection } from "../components/LiveStudio/RecapSection";
 import { RunningStream } from "../components/LiveStudio/RunningStream";
@@ -50,16 +50,32 @@ import { copyToClipboard, toastError, toastSuccess } from "../libs";
 import { OVERLAY_LINK_BASE } from "../config/links";
 import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } from "../libs/live-overlay/registry";
 import type { OverlayRect, OverlayWidget } from "../libs/live-overlay/types";
+import { drawOrder } from "../libs/live-overlay/layout";
+import { History, inSafeZone, reorder } from "../libs/live-overlay/fx/canvas";
+import { FX_KIND, emptyFx, fxFits, packFx, survived, unpackFx, withLive, type LayoutPreset, type SceneId, type StudioFx } from "../libs/live-overlay/fx/config";
+import type { Stage } from "../libs/live-overlay/fx/stage";
+import type { FxSamples } from "../components/LiveOverlay/fx/FxLayer";
+import { HypeContext } from "../components/LiveOverlay/hypeTrain";
+import { HAS_SKIA } from "../libs/skia";
+import type { HypeTrain } from "../services/live-hype.service";
+import { PackSection } from "../components/LiveStudio/fx/PackSection";
+import { LookEditor } from "../components/LiveStudio/fx/LookEditor";
+import { ShowSection } from "../components/LiveStudio/fx/ShowSection";
+import { GameSection } from "../components/LiveStudio/fx/GameSection";
+import { PresetSection } from "../components/LiveStudio/fx/PresetSection";
+import { playSample } from "../components/LiveStudio/fx/play-sample";
 import { pollLoaded } from "../libs/poll-loaded";
 import {
   getMyOverlay,
   getMyPoll,
+  getMyRules,
   getMySubathon,
   type MySubathon,
   rotateOverlayToken,
   saveMyOverlay,
   sendOverlayTest,
   type CreatorOverlay,
+  type MyRules,
   type OverlayTestKind,
 } from "../services/live.service";
 
@@ -103,12 +119,19 @@ export default function LiveStudioScreen() {
   });
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
+  const [fx, setFx] = useState<StudioFx>(emptyFx);
+  // Extras saved by a newer Riftn than this one. They are kept as they are, and not edited here.
+  const [ahead, setAhead] = useState<OverlayWidget | null>(null);
   const [renderIn, setRenderIn] = useState<"app" | "video">("app");
   const [dirty, setDirty] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(true);
   const [adding, setAdding] = useState(false);
   const loadedVersion = useRef<number | null>(null);
+  const [history] = useState(() => new History<{ widgets: OverlayWidget[]; fx: StudioFx }>());
+  const [safe, setSafe] = useState(false);
+  const [trying, setTrying] = useState<{ id: SceneId; since: number } | null>(null);
+  const stage = useRef<Stage | null>(null);
 
   const groups = justEnded ? GROUPS.filter((id) => id !== "replays") : GROUPS;
   const scrollRef = useRef<ScrollView>(null);
@@ -147,21 +170,44 @@ export default function LiveStudioScreen() {
     if (loadedVersion.current === data.version) return;
     if (dirty && loadedVersion.current !== null) return;
     loadedVersion.current = data.version;
-    setWidgets(data.widgets);
+    const read = unpackFx(data.widgets);
+    setWidgets(data.widgets.filter((w) => w.kind !== FX_KIND));
+    setFx(read.fx);
+    setAhead(read.state === "newer" ? data.widgets.find((w) => w.kind === FX_KIND) ?? null : null);
     setRenderIn(data.renderIn);
   }, [data, dirty]);
 
-  const edit = (next: OverlayWidget[]) => {
-    setWidgets(next);
+  // Every change goes through here, so every change can be undone. One drag, or
+  // one slider being pulled, is one step. Read from a ref: a section may change
+  // the widgets and the extras in the same tap.
+  const draft = useRef({ widgets, fx });
+  draft.current = { widgets, fx };
+  const change = (next: Partial<{ widgets: OverlayWidget[]; fx: StudioFx }>, tag = "") => {
+    history.note(draft.current, tag);
+    draft.current = { ...draft.current, ...next };
+    setWidgets(draft.current.widgets);
+    setFx(draft.current.fx);
     setDirty(true);
   };
-  const update = (id: string, change: Partial<OverlayWidget>) => edit(widgets.map((w) => (w.id === id ? { ...w, ...change } : w)));
-  const move = (id: string, rect: OverlayRect) => update(id, portrait ? { portrait: rect } : { landscape: rect });
+  const edit = (next: OverlayWidget[], tag?: string) => change({ widgets: next }, tag);
+  const step = (way: "undo" | "redo") => {
+    const to = history[way](draft.current);
+    if (!to) return;
+    draft.current = to;
+    setWidgets(to.widgets);
+    setFx(to.fx);
+    setDirty(true);
+  };
+  const update = (id: string, patch: Partial<OverlayWidget>, tag?: string) =>
+    edit(draft.current.widgets.map((w) => (w.id === id ? { ...w, ...patch } : w)), tag);
+  const move = (id: string, rect: OverlayRect) => update(id, portrait ? { portrait: rect } : { landscape: rect }, `move:${id}`);
+  /** What a save sends: the widgets, with the extras riding along. */
+  const sending = (list: OverlayWidget[], extras = fx) => (ahead ? [...list, ahead] : packFx(list, extras));
   const selected = widgets.find((w) => w.id === selectedId) ?? null;
 
   const add = (kind: OverlayKind) => {
     setAdding(false);
-    if (widgets.length >= MAX_WIDGETS) {
+    if (sending([...widgets, newWidget(kind, widgets)]).length > MAX_WIDGETS) {
       toastError(t("liveStudio.limit"));
       return;
     }
@@ -176,15 +222,75 @@ export default function LiveStudioScreen() {
   };
 
   const save = useMutation({
-    mutationFn: () => saveMyOverlay({ renderIn, widgets }),
-    onSuccess: (saved) => {
+    mutationFn: async () => {
+      if (!fxFits(fx)) throw new Error("too much");
+      const now = unpackFx(queryClient.getQueryData<CreatorOverlay>(MY_OVERLAY_KEY)?.widgets);
+      const sent = sending(widgets, now.state === "ok" ? withLive(fx, now.fx) : fx);
+      return { sent, saved: await saveMyOverlay({ renderIn, widgets: sent }) };
+    },
+    onSuccess: ({ sent, saved }) => {
       loadedVersion.current = saved.version;
       queryClient.setQueryData(MY_OVERLAY_KEY, saved);
       setDirty(false);
-      toastSuccess(t("liveStudio.saved"));
+      if (survived(sent, saved.widgets)) toastSuccess(t("liveStudio.saved"));
+      else toastError(t("liveStudio.fx.notKept"));
     },
-    onError: () => toastError(t("liveStudio.saveFailed")),
+    onError: (err: any) => toastError(t(err?.message === "too much" ? "liveStudio.fx.tooMuch" : "liveStudio.saveFailed")),
   });
+
+  // Switching a scene, firing an effect or starting a game happens now, on top
+  // of the overlay the stream has. The draft is not sent with it.
+  const onAir = useMutation({
+    mutationFn: async (alter: (fx: StudioFx) => StudioFx) => {
+      const base = await getMyOverlay();
+      const read = unpackFx(base.widgets);
+      if (read.state === "newer") throw new Error("newer");
+      const next = alter(read.fx);
+      const sent = packFx(base.widgets, next);
+      if (sent.length > MAX_WIDGETS || !fxFits(next)) throw new Error("too much");
+      const saved = await saveMyOverlay({ renderIn: base.renderIn, widgets: sent });
+      if (!survived(sent, saved.widgets)) throw new Error("not kept");
+      return { saved, next };
+    },
+    onSuccess: ({ saved, next }) => {
+      loadedVersion.current = saved.version;
+      queryClient.setQueryData(MY_OVERLAY_KEY, saved);
+      // With nothing unsaved the draft is simply what was saved.
+      setFx((mine) => (dirty ? withLive(mine, next) : next));
+    },
+    onError: (err: any) => toastError(t(err?.message === "not kept" ? "liveStudio.fx.notKept" : err?.message === "too much" ? "liveStudio.fx.tooMuch" : "liveStudio.saveFailed")),
+  });
+  const liveNow = useMemo(() => unpackFx(data?.widgets).fx, [data]);
+  const goLive = (alter: (fx: StudioFx) => StudioFx) => onAir.mutateAsync(alter).then(() => true, () => false);
+  const { data: myRules } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+
+  // The preview shows a scene only while the creator is trying it: one that is
+  // on air would otherwise sit over the layout being arranged.
+  const previewFx = useMemo<StudioFx>(
+    () => ({ ...fx, scenes: { ...fx.scenes, active: trying?.id ?? null, since: trying?.since ?? 0 } }),
+    [fx, trying],
+  );
+  const samples = useMemo<FxSamples>(() => {
+    const people = ["a", "b", "c"].map((k, i) => ({ address: `sample-${i}`, displayName: t(`liveStudio.fx.sample.${k}`) }));
+    return {
+      supporters: people.map((p, i) => ({ ...p, total: [48_000, 21_500, 9_000][i] })),
+      points: people.map((p, i) => ({ ...p, points: [1_240, 860, 410][i] })),
+      level: { level: 7, progressToNext: 0.62, currentStreakWeeks: 3 },
+    };
+  }, [t]);
+  const applyLayout = (p: LayoutPreset) => {
+    change({ widgets: p.widgets.map((w) => ({ ...w })) });
+    setSelectedId(null);
+  };
+  // A train two-thirds into level 2, so the widget has something to show while it is placed.
+  const previewHype = useMemo<HypeTrain>(
+    () => ({
+      streamId: "preview", active: true, points: 2300, level: 2, completed: 1, into: 1300, need: 2000,
+      startedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 4 * 60_000).toISOString(),
+      contributors: 6, top: [], ended: false, levelUp: false,
+    }),
+    [],
+  );
 
   const showSave = dirty || save.isPending;
   const saveShift = useRef(new Animated.Value(120)).current;
@@ -296,6 +402,11 @@ export default function LiveStudioScreen() {
     );
   }
 
+  // The one in front comes first, as it does on the picture.
+  const layers = drawOrder(widgets).slice().reverse();
+  const covered = !!selected?.enabled && inSafeZone(portrait ? selected.portrait : selected.landscape, portrait);
+  // Packs, scenes and games are drawn by the graphics engine; a phone without it has nothing to show for them.
+  const canDress = HAS_SKIA && !ahead;
   const link = `${OVERLAY_LINK_BASE}${data.token}`;
   const groupTabs = groups.map((id) => ({ id, label: t(id === "replays" ? "liveStudio.groups.replaysTab" : `liveStudio.groups.${id}`) }));
 
@@ -425,9 +536,21 @@ export default function LiveStudioScreen() {
                 <RuleAudio playLive={false} />
                 <PollContext.Provider value={{ poll: previewPoll, myVote: null, interactive: false }}>
                 <SubathonContext.Provider value={previewSubathon}>
+                <HypeContext.Provider value={previewHype}>
                 <OverlayCreatorContext.Provider value={myAddress ?? ""}>
                   <StudioStage
                     widgets={widgets}
+                    fx={previewFx}
+                    poll={previewPoll}
+                    subathon={previewSubathon}
+                    hype={previewHype}
+                    samples={samples}
+                    creator={myAddress ?? ""}
+                    safe={safe}
+                    onProtect={(rect) => change({ fx: { ...draft.current.fx, protect: { ...draft.current.fx.protect, [portrait ? "portrait" : "landscape"]: rect } } }, "protect")}
+                    onStage={(s) => {
+                      stage.current = s;
+                    }}
                     portrait={portrait}
                     selectedId={selectedId}
                     stats={PREVIEW_STATS}
@@ -435,11 +558,26 @@ export default function LiveStudioScreen() {
                     onMove={move}
                   />
                 </OverlayCreatorContext.Provider>
+                </HypeContext.Provider>
                 </SubathonContext.Provider>
                 </PollContext.Provider>
               </RuleBusContext.Provider>
             </OverlayEventContext.Provider>
-            <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.layoutHintPhone")}</Text>
+            <View className="flex-row items-center gap-1">
+              {(["undo", "redo"] as const).map((way) => {
+                const off = way === "undo" ? !history.canUndo : !history.canRedo;
+                return (
+                  <TouchableOpacity key={way} disabled={off} onPress={() => step(way)} accessibilityRole="button" accessibilityLabel={t(`liveStudio.fx.${way}`)} className={`items-center justify-center ${off ? "opacity-45" : ""}`} style={{ width: 44, height: 44 }}>
+                    <Icon name={way === "undo" ? "Undo2" : "Redo2"} size={18} color="#fff" />
+                  </TouchableOpacity>
+                );
+              })}
+              <TouchableOpacity onPress={() => setSafe((v) => !v)} accessibilityRole="button" accessibilityState={{ selected: safe }} className={`justify-center rounded-[10px] px-3 ${safe ? "bg-theme-neutrals-700/60" : ""}`} style={{ minHeight: 44 }}>
+                <Text className="text-white text-sm font-medium">{t("liveStudio.fx.safeAreas")}</Text>
+              </TouchableOpacity>
+            </View>
+            {covered ? <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.fx.covered")}</Text> : null}
+            {ahead ? <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.fx.newer")}</Text> : null}
           </Section>
 
           <Section
@@ -454,15 +592,25 @@ export default function LiveStudioScreen() {
             {widgets.length === 0 ? (
               <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.empty")}</Text>
             ) : (
-              widgets.map((w) => (
-                <View key={w.id} className={`flex-row items-center gap-3 rounded-lg px-2 py-1.5 ${w.id === selectedId ? "bg-theme-neutrals-700/60" : ""}`}>
-                  <TouchableOpacity className="flex-1" onPress={() => setSelectedId(w.id)}>
+              layers.map((w, i) => (
+                <View key={w.id} className={`flex-row items-center gap-2 rounded-lg px-2 ${w.id === selectedId ? "bg-theme-neutrals-700/60" : ""}`}>
+                  <TouchableOpacity className="flex-1 justify-center" style={{ minHeight: 44 }} accessibilityRole="button" accessibilityState={{ selected: w.id === selectedId }} onPress={() => setSelectedId(w.id)}>
                     <Text className="text-white text-sm" numberOfLines={1}>
                       {isKnownKind(w.kind) ? t(`liveStudio.kinds.${w.kind}`) : w.kind}
                     </Text>
                   </TouchableOpacity>
+                  {w.id === selectedId && layers.length > 1
+                    ? ([1, -1] as const).map((by) => {
+                        const off = by === 1 ? i === 0 : i === layers.length - 1;
+                        return (
+                          <TouchableOpacity key={by} disabled={off} onPress={() => edit(reorder(widgets, w.id, by))} accessibilityRole="button" accessibilityLabel={t(by === 1 ? "liveStudio.fx.forward" : "liveStudio.fx.back")} className={`items-center justify-center ${off ? "opacity-45" : ""}`} style={{ width: 36, height: 44 }}>
+                            <Icon name={by === 1 ? "ChevronUp" : "ChevronDown"} size={18} color="#fff" />
+                          </TouchableOpacity>
+                        );
+                      })
+                    : null}
                   <CustomSwitch value={w.enabled} onValueChange={(v) => update(w.id, { enabled: v })} accessibilityLabel={t("liveStudio.visible")} />
-                  <TouchableOpacity onPress={() => remove(w.id)} accessibilityLabel={t("liveStudio.remove")} className="p-1">
+                  <TouchableOpacity onPress={() => remove(w.id)} accessibilityLabel={t("liveStudio.remove")} accessibilityRole="button" className="items-center justify-center" style={{ width: 40, height: 44 }}>
                     <Icon name="Trash2" size={16} color="#a1a1aa" />
                   </TouchableOpacity>
                 </View>
@@ -474,12 +622,55 @@ export default function LiveStudioScreen() {
                 <WidgetSettingsForm
                   widget={selected}
                   portrait={portrait}
-                  onSettings={(settings) => update(selected.id, { settings })}
+                  onSettings={(settings) => update(selected.id, { settings }, `set:${selected.id}`)}
                   onRect={(rect) => move(selected.id, rect)}
                 />
+                {canDress ? (
+                  <LookEditor
+                    key={selected.id}
+                    widget={selected}
+                    packs={fx.packs}
+                    onChange={(settings) => update(selected.id, { settings }, `look:${selected.id}`)}
+                    onPlay={() => playSample(selected, { bus, ruleBus, stage: stage.current, t })}
+                  />
+                ) : null}
               </View>
             ) : null}
           </Section>
+
+          {canDress ? (
+            <>
+              <Section title={t("liveStudio.fx.packs.title")}>
+                <PackSection
+                  widgets={widgets}
+                  fx={fx}
+                  selected={selected}
+                  onWidgets={(next) => change({ widgets: next })}
+                  onFx={(next) => change({ fx: next })}
+                  onBoth={(nextWidgets, nextFx) => change({ widgets: nextWidgets, fx: nextFx })}
+                />
+              </Section>
+              <Section title={t("liveStudio.fx.show.title")}>
+                <ShowSection
+                  fx={fx}
+                  widgets={widgets}
+                  rules={myRules?.rules ?? []}
+                  onFx={(next) => change({ fx: next }, "fx")}
+                  onTryEffect={(effect) => stage.current?.effect(effect, `try-${Date.now()}`)}
+                  onTrySequence={(s) => stage.current?.playSequence(s)}
+                  onTryArrival={() => stage.current?.arrive(samples.supporters.slice(), "vip")}
+                  onTryScene={(id) => setTrying(id && { id, since: Date.now() })}
+                  tryingScene={trying?.id ?? null}
+                  onLive={(alter) => void goLive(alter)}
+                  liveScene={liveNow.scenes.active}
+                  busy={onAir.isPending}
+                />
+              </Section>
+              <Section title={t("liveStudio.fx.presets.title")}>
+                <PresetSection fx={fx} widgets={widgets} onFx={(next) => change({ fx: next })} onUse={applyLayout} />
+              </Section>
+            </>
+          ) : null}
 
           <Section title={t("liveStudio.test")}>
             <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.testHint")}</Text>
@@ -506,6 +697,12 @@ export default function LiveStudioScreen() {
           <Section title={t("liveStudio.polls.title")}>
             <PollEditor poll={poll} onPoll={setPoll} />
           </Section>
+
+          {canDress ? (
+            <Section title={t("liveStudio.fx.games.title")}>
+              <GameSection poll={poll} onPoll={setPoll} game={liveNow.game} onLive={goLive} />
+            </Section>
+          ) : null}
 
           <Section title={t("liveStudio.subathon.title")}>
             <SubathonEditor subathon={subathon} onChange={setSubathon} />
@@ -568,7 +765,7 @@ export default function LiveStudioScreen() {
         onClose={() => setAdding(false)}
         title={t("liveStudio.addWidget")}
         value=""
-        options={OVERLAY_KINDS.map((kind) => ({
+        options={OVERLAY_KINDS.filter((kind) => kind !== "media" || canDress).map((kind) => ({
           value: kind,
           label: t(`liveStudio.kinds.${kind}`),
         }))}

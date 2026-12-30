@@ -29,6 +29,7 @@ import VideoLookSheet from "../components/LiveProducer/VideoLookSheet";
 import StudioSheet from "../components/LiveProducer/StudioSheet";
 import { usePhoneStudio } from "../hooks/usePhoneStudio";
 import { useLiveChat } from "../hooks/useLiveChat";
+import { roomUser } from "../libs/live-overlay/roomEvents";
 import ProducerChatHold, { type ProducerHeld } from "../components/LiveProducer/ProducerChatHold";
 import type { ProducerChatActivity } from "../components/LiveProducer/ProducerFloatingChat";
 import type { ChatHoldLayout } from "../components/LiveViewer/LiveViewerChat";
@@ -418,6 +419,14 @@ const LiveProducerScreen: React.FC = () => {
   // The phone studio: scenes, background, an image or logo, widgets in the
   // video. Off while streaming from an encoder, where there is no camera.
   const [studioOpen, setStudioOpen] = useState(false);
+  const overlayChat = useMemo(
+    () => liveChat.messages.filter((m) => m.messageType === "text" && !!m.content).slice(-12).map((m) => ({
+      id: m._id,
+      text: m.content,
+      user: roomUser({ ...m.sender, avatarImageUrl: m.sender?.avatarUrl, address: m.senderAddress }),
+    })),
+    [liveChat.messages],
+  );
   const [shareId, setShareId] = useState<string | null>(null);
   const studio = usePhoneStudio({
     streamId,
@@ -425,6 +434,8 @@ const LiveProducerScreen: React.FC = () => {
     startedAt,
     micMuted,
     setMicMuted,
+    creator: me,
+    chat: overlayChat,
   });
 
     // Keep a small rolling memory of recent optimistic messages to dedupe server echoes

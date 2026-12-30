@@ -14,7 +14,9 @@
  * supporters, viewer count, stream timer, reaction counter, event feed, chat
  * box, text and lower third, ticker, frame. Not drawn (they need the rule
  * bus, polls, subathon or level data the producer does not hold): rule_alert,
- * spin_wheel, poll, subathon_timer, points_board, streamer_level, tip_jar.
+ * spin_wheel, poll, subathon_timer, points_board, streamer_level, tip_jar,
+ * hype_train. Wearing a pack, all but the poll are drawn by the overlay engine
+ * instead (libs/phone-studio/fx.ts).
  */
 import { tierFromGift } from "../../config/gift-tiers";
 import { formatCount } from "../format-count";
@@ -35,6 +37,7 @@ export type RoomEvent =
   | { type: "tipConfirmed"; paidAmount: number; address: string; transactionHash: string; user?: RoomUser; selectedTier?: string; message?: string }
   | { type: "follow" | "share" | "join"; user: RoomUser }
   | { type: "subscribe"; user: RoomUser; planName?: string }
+  | { type: "giftSub"; user: RoomUser; count: number; recipients: RoomUser[]; planName?: string }
   | { type: "viewers"; count: number }
   | { type: "reaction"; reactionType: string; user: RoomUser };
 
@@ -356,12 +359,12 @@ export class WidgetBoard {
   }
 
   /** Everything to draw at `now`, in draw order, for a portrait or landscape frame. */
-  frame(now: number, portrait: boolean): PlacedDrawing[] {
+  frame(now: number, portrait: boolean, skip?: (w: OverlayWidget) => boolean): PlacedDrawing[] {
     const out: PlacedDrawing[] = [];
     const t = this.translate;
     for (const widget of this.widgets) {
       const kind = widget.kind as OverlayKind;
-      if (this.controls?.alertsPaused && isAlertKind(kind)) continue;
+      if (skip?.(widget) || (this.controls?.alertsPaused && isAlertKind(kind))) continue;
       const settings = widget.settings || {};
       const s = this.stateOf(widget.id);
       const drawing = this.draw(kind, settings, s, now, t);

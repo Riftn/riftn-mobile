@@ -19542,6 +19542,70 @@
     "lighter": "Daha hafif video (veri tasarrufu)"
   },
   "liveOverlay": {
+    "fx": {
+      "streamEffects": "Yayın efektleri",
+      "gift": "Hediye",
+      "andMore_one": "{{name}} ve {{n}} kişi daha",
+      "andMore_other": "{{name}} ve {{n}} kişi daha",
+      "viewer": "Bir izleyici",
+      "firstSpot": "İlk sıra boş",
+      "waiting": "İlki bekleniyor",
+      "hype": "Coşku treni",
+      "votes_one": "{{n}} oy",
+      "votes_other": "{{n}} oy",
+      "closed": "Kapandı",
+      "did": {
+        "tip": "{{amount}} {{tokens}} gönderdi",
+        "follow": "takip etti",
+        "share": "yayını paylaştı",
+        "subscribe": "abone oldu",
+        "giftSub_one": "{{n}} abonelik hediye etti",
+        "giftSub_other": "{{n}} abonelik hediye etti"
+      },
+      "goal": {
+        "tips": "Hediye hedefi",
+        "followers": "Takipçi hedefi"
+      },
+      "tier": {
+        "subscriber": "Abone geldi",
+        "supporter": "Destekçi geri döndü",
+        "vip": "VIP geldi",
+        "level": "Sadık izleyici geldi"
+      },
+      "game": {
+        "vote": "Şimdi oy ver",
+        "hitsLeft_one": "{{n}} vuruş kaldı",
+        "hitsLeft_other": "{{n}} vuruş kaldı",
+        "bossDown": "Boss yenildi",
+        "bossAway": "Boss kaçtı",
+        "locked": "Tahminler kapandı",
+        "right_one": "{{n}} kişi bildi",
+        "right_other": "{{n}} kişi bildi",
+        "dropping": "Düşüyor",
+        "noVotes": "Bu sefer oy yok",
+        "draw": "Berabere",
+        "wins": "{{name}} kazandı",
+        "king": "Yayının kralı",
+        "behind_one": "{{name}} {{n}} puan geride",
+        "behind_other": "{{name}} {{n}} puan geride"
+      },
+      "scene": {
+        "starting": "Birazdan başlıyoruz",
+        "anyMoment": "Her an başlayabilir",
+        "here": "Şimdiden burada",
+        "chat": "Sohbet",
+        "sayHi": "Sohbette selam ver",
+        "gameplay": "Şimdi oynanıyor",
+        "interview": "Sohbetteyiz",
+        "intermission": "Ara",
+        "soon": "Az sonra",
+        "brb": "Hemen dönüyorum",
+        "away": "{{time}} süredir uzakta",
+        "ending": "İzlediğiniz için teşekkürler",
+        "liveFor": "{{time}} canlı",
+        "thanks": "Teşekkürler"
+      }
+    },
     "eyebrow": {
       "follow": "Yeni takipçi",
       "subscribe": "Yeni abone",
@@ -19586,6 +19650,285 @@
     "tipJar": "Hediye kavanozu"
   },
   "liveStudio": {
+    "fx": {
+      "whichEffect": "Efekt",
+      "undo": "Geri al",
+      "redo": "Yinele",
+      "safeAreas": "Güvenli alanlar",
+      "covered": "Oynatıcının düğmeleri bu widget'ı kapatabilir.",
+      "newer": "Paketlerin ve sahnelerin daha yeni bir Riftn'de yapıldı. Düzenlemek için uygulamayı güncelle.",
+      "forward": "Öne getir",
+      "back": "Arkaya gönder",
+      "tryIt": "Önizle",
+      "stopPreview": "Önizlemeyi durdur",
+      "notKept": "Düzenin kaydedildi ama paketlerin ve efektlerin kaydedilmedi. Bu ekranda kal ve tekrar dene.",
+      "tooMuch": "Bu, bir katmana sığandan fazla. Kayıtlı bir düzeni veya widget'ı kaldır.",
+      "whichRule": "Kural",
+      "anyRule": "Herhangi bir kural",
+      "min": {
+        "tip": "En küçük bahşiş (token)",
+        "goal": "Hedefe ulaşma (%)",
+        "hype": "Coşku treni seviyesi"
+      },
+      "moments": {
+        "tip": "Bahşiş gelince",
+        "follow": "Biri takip edince",
+        "subscribe": "Biri abone olunca",
+        "giftSub": "Biri abonelik hediye edince",
+        "share": "Biri yayını paylaşınca",
+        "goal": "Hedefe ulaşılınca",
+        "hype": "Coşku treni seviye atlayınca",
+        "rule": "Bir kural çalışınca"
+      },
+      "sample": {
+        "a": "Mira Okafor",
+        "b": "Sam",
+        "c": "Theo Lindqvist-Marchetti"
+      },
+      "packs": {
+        "title": "Paketler",
+        "one": "Paket",
+        "forAll": "Tüm widget'lar için birini seç ya da önce bir widget seç.",
+        "forOne": "{{widget}} için",
+        "none": "Paketi kaldır",
+        "mine": "Paketlerin",
+        "name": "Paket adı",
+        "save": "Paket olarak kaydet",
+        "import": "Paket dosyası ekle",
+        "export": "İndir",
+        "limit": "{{count}} paket saklayabilirsin. Önce birini sil.",
+        "problems": {
+          "size": "Bu dosya bir paket için çok büyük.",
+          "format": "Bu bir Riftn paketi değil.",
+          "newer": "Bu paket daha yeni bir Riftn istiyor. Uygulamayı güncelle ve tekrar dene."
+        },
+        "share": "Paylaş",
+        "all": "Tüm paketleri göster",
+        "fewer": "Daha az göster"
+      },
+      "look": {
+        "title": "Hareket ve görünüm",
+        "play": "Oynat",
+        "enter": "Giriş",
+        "enterMs": "Giriş süresi",
+        "exit": "Çıkış",
+        "exitMs": "Çıkış süresi",
+        "ease": "Yumuşatma",
+        "power": "Güç",
+        "particles": "Parçacıklar",
+        "density": "Miktar",
+        "font": "Yazı tipi",
+        "plate": "Arka plan",
+        "opacity": "Opaklık",
+        "scale": "Boyut",
+        "shiftX": "Yatay kaydır",
+        "shiftY": "Dikey kaydır",
+        "volume": "Ses düzeyi",
+        "noSound": "Ses yok",
+        "picture": "Kendi görselin",
+        "seconds": "{{n}} sn",
+        "reset": "Paketin görünümüne dön",
+        "clipNote": "Telefon uygulaması WebM kliplerini göstermez. Hareketli WebP her yerde görünür."
+      },
+      "moves": {
+        "fade": "Solma",
+        "rise": "Yükselme",
+        "slide": "Kayma",
+        "drop": "Düşme",
+        "zoom": "Yakınlaşma",
+        "shutter": "Panjur",
+        "unfold": "Açılma",
+        "brush": "Fırça",
+        "slice": "Dilimler",
+        "swing": "Sallanma",
+        "steps": "Adımlar",
+        "pulse": "Nabız"
+      },
+      "eases": {
+        "smooth": "Akıcı",
+        "soft": "Yumuşak",
+        "snap": "Hızlı",
+        "spring": "Yaylı",
+        "steady": "Sabit",
+        "stepped": "Kademeli"
+      },
+      "particles": {
+        "none": "Yok",
+        "dust": "Toz",
+        "pixels": "Pikseller",
+        "sparks": "Kıvılcımlar",
+        "snow": "Kar",
+        "petals": "Taç yaprakları",
+        "streaks": "Çizgiler",
+        "ink": "Mürekkep",
+        "bubbles": "Baloncuklar",
+        "confetti": "Konfeti"
+      },
+      "upload": {
+        "picture": "PNG, WebP, GIF veya WebM ekle",
+        "sound": "Kendi sesini ekle",
+        "ownSound": "Kendi sesin",
+        "swap": "Başka bir dosya seç",
+        "busy": "Yükleniyor",
+        "remove": "Dosyayı kaldır",
+        "type": "Katmanlar bu dosya türünü kullanamaz.",
+        "kind": "Bu dosya buraya uymuyor. Görsel için görsel, ses için ses seç.",
+        "size": "Bu dosya çok büyük. Daha küçüğünü dene.",
+        "dimensions": "Bu görsel çok büyük. Her kenarı 1920 pikselin altında tut.",
+        "frames": "Bu animasyonda çok fazla kare var.",
+        "length": "Bu dosya çok uzun.",
+        "damaged": "Bu dosya açılamıyor. Başka birini dene.",
+        "failed": "Yükleme durdu. Tekrar dene.",
+        "picturePhone": "PNG, WebP veya GIF ekle"
+      },
+      "show": {
+        "title": "Gösteri",
+        "scenes": "Sahneler",
+        "effects": "Efektler",
+        "entrances": "Girişler",
+        "sequences": "Diziler"
+      },
+      "scenes": {
+        "starting": "Birazdan başlıyor",
+        "chat": "Sohbet",
+        "gameplay": "Oyun",
+        "interview": "Röportaj",
+        "intermission": "Ara",
+        "brb": "Hemen dönüyorum",
+        "ending": "Kapanış",
+        "onAir": "Yayınında",
+        "putOn": "Yayınımda göster",
+        "takeOff": "Yayınımdan kaldır",
+        "minutes": "Geri sayım (dakika)",
+        "move": "Geçiş",
+        "guests": "İsimler, her satıra bir tane",
+        "schedule": "Sırada ne var, her satıra bir tane"
+      },
+      "sceneMoves": {
+        "fade": "Solma",
+        "wipe": "Silme",
+        "iris": "İris",
+        "blinds": "Panjur"
+      },
+      "effects": {
+        "freeze": "Dondurma",
+        "shatter": "Kırılma",
+        "lightning": "Şimşek",
+        "distortion": "Bozulma",
+        "snow": "Kar",
+        "fireworks": "Havai fişek",
+        "emotes": "Emote patlaması",
+        "spotlight": "Spot ışığı",
+        "shake": "Sarsıntı",
+        "stars": "Kayan yıldızlar",
+        "on": "Efektler açık",
+        "protect": "Bir alanı efektsiz bırak",
+        "play": "Oynat",
+        "fire": "Yayınımda {{name}} oynat",
+        "add": "Otomatik efekt ekle",
+        "remove": "Bu efekti kaldır"
+      },
+      "arrivals": {
+        "on": "İnsanları girişle karşıla",
+        "subscriber": "Aboneler",
+        "subscriberHint": "Sen yayındayken abone olan veya abonelik hediye edenler.",
+        "supporter": "Geri dönen destekçiler",
+        "vip": "VIP'ler",
+        "level": "Sadık izleyiciler",
+        "vips": "VIP kullanıcı adları, her satıra bir tane",
+        "minPoints": "Gereken sadakat puanı",
+        "cooldown": "Kişi başına bekleme (dakika)",
+        "group": "Gelişleri grupla (saniye)"
+      },
+      "sequences": {
+        "add": "Dizi ekle",
+        "on": "Dizi açık",
+        "remove": "Bu diziyi sil",
+        "step": "Adım {{n}}",
+        "addStep": "Adım ekle",
+        "removeStep": "{{n}}. adımı kaldır",
+        "wait": "Öncesinde bekle (saniye)"
+      },
+      "steps": {
+        "title": "Başlık göster",
+        "effect": "Efekt oynat",
+        "sound": "Ses çal",
+        "spotlight": "Bir widget'ı aydınlat"
+      },
+      "presets": {
+        "title": "Kayıtlı düzenler",
+        "name": "Düzen adı",
+        "save": "Bu düzeni kaydet",
+        "use": "Kullan",
+        "tooMany": "Kayıtlı bir düzen {{count}} widget alabilir."
+      },
+      "games": {
+        "title": "Oyunlar",
+        "teams": "Takım savaşı",
+        "discs": "Disk düşürme",
+        "king": "Yayının kralı",
+        "predict": "Tahminler",
+        "boss": "Boss savaşı",
+        "territory": "Bölge",
+        "race": "Sohbet yarışı",
+        "how": {
+          "teams": "Her oy çubuğu bir takıma çeker.",
+          "discs": "Oylar bir yuvayı genişletir. Oylama bitince disk düşer.",
+          "king": "En sadık izleyicin, biri geçene kadar tacı takar.",
+          "predict": "İzleyiciler sonucu tahmin eder. Oylama bitince ne olduğunu sen seçersin.",
+          "boss": "Her oy bir vuruş. Süre bitmeden boss'u birlikte yenin.",
+          "territory": "Oylar haritada yer kazandırır.",
+          "race": "Her oy bir koşucuyu ilerletir."
+        },
+        "ask": {
+          "teams": "Hangi takımdasın?",
+          "discs": "Disk nereye düşecek?",
+          "predict": "Ne olacak?",
+          "boss": "Nasıl saldırıyorsun?",
+          "territory": "Haritayı kim alacak?",
+          "race": "Çizgiyi ilk kim geçecek?"
+        },
+        "answers": {
+          "teams": {
+            "0": "Kırmızı",
+            "1": "Mavi"
+          },
+          "discs": {
+            "0": "Dans",
+            "1": "Selam",
+            "2": "Büyük ödül",
+            "3": "Şarkı",
+            "4": "Meydan okuma"
+          },
+          "predict": {
+            "0": "Evet",
+            "1": "Hayır"
+          },
+          "boss": {
+            "0": "Kılıç",
+            "1": "Büyü",
+            "2": "Oklar"
+          },
+          "territory": {
+            "0": "Kuzey",
+            "1": "Güney",
+            "2": "Doğu"
+          },
+          "race": {
+            "0": "Tilki",
+            "1": "Tavşan",
+            "2": "Kurt",
+            "3": "Kaplumbağa"
+          }
+        },
+        "hits": "Boss'u yenmek için vuruş",
+        "start": "Oyunu başlat",
+        "clear": "Oyunu kaldır",
+        "whatHappened": "Ne oldu?",
+        "startFailed": "Oyun başlamadı. Tekrar dene.",
+        "plainPoll": "Oylama açık ama izleyiciler oyun yerine düz bir anket görüyor."
+      }
+    },
     "groups": {
       "stream": "Canlı yayın",
       "overlay": "Kaplama",
@@ -19688,6 +20031,8 @@
       "join": "Katıl"
     },
     "kinds": {
+      "media": "Kendi görselin veya klibin",
+      "hype_train": "Hype treni",
       "subathon_timer": "Subathon sayacı",
       "spin_wheel": "Döner çark",
       "tip_alert": "Bahşiş uyarısı",

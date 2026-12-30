@@ -50,6 +50,7 @@ import { WHEEL_SPIN_MS } from "../../libs/live-overlay/rules";
 import { PollWidget } from "./poll";
 import { PointsBoard, SubathonTimer } from "./subathon";
 import { StreamerLevel, TipJar } from "./levelAndJar";
+import { HypeTrainWidget } from "./hypeTrain";
 
 import { formatCount } from '../../libs/format-count';
 export interface WidgetProps {
@@ -951,6 +952,8 @@ export const OverlayWidgetView = memo(function OverlayWidgetView({ kind, ...prop
       return <StreamerLevel settings={props.settings} box={props.box} />;
     case "tip_jar":
       return <TipJar settings={props.settings} stats={props.stats} box={props.box} />;
+    case "hype_train":
+      return <HypeTrainWidget settings={props.settings} box={props.box} />;
     default:
       return null;
   }

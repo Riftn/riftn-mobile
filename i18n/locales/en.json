@@ -11270,6 +11270,285 @@
     "title": "Moderate"
   },
   "liveStudio": {
+    "fx": {
+      "whichEffect": "Effect",
+      "undo": "Undo",
+      "redo": "Redo",
+      "safeAreas": "Safe areas",
+      "covered": "The player's own buttons can cover this widget.",
+      "newer": "Your packs and scenes were made in a newer Riftn. Update the app to edit them.",
+      "forward": "Bring forward",
+      "back": "Send back",
+      "tryIt": "Preview",
+      "stopPreview": "Stop preview",
+      "notKept": "Your layout was saved, but your packs and effects were not. Stay on this screen and try again.",
+      "tooMuch": "That is more than one overlay can hold. Remove a saved layout or a widget.",
+      "whichRule": "Rule",
+      "anyRule": "Any rule",
+      "min": {
+        "tip": "Smallest tip (tokens)",
+        "goal": "Goal reached (%)",
+        "hype": "Hype train level"
+      },
+      "moments": {
+        "tip": "A tip arrives",
+        "follow": "Someone follows",
+        "subscribe": "Someone subscribes",
+        "giftSub": "Someone gifts subs",
+        "share": "Someone shares the stream",
+        "goal": "A goal is reached",
+        "hype": "The hype train levels up",
+        "rule": "A rule runs"
+      },
+      "sample": {
+        "a": "Mira Okafor",
+        "b": "Sam",
+        "c": "Theo Lindqvist-Marchetti"
+      },
+      "packs": {
+        "title": "Packs",
+        "one": "Pack",
+        "forAll": "Pick one for every widget, or select a widget first.",
+        "forOne": "For {{widget}}",
+        "none": "Remove the pack",
+        "mine": "Your packs",
+        "name": "Pack name",
+        "save": "Save as a pack",
+        "import": "Add a pack file",
+        "export": "Download",
+        "limit": "You can keep {{count}} packs. Delete one first.",
+        "problems": {
+          "size": "That file is too big for a pack.",
+          "format": "That is not a Riftn pack.",
+          "newer": "That pack needs a newer Riftn. Update the app and try again."
+        },
+        "share": "Share",
+        "all": "Show all packs",
+        "fewer": "Show fewer"
+      },
+      "look": {
+        "title": "Motion and look",
+        "play": "Play",
+        "enter": "Entrance",
+        "enterMs": "Entrance time",
+        "exit": "Exit",
+        "exitMs": "Exit time",
+        "ease": "Easing",
+        "power": "Strength",
+        "particles": "Particles",
+        "density": "How many",
+        "font": "Typeface",
+        "plate": "Background",
+        "opacity": "Opacity",
+        "scale": "Size",
+        "shiftX": "Move across",
+        "shiftY": "Move up or down",
+        "volume": "Volume",
+        "noSound": "No sound",
+        "picture": "Your picture",
+        "seconds": "{{n}} s",
+        "reset": "Back to the pack's own look",
+        "clipNote": "The phone app doesn't show WebM clips. Animated WebP shows everywhere."
+      },
+      "moves": {
+        "fade": "Fade",
+        "rise": "Rise",
+        "slide": "Slide",
+        "drop": "Drop",
+        "zoom": "Zoom",
+        "shutter": "Shutter",
+        "unfold": "Unfold",
+        "brush": "Brush",
+        "slice": "Slice",
+        "swing": "Swing",
+        "steps": "Steps",
+        "pulse": "Pulse"
+      },
+      "eases": {
+        "smooth": "Smooth",
+        "soft": "Soft",
+        "snap": "Snap",
+        "spring": "Spring",
+        "steady": "Steady",
+        "stepped": "Stepped"
+      },
+      "particles": {
+        "none": "None",
+        "dust": "Dust",
+        "pixels": "Pixels",
+        "sparks": "Sparks",
+        "snow": "Snow",
+        "petals": "Petals",
+        "streaks": "Streaks",
+        "ink": "Ink",
+        "bubbles": "Bubbles",
+        "confetti": "Confetti"
+      },
+      "upload": {
+        "picture": "Add a PNG, WebP, GIF or WebM",
+        "sound": "Add your own sound",
+        "ownSound": "Your sound",
+        "swap": "Choose another file",
+        "busy": "Uploading",
+        "remove": "Remove the file",
+        "type": "Overlays can't use that kind of file.",
+        "kind": "That file does not fit here. Pick a picture for pictures and a sound for sounds.",
+        "size": "That file is too big. Try a smaller one.",
+        "dimensions": "That picture is too large. Keep each side under 1,920 pixels.",
+        "frames": "That animation has too many frames.",
+        "length": "That file runs too long.",
+        "damaged": "That file can't be opened. Try another one.",
+        "failed": "The upload stopped. Try again.",
+        "picturePhone": "Add a PNG, WebP or GIF"
+      },
+      "show": {
+        "title": "The show",
+        "scenes": "Scenes",
+        "effects": "Effects",
+        "entrances": "Entrances",
+        "sequences": "Sequences"
+      },
+      "scenes": {
+        "starting": "Starting soon",
+        "chat": "Chat",
+        "gameplay": "Gameplay",
+        "interview": "Interview",
+        "intermission": "Intermission",
+        "brb": "Be right back",
+        "ending": "Ending",
+        "onAir": "On your stream",
+        "putOn": "Show on my stream",
+        "takeOff": "Take off my stream",
+        "minutes": "Countdown (minutes)",
+        "move": "Transition",
+        "guests": "Names, one per line",
+        "schedule": "What comes next, one per line"
+      },
+      "sceneMoves": {
+        "fade": "Fade",
+        "wipe": "Wipe",
+        "iris": "Iris",
+        "blinds": "Blinds"
+      },
+      "effects": {
+        "freeze": "Freeze",
+        "shatter": "Shatter",
+        "lightning": "Lightning",
+        "distortion": "Distortion",
+        "snow": "Snow",
+        "fireworks": "Fireworks",
+        "emotes": "Emote burst",
+        "spotlight": "Spotlight",
+        "shake": "Shake",
+        "stars": "Shooting stars",
+        "on": "Effects on",
+        "protect": "Keep effects off one area",
+        "play": "Play",
+        "fire": "Play {{name}} on my stream",
+        "add": "Add an automatic effect",
+        "remove": "Remove this effect"
+      },
+      "arrivals": {
+        "on": "Welcome people with an entrance",
+        "subscriber": "Subscribers",
+        "subscriberHint": "People who subscribe or gift subs while you are live.",
+        "supporter": "Returning supporters",
+        "vip": "VIPs",
+        "level": "Loyal viewers",
+        "vips": "VIP handles, one per line",
+        "minPoints": "Loyalty points needed",
+        "cooldown": "Wait per person (minutes)",
+        "group": "Group arrivals within (seconds)"
+      },
+      "sequences": {
+        "add": "Add a sequence",
+        "on": "Sequence on",
+        "remove": "Delete this sequence",
+        "step": "Step {{n}}",
+        "addStep": "Add a step",
+        "removeStep": "Remove step {{n}}",
+        "wait": "Wait before it (seconds)"
+      },
+      "steps": {
+        "title": "Show a title",
+        "effect": "Play an effect",
+        "sound": "Play a sound",
+        "spotlight": "Light up a widget"
+      },
+      "presets": {
+        "title": "Saved layouts",
+        "name": "Layout name",
+        "save": "Save this layout",
+        "use": "Use",
+        "tooMany": "A saved layout can hold {{count}} widgets."
+      },
+      "games": {
+        "title": "Games",
+        "teams": "Team Wars",
+        "discs": "Disc Drop",
+        "king": "King of the Stream",
+        "predict": "Predictions",
+        "boss": "Boss fight",
+        "territory": "Territory",
+        "race": "Chat race",
+        "how": {
+          "teams": "Every vote pulls the bar toward a team.",
+          "discs": "Votes widen a slot. When voting ends, the disc drops.",
+          "king": "Your most loyal viewer wears the crown until someone passes them.",
+          "predict": "Viewers call the outcome. You pick what happened after voting ends.",
+          "boss": "Every vote is a hit. Beat the boss together before time runs out.",
+          "territory": "Votes take ground on the map.",
+          "race": "Every vote moves a runner forward."
+        },
+        "ask": {
+          "teams": "Which team are you on?",
+          "discs": "Where will the disc land?",
+          "predict": "What will happen?",
+          "boss": "How do you attack?",
+          "territory": "Who takes the map?",
+          "race": "Who crosses the line first?"
+        },
+        "answers": {
+          "teams": {
+            "0": "Red",
+            "1": "Blue"
+          },
+          "discs": {
+            "0": "Dance",
+            "1": "Shoutout",
+            "2": "Jackpot",
+            "3": "Song",
+            "4": "Dare"
+          },
+          "predict": {
+            "0": "Yes",
+            "1": "No"
+          },
+          "boss": {
+            "0": "Sword",
+            "1": "Magic",
+            "2": "Arrows"
+          },
+          "territory": {
+            "0": "North",
+            "1": "South",
+            "2": "East"
+          },
+          "race": {
+            "0": "Fox",
+            "1": "Hare",
+            "2": "Wolf",
+            "3": "Tortoise"
+          }
+        },
+        "hits": "Hits to beat the boss",
+        "start": "Start the game",
+        "clear": "Clear the game",
+        "whatHappened": "What happened?",
+        "startFailed": "The game did not start. Try again.",
+        "plainPoll": "Voting is open, but viewers see a plain poll instead of the game."
+      }
+    },
     "groups": {
       "stream": "Go live",
       "overlay": "Overlay",
@@ -11393,6 +11672,8 @@
       "join": "Join"
     },
     "kinds": {
+      "media": "Your own picture or clip",
+      "hype_train": "Hype train",
       "tip_alert": "Tip alert",
       "follow_alert": "Follow alert",
       "subscribe_alert": "Subscriber alert",
@@ -11650,6 +11931,70 @@
     "lighter": "Lighter video (saves data)"
   },
   "liveOverlay": {
+    "fx": {
+      "streamEffects": "Stream effects",
+      "gift": "Gift",
+      "andMore_one": "{{name}} and {{n}} more",
+      "andMore_other": "{{name}} and {{n}} more",
+      "viewer": "A viewer",
+      "firstSpot": "The first spot is open",
+      "waiting": "Waiting for the first one",
+      "hype": "Hype train",
+      "votes_one": "{{n}} vote",
+      "votes_other": "{{n}} votes",
+      "closed": "Closed",
+      "did": {
+        "tip": "sent {{amount}} {{tokens}}",
+        "follow": "followed",
+        "share": "shared the stream",
+        "subscribe": "subscribed",
+        "giftSub_one": "gifted {{n}} sub",
+        "giftSub_other": "gifted {{n}} subs"
+      },
+      "goal": {
+        "tips": "Gift goal",
+        "followers": "Follower goal"
+      },
+      "tier": {
+        "subscriber": "Subscriber is here",
+        "supporter": "Supporter is back",
+        "vip": "VIP is here",
+        "level": "Loyal viewer is here"
+      },
+      "game": {
+        "vote": "Vote now",
+        "hitsLeft_one": "{{n}} hit left",
+        "hitsLeft_other": "{{n}} hits left",
+        "bossDown": "Boss defeated",
+        "bossAway": "The boss got away",
+        "locked": "Predictions locked",
+        "right_one": "{{n}} called it",
+        "right_other": "{{n}} called it",
+        "dropping": "Dropping",
+        "noVotes": "No votes this time",
+        "draw": "It's a draw",
+        "wins": "{{name}} wins",
+        "king": "King of the Stream",
+        "behind_one": "{{name}} is {{n}} point behind",
+        "behind_other": "{{name}} is {{n}} points behind"
+      },
+      "scene": {
+        "starting": "Starting soon",
+        "anyMoment": "Any moment now",
+        "here": "Already here",
+        "chat": "Chat",
+        "sayHi": "Say hi in the chat",
+        "gameplay": "Playing now",
+        "interview": "In conversation",
+        "intermission": "Intermission",
+        "soon": "Soon",
+        "brb": "Be right back",
+        "away": "Away for {{time}}",
+        "ending": "Thanks for watching",
+        "liveFor": "Live for {{time}}",
+        "thanks": "Thank you"
+      }
+    },
     "eyebrow": {
       "follow": "New follower",
       "subscribe": "New subscriber",

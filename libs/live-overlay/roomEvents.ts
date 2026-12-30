@@ -85,6 +85,16 @@ export function bindRoomEvents(on: On, streamId: string, publish: (event: LiveRo
   bind(LivestreamEvents.Subscribe, (payload) => {
     if (mine(payload)) publish({ type: "subscribe", user: roomUser(payload?.user), planName: payload?.planName || undefined });
   });
+  bind(LivestreamEvents.GiftSub, (payload) => {
+    if (!mine(payload)) return;
+    publish({
+      type: "giftSub",
+      user: roomUser(payload?.user),
+      count: Math.max(1, Math.floor(Number(payload?.count) || 1)),
+      recipients: Array.isArray(payload?.recipients) ? payload.recipients.slice(0, 10).map(roomUser) : [],
+      planName: payload?.planName || undefined,
+    });
+  });
   bind(LivestreamEvents.JoinStream, (payload) => {
     if (!mine(payload)) return;
     if (payload?.user?.address) publish({ type: "join", user: roomUser(payload.user) });

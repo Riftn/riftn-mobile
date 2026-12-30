@@ -6,7 +6,13 @@ import * as ImagePicker from "expo-image-picker";
 import { useWebSocketApi } from "../context/WebSocketContext";
 import { useLiveAudience } from "./useLiveAudience";
 import { useStreamOverlay } from "./useStreamOverlay";
-import { getMyOverlay, saveMyOverlay, type CreatorOverlay } from "../services/live.service";
+import { getMyOverlay, getPointsBoard, getStreamerProgress, saveMyOverlay, type CreatorOverlay } from "../services/live.service";
+import { useStreamHype } from "../components/LiveViewer/HypeTrainBar";
+import { useStreamSubathon } from "../components/LiveOverlay/subathon";
+import type { OverlayChatLine } from "../components/LiveOverlay/overlayEvents";
+import { usesFx } from "../libs/live-overlay/fx/kinds";
+import { parseRuleFired } from "../libs/live-overlay/rules";
+import type { FxPicture, PhoneStage } from "../libs/phone-studio/fx";
 import { optionalSkia } from "../libs/skia";
 import { storage } from "../libs/storage";
 import { toastError } from "../libs/toast";
@@ -21,7 +27,7 @@ import {
   setOverlay as nativeSetOverlay,
   type FrameSize,
 } from "../libs/phoneStudio";
-import { bindRoomEvents } from "../libs/live-overlay/roomEvents";
+import { bindRoomEvents, payloadStreamId } from "../libs/live-overlay/roomEvents";
 import {
   DEFAULT_COUNTDOWN_MINUTES,
   SCENES,
@@ -43,6 +49,9 @@ type Painter = typeof import("../libs/phone-studio/paint");
 
 /** Loaded only where Skia is in the binary; null leaves cards and overlays off. */
 const painter: Painter | null = optionalSkia(() => require("../libs/phone-studio/paint") as Painter);
+
+type Engine = typeof import("../libs/phone-studio/fx");
+let engine: Engine | null | undefined;
 
 const STORAGE_KEY = "phone-studio:v1";
 const MY_OVERLAY_KEY = ["my-overlay"] as const;
@@ -104,6 +113,10 @@ interface Options {
   startedAt: number | null;
   micMuted: boolean;
   setMicMuted: (muted: boolean) => void;
+  /** The creator's address, for widgets that read their points and level. */
+  creator?: string | null;
+  /** The room's chat, for the one scene that shows it. */
+  chat?: readonly OverlayChatLine[];
 }
 
 /**
@@ -112,7 +125,7 @@ interface Options {
  * the native processors through libs/phoneStudio.ts; this hook owns the
  * state, draws the pictures, and decides what goes in the effect chain.
  */
-export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicMuted }: Options) {
+export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicMuted, creator, chat }: Options) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { on } = useWebSocketApi();
@@ -209,9 +222,78 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
 
   useEffect(() => {
     if (!widgetsInVideo || !streamId) return;
-    const offs = bindRoomEvents(on, String(streamId), (event) => board.publish(event as any, Date.now()));
+    const offs = bindRoomEvents(on, String(streamId), (event) => {
+      board.publish(event as any, Date.now());
+      fxRef.current?.stage.publish(event);
+    });
+    const offRule = on("stream.rule.fired", (payload: any) => {
+      if (payloadStreamId(payload) !== String(streamId)) return;
+      const fired = parseRuleFired(payload);
+      if (fired) fxRef.current?.stage.fireRule(fired);
+    });
+    if (typeof offRule === "function") offs.push(offRule as () => void);
     return () => offs.forEach((off) => off());
   }, [widgetsInVideo, streamId, on, board]);
+
+  // ── Widgets wearing a pack, scenes and effects: the overlay engine ──
+
+  const widgets = myOverlay?.widgets ?? streamOverlay?.widgets;
+  const dressed = widgetsInVideo && usesFx(widgets);
+  const fxRef = useRef<PhoneStage | null>(null);
+  const [fx, setFx] = useState<PhoneStage | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
+  useEffect(() => {
+    if (!dressed) return;
+    if (engine === undefined) engine = optionalSkia(() => require("../libs/phone-studio/fx") as Engine);
+    if (!engine) return;
+    const next = new engine.PhoneStage((key, o) => String(tRef.current(key, o as any)));
+    fxRef.current = next;
+    setFx(next);
+    return () => {
+      fxRef.current = null;
+      setFx(null);
+      next.dispose();
+    };
+  }, [dressed]);
+  const controls = streamOverlay?.controls ?? myOverlay?.controls;
+  const stats = streamOverlay?.stats;
+  useEffect(() => {
+    fx?.setOverlay({ widgets: widgets ?? [], stats, controls });
+  }, [fx, widgets, stats, controls]);
+  const has = useCallback((kind: string) => !!widgets?.some((w) => w.enabled && w.kind === kind), [widgets]);
+  const wants = fx?.stage.wants;
+  const subathon = useStreamSubathon(fx ? streamId : null, streamOverlay?.subathon);
+  const hype = useStreamHype(fx && wants?.train ? streamId : null, on);
+  const { data: points } = useQuery({
+    queryKey: ["points-board", creator ?? "", 10],
+    queryFn: () => getPointsBoard(creator ?? "", 10),
+    enabled: !!fx && !!creator && !!wants?.points,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  });
+  const { data: progress } = useQuery({
+    queryKey: ["streamer-progress", creator ?? ""],
+    queryFn: () => getStreamerProgress(creator ?? ""),
+    enabled: !!fx && !!creator && has("streamer_level"),
+    staleTime: 5 * 60_000,
+    refetchInterval: 10 * 60_000,
+  });
+  useEffect(() => fx?.stage.setSubathon(subathon), [fx, subathon]);
+  useEffect(() => fx?.stage.setHype(hype), [fx, hype]);
+  useEffect(() => {
+    if (audience?.topTippers) fx?.stage.setTopSupporters(audience.topTippers);
+  }, [fx, audience]);
+  useEffect(() => {
+    if (points) fx?.stage.setPointsBoard(points);
+  }, [fx, points]);
+  useEffect(() => {
+    const p: any = progress;
+    if (p) fx?.stage.setStreamerLevel({ level: Number(p.level) || 0, progressToNext: Number(p.progressToNext) || 0, currentStreakWeeks: Number(p.currentStreakWeeks) || 0 });
+  }, [fx, progress]);
+  useEffect(() => {
+    chat?.slice(-12).forEach((c) => fx?.stage.publish({ type: "chat", id: c.id, text: c.text, user: c.user }));
+  }, [fx, chat]);
 
   // ── Frame size ──
 
@@ -420,13 +502,21 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
       const state = overlayState.current;
       if (state.busy || cancelled) return;
       const now = Date.now();
-      const drawings = widgetsInVideo ? board.frame(now, portrait) : [];
-      const key = `${frame.width}x${frame.height}|${imageOn && image ? `${image.uri}|${JSON.stringify(rect)}` : ""}|${drawingsKey(drawings)}`;
+      const drawings = widgetsInVideo ? board.frame(now, portrait, fx?.takes) : [];
+      let drawn: FxPicture | null = null;
+      if (fx) {
+        state.busy = true;
+        await paint.loadOverlayArt().catch(() => undefined);
+        state.busy = false;
+        if (cancelled) return;
+        drawn = fx.draw(drawings, paint.paintPlaced, frame.width, frame.height);
+      }
+      const key = `${frame.width}x${frame.height}|${imageOn && image ? `${image.uri}|${JSON.stringify(rect)}` : ""}|${drawingsKey(drawings)}|${drawn?.key ?? ""}`;
       if (key === state.key) return;
       state.busy = true;
       try {
         const img = imageOn && image && rect ? await paint.loadImage(image.uri) : null;
-        const path = await paint.renderOverlay({ image: img && rect ? { image: img, rect } : null, drawings }, frame);
+        const path = await paint.renderOverlay({ image: img && rect ? { image: img, rect } : null, drawings, picture: drawn?.picture }, frame);
         if (cancelled) {
           void paint.deleteStudioFile(path);
           return;
@@ -448,7 +538,7 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
       clearInterval(id);
       overlayState.current.key = "";
     };
-  }, [supported, overlayOn, frame, image, imageOn, widgetsInVideo, board]);
+  }, [supported, overlayOn, frame, image, imageOn, widgetsInVideo, board, fx]);
 
   // Nothing outlives the producer.
   useEffect(

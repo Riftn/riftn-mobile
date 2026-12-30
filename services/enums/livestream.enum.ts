@@ -16,6 +16,8 @@ export enum LivestreamEvents {
   TipConfirmed = "streamer.tip.confirmed",
   Follow = "stream.follow",
   Subscribe = "stream.subscribe",
+  /** Someone paid for other viewers' subscriptions. */
+  GiftSub = "stream.giftSub",
   Share = "stream.share",
   /** The live creator saved their overlay; redraw it. */
   OverlayUpdated = "stream.overlay.updated",

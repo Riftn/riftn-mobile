@@ -59,6 +59,38 @@ export function Toggle({ label, hint, value, onChange }: { label: string; hint?:
   );
 }
 
+/**
+ * A phone has no colour input, so a creator picks from swatches here; any
+ * colour set on the web keeps showing until one of these replaces it.
+ */
+export function AccentRow({ value, onChange }: { value: string; onChange: (colour: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <View>
+      <Label>{t("liveStudio.fields.accent")}</Label>
+      <View className="flex-row gap-2">
+        {ACCENTS.map((c) => (
+          <TouchableOpacity
+            key={c}
+            onPress={() => onChange(c)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: value.toLowerCase() === c }}
+            hitSlop={6}
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 16,
+              backgroundColor: c,
+              borderWidth: 2,
+              borderColor: value.toLowerCase() === c ? "#fff" : "rgba(255,255,255,0.15)",
+            }}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Props) {
   const { t } = useTranslation();
   const s = widget.settings || {};
@@ -117,31 +149,7 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
     </View>
   );
 
-  // A phone has no colour input, so a creator picks from swatches here; any
-  // colour set on the web keeps showing until one of these replaces it.
-  const accentRow = (
-    <View>
-      <Label>{t("liveStudio.fields.accent")}</Label>
-      <View className="flex-row gap-2">
-        {ACCENTS.map((c) => (
-          <TouchableOpacity
-            key={c}
-            onPress={() => set("accent", c)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: setting(s, "accent", "#ffffff").toLowerCase() === c }}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              backgroundColor: c,
-              borderWidth: 2,
-              borderColor: setting(s, "accent", "#ffffff").toLowerCase() === c ? "#fff" : "rgba(255,255,255,0.15)",
-            }}
-          />
-        ))}
-      </View>
-    </View>
-  );
+  const accentRow = <AccentRow value={setting(s, "accent", "#ffffff")} onChange={(c) => set("accent", c)} />;
 
   let body: React.ReactNode = null;
   switch (widget.kind as OverlayKind) {

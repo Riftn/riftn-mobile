@@ -22,6 +22,7 @@ import {
   TileMode,
   type SkCanvas,
   type SkImage,
+  type SkPicture,
   type SkParagraph,
 } from "@shopify/react-native-skia";
 import * as FileSystem from "expo-file-system/legacy";
@@ -190,12 +191,14 @@ export function loadImage(uri: string): Promise<SkImage | null> {
 export interface OverlayContent {
   image?: { image: SkImage; rect: FrameRect } | null;
   drawings: PlacedDrawing[];
+  /** The widgets already drawn together with dressed ones (libs/phone-studio/fx.ts), in place of `drawings`. */
+  picture?: SkPicture | null;
 }
 
 /** The overlay at `size` as a PNG file, or null when there is nothing on it. */
 export async function renderOverlay(content: OverlayContent, size: Size): Promise<string | null> {
-  if (!content.image && content.drawings.length === 0) return null;
-  coinArt = await loadCoinArt();
+  if (!content.image && !content.picture && content.drawings.length === 0) return null;
+  await loadOverlayArt();
   const { s, w, h } = surface(size);
   const canvas = s.getCanvas();
   canvas.clear(Skia.Color("transparent"));
@@ -211,20 +214,28 @@ export async function renderOverlay(content: OverlayContent, size: Size): Promis
     canvas.restore();
   }
 
-  const picture = { left: 0, top: 0, width: w, height: h };
-  for (const placed of content.drawings) {
-    const box = placeWidget(placed.rect, picture);
-    if (box.width < 2 || box.height < 2) continue;
-    canvas.save();
-    canvas.clipRect(Skia.XYWHRect(box.left, box.top, box.width, box.height), ClipOp.Intersect, true);
-    try {
-      paintWidget(canvas, placed.drawing, box.left, box.top, box.width, box.height);
-    } catch {
-      // One widget failing to draw must not cost the others.
-    }
-    canvas.restore();
-  }
+  if (content.picture) canvas.drawPicture(content.picture);
+  else for (const placed of content.drawings) paintPlaced(canvas, placed, w, h);
   return writePng(snapshot(s), "overlay");
+}
+
+/** What the plain widgets need decoded before they can be drawn. */
+export async function loadOverlayArt(): Promise<void> {
+  coinArt = await loadCoinArt();
+}
+
+/** One plain widget, in its place on a `w` by `h` frame. */
+export function paintPlaced(canvas: SkCanvas, placed: PlacedDrawing, w: number, h: number) {
+  const box = placeWidget(placed.rect, { left: 0, top: 0, width: w, height: h });
+  if (box.width < 2 || box.height < 2) return;
+  canvas.save();
+  canvas.clipRect(Skia.XYWHRect(box.left, box.top, box.width, box.height), ClipOp.Intersect, true);
+  try {
+    paintWidget(canvas, placed.drawing, box.left, box.top, box.width, box.height);
+  } catch {
+    // One widget failing to draw must not cost the others.
+  }
+  canvas.restore();
 }
 
 // ─── Widgets ──────────────────────────────────────────────────────────────────
