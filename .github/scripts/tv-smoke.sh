@@ -17,11 +17,17 @@ for g in $GAMES; do
   for i in $(seq 1 "$r"); do key 20; done
   for i in $(seq 1 "$c"); do key 22; done
   shot "$n-1list"; key 23
-  for m in 1 2; do
-    while [ $SECONDS -lt $((${t0:=$SECONDS} + m * 60)) ]; do sleep 5; done
-    shot "$n-2min$m"; echo "$n minute $m: $(sh_ cat /proc/meminfo | grep MemAvailable), app $(sh_ pidof $P || echo GONE)"
+  echo "opened $n at $(date +%T)"; t1=$SECONDS
+  timeout 200 adb logcat -v time > "shots/$n-live.txt" 2>/dev/null &
+  while [ $((SECONDS - t1)) -lt 120 ]; do
+    sleep 5
+    if ! timeout 10 adb get-state >/dev/null 2>&1; then
+      echo "TEST TV DIED $((SECONDS - t1)) s after opening $n"; free -m | head -2; dmesg 2>/dev/null | tail -5
+      echo "last lines:"; grep -iE "chromium|gles|egl|gralloc|emugl|goldfish|riftn|lowmem|ANR|fatal|webgl" "shots/$n-live.txt" | tail -40 | cut -c1-200
+      exit 1
+    fi
+    [ $(( (SECONDS - t1) / 5 % 4 )) = 0 ] && { shot "$n-2s$((SECONDS - t1))"; echo "$((SECONDS - t1)) s: $(sh_ cat /proc/meminfo | grep MemAvailable), app $(sh_ pidof $P || echo GONE)"; }
   done
-  unset t0
   key 23; sleep 4; key 23; sleep 4; key 23; sleep 20; shot "$n-3play"
   echo "== $n: web views $(sh_ dumpsys activity top | grep -c 'WebView{'), app $(sh_ pidof $P || echo GONE)"
   sh_ dumpsys -t 30 meminfo | grep -E "K: .*(riftn|webview|sandboxed)" | sort -u | head -4

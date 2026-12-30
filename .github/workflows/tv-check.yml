@@ -13,8 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 33, ram: 1024, games: 'crownfall:0:2' }
           - { api: 33, ram: 2048, games: 'crownfall:0:2' }
+          - { api: 33, ram: 2048, games: 'crownfall:0:2 ' }
+          - { api: 33, ram: 2048, games: 'street-slayer:0:0' }
+          - { api: 34, ram: 2048, games: 'crownfall:0:2' }
     steps:
       - uses: actions/checkout@v4
         with:
