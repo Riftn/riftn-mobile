@@ -18,6 +18,7 @@ import { ethers } from "ethers";
 import { FractionSheet as Sheet, Note, Panel, PanelRow, PrimaryButton, NumberField, sheetStyles } from "../Fractions/SheetParts";
 import { NftArt, formatPrice } from "./NftTile";
 import AuctionBox from "./AuctionBox";
+import { collect } from "../../services/collect.service";
 import CollectorPanel, { useEditionSupply } from "../Collect/CollectorPanel";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { WEBSITE_LINK } from "../../config/links";
@@ -43,7 +44,7 @@ import {
   type NftTarget,
   type Signer,
 } from "../../services/nft-market.service";
-import { NATIVE, buildListing, buildOffer, currentPrice, feeOf, royaltyPaid, sellerProceeds } from "../../libs/market/seaport";
+import { NATIVE, buildListing, buildOffer, feeOf, priceNow, royaltyPaid, sellerProceeds } from "../../libs/market/seaport";
 import { GlowTabButton } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
 import SwitchLine from "../ui/SwitchLine";
@@ -76,10 +77,6 @@ function parseAmount(value: string, decimals: number): bigint | null {
   }
 }
 
-/** What a listing costs now (a price-drop auction falls over time). */
-export const priceNow = (o: MarketOrder) =>
-  o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price;
-
 const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade, linkOut, collectionOffer }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -103,6 +100,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
 
   const [busy, setBusy] = useState<string | null>(null);
   const [mode, setMode] = useState<"none" | "list" | "offer" | "alert" | "burn">("none");
+  // Deciding which part to open on; the loading shape shows until then.
+  const [starting, setStarting] = useState(!!target?.start);
   const [burnSure, setBurnSure] = useState(false);
   const [drop, setDrop] = useState(false);
   const [endPrice, setEndPrice] = useState("");
@@ -120,7 +119,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     setEndPrice("");
     setWholeCollection(straightToOffer);
     setBurnSure(false);
-  }, [key, collectionOffer, canTrade, target?.burn]);
+    setStarting(!!target?.start && canTrade);
+  }, [key, collectionOffer, canTrade, target?.burn, target?.start]);
   // Nothing left to burn (sold or burned elsewhere): the sheet shows as usual.
   useEffect(() => {
     if (mode === "burn" && held.data === 0n) setMode("none");
@@ -151,6 +151,25 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   // Old DHB listings can't be bought; only their seller still sees them, to cancel.
   const best = listings.find((l) => isBuyable(l) || l.maker.toLowerCase() === me) ?? null;
   const holds = (held.data ?? 0n) > 0n;
+  const auction = useQuery({
+    queryKey: ["nft-market", "auction", chainId, target?.contract.toLowerCase(), target?.tokenId],
+    queryFn: () => collect.auctionForNft(chainId, target!.contract, target!.tokenId),
+    enabled: visible && starting && target?.start === "offerUnlisted",
+    staleTime: 15_000,
+  });
+  const startKnown = !detail.isLoading && !config.isLoading && !held.isLoading && !auction.isLoading;
+  const offerAddr = offerCur?.address;
+  useEffect(() => {
+    if (!starting || !startKnown) return;
+    setStarting(false);
+    if (!me || detail.isError) return;
+    if (target?.start === "list") {
+      if (holds) setMode("list");
+    } else if (!holds && offerAddr && (target?.start === "offer" || (!best && auction.data?.auction?.status !== "live"))) {
+      setMode("offer");
+      setCurrencyAddr(offerAddr);
+    }
+  }, [starting, startKnown, me, detail.isError, target?.start, holds, offerAddr, best, auction.data]);
   const name = detail.data?.nft.name ?? target?.name ?? `#${target?.tokenId ?? ""}`;
   const image = detail.data?.nft.image ?? target?.image ?? null;
   const collection = detail.data?.nft.collectionName ?? target?.collectionName ?? null;
@@ -289,16 +308,16 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   return (
     <Sheet visible={visible} onClose={onClose} busy={!!busy} title={name}>
       {/* The forms put the picture away so the fields fit on the screen. */}
-      {mode === "none" ? <View style={styles.artWrap}>
+      {mode === "none" && !starting ? <View style={styles.artWrap}>
         <NftArt uri={image} postTokenId={target?.postTokenId} style={styles.art} width={400} />
       </View> : null}
       <Text style={styles.sub}>
         {[collection, CHAIN_LABEL[chainId], standard === "erc1155" ? "ERC-1155" : "ERC-721"].filter(Boolean).join(" · ")}
       </Text>
 
-      {detail.isLoading ? <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} /> : null}
+      {detail.isLoading || starting ? <PageContentSkeleton section={false} shape="controls" count={3} style={{ paddingHorizontal: 0, paddingVertical: 8 }} /> : null}
 
-      {best ? (
+      {starting ? null : best ? (
         <Panel>
           <PanelRow strong label={t("nftMarket.price", { defaultValue: "Price" })}>
             <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} {isBuyable(best) ? <TokenWord symbol={best.currencySymbol} /> : "DHB"}</Text>
@@ -337,7 +356,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         <Note text={t("nftMarket.notListed", { defaultValue: "Not listed for sale right now." })} />
       ) : null}
 
-      {target && detail.data ? (
+      {target && detail.data && !starting ? (
         <AuctionBox
           target={target}
           signer={signer}
@@ -405,7 +424,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         <PrimaryButton label={t("nftMarket.signInToTrade", { defaultValue: "Sign in to trade" })} onPress={onSignIn} />
       ) : null}
 
-      {canTrade && signer && mode === "none" && detail.data ? (
+      {canTrade && signer && mode === "none" && detail.data && !starting ? (
         holds ? (
           !listings.some((l) => l.maker.toLowerCase() === me) ? (
             <PrimaryButton secondary label={t("nftMarket.listForSale", { defaultValue: "List for sale" })} onPress={() => { setMode("list"); setCurrencyAddr(NATIVE); }} disabled={tradeLocked} />
@@ -415,7 +434,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         ) : null
       ) : null}
 
-      {signer && mode === "none" && holds ? (
+      {signer && mode === "none" && holds && !starting ? (
         <PrimaryButton secondary icon="Flame" label={t("nftMarket.burn", { defaultValue: "Burn" })} onPress={() => { setBurnSure(false); setMode("burn"); }} disabled={!!busy || !!wrongChain} />
       ) : null}
 
@@ -440,7 +459,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
         </View>
       ) : null}
 
-      {signer && mode === "none" && detail.data && !holds ? (
+      {signer && mode === "none" && detail.data && !holds && !starting ? (
         <PrimaryButton secondary icon="Bell" label={t("nftMarket.priceAlert", { defaultValue: "Price alert" })} onPress={() => { setMode("alert"); setPrice(""); setCurrencyAddr(NATIVE); }} disabled={!!busy} />
       ) : null}
 

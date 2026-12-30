@@ -20,6 +20,7 @@ import type { NftAsk } from "../../libs/my-asks";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { getNFT } from "../../services/nft.service";
 import { fractionImageFor, firstFeedImage } from "../../libs/fractionThumb";
+import { fractionCardWords } from "../../libs/fractionWords";
 
 const SERIF = Platform.select({ ios: "Georgia", android: "serif", default: "serif" });
 
@@ -88,45 +89,40 @@ export const FractionArt = memo(function FractionArt({ tokenId, title, imageUrl,
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const needsPost = !imageUrl || failed === imageUrl;
-  const { data: post } = useFractionPostPreview(tokenId, postType, needsPost);
+  const { data: post, isLoading } = useFractionPostPreview(tokenId, postType, needsPost);
   const fallback = post?.imageUrl && failed !== post.imageUrl ? post.imageUrl : null;
   const src = needsPost ? fallback : imageUrl;
-  const heading = (title || "").trim() || post?.title || "";
-  const body = post?.text || "";
-  const isAudio = /audio/.test(postType || post?.postType || "");
-  if (!src && compact) {
-    return (
-      <View style={styles.compactCard}>
-        {isAudio ? (
-          <Icon name="Music" size={18} color="rgba(255,255,255,0.6)" />
-        ) : (
-          <Text style={styles.compactText} numberOfLines={3}>
-            {heading || body || `#${tokenId}`}
-          </Text>
-        )}
-      </View>
-    );
-  }
   return src ? (
     <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(src)} />
   ) : (
-    // Text card: poems and other picture-less posts read as themselves.
-    <View style={styles.textCard}>
-      {isAudio && <Icon name="Music" size={22} color="rgba(255,255,255,0.3)" />}
-      {!!heading && (
-        <Text style={styles.cardTitle} numberOfLines={2}>
-          {heading}
-        </Text>
-      )}
-      {!!body && (
-        <Text style={styles.cardBody} numberOfLines={4}>
-          {body}
-        </Text>
-      )}
-      {!heading && !body && <Text style={styles.cardBody}>#{tokenId}</Text>}
-    </View>
+    <WordsCard words={fractionCardWords(title, post)} postType={postType || post?.postType} loading={isLoading} compact={compact} />
   );
 });
+
+/** Poems and other posts without a picture read as themselves; one without words shows its kind. */
+function WordsCard({ words, postType, loading, compact }: {
+  words: string;
+  postType?: string | null;
+  loading: boolean;
+  compact?: boolean;
+}) {
+  const isAudio = /audio/.test(postType || "");
+  if (words && !(compact && isAudio)) {
+    return (
+      <View style={compact ? styles.compactCard : styles.textCard}>
+        {isAudio && <Icon name="Music" size={22} color="rgba(255,255,255,0.6)" />}
+        <Text style={compact ? styles.compactText : styles.cardBody} numberOfLines={compact ? 3 : 5}>
+          {words}
+        </Text>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.compactCard}>
+      {loading && !isAudio ? null : <Icon name={isAudio ? "Music" : "FileText"} size={compact ? 18 : 28} color="rgba(255,255,255,0.6)" />}
+    </View>
+  );
+}
 
 const FractionTile: React.FC<Props> = ({
   tokenId,
@@ -149,12 +145,10 @@ const FractionTile: React.FC<Props> = ({
   const { pane, frost } = useTileGlass();
   const [failed, setFailed] = useState<string | null>(null);
   const needsPost = !imageUrl || failed === imageUrl;
-  const { data: post } = useFractionPostPreview(tokenId, postType, needsPost);
+  const { data: post, isLoading } = useFractionPostPreview(tokenId, postType, needsPost);
   const fallback = post?.imageUrl && failed !== post.imageUrl ? post.imageUrl : null;
   const src = needsPost ? fallback : imageUrl;
   const heading = (title || "").trim() || post?.title || "";
-  const body = post?.text || "";
-  const isAudio = /audio/.test(postType || post?.postType || "");
   const postNumber = numbered ? fractionPostNumber(heading, tokenId) : null;
   const name = heading || t("fractions.postNumber", { id: tokenId });
   return (
@@ -177,21 +171,7 @@ const FractionTile: React.FC<Props> = ({
               onError={() => setFailed(src)}
             />
           ) : (
-            // Text card: poems and other picture-less posts read as themselves.
-            <View style={styles.textCard}>
-              {isAudio && <Icon name="Music" size={22} color="rgba(255,255,255,0.3)" />}
-              {!!heading && (
-                <Text style={styles.cardTitle} numberOfLines={2}>
-                  {heading}
-                </Text>
-              )}
-              {!!body && (
-                <Text style={styles.cardBody} numberOfLines={4}>
-                  {body}
-                </Text>
-              )}
-              {!heading && !body && <Text style={styles.cardBody}>#{tokenId}</Text>}
-            </View>
+            <WordsCard words={fractionCardWords(heading, post)} postType={postType || post?.postType} loading={isLoading} />
           )}
           <View style={styles.chipRow}>
             {typeof ask === "number" ? <AskTag amount={ask.toLocaleString()} currency="DHB" />
@@ -295,8 +275,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.08)",
   },
   compactText: { fontFamily: SERIF, color: "rgba(255,255,255,0.85)", fontSize: 9, lineHeight: 11, fontWeight: "600", textAlign: "center" },
-  cardTitle: { fontFamily: SERIF, color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 19, fontWeight: "700" },
-  cardBody: { fontFamily: SERIF, color: "rgba(255,255,255,0.55)", fontSize: 10.5, lineHeight: 15 },
+  cardBody: { fontFamily: SERIF, color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 18 },
   chipRow: {
     position: "absolute",
     top: 8,

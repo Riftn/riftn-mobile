@@ -97,6 +97,8 @@ export interface Extra {
   replayUrl?: string | null;
   price?: string | null;
   chain?: string | null;
+  /** The minted item, to make an offer on it over its page. */
+  nft?: { chainId: number; contract: string; tokenId: string };
   views?: number | null;
   /** Its page on riftn.com, for Share. */
   path?: string;

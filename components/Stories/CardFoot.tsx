@@ -44,8 +44,8 @@ export function WhiteKey({ word, label = word, wide, disabled, onPress }: { word
   );
 }
 
-/** Opens the real page: one short word, the same size and place on every kind. */
-export function OpenKey({ play, onPress, disabled }: { play: ActivityPlay; onPress?: () => void; disabled?: boolean }) {
+/** Opens the real page: a word or two, the same size and place on every kind. */
+export function OpenKey({ play, onPress, disabled, word }: { play: ActivityPlay; onPress?: () => void; disabled?: boolean; word?: string }) {
   const { t } = useTranslation();
-  return <WhiteKey word={openWord(play.kind, t)} label={play.main.label} disabled={disabled} onPress={onPress ?? play.main.run} />;
+  return <WhiteKey word={word ?? openWord(play.kind, t)} label={word ?? play.main.label} disabled={disabled} onPress={onPress ?? play.main.run} />;
 }
