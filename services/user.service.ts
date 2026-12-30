@@ -211,7 +211,7 @@ export interface NotificationItem {
     /** A tip on a Build request: which one. */
     requestId?: string;
     /** like: one person's likes over a day, grouped into this row (newest first). */
-    likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string }>;
+    likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string; quotedType?: string }>;
     kind?: string;
     ownerUsername?: string;
     game?: string;

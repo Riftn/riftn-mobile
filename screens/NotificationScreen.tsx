@@ -28,6 +28,7 @@ import {
   UIManager,
   InteractionManager,
   AppState,
+  StyleSheet,
 } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
@@ -79,6 +80,7 @@ import { groupedAmount, localizedNotificationContent } from "../libs/notificatio
 import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { seedUserProfileCache } from "../hooks/useUserProfileData";
+import { SongRecord } from "../components/Home/SongRecord";
 import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, getShortsThumbnailUrl } from "../libs";
 import { clearCutoff } from "../libs/notification-cutoff";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
@@ -572,13 +574,17 @@ function resolveNotificationThumbnail(item: NotificationItem, width = THUMB_PT):
 const LIKED_POST_PT = 40;
 const LIKED_POSTS_SHOWN = 5;
 
-function LikedThumbnail({ viewer, tokenId, uri, audio }: {
-  viewer: string; tokenId: number; uri?: string; audio: boolean;
+function LikedThumbnail({ viewer, avatar, tokenId, uri: picture, kind, quoted }: {
+  viewer: string; avatar?: string; tokenId: number; uri?: string; kind: string; quoted: boolean;
 }) {
+  const audio = /audio|music|song/i.test(kind);
+  // A live has only its last frame to show, often an ending card: every live gets the same tile instead.
+  const live = kind === 'live';
+  const uri = live ? undefined : picture;
   const [failed, setFailed] = useState<string[]>([]);
   const { data: cover } = useQuery({
     queryKey: ['notification-post-thumbnail', viewer, tokenId],
-    enabled: !!viewer && audio && (!uri || failed.includes(uri)),
+    enabled: !!viewer && audio && !quoted && (!uri || failed.includes(uri)),
     queryFn: async () => {
       const { result } = await getNFT(tokenId);
       if ((result.is_locked || result.streamInfo?.isLockContent) && !result.isUnlocked && !result.isOwner) return null;
@@ -590,7 +596,13 @@ function LikedThumbnail({ viewer, tokenId, uri, audio }: {
   const image = uri && !failed.includes(uri) ? uri : cover ? cdnImage(cover, { width: LIKED_POST_PT * 2 }) : undefined;
   return (
     <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={audio ? 'Music' : 'FileText'} size={19} color="#D4D4D8" />
+      {audio ? <SongRecord size={34} label={avatar} /> : live ? (
+        <>
+          {!!avatar && <SmartImage source={{ uri: avatar }} style={{ position: 'absolute', width: LIKED_POST_PT, height: LIKED_POST_PT }} contentFit="cover" transition={0} />}
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'hsla(0, 0%, 0%, 0.6)' }]} />
+          <View><Icon name="Radio" size={19} color="hsla(0, 0%, 100%, 1)" /></View>
+        </>
+      ) : <Icon name="FileText" size={19} color="hsla(240, 5%, 84%, 1)" />}
       {image && !failed.includes(image) && <SmartImage source={{ uri: image }} style={{ position: 'absolute', width: LIKED_POST_PT, height: LIKED_POST_PT }}
         contentFit="cover" recyclingKey={image} transition={0} onError={() => setFailed(prev => [...prev, image])} />}
     </View>
@@ -764,6 +776,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const [muteSheet, setMuteSheet] = useState<'options' | 'times' | null>(null);
   const currentUser = useUser();
   const viewer = (currentUser?.walletAddress || currentUser?.address || '').toLowerCase();
+  const ownAvatar = currentUser?.avatarImageUrl ? getAvatarUrl(currentUser.avatarImageUrl) : undefined;
   const showMuteMenu = !!keepActions || !!threadTarget ||
     canOpenNotificationMute(item.type, item.actorAddress, viewer);
   const [translateOffer, setTranslateOffer] = useState(false);
@@ -1169,7 +1182,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                     onPress={() => onPress({ ...item, tokenId: post.tokenId, postType: post.postType as NotificationItem['postType'], metadata: { ...item.metadata, likedPosts: undefined } })}
                     style={{ width: LIKED_POST_PT, height: LIKED_POST_PT, borderRadius: 8, overflow: 'hidden', backgroundColor: 'hsla(240, 6%, 10%, 1)' }}
                   >
-                    <LikedThumbnail viewer={viewer} tokenId={post.tokenId} uri={uri} audio={/audio|music|song/i.test(post.postType ?? '')} />
+                    <LikedThumbnail viewer={viewer} tokenId={post.tokenId} uri={uri} avatar={ownAvatar} kind={post.quotedType ?? post.postType ?? ''} quoted={!!post.quotedType} />
                   </TouchableOpacity>
                 );
               })}
