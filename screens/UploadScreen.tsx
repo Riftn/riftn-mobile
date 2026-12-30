@@ -2251,7 +2251,12 @@ export default function UploadScreen() {
   /** Confirm save to draft from the save-draft modal */
   const handleConfirmSaveDraft = useCallback(async () => {
     setShowSaveDraftModal(false);
-    await saveDraft(buildDraftData());
+    try {
+      await saveDraft(buildDraftData());
+    } catch (error) {
+      toastError((error as Error).message);
+      return;
+    }
     // The new save supersedes the restored original — drop it or every
     // restore-and-save cycle would duplicate the draft.
     consumeRestoredDraft();
@@ -2261,7 +2266,12 @@ export default function UploadScreen() {
   /** "Save Draft" from discard warning modal */
   const handleDiscardSaveDraft = useCallback(async () => {
     setShowDiscardModal(false);
-    await saveDraft(buildDraftData());
+    try {
+      await saveDraft(buildDraftData());
+    } catch (error) {
+      toastError((error as Error).message);
+      return;
+    }
     consumeRestoredDraft();
     nav.goBack();
   }, [saveDraft, buildDraftData, nav, consumeRestoredDraft]);
