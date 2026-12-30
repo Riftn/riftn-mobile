@@ -194,8 +194,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     tagline: 'Get three baby squirrels home through the snow.',
     description: 'Run, jump and glide through a snowy night as a squirrel mum. Dodge the owl, outrun the avalanche and catch your babies when they slip.',
     action: 'Play',
-    art: 'https://riftn.com/arcade/home-for-christmas.webp',
-    artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
+    art: 'https://riftn.com/arcade/home-for-christmas-2.webp',
+    artAlt: 'A squirrel mum gliding through the snow with her babies on her back, a huge owl right behind her',
     credit: { name: 'Home for Christmas', author: 'Riftn', url: 'https://riftn.com/arcade/home-for-christmas', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
     bootTauMs: 1500,
     // `app` keeps the game's top row below this screen's own buttons.
