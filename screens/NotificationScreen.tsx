@@ -2003,9 +2003,12 @@ const NotificationScreen = () => {
 
       // A tip on a comment carries that comment, like a comment row does.
       case 'tip':
-        // A tip on a Build request opens that request.
+        // A tip on a Build request opens that request, at the comment if it was on one.
         if (metadata?.requestId) {
-          leaveTo(ScreenNames.FeatureRequests as never, { requestId: String(metadata.requestId) } as never);
+          leaveTo(ScreenNames.FeatureRequests as never, {
+            requestId: String(metadata.requestId),
+            ...(metadata.requestCommentId ? { commentId: String(metadata.requestCommentId) } : {}),
+          } as never);
           break;
         }
         // A tip on a Public Chat line opens the chat on that line.

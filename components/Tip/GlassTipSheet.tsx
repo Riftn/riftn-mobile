@@ -187,6 +187,8 @@ export interface GlassTipSheetProps {
   commentId?: number;
   /** Tipping a Build request: pays its poster, from the Tokens balance. */
   requestId?: string;
+  /** A tip on a comment under a Build request: pays whoever wrote it. */
+  requestCommentId?: string;
   /** Tipping a Public Chat line: pays whoever wrote it, from the Tokens balance. */
   chatMessageId?: string;
   /** Tipping a stage's host from inside the stage: the gift plays for everyone there. */
@@ -265,6 +267,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   paymentChainId,
   commentId,
   requestId,
+  requestCommentId,
   chatMessageId,
   stageId,
   gemSpot,
@@ -332,7 +335,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
 
   // ── Tip state ────────────────────────────────────────────────────────────
   const isLocked = typeof lockedAmount === "number" && lockedAmount > 0;
-  const [amount, setAmount] = useSurfaceDraft("components/Tip/GlassTipSheet.tsx:amount", isLocked ? String(lockedAmount) : "", `${toAddress}:${requestId ?? chatMessageId ?? tokenId ?? ""}:${commentId ?? ""}`);
+  const [amount, setAmount] = useSurfaceDraft("components/Tip/GlassTipSheet.tsx:amount", isLocked ? String(lockedAmount) : "", `${toAddress}:${requestId ?? requestCommentId ?? chatMessageId ?? tokenId ?? ""}:${commentId ?? ""}`);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   const [phase, setPhase] = useState<
     "idle" | "funding" | "approving" | "sending" | "pending" | "sent" | "error"
@@ -421,7 +424,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // In-app DHB: while the token contract is paused, tips come out of the
   // Riftn balance instead of the wallet, a tip asked for on a TV included.
   const appTokensOn = useAppTokensEnabled();
-  const canPayWithOther = DIGITAL_PURCHASES_ENABLED && !isSolanaTip && !isLocked && !requestId && !chatMessageId && (chainId === 8453 || chainId === 56) && !!account;
+  const canPayWithOther = DIGITAL_PURCHASES_ENABLED && !isSolanaTip && !isLocked && !requestId && !requestCommentId && !chatMessageId && (chainId === 8453 || chainId === 56) && !!account;
   const directToken = canPayWithOther && payWith?.chainId === chainId ? directTipToken(payWith) : null;
   // Tokens pay unless the sender picked USDC or USDT from their wallet for this tip.
   const useApp = appTokensOn && !isSolanaTip && !directToken;
@@ -646,6 +649,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             tokenId: tokenId > 0 ? String(tokenId) : undefined,
             commentId: commentId != null ? String(commentId) : undefined,
             requestId,
+            requestCommentId,
             chatMessageId,
             stageId,
             to: toAddress,
@@ -1982,7 +1986,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const tipGate = (p: GlassTipSheetProps) => ({ visible: p.visible, onClose: p.onClose, path: p.requestId ? `/build?feature=${p.requestId}` : p.chatMessageId ? "/chat" : p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" });
+const tipGate = (p: GlassTipSheetProps) => ({ visible: p.visible, onClose: p.onClose, path: p.requestId ? `/build?feature=${p.requestId}` : p.requestCommentId ? "/build" : p.chatMessageId ? "/chat" : p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" });
 // Tips are paid from the Tokens balance, so they open wherever Tokens can be
 // spent (on iOS once Tokens are sold through Apple).
 const StandardTipSheet = tokenSheet(memo(GlassTipSheetComponent), tipGate);
@@ -2004,6 +2008,7 @@ export default function GlassTipSheet(props: GlassTipSheetProps) {
       tokenId: props.tipContext === "user" && props.commentId === undefined ? undefined : props.tokenId,
       commentId: props.commentId === undefined ? undefined : String(props.commentId),
       requestId: props.requestId,
+      requestCommentId: props.requestCommentId,
       chatMessageId: props.chatMessageId,
       name: props.recipientName,
     }}

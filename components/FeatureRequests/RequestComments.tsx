@@ -30,12 +30,16 @@ import { gifAttachment, isGiphyGif } from "../../libs/gif-attachment";
 import { pastedGif } from "../../libs/pasted-gif";
 import GifPicker from "../DM/GifPicker";
 import WhenOpened from "../ui/WhenOpened";
+import GlassTipSheet from "../Tip/GlassTipSheet";
+import { useRequestCommentTips } from "../../hooks/useRequestCommentTips";
+import { commentTipKey, emitPostTipped } from "../../libs/tip-events";
+import { isAssistantAddress } from "../../libs/assistant";
 import EmojiSheet from "../Upload/EmojiSheet";
 import MentionSuggestions from "../common/MentionSuggestions";
 import type { TranslateToggle } from "../ui/TranslateButton";
 import { languageLabel, useComposeTranslate } from "../../hooks/useComposeTranslate";
 import LanguageSelectModal from "../Settings/LanguageSelectModal";
-import { toastError } from "../../libs/toast";
+import { toastError, toastWarning } from "../../libs/toast";
 import { useMentions } from "../../hooks/useMentions";
 import { useGrowingTextInput } from "../../hooks/useGrowingTextInput";
 import { useSurfaceDraft } from "../../hooks/useSurfaceDraft";
@@ -140,6 +144,8 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   };
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [likersFor, setLikersFor] = useState<number | null>(null);
+  const { tips, addTip, viewer } = useRequestCommentTips(featureId, isPrivate);
+  const [tipping, setTipping] = useState<Comment | null>(null);
   const commentMenu = useCommentMenu();
 
   const rows = data?.rows;
@@ -182,6 +188,12 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     if (name) setText((current) => (current.length ? current : `@${name} `));
     inputRef.current?.focus();
   }), [requireAuth, setText]);
+
+  const handleTip = useCallback((comment: Comment) => requireAuth(() => {
+    // Your own shows what came in; it has nobody to pay.
+    if (comment.address?.toLowerCase() === viewer) { toastWarning(t("tip.cannotTipSelf")); return; }
+    setTipping(comment);
+  }), [requireAuth, viewer, t]);
 
   const handleReact = useCallback(async (commentId: number, reaction: PostReaction) => {
     if (!isAuthed) { openSignIn(); throw new Error("signed out"); }
@@ -338,6 +350,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
 
   // ── Render ────────────────────────────────────────────────────────────────
 
+  const tipOf = (comment: Comment) => tips?.[rowFor(comment)?.id ?? ""];
   const renderRow = (comment: Comment, opts: { isReply?: boolean; lineAbove?: boolean; lineBelow?: boolean; toggleRoot?: number; hidden?: number }) => (
     <FocusAnchor key={comment.id} style={styles.rowWrap} active={highlightNumber === comment.id || postedId === comment.id}
       onMeasured={postedId === comment.id ? onPostedMeasured : onHighlightMeasured}>
@@ -351,6 +364,9 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         onReact={handleReact}
         onShowLikers={setLikersFor}
         onUserPress={handleUserPress}
+        onTip={tips && !isAssistantAddress(comment.address) ? handleTip : undefined}
+        tipTotal={tipOf(comment)?.total}
+        viewerTipped={tipOf(comment)?.mine}
         onEdit={handleStartEdit}
         onDelete={handleDelete}
         onReport={isAuthed ? handleReport : undefined}
@@ -634,6 +650,20 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         onLike={comment => void handleReact(Number(comment.id), "like").catch(() => {})}
         onDislike={comment => void handleReact(Number(comment.id), "dislike").catch(() => {})}
         onShowLikers={setLikersFor}
+      />
+      <GlassTipSheet
+        visible={tipping !== null}
+        onClose={() => setTipping(null)}
+        toAddress={tipping?.address || ""}
+        recipientName={tipping ? personName(tipping.user) : undefined}
+        tipContext="user"
+        requestCommentId={tipping ? rowFor(tipping)?.id : undefined}
+        onSuccess={(amount) => {
+          const row = tipping && rowFor(tipping);
+          if (!row) return;
+          addTip(row.id, amount);
+          emitPostTipped(commentTipKey(tipping.id));
+        }}
       />
       <WhenOpened open={likersFor != null}>
         {() => (

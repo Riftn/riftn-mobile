@@ -210,6 +210,8 @@ export interface NotificationItem {
   metadata?: {
     /** A tip on a Build request: which one. */
     requestId?: string;
+    /** The comment under that request, on a tip to its writer. */
+    requestCommentId?: string;
     /** like: one person's likes over a day, grouped into this row (newest first). */
     likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string; quotedType?: string }>;
     kind?: string;

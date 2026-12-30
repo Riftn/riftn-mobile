@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Límite diario",
     "posts": "Publicaciones en Inicio",
+    "textPosts": "Publicaciones de texto en Inicio",
     "uploads": "Subidas y repeticiones",
     "left": "Quedan {{left}} de {{total}}",
     "homeUsed": "Hoy no te quedan publicaciones en Inicio. Esta irá a tu perfil y a tus seguidores.",
