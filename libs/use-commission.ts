@@ -7,17 +7,43 @@ export type Case = {
   id: string; name: string; aliases: string; category: Category; summary: string; reports: number;
   first: string; latest: string;
 };
-type Draft = { subject: string; details: string; evidence: string; category: Category; target: string; correction: boolean };
+type Draft = { anonymous: boolean; contact: string; subject: string; details: string; evidence: string; category: Category; target: string; correction: boolean };
 type Outcome = { state: 'pending' | 'dismissed' | 'published' | 'withdrawn'; caseId?: string };
 export type CommissionApi = {
   list: () => Promise<{ items: Case[] }>;
-  file: (input: Draft & { receipt: string }) => Promise<{ received: boolean }>;
+  file: (input: ReturnType<typeof reportInput>) => Promise<{ received: boolean }>;
   status: (receipt: string) => Promise<Outcome>;
   uuid: () => string;
 };
 export type Tab = 'board' | 'report' | 'track';
 export const canonical = 'https://riftn.com/arcade/sec';
-const blank: Draft = { subject: '', category: 'other', details: '', evidence: '', target: '', correction: false };
+const blank: Draft = { anonymous: true, contact: '', subject: '', category: 'other', details: '', evidence: '', target: '', correction: false };
+
+export function reportInput(draft: Draft, receipt: string) {
+  const { anonymous, contact, ...report } = draft;
+  return { ...report, receipt, ...(anonymous ? {} : { shareContact: true, contact: contact.trim() }) };
+}
+
+// No session, referral, device headers or cookies on submissions or receipt checks.
+export function reportOptions(data: object) {
+  return {
+    method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  } as const;
+}
+
+export async function privateRequest<T>(base: string, route: 'reports' | 'status', data: object, locked: boolean): Promise<T> {
+  if (locked) throw new Error('Unavailable');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const options = { ...reportOptions(data), signal: controller.signal };
+    const response = await fetch(base + '/games/sec/' + route, options);
+    if (!response.ok) throw new Error('Request unavailable');
+    return await response.json() as T;
+  } finally { clearTimeout(timeout); }
+}
 
 export function filterCases(items: Case[], query: string, recent: boolean) {
   const needle = query.trim().toLowerCase();
@@ -57,7 +83,7 @@ export function useCommission(api: CommissionApi) {
     return items.find(row => [row.name, ...row.aliases.split(',')].some(alias => alias.trim().toLowerCase() === term));
   }, [items, draft.subject, draft.target]);
   const current = items.find(row => row.id === selected);
-  const valid = draft.subject.trim().length >= 2 && draft.details.trim().length >= 24 && draft.evidence.trim().length >= 8;
+  const valid = (draft.anonymous || draft.contact.trim().length >= 2) && draft.subject.trim().length >= 2 && draft.details.trim().length >= 24 && draft.evidence.trim().length >= 8;
   const trackable = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(receipt.trim());
   const go = (next: Tab) => {
     if (lock.current) return;
@@ -69,7 +95,7 @@ export function useCommission(api: CommissionApi) {
     if (lock.current) return;
     setProblem(false);
     attempt.current = '';
-    setDraft(old => ({ ...old, ...patch }));
+    setDraft(old => ({ ...old, ...patch, ...(patch.anonymous === true ? { contact: '' } : {}) }));
   };
   const start = (item?: Case, correction = false) => {
     if (lock.current) return;
@@ -92,7 +118,7 @@ export function useCommission(api: CommissionApi) {
     try {
       if (tab === 'report') {
         if (!attempt.current) attempt.current = api.uuid();
-        const result = await api.file({ ...draft, receipt: attempt.current });
+        const result = await api.file(reportInput(draft, attempt.current));
         if (result?.received !== true) throw new Error('Report not received');
         setSaved(attempt.current);
         setReceipt(attempt.current);

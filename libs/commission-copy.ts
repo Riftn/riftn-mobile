@@ -30,6 +30,8 @@ const words = {
   details: ['What happened?', 'ماذا حدث؟', '¿Qué ocurrió?', 'Que s’est-il passé ?', 'Wat is er gebeurd?', 'Ne oldu?'],
   change: ['What needs correcting?', 'ما المطلوب تصحيحه؟', '¿Qué hay que corregir?', 'Que faut-il corriger ?', 'Wat klopt er niet?', 'Ne düzeltilmeli?'],
   proof: ['Evidence link or transaction ID', 'رابط الدليل أو معرّف المعاملة', 'Enlace de prueba o ID de transacción', 'Lien de preuve ou ID de transaction', 'Bewijslink of transactie-ID', 'Kanıt bağlantısı veya işlem kodu'],
+  anonymous: ['Report anonymously', 'إبلاغ مجهول', 'Denunciar de forma anónima', 'Signaler anonymement', 'Anoniem melden', 'Anonim bildir'],
+  contact: ['Contact handle for reviewers', 'حساب للتواصل مع المراجعين', 'Usuario de contacto para revisores', 'Identifiant pour les modérateurs', 'Contactnaam voor beoordelaars', 'İnceleyenler için iletişim hesabı'],
   privacy: ['Only reviewers see your evidence. Leave out personal details and passwords.', 'الدليل للمراجعين فقط. لا تشارك بيانات شخصية أو كلمات مرور.', 'Solo los revisores ven las pruebas. Omite datos personales y contraseñas.', 'Seuls les modérateurs voient les preuves. Évitez les données personnelles et mots de passe.', 'Alleen beoordelaars zien je bewijs. Laat persoonsgegevens en wachtwoorden weg.', 'Kanıtı yalnızca inceleyenler görür. Kişisel bilgi ve parola ekleme.'],
   send: ['Send for review', 'إرسال للمراجعة', 'Enviar a revisión', 'Envoyer pour examen', 'Ter beoordeling sturen', 'İncelemeye gönder'],
   sending: ['Sending', 'جارٍ الإرسال', 'Enviando', 'Envoi en cours', 'Verzenden', 'Gönderiliyor'],

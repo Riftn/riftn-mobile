@@ -13,15 +13,18 @@ import { useAppTheme } from '../context/ThemeContext';
 import { useKidsModeLock } from '../hooks/useKidsModeLock';
 import { TAB_BAR_CONTENT_INSET } from '../navigation/tabBarLayout';
 import { apiClient } from '../libs/api.client';
+import env from '../config/env';
+import { isKidsModeLocked } from '../libs/kids-mode-lock';
 import { shareWithRef } from '../libs/shareRef';
 import { commissionCopy } from '../libs/commission-copy';
-import { canonical, categories, useCommission, type CommissionApi, type Tab } from '../libs/use-commission';
+import { canonical, categories, privateRequest, useCommission, type CommissionApi, type Tab } from '../libs/use-commission';
 
 const guest = { isAuthRequired: false };
+const relay = (env.APP_ORIGIN || 'https://riftn.com').replace(/\/+$/, '') + '/_api/api';
 const api: CommissionApi = {
   list: () => apiClient.get('/games/sec', guest),
-  file: body => apiClient.post('/games/sec/reports', body, guest),
-  status: receipt => apiClient.post('/games/sec/status', { receipt }, guest),
+  file: body => privateRequest(relay, 'reports', body, isKidsModeLocked()),
+  status: receipt => privateRequest(relay, 'status', { receipt }, isKidsModeLocked()),
   uuid: randomUUID,
 };
 
@@ -129,6 +132,12 @@ function Registry() {
           </>}
           {input((d.correction ? w.change : w.details) + ' (' + w.minimum + ' 24)', d.details, details => c.change({ details }), 2000, true)}
           {input(w.proof + ' (' + w.minimum + ' 8)', d.evidence, evidence => c.change({ evidence }), 600)}
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: d.anonymous }} disabled={c.busy}
+            onPress={() => c.change({ anonymous: !d.anonymous })} style={styles.choice}>
+            <Text style={[styles.fill, styles.label, ink]}>{w.anonymous}</Text>
+            <Icon name={d.anonymous ? 'Check' : 'Square'} size={21} color={colors.foreground} />
+          </Pressable>
+          {!d.anonymous && input(w.contact, d.contact, contact => c.change({ contact }), 80)}
           <Text style={muted}>{w.privacy}</Text>
           {c.problem && <Text accessibilityRole="alert" style={ink}>{w.error}</Text>}
           {button(c.busy ? w.sending : w.send, () => void submit(), !c.valid)}
