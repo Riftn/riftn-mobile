@@ -94,7 +94,6 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
       presentation="bottom"
       scrollable
       maxHeight="60%"
-      blurIntensity={30}
     >
       <View className="pb-4 pt-2">
         <SheetTitle>{t('liveChat.attachTitle', 'Add to your message')}</SheetTitle>

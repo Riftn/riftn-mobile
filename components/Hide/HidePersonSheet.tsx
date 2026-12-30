@@ -15,7 +15,7 @@ export default function HidePersonSheet({ person, onClose, onChange }: {
   useEffect(() => { if (person) setShown(person); }, [person]);
   if (!shown) return null;
   return (
-    <GlassModal visible={!!person} onClose={onClose} presentation="bottom" dragFromContent blurIntensity={30}>
+    <GlassModal visible={!!person} onClose={onClose} presentation="bottom" dragFromContent>
       <View className="px-5 pt-5 pb-8">
         <HidePersonPanel key={shown.address} person={shown} onChange={onChange} />
       </View>

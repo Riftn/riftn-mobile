@@ -496,7 +496,6 @@ export const SettingsOptionModal: React.FC<{
     onClose={onClose}
     presentation="bottom"
     maxHeight={maxHeight}
-    blurIntensity={30}
   >
     <View className="pb-4 pt-2" style={rootStyle}>
       <SheetTitle>{title}</SheetTitle>

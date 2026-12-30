@@ -86,7 +86,6 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
       onClose={onClose}
       presentation="bottom" dragFromContent
       maxHeight="82%"
-      blurIntensity={30}
     >
       <View className="px-5 pt-4">
         <Text accessibilityRole="header" className="text-white font-bold text-lg">{title ?? t("settings.language")}</Text>

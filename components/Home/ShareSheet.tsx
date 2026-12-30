@@ -130,7 +130,6 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
       presentation="bottom"
       scrollable
       maxHeight="70%"
-      blurIntensity={50}
     >
       {/* Grab handle */}
       <View className="items-center pt-3 pb-1">

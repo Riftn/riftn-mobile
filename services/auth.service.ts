@@ -315,14 +315,6 @@ export const AuthService = {
     }
   },
 
-  /**
-   * Update username/profile via FormData (endpoint assumed /update_profile)
-   * Uses provided token (not yet persisted) to authorize.
-   */
-  async updateUsername(username: string, token: string): Promise<User> {
-    throw new Error("updateUsername deprecated; use updateProfile");
-  },
-
   async updateProfile(data: Record<string, any>): Promise<Partial<User>> {
     const formData = new FormData();
     Object.entries(data).forEach(([k, v]) => {

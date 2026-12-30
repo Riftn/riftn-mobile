@@ -108,7 +108,6 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
       onClose={onClose}
       presentation="bottom" dragFromContent
       maxHeight="70%"
-      blurIntensity={40}
     >
       {/* GlassModal already lifts the panel over the keyboard and caps it at
           maxHeight; a second avoiding view with a fixed height here pushed the

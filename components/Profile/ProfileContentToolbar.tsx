@@ -277,7 +277,7 @@ const ProfileContentToolbar: React.FC<ProfileContentToolbarProps> = ({
         </View>
       )}
 
-      <GlassModal surface="theme" visible={isSortOpen} onClose={() => setIsSortOpen(false)} presentation="bottom" blurIntensity={30}>
+      <GlassModal surface="theme" visible={isSortOpen} onClose={() => setIsSortOpen(false)} presentation="bottom">
         <View className="pb-6 pt-2">
           <SheetTitle>{t("profile.sortBy", "Sort by")}</SheetTitle>
           {sortChoices.map(({ key, labelKey, fallback }) => {

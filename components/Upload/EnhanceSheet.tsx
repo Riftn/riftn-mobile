@@ -81,7 +81,6 @@ export default function EnhanceSheet({
       onBack={styleView || langView || suggestView ? toMenu : undefined}
       presentation="bottom" dragFromContent
       maxHeight="60%"
-      blurIntensity={40}
     >
       <View className="pt-4 pb-2" style={{ flexShrink: 1 }}>
         <View className="px-4 pb-1">
