@@ -1,0 +1,139 @@
+diff --git a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt
+index 2579cb3..fa41e29 100644
+--- a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt
++++ b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt
+@@ -178,6 +178,10 @@ class ExpoImageModule : Module() {
+       }
+     }
+ 
++    Function("setHardwareBitmapsEnabled") { enabled: Boolean ->
++      ExpoImageViewWrapper.allowHardwareBitmaps = enabled
++    }
++
+     AsyncFunction("clearMemoryCache") {
+       val activity = appContext.currentActivity ?: return@AsyncFunction false
+       Glide.get(activity).clearMemory()
+diff --git a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
+index 224404e..fd916c7 100644
+--- a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
++++ b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageViewWrapper.kt
+@@ -17,6 +17,7 @@ import com.bumptech.glide.Glide
+ import com.bumptech.glide.RequestManager
+ import com.bumptech.glide.load.engine.DiskCacheStrategy
+ import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
++import com.bumptech.glide.load.resource.bitmap.Downsampler
+ import com.bumptech.glide.request.RequestOptions
+ import com.github.penfeizhou.animation.gif.GifDrawable
+ import expo.modules.image.enums.ContentFit
+@@ -582,6 +583,16 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
+         .encodeQuality(100)
+         .format(decodeFormat.toGlideFormat())
+         .apply(propOptions)
++        // Decoded straight into GPU memory, so a scrolling frame no longer
++        // uploads each new picture on the render thread. Blur needs a software
++        // bitmap; Glide itself still skips devices and sizes where hardware
++        // bitmaps are unsafe.
++        .apply(
++          RequestOptions().set(
++            Downsampler.ALLOW_HARDWARE_CONFIG,
++            allowHardwareBitmaps && blurRadius == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
++          )
++        )
+         .apply(options)
+         .customize(tintColor) {
+           apply(RequestOptions().set(CustomOptions.tintColor, it))
+@@ -622,6 +633,9 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
+   }
+ 
+   companion object {
++    /** App-wide switch, flipped from JS (setHardwareBitmapsEnabled). */
++    @Volatile
++    var allowHardwareBitmaps: Boolean = false
+     private var requestManager: RequestManager? = null
+     private var appContextRef: WeakReference<AppContext?> = WeakReference(null)
+     private var activityRef: WeakReference<Activity?> = WeakReference(null)
+diff --git a/node_modules/expo-image/src/ExpoImage.tsx b/node_modules/expo-image/src/ExpoImage.tsx
+index 1111111..2222222 100644
+--- a/node_modules/expo-image/src/ExpoImage.tsx
++++ b/node_modules/expo-image/src/ExpoImage.tsx
+@@ -1,6 +1,6 @@
+ import { requireNativeViewManager } from 'expo-modules-core';
+ import React from 'react';
+-import { NativeSyntheticEvent, StyleSheet, Platform, processColor } from 'react-native';
++import { AppState, NativeSyntheticEvent, StyleSheet, Platform, processColor } from 'react-native';
+ 
+ import {
+   ImageErrorEventData,
+@@ -8,9 +8,27 @@
+   ImageNativeProps,
+   ImageProgressEventData,
+ } from './Image.types';
++import ImageModule from './ImageModule';
+ 
+ const NativeExpoImage = requireNativeViewManager('ExpoImage');
+ 
++// On Android nothing stops a GIF or a moving WebP once it plays: taken off the
++// screen, or with the app in the background, it is decoded frame by frame until
++// it drops out of the memory cache. Android then closes the app for using too
++// much power. So a moving picture is stopped when it leaves, and all of them
++// rest while the app is in the background.
++const movingPictures = new Set<ExpoImage>();
++let someLeft = false;
++if (Platform.OS === 'android') {
++  AppState.addEventListener('change', (state) => {
++    if (state === 'background') {
++      movingPictures.forEach((picture) => picture.rest());
++      if (someLeft) void ImageModule.clearMemoryCache().catch(() => {});
++      someLeft = false;
++    } else if (state === 'active') movingPictures.forEach((picture) => picture.play());
++  });
++}
++
+ function withDeprecatedNativeEvent<NativeEvent>(
+   event: NativeSyntheticEvent<NativeEvent>
+ ): NativeEvent {
+@@ -37,7 +55,44 @@
+     this.props.onLoadStart?.();
+   };
+ 
++  movingUrl: string | null = null;
++
++  rest() {
++    void Promise.resolve(this.props.nativeViewRef?.current?.stopAnimating()).catch(() => {});
++  }
++
++  play() {
++    if (this.props.autoplay === false) return;
++    void Promise.resolve(this.props.nativeViewRef?.current?.startAnimating()).catch(() => {});
++  }
++
++  // The same file shown twice is one player: it stops with the last one.
++  leave() {
++    if (!movingPictures.delete(this)) return;
++    const url = this.movingUrl;
++    this.movingUrl = null;
++    someLeft = true;
++    for (const other of movingPictures) if (other.movingUrl === url) return;
++    this.rest();
++  }
++
++  componentDidUpdate(before: ImageNativeProps) {
++    if (this.movingUrl === null || before.source === this.props.source) return;
++    if (JSON.stringify(before.source) !== JSON.stringify(this.props.source)) this.leave();
++  }
++
++  componentWillUnmount() {
++    this.leave();
++  }
++
+   onLoad = (event: NativeSyntheticEvent<ImageLoadEventData>) => {
++    if (Platform.OS === 'android') {
++      const { isAnimated, url } = event.nativeEvent.source ?? {};
++      this.movingUrl = isAnimated ? (url ?? '') : null;
++      if (isAnimated) movingPictures.add(this);
++      else movingPictures.delete(this);
++      if (isAnimated && AppState.currentState === 'background') this.rest();
++    }
+     this.props.onLoad?.(withDeprecatedNativeEvent(event));
+     this.onLoadEnd();
+   };
