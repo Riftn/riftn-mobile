@@ -29,9 +29,8 @@ const BONES = require('../../navigation/screenBones.json') as Record<string, Scr
  */
 const PHONE = require('../../navigation/screenBonesPhone.json') as Record<string, [string, string, string?] | undefined>;
 /**
- * The pages System Light lays out its own way: an icon pill where the dark one
- * has a row of words, chips where it has bare text. Read the first time a light
- * page opens.
+ * Light layouts with an icon pill and filled chips. Legacy uses the plain
+ * measurements in both tones.
  */
 let light: Record<string, string | undefined> | undefined;
 const lightLayout = (routeName: string) => (light ??= require('../../navigation/screenBonesLight.json') as Record<string, string | undefined>)[routeName];
@@ -79,7 +78,7 @@ const BARE_ROUTES = new Set([
 ]);
 export const isBareRoute = (routeName: string | undefined): boolean => !!routeName && BARE_ROUTES.has(routeName);
 
-export type BonesLook = 'scene' | 'plain' | 'light' | 'scroller';
+export type BonesLook = 'scene' | 'plain' | 'legacy' | 'light' | 'scroller';
 
 export function screenBonesFor(routeName: string | undefined, look: BonesLook = 'scene'): ScreenBonesEntry | undefined {
   if (!routeName) return undefined;
@@ -88,7 +87,10 @@ export function screenBonesFor(routeName: string | undefined, look: BonesLook = 
   const phone = PHONE[routeName];
   // iPhone keeps the notice where that is all the page is there.
   if (phone && !(Platform.OS === 'ios' && measured && measured[3] === iosOnlyNotice())) {
-    return [PHONE_WIDTH, PHONE_HEIGHT, 0, look === 'scene' ? phone[0] : (look === 'scroller' && phone[2]) || (look === 'light' && lightLayout(routeName)) || phone[1]];
+    const raw = look === 'scene' ? phone[0] : (look === 'scroller' && phone[2]) || (look === 'light' && lightLayout(routeName)) || phone[1];
+    // Guide's first panel is the search field. Only Legacy draws its icon and hint alone.
+    const layout = look === 'legacy' && routeName === 'Guide' ? raw.replace(/^[^;]+,s;/, '') : raw;
+    return [PHONE_WIDTH, PHONE_HEIGHT, 0, layout];
   }
   if (Platform.OS === 'ios') return measured ?? FULL.both[routeName];
   // Some pages leave parts out on iPhone, so a page measured on Android keeps that layout there.

@@ -60,6 +60,19 @@ it("draws today's page, without boxes on the plain themes", () => {
   expect(panels(PHONE.Earnings[1])).toBeLessThan(panels(PHONE.Earnings[0]));
 });
 
+it("uses plain measurements on every Legacy page and removes only Guide's search panel", () => {
+  mockOS = "android";
+  const { screenBonesFor } = load();
+  for (const [route, looks] of Object.entries(PHONE)) {
+    const plain = looks[1];
+    expect(screenBonesFor(route, "plain")?.[3]).toBe(plain);
+    const legacy = screenBonesFor(route, "legacy")?.[3];
+    expect(legacy).toBe(route === "Guide" ? plain.replace("31,52,938,40,12,s;", "") : plain);
+  }
+  expect(screenBonesFor("Guide", "legacy")?.[3]).not.toContain(",s;");
+  expect(screenBonesFor("Guide", "scene")?.[3]).toContain("31,50,938,40,12,s");
+});
+
 it("draws Scroller's own layout of a page, and the plain one where it has none", () => {
   mockOS = "android";
   const { screenBonesFor } = load();
@@ -70,7 +83,7 @@ it("draws Scroller's own layout of a page, and the plain one where it has none",
   }
 });
 
-it("draws System Light's own layout where it has one, and the plain one elsewhere", () => {
+it("uses the light pill measurements where available and the plain ones elsewhere", () => {
   const { screenBonesFor } = load();
   const LIGHT = require("../../navigation/screenBonesLight.json") as Record<string, string>;
   expect(Object.keys(LIGHT).length).toBeGreaterThan(0);

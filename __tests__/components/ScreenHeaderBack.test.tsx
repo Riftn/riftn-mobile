@@ -175,6 +175,38 @@ it('keeps the page title on ordinary System pages', () => {
   act(() => tree.unmount());
 });
 
+it.each([
+  ['system', '#000000'],
+  ['system-light', 'hsla(0,0%,100%,1)'],
+])('keeps the %s title and search drawer flat on a solid page', (themeChoice, fill) => {
+  jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({
+    theme: 'system', themeChoice, isLight: themeChoice === 'system-light', pageColors: { background: '#000000' },
+  });
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ScreenHeader title="Guide" tabs={<span />} onBackPress={() => {}} drawerOpen><input /></ScreenHeader>); });
+  const row = tree.root.findByProps({ testID: 'page-header-row' });
+  expect(Object.assign({}, ...row.parent!.props.style).backgroundColor).toBe(fill);
+  expect(Object.assign({}, ...row.props.style).borderRadius).toBe(0);
+  expect(tree.root.findAllByType('NavPillSurface' as any)).toHaveLength(0);
+  expect(row.findByProps({ accessibilityRole: 'header' }).props.children).toBe('Guide');
+  expect(row.findByType('span').parent!.props.accessibilityLabel).toBe('Guide');
+  expect(backButtons(tree)).toHaveLength(1);
+  expect(tree.root.findByProps({ testID: 'pill-search-drawer' }).findAllByType('input')).toHaveLength(1);
+  act(() => tree.unmount());
+});
+
+it('keeps a System Light sheet separate from the page backing', () => {
+  jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({
+    theme: 'system', themeChoice: 'system-light', isLight: true,
+  });
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ScreenHeader title="Filters" onSheet />); });
+  const row = tree.root.findByProps({ testID: 'page-header-row' });
+  expect(Object.assign({}, ...row.parent!.props.style).backgroundColor).toBeUndefined();
+  expect(row.findAllByType('NavPillSurface' as any)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
 it.each(APP_THEMES)('keeps a conversation identity and its actions visible in %s', (theme) => {
   jest.requireMock('../../context/ThemeContext').useAppTheme.mockReturnValue({ theme, isMinimal: theme === 'minimal' });
   const onBack = jest.fn();

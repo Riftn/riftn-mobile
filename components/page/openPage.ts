@@ -5,32 +5,26 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../../theme/colors";
 import { minimalFlat, minimalRow } from "../../theme/minimal";
 
-/** Keep the established page layouts in both dark themes. */
+/** Themes that draw page sections without a card. */
 export function useFlatPage(): boolean {
   const { theme, skin, isMinimal } = useAppTheme();
   return isMinimal || ((theme === "system" || theme === "immersive") && !skin);
 }
 
-/**
- * Dark and light System draw the main button of a page or a pop-up as one solid
- * key: white with black words, the other way around in light mode. Written white,
- * the light colour pass turns it.
- */
-export function useSolidMain(): boolean {
+/** Colourful also runs on System, but keeps its own controls and page layout. */
+function useLegacyTheme(): boolean {
   const { theme, themeChoice, skin } = useAppTheme();
   return theme === "system" && !skin && (themeChoice === "system" || themeChoice === "system-light");
 }
 
-/**
- * Dark System's pages carry no boxes: a plain title, tabs as underlined words
- * and buttons as words on the black page (web's styles/legacy-open.css).
- * System Light, Colourful and every theme with a backdrop keep their pill, and
- * so does a dark room opened from System Light.
- */
+/** Both Legacy tones keep the main action solid, including in sheets. */
+export const useSolidMain = useLegacyTheme;
+
+/** Match legacy-open.css in both tones. Media viewers keep their own controls. */
 export function useOpenPage(): boolean {
-  const { theme, themeChoice, skin, isLight } = useAppTheme();
+  const legacy = useLegacyTheme();
   const darkRoom = useContext(DarkRoom);
-  return theme === "system" && themeChoice === "system" && !skin && !isLight && !darkRoom;
+  return legacy && !darkRoom;
 }
 
 /**
@@ -84,10 +78,7 @@ export function useFlatStyles() {
   };
 }
 
-/**
- * The cards a screen draws itself, without their box on every flat page: light
- * System and Immersive too, which keep their pills and their solid chips.
- */
+/** Immersive also flattens cards while keeping its own chips. */
 export function useFlatCards() {
   const page = useFlatPage();
   const { row, flat } = useFlatStyles();

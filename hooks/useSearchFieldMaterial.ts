@@ -7,7 +7,7 @@ export const SEARCH_INPUT_CLEAR = { backgroundColor: 'transparent', borderWidth:
 
 /**
  * The same quiet inset search surface as web, with a deeper focused state.
- * `onPage` is for a field on the page itself: dark System draws it as a line.
+ * Both Legacy tones draw a field on the page as a line.
  */
 export function useSearchFieldMaterial(onPage = false) {
   const { isLight, theme, skin } = useAppTheme();

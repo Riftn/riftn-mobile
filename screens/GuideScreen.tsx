@@ -15,6 +15,8 @@ import type { TFunction } from "i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import { GlossaryContent } from "./GlossaryScreen";
 import ScreenHeader from "../components/ScreenHeader";
+import { useOpenPage } from "../components/page/openPage";
+import { SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { PageEmpty, ScenePane, useGutter, useSideGap } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { useRoute } from "@react-navigation/native";
@@ -128,6 +130,8 @@ function sectionMatches(section: GuideSection, tokens: string[]): boolean {
 export default function GuideScreen() {
   const gutter = useGutter();
   const side = useSideGap();
+  const flatHeader = useOpenPage();
+  const [searchFocused, setSearchFocused] = useState(false);
   const { t, i18n } = useTranslation();
   const sections = useMemo(() => buildSections(t), [t, i18n.language]);
   const insets = useSafeAreaInsets();
@@ -164,14 +168,21 @@ export default function GuideScreen() {
       <ScreenHeader title={t("nav.guide")} />
 
       {/* Search */}
-      <ThemePanel frost style={[styles.searchWrap, { marginHorizontal: side }]}>
+      <ThemePanel frost={!flatHeader} style={[
+        styles.searchWrap, { marginHorizontal: side },
+        flatHeader && styles.flatSearch,
+        flatHeader && searchFocused && styles.focusedSearch,
+      ]}>
         <Icon name="Search" size={16} color="#808089" />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t("screens.searchGuide")}
+          accessibilityLabel={t("screens.searchGuide")}
           placeholderTextColor="#8B8D90"
-          style={styles.searchInput}
+          style={[styles.searchInput, flatHeader && SEARCH_INPUT_CLEAR]}
+          onFocus={() => setSearchFocused(true)}
+          onBlur={() => setSearchFocused(false)}
           autoCorrect={false}
         />
       </ThemePanel>
@@ -250,6 +261,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
   },
+  flatSearch: { ...SEARCH_INPUT_CLEAR, borderRadius: 0, paddingHorizontal: 4 },
+  focusedSearch: { borderBottomWidth: 2, borderBottomColor: "#FFFFFF" },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
   section: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
   sectionLast: { borderBottomWidth: 0 },

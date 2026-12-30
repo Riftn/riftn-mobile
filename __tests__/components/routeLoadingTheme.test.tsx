@@ -2,6 +2,7 @@ import React from "react";
 import { act, create } from "react-test-renderer";
 import { LinearGradient } from "expo-linear-gradient";
 import RouteLoadingShell from "../../navigation/RouteLoadingShell";
+import ScreenBones, { screenBonesFor } from "../../components/skeleton/ScreenBones";
 
 jest.mock("../../components/theme/CardFrost", () => ({ FrostAt: "FrostAt", useCardFrost: () => false }));
 jest.mock("../../components/ui/NavPillSurface", () => ({ __esModule: true, default: "NavPillSurface" }));
@@ -25,6 +26,8 @@ jest.mock("react-native", () => ({ StatusBar: "StatusBar",
 let mockIsLight = true;
 jest.mock("../../context/ThemeContext", () => ({
   useAppTheme: () => ({
+    theme: "system",
+    themeChoice: mockIsLight ? "system-light" : "system",
     isLight: mockIsLight,
     pageColors: { background: mockIsLight ? "#fafafa" : "#09090b" },
   }),
@@ -44,6 +47,21 @@ it("uses the active page background in light and dark mode", () => {
   act(() => tree.update(<RouteLoadingShell />));
   expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#09090b");
   expect(tree.root.findAllByType(LinearGradient)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it("opens Settings with the same title and word tabs in both Legacy tones", () => {
+  const route = { name: "AccountSettings" };
+  const plain = screenBonesFor(route.name, "plain");
+  expect(plain).toBeDefined();
+  expect(plain).not.toEqual(screenBonesFor(route.name, "light"));
+  let tree!: ReturnType<typeof create>;
+  mockIsLight = true;
+  act(() => { tree = create(<RouteLoadingShell route={route} />); });
+  expect(tree.root.findByType(ScreenBones).props.entry).toEqual(plain);
+  mockIsLight = false;
+  act(() => tree.update(<RouteLoadingShell route={route} />));
+  expect(tree.root.findByType(ScreenBones).props.entry).toEqual(plain);
   act(() => tree.unmount());
 });
 

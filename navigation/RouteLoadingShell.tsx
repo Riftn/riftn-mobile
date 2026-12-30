@@ -57,7 +57,7 @@ export default function RouteLoadingShell({ onBack, profile: asProfile = false, 
   const who = seed ?? (guest ? (route?.params as { identifier?: string } | undefined)?.identifier : undefined);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { pageColors, isLight, skin, theme } = useAppTheme();
+  const { pageColors, isLight, skin, theme, themeChoice } = useAppTheme();
   // System Light's colour pass turns a plain white fill written here into
   // near-black: every page opened behind a black sheet, then turned white.
   // hsla() is the pass's own output, which it leaves alone.
@@ -69,7 +69,11 @@ export default function RouteLoadingShell({ onBack, profile: asProfile = false, 
   const canBack = !!onBack || navigation.canGoBack?.();
   const post = !profile && !!route?.name && POST_ROUTES.has(route.name);
   const bare = !profile && isBareRoute(route?.name);
-  const bones = profile || bare ? undefined : screenBonesFor(route?.name, skin ? 'scene' : theme === 'scroller' ? 'scroller' : isLight ? 'light' : 'plain') ?? HEADER_ONLY_BONES;
+  // Both Legacy tones open with the same title and word tabs. Keep the light
+  // fill above independent of the layout, including on the very first frame.
+  const legacy = theme === 'system' && (themeChoice === 'system' || themeChoice === 'system-light');
+  const look = skin ? 'scene' : theme === 'scroller' ? 'scroller' : legacy ? 'legacy' : isLight ? 'light' : 'plain';
+  const bones = profile || bare ? undefined : screenBonesFor(route?.name, look) ?? HEADER_ONLY_BONES;
   if (post) {
     return (
       <View testID="route-loading-shell" style={{ flex: 1, backgroundColor: fill }}>
