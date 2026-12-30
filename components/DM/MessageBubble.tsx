@@ -691,7 +691,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   }, [isMine, message._id, sentPair, speaker]);
   useEffect(() => {
     if (originalsKept || !learnFromLine || !message._id || !shouldAutoTranslateDm(message.content, readerLang, speaker)) return;
-    return queueAutoTranslate(() => autoTranslateDm(message._id, message.content, speaker));
+    return queueAutoTranslate(() => autoTranslateDm(message._id, message.content, speaker), true);
   }, [learnFromLine, message._id, message.content, readerLang, speaker, speakerLang, originalsKept]);
   const metaGrey = useMetaGrey();
   const pairShown = translation?.status === "shown";

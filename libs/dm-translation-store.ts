@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { guessTextLanguage, isOwnLanguage, isReadLanguage, subscribeReadLanguages } from './read-languages';
 import i18n from 'i18next';
-import { translateText, getUserLanguage } from '../services/translation.service';
+import { hasTranslation, translateText, getUserLanguage } from '../services/translation.service';
 import { parseMomentReply } from './moment-reply';
 import { toastError, toastSuccess } from './toast';
 import { ensureAiConsent, hasAiConsent } from './ai-consent';
@@ -277,7 +277,7 @@ export async function autoTranslateDm(id: string, content?: string | null, speak
   // "Languages I read": stays as written, Translate still works on demand.
   if (isReadLanguage(guessTextLanguage(text))) return;
   // Over this hour's budget: leave it untried so it can translate later.
-  if (!takeAutoTranslateSlot()) return;
+  if (!hasTranslation(text, getUserLanguage(), { isChat: true }) && !takeAutoTranslateSlot(Date.now(), true)) return;
   autoTried.add(id);
   // No 'loading' state: an unasked-for translation shows nothing until it lands.
   try {

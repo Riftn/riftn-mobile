@@ -301,6 +301,16 @@ function looksUntranslated(sameLanguage: boolean, detected: string | null, targe
   return !code || code === 'auto' || code === 'und' || code !== normalizeLanguageCode(targetLang);
 }
 
+function answerKey(text: string, targetLang: string, { isPublic, isChat, article }: TranslateOptions): string {
+  const purpose = article ? 'article' : isChat ? 'chat' : '';
+  return cacheKey(text, purpose ? `${targetLang}::${purpose}-${isPublic ? 'public' : 'private'}` : targetLang);
+}
+
+/** True when the phone already holds the answer, so asking sends nothing. */
+export function hasTranslation(text: string, targetLang: string, options: TranslateOptions = {}): boolean {
+  return !!getCached(answerKey(text, targetLang, options), text);
+}
+
 export async function translateText(
   text: string,
   targetLang: string,
@@ -323,8 +333,7 @@ export async function translateText(
     return chatLineMatchesLanguage(text, targetLang) ? targetLang : source;
   };
 
-  const purpose = article ? 'article' : isChat ? 'chat' : '';
-  const key = cacheKey(text, purpose ? `${targetLang}::${purpose}-${isPublic ? 'public' : 'private'}` : targetLang);
+  const key = answerKey(text, targetLang, { isPublic, isChat, article });
   const cached = getCached(key, text);
   if (cached) {
     const cachedSame = matchesTarget(cached.sourceLang) || !!cached.sameLanguage || isSameWording(text, cached.translatedText, targetLang);
