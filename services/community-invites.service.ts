@@ -26,7 +26,7 @@ export async function inviteCommunityFollowers(communityId:string,wallet:string,
       if(typeof id!=='string'||!/^[a-f0-9]{24}$/i.test(id)) throw new Error('Conversation unavailable');
       const wire=await prepareOutgoing(address,message);
       const payload={dmId:id,content:wire.content,type:'msg'};
-      return async()=>{await confirmDmSend({on:(event,handler)=>event==='disconnected'?()=>{}:ws.on(event,handler),emit:()=>ws.emitAuthed('sendMessage',payload)},payload);};
+      return async()=>{await ws.whenDmReady(wallet);await confirmDmSend({on:(event,handler)=>event==='disconnected'?()=>{}:ws.on(event,handler),emit:()=>ws.emitAuthed('sendMessage',payload)},payload);};
     },
     claim:address=>receipt('community_claim_invite',address),
     confirm:async address=>{await receipt('community_confirm_invite',address);},

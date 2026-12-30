@@ -11,7 +11,7 @@ import CallNoteCard from "./CallNoteCard";
 import { GLOBAL_MINE_FILL, GLOBAL_THEIRS_FILL } from "../../libs/chat-bubble-color";
 import { CF_ME, CF_THEM_BG, CF_THEM_LINE, GradientFill } from "./ColourfulChat";
 import { COLOURFUL } from "../../theme/colors";
-import { useAppTheme } from "../../context/ThemeContext";
+import { useAppTheme, useOptionalIsLight } from "../../context/ThemeContext";
 import { formatMessageTime } from "../../libs/date.util";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -106,42 +106,43 @@ import { cdnImage } from "../../libs/cdnImage";
 import { rememberPhoto, rememberPhotoSize } from "../../libs/photos-on-hand";
 
 /**
- * A line of yours that did not go out: it stays where it was sent, with
- * Retry (resends the same message in place, reusing any fee already paid)
- * and a cross to drop it.
+ * Under a line of yours that did not go out: what happened, Retry (resends the
+ * same message in place, reusing any fee already paid) and a cross to drop it.
  */
 function SendFailedRow({ message }: { message: OptimisticMessage }) {
   const { t } = useTranslation();
+  const isLight = useOptionalIsLight();
   const tempId = message._tempId;
   const canRetry = !!tempId && dmSendQueue.canRetry(tempId);
+  const red = isLight ? "#B91C1C" : "#F87171";
   return (
-    <View className="flex-row items-center gap-2">
-      <Text className="text-[11px] text-red-500">{t("dm.notSent", { defaultValue: "Not sent" })}</Text>
+    <View className="flex-row items-center justify-end px-3 mb-1" style={{ gap: 14, minHeight: 28 }} accessibilityLiveRegion="polite">
+      <View className="flex-row items-center gap-1">
+        <Icon name="CircleAlert" size={14} color={red} />
+        <Text style={{ fontSize: 13, lineHeight: 18, color: red }}>{t("dm.notSent", { defaultValue: "Not sent" })}</Text>
+      </View>
       {canRetry && (
         <Pressable
           onPress={() => { haptic.tap(); dmSendQueue.retry(tempId); }}
-          hitSlop={8}
+          hitSlop={{ top: 13, bottom: 13, left: 7, right: 7 }}
           accessibilityRole="button"
-          className="flex-row items-center gap-0.5"
         >
-          <Icon name="RotateCw" size={11} color="#EF4444" />
-          <Text className="text-[11px] font-semibold text-red-500">{t("dm.retrySend", { defaultValue: "Retry" })}</Text>
+          <Text className="text-white font-semibold" style={{ fontSize: 13, lineHeight: 18 }}>{t("dm.retrySend", { defaultValue: "Retry" })}</Text>
         </Pressable>
       )}
       {!!tempId && (
         <Pressable
           onPress={() => dmSendQueue.discard(String(message.conversation), tempId)}
-          hitSlop={8}
+          hitSlop={{ top: 14, bottom: 14, left: 7, right: 14 }}
           accessibilityRole="button"
           accessibilityLabel={t("dm.discardSend", { defaultValue: "Remove" })}
         >
-          <Icon name="X" size={11} color="rgba(255,255,255,0.5)" />
+          <Icon name="X" size={16} color={isLight ? "#52525B" : "#A1A1AA"} />
         </Pressable>
       )}
     </View>
   );
 }
-
 
 const resolveUrl = (path: string): string => {
   if (
@@ -914,9 +915,6 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
       {message.encrypted && (
         <Icon name="Lock" size={10} color={isMine ? "rgba(255,255,255,0.45)" : "#808089"} />
       )}
-      {isMine && isUploadFailed && (
-        <SendFailedRow message={message as OptimisticMessage} />
-      )}
       {isMine && !isUploadFailed && message.whenOnline && !message.isRead && !(message as OptimisticMessage)._optimistic && (
         // Sent for when they're next online. Stays until it is read, never
         // changes on delivery, so it says nothing about when they were online.
@@ -1059,6 +1057,15 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
       </View>
     );
   }
+
+  // A reply quotes the original above the text. A shared moment is a preview below it.
+  const isSharedMoment = !!momentReply && "shared" in momentReply;
+  const momentPreview = momentReply && (
+    <MomentReplyPreview shared={isSharedMoment} mention={"mention" in momentReply} id={momentReply.id} onLongPress={handleLongPress} />
+  );
+  const linkCaption = sharedLink?.caption && translated
+    ? stripDehubLinkMatches(translated, [sharedLink.link]).trim() || sharedLink.caption
+    : sharedLink?.caption;
 
   return (
     <View>
@@ -1315,10 +1322,14 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 />}
                 {isUploadFailed && encVisual && (
                   <View className="absolute inset-0 items-center justify-center dark-surface bg-black/50">
-                    <Icon name="CircleAlert" size={28} color="#F4F4F5" />
-                    <Text className="text-[11px] text-white/80 mt-1 font-medium">
-                      {t("dm.failedToSend")}
-                    </Text>
+                    {!isMine && (
+                      <>
+                        <Icon name="CircleAlert" size={28} color="#F4F4F5" />
+                        <Text className="text-[11px] text-white/80 mt-1 font-medium">
+                          {t("dm.failedToSend")}
+                        </Text>
+                      </>
+                    )}
                   </View>
                 )}
               </View>
@@ -1461,10 +1472,14 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 )}
                 {isUploadFailed && (
                   <View className="absolute inset-0 items-center justify-center dark-surface bg-black/50">
-                    <Icon name="CircleAlert" size={28} color="#F4F4F5" />
-                    <Text className="text-[11px] text-white/80 mt-1 font-medium">
-                      {t("dm.failedToSend")}
-                    </Text>
+                    {!isMine && (
+                      <>
+                        <Icon name="CircleAlert" size={28} color="#F4F4F5" />
+                        <Text className="text-[11px] text-white/80 mt-1 font-medium">
+                          {t("dm.failedToSend")}
+                        </Text>
+                      </>
+                    )}
                   </View>
                 )}
               </View>
@@ -1516,27 +1531,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               </View>
             ) : momentReply ? (
               <View style={{ maxWidth: MAX_IMAGE_WIDTH }}>
-                <MomentReplyPreview shared={"shared" in momentReply} mention={"mention" in momentReply} id={momentReply.id} onLongPress={handleLongPress} />
+                {!isSharedMoment && momentPreview}
                 {!!momentReply.text && <LinkedText text={translated ?? momentReply.text} onLongPress={handleLongPress}
                   className={`px-3 pt-2 text-[15px] ${isMine ? "text-white" : "text-theme-neutrals-100"}`}
                   style={chatTextStyle} fontSize={15 * textScale} />}
                 {translationStatus}
+                {isSharedMoment && momentPreview}
               </View>
             ) : sharedLink ? (
               <>
-                {/* The card leads the bubble and the caption follows it, the
-                    way a photo with a caption reads. The post card folds the
-                    caption into itself as a title, so only the others print it. */}
-                <DehubLinkCard
-                  link={sharedLink.link}
-                  isMine={isMine}
-                  inBubble
-                  fallbackTitle={sharedLink.caption || undefined}
-                  onLongPress={handleLongPress}
-                />
-                {!!sharedLink.caption && sharedLink.link.kind !== "post" && (
+                {!!linkCaption && (
                   <LinkedText
-                    text={translated ?? sharedLink.caption}
+                    text={linkCaption}
                     className={`px-3 pt-2 text-[15px] leading-5 ${
                       isMine ? "text-white" : "text-theme-neutrals-100"
                     }`}
@@ -1545,7 +1551,13 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     fontSize={15 * textScale}
                   />
                 )}
-                {sharedLink.link.kind !== "post" && translationStatus}
+                {!!linkCaption && translationStatus}
+                <DehubLinkCard
+                  link={sharedLink.link}
+                  isMine={isMine}
+                  inBubble
+                  onLongPress={handleLongPress}
+                />
               </>
             ) : (
               hasText && (
@@ -1632,7 +1644,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     />
                   </View>
                 )}
-                <View className={`${isPaidMsg ? "px-2 pb-1.5" : "absolute bottom-1.5 right-2"} flex-row items-center gap-1 ${isPaidMsg ? "justify-end" : "dark-surface bg-black/50 rounded-full px-1.5 py-0.5"}`}>
+                {!(isMine && isUploadFailed) && <View className={`${isPaidMsg ? "px-2 pb-1.5" : "absolute bottom-1.5 right-2"} flex-row items-center gap-1 ${isPaidMsg ? "justify-end" : "dark-surface bg-black/50 rounded-full px-1.5 py-0.5"}`}>
                   <Text className="text-[11px] text-white/80">{timeStr}</Text>
                   {message.encrypted && (
                     <Icon name="Lock" size={10} color="rgba(255,255,255,0.6)" />
@@ -1647,7 +1659,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       color={message.isRead ? "#F4F4F5" : "rgba(255,255,255,0.6)"}
                     />
                   )}
-                </View>
+                </View>}
               </>
             ) : (
               // Inside a run only the last line carries the time; a line that
@@ -1657,6 +1669,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 <View className="pb-2" pointerEvents="none">
                   <View style={{ position: "absolute", right: 12, bottom: 8 }}>{renderStatusRow()}</View>
                 </View>
+              ) : isMine && isUploadFailed ? (
+                // The line under the bubble says it did not go out.
+                <View className="pb-2" />
               ) : groupLast || isMine || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
                 <View className="px-3 pb-1.5">
                   {renderStatusRow()}
@@ -1671,6 +1686,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
       </Pressable>
         </Animated.View>
       </GestureDetector>
+      {isMine && isUploadFailed && <SendFailedRow message={message as OptimisticMessage} />}
       {onToggleReaction && (
         <ReactionChips
           messageId={message._id}

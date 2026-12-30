@@ -8,8 +8,13 @@ import { getArcadeGame } from '../../config/arcade-games';
 const mockInject = jest.fn();
 const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn(), mockOptions = jest.fn();
 let mockKids = false;
+let mockHardwareBack: (() => boolean) | undefined;
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
+  BackHandler: { addEventListener: (_: string, handler: () => boolean) => {
+    mockHardwareBack = handler;
+    return { remove: () => { mockHardwareBack = undefined; } };
+  } },
   View: 'View', Text: 'Text', Pressable: 'Pressable', TextInput: 'TextInput', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar',
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s, absoluteFill: {}, absoluteFillObject: {}, hairlineWidth: 1 },
   Platform: { OS: 'android', Version: 36, select: (o: Record<string, unknown>) => o.android ?? o.default },
@@ -146,7 +151,7 @@ it.each(['https://riftn.com', 'https://riftn.com/'])('accepts Android street eve
   act(() => { jest.advanceTimersByTime(21_000); });
   expect(all('WebView')[0]).toBe(page);
   say('arcade:game:square:/square', origin);
-  expect(mockInject).toHaveBeenLastCalledWith("window.dispatchEvent(new Event('blur'));true;");
+  expect(mockInject).toHaveBeenLastCalledWith("window.dispatchEvent(new Event('arcade:covered'));window.dispatchEvent(new Event('blur'));true;");
 });
 
 it('only listens to its own page', async () => {
@@ -199,6 +204,32 @@ it('keeps the square off the street in Kids Mode', async () => {
   say('arcade:submit');
   expect(mockNavigate).not.toHaveBeenCalled();
   expect(Linking.openURL).not.toHaveBeenCalled();
+});
+
+it('lets the board consume Back only while open on the trusted street', async () => {
+  await open();
+  say('arcade:ready');
+  say('arcade:boards:open', 'https://example.com');
+  expect(mockHardwareBack).toBeUndefined();
+  say('arcade:boards:open');
+  expect(mockHardwareBack?.()).toBe(true);
+  expect(mockInject).toHaveBeenLastCalledWith(expect.stringContaining('arcade:boards-back'));
+  say('arcade:boards:closed');
+  expect(mockHardwareBack).toBeUndefined();
+  expect(mockBack).not.toHaveBeenCalled();
+});
+
+it('opens rankings without 3D and leaves the list preference alone', async () => {
+  await open();
+  say('arcade:ready');
+  say('arcade:list');
+  const boards = () => all('PrimaryButton').find(node => node.props.title === 'leaderboard.title');
+  act(() => boards()!.props.onPress());
+  expect(all('WebView')[0].props.source.uri).toContain('&boards=1');
+  say('arcade:boards:ready');
+  say('arcade:back');
+  expect(boards()).toBeTruthy();
+  expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
 });
 
 it('walks into HQ from the street', async () => {

@@ -2,6 +2,7 @@ import {
   addShareLinkListener,
   groupCanTake,
   handOverShare,
+  isBareShareUrl,
   isSharedInLink,
   leaveShareLink,
   parseShareTarget,
@@ -29,6 +30,15 @@ it('reads files, words and the chat that was tapped', () => {
 it('ignores a share with nothing in it', () => {
   expect(readSharedIn(null)).toBeNull();
   expect(readSharedIn({ id: '1', text: '  ', files: [] })).toBeNull();
+});
+
+it('uses a single preview line only for a bare share URL', () => {
+  const url = 'https://x.com/example/status/1234567890123456789?s=09';
+  expect(isBareShareUrl(sharedText(url))).toBe(true);
+  expect(sharedText(url)).toBe(url);
+  expect(isBareShareUrl(sharedText(url, 'Page title'))).toBe(false);
+  expect(isBareShareUrl(`${url} with a caption`)).toBe(false);
+  expect(isBareShareUrl(undefined)).toBe(false);
 });
 
 it('puts a page title above its bare link only', () => {

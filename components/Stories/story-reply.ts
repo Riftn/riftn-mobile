@@ -34,6 +34,7 @@ export async function sendStoryReply(
 
   const wire = await preparing;
   const payload = { dmId, content: wire.content, type: "msg" };
+  await ws.whenDmReady(sender);
   await confirmDmSend({
     senderAddress: sender,
     on: (event, handler) => ws.on(event, handler),

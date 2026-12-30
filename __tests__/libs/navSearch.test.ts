@@ -1,5 +1,5 @@
 import en from '../../i18n/locales/en.json';
-import { filterNavRows, NAV_ENGLISH_NAMES, NAV_FIND_WORDS, NAV_KEYWORDS } from '../../libs/navSearch';
+import { exploreDestinations, filterNavRows, NAV_ENGLISH_NAMES, NAV_FIND_WORDS, NAV_KEYWORDS } from '../../libs/navSearch';
 
 /** Resolve a key against the English bundle, falling back like the app does. */
 const lookup = (bundle: unknown, key: string): string | undefined => {
@@ -84,5 +84,35 @@ describe('app menu search', () => {
 describe('app menu search: Turkish and other-language Live TV', () => {
   it.each(['canlı tv', 'canli tv', 'Canlı TV', 'televizyon', 'tv en vivo'])('"%s" finds Live TV in an English menu', (query) => {
     expect(search(query)).toContain('nav.tv');
+  });
+});
+
+describe('Explore destinations', () => {
+  const games = [
+    { slug: 'kings-gambit', title: 'Crownfall' },
+    { slug: 'smashed', title: 'Smashed' },
+  ];
+  const results = (query: string) => exploreDestinations(ROWS, games, query, t)
+    .map(item => 'slug' in item ? item.slug : item.labelKey);
+
+  it.each(['arcade', ' GAMES ', 'arcade games'])('lists %s once, with playable titles first', query => {
+    const found = results(query);
+    expect(found.slice(0, 3)).toEqual(['nav.arcade', 'kings-gambit', 'smashed']);
+    expect(new Set(found).size).toBe(found.length);
+  });
+
+  it('uses menu keywords, game names and the supplied access list', () => {
+    expect(results('video')).toEqual(expect.arrayContaining(['creator.editor', 'commandCentre.creator']));
+    expect(results('creator')[0]).toBe('commandCentre.creator');
+    expect(results('editor')[0]).toBe('creator.editor');
+    expect(results('chess')).toContain('kings-gambit');
+    expect(results('Crownfall')[0]).toBe('kings-gambit');
+    expect(results('chess')).not.toContain('smashed');
+    expect(results('explore')).not.toContain('nav.explore');
+    expect(exploreDestinations([{ labelKey: 'nav.arcade', disabled: true }], games, 'games', t)).toEqual([]);
+  });
+
+  it.each(['', '...', '@creator', '@name games', '#arcade', '$games', 'zzxxqqxx'])('omits the row for "%s"', query => {
+    expect(results(query)).toEqual([]);
   });
 });

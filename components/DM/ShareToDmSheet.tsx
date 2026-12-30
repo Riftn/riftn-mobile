@@ -47,7 +47,7 @@ import { useChatPrefs } from "../../hooks/useChatPrefs";
 import { chatsFromMemberships, communityKindOf } from "../../libs/community-kinds";
 import type { Community } from "../../types/community";
 import { personName } from "../../libs/person-name";
-import { groupCanTake, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
+import { groupCanTake, isBareShareUrl, postCanTake, type SharedIn, type SharedInKind } from "../../libs/shared-in";
 import NameBadge from "../common/NameBadge";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import SheetEmpty from "../ui/SheetEmpty";
@@ -127,7 +127,14 @@ function IncomingPreview({ share }: { share: SharedIn }) {
       ))}
       {!pictures.length ? <Icon name={file ? KIND_ICON[file.kind] : "Link"} size={20} color="#D4D4D8" /> : null}
       {label ? (
-        <Text className="flex-1 text-theme-neutrals-100 text-sm" numberOfLines={2} style={{ minWidth: 0 }}>{label}</Text>
+        <Text
+          className="flex-1 text-theme-neutrals-100 text-sm"
+          numberOfLines={isBareShareUrl(share.text) ? 1 : 2}
+          ellipsizeMode="tail"
+          style={{ minWidth: 0 }}
+        >
+          {label}
+        </Text>
       ) : null}
       {(pictures.length ? more : share.files.length - 1) > 0 ? (
         <Text className="text-theme-neutrals-400 text-sm">{`+${pictures.length ? more : share.files.length - 1}`}</Text>
