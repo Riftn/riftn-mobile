@@ -25,7 +25,7 @@ import { useHiddenCards } from "../../hooks/useHiddenCards";
 import { formatCount } from "../../libs/format-count";
 import { haptic } from "../../libs/haptics";
 import { cardKey } from "../../libs/hidden-cards";
-import { fractionAsks, type NftAsk } from "../../libs/my-asks";
+import { fractionAsks, fractionsListed, type NftAsk } from "../../libs/my-asks";
 import { filterOwned, type OwnedFilter } from "../../libs/owned-fractions";
 import { getEarningPosts } from "../../services/earnings.service";
 import ThemeSurface from "../ui/ThemeSurface";
@@ -44,6 +44,7 @@ export function useOwnedFractions(wallet: string | null | undefined, positions: 
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const { hidden, setHidden, saving } = useHiddenCards(wallet);
   const asks = useMemo(() => new Map<string, number | NftAsk>([...(nftPrices ?? []), ...fractionAsks(listings)]), [nftPrices, listings]);
+  const listed = useMemo(() => fractionsListed(listings), [listings]);
   const visible = positions.filter((p) => !hidden.has(cardKey(p)));
   const onSale = visible.filter((p) => asks.has(cardKey(p))).length;
   // A chip goes away with the last deleted post, or the last one for sale.
@@ -77,6 +78,7 @@ export function useOwnedFractions(wallet: string | null | undefined, positions: 
     saving,
     hiddenCount,
     asks,
+    listed,
     onSale,
     unsold: visible.length - onSale,
     hasEarning: !!earning,
@@ -136,6 +138,7 @@ export function OwnedFractions({ owned, onOpen, onSell, onSend }: {
         <FractionPositionGrid
           positions={shown}
           asks={owned.asks}
+          listed={owned.listed}
           onOpen={onOpen}
           onSell={onSell}
           onSend={onSend}

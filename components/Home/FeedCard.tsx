@@ -1991,7 +1991,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     && !(item as any).isQuotePost && !/https?:\/\//.test(displayCaption) ? bigWordsFor(displayCaption.trim().length) : undefined;
   // A song in the feed is one short row; the opened post keeps the big cover and player.
   const audioRow = isAudioPost && !!audioSource && tokenId != null && !postPage && !fullContent && !audioDeck
-    && !immersive && !flat && !desk && !isActuallyGated && !isBounty;
+    && !immersive && !flat && !desk && !isActuallyGated;
   const tabletCandidate = isTabletPortraitFeed(SCREEN_WIDTH, SCREEN_HEIGHT, tabletColumnWidth, tabletColumnWidth < SCREEN_WIDTH - 40)
     && isVideo && !fullContent && !immersive && !flat && !stageProp && !localArticleBody;
   const storedAspect = storedVideoAspect(item.videoInfo);
@@ -2600,6 +2600,19 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       case "video":
         return bleed(renderVideoThumbnail());
       case "audio": {
+        // The song row sits on the card itself, the big player on its dark cover.
+        const bountyInk = audioRow && isLight ? "#111114" : "#ffffff";
+        const bountyChip = (
+          <TouchableOpacity
+            accessibilityLabel={t("drawers.bountyTitle")}
+            onPress={handleBountyBadgePress}
+            hitSlop={8}
+            className={`flex-row items-center gap-1 ${audioRow ? "" : "rounded-xl bg-white/10 px-2 py-1"}`}
+          >
+            <Icon name="Gift" size={12} color={bountyInk} />
+            <Text className="text-xs font-medium" style={{ color: bountyInk }}>{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={12} count={bountyAmount} /></Text>
+          </TouchableOpacity>
+        );
         const audio = (
           <FeedAudioContent gated={isActuallyGated} cover={audioRow || (audioDeck && !isActuallyGated) ? null : bleed(renderImageContent())}>
             {tokenId != null && !!audioSource && (
@@ -2615,19 +2628,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 isVisible={isVisible}
                 isSignedIn={isSignedIn}
                 title={audioRow ? overlayTitle || title : title}
-                row={audioRow ? { onOpen: disablePress ? undefined : handleCaptionPress, big: cinematicFeed } : undefined}
+                row={audioRow ? { onOpen: disablePress ? undefined : handleCaptionPress, big: cinematicFeed, badge: isBounty ? bountyChip : undefined } : undefined}
                 artist={displayName}
                 artworkUrl={item.imageUrl || item.thumbnailUrl ? getImageUrl(item.imageUrl || item.thumbnailUrl || '', FETCH_WIDTH) : undefined}
-                topLeftAction={isBounty ? (
-                  <TouchableOpacity
-                    accessibilityLabel={t("drawers.bountyTitle")}
-                    onPress={handleBountyBadgePress}
-                    className="flex-row items-center gap-1 rounded-xl bg-white/10 px-2 py-1"
-                  >
-                    <Icon name="Gift" size={12} color="#fff" />
-                    <Text className="text-white text-xs font-medium">{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={12} count={bountyAmount} /></Text>
-                  </TouchableOpacity>
-                ) : undefined}
+                topLeftAction={isBounty && !audioRow ? bountyChip : undefined}
                 firstFeedPost={cinematicFeed && topChromeInset > 0}
                 edgeToEdge={cinematicFeed}
                 postPage={stage}

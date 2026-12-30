@@ -12,6 +12,7 @@ import FractionTile from "./FractionTile";
 import { padGrid } from "./fractionFormat";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { cardKey } from "../../libs/hidden-cards";
+import { toastInfo } from "../../libs/toast";
 import type { NftAsk } from "../../libs/my-asks";
 import type { PortfolioPosition } from "../../hooks/useFractionPortfolio";
 
@@ -31,12 +32,16 @@ interface TileProps {
   onToggle?: (position: PortfolioPosition) => void;
   /** Your own list: asking prices by card key. The count then sits under the title, leaving the picture to the price. */
   asks?: Map<string, number | NftAsk>;
+  /** How many of each are for sale, by card key: those can't be sent. */
+  listed?: Map<string, number>;
 }
 
-export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend, onMore, onHold, picked, onToggle, asks }) => {
+export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell, onSend, onMore, onHold, picked, onToggle, asks, listed }) => {
   const { t } = useTranslation();
   if (!p) return <View style={styles.spacer} />;
   const selecting = !!picked;
+  const forSale = listed?.get(cardKey(p)) ?? 0;
+  const stuck = forSale > 0 && forSale >= p.balance;
   return (
     <FractionTile
       tokenId={p.tokenId}
@@ -66,8 +71,9 @@ export const PositionTile: React.FC<TileProps> = ({ position: p, onOpen, onSell,
             )}
             {onSend && (
               <Pressable
-                onPress={() => onSend(p)}
-                style={styles.sell}
+                onPress={() => (stuck ? toastInfo(t("fractions.giftListedNote", { count: forSale })) : onSend(p))}
+                accessibilityState={{ disabled: stuck }}
+                style={[styles.sell, stuck && styles.off]}
                 accessibilityRole="button"
                 accessibilityLabel={t("fractions.giftSend", "Send")}
                 testID="fraction-send"

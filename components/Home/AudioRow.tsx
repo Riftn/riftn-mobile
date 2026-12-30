@@ -16,10 +16,15 @@ import Icon from "../ui/Icon";
 import { LookFade } from "./ImmersiveLooks";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { DeckWave } from "./AudioDeck";
+import { SongRecord } from "./SongRecord";
 
 export const AudioRow: React.FC<{
   title: string;
   cover?: string;
+  /** The artist's picture, on the record drawn for a song without a cover. */
+  artist?: string;
+  /** A small chip above the time. */
+  badge?: React.ReactNode;
   seed: string;
   position: SharedValue<number>;
   light: boolean;
@@ -34,7 +39,7 @@ export const AudioRow: React.FC<{
   big?: boolean;
   /** Wraps the waveform in the seek gesture. */
   seekable: (wave: React.ReactElement) => React.ReactNode;
-}> = ({ title, cover, seed, position, light, playing, loading, playGlyph, time, onPlay, onOpen, big, seekable }) => {
+}> = ({ title, cover, artist, badge, seed, position, light, playing, loading, playGlyph, time, onPlay, onOpen, big, seekable }) => {
   const { t } = useTranslation();
   const ink = light ? "#111114" : "#ffffff";
   const keyInk = light ? "#ffffff" : "#0b0b0d";
@@ -43,7 +48,7 @@ export const AudioRow: React.FC<{
       <KeepDarkScope>
         <View className="dark-surface" style={styles.big}>
           <Pressable accessible={false} onPress={onOpen} style={StyleSheet.absoluteFill}>
-            {!!cover && <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} />}
+            {(cover || artist) && <Image source={{ uri: cover || artist }} style={StyleSheet.absoluteFill} />}
           </Pressable>
           <LookFade />
           <View pointerEvents="box-none" style={styles.bigFoot}>
@@ -67,16 +72,17 @@ export const AudioRow: React.FC<{
   }
   return (
     <View className="dark-surface" style={styles.row}>
-      {!!cover && (
-        <Pressable accessible={false} onPress={onOpen}>
-          <Image source={{ uri: cover }} style={styles.cover} />
-        </Pressable>
-      )}
+      <Pressable accessible={false} onPress={onOpen}>
+        {cover ? <Image source={{ uri: cover }} style={styles.cover} /> : <SongRecord size={72} label={artist} />}
+      </Pressable>
       <View style={styles.song}>
         <Text numberOfLines={2} onPress={onOpen} suppressHighlighting style={[styles.title, { color: ink }]}>{title}</Text>
         {seekable(<DeckWave seed={seed} position={position} ink={ink} bars={36} height={24} />)}
       </View>
-      <Text style={[styles.time, { color: ink }]}>{time}</Text>
+      <View style={styles.side}>
+        {badge}
+        <Text style={[styles.time, { color: ink }]}>{time}</Text>
+      </View>
       <Pressable
         onPress={onPlay}
         accessibilityRole="button"
@@ -102,6 +108,7 @@ const styles = StyleSheet.create({
   cover: { width: 72, height: 72, borderRadius: 10 },
   song: { flex: 1, minWidth: 0, gap: 4 },
   title: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  side: { alignItems: "flex-end", gap: 6 },
   time: { fontSize: 12, lineHeight: 16, fontVariant: ["tabular-nums"] },
   key: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   face: { ...StyleSheet.absoluteFillObject, borderRadius: 22 },
