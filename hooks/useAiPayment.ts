@@ -31,6 +31,7 @@ import { largestJobReceipt } from '../libs/jobPaymentBalance';
 import * as ethersImport from 'ethers';
 import { useWeb3Provider, useERC20Contract } from './use-web3';
 import { writeContractAA } from '../libs/aa.write';
+import { coinPaused } from '../libs/wallet-tokens';
 import { DHB_ADDRESSESS, ChainId } from '../config/constants';
 import {
   quoteAiJob,
@@ -258,7 +259,10 @@ export function useJobPayment(enabled = true): JobPaymentState {
         try {
           const raw = await tokenContract.balanceOf(account);
           const ethers = (ethersImport as any).ethers || ethersImport;
-          return Number(ethers.utils.formatUnits(raw, 18));
+          const held = Number(ethers.utils.formatUnits(raw, 18));
+          // Coins of a paused contract can't move, so they can't pay: counting
+          // them hid the top-up and offered a transfer that always failed.
+          return held > 0 && dhbAddress && await coinPaused(dhbAddress, chainId!) ? 0 : held;
         } catch (err) {
           // A flaky RPC reads as "no balance" rather than aborting the paywall.
           log.error('wallet DHB lookup failed:', err);
@@ -289,7 +293,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
     } finally {
       if (liveAccount.current === account) setIsLoading(false);
     }
-  }, [tokenContract, account, supported, enabled]);
+  }, [tokenContract, account, supported, enabled, dhbAddress, chainId]);
 
   useEffect(() => {
     refresh();
@@ -336,6 +340,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
       if (liveAccount.current !== account) throw new Error(i18n.t('paywall.paymentFailed'));
       if (!supported) throw new Error(unsupportedChain || _copy("copy.f094d53f47f0", { defaultValue: "Unsupported chain." }));
       if (!tokenContract) throw new Error(_copy("copy.63001ea22ed0", { defaultValue: "Connect your wallet to pay for a generation." }));
+      if (dhbAddress && await coinPaused(dhbAddress, chainId!)) throw new Error(i18n.t('tip.insufficientDhb'));
       const amount = Math.ceil(priceDhb);
       const ethers = (ethersImport as any).ethers || ethersImport;
       const amountWei = ethers.utils.parseUnits(String(amount), 18);
@@ -392,7 +397,7 @@ export function useJobPayment(enabled = true): JobPaymentState {
       refresh();
       return txHash;
     },
-    [supported, unsupportedChain, tokenContract, account, refresh, _copy],
+    [supported, unsupportedChain, tokenContract, account, refresh, _copy, dhbAddress, chainId],
   );
 
   const currentBalance = balanceAccount === account;
