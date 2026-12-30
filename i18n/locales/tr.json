@@ -15575,6 +15575,10 @@
     "cancelClaim": "İptal et",
     "claimCancelled": "Talep iptal edildi",
     "pulse": {
+      "community": "Topluluğun payı",
+      "communityFractions": "Hayranlarda",
+      "communityOwners": "Sahipler",
+      "communityCreators": "Desteklenen üreticiler",
       "period_24h": "24 sa",
       "period_7d": "7 g",
       "period_30d": "30 g",

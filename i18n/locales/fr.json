@@ -14712,6 +14712,10 @@
     "cancelClaim": "Annuler",
     "claimCancelled": "Récupération annulée",
     "pulse": {
+      "community": "Détenu par la communauté",
+      "communityFractions": "Chez les fans",
+      "communityOwners": "Propriétaires",
+      "communityCreators": "Créateurs soutenus",
       "period_24h": "24 h",
       "period_7d": "7 j",
       "period_30d": "30 j",

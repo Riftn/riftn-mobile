@@ -14712,6 +14712,10 @@
     "cancelClaim": "Cancelar",
     "claimCancelled": "Reclamo cancelado",
     "pulse": {
+      "community": "En manos de la comunidad",
+      "communityFractions": "De los fans",
+      "communityOwners": "Propietarios",
+      "communityCreators": "Creadores apoyados",
       "period_24h": "24 h",
       "period_7d": "7 d",
       "period_30d": "30 d",

@@ -14741,6 +14741,10 @@
     "cancelClaim": "إلغاء",
     "claimCancelled": "تم إلغاء المطالبة",
     "pulse": {
+      "community": "ملك المجتمع",
+      "communityFractions": "لدى المعجبين",
+      "communityOwners": "المالكون",
+      "communityCreators": "مبدعون مدعومون",
       "period_24h": "24 س",
       "period_7d": "7 أيام",
       "period_30d": "30 يومًا",
