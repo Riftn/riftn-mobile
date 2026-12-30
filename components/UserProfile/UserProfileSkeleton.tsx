@@ -2,7 +2,7 @@ import { profileAvatarRadius } from '../../libs/avatar-shape';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { useRouteBusy } from '../../context/RouteBusyContext';
 import React, { useRef } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import Avatar from '../common/Avatar';
 import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, profileCoverCorners } from '../Profile/useProfileCollapse';
 import BadgeArtwork from '../common/BadgeArtwork';
@@ -26,6 +26,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
   useRouteBusy();
   const { theme, themeChoice, isMinimal, colors } = useAppTheme();
   const cinematicPhone = useCinematicPhone();
+  const { width } = useWindowDimensions();
   const onScene = !!useSceneText();
   const badgeRef = useRef<View>(null);
   const seedAvatar = seed?.avatarUrl && seed.avatarUrl !== 'default-avatar' ? seed.avatarUrl : undefined;
@@ -51,11 +52,10 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
   return (
     <View>
       <ProfilePane>
-      {/* Cover image */}
       {/* Match the full-width cover while the profile loads. */}
       <View
         className={isMinimal || cinematicPhone ? 'overflow-hidden' : 'rounded-t-xl overflow-hidden'}
-        style={[{ height: PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice)]}
+        style={[{ height: PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice, width)]}
       >
         <SkeletonBlock area className="w-full h-full animate-pulse" />
       </View>
