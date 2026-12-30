@@ -106,7 +106,7 @@ export function EnsCardSheet({ name, onClose }: { name: string | null; onClose: 
   const site = card?.url ? card.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "") : null;
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="82%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="82%">
       <View style={styles.body} testID="ens-card-sheet">
         <View style={styles.head}>
           <Avatar uri={card?.avatar} letter={shown.charAt(0)} size={56} />

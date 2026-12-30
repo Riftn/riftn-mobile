@@ -498,7 +498,7 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
       {/* One of these per studio card in the feed: not built until opened. */}
       <WhenOpened open={open}>
         {() => (
-          <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent maxHeight="70%" blurIntensity={30}>
+          <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent maxHeight="70%">
             <KeepDark.Provider value={false}>
             <View style={[{ paddingHorizontal: 12, paddingTop: 12 }, rootStyle]}>
               <Text style={[pickerStyles.studioLabel, { fontSize: 18, fontWeight: "700", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>

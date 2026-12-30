@@ -247,6 +247,7 @@ export interface NotificationItem {
 
 /** Query params for fetching notifications */
 export interface GetNotificationsParams {
+  cursor?: string;
   unreadOnly?: boolean;
   category?: NotificationCategory;
   /**
@@ -412,6 +413,7 @@ export async function getNotifications(params?: GetNotificationsParams) {
   if (params?.filtered) {
     cleaned.filtered = 'true';
   }
+  if (params?.cursor) cleaned.cursor = params.cursor;
   if (params?.page !== undefined) {
     cleaned.page = String(params.page);
   }
@@ -995,23 +997,37 @@ export async function getFollowRequests(page = 1, limit = 20): Promise<FollowReq
   // apiClient returns parsed JSON directly; normalize possible wrappers
   const payload = res?.data || res;
   return {
-    status: !!payload?.status,
+    status: payload?.status === true && Array.isArray(payload?.items),
     items: Array.isArray(payload?.items) ? payload.items : [],
     pagination: payload?.pagination || { page, limit, totalCount: 0, totalPages: 0, hasMore: false },
   };
 }
 
-/**
- * Accept a follow request.
- * Endpoint (POST): /follow-requests/:requestId/accept
- */
-export async function acceptFollowRequest(requestId: string) {
-  const url = `/follow-requests/${encodeURIComponent(requestId)}/accept`;
-  const response = await apiClient.post<any>(url, {}, { isAuthRequired: true });
+export async function allPendingFollowRequests(): Promise<FollowRequestItem[]> {
+  const rows = new Map<string, FollowRequestItem>();
+  for (let page = 1; ; page++) {
+    const response = await getFollowRequests(page, 50);
+    if (!response.status) throw new Error('Could not read follow requests');
+    const before = rows.size;
+    for (const row of response.items) {
+      if (!row.requestId) throw new Error('Missing follow request ID');
+      rows.set(row.requestId, row);
+    }
+    if (!response.pagination.hasMore) return [...rows.values()];
+    if (rows.size === before || page >= (response.pagination.totalPages ?? 1000)) throw new Error('Follow request list changed');
+  }
+}
+
+function confirmedDecision(response: any) {
   const result = response?.data ?? response;
   const flags = [response?.success, response?.status, result?.result, result?.success, result?.status, result];
-  if (flags.includes(false) || !flags.includes(true)) throw new Error('Follow request was not approved');
-  return response;
+  if (result?.error || flags.includes(false) || !flags.includes(true)) throw new Error('Follow decision was not confirmed');
+  return result;
+}
+
+export async function acceptFollowRequest(requestId: string) {
+  const url = `/follow-requests/${encodeURIComponent(requestId)}/accept`;
+  return confirmedDecision(await apiClient.post<any>(url, {}, { isAuthRequired: true }));
 }
 
 /**
@@ -1020,25 +1036,23 @@ export async function acceptFollowRequest(requestId: string) {
  */
 export async function rejectFollowRequest(requestId: string) {
   const url = `/follow-requests/${encodeURIComponent(requestId)}/reject`;
-  return apiClient.post<any>(url, {}, { isAuthRequired: true });
+  return confirmedDecision(await apiClient.post<any>(url, {}, { isAuthRequired: true }));
 }
 
 /**
  * Accept all pending follow requests at once.
  * Endpoint (POST): /follow-requests/accept-all
  */
-export async function acceptAllFollowRequests(): Promise<{ status: boolean; message: string; accepted: number }> {
-  const res = await apiClient.post<any>('/follow-requests/accept-all', {}, { isAuthRequired: true });
-  return res?.data || res;
+export async function acceptAllFollowRequests(requestIds?: string[]): Promise<{ status: boolean; message: string; accepted: number }> {
+  return confirmedDecision(await apiClient.post<any>('/follow-requests/accept-all', requestIds ? { requestIds } : {}, { isAuthRequired: true }));
 }
 
 /**
  * Reject all pending follow requests at once.
  * Endpoint (POST): /follow-requests/reject-all
  */
-export async function rejectAllFollowRequests(): Promise<{ status: boolean; message: string; rejected: number }> {
-  const res = await apiClient.post<any>('/follow-requests/reject-all', {}, { isAuthRequired: true });
-  return res?.data || res;
+export async function rejectAllFollowRequests(requestIds?: string[]): Promise<{ status: boolean; message: string; rejected: number }> {
+  return confirmedDecision(await apiClient.post<any>('/follow-requests/reject-all', requestIds ? { requestIds } : {}, { isAuthRequired: true }));
 }
 
 

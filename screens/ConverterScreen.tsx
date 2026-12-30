@@ -772,7 +772,6 @@ function ConverterSession() {
         onClose={() => setReviewing(null)}
         presentation="bottom" dragFromContent
         maxHeight="80%"
-        blurIntensity={30}
       >
         {/* No flex-1 here: the drawer has only a maxHeight, no height, so a
             flex-1 child measured to zero and the whole review sheet folded

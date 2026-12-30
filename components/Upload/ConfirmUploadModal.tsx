@@ -59,7 +59,6 @@ const ConfirmUploadModal: React.FC<Props> = ({
       }}
       presentation="center"
       maxHeight="60%"
-      blurIntensity={30}
     >
       <View className="p-4">
         <Text className="text-white font-bold text-lg mb-2">{title ?? t("common.confirm")}</Text>

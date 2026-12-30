@@ -467,7 +467,6 @@ const GiftModal: React.FC<GiftModalProps> = ({
       onClose={() => onOpenChange(false)}
       presentation="bottom"
       maxHeight="85%"
-      blurIntensity={30}
       // The sheet's scrolling and keyboard avoidance belong to GlassModal, the
       // way every other sheet in the app does it. Rolling our own pair here
       // put an auto-height KeyboardAvoidingView between the panel and the

@@ -142,7 +142,7 @@ function RepostShareSheetComponent({
 
   return (
     <>
-    <GlassModal visible={shot.menuVisible} onClose={onClose} onDismiss={shot.onMenuDismiss} presentation="bottom" scrollable maxHeight="80%" blurIntensity={50}>
+    <GlassModal visible={shot.menuVisible} onClose={onClose} onDismiss={shot.onMenuDismiss} presentation="bottom" scrollable maxHeight="80%">
       <View style={styles.grabWrap}>
         <View style={styles.grab} />
       </View>
