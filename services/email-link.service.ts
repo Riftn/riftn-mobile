@@ -24,6 +24,8 @@ export interface EmailLinkStatus {
   notifyEmail?: string | null;
   canLink: boolean;
   source: string | null;
+  /** The email login this account belongs to. Absent on older servers. */
+  identityId?: string | null;
 }
 
 export async function getEmailLinkStatus(): Promise<EmailLinkStatus | null> {

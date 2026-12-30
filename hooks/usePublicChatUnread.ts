@@ -1,3 +1,4 @@
+import { usePublicChatAlertsEnabled } from '../libs/public-chat-alerts';
 import { useSyncExternalStore } from 'react';
 import { useAuthState, useUser } from '../context/AuthContext';
 import { storage } from '../libs/storage';
@@ -21,4 +22,10 @@ export function usePublicChatUnreadCount() {
     () => publicChatUnread.hasSynced(account) ? publicChatUnread.count(account) : 0,
     () => 0,
   );
+}
+
+/** The number the menus carry. With Public Chat alerts switched off the room stays out of it. */
+export function usePublicChatMenuCount() {
+  const count = usePublicChatUnreadCount();
+  return usePublicChatAlertsEnabled() ? count : 0;
 }

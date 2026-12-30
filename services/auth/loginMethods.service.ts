@@ -7,6 +7,7 @@
 import { supabase } from '../supabase';
 import { getStoredSupabaseUserId } from '../../libs/auth.utils';
 import { getSupabaseUserId, requestTelegramPayload, sendPhoneOtp } from './supabaseAuth.service';
+import { getEmailLinkStatus } from '../email-link.service';
 import type { PhoneProof } from '../../components/auth/usePhoneCheck';
 
 export interface LoginMethods {
@@ -36,7 +37,10 @@ export function loginMethodsEnabled(): Promise<boolean> {
  */
 async function sessionIsThisProfile(): Promise<boolean> {
   const [uid, current] = await Promise.all([getSupabaseUserId(), getStoredSupabaseUserId()]);
-  return !!uid && uid === current;
+  if (!uid) return false;
+  if (current) return uid === current;
+  // Connecting a wallet leaves no note of the email login behind: ask the account whose it is.
+  return uid === (await getEmailLinkStatus())?.identityId;
 }
 
 async function call(body: Record<string, unknown>): Promise<LoginMethods> {

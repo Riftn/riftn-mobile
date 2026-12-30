@@ -23637,5 +23637,13 @@
     "address": "Uygulamaya yapıştırılacak adres",
     "nothingYet": "Henüz bir şey yok.",
     "copied": "Kopyalandı"
+  },
+  "liveCaptions": {
+    "title": "{{minutes}} dakika altyazı",
+    "note": "Süre yalnızca altyazılar açıkken işler. Kalan süre her canlı yayında geçerlidir.",
+    "left": "{{count}} dk kaldı",
+    "busy": "Altyazılar şu an dolu. Daha sonra tekrar dene.",
+    "over": "Altyazı süren bitti.",
+    "payFailed": "Ödeme alınamadı. Tekrar dene."
   }
 }

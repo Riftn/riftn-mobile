@@ -22773,5 +22773,13 @@
     "address": "Dirección para pegar en la app",
     "nothingYet": "Nada todavía.",
     "copied": "Copiado"
+  },
+  "liveCaptions": {
+    "title": "Subtítulos durante {{minutes}} minutos",
+    "note": "El tiempo solo corre con los subtítulos activados. Lo que sobre vale en cualquier directo.",
+    "left": "Quedan {{count}} min",
+    "busy": "Los subtítulos están ocupados ahora. Inténtalo más tarde.",
+    "over": "Se acabó tu tiempo de subtítulos.",
+    "payFailed": "No se pudo cobrar. Inténtalo de nuevo."
   }
 }

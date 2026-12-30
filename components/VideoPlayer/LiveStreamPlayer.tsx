@@ -68,7 +68,7 @@ import {
   StreamActivityType,
   StreamStatus,
 } from "../../services/enums/livestream.enum";
-import { toastError, toastSuccess } from "../../libs";
+import { toastError, toastInfo, toastSuccess } from "../../libs";
 import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
 import { addStreamModerator, banFromStreams, getStreamBot, timeOutInStream } from "../../services/livechat.service";
 import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
@@ -94,6 +94,7 @@ import { StreamChatRewards } from "../LiveViewer/StreamChatRewards";
 import LiveViewerChat, { colorForUser, type ChatActivity, type ChatHoldLayout } from "../LiveViewer/LiveViewerChat";
 import LiveChatFlyer from "../LiveViewer/LiveChatFlyer";
 import LiveCaptionLine from "../LiveViewer/LiveCaptionLine";
+import LiveCaptionsPaySheet from "../LiveViewer/LiveCaptionsPaySheet";
 import { useLiveCaptions } from "../../hooks/useLiveCaptions";
 import { setShowLiveCaptions } from "../../hooks/useStageCaptions";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
@@ -2391,10 +2392,30 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Subtitles, for the live this person is actually watching.
   const behindLive = useCallback(() => timeshift.snapshot()?.behind ?? 0, [timeshift]);
-  const captions = useLiveCaptions(streamId, !!isPlayable && isLiveEffective && !isEndedEffective && !isPausedEffective && !roomPreview, behindLive);
+  const [payingCaptions, setPayingCaptions] = useState(false);
+  const captionsOver = useCallback(() => { toastInfo(t("liveCaptions.over")); }, [t]);
+  const captions = useLiveCaptions(streamId, !!isPlayable && isLiveEffective && !isEndedEffective && !isPausedEffective && !roomPreview, behindLive, user?.walletAddress ?? user?.address ?? null, captionsOver);
+  const { offer: captionsOffer, ask: askCaptions, wanted: captionsWanted, on: captionsOn } = captions;
+  const startCaptions = useCallback(() => {
+    setPayingCaptions(false);
+    if (captionsWanted) askCaptions();
+    else setShowLiveCaptions(true);
+  }, [captionsWanted, askCaptions]);
   const captionsKey = useMemo(
-    () => (captions.offered ? { on: captions.on, onToggle: () => setShowLiveCaptions(!captions.on) } : null),
-    [captions.offered, captions.on],
+    () => (captionsOffer ? {
+      on: captionsOn,
+      onToggle: () => {
+        if (captionsOn) return setShowLiveCaptions(false);
+        requireAuth(() => {
+          if (captionsOffer.busy) {
+            toastInfo(t("liveCaptions.busy"));
+            askCaptions();
+          } else if (captionsOffer.leftSec > 0) startCaptions();
+          else setPayingCaptions(true);
+        });
+      },
+    } : null),
+    [captionsOffer, captionsOn, askCaptions, startCaptions, requireAuth, t],
   );
 
   // No pause or skip buttons on the picture: one tap pauses or plays, a
@@ -3417,8 +3438,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           </>
         )}
 
-        {captions.offered ? (
+        {captionsOffer && streamId ? (
+          <LiveCaptionsPaySheet visible={payingCaptions} streamId={streamId} price={captionsOffer.price} onClose={() => setPayingCaptions(false)} onPaid={startCaptions} onRefused={askCaptions} />
+        ) : null}
+        {captionsOffer ? (
           <LiveCaptionLine
+            leftSec={captionsOffer.leftSec}
+            onAsk={askCaptions}
             text={keysUp ? null : captions.line?.text ?? null}
             bottom={chromeHidden || panelWidth ? Math.max(insets.bottom + 8, 16) + 40 : bottomPadding + (barHeight ?? 0) + chatHeight + 8}
           />

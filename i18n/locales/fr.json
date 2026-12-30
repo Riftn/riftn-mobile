@@ -22773,5 +22773,13 @@
     "address": "Adresse à coller dans l’app",
     "nothingYet": "Rien pour l’instant.",
     "copied": "Copié"
+  },
+  "liveCaptions": {
+    "title": "Sous-titres pendant {{minutes}} minutes",
+    "note": "Le temps ne passe que lorsque les sous-titres sont activés. Le reste sert pour n’importe quel live.",
+    "left": "{{count}} min restantes",
+    "busy": "Les sous-titres sont saturés. Réessayez plus tard.",
+    "over": "Votre temps de sous-titres est épuisé.",
+    "payFailed": "Le paiement n’a pas abouti. Réessayez."
   }
 }

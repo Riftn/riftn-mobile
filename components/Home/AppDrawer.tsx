@@ -53,7 +53,7 @@ import { useUser, useAuthState, useAuthActions } from "../../context/AuthContext
 import { useAppTokens, useAppTokensConfig } from "../../hooks/useAppTokens";
 import { canManageAgents } from '../../libs/agent-access';
 import { useTotalUnreadMessagesCount } from "../../store/dm.store";
-import { usePublicChatUnreadCount } from "../../hooks/usePublicChatUnread";
+import { usePublicChatMenuCount } from "../../hooks/usePublicChatUnread";
 import { usePublicChatOnBar } from "../../libs/publicChatOnBar";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
@@ -787,7 +787,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // Same rule as the bottom bar's envelope: once Public Chat has its own icon
   // on the bar, Messages counts direct messages only.
   const dmUnread = useTotalUnreadMessagesCount(myUserId);
-  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatUnread = usePublicChatMenuCount();
   const publicChatOnBar = usePublicChatOnBar();
   const messagesUnread = dmUnread + (publicChatOnBar ? 0 : publicChatUnread);
   const { t } = useTranslation();
