@@ -28,6 +28,7 @@ print(sys.argv[4],'total %.1f%% of a core'%(sum(x for x,_ in r)/s), ', '.join('%
 P
 while IFS='|' read -r NAME URL; do
   $A am force-stop $PKG; sleep 1; $A am start -n $PKG/.MainActivity >/dev/null; sleep 22
+  [ -n "$($A pidof $PKG)" ] || { adb logcat -d -b crash,main | grep -E "AndroidRuntime|ReactNativeJS|FATAL" | tail -60 | tee shots/crash.txt; exit 1; }
   [ -n "$URL" ] && { $A "am start -a android.intent.action.VIEW -d '$URL' $PKG" >/dev/null; sleep 16; }
   $A screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/s.png shots/$NAME.png >/dev/null
   snap a; sleep 10; snap b; python3 diff.py a b 10 "$NAME front" | tee -a shots/cpu.txt
