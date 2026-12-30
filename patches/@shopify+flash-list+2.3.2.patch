@@ -1,0 +1,219 @@
+diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js b/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
+index 6799c8a..4bd1ea2 100644
+--- a/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
++++ b/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
+@@ -62,6 +62,11 @@ const RecyclerViewComponent = (props, ref) => {
+     const { applyOffsetCorrection, computeFirstVisibleIndexForOffsetCorrection, applyInitialScrollIndex, handlerMethods, } = useRecyclerViewController(recyclerViewManager, ref, scrollViewRef, scrollAnchorRef);
+     // Initialize view holder collection ref
+     const viewHolderCollectionRef = useRef(null);
++    // True while the list sits under a display:none ancestor (0x0).
++    const hiddenRef = useRef(false);
++    // Sizes the rows reported since the last measure. Native reports a size
++    // once: a page hidden before the list got to measure would keep the old one.
++    const reportedSizesRef = useRef(new Map());
+     // Hook to handle list loading
+     useOnListLoad(recyclerViewManager, onLoad);
+     // Hook to detect when scrolling reaches list bounds
+@@ -75,6 +80,12 @@ const RecyclerViewComponent = (props, ref) => {
+         if (internalViewRef.current && firstChildViewRef.current) {
+             // Measure the outer container size and inner container layout
+             const outerViewSize = measureParentSize(internalViewRef.current);
++            // Under a display:none ancestor everything measures 0x0. Keep the
++            // last real window and item sizes instead of laying out the list
++            // at zero, which re-measured every row when the page came back.
++            hiddenRef.current = outerViewSize.width === 0 && outerViewSize.height === 0;
++            if (hiddenRef.current)
++                return;
+             const firstChildViewLayout = measureFirstChildLayout(firstChildViewRef.current, internalViewRef.current);
+             containerViewSizeRef.current = outerViewSize;
+             // firstChildViewLayout is already relative to the outer container,
+@@ -100,10 +111,27 @@ const RecyclerViewComponent = (props, ref) => {
+      */
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+     useLayoutEffect(() => {
+-        var _a, _b;
++        var _a, _b, _c, _d;
+         if (pendingChildIds.size > 0) {
+             return;
+         }
++        const reportedSizes = reportedSizesRef.current;
++        if (hiddenRef.current) {
++            // Nothing can be measured now, so go by what the rows said themselves.
++            const count = (_c = data === null || data === void 0 ? void 0 : data.length) !== null && _c !== void 0 ? _c : 0;
++            const reported = Array.from(reportedSizes, ([index, { key, dimensions }]) => ({ index, key, dimensions })).filter(({ index, key }) => index < count && recyclerViewManager.getDataKey(index) === key);
++            reportedSizes.clear();
++            if (reported.length > 0) {
++                if (recyclerViewManager.modifyChildrenLayout(reported, count)) {
++                    setRenderId((prev) => prev + 1);
++                }
++                else {
++                    (_d = viewHolderCollectionRef.current) === null || _d === void 0 ? void 0 : _d.commitLayout();
++                }
++            }
++            return;
++        }
++        reportedSizes.clear();
+         const layoutInfo = Array.from(refHolder, ([index, viewHolderRef]) => {
+             const layout = measureItemLayout(viewHolderRef.current, recyclerViewManager.tryGetLayout(index));
+             // comapre height with stored layout
+@@ -241,6 +269,8 @@ const RecyclerViewComponent = (props, ref) => {
+      */
+     const validateItemSize = useCallback((index, size) => {
+         var _a, _b, _c, _d;
++        if (size.width === 0 && size.height === 0)
++            return;
+         const layout = recyclerViewManager.getLayout(index);
+         const width = Math.max(Math.min(layout.width, (_a = layout.maxWidth) !== null && _a !== void 0 ? _a : Infinity), (_b = layout.minWidth) !== null && _b !== void 0 ? _b : 0);
+         const height = Math.max(Math.min(layout.height, (_c = layout.maxHeight) !== null && _c !== void 0 ? _c : Infinity), (_d = layout.minHeight) !== null && _d !== void 0 ? _d : 0);
+@@ -255,6 +285,10 @@ const RecyclerViewComponent = (props, ref) => {
+             //   size.height
+             // );
+             // TODO: Add a warning for missing useLayoutState
++            reportedSizesRef.current.set(index, {
++                key: recyclerViewManager.getDataKey(index),
++                dimensions: { width: size.width, height: size.height },
++            });
+             recyclerViewContext.layout();
+         }
+     }, [recyclerViewContext, recyclerViewManager]);
+@@ -344,6 +378,8 @@ const RecyclerViewComponent = (props, ref) => {
+                 invertedTransformStyle,
+             ], ref: internalViewRef, collapsable: false, onLayout: (event) => {
+                 var _a, _b, _c, _d;
++                if (event.nativeEvent.layout.width === 0 && event.nativeEvent.layout.height === 0)
++                    return;
+                 if (areDimensionsNotEqual(event.nativeEvent.layout.width, (_b = (_a = containerViewSizeRef.current) === null || _a === void 0 ? void 0 : _a.width) !== null && _b !== void 0 ? _b : 0) ||
+                     areDimensionsNotEqual(event.nativeEvent.layout.height, (_d = (_c = containerViewSizeRef.current) === null || _c === void 0 ? void 0 : _c.height) !== null && _d !== void 0 ? _d : 0)) {
+                     // console.log(
+diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js b/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js
+index 8e3db51..c777426 100644
+--- a/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js
++++ b/node_modules/@shopify/flash-list/dist/recyclerview/ViewHolderCollection.js
+@@ -72,9 +72,13 @@ export const ViewHolderCollection = (props) => {
+     //     return `${index} => ${reactKey}`;
+     //   })
+     // );
+-    return (React.createElement(CompatView, { style: hasData && containerStyle }, containerLayout &&
++    return (React.createElement(CompatView, { collapsable: false, style: hasData && containerStyle }, containerLayout &&
+         hasData &&
+         Array.from(renderStack.entries(), ([reactKey, { index }]) => {
++            // The list got shorter while its first rows were still being drawn: the
++            // stack still names rows that are gone.
++            if (index >= data.length)
++                return null;
+             const item = data[index];
+             // Suppress separators for items in the last row to prevent
+             // height mismatch. The last data item has no separator (no
+diff --git a/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx b/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
+index 3c25e7e..94352f3 100644
+--- a/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
++++ b/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
+@@ -150,6 +150,13 @@ const RecyclerViewComponent = <T,>(
+ 
+   // Initialize view holder collection ref
+   const viewHolderCollectionRef = useRef<ViewHolderCollectionRef>(null);
++  // True while the list sits under a display:none ancestor (0x0).
++  const hiddenRef = useRef(false);
++  // Sizes the rows reported since the last measure. Native reports a size
++  // once: a page hidden before the list got to measure would keep the old one.
++  const reportedSizesRef = useRef(
++    new Map<number, { key: string; dimensions: RVDimension }>()
++  );
+ 
+   // Hook to handle list loading
+   useOnListLoad(recyclerViewManager, onLoad);
+@@ -167,6 +174,12 @@ const RecyclerViewComponent = <T,>(
+     if (internalViewRef.current && firstChildViewRef.current) {
+       // Measure the outer container size and inner container layout
+       const outerViewSize = measureParentSize(internalViewRef.current);
++      // Under a display:none ancestor everything measures 0x0. Keep the
++      // last real window and item sizes instead of laying out the list
++      // at zero, which re-measured every row when the page came back.
++      hiddenRef.current =
++        outerViewSize.width === 0 && outerViewSize.height === 0;
++      if (hiddenRef.current) return;
+       const firstChildViewLayout = measureFirstChildLayout(
+         firstChildViewRef.current,
+         internalViewRef.current
+@@ -205,6 +218,30 @@ const RecyclerViewComponent = <T,>(
+     if (pendingChildIds.size > 0) {
+       return;
+     }
++    const reportedSizes = reportedSizesRef.current;
++    if (hiddenRef.current) {
++      // Nothing can be measured now, so go by what the rows said themselves.
++      const reported = Array.from(
++        reportedSizes,
++        ([index, { key, dimensions }]) => ({ index, key, dimensions })
++      ).filter(
++        ({ index, key }) =>
++          index < (data?.length ?? 0) &&
++          recyclerViewManager.getDataKey(index) === key
++      );
++      reportedSizes.clear();
++      if (reported.length > 0) {
++        if (
++          recyclerViewManager.modifyChildrenLayout(reported, data?.length ?? 0)
++        ) {
++          setRenderId((prev) => prev + 1);
++        } else {
++          viewHolderCollectionRef.current?.commitLayout();
++        }
++      }
++      return;
++    }
++    reportedSizes.clear();
+     const layoutInfo = Array.from(refHolder, ([index, viewHolderRef]) => {
+       const layout = measureItemLayout(
+         viewHolderRef.current!,
+@@ -374,6 +411,7 @@ const RecyclerViewComponent = <T,>(
+    */
+   const validateItemSize = useCallback(
+     (index: number, size: RVDimension) => {
++      if (size.width === 0 && size.height === 0) return;
+       const layout = recyclerViewManager.getLayout(index);
+       const width = Math.max(
+         Math.min(layout.width, layout.maxWidth ?? Infinity),
+@@ -396,6 +434,10 @@ const RecyclerViewComponent = <T,>(
+         //   size.height
+         // );
+         // TODO: Add a warning for missing useLayoutState
++        reportedSizesRef.current.set(index, {
++          key: recyclerViewManager.getDataKey(index),
++          dimensions: { width: size.width, height: size.height },
++        });
+         recyclerViewContext.layout();
+       }
+     },
+@@ -543,6 +585,12 @@ const RecyclerViewComponent = <T,>(
+         ref={internalViewRef}
+         collapsable={false}
+         onLayout={(event) => {
++          if (
++            event.nativeEvent.layout.width === 0 &&
++            event.nativeEvent.layout.height === 0
++          ) {
++            return;
++          }
+           if (
+             areDimensionsNotEqual(
+               event.nativeEvent.layout.width,
+diff --git a/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx b/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx
+index a652beb..ee9df00 100644
+--- a/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx
++++ b/node_modules/@shopify/flash-list/src/recyclerview/ViewHolderCollection.tsx
+@@ -172,10 +172,13 @@ export const ViewHolderCollection = <TItem,>(
+   // );
+ 
+   return (
+-    <CompatView style={hasData && containerStyle}>
++    <CompatView collapsable={false} style={hasData && containerStyle}>
+       {containerLayout &&
+         hasData &&
+         Array.from(renderStack.entries(), ([reactKey, { index }]) => {
++          // The list got shorter while its first rows were still being drawn: the
++          // stack still names rows that are gone.
++          if (index >= data.length) return null;
+           const item = data[index];
+           // Suppress separators for items in the last row to prevent
+           // height mismatch. The last data item has no separator (no
