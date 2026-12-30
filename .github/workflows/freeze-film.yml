@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { include: [ { theme: system, plan: open, code: j, apk: 52422565189, tag: r1 }, { theme: system, plan: open, code: k, apk: 52422565189, tag: r1 }, { theme: system, plan: open, code: j, apk: 52422565189, tag: r2 }, { theme: system, plan: open, code: k, apk: 52422565189, tag: r2 }, { theme: winter, plan: open, code: j, apk: 52422565189, tag: r1 }, { theme: winter, plan: open, code: k, apk: 52422565189, tag: r1 }, { theme: system, plan: open, code: j, apk: 52422565189, tag: r3 }, { theme: system, plan: open, code: k, apk: 52422565189, tag: r3 } ] }
+      matrix: { include: [ { theme: system, plan: bg, code: k }, { theme: winter, plan: bg, code: k } ] }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -45,7 +45,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -skin 720x1560
           disable-animations: false
-          script: bash check/run.sh ${{ matrix.theme }} ${{ matrix.plan }}
+          script: bash check/bg.sh ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
