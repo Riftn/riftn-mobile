@@ -44,7 +44,7 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
   const options = { enabled: active, staleTime: 120_000, retry: 1 };
   const market = useQuery({
     ...options, queryKey: ["shelf-mints", viewer],
-    queryFn: () => collect.activity({ includePayments: false, limit: 40 }),
+    queryFn: () => collect.activity({ includePayments: false, limit: 60 }),
   });
   const official = useQuery({
     ...options, queryKey: ["shelf-official", viewer],
@@ -103,10 +103,10 @@ export function useExtraActivity(viewer: string, enabled: boolean) {
       const wallet = event.creator_wallet_address;
       rows.push({ kind: "event", id: event.id, wallet, name: event.creator_username || wallet, avatar: event.creator_avatar,
         at: event.starts_at, cover: event.cover_image_url, title: event.title,
-        place: event.location && !/^https?:/i.test(event.location) ? event.location : null, going: event.going_count, rsvpOpen: !event.gate_fee, path: "/app/events/" + event.event_number, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
+        place: event.location && !/^https?:/i.test(event.location) ? event.location : null, going: event.going_count, rsvpOpen: !event.gate_fee, event, path: "/app/events/" + event.event_number, open: () => navigation.navigate(ScreenNames.Events, { eventNumber: String(event.event_number) }) });
     }
-    const post = official.data?.find(p => p.minter?.toLowerCase() === RIFTN_ACCOUNT && p.tokenId != null && visible(p));
-    if (post) rows.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
+    const news = official.data?.filter(p => p.minter?.toLowerCase() === RIFTN_ACCOUNT && p.tokenId != null && visible(p)) ?? [];
+    for (const post of news.slice(0, 3)) rows.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
       avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
       at: post.createdAt, cover: (post as { imageUrl?: string }).imageUrl || null, title: (post as { title?: string }).title || null,
       text: (post as { description?: string }).description || null, tokenId: String(post.tokenId), video: (post as { videoUrl?: string }).videoUrl || null, views: resolveViewCount(post), path: "/app/post/" + post.tokenId, open: () => void openPostOverStory(navigation, String(post.tokenId), post) });

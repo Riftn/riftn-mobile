@@ -11,10 +11,10 @@ const story = (id: string, viewed: boolean) => ({ id, viewed }) as StoryItem;
 const replays = ['replay:1', 'replay:2', 'replay:3'].map(thing);
 const ids = (entry: ShelfEntry) => entry.items.map(item => item.id.replace(thing('').id, ''));
 
-it('opens a mint tile on that mint, then the rest', () => {
+it('opens a mint tile on that mint, then their other mints, then the rest', () => {
   const mints = ['mint:1', 'mint:2', 'mint:3', 'mint:4'].map(thing);
   const entry = groupFor(author, [story('a', false)], [...replays, ...mints], undefined, 'mint:4');
-  expect(ids(entry)).toEqual(['mint:4', 'a', 'replay:1', 'replay:2', 'replay:3', 'mint:1', 'mint:2']);
+  expect(ids(entry)).toEqual(['mint:4', 'mint:1', 'mint:2', 'mint:3', 'a', 'replay:1', 'replay:2', 'replay:3']);
   expect(startIndex(entry)).toBe(0);
 });
 

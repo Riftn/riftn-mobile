@@ -282,14 +282,14 @@ export function currentPrice(c: OrderComponents, nowSeconds = Math.floor(Date.no
     }, 0n);
 }
 
-/**
- * An offer: `price` of an ERC-20 for the NFT. The fee and royalty are paid out
- * of the offer when the holder accepts, so they keep price minus fees.
- */
 /** What a listing costs now: a price-drop listing falls over time. */
 export const priceNow = (o: { price: string; endPrice?: string; components: OrderComponents }) =>
   o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price;
 
+/**
+ * An offer: `price` of an ERC-20 for the NFT. The fee and royalty are paid out
+ * of the offer when the holder accepts, so they keep price minus fees.
+ */
 export function buildOffer(args: {
   buyer: string;
   nft: NftRef;
