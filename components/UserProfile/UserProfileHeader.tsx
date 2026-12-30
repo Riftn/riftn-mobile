@@ -1,6 +1,6 @@
 import { profileAvatarRadius } from "../../libs/avatar-shape";
 import ProfileBellButton from "./ProfileBellButton";
-import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from '../Profile/useProfileCollapse';
+import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, profileCoverCorners, useProfileIdentityLayout } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import { PremiumMark } from "../Premium/PremiumMark";
@@ -530,7 +530,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           ref={imageMenu.coverRef}
           collapsable={false}
           className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-          style={immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }}
+          style={[immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice)]}
         >
           {/* coverUrl is the unsized original (the viewer opens it too); expo-image
               decodes it at banner size where ImageBackground decoded every pixel.

@@ -53,6 +53,15 @@
     "minutes": "Deqîqe"
   },
   "books": {
+    "singleChapter": "Wekî yek beş bixe",
+    "singleChapterHint": "Ji bo pelê din an nivîsa pêvekirî ye. Sernav di nivîsê de dimînin.",
+    "pasteWhole": "Pirtûka xwe li vir pêve bike.",
+    "importText": "Nivîsê bixe",
+    "uploadCover": "Bergê bar bike",
+    "replaceCover": "Bergê biguherîne",
+    "removeCover": "Bergê rake",
+    "uploadingCover": "Berg tê barkirin…",
+    "coverFailed": "Berg nehat barkirin. Dîsa biceribîne.",
     "tabForYou": "Ji bo te",
     "tabSerials": "Rêzefîlm",
     "tabLibrary": "Pirtûkxaneya Min",
@@ -10024,7 +10033,14 @@
         "work_fees": "Xercên sûka kar",
         "ai_generation_cost": "Pêşkêşkerên çêkirina AI",
         "ai_text_usage": "API'yên nivîsa AI",
-        "stripe_fees": "Pêvajokirina kartê"
+        "stripe_fees": "Pêvajokirina kartê",
+        "bsc_nft_marketplace": "Firotinên li sûka NFT",
+        "tips_fees": "Xercên platformê ji bo bahşîşan",
+        "ppv_fees": "Xercên platformê ji bo her temaşekirinê",
+        "paid_dm_fees": "Xercên platformê ji bo peyamên pereyî",
+        "bsc_token_tax": "Dahata xebatê ya berê",
+        "bsc_holder_share": "Parvekirina BNB bi xwedan û stakeran re",
+        "operations_reinvestment": "Xercên xebatê yên texmînî"
       }
     },
     "taxSplit": {

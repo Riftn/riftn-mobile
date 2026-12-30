@@ -176,6 +176,7 @@ export function useCreateStore() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (params: {
+      id?: string;
       name: string;
       description?: string;
       avatar_url?: string;
@@ -187,6 +188,7 @@ export function useCreateStore() {
         supabase
           .from("stores")
           .insert({
+            ...(params.id ? { id: params.id } : {}),
             wallet_address: addr,
             name: params.name,
             description: params.description || "",
