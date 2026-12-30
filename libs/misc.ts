@@ -332,7 +332,8 @@ export function buildImageUrl(
   if (apiImagePath.startsWith('http')) return cdnImage(apiImagePath, { width: widthPt });
   // A changed cover lands on a fresh key (images/{tokenId}-{uuid}.jpg) so no
   // cache in front of the bucket can keep serving the old one. Read it as-is.
-  if (apiImagePath.startsWith('images/')) return cdnImage(`${baseUrlWithoutSlash}/${apiImagePath}`, { width: widthPt });
+  // A short's cover and a live's frame have folders of their own, too.
+  if (/^(images|shorts|live)\//.test(apiImagePath)) return cdnImage(`${baseUrlWithoutSlash}/${apiImagePath}`, { width: widthPt });
   const ext = getExtension(apiImagePath);
   return cdnImage(`${baseUrlWithoutSlash}/images/${tokenId}.${ext}`, { width: widthPt });
 }

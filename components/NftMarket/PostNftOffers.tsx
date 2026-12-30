@@ -9,6 +9,7 @@ import { priceNow } from "../../libs/market/seaport";
 import { ppvTokenLabel } from "../../libs/token-label";
 import { holding, isBuyable, nftMarket, offerCurrency, type MarketOrder, type NftTarget } from "../../services/nft-market.service";
 import { PersonName } from "../common/PersonName";
+import SendFractionsSheet, { type SendTarget } from "../Fractions/SendFractionsSheet";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { KitButton } from "../page/PageKit";
 import LoadErrorState from "../ui/LoadErrorState";
@@ -28,6 +29,7 @@ export default function PostNftOffers({ tokenId, chainId, name, image }: Props) 
   const user = useUser();
   const openSignIn = useOpenSignIn();
   const [target, setTarget] = useState<NftTarget | null>(null);
+  const [sending, setSending] = useState<SendTarget | null>(null);
   const me = (user?.walletAddress || user?.address || "").toLowerCase();
   const contract = (STREAM_COLLECTION_CONTRACT_ADDRESSES as Record<number, string | undefined>)[chainId] ?? "";
   const nft: NftTarget = { chainId, contract, tokenId, standard: "erc1155", name, image, postTokenId: tokenId };
@@ -78,11 +80,21 @@ export default function PostNftOffers({ tokenId, chainId, name, image }: Props) 
       {!listing && !offers.length ? <Text style={styles.none}>{t("nftPro.noOffers", { defaultValue: "No offers yet." })}</Text> : null}
       <View style={styles.buttons}>
         {(held.data ?? 0n) > 0n ? (
+          <>
           <KitButton
             label={mine ? t("nftMarket.cancelListing", { defaultValue: "Cancel listing" }) : t("nftMarket.listForSale", { defaultValue: "List for sale" })}
             variant={mine ? "quiet" : "primary"}
             onPress={() => open(mine ? undefined : "list")}
           />
+          {/* One on sale has to come off sale first. */}
+          {mine ? null : (
+            <KitButton
+              label={t("commandCentre.transfer", "Transfer")}
+              variant="quiet"
+              onPress={() => setSending({ tokenId, chainId, post: { title: name ?? undefined, imageUrl: image ?? undefined } })}
+            />
+          )}
+          </>
         ) : (
           <>
             {listing ? <KitButton label={t("nftMarket.buyNow", { defaultValue: "Buy now" })} onPress={() => open()} /> : null}
@@ -93,6 +105,7 @@ export default function PostNftOffers({ tokenId, chainId, name, image }: Props) 
         )}
       </View>
       <WalletNftSheet target={target} onClose={() => setTarget(null)} />
+      <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
     </View>
   );
 }

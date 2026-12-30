@@ -30,6 +30,7 @@ import Avatar from "../components/common/Avatar";
 import EditPostModal from "../components/common/EditPostModal";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import BuyFractionSheet from "../components/Fractions/BuyFractionSheet";
+import SendFractionsSheet, { type SendTarget } from "../components/Fractions/SendFractionsSheet";
 import SellFractionsSheet, { type SellTarget } from "../components/Fractions/SellFractionsSheet";
 import WholeSaleBanner from "../components/Fractions/WholeSaleBanner";
 import MakeOfferSheet, { type OfferTarget } from "../components/Fractions/MakeOfferSheet";
@@ -196,6 +197,7 @@ export default function PostInfoScreen() {
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
+  const [sending, setSending] = useState<SendTarget | null>(null);
   const [offering, setOffering] = useState<OfferTarget | null>(null);
 
   // Paint the post the tapped card already had (or the last copy on disk)
@@ -626,12 +628,22 @@ export default function PostInfoScreen() {
                 <Text style={[styles.value, { flexShrink: 1 }]}>
                   {t("postInfo.yourFractions", { count: myBalance, total: editionSupply })}
                 </Text>
-                <Pressable
-                  style={styles.smallButton}
-                  onPress={() => setSelling({ tokenId, chainId, post: postSnapshot })}
-                >
-                  <Text style={styles.buttonText}>{t("fractions.sell")}</Text>
-                </Pressable>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <Pressable
+                    style={styles.smallButton}
+                    onPress={() => setSending({ tokenId, chainId, post: postSnapshot })}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.buttonText}>{t("commandCentre.transfer", "Transfer")}</Text>
+                  </Pressable>
+                  <Pressable
+                    style={styles.smallButton}
+                    onPress={() => setSelling({ tokenId, chainId, post: postSnapshot })}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.buttonText}>{t("fractions.sell")}</Text>
+                  </Pressable>
+                </View>
               </View>
             )}
             {fromOffer && bids.isFetching && !verified && <ActivityIndicator color="#A1A1AA" size="small" />}
@@ -889,6 +901,7 @@ export default function PostInfoScreen() {
         />
       )}
       <SellFractionsSheet target={selling} onClose={() => setSelling(null)} />
+      <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
     </View>
   );

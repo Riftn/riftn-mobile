@@ -395,6 +395,11 @@ describe('libs/misc', () => {
         'https://cdn.test.dehub.io/images/42.png'
       );
     });
+
+    it('keeps a live frame and a short cover in their own folders', () => {
+      expect(buildImageUrl(42, 'live/thumbnails/a.jpg')).toBe('https://cdn.test.dehub.io/live/thumbnails/a.jpg');
+      expect(buildImageUrl(42, 'shorts/a.jpg')).toBe('https://cdn.test.dehub.io/shorts/a.jpg');
+    });
   });
 
   describe('getImageUrlApi', () => {
