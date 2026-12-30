@@ -955,7 +955,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   // Unbreakable and as wide as the row drawn over it, so the row never covers a word.
   const ticksRoom = ticksInline ? (
     <Text style={{ fontSize: 11, color: INVISIBLE_INK }}>
-      {`\u2002${timeStr.replace(/\s/g, "\u00a0")}${(message as { isEdited?: boolean }).isEdited ? `\u00a0·\u00a0${t("communities.chatPanel.edited", { defaultValue: "edited" })}` : ""}${"\u00a0".repeat((message.encrypted ? 6 : 0) + (message.whenOnline && !message.isRead ? 6 : 0) + 7)}\u2060`}
+      {`\u2003${timeStr.replace(/\s/g, "\u00a0")}${(message as { isEdited?: boolean }).isEdited ? `\u00a0·\u00a0${t("communities.chatPanel.edited", { defaultValue: "edited" })}` : ""}${"\u00a0".repeat((message.encrypted ? 6 : 0) + (message.whenOnline && !message.isRead ? 6 : 0) + 7)}\u2060`}
     </Text>
   ) : null;
 
@@ -1667,7 +1667,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               isMarker || (ownPrivatePhoto && message.destruct?.openedAt) ? null
                 : ticksInline ? (
                 <View className="pb-2" pointerEvents="none">
-                  <View style={{ position: "absolute", right: 12, bottom: 8 }}>{renderStatusRow()}</View>
+                  {/* On the same baseline as the words. */}
+                  <View style={{ position: "absolute", right: 12, bottom: 11 }}>{renderStatusRow()}</View>
                 </View>
               ) : isMine && isUploadFailed ? (
                 // The line under the bubble says it did not go out.

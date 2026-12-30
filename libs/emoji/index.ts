@@ -251,6 +251,12 @@ export function readRecents(): string[] {
   }
 }
 
+/** This person's recent emoji first, then the usual quick ones. Custom :names: need their picture, so they stay in the full panel. */
+export function recentFirst(quick: readonly string[], max = 24): string[] {
+  const recent = readRecents().filter((e) => !/^:.*:$/.test(e));
+  return [...new Set([...recent, ...quick])].slice(0, max);
+}
+
 export function pushRecent(base: string): string[] {
   const next = [base, ...readRecents().filter((c) => c !== base)].slice(0, RECENT_MAX);
   storage.set(RECENT_KEY, JSON.stringify(next));

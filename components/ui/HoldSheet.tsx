@@ -305,6 +305,9 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   const cols = Math.min(Math.max(mainTiles.length, 1), columns);
   const scroll = scrollActions && !compact;
   const ActionRow = scroll ? ScrollView : View;
+  // More than fit the width (someone's recent ones come first): the row side-scrolls, the + stays put.
+  const manyReactions = (reactions?.length ?? 0) > 7;
+  const ReactionRow: React.ElementType = manyReactions ? ScrollView : View;
   const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
   return (
     <View style={{ borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
@@ -317,22 +320,28 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
       {shown.preview && <ReplyTarget {...shown.preview} close={shown.onClose} />}
       {reactions && onReaction && (
         <View style={{ flexDirection: "row", justifyContent: "space-between", paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: rgba(ink, 0.1) }}>
-          {reactions.map((r) => (
-            <TouchableOpacity
-              key={r.key}
-              onPress={() => onReaction(r.key)}
-              activeOpacity={0.6}
-              accessibilityRole="button"
-              accessibilityState={{ selected: !!r.selected }}
-              style={{
-                width: 44, flexShrink: 1, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
-                backgroundColor: r.selected ? (skin || theme === "scroller" ? rgba(accent, 0.24) : rgba(ink, 0.26)) : chipFill,
-                borderWidth: r.selected ? 1.5 : 0, borderColor: skin || theme === "scroller" ? rgba(accent, 0.6) : rgba(ink, 0.6),
-              }}
-            >
-              <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
-            </TouchableOpacity>
-          ))}
+          <ReactionRow
+            {...(manyReactions
+              ? { horizontal: true, showsHorizontalScrollIndicator: false, keyboardShouldPersistTaps: "handled", style: { flex: 1, marginRight: 8 }, contentContainerStyle: { gap: 8 } }
+              : { style: { flex: 1, flexDirection: "row", justifyContent: "space-between", marginRight: onMore ? 8 : 0 } })}
+          >
+            {reactions.map((r) => (
+              <TouchableOpacity
+                key={r.key}
+                onPress={() => onReaction(r.key)}
+                activeOpacity={0.6}
+                accessibilityRole="button"
+                accessibilityState={{ selected: !!r.selected }}
+                style={{
+                  width: 44, flexShrink: manyReactions ? 0 : 1, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
+                  backgroundColor: r.selected ? (skin || theme === "scroller" ? rgba(accent, 0.24) : rgba(ink, 0.26)) : chipFill,
+                  borderWidth: r.selected ? 1.5 : 0, borderColor: skin || theme === "scroller" ? rgba(accent, 0.6) : rgba(ink, 0.6),
+                }}
+              >
+                <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
+              </TouchableOpacity>
+            ))}
+          </ReactionRow>
           {onMore && (
             <TouchableOpacity
               onPress={onMore}
