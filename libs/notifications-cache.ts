@@ -1,6 +1,7 @@
 import { storage } from "./storage";
 import { getNotifications, type NotificationItem } from "../services/user.service";
-import { fetchCustomNotifications } from "./custom-notifications";
+import { countCustomUnread, fetchCustomNotifications } from "./custom-notifications";
+import { apiClient } from "./api.client";
 
 /**
  * The notifications list as last painted, per account, kept on disk.
@@ -21,8 +22,37 @@ export type NotificationSnapshot = {
 
 export type NotificationFirstPage = {
   api: NotificationItem[];
+  nextCursor?: string | null;
   custom: NotificationItem[];
 };
+
+const countsInFlight = new Map<string, symbol>();
+
+// The API total already includes reminders. Only custom rows live outside it.
+// A slower request from another screen must never overwrite a fresher count.
+export async function unreadTotal(wallet: string): Promise<number | null> {
+  const key = wallet.toLowerCase();
+  const ticket = Symbol();
+  countsInFlight.set(key, ticket);
+  try {
+    while (countsInFlight.get(key) === ticket) {
+      await markAllReadSettled(wallet);
+      if (countsInFlight.get(key) !== ticket) break;
+      const marked = markAllReadCount(wallet);
+      const [data, custom] = await Promise.all([
+        apiClient.get<{ total: number }>("/notification/unread-count", { isAuthRequired: true }),
+        countCustomUnread(wallet),
+      ]);
+      if (countsInFlight.get(key) !== ticket) break;
+      if (marked !== markAllReadCount(wallet)) continue;
+      if (!Number.isSafeInteger(data.total) || data.total < 0) throw new Error("Missing unread total");
+      return data.total + custom;
+    }
+    return null;
+  } finally {
+    if (countsInFlight.get(key) === ticket) countsInFlight.delete(key);
+  }
+}
 
 const VERSION = 1;
 /** Rows kept on disk. A first screen shows about eight; the rest load on scroll. */
@@ -192,14 +222,14 @@ export function prefetchNotifications(
       await markAllReadSettled(wallet);
       const [res, custom]: any = await Promise.all([
         // Same page size as the screen (15), so its page 2 starts where this ends.
-        getNotifications({ unreadOnly: false, page: 1, limit: 15 }),
+        getNotifications({ unreadOnly: false, page: 1, limit: 15, cursor: "start" }),
         fetchCustomNotifications(wallet).catch(() => []),
       ]);
       if (inflight?.id !== id) return null;
       const api: NotificationItem[] = applyMarkedAllRead(wallet, res?.data?.result || res?.result || []);
       const merged = mergeFirstPage(api, applyMarkedAllRead(wallet, custom));
       writeNotificationSnapshot(wallet, merged, merged);
-      return { api, custom: applyMarkedAllRead(wallet, custom) };
+      return { api, nextCursor: (res?.data ?? res)?.nextCursor, custom: applyMarkedAllRead(wallet, custom) };
     } catch {
       return null;
     } finally {

@@ -73,15 +73,19 @@ export async function getFeedNFTs(params?: SearchParams): Promise<GetNFTsRespons
 export type { SearchParams, GetNFTsResult, GetNFTsResponse };
 
 // Save post (feed) ----------------------------------------------------------
-export async function savePost(tokenId: number | string, address?: string): Promise<{ result: any }> {
+type SavedPostReply = { status: string; saved?: boolean; error?: string; message?: string };
+
+export async function savePost(tokenId: number | string, saved?: boolean): Promise<SavedPostReply> {
   if (tokenId == null) throw new Error('tokenId required');
   try {
-    const body: any = { tokenId: Number(tokenId) };
-    if (address) body.address = address;
-    const res = await apiClient.post<{ result: any }>(`/savePost`, body, {
-      isAuthRequired: true,
-    });
-    return res;
+    const response = await apiClient.post<SavedPostReply & { data?: SavedPostReply }>('/savePost',
+      { tokenId: Number(tokenId), saved }, { isAuthRequired: true });
+    const result = response?.data ?? response;
+    if (result?.status !== 'success' || result.error ||
+        (saved !== undefined && result.saved !== undefined && result.saved !== saved)) {
+      throw new Error('Bookmark change was not confirmed');
+    }
+    return result;
   } catch (error) {
     console.error('[FeedService] Error saving post:', error);
     throw new Error(_translateCopy("copy.24ee478fc4ee", { defaultValue: "Couldn't save post" }));
