@@ -63,16 +63,28 @@ permissions:
   actions: read
 
 concurrency:
-  group: ios-simulator-check-${{ github.ref }}-${{ inputs.task || 'walk' }}-${{ inputs.device || 'iphone' }}-${{ inputs.network || 'fast' }}-${{ inputs.swipes || '12' }}
-  cancel-in-progress: true
+  # Finish the earlier Xbox walk before starting this revision.
+  group: ios-simulator-check-refs/heads/checks/iphone-xbox-6e45-walk-iphone-fast-12
+  cancel-in-progress: false
 
 jobs:
   simulator:
-    name: Build and walk the app on an iPhone simulator
-    runs-on: ${{ (inputs.device == 'duo' || startsWith(inputs.xcode, '27')) && 'xcode-27' || 'macos-15' }}
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.actor == 'maldoteth' &&
+      github.repository == 'Riftn/riftn-mobile' && !github.event.repository.private &&
+      github.ref == 'refs/heads/checks/iphone-xbox-empty-6e45' && inputs.task == 'walk' &&
+      inputs.themes == 'xbox' && inputs.app_run_id == '' && inputs.account == '' &&
+      inputs.xcode == '26.2' && inputs.device == 'iphone' && inputs.network == ''
+    name: Compare TV pairing and Xbox files on an iPhone simulator
+    runs-on: macos-15
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prepare the two screen revisions with offline data
+        run: python3 scripts/prepare-xbox-screens.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -133,15 +145,7 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "Simulator: $TYPE on $RUNTIME"
-      # Signed to run locally, as Xcode does for a simulator: an unsigned app
-      # gets no keychain there, so sign-in state never loads.
-      - uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-      # The app's config (Supabase key and the rest) is inlined into the bundle
-      # at build time from the EAS production environment, as the store build
-      # does. Without it the app throws "supabaseKey is required" on launch.
+      # This comparison needs neither a user session nor the production environment.
       - name: Build Release for the simulator
         if: inputs.app_run_id == ''
         run: |
@@ -154,9 +158,7 @@ jobs:
             ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_REQUIRED=NO \
             PROVISIONING_PROFILE_SPECIFIER= build 2>&1 | tee xcodebuild.log | xcbeautify --quiet
           SH
-          eas env:list production | sed -E 's/=.*/= <set>/'
-          eas env:exec production "bash $RUNNER_TEMP/build-sim.sh"
-      # Kept so a later nav run can skip the hour-long native build.
+          bash "$RUNNER_TEMP/build-sim.sh"
       - name: Pack the simulator app
         if: inputs.app_run_id == ''
         run: |
@@ -166,44 +168,7 @@ jobs:
           test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$EXTENSION/Info.plist")" = com.apple.share-services
           test -n "$(plutil -extract CFBundleName raw "$EXTENSION/Info.plist")"
           xcrun simctl install "${{ steps.sim.outputs.udid }}" "$APP"
-          tar -czf "$RUNNER_TEMP/ios-simulator-app.tgz" -C "$(dirname "$APP")" "$(basename "$APP")"
-      - uses: actions/upload-artifact@v4
-        if: inputs.app_run_id == ''
-        with:
-          name: ios-simulator-app
-          path: ${{ runner.temp }}/ios-simulator-app.tgz
-          retention-days: 14
-          compression-level: 0
-      - uses: actions/download-artifact@v4
-        if: inputs.app_run_id != ''
-        with:
-          name: ios-simulator-app
-          path: ${{ runner.temp }}/app-download
-          run-id: ${{ inputs.app_run_id }}
-          github-token: ${{ github.token }}
-      - name: Unpack the reused simulator app
-        if: inputs.app_run_id != ''
-        run: |
-          mkdir -p "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator"
-          tar -xzf "$RUNNER_TEMP/app-download/ios-simulator-app.tgz" -C "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator"
-      # iOS 26 asks "Open in …?" before a simulator opens a deep link; idb taps Open.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      # Without it no deep link opens and the whole walk is wasted, so this
-      # retries the download (GitHub release downloads flake) and then fails.
-      - name: Install idb for taps
-        run: |
-          brew tap facebook/fb
-          for attempt in 1 2 3 4; do
-            brew install facebook/fb/idb-companion && break
-            [ "$attempt" = 4 ] && exit 1
-            sleep $((attempt * 20))
-          done
-          python -m venv "$RUNNER_TEMP/idb"
-          "$RUNNER_TEMP/idb/bin/pip" install --quiet fb-idb pillow
-          echo "$RUNNER_TEMP/idb/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/idb/bin/idb" list-targets || true
+      # Skip app archiving and external tap helpers for the offline walk.
       - name: Summarise build warnings
         if: always()
         run: |
@@ -214,68 +179,23 @@ jobs:
           gzip -c xcodebuild.log > sim-check/xcodebuild.log.gz
       - name: Walk the app in the selected appearances
         if: inputs.task != 'nav' && inputs.task != 'probe' && inputs.task != 'touch' && inputs.task != 'shorts' && inputs.task != 'keys' && inputs.task != 'wide' && inputs.task != 'shells' && inputs.task != 'bones' && inputs.task != 'wallet' && inputs.task != 'loginsheet' && inputs.task != 'player' && inputs.task != 'menu' && inputs.task != 'speed' && inputs.task != 'livetheme' && inputs.task != 'reactions' && inputs.task != 'rowreactions' && inputs.task != 'freeze' && inputs.task != 'feedline' && inputs.task != 'moments' && inputs.task != 'sharelink' && inputs.task != 'profiletabs' && inputs.task != 'barsback' && inputs.task != 'livechat' && inputs.task != 'edges' && inputs.task != 'blend' && inputs.task != 'photoclose' && inputs.task != 'tabback'
-        timeout-minutes: 45
+        timeout-minutes: 55
         run: |
           APP="$(find "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
           scripts/ios-simulator-walk.sh "${{ steps.sim.outputs.udid }}" "$APP" sim-check
         env:
           THEMES: ${{ inputs.themes || (github.event_name == 'pull_request' && 'smoke') || 'dark light syslight' }}
           DEVICE: ${{ inputs.device || 'iphone' }}
-      # A real phone on mobile data is far from the runner's datacenter line:
-      # shorts that start at once here can sit on their first frame there.
-      - name: Slow the network down like a phone connection
-        if: inputs.network == 'slow'
-        run: |
-          sudo dnctl pipe 1 config bw 3Mbit/s delay 75
-          sudo dnctl pipe 2 config bw 1Mbit/s delay 75
-          printf 'dummynet in proto { tcp, udp } from any port 443 to any pipe 1\ndummynet out proto { tcp, udp } from any to any port 443 pipe 2\n' > "$RUNNER_TEMP/shape.conf"
-          (cat /etc/pf.conf; echo 'dummynet-anchor "shape"'; echo 'anchor "shape"') | sudo pfctl -f - 2>&1 | grep -v ALTQ || true
-          sudo pfctl -a shape -f "$RUNNER_TEMP/shape.conf"
-          sudo pfctl -E 2>&1 | tail -1 || true
-          sudo dnctl list
-          curl -s -o /dev/null -w 'shaped: ttfb %{time_starttransfer}s, 2 MB in %{time_total}s\n' -r 0-2097151 https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/8096.mp4 || true
-      - name: Time page switches, main against this branch
-        if: inputs.task == 'nav' || inputs.task == 'probe' || inputs.task == 'touch' || inputs.task == 'shorts' || inputs.task == 'keys' || inputs.task == 'wide' || inputs.task == 'shells' || inputs.task == 'bones' || inputs.task == 'wallet' || inputs.task == 'loginsheet' || inputs.task == 'player' || inputs.task == 'menu' || inputs.task == 'speed' || inputs.task == 'livetheme' || inputs.task == 'reactions' || inputs.task == 'rowreactions' || inputs.task == 'freeze' || inputs.task == 'feedline' || inputs.task == 'moments' || inputs.task == 'sharelink' || inputs.task == 'profiletabs' || inputs.task == 'barsback' || inputs.task == 'livechat' || inputs.task == 'edges' || inputs.task == 'blend' || inputs.task == 'photoclose' || inputs.task == 'tabback'
-        env:
-          NAV_MODE: ${{ inputs.task }}
-          SHORTS_SWIPES: ${{ inputs.swipes }}
-          MINIFY: ${{ inputs.minify || 'true' }}
-          ROUNDS: ${{ inputs.rounds || '2' }}
-          SHELL_THEMES: ${{ inputs.task == 'shells' && inputs.themes || '' }}
-          SIM_TEST_KEY: ${{ secrets.SIM_TEST_KEY }}
-          # Read from App Store Connect inside the script; never printed.
-          SIM_REVIEW_LOGIN: ${{ inputs.account == 'review' && '1' || '0' }}
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          APP="$(find "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)"
-          scripts/ios-nav-timing.sh "${{ steps.sim.outputs.udid }}" "$APP" sim-check
-      # The results upload to GitHub over the same line: give it its speed back.
-      - name: Put the network back to full speed
-        if: always() && inputs.network == 'slow'
-        run: |
-          sudo pfctl -a shape -F all 2>/dev/null || true
-          sudo dnctl -q flush || true
-      # iPad and iPhone Duo pictures are large (the Duo takes two per page):
-      # as full-size PNGs the upload stalled and lost them all, so send JPEGs.
-      - name: Shrink iPad and Duo pictures
-        if: always() && inputs.device != '' && inputs.device != 'iphone'
-        run: |
-          shopt -s nullglob
-          # App Store pictures keep their full size (Apple wants 2064x2752).
-          SIZE="-Z 1600"; QUALITY=70
-          if [ "${{ inputs.device }}" = "ipad13" ]; then SIZE=""; QUALITY=92; fi
-          for f in sim-check/shots/*.png; do
-            sips -s format jpeg -s formatOptions "$QUALITY" $SIZE "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f"
-          done
-          if [ -f sim-check/logs/app.log ]; then gzip -f sim-check/logs/app.log; fi
-          du -sh sim-check sim-check/* || true
-      # The pictures go up first and on their own, in case the rest stalls.
+      - name: Pair the screenshots and inspect the recorded frames
+        if: always() && hashFiles('sim-check/results.txt') != ''
+        run: swift scripts/xbox-compare.swift sim-check
       - uses: actions/upload-artifact@v4
-        if: always() && inputs.device != '' && inputs.device != 'iphone'
+        if: always()
         with:
-          name: ios-simulator-shots
-          path: sim-check/shots/
+          name: ios-xbox-comparison
+          path: sim-check/review/
           if-no-files-found: ignore
+          retention-days: 2
           compression-level: 0
       # The films go up on their own: one 100 MB upload stalled and took the
       # numbers and screenshots down with it.
@@ -284,16 +204,17 @@ jobs:
         with:
           name: ios-simulator-check
           path: |
-            sim-check/
-            !sim-check/**/*.mov
-          if-no-files-found: ignore
-          # 0 keeps the repository's usual time.
-          retention-days: ${{ inputs.account == 'review' && 2 || 0 }}
+            sim-check/shots/
+            sim-check/results.txt
+            sim-check/timings.tsv
+          if-no-files-found: warn
+          retention-days: 2
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
         with:
           name: ios-simulator-films
           path: sim-check/**/*.mov
-          if-no-files-found: ignore
+          if-no-files-found: warn
+          retention-days: 2
           compression-level: 0

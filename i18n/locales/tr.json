@@ -5878,6 +5878,7 @@
     }
   },
   "tv": {
+    "pairCheckTv": "Sonucu doğrulayamadık. Tekrar denemeden önce TV’ni kontrol et.",
     "nowOn": "Şu anda {{device}} üzerinde",
     "tipNow": "Bahşiş ver",
     "sortAZ": "A'dan Z'ye",
