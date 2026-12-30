@@ -45,13 +45,17 @@ type Phase = 'entry' | 'confirm' | 'done';
  * is somebody approving a code that arrived by message.
  */
 export default function SignInTvScreen() {
+  const raw = useRoute<RouteProp<AppStackParamList, ScreenNames.SignInTv>>().params?.code;
+  const linked = normalisePairingCode(raw ?? '');
+  return <PairTv key={linked} linked={linked} />;
+}
+
+function PairTv({ linked }: { linked: string }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const pageTop = usePageTop(16);
-  // A TV's own link (riftn.com/link?code=...) brings its code along.
-  const linked = useRoute<RouteProp<AppStackParamList, ScreenNames.SignInTv>>().params?.code;
-  const [code, setCode] = useState(() => normalisePairingCode(linked ?? ''));
+  const [code, setCode] = useState(linked);
   const [phase, setPhase] = useState<Phase>('entry');
   const [target, setTarget] = useState<TvPairingTarget | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,6 +64,14 @@ export default function SignInTvScreen() {
   // server fault). Kept apart from notFound so a good code is not blamed.
   const [lookupError, setLookupError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
+  const answering = React.useRef(false);
+  const [decision, setDecision] = useState<boolean | null>(null);
+  const [uncertain, setUncertain] = useState(false);
+  const active = React.useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
 
   const complete = isCompletePairingCode(code);
 
@@ -67,7 +79,11 @@ export default function SignInTvScreen() {
   // the point — it means the device name is on screen before anyone has
   // decided anything.
   useEffect(() => {
-    if (!complete || phase !== 'entry') return;
+    if (phase !== 'entry') return;
+    if (!complete) {
+      setBusy(false);
+      return;
+    }
     let cancelled = false;
     setBusy(true);
     setNotFound(false);
@@ -93,9 +109,18 @@ export default function SignInTvScreen() {
 
   const answer = useCallback(
     async (approve: boolean) => {
-      setBusy(true);
+      if (answering.current) return;
+      answering.current = true;
+      setUncertain(false);
+      setDecision(approve);
       const ok = await resolvePairing(code, approve);
-      setBusy(false);
+      if (!active.current) return;
+      answering.current = false;
+      setDecision(null);
+      if (ok === 'error') {
+        setUncertain(true);
+        return;
+      }
       if (!ok) {
         toastError(t('tv.pairCodeExpired'));
         setPhase('entry');
@@ -103,7 +128,6 @@ export default function SignInTvScreen() {
         return;
       }
       if (approve) {
-        toastSuccess(t('tv.signedInOnTv'));
         setPhase('done');
       } else {
         toastSuccess(t('tv.pairRefused'));
@@ -163,7 +187,7 @@ export default function SignInTvScreen() {
                   {t('common.somethingWentWrong')}
                 </Text>
                 <View className="mt-3">
-                  <KitButton variant="quiet" label={t('common.retry')} onPress={() => setRetryKey((k) => k + 1)} />
+                  <KitButton fit style={{ minHeight: 44, minWidth: 44 }} variant="quiet" label={t('common.retry')} onPress={() => setRetryKey((k) => k + 1)} />
                 </View>
               </View>
             )}
@@ -174,7 +198,9 @@ export default function SignInTvScreen() {
           <ScenePane gutter={16}>
             <View className="items-center py-4 mb-4">
               <Icon name="Tv" size={32} color="#9ca3af" />
-              <Text className="text-white text-lg font-bold mt-3">{target.deviceName}</Text>
+              <Text className="text-white text-lg font-bold mt-3" style={{ width: '100%', flexShrink: 1, textAlign: 'center' }}>
+                {target.deviceName}
+              </Text>
               <Text className="text-theme-neutrals-400 text-sm mt-1">
                 {t('tv.wantsToSignIn')}
               </Text>
@@ -187,12 +213,20 @@ export default function SignInTvScreen() {
 
             <View style={{ gap: 12 }}>
               <KitButton
+                fit
+                style={{ minHeight: 44 }}
                 label={t('tv.pairApprove')}
-                icon={busy ? <ButtonLoader /> : undefined}
-                disabled={busy}
+                icon={decision === true ? <ButtonLoader /> : undefined}
+                disabled={decision !== null}
                 onPress={() => void answer(true)}
               />
-              <KitButton variant="quiet" label={t('tv.pairDeny')} disabled={busy} onPress={() => void answer(false)} />
+              <KitButton fit style={{ minHeight: 44 }} variant="quiet" label={t('tv.pairDeny')} icon={decision === false ? <ButtonLoader /> : undefined}
+                disabled={decision !== null} onPress={() => void answer(false)} />
+              {uncertain && (
+                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-white text-sm">
+                  {t('tv.pairCheckTv')}
+                </Text>
+              )}
             </View>
           </ScenePane>
         )}

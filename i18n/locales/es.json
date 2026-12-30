@@ -5020,6 +5020,7 @@
     "likesPrivateTitle": "Los me gusta son privados"
   },
   "tv": {
+    "pairCheckTv": "No pudimos confirmar el resultado. Comprueba el televisor antes de volver a intentarlo.",
     "nowOn": "Ahora en {{device}}",
     "tipNow": "Propina",
     "sortAZ": "De la A a la Z",
