@@ -478,6 +478,8 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
         continue;
       }
       if (!(err instanceof TransientError)) {
+        // The server retains the bytes for a later retry after throttling.
+        if (err instanceof Error && (err as XhrUploadError).status === 429) throw err;
         if (!(err instanceof ResumableUnsupportedError)) cancel();
         throw err;
       }
