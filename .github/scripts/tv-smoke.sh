@@ -8,7 +8,7 @@ adb shell grep -E "MemTotal|MemAvailable" /proc/meminfo
 adb install -r riftn-tv-amazon.apk || exit 1
 adb logcat -c
 # Name, row, column in the list the site has today.
-for g in street-slayer:0:3 crownfall:1:0 tide-crown:1:1 faultline:1:2 jungle-trail:1:3; do
+for g in street-slayer:0:0 tide-crown:0:1 crownfall:0:2 faultline:0:3 riftoff:1:3; do
   IFS=: read -r n r c <<< "$g"
   adb shell am force-stop $P; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 25
   key 21 21 20 20 20 20 20 20 23; sleep 8
