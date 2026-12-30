@@ -62,7 +62,7 @@ import { SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import GlassModal from '../components/ui/GlassModal';
 import SheetTitle from '../components/ui/SheetTitle';
 import MintChainSheet from '../components/common/MintChainSheet';
-import { markForMint, useConverterMint, wantsMint } from '../hooks/useConverterMint';
+import { canMint, markForMint, useConverterMint, wantsMint } from '../hooks/useConverterMint';
 import { getDefaultChainId } from '../libs/defaultChain';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
@@ -577,7 +577,7 @@ function ConverterSession() {
                   <Text className="text-theme-neutrals-50 text-xs underline">{t('converter.viewPost')}</Text>
                 </Pressable>
                 {/* The iPhone app can't mint (App Store 3.1.1). */}
-                {DIGITAL_PURCHASES_ENABLED && (
+                {DIGITAL_PURCHASES_ENABLED && canMint(job) && (
                   <Pressable
                     accessibilityRole="link"
                     onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId), mint: true })}

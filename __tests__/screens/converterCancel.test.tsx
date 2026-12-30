@@ -43,7 +43,7 @@ jest.mock('../../components/ui/StatusNote', () => 'StatusNote');
 jest.mock('../../components/ui/GlassModal', () => () => null);
 jest.mock('../../components/auth/SignInGate', () => ({ SignInPrompt: 'Prompt' }));
 jest.mock('../../components/common/MintChainSheet', () => () => null);
-jest.mock('../../hooks/useConverterMint', () => ({
+jest.mock('../../hooks/useConverterMint', () => ({ canMint: () => true,
   markForMint: jest.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null }),
 }));
 jest.mock('../../libs/defaultChain', () => ({ getDefaultChainId: () => 8453 }));
