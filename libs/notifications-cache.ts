@@ -58,6 +58,8 @@ export function mergeFirstPage(api: NotificationItem[], custom: NotificationItem
 export function readNotificationSnapshot(wallet: string | null | undefined): NotificationSnapshot | null {
   if (!wallet) return null;
   if (memory && sameWallet(memory.wallet, wallet)) return memory;
+  const queued = diskWrites.get(wallet.toLowerCase());
+  if (queued) return queued.snapshot;
   try {
     const raw = storage.getString(key(wallet));
     if (!raw) return null;
@@ -70,7 +72,14 @@ export function readNotificationSnapshot(wallet: string | null | undefined): Not
   }
 }
 
-let diskTimer: ReturnType<typeof setTimeout> | null = null;
+const diskWrites = new Map<string, { timer: ReturnType<typeof setTimeout>; snapshot: NotificationSnapshot }>();
+
+function cancelDiskWrite(wallet: string) {
+  const account = wallet.toLowerCase();
+  const timer = diskWrites.get(account)?.timer;
+  if (timer !== undefined) clearTimeout(timer);
+  diskWrites.delete(account);
+}
 
 /**
  * Memory is updated at once (a reopen in the same session gets every row the
@@ -83,11 +92,21 @@ export function writeNotificationSnapshot(
   countsSource: NotificationItem[],
 ): void {
   if (!wallet) return;
+  // A list painted after a warm-up began supersedes its older result.
+  if (inflight && sameWallet(inflight.wallet, wallet) && memory?.notifications !== notifications) {
+    inflight = null;
+  }
+  storeSnapshot(wallet, notifications, countsSource);
+}
+
+// Updating read flags on cached rows must not supersede a waiting refresh.
+function storeSnapshot(wallet: string, notifications: NotificationItem[], countsSource: NotificationItem[]) {
   memory = { wallet, notifications, countsSource, savedAt: Date.now() };
   const snapshot = memory;
-  if (diskTimer) clearTimeout(diskTimer);
-  diskTimer = setTimeout(() => {
-    diskTimer = null;
+  cancelDiskWrite(wallet);
+  const account = wallet.toLowerCase();
+  const timer = setTimeout(() => {
+    diskWrites.delete(account);
     try {
       storage.set(
         key(snapshot.wallet),
@@ -101,6 +120,7 @@ export function writeNotificationSnapshot(
       // Disk full or unwritable: the in-memory copy still serves this session.
     }
   }, 400);
+  diskWrites.set(account, { timer, snapshot });
 }
 
 /** A successful clear invalidates both the saved list and any earlier warm-up. */
@@ -108,9 +128,8 @@ export function invalidateNotificationSnapshot(wallet: string): void {
   if (inflight && sameWallet(inflight.wallet, wallet)) inflight = null;
   if (memory && sameWallet(memory.wallet, wallet)) {
     memory = null;
-    if (diskTimer) clearTimeout(diskTimer);
-    diskTimer = null;
   }
+  cancelDiskWrite(wallet);
   try {
     storage.delete(key(wallet));
   } catch {
@@ -134,7 +153,7 @@ export function noteMarkedAllRead(
     while (ids.size > 2000) ids.delete(ids.values().next().value!);
     confirmed.set(account, ids);
     if (memory && sameWallet(memory.wallet, wallet)) {
-      writeNotificationSnapshot(wallet, applyMarkedAllRead(wallet, memory.notifications),
+      storeSnapshot(wallet, applyMarkedAllRead(wallet, memory.notifications),
         applyMarkedAllRead(wallet, memory.countsSource));
     }
   };
@@ -198,7 +217,7 @@ export function prefetchNotifications(
       if (inflight?.id !== id) return null;
       const api: NotificationItem[] = applyMarkedAllRead(wallet, res?.data?.result || res?.result || []);
       const merged = mergeFirstPage(api, applyMarkedAllRead(wallet, custom));
-      writeNotificationSnapshot(wallet, merged, merged);
+      storeSnapshot(wallet, merged, merged);
       return { api, custom: applyMarkedAllRead(wallet, custom) };
     } catch {
       return null;
@@ -216,6 +235,6 @@ export function __resetNotificationsCache(): void {
   inflight = null;
   confirmed.clear();
   writes.clear();
-  if (diskTimer) clearTimeout(diskTimer);
-  diskTimer = null;
+  for (const { timer } of diskWrites.values()) clearTimeout(timer);
+  diskWrites.clear();
 }

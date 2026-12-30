@@ -35,6 +35,15 @@ it('keeps the list per account, case-insensitively', () => {
   expect(readNotificationSnapshot(null)).toBeNull();
 });
 
+it('keeps unsaved rows separate when accounts switch before the disk timer', () => {
+  writeNotificationSnapshot('0xABC', [row('a', '2026-01-01')], []);
+  writeNotificationSnapshot('0xDEF', [row('b', '2026-01-02')], []);
+  expect(readNotificationSnapshot('0xabc')?.notifications[0]._id).toBe('a');
+  invalidateNotificationSnapshot('0xABC');
+  expect(readNotificationSnapshot('0xabc')).toBeNull();
+  expect(readNotificationSnapshot('0xdef')?.notifications[0]._id).toBe('b');
+});
+
 it('shares one warm-up fetch between callers and stores what it got', async () => {
   (getNotifications as jest.Mock).mockResolvedValue({ result: [row('a', '2026-01-01')] });
   (fetchCustomNotifications as jest.Mock).mockResolvedValue([row('custom_x', '2026-01-02')]);

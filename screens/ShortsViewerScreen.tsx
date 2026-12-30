@@ -4919,18 +4919,21 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const handleToggleSave = useCallback(() => {
     if (activeTokenId == null) return;
     requireAuth(() => {
-      const requestKey = userAddress + ':' + activeTokenId;
+      const generation = engagementGeneration();
+      const requestKey = generation + ':' + userAddress + ':' + activeTokenId;
       if (savingPosts.current.has(requestKey)) return;
       savingPosts.current.add(requestKey);
       const key = engagementKeyOf(activeItem);
       const wasSaved = activeEngagement.isSaved;
       applyEngagement(key, { isSaved: !wasSaved });
       const rollback = () => {
+        if (generation !== engagementGeneration()) return;
         revertEngagement(key, { isSaved: wasSaved });
         toastError(t("feedCard.saveFailed"));
       };
       savePost(Number(activeTokenId), !wasSaved)
         .then((res) => {
+          if (generation !== engagementGeneration()) return;
           if (isFailedResponse(res)) {
             rollback();
             return;

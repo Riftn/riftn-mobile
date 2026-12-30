@@ -71,16 +71,17 @@ async function uploadMintFormData(
   abortRef: { current: boolean },
   onProgress: (frac: number) => void,
 ): Promise<any> {
+  const canStart = () => ownsUploadJob(job);
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt <= SOLANA_RATE_LIMIT_RETRIES; attempt++) {
-    if (abortRef.current) throw new Error("Upload cancelled");
+    if (abortRef.current || !canStart()) throw new Error("Upload cancelled");
 
     try {
       // Every post carries an idempotencyKey, so sending it again never makes two.
       return await sendAgainWhenLost(
-        () => xhrUploadFormData<any>({ endpoint, formData: fd, onProgress, abortRef }),
-        () => abortRef.current,
+        () => xhrUploadFormData<any>({ endpoint, formData: fd, onProgress, abortRef, canStart }),
+        () => abortRef.current || !canStart(),
       );
     } catch (e: any) {
       lastError = e instanceof Error ? e : new Error(String(e?.message || e));
