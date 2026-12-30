@@ -326,7 +326,6 @@ const BackupWalletModal: React.FC<BackupWalletModalProps> = ({
       onClose={handleClose}
       presentation="center"
       maxHeight="85%"
-      blurIntensity={30}
     >
       <ScrollView
         style={{ flexShrink: 1 }}

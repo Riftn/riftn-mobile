@@ -535,7 +535,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
           onDismiss={runPendingMenuAction}
           presentation="bottom"
           maxHeight="80%"
-          blurIntensity={50}
         >
           <View className="pb-4 pt-2">
             {menuAskAi && onAskAi ? (

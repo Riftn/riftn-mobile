@@ -72,7 +72,6 @@ const LendBadgeSheet: React.FC<LendBadgeSheetProps> = ({
       onClose={onClose}
       presentation="bottom"
       maxHeight="80%"
-      blurIntensity={50}
     >
       <SheetTitle>{t('settings.badgeDelegation')}</SheetTitle>
       <View className="pb-4 pt-1 px-5">

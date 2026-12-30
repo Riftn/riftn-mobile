@@ -428,7 +428,6 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
       onClose={handleClose}
       presentation="bottom"
       scrollable
-      blurIntensity={60}
       dismissible={!isSubmitting}
     >
       <View className="rounded-t-2xl">{renderContent()}</View>

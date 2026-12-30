@@ -4909,9 +4909,13 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     persistPlaybackRate(next, activeMinter || null);
   }, [playbackRate, activeMinter]);
 
+  const savingPosts = useRef(new Set<string>());
   const handleToggleSave = useCallback(() => {
     if (activeTokenId == null) return;
     requireAuth(() => {
+      const requestKey = userAddress + ':' + activeTokenId;
+      if (savingPosts.current.has(requestKey)) return;
+      savingPosts.current.add(requestKey);
       const key = engagementKeyOf(activeItem);
       const wasSaved = activeEngagement.isSaved;
       applyEngagement(key, { isSaved: !wasSaved });
@@ -4919,7 +4923,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         revertEngagement(key, { isSaved: wasSaved });
         toastError(t("feedCard.saveFailed"));
       };
-      savePost(Number(activeTokenId), userAddress)
+      savePost(Number(activeTokenId), !wasSaved)
         .then((res) => {
           if (isFailedResponse(res)) {
             rollback();
@@ -4927,7 +4931,8 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           }
           toastSuccess(wasSaved ? t("copy.d92d932c8687", { defaultValue: "Removed from saved" }) : t("copy.b5c120b316c2", { defaultValue: "Saved" }));
         })
-        .catch(rollback);
+        .catch(rollback)
+        .finally(() => savingPosts.current.delete(requestKey));
     });
   }, [activeItem, activeTokenId, activeEngagement.isSaved, userAddress, requireAuth, t]);
 

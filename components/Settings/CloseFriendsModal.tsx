@@ -86,7 +86,7 @@ export default function CloseFriendsModal({ visible, onClose }: { visible: boole
   };
 
   return (
-    <GlassModal visible={visible} onClose={close} presentation="bottom" dragFromContent maxHeight="85%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={close} presentation="bottom" dragFromContent maxHeight="85%">
       <View className="px-4 pt-4 pb-3">
         <Text className="text-white font-bold text-lg">{t('stories.closeFriends')}</Text>
         <TextInput

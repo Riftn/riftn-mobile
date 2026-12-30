@@ -97,7 +97,7 @@ export default function RemixPermissionsSection({ address }: { address?: string 
         ))}
       </SettingsSection>
 
-      <GlassModal scrollable visible={!!open} onClose={() => setPicking(null)} presentation="bottom" maxHeight="50%" blurIntensity={30}>
+      <GlassModal scrollable visible={!!open} onClose={() => setPicking(null)} presentation="bottom" maxHeight="50%">
         <View className="pb-4 pt-2">
           <SheetTitle>{open?.label}</SheetTitle>
           {POLICIES.map((policy) => (

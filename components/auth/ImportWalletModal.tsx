@@ -217,7 +217,6 @@ const ImportWalletModal: React.FC<ImportWalletModalProps> = memo(
         visible={visible && safe}
         onClose={onClose}
         presentation="center"
-        blurIntensity={50}
         dismissible={!busy}
         scrollable
       >

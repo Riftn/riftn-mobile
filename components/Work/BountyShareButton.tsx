@@ -52,7 +52,7 @@ export default function BountyShareButton({ job, iconOnly = false }: { job: Work
         <Icon name="Share2" size={17} color="#E4E4E7" />
         {iconOnly ? null : <Text style={{ color: '#F4F4F5', fontSize: 12 }}>{t('postOptions.share')}</Text>}
       </Pressable>
-      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" scrollable maxHeight="70%" blurIntensity={50}>
+      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" scrollable maxHeight="70%">
         <View style={{ padding: 12, paddingBottom: 24 }}>
           <Text style={{ color: '#F4F4F5', fontSize: 16, fontWeight: '600', padding: 14 }}>{job.title}</Text>
           {row('Link', t('postOptions.copyLink'), () => {

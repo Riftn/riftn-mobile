@@ -73,7 +73,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
       >
         <EarlySupporterBadgeArt size={PROFILE_BADGE_SIZE} />
       </Pressable>
-      <GlassModal visible={boardOpen} onClose={() => setBoardOpen(false)} presentation="bottom" dragFromContent blurIntensity={50}>
+      <GlassModal visible={boardOpen} onClose={() => setBoardOpen(false)} presentation="bottom" dragFromContent>
         <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 6 }}>
           <View style={{ alignItems: "center", paddingBottom: 6 }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: isLight ? "hsla(0, 0%, 0%, 0.15)" : "hsla(0, 0%, 100%, 0.2)" }} />

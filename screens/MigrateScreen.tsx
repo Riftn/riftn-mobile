@@ -714,7 +714,6 @@ export default function MigrateScreen() {
         onClose={() => setEditing(null)}
         presentation="bottom" dragFromContent
         maxHeight="80%"
-        blurIntensity={30}
       >
         <View className="pt-2 pb-4">
           <SheetTitle>{t('migrate.editThis')}</SheetTitle>

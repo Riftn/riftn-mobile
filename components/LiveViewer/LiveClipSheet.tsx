@@ -343,7 +343,7 @@ export default function LiveClipSheet({ clip: initial, visible, onClose, wallet,
   }
 
   return (
-    <GlassModal scrollable visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%" blurIntensity={30}>
+    <GlassModal scrollable visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%">
       <View className="px-4 pt-2 pb-6">
         <Text className="text-theme-neutrals-100 text-lg font-bold py-3">
           {clip?.kind === "highlight" ? t("liveClips.highlightTitle", { defaultValue: "Highlight" }) : t("liveClips.title", { defaultValue: "Clip" })}

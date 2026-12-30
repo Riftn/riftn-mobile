@@ -14,6 +14,7 @@ import {
   removeFollower,
   getFollowList,
   getFollowRequests,
+  allPendingFollowRequests,
   acceptFollowRequest,
   rejectFollowRequest,
   acceptAllFollowRequests,
@@ -311,6 +312,27 @@ describe('services/user.service', () => {
   });
 
   describe('getFollowRequests', () => {
+    it('sends only the pending IDs read across both pages', async () => {
+      mockGet.mockResolvedValueOnce({ status: true, items: [{ requestId: 'a' }], pagination: { hasMore: true, totalPages: 2 } });
+      mockGet.mockResolvedValueOnce({ status: true, items: [{ requestId: 'a' }, { requestId: 'b' }], pagination: { hasMore: false } });
+      const selected = (await allPendingFollowRequests()).map(row => row.requestId);
+      mockPost.mockResolvedValueOnce({ status: true, accepted: 2 });
+      await acceptAllFollowRequests(selected);
+      expect(mockPost.mock.calls[0][1]).toEqual({ requestIds: ['a', 'b'] });
+    });
+
+    it('never treats a malformed list as permission to go public', async () => {
+      mockGet.mockResolvedValueOnce({ status: true });
+      await expect(allPendingFollowRequests()).rejects.toThrow();
+    });
+
+    it('sends an opaque cursor without changing the type filter', async () => {
+      mockGet.mockResolvedValueOnce({ result: [], nextCursor: null });
+      await getNotifications({ cursor: '123.abc', types: ['like'] as any });
+      expect(mockGet.mock.calls[0][0]).toContain('cursor=123.abc');
+      expect(mockGet.mock.calls[0][0]).toContain('types=like');
+    });
+
     it('returns normalised structure', async () => {
       mockGet.mockResolvedValueOnce({ status: true, items: [{ requestId: 'r1' }] });
       const res = await getFollowRequests(1, 5);
@@ -345,6 +367,8 @@ describe('services/user.service', () => {
     });
 
     it('calls reject endpoint', async () => {
+      mockPost.mockResolvedValueOnce({ status: false });
+      await expect(rejectFollowRequest('req-2')).rejects.toThrow();
       mockPost.mockResolvedValueOnce({ success: true });
       await rejectFollowRequest('req-2');
       expect(mockPost.mock.calls[0][0]).toBe('/follow-requests/req-2/reject');
