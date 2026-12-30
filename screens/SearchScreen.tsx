@@ -76,6 +76,7 @@ import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore }
 import { toastError, toastInfo } from "../libs/toast";
 import FeedCard from "../components/Home/FeedCard";
 import { resolveViewCount } from "../libs/numbers.util";
+import { useExploreDestinations } from "../components/Search/ExploreDestinations";
 import SearchAccountCard from "../components/Search/SearchAccountCard";
 import SearchAccountChip from "../components/Search/SearchAccountChip";
 import FeedCardSkeleton from "../components/Feed/FeedCardSkeleton";
@@ -1132,11 +1133,16 @@ const SearchScreen: React.FC = () => {
     </>
   ), [categories, browseCategory, pickBrowseCategory, searchHistory, handleSuggestionClick, handleRemoveHistory, handleClearHistory, handleExploreTopic, handleCleanListLayout, handleNewMembersLayout, hasTrending, trendingLoading, activeTab, earnedSort, earnedRows, wallLead, scroller, weekRows, screenWidth, openTile, holdTile, t]);
 
+  const destinations = useExploreDestinations(activeTab === "all" ? searchQuery.trim() : "");
+
   const renderContent = () => {
     // Loading
     if (loading) {
       return (
-        <PageContentSkeleton count={8} style={{ paddingTop: headerHeight + 16 }} />
+        <View style={{ paddingTop: headerHeight + 8 }}>
+          {destinations}
+          <PageContentSkeleton count={8} style={{ paddingTop: destinations ? 0 : 8 }} />
+        </View>
       );
     }
 
@@ -1198,7 +1204,7 @@ const SearchScreen: React.FC = () => {
       );
 
       const showRift = DIGITAL_PURCHASES_ENABLED && activeTab === "all" && isDhbListingQuery(searchQuery);
-      const isEmpty = !showRift && visibleContent.length === 0 && accounts.length === 0;
+      const isEmpty = !destinations && !showRift && visibleContent.length === 0 && accounts.length === 0;
 
       if (isEmpty && !(scopedSearch && videoHasMore)) {
         return (
@@ -1213,7 +1219,10 @@ const SearchScreen: React.FC = () => {
       const shared = {
         onEndReached: askMore,
         onEndReachedThreshold: PAGE_LEAD,
-        ListHeaderComponent: showRift ? <><DhbListingSoon />{AccountsCarousel}</> : AccountsCarousel,
+        ListHeaderComponent: destinations || showRift
+          ? <>{destinations}{showRift && <DhbListingSoon />}{AccountsCarousel}</>
+          : AccountsCarousel,
+        keyboardShouldPersistTaps: "handled" as const,
         ListFooterComponent: ListFooter,
         ...panelEvents,
         onScroll: scrollHandler,
@@ -1233,9 +1242,9 @@ const SearchScreen: React.FC = () => {
             initialNumToRender={4}
             maxToRenderPerBatch={3}
             windowSize={7}
-            ListEmptyComponent={
+            ListEmptyComponent={destinations ? null : (
               <PageEmpty icon="search" title={t("search.noContentResults")} />
-            }
+            )}
             {...shared}
           />
         );
@@ -1253,7 +1262,7 @@ const SearchScreen: React.FC = () => {
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
           ListEmptyComponent={
-            accounts.length > 0 ? (
+            !destinations && accounts.length > 0 ? (
               <PageEmpty icon="search" title={t("search.noContentResults")} />
             ) : null
           }
@@ -1340,18 +1349,19 @@ const SearchScreen: React.FC = () => {
     }
 
     // Focused + >=threshold → suggestions
-    if (isTyping && (suggestions.length > 0 || typedPeople.length > 0)) {
+    const hasSuggestions = suggestions.length > 0 || typedPeople.length > 0;
+    if (isTyping && (destinations || hasSuggestions)) {
       return (
         // Same flat, full-width hairline rows as recent searches.
         <ScrollView
-          className={flat ? undefined : "px-4"}
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingTop: headerHeight + 12, paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
+          contentContainerStyle={{ paddingTop: headerHeight + (destinations ? 8 : 12), paddingBottom: TAB_BAR_CONTENT_INSET + 24 }}
           keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <ThemePanel frost={12} className={flat ? undefined : "rounded-xl overflow-hidden bg-theme-neutrals-800"}>
+          {destinations}
+          {hasSuggestions && <ThemePanel frost={12} className={flat ? undefined : "mx-4 rounded-xl overflow-hidden bg-theme-neutrals-800"}>
             {typedPeople.map((person, index) => (
               <View key={`person-${person.address}`} className="px-4">
                 <SearchAccountCard account={person} brief last={index === typedPeople.length - 1 && !suggestions.length} />
@@ -1383,7 +1393,7 @@ const SearchScreen: React.FC = () => {
                 </TouchableOpacity>
               </TouchableOpacity>
             ))}
-          </ThemePanel>
+          </ThemePanel>}
         </ScrollView>
       );
     }

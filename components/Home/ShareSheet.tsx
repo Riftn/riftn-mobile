@@ -7,8 +7,7 @@
  */
 import React, { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, ActivityIndicator, Platform, Linking, Share } from "react-native";
-import { shareTargetUrl } from "./RepostShareSheet";
+import { View, Text, TouchableOpacity, ActivityIndicator, Platform, Share } from "react-native";
 
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
@@ -18,9 +17,6 @@ import { toastSuccess } from "../../libs/toast";
 import { postEmbedCode } from "../../libs/embed-code";
 import { MomentAdd } from "../Stories/MomentIcons";
 import { QUOTE_WAIT_MS, usePostShotStep } from "../PostShot/usePostShotStep";
-
-// Brand name, the same in every language.
-const BRAND_WHATSAPP = "WhatsApp";
 
 interface ShareRowProps {
   icon: IconName | "moment-add";
@@ -77,10 +73,9 @@ interface ShareSheetProps {
   onShareToMoment?: () => void;
   /** The post to offer embed code for; omit to leave the row out. */
   embedTokenId?: string | number;
-  /** The phone's own share sheet, as a "Share link" row; omit to leave it out. */
+  /** Custom handler for the "Share to" row. */
   onShareLink?: () => void;
-  /** The link being shared. Adds a WhatsApp row, and the phone's own sheet
-   *  ("Share link") when the caller has no onShareLink of its own. */
+  /** Link to pass to the system share sheet when no handler is provided. */
   shareUrl?: string;
 }
 
@@ -225,26 +220,10 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
           <ShareRow icon="Camera" label={t("postShot.post")} onPress={shot.start} />
         )}
 
-        {!!shareUrl && (
-          <ShareRow
-            icon="MessageCircle"
-            label={BRAND_WHATSAPP}
-            onPress={() => {
-              onClose();
-              // whatsapp:// opens the app straight on its contact picker; wa.me
-              // is the fallback when it isn't installed.
-              const text = encodeURIComponent(shareUrl);
-              Linking.openURL(`whatsapp://send?text=${text}`)
-                .catch(() => Linking.openURL(shareTargetUrl("whatsapp", shareUrl)))
-                .catch(() => {});
-            }}
-          />
-        )}
-
         {(!!onShareLink || !!shareUrl) && (
           <ShareRow
             icon="Share2"
-            label={t("communities.shareLink")}
+            label={t("feedCard.shareTo")}
             onPress={() => {
               onClose();
               // The system sheet needs this one gone first.

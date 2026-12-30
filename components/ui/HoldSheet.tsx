@@ -61,6 +61,8 @@ interface HoldSheetProps {
   /** The "+" at the end of the row, for a full picker. Omit to hide it. */
   onMore?: () => void;
   tiles: HoldTile[];
+  /** Show the complete grid on first hold, including Reply. */
+  showAllActions?: boolean;
   /** Show the main action tiles in a single horizontally scrollable row. */
   scrollActions?: boolean;
   /** Who reacted: a row between the emoji and the tiles ("👍🔥 3 reactions  >"). */
@@ -126,7 +128,7 @@ export default function HoldSheet(props: HoldSheetProps) {
   if (Platform.OS === "android" && props.inline && props.keyboardInset !== undefined) {
     if (!props.visible) return null;
     return (
-      <MessageActionLayer replyDrawer={!!props.preview} row={props.layout} keyboardInset={props.keyboardInset}
+      <MessageActionLayer replyDrawer={!!props.preview} dimBackdrop={props.showAllActions} row={props.layout} keyboardInset={props.keyboardInset}
         bottomInset={props.bottomInset} onClose={props.onClose} radius={20}>
         <HoldActions shown={props} anchored />
       </MessageActionLayer>
@@ -235,7 +237,7 @@ function SlidingHoldSheet(props: HoldSheetProps) {
     <Layer inline={!!inline} closing={!visible} visible={!fullyClosed} rootRef={rootRef} onRootLayout={measureOrigin} onClose={onClose} onDismiss={onDismiss}>
       {/* Dim everything but the held row: one wash above it, one below. */}
       <Pressable style={{ flex: 1 }} onPress={visible ? onClose : undefined} accessibilityRole="button" accessibilityLabel={t("common.close")}>
-        {shown.preview ? null : layout && layout.radius != null ? (
+        {shown.preview && !shown.showAllActions ? null : layout && layout.radius != null ? (
           <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: SCREEN_WIDTH, height: dimH }, fadeStyle]}>
             <HeldShapeDim width={SCREEN_WIDTH} height={dimH} color={dim} box={{ ...layout, y: rowTop, radius: layout.radius }} />
           </Animated.View>
@@ -268,9 +270,18 @@ function SlidingHoldSheet(props: HoldSheetProps) {
         pointerEvents={visible ? "auto" : "none"}
         style={[{ position: "absolute", left: SIDE, right: SIDE, bottom: insets.bottom + SIDE }, sheetStyle]}
       >
-        <Pressable accessible={false} focusable={false}>
-          <HoldActions shown={shown} />
-        </Pressable>
+        {shown.showAllActions ? (
+          <ScrollView
+            keyboardShouldPersistTaps="always"
+            style={{ borderRadius: 20, maxHeight: Math.max(1, SCREEN_HEIGHT - insets.top - insets.bottom - 2 * SIDE) }}
+          >
+            <HoldActions shown={shown} />
+          </ScrollView>
+        ) : (
+          <Pressable accessible={false} focusable={false}>
+            <HoldActions shown={shown} />
+          </Pressable>
+        )}
       </Animated.View>
     </Layer>
   );
@@ -278,7 +289,7 @@ function SlidingHoldSheet(props: HoldSheetProps) {
 
 function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; anchored?: boolean }) {
   const { t } = useTranslation();
-  const { onReaction, onMore, tiles, reactions, summary, meta, scrollActions } = shown;
+  const { onReaction, onMore, tiles, reactions, summary, meta, scrollActions, showAllActions } = shown;
   // Colours are written for dark, like the rest of the app: under System
   // Light the JSX tone pass turns them into their daylight versions.
   const { skin, accent, theme } = useAppTheme();
@@ -287,10 +298,11 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   const [expanded, setExpanded] = useState(false);
   useEffect(() => { if (!shown.visible) setExpanded(false); }, [shown.visible]);
   const reply = shown.preview && tiles.find(tile => tile.key === "reply");
-  const compact = !!reply && !expanded;
+  const compact = !!reply && !showAllActions && !expanded;
   const mainTiles = tiles.filter(tile => !tile.secondary && (!compact || tile === reply));
   const sideTiles = tiles.filter((tile) => tile.secondary);
-  const cols = Math.min(Math.max(mainTiles.length, 1), 4);
+  const columns = showAllActions ? (mainTiles.length === 4 ? 2 : 3) : 4;
+  const cols = Math.min(Math.max(mainTiles.length, 1), columns);
   const scroll = scrollActions && !compact;
   const ActionRow = scroll ? ScrollView : View;
   const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
@@ -300,7 +312,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
           was see-through on frosted themes (Winter), so the card and the
           tab bar behind read through the tiles. */}
       {!anchored && <MessageSurface radius={20} />}
-      {!anchored && <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />}
+      {(!anchored || showAllActions) && <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />}
 
       {shown.preview && <ReplyTarget {...shown.preview} close={shown.onClose} />}
       {reactions && onReaction && (
@@ -371,13 +383,13 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
             const label = (
               <>
                 <Icon name={tile.icon} size={20} color={fg} />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{tile.label}</Text>
+                <Text numberOfLines={showAllActions ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: fg, fontSize: 12, fontWeight: "700", textAlign: "center" }}>{tile.label}</Text>
               </>
             );
             return (
               <View key={tile.key} style={scroll
                 ? { minWidth: 76, padding: 4 }
-                : { width: `${100 / cols}%`, padding: 4 }}>
+                : { width: `${100 / cols}%`, flexGrow: showAllActions ? 1 : 0, padding: 4 }}>
                 {tile.prime ? (
                   <PrimeTile icon={tile.icon} label={tile.label} onPress={tile.onPress} side={scroll ? 8 : 4} />
                 ) : (

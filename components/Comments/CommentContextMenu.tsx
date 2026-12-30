@@ -139,10 +139,12 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   const saveGifAction = useSaveGifAction();
   const { isSignedIn } = useAuthState();
   const insets = useSafeAreaInsets();
-  // A numeric keyboard lift already shortens the layer. Auto measures its
-  // own overlap and takes the larger of that and the bar.
-  const bottomInset = aboveTabBar && (keyboardInset === 0 || keyboardInset === "auto")
-    ? tabBarPillTop(insets.bottom, Platform.OS) : 0;
+  // The Android layer reaches the system buttons even inside a padded
+  // comments panel. A numeric keyboard lift already shortens its viewport.
+  const lift = keyboardInset === "auto" ? 0 : keyboardInset;
+  const bottomInset = aboveTabBar && !lift
+    ? Math.max(insets.bottom, tabBarPillTop(insets.bottom, Platform.OS))
+    : Math.max(0, insets.bottom - lift);
   const [threadTarget, setThreadTarget] = useState<ReplyThreadTarget | null>(null);
   const threadSettings = threadTarget && <ReplyThreadSettings target={threadTarget} onClose={() => setThreadTarget(null)} />;
 
@@ -246,6 +248,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   return (
     <>
       <HoldSheet
+        showAllActions
         preview={{ sender: personName(comment.user), text: comment.gifUrl ? "GIF" : comment.audioUrl ? t("dm.voiceNote") : comment.videoUrl ? t("dm.video") : comment.content || t("dm.photo") }}
         inline={Platform.OS === "android"}
         keyboardInset={keyboardInset}

@@ -16,6 +16,7 @@ const { SolidSurfaceScope } = require("../../libs/jsx/surface") as {
  * the available viewport, independent of the card and its scrollable content. */
 type Props = {
   replyDrawer?: boolean;
+  dimBackdrop?: boolean;
   row?: MessageBox | null;
   /** Auto clips only the part of a nested or already resized panel behind the IME. */
   keyboardInset: number | "auto";
@@ -33,7 +34,7 @@ export default function MessageActionLayer(props: Props) {
   return <MenuInViewport close={props.onClose}><Actions {...props} /></MenuInViewport>;
 }
 
-function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, radius = 20, drawerStyle, bottomInset = 0 }: Props) {
+function Actions({ replyDrawer, dimBackdrop, row, keyboardInset, onClose, children, side, radius = 20, drawerStyle, bottomInset = 0 }: Props) {
   const { t } = useTranslation();
   const root = useRef<View>(null);
   const [viewport, setViewport] = useState<(MessageBox & { covered: number }) | null>(null);
@@ -79,7 +80,7 @@ function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, rad
         style={[StyleSheet.absoluteFill, { bottom: keyboardInset === "auto" ? 0 : Math.max(0, keyboardInset), zIndex: 1000, elevation: 1000 }]}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")}
           style={StyleSheet.absoluteFill}>
-          {!replyDrawer && <Animated.View entering={appear} pointerEvents="none"
+          {(!replyDrawer || dimBackdrop) && <Animated.View testID="action-backdrop" entering={appear} pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.48)" }]} />}
         </Pressable>
         {viewport && (

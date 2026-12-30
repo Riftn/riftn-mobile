@@ -66,8 +66,6 @@ export function Moonlight() {
         <Circle cx={x} cy={y} r={r} fill="url(#disc)" stroke="#dce8ff" />
         <Path transform={`translate(${x} ${y}) scale(${r / 22})`} fill="#67748f" opacity=".42"
           d="M-18 -5Q-14 -14 -9 -12L-7 -16L-2 -13L2 -15L4 -11L1 -8L5 -4L0 -2L-3 -5L-9 -3L-7 2L-10 6L-8 12L-14 9L-17 1ZM6 -9L10 -13L15 -9L14 -5L18 -2L12 3L6 -1L8 -4ZM-4 3L0 2L3 6L0 8L-5 5Z" />
-        <Path transform={`translate(${x} ${y + r * 2.45})`} fill="#0b162a" stroke="#92acd2" strokeWidth=".8" opacity=".68"
-          d="M-152 -18Q-112 -27 -90 -19Q-81 -24 -73 -20Q-63 -15 -63 -11Q-51 -15 -44 -8L-35 -7Q-29 -10 -22 -3Q-11 -7 -4 0Q9 -5 16 1Q33 -1 35 -7Q43 -14 51 -11Q60 -21 77 -14L134 -19Q65 22 -21 17Z" />
         <Path d="M-1200 200L-108 346V397L-125 412V545L-98 569L-107 590V704L-1200 980ZM1200 200L108 346V397L125 412V545L98 569L107 590V704L1200 980Z" fill="#02040b" stroke="#142037" />
         <Path d="M-400 270Q0 405 400 270M-160 371Q0 413 160 371M-120 407Q0 443 120 407" stroke="#01030a" strokeWidth="1.5" fill="none" />
         <Path d="M-56 587V489L-63 485L-14 459V418Q-14 402 0 399Q14 402 14 418V459L63 485L56 489V587Z" fill="#020610" stroke="#131d32" />

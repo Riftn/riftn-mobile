@@ -238,7 +238,7 @@ const ArcadeScreen = () => {
   const navigation = useNavigation<any>();
   const { showUserProfile } = useUserProfileSheet();
   const kids = useKidsModeLock();
-  const [view, setView] = React.useState<"street" | "list" | null>(null);
+  const [view, setView] = React.useState<"street" | "list" | "boards" | null>(null);
   const [squareOpen, setSquareOpen] = React.useState(false);
   React.useEffect(() => {
     let left = false;
@@ -274,11 +274,13 @@ const ArcadeScreen = () => {
   if (view === null) return <StreetWait moonlight onBack={leave} />;
   return (
     <View style={styles.screen}>
-      {view === "street" ? (
+      {view !== "list" ? (
         <ArcadeStreet
+          key={view}
+          boardsOnly={view === "boards"}
           kids={kids}
           covered={squareOpen}
-          onBack={leave}
+          onBack={view === "boards" ? () => setView("list") : leave}
           onHome={throughPortal}
           onBuild={() => navigation.navigate(ScreenNames.FeatureRequests, { composeRequest: true })}
           onSubmit={() => { void Linking.openURL(`${WEBSITE_LINK}/arcade?submit=1`); }}
@@ -287,14 +289,14 @@ const ArcadeScreen = () => {
           onGame={openPlace}
           onPerson={openPerson}
         />
-      ) : <ArcadeShelves squareOpen={squareOpen} onSquare={() => setSquareOpen(true)} onStreet={() => choose("street")} />}
+      ) : <ArcadeShelves squareOpen={squareOpen} onSquare={() => setSquareOpen(true)} onStreet={() => choose("street")} onBoards={() => setView("boards")} />}
       {squareOpen && <SquareWorld onLeave={() => setSquareOpen(false)} />}
     </View>
   );
 };
 
 /** Every game as a plain list, by maker. */
-const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean; onSquare: () => void; onStreet?: () => void }) => {
+const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpen: boolean; onSquare: () => void; onStreet: () => void; onBoards: () => void }) => {
   const onScene = useSceneText();
   const scroller = useAppTheme().theme === 'scroller';
   const navigation = useNavigation<any>();
@@ -492,7 +494,10 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        {onStreet && <PrimaryButton size="sm" neutral title={t("arcade.walkStreet")} style={styles.manage} onPress={onStreet} />}
+        <View style={styles.routes}>
+          <PrimaryButton size="sm" neutral title={t("arcade.walkStreet")} style={styles.route} onPress={onStreet} />
+          <PrimaryButton size="sm" neutral title={t("leaderboard.title")} style={styles.route} onPress={onBoards} />
+        </View>
         {listings.isError && !listings.data && (
           <Text className="text-theme-neutrals-400" style={styles.listingHint}>{t("arcade.listingsLoadError")}</Text>
         )}
@@ -715,6 +720,8 @@ const styles = StyleSheet.create({
   cardBody: { padding: 14, gap: 12 },
   description: { color: "#A1A1AA", fontSize: 12, lineHeight: 18 },
   manage: { alignSelf: "flex-start", marginHorizontal: 12, marginBottom: 12 },
+  routes: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: 12, gap: 8, marginBottom: 12 },
+  route: { minHeight: 44 },
   playButton: {
     flexDirection: "row",
     alignItems: "center",

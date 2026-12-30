@@ -94,6 +94,7 @@ function LineBody({ message, onLongPress }: { message: DmMessage; onLongPress: (
   const media = message.mediaUrls || [];
   let text = message.content?.trim();
   let body: React.ReactNode = null;
+  let linkCard: React.ReactNode = null;
   if (message.undecryptable) {
     body = <Note icon="Lock" text={t('savedFolders.encrypted', { defaultValue: 'Encrypted message. Open the chat to read it' })} />;
   } else if (message.lock && !message.lock.unlocked && !message.lock.mine) {
@@ -130,13 +131,14 @@ function LineBody({ message, onLongPress }: { message: DmMessage; onLongPress: (
   } else if (text && !media.length && (message.msgType ?? 'msg') === 'msg') {
     const link = findDehubLink(text);
     if (link?.kind === 'post') {
-      body = <DehubLinkCard link={link} isMine={message.author === 'me'} inBubble onLongPress={onLongPress} />;
+      linkCard = <DehubLinkCard link={link} isMine={message.author === 'me'} inBubble onLongPress={onLongPress} />;
       text = stripDehubLinkMatches(text, [link]).trim();
     }
   }
   return <>
     {body}
     {!!text && !message.undecryptable && <Text style={{ color: INK, fontSize: 14, lineHeight: 19, marginTop: body ? 6 : 0 }}>{text}</Text>}
+    {linkCard}
   </>;
 }
 

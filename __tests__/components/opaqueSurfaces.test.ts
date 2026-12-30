@@ -51,9 +51,10 @@ describe("app surfaces stay opaque", () => {
     const menu = readFileSync(resolve(ROOT, "components/DM/MessageContextMenu.tsx"), "utf8");
     const layer = readFileSync(resolve(ROOT, "components/Chat/MessageActionLayer.tsx"), "utf8");
     expect(menu).toContain("<MessageActionLayer replyDrawer");
+    expect(menu).not.toContain("dimBackdrop");
     expect(menu).not.toContain("<Modal");
     expect(layer).toContain("<MessageSurface radius={radius} />");
-    expect(layer).toContain("!replyDrawer && <Animated.View");
+    expect(layer).toContain("(!replyDrawer || dimBackdrop) && <Animated.View");
   });
 
   it.each(["ConversationContextMenu"])("isolates %s from the chat behind it", (name) => {
