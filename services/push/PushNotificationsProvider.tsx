@@ -332,13 +332,12 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       } while (marked !== markAllReadCount(address));
       if (!address || userAddressRef.current !== address || !isFullySignedInRef.current) return;
       const unread = countUnreadNotifications(response);
-      // patchUser always builds a new user object, so writing an unchanged
-      // count still re-renders every consumer of the auth context.
-      if (unread === lastUnreadCountRef.current) return;
-      lastUnreadCountRef.current = unread;
       // Something new (or the first count this session): warm the bell
       // drawer's list so it opens on current rows instead of a skeleton.
-      warmNotificationList();
+      if (unread !== lastUnreadCountRef.current) warmNotificationList();
+      lastUnreadCountRef.current = unread;
+      // Written even when it matches the last check: the bell may show another
+      // number since. patchUser leaves an unchanged one alone.
       await patchUserRef.current({ notificationCount: unread });
     } catch (error) {
       logger.warn('Unread notification refresh failed', error);

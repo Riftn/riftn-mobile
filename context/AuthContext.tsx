@@ -337,7 +337,15 @@ const NOOP_SET_CHAIN_ID = (_id: number | undefined): void => {};
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInternet }) => {
   const { t: _copy } = _useCopy();
   const log = useMemo(() => createLogger("AuthContext"), []);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserState] = useState<User | null>(null);
+  // The current user for async flows. It moves with the write, not with the
+  // render after it: two changes in a row both started from the older user,
+  // and the second undid the first.
+  const userRef = useRef<User | null>(null);
+  const setUser = useCallback((next: User | null | ((prev: User | null) => User | null)) => {
+    userRef.current = typeof next === "function" ? next(userRef.current) : next;
+    setUserState(userRef.current);
+  }, []);
   // Runtime operation loading (sign in/out). Starts false so UI (SignInScreen) remains mounted.
   const [isLoading, setIsLoading] = useState(false);
   // Log out is handing over to the next saved account. Reported as loading so
@@ -400,10 +408,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   const preferredChainRef = useRef<number | null>(null);
   const appliedPreferredRef = useRef(false);
   const authAdapterRef = useRef<AuthAdapter | null>(null);
-  // Keep user in ref for async flows
-  const userRef = useRef<User | null>(null);
   useEffect(() => {
-    userRef.current = user;
     // Scope view-dedup storage to the signed-in account — without this the
     // previous account's 24h cooldowns suppress the next account's views.
     setViewAccount(user?.address ?? null);
@@ -577,6 +582,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     setProvisionalUser,
     setProvisionalToken,
     setUser,
+    liveUserRef: userRef,
     // Passed by reference, not wrapped: a fresh arrow here is a new identity on
     // every render, which invalidates patchUser and every callback built on it.
     setAuthUser,
