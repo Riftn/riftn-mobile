@@ -104,4 +104,69 @@ describe("comment draft cache", () => {
 
     expect(loadCommentDraft(5)).toBeNull();
   });
+
+  it('keeps other posts and accounts after a storage read fails', () => {
+    const a = commentDraftKey('alice', 7);
+    const b = commentDraftKey('bob', 9);
+    saveCommentDraft(a, { text: 'first' });
+    __resetCommentDraftCacheForTests();
+    const read = jest.spyOn(storage, 'getString').mockImplementation(() => { throw new Error('blocked'); });
+    try {
+      saveCommentDraft(b, { text: 'second' });
+      expect(loadCommentDraft(b)?.text).toBe('second');
+    } finally {
+      read.mockRestore();
+    }
+    saveCommentDraft(b, { text: 'second edit' });
+    __resetCommentDraftCacheForTests();
+    expect(loadCommentDraft(a)?.text).toBe('first');
+    expect(loadCommentDraft(b)?.text).toBe('second edit');
+  });
+
+  it('merges a newer disk entry before saving a different draft', () => {
+    saveCommentDraft('7', { text: 'first' });
+    const key = 'dehub-comment-drafts-v2';
+    storage.set(key, JSON.stringify({ '9': { text: 'elsewhere', updatedAt: Date.now() } }));
+    saveCommentDraft('8', { text: 'second' });
+    __resetCommentDraftCacheForTests();
+    expect(loadCommentDraft('7')).toBeNull();
+    expect(loadCommentDraft('9')?.text).toBe('elsewhere');
+  });
+
+  it('replays a failed clear without losing another writer’s draft', () => {
+    saveCommentDraft('1', { text: 'sent' });
+    saveCommentDraft('2', { text: 'keep' });
+    const write = jest.spyOn(storage, 'set').mockImplementation(() => { throw new Error('full'); });
+    try {
+      clearCommentDraft('1');
+    } finally {
+      write.mockRestore();
+    }
+    const key = 'dehub-comment-drafts-v2';
+    const disk = JSON.parse(storage.getString(key) ?? '{}');
+    disk['3'] = { text: 'elsewhere', updatedAt: Date.now() };
+    storage.set(key, JSON.stringify(disk));
+    saveCommentDraft('4', { text: 'new' });
+    __resetCommentDraftCacheForTests();
+    expect(loadCommentDraft('1')).toBeNull();
+    expect(loadCommentDraft('2')?.text).toBe('keep');
+    expect(loadCommentDraft('3')?.text).toBe('elsewhere');
+    expect(loadCommentDraft('4')?.text).toBe('new');
+  });
+
+  it("keeps unreadable data untouched across repeated edits until storage recovers", () => {
+    for (const raw of ["{", "[]", "null", "false", ""]) {
+      storage.set(STORAGE_KEY, raw);
+      saveCommentDraft("8", { text: "edit" });
+      saveCommentDraft("8", { text: "latest" });
+      expect(storage.getString(STORAGE_KEY)).toBe(raw);
+      expect(loadCommentDraft("8")?.text).toBe("latest");
+    }
+    storage.set(STORAGE_KEY, JSON.stringify({ "7": { text: "keep", updatedAt: Date.now() } }));
+    saveCommentDraft("9", { text: "new" });
+    __resetCommentDraftCacheForTests();
+    expect(loadCommentDraft("7")?.text).toBe("keep");
+    expect(loadCommentDraft("8")?.text).toBe("latest");
+    expect(loadCommentDraft("9")?.text).toBe("new");
+  });
 });

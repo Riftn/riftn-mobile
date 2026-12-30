@@ -57,17 +57,19 @@ function load(): DraftStore {
     const raw = storage.getString(STORAGE_KEY) ?? null;
     readable = true;
     if (mirror && raw === previousRaw) return mirror;
-    previousRaw = raw;
-    if (raw) {
-      const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (raw !== null) {
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid draft store");
       const cutoff = Date.now() - MAX_AGE_MS;
-      for (const [key, value] of Object.entries(parsed ?? {})) {
+      for (const [key, value] of Object.entries(parsed)) {
         const entry = value as Partial<CommentDraft>;
         if (typeof entry?.text !== "string") continue;
         if ((entry.updatedAt ?? 0) < cutoff) continue;
         store[key] = entry as CommentDraft;
       }
     }
+    // Only a validated snapshot can be reused on the next keystroke.
+    previousRaw = raw;
   } catch {
     readable = false;
     return mirror ?? (mirror = {});
