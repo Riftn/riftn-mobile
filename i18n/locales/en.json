@@ -360,6 +360,9 @@
     "title": "Bubble colour"
   },
   "insights": {
+    "interactions": "Meaningful interactions",
+    "thisMonth": "This month",
+    "peopleToday": "People taking part today: {{value}}",
     "boardTitle": "Community missions",
     "boardIntro": "What we are reaching for together. When a mission is reached, the next one opens.",
     "stage": "Goal {{n}} of {{total}}",

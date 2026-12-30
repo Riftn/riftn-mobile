@@ -52,6 +52,13 @@ export function useFeedDefaultsSync(onAdopted: () => void) {
     if (!hasTab || !hasToggles || !presets.has || newReadButton) feedDefaultsEvents.emit();
   }, [isSignedIn, userKey, user]);
 
+  // The profile saved on the phone leaves `customs` out, so after a cold start the
+  // effect above runs before the account's values are here. Take the button's
+  // place over again when they arrive; it only fills in a missing one.
+  useEffect(() => {
+    if (isSignedIn && customs) adoptAccountReadButton(customs);
+  }, [isSignedIn, customs]);
+
   // Changes out: debounced, merged over the latest customs.
   useEffect(() => {
     if (!isSignedIn) return;

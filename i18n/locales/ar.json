@@ -469,6 +469,9 @@
     "title": "لون الفقاعة"
   },
   "insights": {
+    "interactions": "تفاعلات هادفة",
+    "thisMonth": "هذا الشهر",
+    "peopleToday": "المشاركون اليوم: {{value}}",
     "boardTitle": "مهام المجتمع",
     "boardIntro": "ما نسعى إليه معًا. عند إنجاز مهمة، تبدأ المهمة التالية.",
     "stage": "الهدف {{n}} من {{total}}",

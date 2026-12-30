@@ -469,6 +469,9 @@
     "title": "Balon rengi"
   },
   "insights": {
+    "interactions": "Anlamlı etkileşimler",
+    "thisMonth": "Bu ay",
+    "peopleToday": "Bugün katılan kişi: {{value}}",
     "boardTitle": "Topluluk görevleri",
     "boardIntro": "Birlikte ulaşmaya çalıştıklarımız. Bir görev tamamlandığında sıradaki açılır.",
     "stage": "Hedef {{n}}/{{total}}",

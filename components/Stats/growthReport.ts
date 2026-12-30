@@ -9,7 +9,10 @@
  * starts above it.
  *
  * Each track also runs against a clock (UTC): the daily goal until midnight,
- * the 30-day goals until the month ends, members until the year ends.
+ * the monthly goals until the month ends, members until the year ends.
+ *
+ * Meaningful interactions start again every month. The rules for what counts
+ * are the server's; until it sends them, the agents track keeps its place.
  */
 
 interface HistoryRow {
@@ -18,6 +21,7 @@ interface HistoryRow {
   total?: number;
   activeDaily?: number | null;
   activeMonthly?: number | null;
+  interactions?: { people: number; count: number; month: number };
 }
 
 interface Snapshot {
@@ -25,16 +29,19 @@ interface Snapshot {
   totals: { registered: number; total?: number };
   /** The platform's active counts: the same figures the activity tiles and chart show. */
   active?: { daily: number; monthly: number };
+  /** People taking part today and what counts this month; null when it could not be read. */
+  interactions?: { peopleToday: number; month: number } | null;
   history: { days: HistoryRow[] };
 }
 
-export type MissionKey = 'activeDaily' | 'registered' | 'activeMonthly' | 'agents';
+export type MissionKey = 'activeDaily' | 'registered' | 'activeMonthly' | 'agents' | 'interactions';
 
 const tracks: { key: MissionKey; label: string; period: string; steps: number[] }[] = [
   { key: 'activeDaily', label: 'Daily active users', period: 'Today so far', steps: [100, 200, 250, 300, 500, 750, 1000] },
   { key: 'registered', label: 'Members', period: 'All members', steps: [2500, 5000, 7500, 10000] },
   { key: 'activeMonthly', label: 'Monthly active users', period: 'Last 30 days', steps: [250, 500, 750, 1000] },
   { key: 'agents', label: 'Active AI agents', period: 'Last 30 days', steps: [10, 25, 50, 100] },
+  { key: 'interactions', label: 'Meaningful interactions', period: 'This month', steps: [10000] },
 ];
 
 const valid = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
@@ -64,6 +71,8 @@ export interface Mission {
   steps: { target: number; reached: boolean }[];
   /** Highest recorded day, for the daily track where today is still partial. */
   best: { value: number; date: string } | null;
+  /** Different people taking part today, on the interactions track only. */
+  peopleToday: number | null;
 }
 
 export function missionBoard(data: Snapshot, agents?: { activeMonth: number } | null) {
@@ -71,22 +80,31 @@ export function missionBoard(data: Snapshot, agents?: { activeMonth: number } | 
   const rows = [...data.history.days].sort((a, b) => a.date.localeCompare(b.date));
   const finished: FinishedMission[] = [];
 
-  const missions: Mission[] = tracks.map(({ key, label, period, steps }) => {
+  const fourth: MissionKey = data.interactions === undefined ? 'agents' : 'interactions';
+  const shown = tracks.filter(({ key }) => (key !== 'agents' && key !== 'interactions') || key === fourth);
+  const missions: Mission[] = shown.map(({ key, label, period, steps }) => {
     // One source per metric: members is the same total the Members card and
     // chart show, and active users are the same counts as the activity tiles.
     const current = key === 'registered' ? (data.totals.total ?? data.totals.registered) :
       key === 'activeDaily' ? data.active?.daily :
-        key === 'activeMonthly' ? data.active?.monthly : agents?.activeMonth;
+        key === 'activeMonthly' ? data.active?.monthly :
+          key === 'interactions' ? data.interactions?.month : agents?.activeMonth;
     const read = (row: HistoryRow) => key === 'registered' ? (row.total ?? row.registered) :
-      key === 'activeDaily' ? row.activeDaily : key === 'activeMonthly' ? row.activeMonthly : undefined;
+      key === 'activeDaily' ? row.activeDaily : key === 'activeMonthly' ? row.activeMonthly :
+        key === 'interactions' ? row.interactions?.month : undefined;
     const value = valid(current) ? current : null;
     const recorded = rows.filter(row => valid(read(row)));
 
+    // Starts again every month, so only this month's days can have reached it.
+    const counted = key === 'interactions' ? recorded.filter(row => row.date.startsWith(today.slice(0, 7))) : recorded;
+    const firstIsStart = counted.length === recorded.length;
+
     const ladder = steps.map(target => {
-      const index = recorded.findIndex(row => (read(row) as number) >= target);
+      const index = counted.findIndex(row => (read(row) as number) >= target);
       if (index >= 0) {
-        const row = recorded[index];
-        return { target, reached: true, date: index === 0 ? row.date.slice(0, 7) : row.date, month: index === 0 };
+        const row = counted[index];
+        const month = index === 0 && firstIsStart;
+        return { target, reached: true, date: month ? row.date.slice(0, 7) : row.date, month };
       }
       if (value != null && value >= target) {
         // Crossed today, past the last snapshot. Agents keep no daily history,
@@ -97,6 +115,14 @@ export function missionBoard(data: Snapshot, agents?: { activeMonth: number } | 
     });
     for (const step of ladder) {
       if (step.reached) finished.push({ key, label, target: step.target, date: step.date, month: step.month });
+      if (counted === recorded) continue;
+      // Earlier months that made it stay finished, each on its own day.
+      let month = today.slice(0, 7);
+      for (const row of recorded) {
+        if (row.date.slice(0, 7) === month || row.date.startsWith(today.slice(0, 7)) || (read(row) as number) < step.target) continue;
+        month = row.date.slice(0, 7);
+        finished.push({ key, label, target: step.target, date: row.date, month: false });
+      }
     }
 
     const open = ladder.findIndex(step => !step.reached);
@@ -114,6 +140,7 @@ export function missionBoard(data: Snapshot, agents?: { activeMonth: number } | 
       remaining: value == null ? null : Math.max(0, target - value),
       steps: ladder.map(step => ({ target: step.target, reached: step.reached })),
       best: key === 'activeDaily' ? best : null,
+      peopleToday: key === 'interactions' ? data.interactions?.peopleToday ?? null : null,
     };
   });
 
@@ -129,6 +156,7 @@ const clocks: Record<MissionKey, MissionClock> = {
   registered: 'year',
   activeMonthly: 'month',
   agents: 'month',
+  interactions: 'month',
 };
 
 /** The moment a goal's current day, month or year ends, in UTC. */
