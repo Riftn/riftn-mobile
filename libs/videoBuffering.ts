@@ -1,3 +1,4 @@
+import { SETTLED_LIVE_OFFSET_SEC } from "./liveTimeshift";
 import { Platform } from "react-native";
 import type { BufferOptions, VideoPlayer } from "expo-video";
 
@@ -171,7 +172,7 @@ export const EVENT_TARGET_OFFSET_FROM_LIVE_SEC = 20;
  * buffer, the next thing the player fetches from six seconds back is always a
  * finished two-second segment, never the newest 0.2s part.
  */
-export const SETTLED_LIVE_OFFSET_SEC = 6;
+export { SETTLED_LIVE_OFFSET_SEC };
 
 /**
  * A live the playback recovery has just reloaded: on an iPhone, start it a few

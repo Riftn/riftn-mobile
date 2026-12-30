@@ -1,3 +1,4 @@
+import { PUT_AWAY } from "../../libs/put-away";
 import { measureMessageRow } from "../Chat/measureMessageRow";
 import { formatCount } from '../../libs/format-count';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -21,8 +22,6 @@ import {
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import ArrowUpCircle from "lucide-react-native/dist/esm/icons/circle-arrow-up";
-import MessageCircle from "lucide-react-native/dist/esm/icons/message-circle";
-import MessageCircleOff from "lucide-react-native/dist/esm/icons/message-circle-off";
 import { StreamActivityType } from "../../services/enums/livestream.enum";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import Avatar from "../common/Avatar";
@@ -63,12 +62,9 @@ export interface ProducerChatActivity {
 interface ProducerFloatingChatProps {
   activities: ProducerChatActivity[];
   isLive: boolean;
-  chatEnabled: boolean;
   canSend: boolean;
   draftScope: string | null;
   onSendMessage: (content: string) => Promise<boolean>;
-  onToggleChatEnabled?: () => void;
-  settingsUpdating?: boolean;
   /** Hold a line: reactions, who reacted, Copy, Moderate, Delete. */
   onHold?: (activity: ProducerChatActivity, layout: ChatHoldLayout | null) => void;
   /** Tap a reaction: who left it. */
@@ -159,12 +155,9 @@ const activityKey = (a: ProducerChatActivity): string => {
 const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   activities,
   isLive,
-  chatEnabled,
   canSend,
   draftScope,
   onSendMessage,
-  onToggleChatEnabled,
-  settingsUpdating,
   onHold,
   onShowReactors,
   me,
@@ -179,6 +172,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   useEffect(() => { handedOver.current = false; }, [message]);
   const restore = useRef(createChatRestorer()).current;
   const inputRef = useRef<TextInput>(null);
+  const [typing, setTyping] = useState(false);
   const listRef = useRef<FlatList<ProducerChatActivity> | null>(null);
   const holdPlace = useHoldChatPlace();
   const { showUserProfile } = useUserProfileSheet();
@@ -248,30 +242,6 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
 
   return (
     <View className="px-3" pointerEvents="box-none" style={{ flexShrink: 1, minHeight: 0 }}>
-      {isLive && onToggleChatEnabled ? (
-        <View className="flex-row items-center mb-2" pointerEvents="box-none">
-          <TouchableOpacity
-            onPress={onToggleChatEnabled}
-            activeOpacity={0.8}
-            disabled={settingsUpdating}
-            className={`flex-row items-center px-2.5 py-1 rounded-lg ${
-              chatEnabled ? "bg-zinc-900/60" : "bg-white/20"
-            }`}
-          >
-            {/* The icon says what the chat IS: open bubble when on, crossed
-                out only when it's off. */}
-            {chatEnabled ? (
-              <MessageCircle color="#fff" size={12} />
-            ) : (
-              <MessageCircleOff color="rgba(255,255,255,0.5)" size={12} />
-            )}
-            <Text className="text-white/70 text-[10px] ml-1 font-medium">
-              {chatEnabled ? t("live.chatOn") : t("live.chatOff")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
       {/* The list dissolves at its top edge rather than stopping dead. The
           list is inverted, so "top" is the far end of the data — the mask is
           still just a gradient over the viewport, opaque at the bottom. */}
@@ -330,6 +300,8 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
       >
         <TextInput
           ref={inputRef}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           value={message}
           onChangeText={mentions.handleChangeText}
           onSelectionChange={mentions.handleSelectionChange}
@@ -345,7 +317,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           returnKeyType="send"
           onSubmitEditing={handleSend}
         />
-        {canSend && isLive ? (
+        {typing && canSend && isLive ? (
           <LiveChatEmojiButton
             inputRef={inputRef}
             onSelect={(emoji) => {
@@ -354,17 +326,15 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
             }}
           />
         ) : null}
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("liveChat.sendMessage")}
-          onPress={handleSend}
-          disabled={!message.trim() || !canSend}
-          activeOpacity={0.8}
-          className="ml-2"
-          style={!message.trim() || !canSend ? { opacity: 0.3 } : undefined}
-        >
-          <ArrowUpCircle color="#fff" size={26} />
-        </TouchableOpacity>
+        {canSend && !!message.trim() && (
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("liveChat.sendMessage")}
+            onPress={handleSend} activeOpacity={0.8} hitSlop={9} className="ml-2">
+            <ArrowUpCircle color="#fff" size={26} />
+          </TouchableOpacity>
+        )}
       </View>
-      {trailing}
+      {/* Keep room controls mounted while the input has the available width. */}
+      {trailing ? <View style={typing ? PUT_AWAY : undefined}>{trailing}</View> : null}
       </View>
     </View>
   );

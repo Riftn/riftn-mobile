@@ -5,10 +5,15 @@ import ts from 'typescript';
 jest.mock('../../services/user.service', () => ({}));
 jest.mock('../../libs/custom-notifications', () => ({}));
 import { mergeFirstPage } from '../../libs/notifications-cache';
+import { errorLine } from '../../libs/friendly-error';
 
 const source = readFileSync(resolve(__dirname, '../../screens/NotificationScreen.tsx'), 'utf8');
 const code = source.slice(source.indexOf('  const fetchNotifications = useCallback('), source.indexOf('  // Store fetchNotifications in a ref'));
 const compiled = ts.transpileModule(code + '\nfetchNotifications', { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
+
+function createRefresh(scope: object) {
+  return runInNewContext(compiled, { cursorRef: { current: undefined }, errorLine, ...scope });
+}
 
 it('starts all sources together, paints the API page first, folds in custom rows, and does not wait on badges', async () => {
   let finishCounts!: (value: unknown) => void;
@@ -27,7 +32,7 @@ it('starts all sources together, paints the API page first, folds in custom rows
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
   const awayFromTop = { current: false };
   const pendingLiveRefresh = { current: false };
-  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
+  const refresh = createRefresh({ ...scope, awayFromTop, pendingLiveRefresh });
   const pending = refresh(true);
   expect(api).toHaveBeenCalledTimes(2);
   expect(custom).toHaveBeenCalledTimes(1);
@@ -63,7 +68,7 @@ it('an unfiltered refresh reuses the warm-up fetch instead of asking again', asy
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
   const awayFromTop = { current: false };
   const pendingLiveRefresh = { current: false };
-  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
+  const refresh = createRefresh({ ...scope, awayFromTop, pendingLiveRefresh });
   await refresh(true);
   expect(api).not.toHaveBeenCalled();
   expect(custom).not.toHaveBeenCalled();
@@ -77,7 +82,7 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
   const second = { _id: 'second', createdAt: '2026-01-02' };
   const older = { _id: 'older', createdAt: '2026-01-01' };
   let finishSecondPage!: (value: unknown) => void;
-  const api = jest.fn().mockResolvedValueOnce({ result: [newest, first] })
+  const api = jest.fn().mockResolvedValueOnce({ result: [newest, first], nextCursor: 'after-first' })
     .mockImplementationOnce(() => new Promise(resolve => { finishSecondPage = resolve; }))
     .mockResolvedValueOnce({ result: [] });
   const scope = {
@@ -95,10 +100,10 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
   };
   const awayFromTop = { current: false };
   const pendingLiveRefresh = { current: false };
-  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
+  const refresh = createRefresh({ ...scope, awayFromTop, pendingLiveRefresh });
   const pending = refresh(true);
   await new Promise(resolve => setImmediate(resolve));
-  expect(api).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+  expect(api).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, cursor: 'after-first' }));
   expect(scope.setNotifications).not.toHaveBeenCalled();
   finishSecondPage({ result: [second, older] });
   await pending;
@@ -107,7 +112,7 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
   expect(scope.setCountsSource).toHaveBeenCalledWith([newest, first]);
   expect(scope.setHasMore).toHaveBeenCalledWith(true);
   await refresh(false);
-  expect(api).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3 }));
+  expect(api).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3, cursor: undefined }));
 
   // The reader moved down before a live response arrived.
   awayFromTop.current = true;
@@ -124,6 +129,14 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
   expect(scope.pageRef.current).toBe(1);
   expect(pendingLiveRefresh.current).toBe(false);
   expect(scope.setNotifications).toHaveBeenLastCalledWith([newest, first]);
+
+  // A failed refresh must leave the visible list intact.
+  scope.setNotifications.mockClear();
+  api.mockRejectedValueOnce(new Error('Refresh failed'));
+  await refresh(true);
+  expect(scope.setLoadError).toHaveBeenLastCalledWith('Refresh failed');
+  expect(scope.setNotifications).not.toHaveBeenCalled();
+  expect(scope.setHasMore).toHaveBeenLastCalledWith(false);
 });
 
 it('pages Requests by the last wallet-scoped row and rebuilds the loaded window on refresh', async () => {
@@ -156,7 +169,7 @@ it('pages Requests by the last wallet-scoped row and rebuilds the loaded window 
   };
   const awayFromTop = { current: false };
   const pendingLiveRefresh = { current: false };
-  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
+  const refresh = createRefresh({ ...scope, awayFromTop, pendingLiveRefresh });
   await refresh(true, { skipCounts: true });
   await refresh(false);
   expect(rows.current).toEqual([first, older]);
@@ -192,7 +205,7 @@ it('reconciles an API page again when custom rows land after mark all', async ()
     awayFromTop: { current: false }, pendingLiveRefresh: { current: false },
   };
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
-  const pending = runInNewContext(compiled, scope)(true);
+  const pending = createRefresh(scope)(true);
   await new Promise(resolve => setImmediate(resolve));
   expect(scope.setNotifications).toHaveBeenCalledWith([old]);
   marked = true;

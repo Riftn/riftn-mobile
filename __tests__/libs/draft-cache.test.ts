@@ -55,6 +55,27 @@ describe("draft-cache", () => {
     __resetDraftCacheForTests();
   });
 
+  it("preserves unrelated drafts and clears the requested one after a read outage", () => {
+    writeDraft("dm:a", "keep");
+    writeDraft("dm:b", "remove");
+    flushDrafts();
+    __resetDraftCacheForTests();
+    const read = jest.spyOn(storage, "getString").mockImplementation(() => {
+      throw new Error("unavailable");
+    });
+    try {
+      clearDraft("dm:b");
+      writeDraft("dm:c", "new");
+    } finally {
+      read.mockRestore();
+    }
+    flushDrafts();
+    __resetDraftCacheForTests();
+    expect(readDraft("dm:a")).toBe("keep");
+    expect(readDraft("dm:b")).toBe("");
+    expect(readDraft("dm:c")).toBe("new");
+  });
+
   it("reads back what it wrote, in the same tick", () => {
     writeDraft("dm:0xabc", "half a sentence");
     expect(readDraft("dm:0xabc")).toBe("half a sentence");

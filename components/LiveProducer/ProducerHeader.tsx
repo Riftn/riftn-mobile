@@ -1,15 +1,7 @@
-import { LIVE_RED } from "../common/LiveDot";
-import { useTranslation as _useCopy } from 'react-i18next';
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withRepeat,
-  withTiming,
-  Easing,
-} from "react-native-reanimated";
+import X from "lucide-react-native/dist/esm/icons/x";
 import ChevronDown from "lucide-react-native/dist/esm/icons/chevron-down";
 import { Eye } from "../ui/cut-icons";
 import { Mic } from "../ui/cut-icons";
@@ -17,7 +9,6 @@ import { MicOff } from "../ui/cut-icons";
 import SignalLow from "lucide-react-native/dist/esm/icons/signal-low";
 import { Video } from "../ui/cut-icons";
 import { VideoOff } from "../ui/cut-icons";
-import Zap from "lucide-react-native/dist/esm/icons/zap";
 
 import { ReplayRoomText } from '../Allowance/AllowanceWarnings';
 import { formatCount } from '../../libs/format-count';
@@ -34,10 +25,9 @@ interface ProducerHeaderProps {
   stage: Stage;
   startTimestamp: number | null;
   keepsWhole: boolean;
+  bitrateKbps?: number;
   viewers: number;
-  peakViewers: number;
-  likes: number;
-  bitrateKbps: number;
+  monitor?: boolean;
   /**
    * The outgoing picture has collapsed — viewers are on a frozen frame while
    * the preview beside this stays perfect. See LiveProducerScreen for how it
@@ -56,10 +46,9 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
   stage,
   startTimestamp,
   keepsWhole,
-  viewers,
-  peakViewers,
-  likes,
   bitrateKbps,
+  viewers,
+  monitor,
   starved,
   micMuted,
   cameraOff,
@@ -68,30 +57,11 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
   onRequestClose,
   onRequestEndConfirmation,
 }) => {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
 
   const isLive = stage === "live";
   const isStarting = stage === "starting";
   const isEnding = stage === "ending";
-
-  // Pulsing dot animation
-  const pulseOpacity = useSharedValue(1);
-  useEffect(() => {
-    if (isLive) {
-      pulseOpacity.value = withRepeat(
-        withTiming(0.3, { duration: 800, easing: Easing.inOut(Easing.ease) }),
-        -1,
-        true
-      );
-    } else {
-      pulseOpacity.value = 1;
-    }
-  }, [isLive, pulseOpacity]);
-
-  const pulseStyle = useAnimatedStyle(() => ({
-    opacity: pulseOpacity.value,
-  }));
 
   const handlePressClose = useCallback(() => {
     if (isLive || isStarting || isEnding) {
@@ -101,17 +71,38 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
     }
   }, [isLive, isStarting, isEnding, onRequestClose, onRequestEndConfirmation]);
 
-  const statusLabel = isLive
-    ? t("live.statusLive")
-    : isStarting
-    ? t("live.statusSettingUp")
-    : isEnding
-    ? t("live.statusEnding")
-    : stage === "ready"
-    ? t("live.statusReady")
-    : "";
+  const statusLabel = isStarting ? t("live.statusSettingUp")
+    : isEnding ? t("live.statusEnding")
+    : stage === "ready" ? t("live.statusReady") : "";
 
-  const dotColor = isLive ? LIVE_RED : "rgba(255,255,255,0.4)";
+  if (isLive) {
+    return (
+      <View className="px-3 pt-2" pointerEvents="box-none">
+        <View className="flex-row items-center justify-between" pointerEvents="box-none">
+          <TouchableOpacity onPress={onShowViewers} className="min-w-11 h-11 flex-row items-center gap-1.5 px-1"
+            accessibilityRole="button" accessibilityLabel={t("liveAudience.viewers", "Viewers")}>
+            <Eye size={18} color="#fff" />
+            {viewers > 0 && <Text className="text-sm font-semibold text-white">{formatCount(viewers)}</Text>}
+          </TouchableOpacity>
+          <View pointerEvents="none" className="flex-row items-center gap-2">
+            {cameraOff && !monitor && <VideoOff size={17} color="#fff" />}
+            {micMuted && !monitor && <MicOff size={17} color="#fff" />}
+          </View>
+          <TouchableOpacity onPress={handlePressClose} className="w-11 h-11 items-center justify-center"
+            accessibilityRole="button" accessibilityLabel={monitor ? t("common.close") : t("postOptions.endStream")}>
+            {monitor ? <ChevronDown size={22} color="#fff" /> : <X size={22} color="#fff" />}
+          </TouchableOpacity>
+        </View>
+        <ReplayRoomText since={startTimestamp} kbps={bitrateKbps} whole={keepsWhole} />
+        {starved && (
+          <View className="flex-row items-start mt-1.5 mx-3 gap-1.5">
+            <SignalLow color="#FBBF24" size={12} />
+            <Text className="flex-1 text-white text-[11px] leading-[15px]">{t("live.uploadStarved")}</Text>
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View
@@ -133,23 +124,9 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
           <ChevronDown color="#fff" size={18} />
         </TouchableOpacity>
 
-        {/* Live needs no badge or clock: the picture is the proof, and a
-            running timer is noise to the creator (owner 12-19). The pill
-            stays for setting up, ready and ending. */}
-        {statusLabel && !isLive ? (
+        {statusLabel ? (
           <View className="flex-row items-center ml-3 bg-zinc-900/60 rounded-xl px-3 py-1.5">
-            <Animated.View
-              style={[
-                {
-                  width: 8,
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: dotColor,
-                  marginRight: 6,
-                },
-                isLive ? pulseStyle : {},
-              ]}
-            />
+            <View className="w-2 h-2 rounded-full bg-white/40 mr-1.5" />
             <Text className="text-white font-bold text-[11px] tracking-wider">
               {statusLabel}
             </Text>
@@ -178,58 +155,8 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
           ) : (
             <Mic color="#fff" size={14} />
           )}
-          {isLive ? (
-            <TouchableOpacity className="flex-row items-center ml-1 bg-zinc-900/60 rounded-xl px-2.5 py-1"
-              accessibilityRole="button" accessibilityLabel={t("liveAudience.viewers", "Viewers")}
-              hitSlop={8} onPress={onShowViewers}>
-              <Eye color="#A6A9AC" size={12} />
-              <Text className="text-white/80 text-[11px] ml-1 font-medium">
-                {formatCount(viewers)}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
         </View>
       </View>
-
-      {isLive ? (
-        <View className="flex-row items-center mt-1 ml-12 gap-3">
-          <ReplayRoomText since={startTimestamp} kbps={bitrateKbps} whole={keepsWhole} />
-          {peakViewers > 0 ? (
-            <Text className="text-white/40 text-[10px]">
-              {t("live.peak", { count: peakViewers })}
-            </Text>
-          ) : null}
-          {likes > 0 ? (
-            <Text className="text-white/40 text-[10px]">
-              {t("live.likes", { count: likes })}
-            </Text>
-          ) : null}
-          {bitrateKbps > 0 ? (
-            <View className="flex-row items-center gap-0.5">
-              <Zap color={starved ? "#fff" : "#D4D4D8"} size={10} />
-              <Text
-                className={
-                  starved
-                    ? "text-white text-[10px]"
-                    : "text-white/40 text-[10px]"
-                }
-              >
-                {bitrateKbps}{_copy("copy.0d59864b14b3", { defaultValue: " kbps" })}</Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      {/* The kbps figure above is only meaningful to someone who knows what a
-          good one looks like. This is the sentence that number is worth. */}
-      {isLive && starved ? (
-        <View className="flex-row items-start mt-1.5 ml-12 mr-3 gap-1.5">
-          <SignalLow color="#FBBF24" size={12} />
-          <Text className="flex-1 text-white text-[11px] leading-[15px]">
-            {t("live.uploadStarved")}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 };

@@ -21,6 +21,8 @@ export interface XhrUploadOptions {
   formData: FormData;
   onProgress?: (fraction: number) => void;
   abortRef?: { current: boolean };
+  /** Recheck a queued upload after asynchronous preparation. */
+  canStart?: () => boolean;
   /** Unwrap `{ result: … }` envelopes — mirrors dehubweb authedUpload. Default true. */
   unwrapResult?: boolean;
 }
@@ -73,10 +75,12 @@ export function formatUploadErrorMessage(body: any, fallback: string): string {
 export async function xhrUploadFormData<T = any>(
   opts: XhrUploadOptions,
 ): Promise<T> {
+  if (opts.abortRef?.current || opts.canStart?.() === false) throw new Error("Upload cancelled");
   await checkBufferedUploadSize(opts.formData);
   await tokenRefreshManager.ensureFreshToken();
   const authHeaders = await createAuthHeaders();
 
+  if (opts.abortRef?.current || opts.canStart?.() === false) throw new Error("Upload cancelled");
   const url = `${API_BASE_URL}${opts.endpoint}`;
 
   return new Promise<T>((resolve, reject) => {
@@ -152,29 +156,19 @@ export async function xhrUploadFormData<T = any>(
       settle(() => reject(new Error(_translateCopy("copy.4415167f2cdc", { defaultValue: "The upload took too long" }))));
     };
 
-    // Periodically check if abort was requested
-    if (opts.abortRef) {
-      const check = abortTimer = setInterval(() => {
-        if (opts.abortRef?.current) {
-          clearInterval(check);
-          xhr.abort();
+    if (opts.abortRef || opts.canStart) {
+      abortTimer = setInterval(() => {
+        if (opts.abortRef?.current || opts.canStart?.() === false) {
           settle(() => reject(new Error("Upload cancelled")));
+          xhr.abort();
         }
       }, 500);
-
-      const origOnload = xhr.onload;
-      xhr.onload = (...args) => {
-        clearInterval(check);
-        origOnload?.call(xhr, ...args);
-      };
-
-      const origOnerror = xhr.onerror;
-      xhr.onerror = (...args) => {
-        clearInterval(check);
-        origOnerror?.call(xhr, ...args);
-      };
     }
 
-    xhr.send(opts.formData);
+    try {
+      xhr.send(opts.formData);
+    } catch (error) {
+      settle(() => reject(error));
+    }
   });
 }

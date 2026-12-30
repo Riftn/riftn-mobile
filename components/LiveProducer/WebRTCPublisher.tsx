@@ -19,6 +19,9 @@ import {
   showBroadcastPicker,
   stopLiveBroadcast,
 } from "../../modules/media-bridge";
+import type { MixHost } from "./GuestMixView";
+import type { LiveMix } from "./phoneMixController";
+import type { MixedUplink } from "../../services/liveMix";
 import { visualActivity } from "../../libs/visualActivity";
 import { holdLiveAudioSession } from "../../libs/liveAudioSession";
 import { runWithPermissions, type PermissionKind } from "../../libs/permissions.util";
@@ -61,6 +64,7 @@ type Facing = "front" | "back";
 type PublishStats = { bitrateKbps?: number; fps?: number };
 
 export interface WebRTCPublisherProps {
+  mixHost?: MixHost;
   streamKey: string;
   /**
    * Which ingest this broadcast lives on, and its public id.
@@ -197,8 +201,12 @@ async function resolveWhipEndpoint(
   }
 }
 
+// Solo preview, external encoders and games never need the guest runtime.
+const GuestMixView = React.lazy(() => import("./GuestMixView").then(module => ({ default: module.GuestMixView })));
+
 // Component
 const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
+  mixHost,
   streamKey,
   playbackId,
   provider,
@@ -235,7 +243,9 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const dbe = (...args: any[]) => { console.log('[WebRTCPublisher][ERROR]', ...args); };
   const { t } = useTranslation();
   // Refs and state
-  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const pcRef = useRef<RTCPeerConnection | MixedUplink | null>(null);
+  const mixRef = useRef<LiveMix | null>(null);
+  const [mixPreview, setMixPreview] = useState(false);
   const pcGenerationRef = useRef<number>(0);
   const streamRef = useRef<any>(null);
   const gameOnly = !!onGameReady;
@@ -388,7 +398,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   useEffect(() => {
     if (!localReady || !streamRef.current?.getAudioTracks().length) return;
     return holdLiveAudioSession(async () => {
-      const reports = await pcRef.current?.getStats();
+      const reports = await (mixRef.current?.source ?? pcRef.current)?.getStats();
       let captured: number | null = null;
       let sent: number | null = null;
       reports?.forEach((r: any) => {
@@ -625,6 +635,15 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   }, [stopPeer, cancelDropRecovery, dbg]);
   reconnectAfterDropRef.current = reconnectAfterDrop;
 
+  // One publisher slot. Keep sending the solo stream during guest discovery,
+  // then reuse the existing handoff and recovery path with the same playback ID.
+  const selectMix = useCallback((next: LiveMix | null) => {
+    if (mixRef.current === next) return;
+    mixRef.current = next;
+    setMixPreview(false);
+    if (activeRef.current && !extShareRef.current?.handedOff) reconnectAfterDropRef.current();
+  }, []);
+
   // Core: start peer connection and negotiate
   const startPeer = useCallback(() => {
     // Each start call gets a unique generation; only the latest is allowed to complete.
@@ -634,6 +653,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       // stream entity can land after the last render, and a Livepeer fallback
       // replaces all three mid-broadcast.
       const { streamKey, playbackId, provider } = currentCreds();
+      const mix = mixRef.current;
       // Per attempt: the failure handler has to tell "media never started"
       // from "media was flowing and stopped" for THIS connection, and a
       // recovery starts a second one behind it.
@@ -770,7 +790,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           ...(relayIce ?? []),
         ];
         dbg('creating RTCPeerConnection', { gen: myGen, iceServers });
-        const pc: any = new RTCPeerConnection({ iceServers });
+        const mixed = mix?.open();
+        const pc: any = mixed ?? new RTCPeerConnection({ iceServers });
         // Guard again in case a newer generation won the race just before assignment
         if (myGen !== pcGenerationRef.current) {
           dbg('start(): newer generation detected; closing freshly created PC', { gen: myGen, currentGen: pcGenerationRef.current });
@@ -778,14 +799,21 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           startingRef.current = false;
           return;
         }
-        pcRef.current = pc as RTCPeerConnection;
+        pcRef.current = pc;
         setConnected(false);
 
         const camera = streamRef.current.getVideoTracks?.()[0];
         // A shared screen stays what viewers see when the connection is remade.
         const vTrack = screenTrackRef.current ?? camera;
         const aTrack = streamRef.current.getAudioTracks?.()[0];
-        if (vTrack) {
+        // A mixed uplink sends the canvas and the audio destination. Camera
+        // changes go to the local input peer only, never on top of that mix.
+        if (mix) {
+          const [video, audio] = mix.source.getTransceivers();
+          videoSenderRef.current = video.sender;
+          audioSenderRef.current = audio.sender;
+        }
+        if (!mix && vTrack) {
           currentVideoTrackRef.current = camera ?? vTrack;
           if (vTrack === camera) vTrack.enabled = !cameraOffRef.current;
           const vTrans = pc.addTransceiver(vTrack, { direction: "sendonly" });
@@ -794,7 +822,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           currentFacingRef.current = facing;
           dbg('video sender added', { cameraOff, facing });
         }
-        if (aTrack) {
+        if (!mix && aTrack) {
           aTrack.enabled = !micMutedRef.current;
           const aTrans = pc.addTransceiver(aTrack, { direction: "sendonly" });
           audioSenderRef.current = aTrans.sender;
@@ -808,6 +836,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           if (myGen !== pcGenerationRef.current) return;
           if (state === "connected") {
             sawConnected = true;
+            lastVideoBytesRef.current = null;
+            setMixPreview(!!mix);
             setConnected(true);
             setReconnecting(false);
             // Back on air inside the grace.
@@ -829,6 +859,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
             onConnectedRef.current?.();
           }
           if (state === "failed") {
+            if (mix && !sawConnected) { mix.stop(); return; }
             setConnected(false);
             // It was on air (or is already being put back): try again rather
             // than end the live on the first failure.
@@ -887,21 +918,26 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           }
         };
 
-        dbg('creating offer', { gen: myGen });
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription({ type: "offer", sdp: withOpusFec(offer.sdp ?? "") });
-        dbg('waiting for ICE gathering to complete', { gen: myGen });
-        const localDesc: any = await new Promise((resolve) => {
-          const max = setTimeout(() => resolve(pc.localDescription), 5000);
-          const fn = () => {
-            if (pc.iceGatheringState === "complete") {
-              clearTimeout(max);
-              try { pc.removeEventListener?.("icegatheringstatechange", fn); } catch {}
-              resolve(pc.localDescription);
-            }
-          };
-          try { pc.addEventListener?.("icegatheringstatechange", fn); } catch {}
-        });
+        const localDesc = mixed
+          ? { sdp: await mixed.offer(iceServers) }
+          : await (async () => {
+              const offer = await pc.createOffer();
+              await pc.setLocalDescription({ type: "offer", sdp: withOpusFec(offer.sdp ?? "") });
+              dbg('waiting for ICE gathering to complete', { gen: myGen });
+              const localDesc: any = await new Promise((resolve) => {
+                const max = setTimeout(() => resolve(pc.localDescription), 5000);
+                const fn = () => {
+                  if (pc.iceGatheringState === "complete") {
+                    clearTimeout(max);
+                    try { pc.removeEventListener?.("icegatheringstatechange", fn); } catch {}
+                    resolve(pc.localDescription);
+                  }
+                };
+                try { pc.addEventListener?.("icegatheringstatechange", fn); } catch {}
+              });
+              return localDesc;
+            })();
+        if (myGen !== pcGenerationRef.current) return;
         if (!localDesc?.sdp) throw new Error(_translateCopy("copy.31af95f9d13d", { defaultValue: "Couldn't connect" }));
         dbg('posting offer to WHIP', { gen: myGen });
         let resp: Awaited<ReturnType<typeof fetch>>;
@@ -974,6 +1010,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         negotiateTimeoutRef.current = setTimeout(() => {
           if (myGen !== pcGenerationRef.current) return;
           if (!pcRef.current || pcRef.current.connectionState !== "connected") {
+            if (mix) { mix.stop(); return; }
             if (dropDeadlineRef.current != null) {
               reconnectAfterDropRef.current();
               return;
@@ -1013,8 +1050,10 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           } catch {}
         }, 2000);
       } catch (e) {
+        if (myGen !== pcGenerationRef.current) return;
         dbe('start() failed', e);
         startingRef.current = false;
+        if (mix) { mix.stop(); return; }
         // Putting a dropped broadcast back up: no network yet, or the server
         // has not let go of the old connection. Try again until the grace ends.
         if (dropDeadlineRef.current != null) {
@@ -1657,6 +1696,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   useEffect(() => {
     return () => {
       dbg('unmount cleanup start');
+      activeRef.current = false;
+      mixRef.current = null;
       if (extShareRef.current) {
         stopLiveBroadcast(extShareRef.current.id);
         extShareRef.current = null;
@@ -1682,7 +1723,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   // UI
   return (
     <View className="flex-1 dark-surface bg-black">
-      {localURL && !sharingScreen ? (
+      {localURL && !sharingScreen && !mixPreview ? (
         <RTCView
           streamURL={localURL}
           style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
@@ -1697,6 +1738,19 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           zOrderOnTop={false}
         />
       ) : null}
+
+      {mixHost && active && localReady && streamRef.current && !gameOnly && !screenSharing && !sharingScreen && (
+        <React.Suspense fallback={null}>
+          <GuestMixView
+            key={mixHost.identity.streamId + ":" + mixHost.identity.wallet}
+            host={mixHost}
+            input={{ stream: streamRef.current, video: currentVideoTrackRef.current, camera: !cameraOff, mic: !micMuted }}
+            epoch={videoTrackEpoch + deviceEpoch}
+            visible={mixPreview}
+            select={selectMix}
+          />
+        </React.Suspense>
+      )}
 
       {!localReady && (
         <View
@@ -1784,7 +1838,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         </View>
       ) : null}
 
-      {localReady && cameraOff && !sharingScreen && (
+      {localReady && cameraOff && !sharingScreen && !mixPreview && (
         <View
           className="absolute inset-0 items-center justify-center"
           pointerEvents="none"

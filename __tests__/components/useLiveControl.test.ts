@@ -35,12 +35,12 @@ function mount(start: LiveStart | null = null, ready?: number) {
   const live = livePlayer();
   if (ready != null) live.open(ready);
   const ref: { current: LiveControl | null } = { current: null };
-  const pause = jest.fn(), play = jest.fn();
+  const pause = jest.fn(), play = jest.fn(), reload = jest.fn();
   const view = renderHook<void, { pictured: boolean }>(
-    ({ pictured }) => useLiveControl({ ref, player: live.player as any, start, pictured, pause, play }),
+    ({ pictured }) => useLiveControl({ ref, player: live.player as any, start, pictured, pause, play, reload }),
     { initialProps: { pictured: true } },
   );
-  return { ...live, ref, view, pause, play };
+  return { ...live, ref, view, pause, play, reload };
 }
 
 describe('the live player and its timeline', () => {
@@ -75,6 +75,14 @@ describe('the live player and its timeline', () => {
     ref.current!.goTo(0, 4, -999);
     expect(player.seekBy).toHaveBeenLastCalledWith(60);
     expect(player.seekTolerance).toEqual({ toleranceBefore: 0, toleranceAfter: 0 });
+  });
+
+  it('loads the live again only when it had stopped', () => {
+    const { ref, player, reload } = mount(null, 7);
+    expect(ref.current!.reopen()).toBe(false);
+    player.status = 'loading';
+    expect(ref.current!.reopen()).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('opens an iPhone live on the older moment itself', () => {

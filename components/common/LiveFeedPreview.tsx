@@ -92,11 +92,12 @@ function usablePoster(thumbnail?: string): string | undefined {
 function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onStreamAspect, replay, sound, inStory }: Pick<Props, 'inStory' | 'sound' | 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onStreamAspect' | 'replay'>) {
   const [firstFrame, setFirstFrame] = useState(false);
   const [waitingTooLong, setWaitingTooLong] = useState(false);
-  const broadcastPaused = useLivePaused(streamId, streamStatus);
+  const [refreshingPlayback, setRefreshingPlayback] = useState(false);
+  const broadcastPaused = useLivePaused(streamId, streamStatus, setRefreshingPlayback);
   const { t } = useTranslation();
   // Shared with the live viewer: opening the post takes this same player
   // over, so the stream carries on instead of reconnecting from a spinner.
-  const player = useSharedLivePlayer(url, undefined, broadcastPaused)!;
+  const player = useSharedLivePlayer(url, undefined, broadcastPaused || refreshingPlayback)!;
   useEffect(() => {
     if (!onStreamAspect && (!streamId || replay)) return;
     let active = true;
@@ -178,7 +179,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   }, focused && !inMini && sound === undefined);
 
   useEffect(() => {
-    if (!playbackAllowed || inMini || broadcastPaused) return;
+    if (!playbackAllowed || inMini || broadcastPaused || refreshingPlayback) return;
     if (!focused) {
       // Another screen is on top. If it is the live viewer it now owns this
       // player and must be left alone; if nothing else holds it, stop it
@@ -212,7 +213,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       // The player is released with the view; a play() on a torn-down one
       // throws rather than returning, and there is nothing to recover.
     }
-  }, [player, focused, url, playbackAllowed, allowedNow, inMini, broadcastPaused]);
+  }, [player, focused, url, playbackAllowed, allowedNow, inMini, broadcastPaused, refreshingPlayback]);
   // After the effect above, which starts every preview silent.
   useEffect(() => {
     if (sound === undefined || !focused || inMini) return;

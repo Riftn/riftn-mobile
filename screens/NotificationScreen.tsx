@@ -116,6 +116,7 @@ import {
   applyMarkedAllRead,
   invalidateNotificationSnapshot,
   markAllReadSettled,
+  unreadTotal,
   mergeFirstPage,
   noteMarkedAllRead,
   readNotificationSnapshot,
@@ -220,7 +221,7 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
       'work_application_reply',
     ] as unknown as NotificationType[]),
   ],
-  reposts: [NotificationType.REPOST, NotificationType.QUOTE],
+  reposts: [NotificationType.REPOST, NotificationType.QUOTE, 'remix' as NotificationType],
   // Same split as web's filterTypeMap: feature request and store/trade rows
   // get their own tabs instead of only showing under All.
   features: [
@@ -270,6 +271,7 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
  */
 const CLIENT_ONLY_TYPES = new Set<string>([
   NotificationType.FIAT_PAYMENT_COMPLETED,
+  'remix',
   // Supabase-side. Sending either to the API drops the whole filter and returns
   // an unfiltered page, which is exactly the bug this set exists to prevent.
   'work_application',
@@ -1266,7 +1268,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               {/* The coin stands beside the words: inside them Android drops it a line. */}
               <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }, isMinimal && MINIMAL_OUTLINE]}>
                 <Text style={{ color: '#F4F4F5', fontSize: 12, fontWeight: '600' }}>
-                  {`+${groupedAmount(item.amount)}${paidInTokens ? '' : ` ${item.currency}`}`}
+                  {`+ ${groupedAmount(item.amount)}${paidInTokens ? '' : ` ${item.currency}`}`}
                 </Text>
                 {paidInTokens && <DhbCoin size={14} />}
               </View>
@@ -1485,7 +1487,7 @@ const askFor = (nth: number) => {
   return { page: page + 1, limit };
 };
 
-type TabCacheEntry = { rows: NotificationItem[]; page: number; hasMore: boolean };
+type TabCacheEntry = { rows: NotificationItem[]; page: number; hasMore: boolean; cursor?: string };
 /** A tab fetched this recently is shown as it is; older, it is shown and refreshed behind. */
 const TAB_FRESH_MS = 2 * 60 * 1000;
 
@@ -1592,6 +1594,7 @@ const NotificationScreen = () => {
   // the tab badges and the app badge keep seeing every type.
   const [countsSource, setCountsSource] = useState<NotificationItem[]>(() => cached?.countsSource ?? []);
   const pageRef = useRef(cachedAll?.page ?? pagesHolding((cached?.notifications.length ?? 0) - customRowsRef.current.length, PAGE_SIZE));
+  const cursorRef = useRef<string | undefined>(cachedAll?.cursor);
   const [hasMore, setHasMore] = useState(cachedAll?.hasMore ?? true);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -1730,6 +1733,7 @@ const NotificationScreen = () => {
   /**
    * Fire-and-forget mark as read
    */
+  const pendingReads = useRef(new Set<Promise<unknown>>());
   const markAsReadAsync = useCallback((notificationId: string) => {
     // Supabase-side rows are not in the Riftn API, so a PATCH there would 404
     // and the row would come back unread on the next refresh. The `custom_`
@@ -1737,9 +1741,10 @@ const NotificationScreen = () => {
     const mark = isCustomNotificationId(notificationId)
       ? markCustomNotificationRead(notificationId, walletAddressRef.current)
       : markNotificationAsRead(notificationId);
+    pendingReads.current.add(mark);
     mark.catch((e: unknown) => {
       log.error("markAsRead failed", e);
-    });
+    }).finally(() => pendingReads.current.delete(mark));
   }, []);
 
   /**
@@ -2134,7 +2139,7 @@ const NotificationScreen = () => {
   // commit that switches tabs files the old rows under the old tab.
   useEffect(() => {
     if (loading) return;
-    tabCacheRef.current.set(rowsFilterRef.current, { rows: notifications, page: pageRef.current, hasMore });
+    tabCacheRef.current.set(rowsFilterRef.current, { rows: notifications, page: pageRef.current, hasMore, cursor: cursorRef.current });
   }, [loading, notifications, hasMore]);
 
   // The unfiltered page is refreshed on every open. A row in it that a kept
@@ -2228,36 +2233,24 @@ const NotificationScreen = () => {
     return counts;
   }, [visibleCountsSource, reminderAlerts]);
 
-  // Rank categories by the unread counts printed on the tabs. Historical read
-  // rows must not outrank a category whose visible badge is larger.
-  const tabActivityCounts = useMemo(() => {
-    const counts: Record<NotificationTypeFilter, number> = {
-      all: tabCounts.all, likes: 0, follows: 0, comments: 0, features: 0, communities: 0, nfts: 0, stores: 0,
-      reposts: 0, subscriptions: 0, tips: 0, payments: 0, livestreams: 0,
-    };
-
-    for (const notification of visibleCountsSource.filter((item) => !item.read)) {
-      for (const [key, types] of Object.entries(FILTER_TYPE_MAP)) {
-        if (key !== 'all' && types.includes(notification.type as NotificationType)) {
-          counts[key as NotificationTypeFilter] += 1;
-        }
-      }
-    }
-
-    return counts;
-  }, [visibleCountsSource, tabCounts.all]);
-
-  // App badge follows the unfiltered snapshot, so selecting a tab no longer
-  // rewrites it with just that tab's unread count. Reminders that went off
-  // count too, so it waits for them instead of dipping and coming back.
+  const patchUserRef = useRef(patchUser);
+  patchUserRef.current = patchUser;
   useEffect(() => {
-    if (!keepsSettled) return;
-    patchUser?.({ notificationCount: visibleCountsSource.filter((n) => !n.read).length + reminderAlerts });
-    // patchUser is intentionally not a dependency: it is recreated on every
-    // user patch, and depending on it would make this effect re-run its own
-    // update forever.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countsSource, reminderAlerts, keepsSettled]);
+    if (!allow || !walletAddress || !keepsSettled) return;
+    let active = true;
+    const recount = async () => {
+      await Promise.allSettled([...pendingReads.current]);
+      if (!active) return;
+      const count = await unreadTotal(walletAddress);
+      if (count !== null && active && walletAddressRef.current === walletAddress) {
+        await patchUserRef.current?.({ notificationCount: count });
+      }
+    };
+    const timer = setTimeout(() => {
+      void recount().catch((e) => log.warn("Unread count refresh", e));
+    }, 350);
+    return () => { active = false; clearTimeout(timer); };
+  }, [allow, walletAddress, countsSource, reminderAlerts, keepsSettled]);
 
   // Each fetch takes a generation number; a response only paints if its
   // generation is still the newest. Flicking through tabs fires overlapping
@@ -2293,9 +2286,10 @@ const NotificationScreen = () => {
         const wallet = walletAddressRef.current;
         const isRequestsTab = filter === 'features';
         const types = apiTypesForFilter(filter);
+        let cursor = isRefresh ? "start" : cursorRef.current;
         const fetchPage = (page: number, before?: NotificationItem) => isRequestsTab
           ? fetchRequestNotificationPage(wallet, FILTER_TYPE_MAP.features, askFor(page).limit, before).then((result) => ({ result }))
-          : getNotifications({ unreadOnly: false, types, ...askFor(page) });
+          : getNotifications({ unreadOnly: false, types, cursor, ...askFor(page) });
 
         // Ask for this tab's types rather than paging through everything and
         // narrowing in memory — that left a tab empty whenever its rows sat
@@ -2305,7 +2299,7 @@ const NotificationScreen = () => {
         const listRequest = shared
           ? shared.then((r) => {
               if (!r) throw new Error("prefetch failed");
-              return { result: r.api };
+              return { result: r.api, nextCursor: r.nextCursor };
             })
           : fetchPage(targetPage, isRequestsTab && !isRefresh ? notificationsRef.current.at(-1) : undefined);
         // Start independent sources together. Counts never hold the list's
@@ -2326,10 +2320,10 @@ const NotificationScreen = () => {
               .then((result: any) => result?.data?.result || result?.result || [])
               .catch((error) => { log.error('Notification counts refresh failed', error); return null; })
           : null;
-        const res: any = await listRequest.catch((e) => {
+        const res: any = await listRequest.catch<Awaited<ReturnType<typeof fetchPage>>>((e) => {
           // A failed shared warm-up falls back to the screen's own request.
           if (shared) {
-            return getNotifications({ unreadOnly: false, types, ...askFor(targetPage) });
+            return fetchPage(targetPage);
           }
           throw e;
         });
@@ -2341,7 +2335,11 @@ const NotificationScreen = () => {
       }
       const firstApiPage: NotificationItem[] = res?.data?.result || res?.result || [];
         let lastPage = targetPage;
-        let hasMoreApi = firstApiPage.length >= askFor(targetPage).limit;
+        const advance = (response: { nextCursor?: string | null }, size: number, page: number) => {
+          cursor = response?.nextCursor ?? undefined;
+          return response?.nextCursor === undefined ? size >= askFor(page).limit : Boolean(cursor);
+        };
+        let hasMoreApi = advance(res?.data ?? res, firstApiPage.length, targetPage);
         const apiRows = [...firstApiPage];
         // A live update at the top restarts pagination from the fresh first
       // page. Explicit refreshes preserve the reader's loaded window.
@@ -2361,7 +2359,7 @@ const NotificationScreen = () => {
               apiRows.push(row);
             }
             lastPage = page;
-            hasMoreApi = rows.length >= askFor(page).limit;
+            hasMoreApi = advance(next?.data ?? next, rows.length, page);
           }
         }
         const apiPayload = applyMarkedAllRead(walletAddressRef.current, apiRows);
@@ -2374,6 +2372,7 @@ const NotificationScreen = () => {
           if (!listedUnreadRef.current.has(n._id)) listedUnreadRef.current.set(n._id, !n.read);
         }
         setLoadError(null);
+        cursorRef.current = cursor;
         pageRef.current = lastPage;
         if (isRefresh) {
           tabFetchedAtRef.current.set(selectedFilterRef.current, Date.now());
@@ -2557,6 +2556,7 @@ const NotificationScreen = () => {
     if (kept) {
       // Seen before: paint it as it was left, scroll depth and all, and only
       // ask again if it has gone stale. Nothing on screen changes until then.
+      cursorRef.current = kept.cursor;
       pageRef.current = kept.page;
       setHasMore(kept.hasMore);
       setLoading(false);
@@ -2578,6 +2578,7 @@ const NotificationScreen = () => {
     const standIn = selectedFilter === 'all'
       ? countsSourceRef.current
       : countsSourceRef.current.filter((n) => allowed.includes(n.type as NotificationType));
+    cursorRef.current = undefined;
     pageRef.current = 1;
     // No "load more" off the stand-in rows; the real page sets this.
     setHasMore(false);
@@ -2727,34 +2728,52 @@ const NotificationScreen = () => {
       await acceptFollowRequest(followId);
       recordAcceptedFollow(wallet, followId);
       if (walletAddressRef.current !== wallet) return;
-      patchUser?.({ followers: (user?.followers || 0) + 1 });
+      patchUser?.((current) => ({ followers: (current.followers || 0) + 1 }));
       handleMarkRead(notification);
     } catch (e) {
       log.error("acceptFollowRequest error", e);
     } finally {
       accepting.current.delete(followId);
     }
-  }, [patchUser, user?.followers, handleMarkRead]);
+  }, [patchUser, handleMarkRead]);
 
   const handleRejectFollowRequest = useCallback(async (notification: NotificationItem) => {
-    if (notification.metadata?.followId && accepting.current.has(notification.metadata.followId)) return;
+    const wallet = walletAddressRef.current;
+    if (!wallet) return;
     const followId = notification.metadata?.followId;
     if (!followId) {
       log.warn("Missing followId in notification metadata");
       return;
     }
-    // Optimistic: remove from list
-    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+    if (accepting.current.has(followId)) return;
+    accepting.current.add(followId);
+    const filter = rowsFilterRef.current;
+    const index = notificationsRef.current.findIndex(n => n._id === notification._id);
+    const tabs = tabCacheRef.current;
+    const keep = (n: NotificationItem) => n._id !== notification._id;
+    setNotifications(prev => prev.filter(keep));
     try {
       await rejectFollowRequest(followId);
+      invalidateNotificationSnapshot(wallet);
+      for (const [key, entry] of tabs) {
+        tabs.set(key, { ...entry, rows: entry.rows.filter(keep) });
+      }
+      if (walletAddressRef.current !== wallet) return;
+      setNotifications(prev => prev.filter(keep));
+      setCountsSource(prev => prev.filter(keep));
     } catch (e) {
       log.error("rejectFollowRequest error", e);
-      // Revert
-      setNotifications((prev) => {
-        const exists = prev.some((n) => n._id === notification._id);
-        if (exists) return prev;
-        return [notification, ...prev];
+      if (walletAddressRef.current !== wallet) return;
+      // A switched tab can have cached the optimistic removal. Refresh it
+      // when revisited, without inserting its row into the current list.
+      tabFetchedAtRef.current.delete(filter);
+      if (index < 0 || rowsFilterRef.current !== filter) return;
+      setNotifications(prev => {
+        if (prev.some(n => n._id === notification._id)) return prev;
+        return [...prev.slice(0, index), notification, ...prev.slice(index)];
       });
+    } finally {
+      accepting.current.delete(followId);
     }
   }, []);
 
@@ -3137,7 +3156,7 @@ const NotificationScreen = () => {
               selected={selectedFilter}
               onSelect={handleFilterChange}
               counts={tabCounts}
-              activityCounts={tabActivityCounts}
+              activityCounts={tabCounts}
               actions={
                 toolsBesideTitle ? null : toolbar
               }

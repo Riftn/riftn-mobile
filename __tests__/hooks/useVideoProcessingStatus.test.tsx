@@ -16,6 +16,22 @@ beforeEach(() => {
 });
 afterEach(() => { client.clear(); jest.useRealTimers(); });
 
+it("drops progress from a request that predates a retry", async () => {
+  let finish!: (value: unknown) => void;
+  const pending = new Promise(resolve => { finish = resolve; });
+  mockGetNFT.mockReturnValueOnce(pending);
+  const { unmount } = renderHook(() => useVideoProcessingStatus("78", "on", true), { wrapper });
+  await waitFor(() => expect(mockGetNFT).toHaveBeenCalledTimes(1));
+  await act(async () => {
+    markVideoProcessing(client, "78");
+    finish({ result: { transcodingStatus: "failed", progress: 99 } });
+    await pending;
+  });
+  expect(client.getQueryData(["video-processing", "78"])).toBe("pending");
+  expect(client.getQueryData(["video-processing-progress", "78"])).toBe(0);
+  unmount();
+});
+
 it("clears a stale loader from the server and shares completion across copies", async () => {
   mockGetNFT.mockResolvedValue({ result: { tokenId: 6475, transcodingStatus: "done" } });
   const { result, unmount } = renderHook(() => [

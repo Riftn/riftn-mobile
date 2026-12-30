@@ -31,7 +31,14 @@ const subscribeForeground = (onChange: () => void) => {
 const subscribeNothing = () => () => {};
 
 export function markVideoProcessing(client: QueryClient, tokenId: number | string) {
-  client.setQueryData(processingKey(tokenId), "pending");
+  setVideoProcessingStatus(client, tokenId, "pending");
+}
+
+function setVideoProcessingStatus(client: QueryClient, tokenId: number | string, status: VideoProcessingStatus) {
+  // A poll started before a socket event or retry cannot settle this attempt.
+  void client.cancelQueries({ queryKey: processingKey(tokenId), exact: true });
+  if (status === "pending") client.setQueryData(progressKey(tokenId), 0);
+  client.setQueryData(processingKey(tokenId), status);
 }
 
 /** Follow only visible, unfinished videos. A shared key keeps duplicate cards
@@ -54,23 +61,26 @@ export function useVideoProcessingStatus(
   // The token's socket channel says when the video is ready, so the card flips
   // the moment it is; the visible-only poll below stays as the fallback.
   useEffect(() => {
-    if (!waiting) return;
+    if (!waiting || tokenId == null) return;
     return onSocketEvent(String(tokenId), (data) => {
+      const latest = client.getQueryData<VideoProcessingStatus>(processingKey(tokenId));
+      if (latest && !isPending(latest)) return;
       if (data?.stage === "transcoding" && typeof data?.progress === "number" && data.progress > 0) {
         client.setQueryData(progressKey(tokenId), data.progress);
       }
-      if (data?.stage === "done") client.setQueryData(processingKey(tokenId), "done");
-      else if (data?.stage === "failed") client.setQueryData(processingKey(tokenId), "failed");
+      if (data?.stage === "done") setVideoProcessingStatus(client, tokenId, "done");
+      else if (data?.stage === "failed") setVideoProcessingStatus(client, tokenId, "failed");
     });
   }, [waiting, tokenId, client]);
   const query = useQuery<VideoProcessingStatus>({
     queryKey: key,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const { result } = await getNFT(tokenId!);
       const status = result.transcodingStatus;
+      if (!["pending", "on", "done", "failed"].includes(status)) throw new Error("Missing video processing status");
+      if (signal.aborted) throw new Error("Cancelled poll");
       const progress = Number((result as { progress?: unknown }).progress);
       if (Number.isFinite(progress) && progress > 0) client.setQueryData(progressKey(tokenId), progress);
-      if (!["pending", "on", "done", "failed"].includes(status)) throw new Error("Missing video processing status");
       return status as VideoProcessingStatus;
     },
     enabled: active,

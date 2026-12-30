@@ -27,8 +27,8 @@ import { storage } from '../../libs/storage';
 import { toastWarning } from '../../libs/toast';
 import { t } from 'i18next';
 import { getNotifications, markNotificationAsRead } from '../user.service';
-import { markAllReadCount, markAllReadSettled, prefetchNotifications } from '../../libs/notifications-cache';
-import { countUnreadNotifications, extractNotificationItems, incrementUnreadCount, notificationsMatchingTap } from '../../libs/notifications.unread';
+import { unreadTotal, prefetchNotifications } from '../../libs/notifications-cache';
+import { extractNotificationItems, incrementUnreadCount, notificationsMatchingTap } from '../../libs/notifications.unread';
 import { emitProfileDeepLink } from '../../libs/deeplink.events';
 import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
@@ -318,20 +318,9 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
 
     const address = userAddressRef.current;
     try {
-      // The backend defaults to unread-only. Fetch enough rows to support the
-      // app's 99+ badge without downloading notification history.
-      // A count asked for while "mark all as read" is still being saved comes
-      // back with every row unread, so wait for it, and ask again if one
-      // started meanwhile.
-      let response: Awaited<ReturnType<typeof getNotifications>>;
-      let marked: number;
-      do {
-        await markAllReadSettled(address);
-        marked = markAllReadCount(address);
-        response = await getNotifications({ limit: 100 });
-      } while (marked !== markAllReadCount(address));
-      if (!address || userAddressRef.current !== address || !isFullySignedInRef.current) return;
-      const unread = countUnreadNotifications(response);
+      if (!address) return;
+      const unread = await unreadTotal(address);
+      if (unread === null || userAddressRef.current !== address || !isFullySignedInRef.current) return;
       // Something new (or the first count this session): warm the bell
       // drawer's list so it opens on current rows instead of a skeleton.
       if (unread !== lastUnreadCountRef.current) warmNotificationList();
