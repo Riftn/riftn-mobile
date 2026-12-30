@@ -1719,6 +1719,7 @@
     "retry": "Reintentar"
   },
   "nftMarket": {
+    "pastOwners": "Dueños anteriores",
     "burnHint": "Se va para siempre, nadie puede recuperarlo.",
     "buy": "Comprar",
     "loadMore": "Cargar más",

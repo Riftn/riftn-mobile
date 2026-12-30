@@ -14,6 +14,7 @@ import { Image } from "expo-image";
 import { cdnImage } from "../../libs/cdnImage";
 import { useTranslation } from "react-i18next";
 import { DhbCoin } from "../common/DhbCoin";
+import OwnersSection from "./OwnersSection";
 import SellerTrustBadge from "./SellerTrustBadge";
 import { FractionSheet, Note, Panel, PanelRow, PrimaryButton, QuantityPicker, sheetStyles } from "./SheetParts";
 import { fmt } from "./fractionFormat";
@@ -227,6 +228,7 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
           onPress={() => (wallet ? onMakeOffer(listing) : onSignIn())}
         />
       )}
+      <OwnersSection tokenId={listing.token_id} onLeave={onClose} />
     </FractionSheet>
   );
 };

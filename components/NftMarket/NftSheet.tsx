@@ -19,6 +19,7 @@ import { FractionSheet as Sheet, Note, Panel, PanelRow, PrimaryButton, NumberFie
 import { NftArt, formatPrice } from "./NftTile";
 import AuctionBox from "./AuctionBox";
 import { collect } from "../../services/collect.service";
+import OwnersSection from "../Fractions/OwnersSection";
 import CollectorPanel, { useEditionSupply } from "../Collect/CollectorPanel";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { WEBSITE_LINK } from "../../config/links";
@@ -38,6 +39,7 @@ import {
   NotEnoughCoinError,
   offerCurrency,
   offerOnNft,
+  singleOwner,
   wrapNative,
   type MarketCurrency,
   type MarketOrder,
@@ -386,6 +388,12 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           </View>
         </Panel>
       ) : null}
+
+      {!target || detail.isLoading ? null : detail.data?.isDehub ? (
+        <OwnersSection tokenId={target.tokenId} onLeave={onClose} />
+      ) : (
+        <OwnersSection readKey={key} readOwner={() => singleOwner({ ...target, standard })} onLeave={onClose} />
+      )}
 
       {offers.length ? (
         <Panel>
