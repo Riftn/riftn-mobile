@@ -73,6 +73,7 @@ import { setPostStartTime } from "../libs/post-start-time";
 import { fractionDistribution, fractionOwnership } from "../libs/fractionOwnership";
 import FractionHistorySheet from "../components/Fractions/FractionHistorySheet";
 import { getTokenHolders } from "../libs/token-holders";
+import PostNftOffers from "../components/NftMarket/PostNftOffers";
 import CollectorPanel, { useEditionSupply } from "../components/Collect/CollectorPanel";
 import { ownershipKind } from "../libs/ownership-kind";
 import type { EditionChoice } from "../services/nft.service";
@@ -590,6 +591,12 @@ export default function PostInfoScreen() {
           </Section>
         ) : null}
 
+        {onTab("ownership") && isMinted && tokenId && collectible && DIGITAL_PURCHASES_ENABLED ? (
+          <Panel>
+            <PostNftOffers tokenId={String(tokenId)} chainId={chainId} name={post.name || post.title}
+              image={post.imageUrl ? getImageUrl(post.imageUrl) : fractionImageFor(post, 400)} />
+          </Panel>
+        ) : null}
         {onTab("ownership") && isMinted && tokenId && collectible ? <CollectorPanel tokenId={tokenId} /> : null}
 
         {onTab("ownership") && !DIGITAL_PURCHASES_ENABLED && (isMinted || (isUnminted && isOwner)) && (

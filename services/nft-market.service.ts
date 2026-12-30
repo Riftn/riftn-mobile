@@ -152,6 +152,8 @@ export interface NftTarget {
   collectionName?: string | null;
   /** Opened from "Burn" in an NFT's menu: straight to the burn step. */
   burn?: boolean;
+  /** Opens on a form: `offerUnlisted` only when there is nothing to buy or bid on instead. */
+  start?: "offer" | "offerUnlisted" | "list";
 }
 
 export interface MarketAlert {

@@ -24,7 +24,7 @@ const API = "https://api.dehub.io/api/live/light";
 const ASK_EVERY_MS = 20_000;
 const READY_WAIT_MS = 30_000;
 const READY_POLL_MS = 2_000;
-export const STALL_WINDOW_MS = 30_000;
+export const STALL_WINDOW_MS = 3 * 60_000;
 export const STALLS_TO_SWITCH = 2;
 
 export type LightChoice = "auto" | "light" | "source";
@@ -135,7 +135,7 @@ export function keepLightCopy(url: string): () => void {
   return () => clearInterval(timer);
 }
 
-/** Counts stalls and says when two came within 30 seconds. */
+/** Counts stalls and says when two came within three minutes. */
 export function stallCounter(now: () => number = Date.now) {
   let stalls: number[] = [];
   return {

@@ -20,7 +20,7 @@ export type ActivityShow =
   | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** The words on the button when it is a place, not a game. */ enter?: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
   | { type: 'countdown'; at: string; spaceId?: string }
   | { type: 'replay'; url: string; views?: number | null }
-  | { type: 'mint'; postId: string; price?: string | null; chain?: string | null }
+  | { type: 'mint'; postId: string; price?: string | null; chain?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
   | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number }
   | { type: 'tv'; url: string }
   | { type: 'post'; text?: string | null; video?: string | null; views?: number | null };

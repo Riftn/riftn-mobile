@@ -320,7 +320,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
         show: row.replayUrl ? { type: "replay", url: row.replayUrl, views: row.views } : undefined,
         main: go(t("stories.play.watchReplay", { defaultValue: "Watch replay" }), "play") };
       case "mint": return { ...base,
-        show: { type: "mint", postId: row.id, price: row.price, chain: row.chain },
+        show: { type: "mint", postId: row.id, price: row.price, chain: row.chain, image: row.cover, nft: row.nft },
         main: go(row.price ? t("stories.play.collectPrice", { price: row.price, defaultValue: "Collect · {{price}}" }) : t("stories.play.collect", { defaultValue: "Collect" })),
         second: row.openPost ? go(toPost, "go", row.openPost) : undefined };
       case "event": return { ...base,

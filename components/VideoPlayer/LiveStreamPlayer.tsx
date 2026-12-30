@@ -2048,6 +2048,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     whepPicturedRef.current = true;
     liveFirstPicture("webrtc");
   }, [whepLive.hasPicture]);
+  // WebRTC froze after it had shown the live: one interruption, like an HLS stall.
+  useEffect(() => {
+    if (whepLive.failed && whepPicturedRef.current) noteStall.current();
+  }, [whepLive.failed]);
   useEffect(() => {
     if (!rejoining) return;
     if (whepLive.hasPicture) {

@@ -25,7 +25,13 @@ import { showRsvp } from "../../libs/rsvp-cache";
 import { personName } from "../../libs/person-name";
 import { playSentGift } from "../../libs/sent-gifts";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { priceNow } from "../../libs/market/seaport";
+import { ppvTokenLabel } from "../../libs/token-label";
+import { isBuyable, nftMarket, type NftTarget } from "../../services/nft-market.service";
+import { formatPrice } from "../NftMarket/NftTile";
 
+const WalletNftSheet = lazy(() => import("../NftMarket/WalletNftSheet"));
 const GlassTipSheet = lazy(() => import("../Tip/GlassTipSheet"));
 
 /** What the reader is doing at the foot of an activity page. The viewer stops its clock for all of them. */
@@ -54,7 +60,7 @@ export function ActivityControls({ play, author, face, own, accent, following, o
     case "stage": return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case "lobby": return <LobbyControl show={show} play={play} face={face} />;
     case "replay": if (play.heart) return <PostControl play={play} tokenId={play.heart} giftTo={own ? undefined : author} accent={accent} onFocus={onFocus} />; break;
-    case "mint": return <MintControl price={show.price} play={play} />;
+    case "mint": return <MintControl show={show} play={play} own={own} onFocus={onFocus} />;
     case "post": if (play.heart) return <PostControl play={play} tokenId={play.heart} accent={accent} onFocus={onFocus} />;
   }
   if (play.toggle?.type === "rsvp") return <EventControl play={play} eventId={play.toggle.eventId} onFocus={onFocus} />;
@@ -343,9 +349,31 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
   );
 }
 
-/** The price beside Collect; the page that opens asks before anything is paid. */
-function MintControl({ price, play }: { price?: string | null; play: ActivityPlay }) {
+/**
+ * For sale: the price beside Collect. Not for sale: the key says what you can do
+ * instead, make an offer. The App Store build can't trade, so there it opens the page.
+ */
+function MintControl({ show, play, own, onFocus }: { show: Extract<ActivityShow, { type: "mint" }>; play: ActivityPlay; own: boolean; onFocus: OnFocus }) {
   const { t } = useTranslation();
+  const [target, setTarget] = useState<NftTarget | null>(null);
+  const [opened, setOpened] = useState(false);
+  const nft = DIGITAL_PURCHASES_ENABLED ? show.nft : undefined;
+  // Same key as the sheet, so it opens on what is already here.
+  const detail = useQuery({
+    queryKey: ["nft-market", "nft", nft ? `${nft.chainId}:${nft.contract}:${nft.tokenId}` : ""],
+    queryFn: () => nftMarket.nft(nft!.chainId, nft!.contract, nft!.tokenId),
+    enabled: !!nft,
+    staleTime: 15_000,
+  });
+  const listing = detail.data?.listings.find((o) => isBuyable(o));
+  const price = listing ? `${formatPrice(priceNow(listing), listing.currencyDecimals)} ${ppvTokenLabel(listing.currencySymbol)}` : show.price;
+  const word = own ? t("stories.do.open", { defaultValue: "Open" })
+    : nft && !listing && !detail.isError ? t("nftMarket.makeOffer", { defaultValue: "Make an offer" }) : undefined;
+  const collect = nft ? () => {
+    setOpened(true);
+    setTarget({ ...nft, standard: "erc1155", name: play.title, image: show.image, postTokenId: show.postId, start: "offerUnlisted" });
+    onFocus("sheet");
+  } : undefined;
   return (
     <>
       {price || !play.second ? (
@@ -354,7 +382,12 @@ function MintControl({ price, play }: { price?: string | null; play: ActivityPla
           <Text style={footStyles.barText} numberOfLines={1}>{price ?? tagWord("mint", t)}</Text>
         </View>
       ) : <BarButton label={play.second.label} onPress={play.second.run} />}
-      <OpenKey play={play} />
+      <OpenKey play={play} onPress={collect} word={word} />
+      {opened ? (
+        <Suspense fallback={null}>
+          <WalletNftSheet target={target} onClose={() => { setTarget(null); onFocus(null); }} />
+        </Suspense>
+      ) : null}
     </>
   );
 }
