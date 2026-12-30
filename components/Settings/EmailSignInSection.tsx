@@ -38,7 +38,7 @@ function maskLocal(email: string): string {
 }
 
 /** The email row of Ways to sign in, between phone and Telegram. */
-export function EmailSignInSection() {
+export function EmailSignInSection({ onEmail }: { onEmail?: (has: boolean) => void } = {}) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const user = useUser();
@@ -51,6 +51,12 @@ export function EmailSignInSection() {
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+
+  // Said only once the server has answered: a failed read is not "no email".
+  const has = status?.status ? status.linked || !!status.email : null;
+  useEffect(() => {
+    if (has !== null) onEmail?.(has);
+  }, [has, onEmail]);
 
   const alive = useRef(true);
   useEffect(() => {

@@ -131,13 +131,29 @@ export function useNetworkPeople(viewer: string | null | undefined, profile: str
   };
 }
 
+/** Long lists meet the server's per-minute limit: a busy answer is waited out, not shown. */
+const BUSY_WAITS_MS = [5_000, 10_000, 20_000, 30_000];
+
+export async function waitOutBusy<T>(work: () => Promise<T>): Promise<T> {
+  for (const wait of BUSY_WAITS_MS) {
+    try {
+      return await work();
+    } catch (err) {
+      const { status, isTimeout } = err as { status?: number; isTimeout?: boolean };
+      if (!(status === 429 || (status ?? 0) >= 500 || isTimeout)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  return work();
+}
+
 /** Everyone behind a view, not only the pages scrolled to so far. */
 export async function readWholeView(profile: string, view: PeopleView): Promise<string[]> {
   const found = new Set<string>();
   for (let page = 1; ; page += 1) {
-    const { result } = await getFollowList({
+    const { result } = await waitOutBusy(() => getFollowList({
       address: profile, type: view.tab, filter: view.filter, page, limit: 100, search: view.search || undefined, ...SORT_API[view.sort],
-    });
+    }));
     const items = result?.items ?? [];
     items.forEach((item) => found.add(lower(item.user?.address)));
     found.delete("");

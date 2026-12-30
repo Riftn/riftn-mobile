@@ -4,7 +4,8 @@ import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-cont
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { runsBehindButtons } from "../../navigation/tabBarPages";
 import { BehindButtonsContext } from "../../context/BehindButtonsContext";
-import { isEdgeToEdgeRoute, useEdgeToEdgeMedia } from "../../libs/edgeToEdgeMedia";
+import { useAppTheme } from "../../context/ThemeContext";
+import { isEdgeToEdgeRoute, useEdgeToEdgeMedia, useStackUnderClock } from "../../libs/edgeToEdgeMedia";
 import { endProfileCover, isProfileCovering, notifyViewerLeaving, onProfileCoverEnd } from "../../libs/profileCover";
 
 type Navigation = {
@@ -22,7 +23,7 @@ type Navigation = {
  * The stack runs down behind the phone's own bottom bar (WholeWindow), and a
  * page without our bottom bar keeps itself above it. On Android the stack runs
  * up behind the clock too, so there every page but a viewer keeps itself under
- * it all the time. Margins, not padding: a page's opening shell is laid over
+ * it all the time, and in the Scroller theme on iPhone too. Margins, not padding: a page's opening shell is laid over
  * it edge to edge.
  */
 export default function MediaSteadyPage({ name, routeKey, presentation, overWindow = false, onSheet = false, navigation, children }: {
@@ -36,7 +37,9 @@ export default function MediaSteadyPage({ name, routeKey, presentation, overWind
   navigation: Navigation;
   children: ReactNode;
 }) {
-  const edgeToEdge = useEdgeToEdgeMedia();
+  const underClock = useStackUnderClock();
+  const edgeToEdge = useEdgeToEdgeMedia() || underClock;
+  const { colors } = useAppTheme();
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useSafeAreaFrame();
   const android = Platform.OS === "android";
@@ -97,13 +100,23 @@ export default function MediaSteadyPage({ name, routeKey, presentation, overWind
   // picture of it.
   const Scene = overWindow || onSheet ? require("../theme/ScenePageBack").default as React.ComponentType : null;
   // Always two places, so a page whose window has gone keeps what it holds.
-  if (!BLACK_PAGES.includes(name)) return <>{Scene ? <Scene /> : null}{page}</>;
+  if (!BLACK_PAGES.includes(name)) {
+    // Home's video runs behind the clock there: the page covers it as it slides in.
+    const strip = underClock && inStack && !Scene;
+    return (
+      <>
+        {Scene ? <Scene /> : strip ? <View testID="clock-strip" pointerEvents="none"
+          style={{ position: "absolute", left: 0, right: 0, top: 0, height: top, backgroundColor: colors.background }} /> : null}
+        {page}
+      </>
+    );
+  }
   // Black to the edges of the window: on a light theme the strips behind the
   // clock and the system buttons stood white above and below it.
   return (
     <>
       <View testID="black-page-strips" pointerEvents="none"
-        style={{ position: "absolute", left: 0, right: 0, top: android ? 0 : -top, bottom: 0, backgroundColor: "#000" }} />
+        style={{ position: "absolute", left: 0, right: 0, top: android || underClock ? 0 : -top, bottom: 0, backgroundColor: "#000" }} />
       {page}
     </>
   );

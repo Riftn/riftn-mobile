@@ -50,16 +50,17 @@ export function relativeChecked(iso: string | null | undefined, t: TFunction): s
 }
 
 /** A bottom drawer on the liquid glass (GlassModal draws SheetGlass). */
-export function FilesSheet({ visible, onClose, onShow, title, subtitle, children }: {
+export function FilesSheet({ visible, onClose, onShow, onDismiss, title, subtitle, children }: {
   visible: boolean;
   onClose: () => void;
   onShow?: () => void;
+  onDismiss?: () => void;
   title: string;
   subtitle?: string;
   children: React.ReactNode;
 }) {
   return (
-    <GlassModal visible={visible} onClose={onClose} onShow={onShow} presentation="bottom" scrollable>
+    <GlassModal visible={visible} onClose={onClose} onShow={onShow} onDismiss={onDismiss} presentation="bottom" scrollable>
       <View style={styles.sheet}>
         <Text style={styles.sheetTitle} numberOfLines={1}>{title}</Text>
         {subtitle ? <Text style={styles.sheetSubtitle}>{subtitle}</Text> : null}

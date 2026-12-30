@@ -49,6 +49,7 @@ import { usePlaybackUrl } from '../hooks/usePlaybackUrl';
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo, subscribePictureInPicture, getPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useClockRoom } from "../libs/clockRoom";
 import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive } from "../libs/visualActivity";
 /**
  * Shorts Viewer — full-screen vertical carousel.
@@ -797,6 +798,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   // words over it are white, and nobody could read them on a white backdrop.
   const appTheme = useAppTheme();
   const insets = useSafeAreaInsets();
+  const clockRoom = useClockRoom();
   const scroller = appTheme.theme === "scroller";
   const photoBackdrop = "#000";
   // Clear until its photo is drawn, so the tapped picture under the pager stays
@@ -1228,6 +1230,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       left: boxed ? -picture.left : 0, top: boxed ? -picture.top : 0,
     };
   }, [SCREEN_WIDTH, itemHeight, splitHeight, intrinsicSize, viewerPicture]);
+  // Clips narrower than this fill the screen. Scroller shows them whole, but on
+  // iPhone a phone-shaped one reaches the top, behind the clock.
+  const fillBelow = !scroller ? WIDE_CLIP_ASPECT : clockRoom > 0 ? 0.62 : 0;
   /**
    * The video view sits in the picture rect, not the whole frame. A clip
    * stored sideways with a rotate flag reports its stored wide size to the
@@ -1244,7 +1249,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     // and the mini player drag show the whole picture again.
     const rest = shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value;
     const iw = intrinsicSize.width, ih = intrinsicSize.height;
-    const fill = !shortsWhole && !watch && !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
+    const fill = !shortsWhole && !watch && rest && iw > 0 && ih > 0 && iw / ih < fillBelow;
     const coverScale = fill ? Math.max(SCREEN_WIDTH / iw, frameHeight / ih) : 0;
     const picture = fill
       ? { width: iw * coverScale, height: ih * coverScale, left: (SCREEN_WIDTH - iw * coverScale) / 2, top: (frameHeight - ih * coverScale) / 2 }
@@ -1259,19 +1264,19 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       borderRadius: card ? CLEAN_STAGE_RADIUS / fit : 0,
       transform: [{ translateX: pinchX.value }, { translateY: pinchY.value }, { scale: fit * pinchScale.value }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, intrinsicSize, cleanStage, scroller, viewerPicture, watch, shortsWhole]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, intrinsicSize, cleanStage, fillBelow, viewerPicture, watch, shortsWhole]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
   /** Where videoBoxStyle rests, for the clip to grow into. */
   const restClip = useMemo(() => {
     const { width: iw, height: ih } = intrinsicSize;
-    if (!shortsWhole && !watch && !scroller && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT) {
+    if (!shortsWhole && !watch && iw > 0 && ih > 0 && iw / ih < fillBelow) {
       const cover = Math.max(SCREEN_WIDTH / iw, itemHeight / ih);
       return { width: iw * cover, height: ih * cover, left: (SCREEN_WIDTH - iw * cover) / 2, top: (itemHeight - ih * cover) / 2 };
     }
     const inset = !watch && cleanStage && restPicture.width > CLEAN_STAGE_INSET * 4 ? CLEAN_STAGE_INSET : 0;
     const height = restPicture.width > 0 ? restPicture.height * (1 - inset * 2 / restPicture.width) : 0;
     return { width: restPicture.width - inset * 2, height, left: restPicture.left + inset, top: restPicture.top + (restPicture.height - height) / 2 };
-  }, [intrinsicSize, shortsWhole, watch, scroller, SCREEN_WIDTH, itemHeight, cleanStage, restPicture]);
+  }, [intrinsicSize, shortsWhole, watch, fillBelow, SCREEN_WIDTH, itemHeight, cleanStage, restPicture]);
   // A tiny poster is enough to blur, and cheap to decode for every row.
   const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;
   const miniChromeStyle = useAnimatedStyle(() => ({ opacity: 1 - miniReveal.value }));
@@ -2625,7 +2630,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
    * never saw its press, and the tap hid the buttons instead of going back.
    */
 
-  const topChromeBand = (onFeedMenu ? 0 : insets.top) + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
+  const topChromeBand = (onFeedMenu ? clockRoom : insets.top) + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
 
   // The drag down has already slid the viewer off the bottom. If the route
   // does not go (not focused at that moment, or the pop was refused), an
@@ -3385,7 +3390,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           />
         )}
         {playbackPhase === 'failed' && isActive && <Pressable accessibilityRole="button"
-          accessibilityLabel={t('common.retry')} style={{ position: 'absolute', top: 140, alignSelf: 'center', minHeight: 44, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.7)' }}
+          accessibilityLabel={t('common.retry')} style={{ position: 'absolute', top: 140 + (onFeedMenu ? clockRoom : 0), alignSelf: 'center', minHeight: 44, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.7)' }}
           onPress={() => {
             setIsPausedByUser(false);
             playIfActive();
@@ -4007,6 +4012,7 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
   const { t } = useCopy();
   const navigation = useNavigation<any>();
   const { isLight } = useAppTheme();
+  const clockRoom = useClockRoom();
   const [activityOpen, setActivityOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const LogoMenu: typeof import("../components/Profile/ScrollerProfileDrawer").default | null =
@@ -4020,13 +4026,13 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
   return (
     <>
       {home.following && activityOpen && (
-        <View style={{ position: "absolute", top: EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
+        <View style={{ position: "absolute", top: clockRoom + EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
           zIndex: 24, borderRadius: 16, backgroundColor: isLight ? "#fffffff0" : "#101014df" }}>
           <StoryShelf />
         </View>
       )}
       {LogoMenu && <LogoMenu onClose={() => setMenuOpen(false)} />}
-      <View className="dark-surface" style={railStyles.bar} pointerEvents="box-none">
+      <View className="dark-surface" style={[railStyles.bar, { top: clockRoom }]} pointerEvents="box-none">
         <View style={railStyles.header} pointerEvents="box-none">
           <View style={railStyles.toolbar} pointerEvents="box-none">
             <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
@@ -4082,6 +4088,7 @@ export function ScrollerHome() {
   const { t } = useCopy();
   const { colors } = useAppTheme();
   const { openDrawer } = useDrawerActions();
+  const clockRoom = useClockRoom();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const [panel, setPanel] = useState<ScrollerPanel>(null);
@@ -4188,7 +4195,7 @@ export function ScrollerHome() {
   return (
     <FeedPlaybackActiveContext.Provider value={focused && parentActive && panel !== "filters"}>
       {liveOpen ? <ScrollerLive onClose={closeLive} active={focused && parentActive} /> : (
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, marginTop: -clockRoom }}>
           <GestureDetector gesture={flick}>
             <Reanimated.View key={String(friends) + postType + round} style={{ flex: 1 }}
               entering={enterFrom === "right" ? SlideInRight.duration(280) : enterFrom === "left" ? SlideInLeft.duration(280) : undefined}>
@@ -4259,6 +4266,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const { t: _copy } = _useCopy();
   const downloadVideo = useVideoDownload();
   const mediaInsets = useSafeAreaInsets();
+  const clockRoom = useClockRoom();
   const { t } = useCopy();
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
@@ -5579,7 +5587,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           // Never added or removed while the pager lives: either one rebuilds
           // every slide in it.
           refreshControl={home && Platform.OS === "ios" ? (
-            <RefreshControl refreshing={false} tintColor="#fff" colors={["#000"]}
+            <RefreshControl refreshing={false} tintColor="#fff" colors={["#000"]} progressViewOffset={clockRoom}
               onRefresh={restartHome} />
           ) : undefined}
           ListFooterComponent={renderFooter}
@@ -5624,7 +5632,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         {home ? (
         <LinearGradient
           colors={["rgba(0,0,0,0.55)", "transparent"]}
-          style={styles.topGradient}
+          style={[styles.topGradient, { height: 96 + clockRoom }]}
           pointerEvents="none"
         />
         ) : (

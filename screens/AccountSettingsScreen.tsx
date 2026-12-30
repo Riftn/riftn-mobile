@@ -52,7 +52,7 @@ import {
   SUPPORT_MAIL,
   WEBSITE_LINK,
 } from "../config/links";
-import { IS_APP_STORE_BUILD } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../config/storefront";
 import FreeDmAccessSheet from "../components/Settings/FreeDmAccessSheet";
 import Avatar from "../components/common/Avatar";
 import { getAvatarUrl } from "../libs/misc";
@@ -386,6 +386,19 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
             onPress={() => navigation.navigate(ScreenNames.Creator)}
           />
         </SettingsAnchor>
+        {/* Plans are made on the profile's Subs tab, which people could not find. */}
+        {DIGITAL_PURCHASES_ENABLED ? (
+          <>
+            <Divider />
+            <SettingsAnchor id="subscription-plans">
+              <SettingsLinkRow
+                icon="Star"
+                label={t("monetization.createPlanAction")}
+                onPress={() => navigation.navigate(ScreenNames.Profile, { tab: "subscribers" })}
+              />
+            </SettingsAnchor>
+          </>
+        ) : null}
       </SettingsSection>
 
       <SettingsSection label={t("settings.yourContent")} icon="Film" anchor="your-content">

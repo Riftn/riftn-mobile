@@ -21,4 +21,13 @@ describe("voice room links", () => {
     expect(emitStageDeepLink).not.toHaveBeenCalled();
     expect(mockBrowser).toHaveBeenCalledTimes(1);
   });
+  it("open outside Riftn when the page in the app is stuck, but not on a double tap", async () => {
+    const now = jest.spyOn(Date, "now").mockReturnValue(9e12);
+    mockBrowser.mockResolvedValue({ type: "locked" } as any);
+    await openInApp("https://example.com/a");
+    expect(mockOpenUrl).toHaveBeenCalledWith("https://example.com/a");
+    await openInApp("https://example.com/a");
+    expect(mockOpenUrl).toHaveBeenCalledTimes(1);
+    now.mockRestore();
+  });
 });

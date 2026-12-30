@@ -2,6 +2,7 @@ import React from 'react';
 import { act, render } from '@testing-library/react-native';
 import LiveShortSlide from '../../components/Shorts/LiveShortSlide';
 
+jest.mock('../../libs/clockRoom', () => ({ useClockRoom: () => 0 }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Text: 'Text', Pressable: 'Pressable', StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s } }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));

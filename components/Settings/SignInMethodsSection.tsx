@@ -77,6 +77,8 @@ export function SignInMethodsSection() {
     known.set(address, next);
     setKnown(next);
   };
+  const [unread, setUnread] = useState(false);
+  const [hasEmail, setHasEmail] = useState<boolean | null>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -99,9 +101,10 @@ export function SignInMethodsSection() {
     setAvailable(known.has(address) || null);
     void (async () => {
       const on = await loginMethodsEnabled();
-      const found = on ? await getLoginMethods().catch(() => null) : null;
+      const found = on ? await getLoginMethods().catch(() => undefined) : null;
       if (cancelled) return;
-      if (on) {
+      setUnread(found === undefined);
+      if (on && found !== undefined) {
         known.set(address, found);
         setKnown(found);
       }
@@ -169,7 +172,10 @@ export function SignInMethodsSection() {
   if (available === false) return <EmailSignInSection />;
 
   const active = <Text className="text-theme-neutrals-400 text-sm">{t('settings.signInWays.active')}</Text>;
-  const needsEmail = <Text className="text-theme-neutrals-500 text-sm">{t('settings.signInWays.needsEmail')}</Text>;
+  // Nothing until both answers are in, and nothing when they could not be read.
+  const needsEmail = unread || hasEmail === null ? null : (
+    <Text className="text-theme-neutrals-500 text-sm">{t(hasEmail ? 'settings.signInWays.useEmail' : 'settings.signInWays.needsEmail')}</Text>
+  );
   const phoneHint = codeSent ? null : phoneEntryHint(typed, digits);
   const phoneReady = isValidNationalDigits(digits);
   const telegram = methods?.telegram;
@@ -239,7 +245,7 @@ export function SignInMethodsSection() {
       ) : null}
 
       <Divider />
-      <EmailSignInSection />
+      <EmailSignInSection onEmail={setHasEmail} />
       <Divider />
 
       <SettingsInfoRow

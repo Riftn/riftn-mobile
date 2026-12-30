@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import { KitButton, useKitColors, useSideGap } from "../page/PageKit";
-import { dropFromLists, dropPerson, readWholeView, refreshNetwork, type PeopleView } from "../../hooks/useNetworkPeople";
+import { dropFromLists, dropPerson, readWholeView, refreshNetwork, waitOutBusy, type PeopleView } from "../../hooks/useNetworkPeople";
 import { unfollowUsersBatch } from "../../services/user.service";
 import { reportActionError } from "../../libs/error-feedback";
 import { formatCount } from "../../libs/format-count";
@@ -12,7 +12,8 @@ import { haptic } from "../../libs/haptics";
 import { toastInfo } from "../../libs/toast";
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 
-const BATCH = 25;
+// 50 at a time: a list of thousands stays under the server's limit of 30 calls a minute.
+const BATCH = 50;
 
 export interface CleanUp {
   picked: ReadonlySet<string>;
@@ -68,7 +69,7 @@ export function useFollowingCleanUp(viewer: string | undefined, profile: string,
     try {
       for (let i = 0; i < people.length; i += BATCH) {
         const some = people.slice(i, i + BATCH);
-        const kept = await unfollowUsersBatch(viewer, some);
+        const kept = await waitOutBusy(() => unfollowUsersBatch(viewer, some));
         const gone = some.filter((address) => !kept.includes(address));
         gone.forEach((address) => {
           dropPerson(client, viewer, profile, address, ["following", "friends"]);

@@ -4,6 +4,7 @@ import SafetyHost from '../../components/Safety/SafetyHost';
 import { askBeforeLeaving } from '../../libs/outside-links';
 import { saveWithCare } from '../../libs/file-safety';
 
+let mockGone: (() => void) | undefined;
 const mockCheckLink = jest.fn();
 const mockCheckFile = jest.fn();
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: false }) }));
@@ -33,7 +34,10 @@ jest.mock('../../components/files/FilesParts', () => {
   const { Text, View } = require('react-native');
   return {
     FileBadge: () => null,
-    FilesSheet: ({ visible, title, children }: any) => (visible ? <View><Text>{title}</Text>{children}</View> : null),
+    FilesSheet: ({ visible, title, children, onDismiss }: any) => {
+      mockGone = onDismiss;
+      return visible ? <View><Text>{title}</Text>{children}</View> : null;
+    },
   };
 });
 
@@ -51,7 +55,22 @@ describe('SafetyHost', () => {
     await waitFor(() => screen.getByText('safety.siteNotListed'));
     expect(open).not.toHaveBeenCalled();
     fireEvent.press(screen.getByText('safety.openSite'));
-    await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    // iPhone opens nothing while the sheet is still leaving.
+    await act(async () => { await new Promise((r) => setTimeout(r, 500)); });
+    expect(open).not.toHaveBeenCalled();
+    act(() => mockGone?.());
+    expect(open).toHaveBeenCalledTimes(1);
+    await act(async () => { await new Promise((r) => setTimeout(r, 600)); });
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens it anyway when the sheet never says it is gone', async () => {
+    mockCheckLink.mockResolvedValue(answer('ok'));
+    const open = jest.fn();
+    const screen = render(<SafetyHost />);
+    act(() => { void askBeforeLeaving('https://shop.example/a', open); });
+    fireEvent.press(screen.getByText('safety.openSite'));
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(1), { timeout: 2000 });
   });
 
   it('gives no way through to a dangerous site', async () => {
@@ -83,6 +102,6 @@ describe('SafetyHost', () => {
     act(() => saveWithCare({ name: 'a.zip', check: { state: 'clean', reason: 'archive_program' }, save }));
     expect(screen.getByText('safety.careProgram')).toBeTruthy();
     fireEvent.press(screen.getByText('safety.saveFile'));
-    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 2000 });
   });
 });

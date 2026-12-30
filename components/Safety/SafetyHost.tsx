@@ -11,8 +11,8 @@ import { isRememberedSite, rememberSite } from "../../libs/outside-links";
 import type { SafetyReportTarget } from "../../libs/file-safety";
 import { checkLink } from "../../services/safety.service";
 
-/** iOS opens nothing while a sheet is still sliding away. */
-const afterClose = (run: () => void) => { setTimeout(run, Platform.OS === "ios" ? 400 : 0); };
+/** iOS opens nothing while a sheet is still sliding away, so it waits for the sheet to say it is gone, this long at most. */
+const GONE_BY_MS = 1_000;
 
 const QUICK_CHECK_MS = 1_500;
 const SHOW_BY_MS = 1_500;
@@ -22,6 +22,16 @@ export default function SafetyHost({ nested = false, active = true }: { nested?:
   const [ask, setAsk] = useState<SafetyAsk | null>(null);
   const [open, setOpen] = useState(false);
   const shown = useRef(false);
+  const waiting = useRef<(() => void) | null>(null);
+  const runWaiting = () => {
+    const run = waiting.current;
+    waiting.current = null;
+    run?.();
+  };
+  const afterClose = (run: () => void) => {
+    waiting.current = run;
+    setTimeout(() => { if (waiting.current === run) runWaiting(); }, Platform.OS === "ios" ? GONE_BY_MS : 0);
+  };
 
   useEffect(() => {
     if (!active) { setOpen(false); return; }
@@ -65,11 +75,12 @@ export default function SafetyHost({ nested = false, active = true }: { nested?:
   const FileSheet = (require("./FileSheet") as typeof import("./FileSheet")).default;
   const ReportSheet = (require("./ReportSheet") as typeof import("./ReportSheet")).default;
   const common = { visible: open, onClose: () => setOpen(false), onShow: () => { shown.current = true; } };
+  const onDismiss = Platform.OS === "ios" ? runWaiting : undefined;
   const onReport = (report: SafetyReportTarget) => setAsk({ report });
   if ("link" in ask) {
     const { url, open: go } = ask.link;
-    return <LeaveSheet key={url.href} {...common} url={url} onReport={onReport} onOpen={(always) => { if (always) rememberSite(url); afterClose(go); }} />;
+    return <LeaveSheet key={url.href} {...common} onDismiss={onDismiss} url={url} onReport={onReport} onOpen={(always) => { if (always) rememberSite(url); afterClose(go); }} />;
   }
-  if ("file" in ask) return <FileSheet {...common} file={ask.file} onReport={onReport} onSave={() => afterClose(ask.file.save)} />;
+  if ("file" in ask) return <FileSheet {...common} onDismiss={onDismiss} file={ask.file} onReport={onReport} onSave={() => afterClose(ask.file.save)} />;
   return <ReportSheet {...common} report={ask.report} />;
 }

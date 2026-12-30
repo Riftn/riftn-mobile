@@ -14,11 +14,12 @@ const TRIES = 6;
 const BLOCKED: Record<string, string> = { virus: "safety.blockedVirus", program: "safety.blockedProgram", reported: "safety.blockedReported" };
 const CARE: Record<string, string> = { archive_program: "safety.careProgram", locked_archive: "safety.careLocked", suspicious: "safety.careSuspicious", careful: "safety.careGeneral" };
 
-export default function FileSheet({ file, visible, onClose, onShow, onSave, onReport }: {
+export default function FileSheet({ file, visible, onClose, onShow, onDismiss, onSave, onReport }: {
   file: FileToSave;
   visible: boolean;
   onClose: () => void;
   onShow?: () => void;
+  onDismiss?: () => void;
   onSave: () => void;
   onReport: (report: SafetyReportTarget) => void;
 }) {
@@ -62,7 +63,7 @@ export default function FileSheet({ file, visible, onClose, onShow, onSave, onRe
   const target = file.reportTarget;
 
   return (
-    <FilesSheet visible={visible} onClose={onClose} onShow={onShow} title={t(blocked ? "safety.fileBlocked" : "safety.fileTitle")} subtitle={blocked ? undefined : t("safety.fileBody")}>
+    <FilesSheet visible={visible} onClose={onClose} onShow={onShow} onDismiss={onDismiss} title={t(blocked ? "safety.fileBlocked" : "safety.fileTitle")} subtitle={blocked ? undefined : t("safety.fileBody")}>
       <View testID="file-sheet">
         <View style={[styles.box, { backgroundColor: c.chipBg, borderColor: c.hairline }]}>
           <FileBadge name={file.name} kind="other" />
