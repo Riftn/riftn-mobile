@@ -8,12 +8,14 @@ interface AccountFieldProps {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+  editable?: boolean;
+  onSubmit?: () => void;
 }
 
 const ASK_AFTER_MS = 150;
 
 /** One person, by username or wallet address, with the list an @ opens anywhere else. */
-export function AccountField({ value, onChange, placeholder }: AccountFieldProps) {
+export function AccountField({ value, onChange, placeholder, editable = true, onSubmit }: AccountFieldProps) {
   const [open, setOpen] = useState(false);
   const query = value.trim().replace(/^@/, "").toLowerCase();
   const isAddress = /^0(x|$)/.test(query);
@@ -54,6 +56,9 @@ export function AccountField({ value, onChange, placeholder }: AccountFieldProps
         placeholderTextColor="#71717A"
         autoCapitalize="none"
         autoCorrect={false}
+        editable={editable}
+        onSubmitEditing={onSubmit}
+        returnKeyType={onSubmit ? "send" : undefined}
         className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-3 text-[16px] text-white"
       />
     </View>

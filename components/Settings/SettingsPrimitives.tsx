@@ -21,7 +21,7 @@ import { InSettingsBento, SettingsAnchor } from './SettingsAnchor';
 import { getSettingsHighlight, subscribeSettingsHighlight } from '../../libs/settings-search';
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../../theme/colors';
-import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
+import { headingClass, useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
 import LateArrival from '../common/LateArrival';
 
 /** What an (i) button explains: one paragraph, or several. */
@@ -143,14 +143,15 @@ export const SettingsFieldLabel: React.FC<{ label: string; info?: SettingInfo }>
 export const SectionLabel: React.FC<{ label: string; icon?: IconName }> = ({ label, icon }) => {
   const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
+  const rtl = useRtlRows();
   if (inBento) {
-    return <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{label}</Text>;
+    return <Text className={`${headingClass(rtl)} mb-2`}>{label}</Text>;
   }
   return (
-    <View className="flex-row items-center mb-2 ml-1">
+    <View className={`${rtl ? 'flex-row-reverse mr-1' : 'flex-row ml-1'} items-center mb-2`}>
       {icon ? <Icon name={icon} size={13} color={colors.neutrals[500]} /> : null}
       <Text
-        className={`text-theme-neutrals-500 text-xs font-semibold ${icon ? 'ml-1.5' : ''}`}
+        className={`${rtl ? headingClass(true) : 'text-theme-neutrals-500 text-xs font-semibold'} ${icon ? (rtl ? 'mr-1.5' : 'ml-1.5') : ''}`}
       >
         {label}
       </Text>

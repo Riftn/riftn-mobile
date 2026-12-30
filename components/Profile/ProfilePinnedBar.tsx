@@ -34,7 +34,7 @@ export default function ProfilePinnedBar({ showIdentity = true, badges, name, ha
   const solidTop = useSolidTop();
   const { width } = useWindowDimensions();
   const foreground = skin?.barIconActive ?? colors.foreground;
-  const followLabel = isPending ? t('follow.requested') : isFollowing ? t('filters.following') : t('follow.follow');
+  const followLabel = isPending ? t('follow.requested') : isFollowing ? t('follow.following') : t('follow.follow');
   const [cheer, setCheer] = React.useState(0);
   const disabled = !!(disableFollow || followLoading);
   // Follow sits BAR_INSET inside the pill, so its corner is the pill's minus that inset.

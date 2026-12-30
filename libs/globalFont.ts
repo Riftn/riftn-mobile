@@ -1,6 +1,8 @@
 import { Platform, StyleSheet } from "react-native";
 import { withPistolEmoji } from "./pistolEmoji";
 
+const { readsRtl } = require("./jsx/rtl-text") as { readsRtl: (children: unknown) => boolean };
+
 /**
  * Applies Manrope globally to every Text and TextInput in the app.
  *
@@ -243,20 +245,26 @@ function wrap(jsx: any) {
       const style = props.style;
       const className = props.className;
       const flat = flatStyleOf(style);
-      const injected = flat ? fontStyleFor(flat, className) : null;
+      // Manrope has no Arabic, Hebrew or Persian letters. Named here, those
+      // words fell back to the phone's own typeface without their weight, so a
+      // title looked like the line under it. Unnamed, the phone draws them in
+      // that same typeface at the weight the node asked for.
+      const rtl = !isInput && readsRtl(props.children);
+      const injected = flat && !rtl ? fontStyleFor(flat, className) : null;
       // The injected family adds no size or box of its own, so the node's own
       // flat style answers this as well.
-      const room = flat && injected && !isInput ? descenderRoomFor(flat, className) : null;
+      const room = flat && (injected || (rtl && !flat.fontFamily)) && !isInput ? descenderRoomFor(flat, className) : null;
       // Cap how far the system font size can blow text up. Past ~1.4x the
       // fixed-height pills, badges and buttons clip their labels; below it the
       // setting still does its job. A node that sets its own cap keeps it.
       const needsCap = props.maxFontSizeMultiplier == null;
-      if (injected || needsCap) {
+      if (injected || room || needsCap) {
         // One copy of the props carries every addition.
         props = { ...props };
         // Appended, not prepended: it has to outrank whatever NativeWind derives
         // from `className`, which is the only other thing setting a weight here.
         if (injected) props.style = room ? [[style, injected], room] : [style, injected];
+        else if (room) props.style = [style, room];
         if (needsCap) props.maxFontSizeMultiplier = MAX_FONT_SCALE;
       }
       if (!isInput) props = withPistolEmoji(props);

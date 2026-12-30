@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
+import { isArabic } from "../i18n/arabic-age";
+import { appLocale } from "../libs/date.util";
 
 function timeFormatter(timeZone: unknown) {
   if (typeof timeZone !== "string" || !timeZone) return null;
   try {
+    // "PM GMT+1" lands in the middle of an Arabic line: write the clock in
+    // Arabic there and leave the zone out.
+    if (isArabic(appLocale())) {
+      return new Intl.DateTimeFormat("ar-u-nu-latn", { timeZone, hour: "numeric", minute: "2-digit" });
+    }
     return new Intl.DateTimeFormat(undefined, {
       timeZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
     });
@@ -78,7 +85,7 @@ export function localTimeLine(copy: Copy, time: string, timeZone: unknown): stri
   if (!time) return "";
   const base = copy("profile.localTime", { defaultValue: "Local time {{time}}", time });
   const diff = hoursFromViewer(timeZone);
-  if (diff == null || diff === 0) return base;
+  if (diff == null || diff === 0 || isArabic(appLocale())) return base;
   const hours = Math.abs(diff);
   const gap = diff > 0
     ? copy("profile.localTimeAhead", { defaultValue: "{{hours}} hr ahead", hours })

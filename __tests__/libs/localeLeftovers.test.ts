@@ -89,7 +89,7 @@ const WRONG_SENSE: Record<string, RegExp> = {
   es: /\bmint(ear|ead|eó|éa|eando|eos?)|\bminting\b|monedero|goteo|jugador (cercano|de esquina)/i,
   tr: /darphane|para bas|yemdeki|bulut projeleriniz/i,
   nl: /pepermunt|zwembad|topkipper|zaaigoed|\bgemunt|en kantelen\. Streams/i,
-  ar: /توكن|بقشيش|نعناع(?!ي)|سك العملة/,
+  ar: /بقشيش|نعناع(?!ي)|سك العملة/,
 };
 
 it("gives a word the meaning it has here", () => {
@@ -100,6 +100,22 @@ it("gives a word the meaning it has here", () => {
     }
   }
   expect(found.slice(0, 40)).toEqual([]);
+});
+
+/**
+ * Riftn Tokens are توكنز in Arabic. رمز also means a code, so "4 رمز" read as
+ * four codes (asked for by an Arabic reader on the Requests board, 3dcbbdb5).
+ * A login code, a Token ID and an API token keep رمز.
+ */
+it("calls Tokens توكنز in Arabic, never codes", () => {
+  const english = read("en.json");
+  const found: string[] = [];
+  for (const [key, value] of read("ar.json")) {
+    const source = english.get(key) ?? english.get(key.replace(/_(zero|two|few|many|one)$/, "_other")) ?? "";
+    if (!/\btokens?\b/i.test(source) || /token id|api token|\bcode|native token|NFT|bot token|access token/i.test(source)) continue;
+    if (/رمز|رموز/.test(value)) found.push(`${key}: ${value.slice(0, 60)}`);
+  }
+  expect(found).toEqual([]);
 });
 
 /** One line said "Sie", the next one "du". German speaks to people as "du", everywhere. */

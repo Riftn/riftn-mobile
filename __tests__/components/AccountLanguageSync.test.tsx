@@ -13,10 +13,14 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: mockLang }) }
 jest.mock('../../i18n', () => ({
   isLanguageReady: () => mockReady,
   get languageReady() { return mockReadyPromise; },
+  SUPPORTED_LANGUAGES: [{ code: 'en' }, { code: 'tr' }, { code: 'es' }, { code: 'ar' }],
+  chooseLanguage: (code: string) => mockChoose(code),
 }));
+const mockChoose = jest.fn(async (code: string) => { mockLang.language = code; return { ok: true, needsReload: false }; });
+const mockUser = { walletAddress: '0xABC', preferredLanguage: 'tr' };
 jest.mock('../../context/AuthContext', () => ({
   useAuthState: () => ({ isSignedIn: true }),
-  useUser: () => ({ walletAddress: '0xABC', preferredLanguage: 'tr' }),
+  useUser: () => ({ ...mockUser }),
 }));
 jest.mock('../../services/auth.service', () => ({ AuthService: { updateProfile: (body: { preferredLanguage: string }) => mockUpdate(body) } }));
 
@@ -39,4 +43,24 @@ it('does not report the English the app boots in before the reader language load
   mockLang.language = 'es';
   act(() => tree!.update(<AccountLanguageSync />));
   expect(mockUpdate).toHaveBeenCalledWith({ preferredLanguage: 'es' });
+});
+
+it('gives each account its own language', async () => {
+  mockLang.language = 'en';
+  const show = async () => { await act(async () => { tree!.update(<AccountLanguageSync />); }); };
+  const use = async (walletAddress: string, preferredLanguage: string) => { Object.assign(mockUser, { walletAddress, preferredLanguage }); await show(); };
+  Object.assign(mockUser, { walletAddress: '0xA1', preferredLanguage: 'en' });
+  await act(async () => { tree = create(<AccountLanguageSync />); });
+
+  // The second account is read in Arabic, by its own pick.
+  await use('0xA2', 'en');
+  mockLang.language = 'ar';
+  await show();
+  expect(mockChoose).not.toHaveBeenCalled();
+
+  await use('0xA1', 'en');
+  expect(mockChoose).toHaveBeenLastCalledWith('en');
+  await use('0xA2', 'ar');
+  expect(mockChoose).toHaveBeenLastCalledWith('ar');
+  expect(mockLang.language).toBe('ar');
 });

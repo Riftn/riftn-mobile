@@ -73,4 +73,10 @@ function rtlTextProps(type, props) {
   return { ...props, style: props.style ? [props.style, RTL_STYLE] : RTL_STYLE };
 }
 
-module.exports = { rtlTextProps, startsRtl };
+/** Whether these children read right to left, decided by their first letter. */
+function readsRtl(children) {
+  const str = firstString(children, 0);
+  return !!str && startsRtl(str);
+}
+
+module.exports = { rtlTextProps, startsRtl, readsRtl };

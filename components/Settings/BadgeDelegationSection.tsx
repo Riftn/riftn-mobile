@@ -21,7 +21,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  */
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Image, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import Icon from '../ui/Icon';
 import { SettingsSection, Divider, SettingsToggleRow } from './SettingsPrimitives';
 import {
@@ -32,6 +32,7 @@ import {
 } from '../../hooks/useBadgeDelegations';
 import { badgeImageFor } from '../../libs';
 import { usePersonName } from '../../hooks/usePersonName';
+import { AccountField } from '../common/AccountField';
 import type { DelegationEntry } from '../../services/badge-delegation.service';
 
 const TierBadge: React.FC<{ tier: string }> = ({ tier }) => {
@@ -196,26 +197,21 @@ const BadgeDelegationSection: React.FC = () => {
       {data.grantableTier ? (
         <>
           <Divider />
-          <View className="px-4 py-3 flex-row items-center">
-            <TextInput
-              value={recipient}
-              onChangeText={setRecipient}
-              placeholder={t('settings.badgeDelegationPlaceholder')}
-              placeholderTextColor="#52525b"
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={canGrant && !grant.isPending}
-              onSubmitEditing={submit}
-              returnKeyType="send"
-              className={`flex-1 mr-2 px-3 py-2.5 rounded-[12px] border border-white/10 bg-white/5 text-white text-sm ${
- canGrant ? '' : 'opacity-40'
- }`}
-            />
+          <View className="px-4 py-3 flex-row items-end">
+            <View className={`flex-1 mr-2 ${canGrant ? '' : 'opacity-40'}`}>
+              <AccountField
+                value={recipient}
+                onChange={setRecipient}
+                placeholder={t('settings.badgeDelegationPlaceholder')}
+                editable={canGrant && !grant.isPending}
+                onSubmit={submit}
+              />
+            </View>
             <TouchableOpacity
               onPress={submit}
               disabled={!canSubmit}
               activeOpacity={0.7}
-              className={`px-4 py-2.5 rounded-[10px] bg-white ${
+              className={`px-4 h-[46px] justify-center rounded-[10px] bg-white ${
                 !canSubmit ? 'opacity-50' : ''
               }`}
             >

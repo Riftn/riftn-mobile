@@ -62,7 +62,7 @@ import {
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
 import { SettingsLinkRow, SettingsOptionModal, SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
-import { useRtlRows } from '../libs/rtl-rows';
+import { headingClass, onwardChevron, useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('NotificationSettings');
 
@@ -107,6 +107,7 @@ type TypeRowProps = {
 
 /** In-app and push line up in two columns; the words sit once above them. */
 const switchColumn = { width: 62, alignItems: 'flex-end' } as const;
+const switchColumnRtl = { width: 62, alignItems: 'flex-start' } as const;
 /** A word over a switch: as wide as the switch, centred on it. */
 const switchWord = { width: 46, alignItems: 'center' } as const;
 
@@ -115,15 +116,16 @@ const TypeRow: React.FC<TypeRowProps> = ({
 }) => {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const rtl = useRtlRows();
   const inAppLabel = t('settings.notifInApp');
   const pushLabel = t('settings.notifPush');
   return (
-    <View className="min-h-[46px] px-4 py-2 flex-row items-center">
-      <View className="mr-3 w-5 h-5 items-center justify-center">
+    <View className={`min-h-[46px] px-4 py-2 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}>
+      <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>
         <Icon name={config.icon} size={20} color={colors.neutrals[500]} />
       </View>
       <Text className="flex-1 text-base leading-5 font-medium text-white">{config.label}</Text>
-      <View style={switchColumn}>
+      <View style={rtl ? switchColumnRtl : switchColumn}>
         <CustomSwitch
           value={inAppDisabled ? false : inAppValue}
           onValueChange={onInAppToggle}
@@ -131,7 +133,7 @@ const TypeRow: React.FC<TypeRowProps> = ({
           accessibilityLabel={`${config.label}, ${inAppLabel}`}
         />
       </View>
-      <View style={switchColumn}>
+      <View style={rtl ? switchColumnRtl : switchColumn}>
         <CustomSwitch
           value={pushDisabled ? false : pushValue}
           onValueChange={onPushToggle}
@@ -473,23 +475,23 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         {!pushPermissionGranted && (
           <TouchableOpacity
             onPress={openSystemSettings}
-            className="mt-4 py-3 flex-row items-center"
+            className={`mt-4 py-3 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}
             style={openRow}
           >
-            <View className="mr-3 w-5 items-center justify-center">
+            <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 items-center justify-center`}>
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1">
               <Text className="text-white/80 text-sm font-semibold">{t('settings.pushNotificationsDisabled')}</Text>
               <Text className="text-white/80 text-xs mt-0.5">{t('settings.tapEnableSystemSettings')}</Text>
             </View>
-            <Icon name="ChevronRight" size={18} color="#D4D4D8" />
+            <Icon name={onwardChevron(rtl)} size={18} color="#D4D4D8" />
           </TouchableOpacity>
         )}
 
         {pushUnreachable && (
-          <View className="mt-4 py-3 flex-row items-center" style={openRow}>
-            <View className="mr-3 w-5 items-center justify-center">
+          <View className={`mt-4 py-3 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`} style={openRow}>
+            <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 items-center justify-center`}>
               <Icon name="BellOff" size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1">
@@ -501,7 +503,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
 
         <SettingsAnchor id="master-controls">
           <View className="mt-4">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.masterControls')}</Text>
+            <Text className={`${headingClass(rtl)} mb-2`}>{t('settings.masterControls')}</Text>
             <View className="-mx-4">
               <SettingsToggleRow
                 icon="Bell"
@@ -536,9 +538,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 a toggle that turns on over a channel that cannot deliver is
                 worse than one that will not turn on.
               */}
-              <View className="min-h-[46px] px-4 py-2 flex-row items-center justify-between">
+              <View className={`min-h-[46px] px-4 py-2 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center justify-between`}>
                 <TouchableOpacity
-                  className="flex-row items-center flex-1 pr-3"
+                  className={`${rtl ? 'flex-row-reverse pl-3' : 'flex-row pr-3'} items-center flex-1`}
                   activeOpacity={0.7}
                   onPress={() => setSmsSheetOpen(true)}
                 >
@@ -587,11 +589,11 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
         {CATEGORIES.map(category => (
           <SettingsAnchor key={category.key} id={'notify-' + category.key}>
             <View className="mt-6">
-              <View className="flex-row items-center mb-2">
-                <Text className="text-theme-neutrals-400 text-sm font-medium">{category.label}</Text>
+              <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center mb-2`}>
+                <Text className={`${headingClass(rtl)}`}>{category.label}</Text>
                 <View className="flex-1" />
-                <View style={switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View></View>
-                <View style={switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View></View>
+                <View style={rtl ? switchColumnRtl : switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View></View>
+                <View style={rtl ? switchColumnRtl : switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View></View>
               </View>
               <View className="-mx-4">
                 {typesByCategory[category.key]?.map(type => (
@@ -639,7 +641,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
 
         <SettingsAnchor id="chat">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.chatSection')}</Text>
+            <Text className={`${headingClass(rtl)} mb-2`}>{t('settings.chatSection')}</Text>
             <View className="-mx-4">
               <SettingsToggleRow
                 icon="MessagesSquare"
@@ -694,7 +696,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               />
               {prefs.quietHours?.enabled && prefs.pushEnabled && (
                 <View className="px-4 py-3">
-                  <View className="flex-row items-center justify-between">
+                  <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center justify-between`}>
                     <View className="flex-1">
                       <Text className="text-theme-neutrals-400 text-xs mb-1">{t('settings.quietHoursFrom')}</Text>
                       <TouchableOpacity
@@ -706,7 +708,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                       </TouchableOpacity>
                     </View>
                     <View className="px-4">
-                      <Icon name="ArrowRight" size={16} color="#6b7280" />
+                      <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={16} color="#6b7280" />
                     </View>
                     <View className="flex-1">
                       <Text className="text-theme-neutrals-400 text-xs mb-1">{t('settings.quietHoursTo')}</Text>
@@ -731,12 +733,12 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             Filtered notifications row here. */}
         <SettingsAnchor id="notification-filters">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-1">{t('notificationFilters.title')}</Text>
+            <Text className={`${headingClass(rtl)} mb-1`}>{t('notificationFilters.title')}</Text>
             <Text className="text-theme-neutrals-500 text-xs mb-2">{t('notificationFilters.description')}</Text>
             {(['notFollowing', 'notFollowers', 'newAccounts'] as const).map((key) => (
               <View key={key} className="py-2">
                 <Text className="text-white text-base mb-2">{t(`notificationFilters.${key}`)}</Text>
-                <View className="flex-row flex-wrap">
+                <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} flex-wrap`}>
                   {(['accept', 'filter', 'drop'] as const).map((value) => {
                     const selected = (prefs.policy?.[key] ?? 'accept') === value;
                     return (
@@ -745,7 +747,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                         onPress={() => updatePrefs({ policy: { ...(prefs.policy ?? {}), [key]: value } })}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
-                        className={`mr-2 mb-1 rounded-lg px-3 py-1.5 ${selected ? 'bg-white' : 'bg-white/10'}`}
+                        className={`${rtl ? 'ml-2' : 'mr-2'} mb-1 rounded-lg px-3 py-1.5 ${selected ? 'bg-white' : 'bg-white/10'}`}
                       >
                         <Text className={`text-xs ${selected ? 'text-black font-medium' : 'text-white font-medium'}`}>
                           {t(`notificationFilters.${value}`)}
