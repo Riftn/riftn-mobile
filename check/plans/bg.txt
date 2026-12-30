@@ -1,3 +1,4 @@
+home|
 profile|dehub://maldoteth
-publicchat|dehub://app/public-chat
 live|dehub://app/live
+publicchat|dehub://app/public-chat
