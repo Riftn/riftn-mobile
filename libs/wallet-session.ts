@@ -43,6 +43,13 @@ const sessions = new Map<string, Session>();
 const inflight = new Map<string, Promise<Session | null>>();
 const failedAt = new Map<string, number>();
 const lastFailure = new Map<string, MintFailure>();
+const retryDelays = new Map<string, number>();
+
+function resetRetry(wallet: string) {
+  failedAt.delete(wallet);
+  lastFailure.delete(wallet);
+  retryDelays.delete(wallet);
+}
 let loaded: Promise<void> | null = null;
 
 function load(): Promise<void> {
@@ -108,8 +115,8 @@ function ensure(wallet: string, baseFetch: typeof fetch): Promise<Session | null
   const failed = failedAt.get(wallet);
   const cached = sessions.get(wallet);
   const usable = () => cached && cached.expiresAt - 30_000 > Date.now() ? cached : null;
-  const backoff = lastFailure.get(wallet)?.reason === 'timeout' ? 3_000 : RETRY_AFTER_MS;
-  if (failed && Date.now() - failed < backoff) return Promise.resolve(usable());
+  const backoff = lastFailure.get(wallet)?.reason === 'timeout' ? 3_000 : retryDelays.get(wallet) ?? RETRY_AFTER_MS;
+  if (failed !== undefined && Date.now() - failed < backoff) return Promise.resolve(usable());
   let pending = inflight.get(wallet);
   if (!pending) {
     // Bound the shared mint itself so one stalled request cannot trap every retry.
@@ -117,6 +124,7 @@ function ensure(wallet: string, baseFetch: typeof fetch): Promise<Session | null
       .then((session) => {
         if (session === TIMED_OUT) throw new MintError('timeout', `no session within ${FIRST_WAIT_MS}ms`);
         if (!session || !(session.expiresAt - 30_000 > Date.now())) throw new MintError('mint_error', 'invalid session expiry');
+        resetRetry(wallet);
         sessions.set(wallet, session);
         save();
         return session;
@@ -128,7 +136,16 @@ function ensure(wallet: string, baseFetch: typeof fetch): Promise<Session | null
         return null;
       })
       .then((s) => {
-        if (!s) failedAt.set(wallet, Date.now());
+        if (!s) {
+          failedAt.set(wallet, Date.now());
+          const failure = lastFailure.get(wallet);
+          if (failure?.reason === 'mint_error' && /^(404\b|response carried no session$)/.test(failure.detail)) {
+            const delay = Math.min(4 * RETRY_AFTER_MS, (retryDelays.get(wallet) ?? RETRY_AFTER_MS / 2) * 2);
+            retryDelays.set(wallet, delay);
+          } else {
+            retryDelays.delete(wallet);
+          }
+        }
         inflight.delete(wallet);
         return s ?? usable();
       });
@@ -145,7 +162,7 @@ function ensure(wallet: string, baseFetch: typeof fetch): Promise<Session | null
 export async function retryWalletSession(wallet: string): Promise<UnsignedReason | null> {
   const w = wallet.toLowerCase();
   await load();
-  failedAt.delete(w);
+  resetRetry(w);
   const session = await ensure(w, fetch);
   if (session && session.expiresAt - 30_000 > Date.now()) return null;
   return lastFailure.get(w)?.reason ?? "mint_error";
