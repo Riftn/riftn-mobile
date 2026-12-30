@@ -171,7 +171,7 @@ true;
  * `onLoadEnd` rather than left to run behind a game already showing its own
  * progress. Kept deliberately short (tau 6s in the registry) for that reason.
  */
-function useBootProgress(ready: boolean, tauMs: number) {
+function useBootProgress(ready: boolean, tauMs: number | null) {
   const [pct, setPct] = useState(FLOOR);
   const [showBoot, setShowBoot] = useState(true);
   // One start stamp for the life of the overlay. Deriving it from state would
@@ -180,7 +180,7 @@ function useBootProgress(ready: boolean, tauMs: number) {
   if (startedRef.current === 0) startedRef.current = Date.now();
 
   useEffect(() => {
-    if (ready) return;
+    if (ready || tauMs === null) return;
     const id = setInterval(() => {
       const t = Date.now() - startedRef.current;
       const eased = 1 - Math.exp(-t / tauMs);
@@ -193,16 +193,16 @@ function useBootProgress(ready: boolean, tauMs: number) {
   }, [ready, tauMs]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || tauMs === null) return;
     setPct(100);
     // The fill is mid-transition when this fires, so the panel stays put long
     // enough for it to arrive. Without the hold the readout vanishes at 90-odd
     // percent and the load looks abandoned rather than finished.
     const id = setTimeout(() => setShowBoot(false), SETTLE_MS);
     return () => clearTimeout(id);
-  }, [ready]);
+  }, [ready, tauMs]);
 
-  return { pct, showBoot, dismiss: useCallback(() => setShowBoot(false), []) };
+  return { pct, showBoot: tauMs !== null && showBoot, dismiss: useCallback(() => setShowBoot(false), []) };
 }
 
 const NotInTheArcade = ({ slug, onBack }: { slug?: string; onBack: () => void }) => {
@@ -289,7 +289,7 @@ const ArcadeGameScreen = () => {
     setFault("");
     setAttempt((n) => n + 1);
   }, []);
-  const { pct, showBoot, dismiss } = useBootProgress(ready || failed || inLobby, game?.bootTauMs ?? 8000);
+  const { pct, showBoot, dismiss } = useBootProgress(ready || failed || inLobby, game?.bootTauMs ?? null);
 
   // react-native-webview never pauses the Android WebView on host pause, so a
   // backgrounded game kept its own loop, WebAudio and GL burning CPU in a

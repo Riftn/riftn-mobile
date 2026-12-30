@@ -98,9 +98,9 @@ export interface ArcadeGame {
   url: string;
   /**
    * Time constant for the modelled progress bar, in ms. Progress passes 63% at
-   * tau and 86% at 2x tau; it is a shape, not a measurement.
+   * tau and 86% at 2x tau. Use null when the game draws its own progress.
    */
-  bootTauMs: number;
+  bootTauMs: number | null;
   /**
    * The game can be played against other signed-in people. The player then
    * sees a lobby first and the screen carries the room's messages to the page:
@@ -197,7 +197,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     art: 'https://riftn.com/arcade/home-for-christmas.webp',
     artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
     credit: { name: 'Home for Christmas', author: 'Riftn', url: 'https://riftn.com/arcade/home-for-christmas', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
-    bootTauMs: 1500,
+    bootTauMs: null,
     // `app` keeps the game's top row below this screen's own buttons.
     url: 'https://riftn.com/home-for-christmas-game/index.html?app=1',
   },
