@@ -1587,30 +1587,30 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const savingPosts = useRef(new Set<string>());
   const handleSavePress = useCallback(() => {
     requireAuth?.(() => {
-      const requestKey = userAddress + ':' + tokenId;
+      const generation = engagementGeneration();
+      const requestKey = generation + ':' + userAddress + ':' + tokenId;
       if (tokenId == null || savingPosts.current.has(requestKey)) return;
       savingPosts.current.add(requestKey);
       const wasSaved = saved;
       const willBeSaved = !wasSaved;
       applyEngagement(engagementKey, { isSaved: willBeSaved });
-      if (tokenId != null) {
-        const rollback = () => {
-          revertEngagement(engagementKey, { isSaved: wasSaved });
-          toastError(t("feedCard.saveFailed"));
-        };
-        savePost(Number(tokenId), willBeSaved)
-          .then((res) => {
-            if (isFailedResponse(res)) {
-              rollback();
-              return;
-            }
-            if (willBeSaved) {
-              toastWithAction("success", t("toasts.saved_to_bookmarks"), t("addToFolder.title"), () => setShowAddToFolder(true));
-            }
-          })
-          .catch(rollback)
-          .finally(() => savingPosts.current.delete(requestKey));
-      }
+      const rollback = () => {
+        if (generation !== engagementGeneration()) return;
+        revertEngagement(engagementKey, { isSaved: wasSaved });
+        toastError(t("feedCard.saveFailed"));
+      };
+      savePost(Number(tokenId), willBeSaved)
+        .then((res) => {
+          if (generation !== engagementGeneration()) return;
+          if (isFailedResponse(res)) return rollback();
+          if (willBeSaved) {
+            toastWithAction("success", t("toasts.saved_to_bookmarks"), t("addToFolder.title"), () => {
+              if (generation === engagementGeneration()) setShowAddToFolder(true);
+            });
+          }
+        })
+        .catch(rollback)
+        .finally(() => savingPosts.current.delete(requestKey));
     });
   }, [tokenId, userAddress, saved, engagementKey, requireAuth, setShowAddToFolder, t]);
 
