@@ -35,6 +35,7 @@ while IFS='|' read -r NAME URL; do
   snap a; sleep 10; snap b; python3 diff.py a b 10 "$NAME front" | tee -a shots/cpu.txt
   $A input keyevent 3; sleep 50
   snap a; sleep 45; snap b; python3 diff.py a b 45 "$NAME BACK " | tee -a shots/cpu.txt
+  P=$($A pidof $PKG | tr -d '\r'); $A am profile start --sampling 1000 $P /data/local/tmp/$NAME.trace; sleep 12; $A am profile stop $P; sleep 4; adb pull /data/local/tmp/$NAME.trace shots/ | tail -1
   $A "dumpsys activity $PKG/.MainActivity" | grep -E "ExpoImage" > shots/$NAME-views.txt
   $A "dumpsys activity processes $PKG | grep -m3 -E 'curProcState|oom adj|mCurRawAdj'" >> shots/state.txt
   $A am start -n $PKG/.MainActivity >/dev/null; sleep 6; snap a; sleep 10; snap b; python3 diff.py a b 10 "$NAME again" | tee -a shots/cpu.txt
