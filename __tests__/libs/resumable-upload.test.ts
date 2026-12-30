@@ -320,6 +320,14 @@ it('leaves an API without the endpoint to the old upload', async () => {
   await expect(upload()).rejects.toBeInstanceOf(ResumableUnsupportedError);
 });
 
+it('preserves the uploaded bytes on a temporary 429 at completion', async () => {
+  putFile(1000);
+  mockServer.finishStatus = 429;
+  await expect(upload()).rejects.toMatchObject({ status: 429 });
+  expect(mockServer.held).toBe(1000);
+  expect(mockServer.requests.some((r) => r.method === 'DELETE')).toBe(false);
+});
+
 it('passes a refusal of the finished file through with its status', async () => {
   putFile(1000);
   mockServer.finishStatus = 400;
