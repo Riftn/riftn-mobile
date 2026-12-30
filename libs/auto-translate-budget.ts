@@ -17,15 +17,18 @@
 import { storage } from './storage';
 
 export const AUTO_TRANSLATE_HOURLY_BUDGET = 150;
+/** Chat lines count on their own, so a long feed never leaves a chat untranslated. */
+export const CHAT_TRANSLATE_HOURLY_BUDGET = 300;
 const WINDOW_MS = 60 * 60 * 1000;
 const KEY = 'riftn-auto-translate-budget';
+const CHAT_KEY = 'riftn-auto-translate-budget-chat';
 
-let memory: number[] = [];
+const memory: Record<string, number[]> = {};
 
-function read(now: number): number[] {
-  let stamps = memory;
+function read(key: string, now: number): number[] {
+  let stamps = memory[key] ?? [];
   try {
-    const raw = storage.getString(KEY);
+    const raw = storage.getString(key);
     if (raw) stamps = JSON.parse(raw);
   } catch {
     // Storage unavailable: the in-memory copy still limits this session.
@@ -34,16 +37,17 @@ function read(now: number): number[] {
 }
 
 /** Claims one automatic translation. False once this hour's budget is spent. */
-export function takeAutoTranslateSlot(now = Date.now()): boolean {
-  const stamps = read(now);
-  if (stamps.length >= AUTO_TRANSLATE_HOURLY_BUDGET) {
-    memory = stamps;
+export function takeAutoTranslateSlot(now = Date.now(), chat = false): boolean {
+  const key = chat ? CHAT_KEY : KEY;
+  const stamps = read(key, now);
+  if (stamps.length >= (chat ? CHAT_TRANSLATE_HOURLY_BUDGET : AUTO_TRANSLATE_HOURLY_BUDGET)) {
+    memory[key] = stamps;
     return false;
   }
   stamps.push(now);
-  memory = stamps;
+  memory[key] = stamps;
   try {
-    storage.set(KEY, JSON.stringify(stamps));
+    storage.set(key, JSON.stringify(stamps));
   } catch {
     // Not persisted; the in-memory copy still counts.
   }
@@ -52,6 +56,7 @@ export function takeAutoTranslateSlot(now = Date.now()): boolean {
 
 /** Tests only. */
 export function __resetAutoTranslateBudget() {
-  memory = [];
-  try { storage.delete(KEY); } catch { /* ignore */ }
+  delete memory[KEY];
+  delete memory[CHAT_KEY];
+  try { storage.delete(KEY); storage.delete(CHAT_KEY); } catch { /* ignore */ }
 }

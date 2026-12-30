@@ -104,3 +104,17 @@ describe('libs/auto-translate-queue', () => {
     expect(later).toHaveBeenCalled();
   });
 });
+
+it('runs chat lines before posts, the newest line first', () => {
+  jest.useFakeTimers();
+  __resetAutoTranslateQueue();
+  const order: string[] = [];
+  const job = (name: string) => () => { order.push(name); return new Promise<void>(() => {}); };
+  queueAutoTranslate(job('post'));
+  queueAutoTranslate(job('older line'), true);
+  queueAutoTranslate(job('newest line'), true);
+  jest.advanceTimersByTime(IDLE_MS);
+  expect(order.slice(0, 2)).toEqual(['newest line', 'older line']);
+  __resetAutoTranslateQueue();
+  jest.useRealTimers();
+});

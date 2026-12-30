@@ -24,15 +24,21 @@ import { isAnyListScrolling, subscribeListsIdle } from './scrollActivity';
 
 /** Matches web's AUTO_TRANSLATE_CONCURRENCY. */
 const AUTO_TRANSLATE_CONCURRENCY = 3;
+/** A chat is read as it arrives, so its lines may use two more. */
+const CHAT_TRANSLATE_CONCURRENCY = 5;
+/** Waits before a line that failed is asked for again; after these it stays as written. */
+export const AUTO_RETRY_WAITS = [4000, 20000, 60000];
 
-type QueuedJob = { run: () => Promise<unknown>; cancelled: boolean };
+type QueuedJob = { run: () => Promise<unknown>; cancelled: boolean; chat: boolean };
 
 const queue: QueuedJob[] = [];
 let inFlight = 0;
 let drainScheduled = false;
 let stopWaiting: (() => void) | undefined;
 
-function whenIdle(cb: () => void): void {
+const hasRoom = () => inFlight < (queue[0]?.chat ? CHAT_TRANSLATE_CONCURRENCY : AUTO_TRANSLATE_CONCURRENCY);
+
+function whenIdle(cb: () => void, timeout: number): void {
   // Guarded rather than called directly: InteractionManager is absent under
   // Jest's react-native mock, and a scheduler that throws on import would take
   // the feed down with it. Called as a method, not a detached reference, so a
@@ -48,7 +54,7 @@ function whenIdle(cb: () => void): void {
       cb();
     };
     manager.runAfterInteractions(once);
-    setTimeout(once, 2000);
+    setTimeout(once, timeout);
     return;
   }
   setTimeout(cb, 200);
@@ -56,7 +62,7 @@ function whenIdle(cb: () => void): void {
 
 function drain(): void {
   if (drainScheduled) return;
-  if (inFlight >= AUTO_TRANSLATE_CONCURRENCY || queue.length === 0) return;
+  if (queue.length === 0 || !hasRoom()) return;
 
   drainScheduled = true;
   whenIdle(() => {
@@ -72,7 +78,7 @@ function drain(): void {
       return;
     }
     drainScheduled = false;
-    while (inFlight < AUTO_TRANSLATE_CONCURRENCY) {
+    while (hasRoom()) {
       const job = queue.shift();
       if (!job) break;
       // Cards scroll out of an infinite feed faster than a queue drains; a job
@@ -88,17 +94,19 @@ function drain(): void {
         });
     }
     if (queue.length > 0) drain();
-  });
+  }, queue[0].chat ? 300 : 2000);
 }
 
 /**
- * Queue an auto-translation.
+ * Queue an auto-translation. Chat lines go first, the newest before the older
+ * ones: that is the line being read.
  *
  * @returns a cancel function to call on unmount.
  */
-export function queueAutoTranslate(run: () => Promise<unknown>): () => void {
-  const job: QueuedJob = { run, cancelled: false };
-  queue.push(job);
+export function queueAutoTranslate(run: () => Promise<unknown>, chat = false): () => void {
+  const job: QueuedJob = { run, cancelled: false, chat };
+  if (chat) queue.unshift(job);
+  else queue.push(job);
   drain();
   return () => {
     job.cancelled = true;

@@ -1,11 +1,11 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useCallback, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useMemo, useEffect, useState, useSyncExternalStore } from 'react';
 import { translateArticleLines } from '../libs/article-translation';
-import { translateText, getUserLanguage } from '../services/translation.service';
+import { hasTranslation, translateText, getUserLanguage } from '../services/translation.service';
 import { normalizeLanguageCode } from '../i18n/language-code';
 import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, subscribeAutoTranslate } from '../libs/auto-translate-setting';
 import { ensureAiConsent, hasAiConsent } from '../libs/ai-consent';
-import { queueAutoTranslate } from '../libs/auto-translate-queue';
+import { AUTO_RETRY_WAITS, queueAutoTranslate } from '../libs/auto-translate-queue';
 import { takeAutoTranslateSlot } from '../libs/auto-translate-budget';
 import { chatLineIsForeign } from '../libs/chat-language-hint';
 import { getReadLanguages, guessTextLanguage, isOwnLanguage, isReadLanguage, subscribeReadLanguages } from '../libs/read-languages';
@@ -174,7 +174,8 @@ export function useTranslation(
    *   were only scrolling past.
    */
   const runTranslate = useCallback(
-    async (silent: boolean) => {
+    // Resolves to false when the request failed and may be tried again.
+    async (silent: boolean): Promise<void | false> => {
       if (inFlightRef.current || isTranslatedRef.current || (silent && texts.article)) return;
       const gen = genRef.current;
       // A tap asks for permission to use third-party AI (App Store build);
@@ -271,6 +272,7 @@ export function useTranslation(
           dismissToast(toastId);
           toastError(_copy("copy.b9725da1e57f", { defaultValue: "Translation failed. Try again." }));
         }
+        return false;
       } finally {
         // After a reset the flag already belongs to the next post's request.
         if (current()) {
@@ -333,6 +335,10 @@ export function useTranslation(
   // Fires once per (text, language) rather than per render, and a reader who
   // has pressed "show original" is not overridden. A queued job is only marked
   // done when it starts, so cancelling a wait does not lose the translation.
+  const [retry, setRetry] = useState(0);
+  const failsRef = useRef({ key: '', count: 0 });
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(retryTimerRef.current), [translationKey]);
   const runRef = useRef(runTranslate);
   useEffect(() => {
     runRef.current = runTranslate;
@@ -373,14 +379,35 @@ export function useTranslation(
       return;
     }
 
+    // Already on the phone: no request, so no wait and no turn taken.
+    const lines = Object.values(texts).filter((line) => line?.trim());
+    if (lines.every((line) => hasTranslation(line, targetLang, { isPublic, isChat }))) {
+      autoDoneRef.current = key;
+      void runRef.current(true);
+      return;
+    }
+
     return queueAutoTranslate(() => {
       if (autoDoneRef.current === key || !autoTranslateEnabled()) return Promise.resolve();
+      if (failsRef.current.key !== key) failsRef.current = { key, count: 0 };
       // Hourly per-device cap on unasked-for translations (libs/auto-translate-budget).
-      if (!takeAutoTranslateSlot()) return Promise.resolve();
+      if (!failsRef.current.count && !takeAutoTranslateSlot(Date.now(), isChat)) return Promise.resolve();
       autoDoneRef.current = key;
-      return runRef.current(true);
-    });
-  }, [translationKey, targetLang, hasEnoughText, auto, autoEnabled, reliableBackendLang, combinedProse, resetKey, readLanguages, skipLang]);
+      return runRef.current(true).then((done) => {
+        // One failed request used to leave the line as written for good.
+        if (done !== false || autoDoneRef.current !== key || failsRef.current.key !== key) return;
+        const wait = AUTO_RETRY_WAITS[failsRef.current.count];
+        if (!wait) return;
+        failsRef.current.count += 1;
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = setTimeout(() => {
+          if (autoDoneRef.current !== key) return;
+          autoDoneRef.current = null;
+          setRetry((n) => n + 1);
+        }, wait);
+      });
+    }, isChat);
+  }, [translationKey, targetLang, hasEnoughText, auto, autoEnabled, reliableBackendLang, combinedProse, resetKey, readLanguages, skipLang, isChat, isPublic, retry]);
 
   // "Don't translate <language>" (or the settings list) took this text's
   // language: lines on screen in it go back to the original at once.
