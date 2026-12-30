@@ -10,6 +10,23 @@ export interface StoredSignatureMeta {
   challengeId?: string;
 }
 
+/**
+ * The session's own wallet when nothing has been opened yet. It is kept out of
+ * the registry until it signs once, so a network change right after opening the
+ * app found no wallet at all and failed. It asks for the unlock by itself.
+ */
+async function sessionWallet(address: string): Promise<any | null> {
+  try {
+    // Loaded when needed: the adapter's own imports lead back here.
+    const { createAuthAdapter } = require('../services/auth/authAdapter') as typeof import('../services/auth/authAdapter');
+    const wallet = await createAuthAdapter().getProvider();
+    const accounts = await wallet?.request?.({ method: 'eth_accounts' });
+    return String(accounts?.[0] ?? '').toLowerCase() === address.toLowerCase() ? wallet : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getOrCreateAuthSignature(
   address: string,
   provider?: any,
@@ -21,7 +38,7 @@ export async function getOrCreateAuthSignature(
   const { timestamp, message, challengeId } = await fetchWalletChallenge(address, chainId, purpose);
   const encodedMessage = utils.hexlify(utils.toUtf8Bytes(message));
   // Prefer an injected EIP-1193 provider if available
-  const injected = provider || getSigningProvider();
+  const injected = provider || getSigningProvider() || await sessionWallet(address);
   if (!injected || typeof injected.request !== "function") {
     throw new Error("No signing provider available");
   }

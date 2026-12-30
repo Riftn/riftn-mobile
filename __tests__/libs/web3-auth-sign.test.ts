@@ -12,6 +12,22 @@ jest.mock('../../libs/wallet-challenge', () => ({
   })),
 }));
 
+const mockGetProvider = jest.fn();
+jest.mock('../../services/auth/authAdapter', () => ({ createAuthAdapter: () => ({ getProvider: mockGetProvider }) }));
+
+describe('signing before the wallet was opened', () => {
+  const address = '0x1111111111111111111111111111111111111111';
+  const wallet = (account: string) => ({ request: jest.fn(async ({ method }: { method: string }) => (method === 'eth_accounts' ? [account] : '0xvalidsignature')) });
+  it("asks the session's own wallet, as after a network change on a fresh start", async () => {
+    mockGetProvider.mockResolvedValue(wallet(address));
+    await expect(getOrCreateAuthSignature(address)).resolves.toMatchObject({ signature: '0xvalidsignature' });
+  });
+  it('never signs with a wallet of another account', async () => {
+    mockGetProvider.mockResolvedValue(wallet('0x2222222222222222222222222222222222222222'));
+    await expect(getOrCreateAuthSignature(address)).rejects.toThrow('No signing provider available');
+  });
+});
+
 describe('external wallet signing recovery', () => {
   afterEach(() => jest.useRealTimers());
   const address = '0x1111111111111111111111111111111111111111';

@@ -288,9 +288,16 @@ function newestPackVersion(signal: AbortSignal): Promise<string> {
   return newestPacks;
 }
 
+/** Not a failure on its own: the newest pack is fetched instead. */
+class PackMovedOn extends Error {
+  constructor() { super('Locale pack replaced by a newer one'); }
+}
+
 async function fetchPack(version: string, lang: string, group: string, signal: AbortSignal): Promise<Record<string, unknown>> {
   const response = await fetch(`${packOrigin}/locale-packs/mobile/${version}/${lang}/${group}.json`, { signal });
   if (!response.ok) throw new Error(`Locale pack unavailable (${response.status})`);
+  // A version the website no longer keeps is answered with its web page.
+  if (response.headers?.get?.('content-type')?.includes('text/html')) throw new PackMovedOn();
   const data = await response.json();
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid locale pack');
   return data;
@@ -369,7 +376,7 @@ async function loadPack(lang: string, group: string): Promise<boolean> {
       try {
         data = await fetchPack(packVersion, lang, group, controller.signal);
       } catch (error) {
-        reportPackFailure(lang, group, 'pack', error, startedAt);
+        if (!(error instanceof PackMovedOn)) reportPackFailure(lang, group, 'pack', error, startedAt);
         // The website has moved on to newer packs: almost everything in them
         // is right for this version too.
         from = await newestPackVersion(controller.signal);

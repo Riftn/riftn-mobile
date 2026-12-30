@@ -1,3 +1,4 @@
+import { ACCOUNT_BANNED_CODE } from '../../libs/account-banned';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
@@ -604,6 +605,15 @@ async function savePushRegistration(token: string, generation: number): Promise<
       ...(device ? { deviceAccounts: device.accounts, mutedAccounts: device.muted, activeOnDevice: true } : {}),
     };
 
+    // On a team account the phone still belongs to the person using it: only
+    // their own accounts register, and the server refuses the team's.
+    const team = device && (await (await import('../../libs/profiles')).readLiveTeamSession());
+    if (team) {
+      const own = { ...device, current: null, accounts: deviceAccountAddresses(device.profiles, team.actor) };
+      await registerSavedAccounts({ ...payload, deviceAccounts: own.accounts }, own, registrationKey, generation);
+      return true;
+    }
+
     const response = await apiClient.post('/push/token', payload, { isAuthRequired: true });
     
     if (generation !== registrationGeneration) return false;
@@ -617,7 +627,10 @@ async function savePushRegistration(token: string, generation: number): Promise<
     logger.warn('Backend rejected push token registration');
     return false;
   } catch (error) {
-    logger.error('Failed to register push token with backend', error);
+    // Offline or refused (a banned account): it registers on the next start.
+    const { status, code } = (error ?? {}) as { status?: number; code?: string };
+    if (!status || code === ACCOUNT_BANNED_CODE) logger.warn('Push token not registered', error);
+    else logger.error('Failed to register push token with backend', error);
     return false;
   }
 }
@@ -926,6 +939,8 @@ export async function sendLocalNotification(
   data?: NotificationData
 ): Promise<string | null> {
   try {
+    // iOS answers with an error, not silence, when alerts are switched off.
+    if (!allowsNotificationDelivery(await Notifications.getPermissionsAsync())) return null;
     const identifier = await Notifications.scheduleNotificationAsync({
       content: {
         title,

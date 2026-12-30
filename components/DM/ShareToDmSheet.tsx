@@ -1,3 +1,10 @@
+/**
+ * "Send in a message", and "Share to" for something shared from another app.
+ * A tap picks a person or a group (another tap lets go), several can be
+ * picked, and the button at the bottom sends to all of them at once.
+ * A row with an arrow opens instead: a new post, or Public chat, which is sent
+ * from its own box. It rests while others are picked, so a pick is never lost.
+ */
 import Icon, { type IconName } from "../ui/Icon";
 import LoadErrorState from "../ui/LoadErrorState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -9,7 +16,6 @@ import {
   FlatList,
   TouchableOpacity,
   TextInput,
-  ActivityIndicator,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useNavigation } from "@react-navigation/native";
@@ -20,8 +26,12 @@ import Avatar from "../common/Avatar";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import { getAvatarUrl, toastError, toastSuccess } from "../../libs";
+import { KitButton } from "../page/PageKit";
+import { ButtonLoader } from "../DeHubLoader";
+import { BulkTick, CHECKED_FILL } from "./BulkChatBar";
+import { prepareShareFiles, sendShare, shareTargetKey, ShareFileError, ShareProgress, type ShareTarget } from "../../services/dm/share-send";
 import { useWebSocketApi } from "../../context/WebSocketContext";
-import { getDmUserStatus, roomChatId } from "../../services/dm/dm.api";
+import { roomChatId } from "../../services/dm/dm.api";
 import { dmSendQueue } from "../../services/dm/dm.send";
 import { getBadgeUrlFor } from "../../libs/misc";
 import { useDmContacts } from "../../store/dm.store";
@@ -30,10 +40,9 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config";
 import { useUser } from "../../context/AuthContext";
 import { useRetryContacts } from "../../context/DMContext";
-import type { DmConversation } from "../../services/dm/dm.types";
+import type { DmConversation, DmUser } from "../../services/dm/dm.types";
 import { useQuery } from "@tanstack/react-query";
 import { getUserCommunities } from "../../services/communities.service";
-import { sendCommunityLine } from "../../services/dm/bulk-reply";
 import { useChatPrefs } from "../../hooks/useChatPrefs";
 import { chatsFromMemberships, communityKindOf } from "../../libs/community-kinds";
 import type { Community } from "../../types/community";
@@ -79,6 +88,9 @@ type Row =
 
 const NO_GROUPS: Community[] = [];
 
+/** A chosen row, and the person behind it when they are not in the inbox. */
+type Picked = { to: ShareTarget; person?: Person };
+
 const addrOf = (u: Person | undefined | null) => String(u?.walletAddress || u?.address || "").toLowerCase();
 
 function dmOff(u: Person) {
@@ -93,10 +105,13 @@ type ShareToDmSheetProps = {
   postTitle?: string;
   onSystemShare?: () => void;
 } & (
-  | { tokenId: number | string; url?: never; incoming?: never; onPick?: never }
-  | { url: string; tokenId?: never; incoming?: never; onPick?: never }
-  /** Shared from another app: rows only choose the place, nothing is sent here. */
-  | { incoming: SharedIn; onPick: (pick: SharePick) => void; url?: never; tokenId?: never }
+  | { tokenId: number | string; url?: never; incoming?: never; onPick?: never; onSending?: never }
+  | { url: string; tokenId?: never; incoming?: never; onPick?: never; onSending?: never }
+  /**
+   * Shared from another app. `onPick` opens a place with everything waiting in
+   * its box, `onSending` says the files are in use from here on.
+   */
+  | { incoming: SharedIn; onPick: (pick: SharePick) => void; onSending?: () => void; url?: never; tokenId?: never }
 );
 
 /** What is about to be shared: the pictures, or the first file's name, or the words. */
@@ -130,22 +145,22 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   onSystemShare,
   incoming,
   onPick,
+  onSending,
 }) => {
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
   const user = useUser();
   const ws = useWebSocketApi();
-  const sendingRef = useRef(false);
-  const [sendingId, setSendingId] = useState<string | null>(null);
-  const [sentIds, setSentIds] = useState<Set<string>>(() => new Set());
-  // A paper plane promises a message went; picking a place only opens it.
-  const rowIcon = incoming ? "ChevronRight" : "Send";
+  const [picked, setPicked] = useState<Map<string, Picked>>(() => new Map());
+  const [sending, setSending] = useState(false);
+  const progress = useRef<ShareProgress | null>(null);
   const [captionOpen, setCaptionOpen] = useState(false);
   useEffect(() => {
-    if (visible) {
-      setSentIds(new Set());
-      setCaptionOpen(false);
-    }
+    if (!visible) return;
+    setPicked(new Map());
+    setCaptionOpen(false);
+    progress.current = new ShareProgress();
+    return () => { progress.current = null; };
   }, [visible, tokenId, url]);
   const conversations = useDmContacts();
   const retryContacts = useRetryContacts();
@@ -230,12 +245,13 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
     }
     if ((groupsShown.length || showPublicChat || showNewPost) && filtered.length) out.push({ kind: "header" });
     for (const conv of filtered) out.push({ kind: "conv", conv });
-    if (!search.trim()) return out;
     const me = String(myAddress || "").toLowerCase();
     const shown = new Set(
       filtered.map((c) => String(getOtherParticipant(c, myUserId, myAddress)?.address || "").toLowerCase()),
     );
-    const extra = people.filter((p) => {
+    // Someone picked from a search stays in reach once the search is cleared.
+    const found = search.trim() ? people : [...picked.values()].flatMap(({ person }) => (person ? [person] : []));
+    const extra = found.filter((p) => {
       const a = addrOf(p);
       if (!a || a === me || shown.has(a)) return false;
       shown.add(a);
@@ -246,113 +262,120 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       for (const person of extra.slice(0, 20)) out.push({ kind: "person", person });
     }
     return out;
-  }, [showNewPost, showPublicChat, groupsShown, filtered, people, search, myUserId, myAddress]);
+  }, [showNewPost, showPublicChat, groupsShown, filtered, people, picked, search, myUserId, myAddress]);
+
+  const content = useMemo(() => {
+    if (incoming) return incoming.text ?? "";
+    const link = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
+    const message = caption.trim() || postTitle;
+    return message ? `${message}\n${link}` : link;
+  }, [incoming, url, tokenId, caption, postTitle]);
 
   const handlePublicChat = useCallback(() => {
     if (onPick) return onPick({ to: "public" });
-    const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
-    const message = caption.trim() || postTitle;
     onClose();
-    navigation.navigate(ScreenNames.LiveChat as never, {
-      sharedText: message ? `${message}\n${postUrl}` : postUrl,
-    } as never);
-  }, [url, tokenId, caption, postTitle, onClose, navigation, onPick]);
+    navigation.navigate(ScreenNames.LiveChat as never, { sharedText: content } as never);
+  }, [content, onClose, navigation, onPick]);
 
-  const handleSelect = useCallback(
-    async (conv: DmConversation) => {
-      if (onPick) return onPick({ to: "chat", conversationId: conv._id });
-      if (sendingRef.current || sentIds.has(conv._id)) return;
-      sendingRef.current = true;
-      setSendingId(conv._id);
-      const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
-      const message = caption.trim() || postTitle;
-      const prefill = message
-        ? `${message}\n${postUrl}`
-        : postUrl;
-      try {
-        const other = getOtherParticipant(conv, myUserId, myAddress);
-        if (!other?.address || !myUserId || !myAddress) throw new Error(t("common.somethingWentWrong"));
-        const rawStatus = await getDmUserStatus(other.address);
-        const status = (rawStatus as any)?.data ?? (rawStatus as any)?.result ?? rawStatus;
-        const hasFreeAccess = status.freeAccessUsers?.some(
-          (address: string) => address.toLowerCase() === myAddress.toLowerCase(),
-        );
-        if (Number(status.perMessageFee) > 0 && !hasFreeAccess) {
-          onClose();
-          navigation.navigate(ScreenNames.Chat as never, {
-            conversationId: conv._id,
-            sharedText: prefill,
-          } as never);
-          return;
-        }
-        dmSendQueue.init(ws);
-        const tempId = dmSendQueue.sendText({
-          conversationId: conv._id,
+  const toggle = useCallback((to: ShareTarget, person?: Person) => {
+    if (sending) return;
+    const key = shareTargetKey(to);
+    setPicked((now) => {
+      const next = new Map(now);
+      if (!next.delete(key)) next.set(key, { to, person });
+      return next;
+    });
+  }, [sending]);
+
+  /** Costs tokens per message: that is paid for in the chat, with everything filled in. */
+  const openPaidChat = ({ to, person }: Picked) => {
+    if (to.kind !== "person") return;
+    if (onPick) {
+      onPick(to.conversationId ? { to: "chat", conversationId: to.conversationId } : { to: "person", address: to.address, person: person ?? {} });
+      return;
+    }
+    onClose();
+    navigation.navigate(ScreenNames.Chat as never, (to.conversationId
+      ? { conversationId: to.conversationId, sharedText: content }
+      : { targetAddress: to.address, title: to.name, targetUser: person, sharedText: content }) as never);
+  };
+
+  const sendToPicked = async () => {
+    const run = progress.current;
+    if (sending || !run || !picked.size || !myUserId || !myAddress) return;
+    // Closed, or opened again for something else meanwhile: say how it went, touch nothing.
+    const here = () => progress.current === run;
+    const chosen = [...picked.values()];
+    const u = user as any;
+    setSending(true);
+    try {
+      const files = incoming ? await prepareShareFiles(incoming.files) : [];
+      dmSendQueue.init(ws);
+      onSending?.();
+      const outcomes = await sendShare({
+        words: content,
+        files,
+        targets: chosen.map(({ to }) => to),
+        me: {
           userId: myUserId,
           address: myAddress,
-          content: prefill,
-        });
-        if (!(await dmSendQueue.waitForDelivery(tempId))) throw new Error(t("dm.failedToSend"));
-        setSentIds((previous) => new Set(previous).add(conv._id));
-        toastSuccess(t("toasts.message_sent"));
-      } catch (error) {
-        toastError(error instanceof Error ? error.message : t("common.somethingWentWrong"));
-      } finally {
-        sendingRef.current = false;
-        setSendingId(null);
+          username: u?.username,
+          displayName: u?.displayName,
+          avatarUrl: u?.avatarImageUrl || u?.avatarUrl,
+          badgeBalance: u?.badgeBalance,
+        },
+        progress: run,
+      });
+      const left = chosen.filter(({ to }) => outcomes.get(shareTargetKey(to)) !== "sent");
+      const ok = chosen.length - left.length;
+      if (!left.length) {
+        toastSuccess(ok > 1 ? t("chatBulk.sent", { count: ok }) : t("tip.sentTo", { name: chosen[0].to.name }));
+        if (here()) {
+          setCaption("");
+          onClose();
+        }
+        return;
       }
-    },
-    [navigation, tokenId, url, postTitle, caption, onClose, t, sentIds, myUserId, myAddress, ws, onPick],
-  );
+      // Whoever it did not reach stays picked, so the same button tries again.
+      if (here()) setPicked(new Map(left.map((one) => [shareTargetKey(one.to), one])));
+      if (ok > 0) toastError(t("chatBulk.partSent", { ok, total: chosen.length }));
+      if (here() && left.length === 1 && outcomes.get(shareTargetKey(left[0].to)) === "paid") openPaidChat(left[0]);
+      else if (!ok) toastError(t("chatBulk.notSent"));
+    } catch (error) {
+      toastError(error instanceof ShareFileError ? error.message : t("chatBulk.notSent"));
+    } finally {
+      setSending(false);
+    }
+  };
 
-  const handleGroup = useCallback(
-    async (group: Community) => {
-      if (onPick) return onPick({ to: "group", slug: group.slug });
-      const key = `g:${group.id}`;
-      if (sendingRef.current || sentIds.has(key) || !myAddress) return;
-      sendingRef.current = true;
-      setSendingId(key);
-      const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
-      const message = caption.trim() || postTitle;
-      const u = user as any;
-      try {
-        await sendCommunityLine(
-          group.id,
-          {
-            userId: myUserId,
-            address: myAddress,
-            username: u?.username,
-            displayName: u?.displayName,
-            avatarUrl: u?.avatarImageUrl || u?.avatarUrl,
-            badgeBalance: u?.badgeBalance,
-          },
-          message ? `${message}\n${postUrl}` : postUrl,
-        );
-        setSentIds((previous) => new Set(previous).add(key));
-        toastSuccess(t("toasts.message_sent"));
-      } catch {
-        toastError(t("dm.failedToSend"));
-      } finally {
-        sendingRef.current = false;
-        setSendingId(null);
-      }
-    },
-    [sentIds, myAddress, myUserId, url, tokenId, caption, postTitle, user, t, onPick],
-  );
+  /** One row to pick: the whole of it is the button, the tick at its end says so. */
+  const pickRow = useCallback((to: ShareTarget, face: React.ReactNode, person?: Person) => {
+    const on = picked.has(shareTargetKey(to));
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          if (person && dmOff(person)) toastError(t("dm.newDrawer.dmsOff"));
+          else toggle(to, person);
+        }}
+        activeOpacity={0.7}
+        className="flex-row items-center px-4 py-3 gap-3"
+        accessibilityRole="button"
+        accessibilityLabel={to.name}
+        accessibilityState={{ selected: on }}
+        testID={`share-row-${shareTargetKey(to)}`}
+      >
+        {on && <View style={CHECKED_FILL} />}
+        {face}
+        <BulkTick checked={on} />
+      </TouchableOpacity>
+    );
+  }, [picked, toggle, t]);
 
   const renderGroup = useCallback(
     (group: Community) => {
-      const key = `g:${group.id}`;
       const kind = communityKindOf(group);
-      return (
-        <TouchableOpacity
-          onPress={() => void handleGroup(group)}
-          disabled={sendingId !== null || sentIds.has(key)}
-          activeOpacity={0.7}
-          className="flex-row items-center px-4 py-3 gap-3"
-          accessibilityRole="button"
-          accessibilityLabel={group.name}
-        >
+      return pickRow({ kind: "group", id: group.id, name: group.name }, (
+        <>
           <Avatar uri={group.avatar_url || undefined} size={40} name={group.name} />
           <View className="flex-1" style={{ minWidth: 0 }}>
             <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{group.name}</Text>
@@ -362,77 +385,34 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
               </Text>
             )}
           </View>
-          {sendingId === key ? (
-            <ActivityIndicator size="small" color="#D4D4D8" />
-          ) : (
-            <Icon name={sentIds.has(key) ? "Check" : rowIcon} size={18} color="#D4D4D8" />
-          )}
-        </TouchableOpacity>
-      );
+        </>
+      ));
     },
-    [handleGroup, sendingId, sentIds, rowIcon, t],
-  );
-
-  const handlePerson = useCallback(
-    (person: Person) => {
-      const addr = addrOf(person);
-      if (!addr) return;
-      if (dmOff(person)) {
-        toastError(t("dm.newDrawer.dmsOff"));
-        return;
-      }
-      const existing = conversations.find((c) =>
-        c.participants?.some((p) => String(p.participant?.address || "").toLowerCase() === addr),
-      );
-      if (existing) {
-        handleSelect(existing);
-        return;
-      }
-      if (onPick) return onPick({ to: "person", address: addr, person });
-      // No chat with them yet: open a new one with the post ready to send.
-      const postUrl = url ?? `${WEBSITE_LINK || ""}/app/post/${tokenId}`;
-      const message = caption.trim() || postTitle;
-      onClose();
-      navigation.navigate(ScreenNames.Chat as never, {
-        targetAddress: addr,
-        title: personName(person),
-        targetUser: person,
-        sharedText: message ? `${message}\n${postUrl}` : postUrl,
-      } as never);
-    },
-    [conversations, handleSelect, url, tokenId, caption, postTitle, onClose, navigation, t, onPick],
+    [pickRow, t],
   );
 
   const renderPerson = useCallback(
     (person: Person) => {
       const name = personName(person);
       const avatar = getAvatarUrl(person.avatarImageUrl);
-      const badgeImg = getBadgeUrlFor(person as any);
-      return (
-        <TouchableOpacity
-          onPress={() => handlePerson(person)}
-          disabled={sendingId !== null}
-          activeOpacity={0.7}
-          className="flex-row items-center px-4 py-3 gap-3"
-          testID={`share-dm-person-${person.username || addrOf(person)}`}
-        >
+      return pickRow({ kind: "person", address: addrOf(person), name, person: person as Partial<DmUser> }, (
+        <>
           <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={40} name={name} />
           <View className="flex-1" style={{ minWidth: 0 }}>
             <View className="flex-row items-center" style={{ gap: 4, minWidth: 0 }}>
               <Text className="text-[15px] text-white font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {name}
               </Text>
-              <NameBadge address={addrOf(person)} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
+              <NameBadge address={addrOf(person)} badge={getBadgeUrlFor(person as any)} size={15} lineHeight={21} rowGap={4} />
             </View>
             {person.username ? (
               <Text className="text-theme-neutrals-500 text-[12px]" numberOfLines={1}>@{person.username}</Text>
             ) : null}
           </View>
-          <Icon name={rowIcon} size={18} color="#D4D4D8" />
-        </TouchableOpacity>
-      );
+        </>
+      ), person);
     },
-    [handlePerson, sendingId, rowIcon],
+    [pickRow],
   );
 
   const renderConversation = useCallback(
@@ -440,40 +420,21 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       const other = getOtherParticipant(item, myUserId, myAddress);
       const name = other?.displayName || other?.username || t("settings.unknown");
       const avatar = getAvatarUrl(other?.avatarImageUrl);
-      const badgeImg = getBadgeUrlFor(other as any);
-      return (
-        <TouchableOpacity
-          onPress={() => handleSelect(item)}
-          disabled={sendingId !== null || sentIds.has(item._id)}
-          activeOpacity={0.7}
-          className="flex-row items-center px-4 py-3 gap-3"
-        >
-          <Avatar
-            uri={avatar && avatar !== "default-avatar" ? avatar : undefined}
-            size={40}
-            name={name}
-          />
-          {/* Name and badge share a row of their own — the outer row's 12px gap
-              is meant for the icon at the end, not for the badge. */}
+      return pickRow({ kind: "person", address: other?.address || "", name, conversationId: item._id }, (
+        <>
+          <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={40} name={name} />
+          {/* Name and badge share a row of their own: the outer row's 12px gap
+              is meant for the tick at the end, not for the badge. */}
           <View className="flex-1 flex-row items-center" style={{ gap: 4, minWidth: 0 }}>
-            <Text
-              className="text-[15px] text-white font-medium"
-              numberOfLines={1}
-              style={{ flexShrink: 1 }}
-            >
+            <Text className="text-[15px] text-white font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
               {name}
             </Text>
-            <NameBadge address={addrOf(other)} badge={badgeImg} size={15} lineHeight={21} rowGap={4} />
+            <NameBadge address={addrOf(other)} badge={getBadgeUrlFor(other as any)} size={15} lineHeight={21} rowGap={4} />
           </View>
-          {sendingId === item._id ? (
-            <ActivityIndicator size="small" color="#D4D4D8" />
-          ) : (
-            <Icon name={sentIds.has(item._id) ? "Check" : rowIcon} size={18} color="#D4D4D8" />
-          )}
-        </TouchableOpacity>
-      );
+        </>
+      ));
     },
-    [myUserId, myAddress, handleSelect, t, sendingId, sentIds, rowIcon],
+    [myUserId, myAddress, pickRow, t],
   );
 
   const renderRow = useCallback(
@@ -492,44 +453,29 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           </Text>
         );
       }
-      if (item.kind === "newPost") {
+      if (item.kind === "newPost" || item.kind === "publicChat") {
+        const post = item.kind === "newPost";
+        const label = post ? newPostName : publicChatName;
+        const resting = picked.size > 0;
         return (
           <TouchableOpacity
-            onPress={() => onPick?.({ to: "post" })}
+            onPress={post ? () => onPick?.({ to: "post" }) : handlePublicChat}
+            disabled={resting}
             activeOpacity={0.7}
             className="flex-row items-center px-4 py-3 gap-3"
+            style={{ opacity: resting ? 0.45 : 1 }}
             accessibilityRole="button"
-            accessibilityLabel={newPostName}
-            testID="share-in-new-post"
+            accessibilityLabel={label}
+            accessibilityState={{ disabled: resting }}
+            testID={post ? "share-in-new-post" : "share-dm-public-chat"}
           >
             <View className="w-10 h-10 items-center justify-center">
-              <Icon name="SquarePen" size={20} color="#D4D4D8" />
+              <Icon name={post ? "SquarePen" : "Globe"} size={20} color="#D4D4D8" />
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
-              <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{newPostName}</Text>
+              <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{label}</Text>
             </View>
-            <Icon name={rowIcon} size={18} color="#D4D4D8" />
-          </TouchableOpacity>
-        );
-      }
-      if (item.kind === "publicChat") {
-        return (
-          <TouchableOpacity
-            onPress={handlePublicChat}
-            disabled={sendingId !== null}
-            activeOpacity={0.7}
-            className="flex-row items-center px-4 py-3 gap-3"
-            accessibilityRole="button"
-            accessibilityLabel={publicChatName}
-            testID="share-dm-public-chat"
-          >
-            <View className="w-10 h-10 items-center justify-center">
-              <Icon name="Globe" size={20} color="#D4D4D8" />
-            </View>
-            <View className="flex-1" style={{ minWidth: 0 }}>
-              <Text className="text-[15px] text-white font-medium" numberOfLines={1}>{publicChatName}</Text>
-            </View>
-            <Icon name="MessagesSquare" size={18} color="#D4D4D8" />
+            <Icon name="ChevronRight" size={18} color="#D4D4D8" />
           </TouchableOpacity>
         );
       }
@@ -537,12 +483,12 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
       if (item.kind === "person") return renderPerson(item.person);
       return renderConversation(item.conv);
     },
-    [renderPerson, renderConversation, renderGroup, handlePublicChat, publicChatName, newPostName, onPick, rowIcon, sendingId, t],
+    [renderPerson, renderConversation, renderGroup, handlePublicChat, publicChatName, newPostName, onPick, picked, t],
   );
 
   return (
     <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
-      <View className="pb-6">
+      <View className="pb-4" style={{ flexShrink: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-1 pb-3">
           <Text className="text-lg font-semibold text-white">{t(incoming ? "shareIn.title" : "dm.sendToDm")}</Text>
           <TouchableOpacity
@@ -625,7 +571,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
                 : row.kind
             }
             renderItem={renderRow}
-            style={{ maxHeight: 400 }}
+            style={{ maxHeight: 400, flexShrink: 1 }}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               searching ? (
@@ -636,6 +582,14 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
             }
           />
         )}
+        <View className="px-4 pt-3" testID="share-send">
+          <KitButton
+            label={picked.size > 1 ? t("chatBulk.sendAll", { count: picked.size }) : t("dm.send")}
+            disabled={!picked.size || sending}
+            icon={sending ? <ButtonLoader /> : undefined}
+            onPress={() => void sendToPicked()}
+          />
+        </View>
       </View>
     </GlassModal>
   );

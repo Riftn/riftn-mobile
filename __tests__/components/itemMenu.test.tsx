@@ -14,7 +14,9 @@ const mockRequireAuth = jest.fn((action: () => void) => { if (mockUser) action()
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock("@react-navigation/native", () => ({ useNavigation: () => ({ navigate: mockNavigate }) }));
+// The menu is mounted beside the navigator, where the hook throws.
+jest.mock("@react-navigation/native", () => ({ useNavigation: () => { throw new Error("Couldn't find a navigation object"); } }));
+jest.mock("../../App", () => ({ navigationRef: { isReady: () => true, navigate: (...args: unknown[]) => mockNavigate(...args) } }));
 jest.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: mockStatus }),
   useQueryClient: () => ({ invalidateQueries: jest.fn(), setQueryData: jest.fn(), fetchQuery: async () => ({ isFollowing: true }) }),
