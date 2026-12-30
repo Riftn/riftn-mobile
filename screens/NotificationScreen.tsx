@@ -75,7 +75,7 @@ import { dismissSeenNotifications } from "../services/push/push.service";
 import { fractionOfferTarget } from "../libs/fraction-offer-target";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { acceptedFollowRows, recordAcceptedFollow, useAcceptedFollows } from '../libs/accepted-follow-requests';
-import { localizedNotificationContent } from "../libs/notification-content";
+import { groupedAmount, localizedNotificationContent } from "../libs/notification-content";
 import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { seedUserProfileCache } from "../hooks/useUserProfileData";
@@ -747,6 +747,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     item.type !== NotificationType.SYSTEM &&
     item.type !== NotificationType.ACCOUNT_WARNING;
   const sentence = localizedNotificationContent(item, t, i18n.language) ?? item.content;
+  const paidInTokens = !item.currency || item.currency.toUpperCase() === 'DHB';
   // Translate shows the row and its comment or request in the reader's
   // language until Show original.
   const [threadSettingsId, setThreadSettingsId] = useState<string>();
@@ -1262,10 +1263,12 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             item.type === NotificationType.BOUNTY_CLAIMED ||
             item.type === NotificationType.PPV_PURCHASE) && item.amount && (
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
-              <View style={[{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }, isMinimal && MINIMAL_OUTLINE]}>
+              {/* The coin stands beside the words: inside them Android drops it a line. */}
+              <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }, isMinimal && MINIMAL_OUTLINE]}>
                 <Text style={{ color: '#F4F4F5', fontSize: 12, fontWeight: '600' }}>
-                  +{item.amount} {item.currency && item.currency.toUpperCase() !== 'DHB' ? item.currency : <DhbCoin size={12} />}
+                  {`+${groupedAmount(item.amount)}${paidInTokens ? '' : ` ${item.currency}`}`}
                 </Text>
+                {paidInTokens && <DhbCoin size={14} />}
               </View>
             </View>
           )}

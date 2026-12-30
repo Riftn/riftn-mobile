@@ -4,7 +4,7 @@
  * end time and adds to it once per event.
  */
 import React, { useEffect, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "../../libs";
@@ -18,6 +18,7 @@ import {
 } from "../../services/live.service";
 import { clockOf } from "../LiveOverlay/subathon";
 import { FIELD, Label } from "./WidgetSettingsForm";
+import { NumberInput } from "./NumberInput";
 
 const FIELDS: Array<{ key: keyof SubathonSettings; max: number }> = [
   { key: "secondsPerThousand", max: 600 },
@@ -72,7 +73,6 @@ export const SubathonEditor = React.memo(function SubathonEditor({ subathon, onC
   if (!settings) return null;
 
   const left = running ? Math.max(0, Math.ceil((new Date(subathon!.endsAt!).getTime() - now) / 1000)) : 0;
-  const numberIn = (raw: string, max: number) => Math.min(max, Math.max(0, Number(raw.replace(/[^0-9]/g, "")) || 0));
 
   return (
     <View className="gap-3">
@@ -89,11 +89,12 @@ export const SubathonEditor = React.memo(function SubathonEditor({ subathon, onC
       {FIELDS.map(({ key, max }) => (
         <View key={key}>
           <Label>{t(`liveStudio.subathon.${key}`)}</Label>
-          <TextInput
+          <NumberInput
             className={FIELD}
-            keyboardType="number-pad"
-            value={String(settings[key])}
-            onChangeText={(v) => setDraft({ ...settings, [key]: numberIn(v, max) })}
+            min={0}
+            max={max}
+            value={settings[key]}
+            onValue={(v) => setDraft({ ...settings, [key]: v })}
           />
         </View>
       ))}
@@ -103,11 +104,12 @@ export const SubathonEditor = React.memo(function SubathonEditor({ subathon, onC
           <>
             <View>
               <Label>{t("liveStudio.subathon.startMinutes")}</Label>
-              <TextInput
+              <NumberInput
                 className={`${FIELD} w-28`}
-                keyboardType="number-pad"
-                value={String(minutes)}
-                onChangeText={(v) => setMinutes(Math.max(1, Number(v.replace(/[^0-9]/g, "")) || 1))}
+                min={1}
+                max={Math.max(1, settings.capHours * 60)}
+                value={minutes}
+                onValue={setMinutes}
               />
             </View>
             <Pill solid label={t("liveStudio.subathon.start")} disabled={start.isPending} onPress={() => start.mutate()} />

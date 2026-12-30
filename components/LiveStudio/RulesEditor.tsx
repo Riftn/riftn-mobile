@@ -35,10 +35,10 @@ import {
 import { Chips, FIELD, Label } from "./WidgetSettingsForm";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import StatusNote from '../ui/StatusNote';
+import { NumberInput } from "./NumberInput";
 
 export const myRulesKey = ["my-overlay-rules"] as const;
 
-const numberIn = (raw: string, min: number, max: number) => Math.min(max, Math.max(min, Number(raw.replace(/[^0-9]/g, "")) || 0));
 
 // Memoised: the studio screen re-renders on every drag frame and key typed in
 // its overlay editor, and this section's props do not change with those.
@@ -205,11 +205,12 @@ function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Parti
       {trig.type === "tip" ? (
         <View>
           <Label>{t("liveStudio.rules.minAmount")}</Label>
-          <TextInput
+          <NumberInput
             className={FIELD}
-            keyboardType="number-pad"
-            value={String(trig.minAmount ?? 0)}
-            onChangeText={(v) => onChange({ trigger: { ...trig, minAmount: numberIn(v, 0, 1e12) } })}
+            min={0}
+            max={1e12}
+            value={trig.minAmount ?? 0}
+            onValue={(minAmount) => onChange({ trigger: { ...trig, minAmount } })}
           />
         </View>
       ) : null}
@@ -257,16 +258,17 @@ function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Parti
 
       <View>
         <Label>{t("liveStudio.rules.cooldown")}</Label>
-        <TextInput className={FIELD} keyboardType="number-pad" value={String(rule.cooldownSec)} onChangeText={(v) => onChange({ cooldownSec: numberIn(v, 0, 3600) })} />
+        <NumberInput className={FIELD} min={0} max={3600} value={rule.cooldownSec} onValue={(cooldownSec) => onChange({ cooldownSec })} />
       </View>
       {chatTrigger ? (
         <View>
           <Label>{t("liveStudio.rules.userCooldown")}</Label>
-          <TextInput
+          <NumberInput
             className={FIELD}
-            keyboardType="number-pad"
-            value={String(rule.userCooldownSec)}
-            onChangeText={(v) => onChange({ userCooldownSec: numberIn(v, 0, 3600) })}
+            min={0}
+            max={3600}
+            value={rule.userCooldownSec}
+            onValue={(userCooldownSec) => onChange({ userCooldownSec })}
           />
         </View>
       ) : null}
@@ -323,11 +325,12 @@ function ActionForm({ action, onChange }: { action: RuleAction; onChange: (next:
           {text(t("liveStudio.rules.alertText"), action.text, (v) => onChange({ ...action, text: v }))}
           <View>
             <Label>{t("liveStudio.fields.duration")}</Label>
-            <TextInput
+            <NumberInput
               className={FIELD}
-              keyboardType="number-pad"
-              value={String(Math.round(action.durationMs / 1000))}
-              onChangeText={(v) => onChange({ ...action, durationMs: numberIn(v, 2, 20) * 1000 })}
+              min={2}
+              max={20}
+              value={Math.round(action.durationMs / 1000)}
+              onValue={(v) => onChange({ ...action, durationMs: v * 1000 })}
             />
           </View>
         </>

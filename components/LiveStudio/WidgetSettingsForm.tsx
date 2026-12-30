@@ -12,6 +12,7 @@ import { tipGoalSizes } from "../../libs/live-overlay/layout";
 import { setting, type OverlayKind } from "../../libs/live-overlay/registry";
 import type { OverlayRect, OverlayWidget } from "../../libs/live-overlay/types";
 import { clampRect } from "./StudioStage";
+import { NumberInput } from "./NumberInput";
 
 interface Props {
   widget: OverlayWidget;
@@ -62,10 +63,6 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
   const { t } = useTranslation();
   const s = widget.settings || {};
   const set = (key: string, value: unknown) => onSettings({ ...s, [key]: value });
-  const num = (key: string, raw: string, min: number, max: number) => {
-    const n = Number(raw.replace(/[^0-9.]/g, ""));
-    if (Number.isFinite(n)) set(key, Math.min(max, Math.max(min, n)));
-  };
   const text = (key: string, maxLength: number, placeholder?: string) => (
     <TextInput
       className={FIELD}
@@ -77,11 +74,12 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
     />
   );
   const number = (key: string, fallback: number, min: number, max: number) => (
-    <TextInput
+    <NumberInput
       className={FIELD}
-      keyboardType="number-pad"
-      value={String(setting(s, key, fallback))}
-      onChangeText={(v) => num(key, v, min, max)}
+      min={min}
+      max={max}
+      value={setting(s, key, fallback)}
+      onValue={(v) => set(key, v)}
     />
   );
 
@@ -185,11 +183,12 @@ export function WidgetSettingsForm({ widget, portrait, onSettings, onRect }: Pro
       body = (
         <View>
           <Label>{t("liveStudio.fields.duration")}</Label>
-          <TextInput
+          <NumberInput
             className={FIELD}
-            keyboardType="number-pad"
-            value={String(Math.round(setting(s, "durationMs", 5000) / 1000))}
-            onChangeText={(v) => num("durationMs", String(Number(v.replace(/[^0-9]/g, "")) * 1000), 2000, 20000)}
+            min={2}
+            max={20}
+            value={Math.round(setting(s, "durationMs", 5000) / 1000)}
+            onValue={(v) => set("durationMs", v * 1000)}
           />
         </View>
       );

@@ -110,6 +110,12 @@ const fractionTradeTypes = new Set([
   'fraction_offer_rejected', 'fraction_delivered', 'fraction_settled',
 ]);
 
+/** 500000 reads "500,000". */
+export function groupedAmount(amount: number | string | undefined): string {
+  const n = Number(amount);
+  return Number.isFinite(n) ? n.toLocaleString() : String(amount ?? '');
+}
+
 function fractionSaleContent(
   item: Pick<NotificationContent, 'type' | 'content'>,
   t: (key: string, options?: any) => string,
@@ -253,7 +259,7 @@ export function localizedNotificationContent(
   }
   if (item.type === 'tip') {
     const amount = item.amount
-      ? ` ${item.currency && item.currency !== 'DHB' ? `${item.amount} ${item.currency}` : t('notifications.tokenAmount', { amount: item.amount })}`
+      ? ` ${item.currency && item.currency !== 'DHB' ? `${groupedAmount(item.amount)} ${item.currency}` : t('notifications.tokenAmount', { amount: groupedAmount(item.amount) })}`
       : '';
     return t('notifications.tippedYou', { name: actor }) + amount;
   }
