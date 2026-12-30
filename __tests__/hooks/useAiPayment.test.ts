@@ -29,6 +29,8 @@ const mockUseWeb3Provider = jest.fn();
 const mockUseERC20Contract = jest.fn();
 
 jest.mock('../../libs/aa.write', () => ({ writeContractAA: (...a: unknown[]) => mockWriteContractAA(...a) }));
+const mockCoinPaused = jest.fn();
+jest.mock('../../libs/wallet-tokens', () => ({ coinPaused: (...a: unknown[]) => mockCoinPaused(...a) }));
 jest.mock('../../services/ai.service', () => ({
   quoteAiJob: jest.fn(),
   recordAiPayment: (...a: unknown[]) => mockRecordAiPayment(...a),
@@ -83,6 +85,7 @@ describe('useJobPayment — a paid transfer is never lost', () => {
     mockVerifySession.mockResolvedValue({});
     mockUseWeb3Provider.mockReturnValue({ account: ACCOUNT, chainId: ChainId.BASE_MAINNET });
     mockUseERC20Contract.mockReturnValue({ balanceOf: jest.fn().mockResolvedValue('0') });
+    mockCoinPaused.mockResolvedValue(false);
     mockListUnspentAiPayments.mockResolvedValue([]);
     mockGetCredits.mockResolvedValue(null);
     mockGetAppTokensConfig.mockResolvedValue({ enabled: false });
@@ -96,6 +99,16 @@ describe('useJobPayment — a paid transfer is never lost', () => {
     await act(async () => { await expect(result.current.payForJob(24)).rejects.toThrow('Sign in again'); });
     expect(mockWriteContractAA).not.toHaveBeenCalled();
     expect(mockListUnspentAiPayments).not.toHaveBeenCalled();
+  });
+
+  it('does not count or send coins of a paused contract', async () => {
+    mockCoinPaused.mockResolvedValue(true);
+    mockUseERC20Contract.mockReturnValue({ balanceOf: jest.fn().mockResolvedValue('5000000000000000000000') });
+    const { result } = setup();
+    await act(async () => {});
+    expect(result.current.walletDhb).toBe(0);
+    await act(async () => { await expect(result.current.payForJob(24)).rejects.toThrow('Not enough tokens'); });
+    expect(mockWriteContractAA).not.toHaveBeenCalled();
   });
 
   it('records a confirmed transfer with the server', async () => {

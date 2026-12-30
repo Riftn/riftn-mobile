@@ -68,6 +68,13 @@ export async function walletRpc(chainId: number, method: string, params: unknown
   throw new Error('Balance unavailable');
 }
 
+/** paused() on a token that can be switched off; anything without it can move. */
+export async function coinPaused(token: string, chainId: number): Promise<boolean> {
+  try {
+    return BigInt(await walletRpc(chainId, 'eth_call', [{ to: token, data: '0x5c975abb' }, 'latest'])) === 1n;
+  } catch { return false; }
+}
+
 async function requestWalletRpc(url: string, method: string, params: unknown[], timeout: number): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
