@@ -47,8 +47,11 @@ it('keeps the same TV on screen after a refusal loses its response', async () =>
   await view.findByText('Xbox');
   await act(async () => { fireEvent.press(view.getByText('tv.pairDeny')); });
   expect(view.getByText('Xbox')).toBeTruthy();
+  expect(view.getByText('tv.pairCheckTv')).toBeTruthy();
+  expect(answer).toHaveBeenCalledTimes(1);
   await act(async () => { fireEvent.press(view.getByText('tv.pairDeny')); });
   expect(answer).toHaveBeenNthCalledWith(2, 'ABCD-1234', false);
+  expect(view.queryByText('tv.pairCheckTv')).toBeNull();
   expect(view.queryByText('Xbox')).toBeNull();
 });
 

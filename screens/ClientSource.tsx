@@ -44,19 +44,21 @@ export function ClientSource({ close }: { close: () => void }) {
           <View><PageTabs tabs={TABS} value={client} onChange={tree.select} /></View>
           <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 32 }}>
             {view.error ? <LoadErrorState art="features" gutter={12} onRetry={tree.retry} />
-              : view.rows?.length === 0 ? <Text style={[s.note, s.docs]}>{t('savedFolders.emptyFolder')}</Text>
+              : view.rows?.length === 0 ? <ScenePane gutter={12}><Text style={[s.note, s.docs]}>{t('savedFolders.emptyFolder')}</Text></ScenePane>
               : view.rows ? <ScenePane gutter={12}>
-                {tree.docsOnly ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
                 {view.rows.map((row, i) => <Pressable key={row.name} accessibilityRole="button" onPress={() => tree.open(row)}
                   style={({ pressed }) => [s.row, i < view.rows!.length - 1 && line, pressed && { opacity: 0.85 }]}>
                   <Icon name={row.type === "dir" ? "Folder" : "FileText"} size={16} color="#a1a1aa" />
                   <Text style={s.name}>{row.name}</Text>
-                  {row.type === "dir" ? <Icon name="ChevronRight" size={16} color="#a1a1aa" /> : row.size > 0 ? <Text style={s.note}>{Math.ceil(row.size / 1024) + " KB"}</Text> : null}
+                  {tree.docsOnly ? <Text style={[s.note, { maxWidth: "55%" }]}>{t('riftnDirectory.docs')}</Text>
+                    : row.type === "dir" ? <Icon name="ChevronRight" size={16} color="#a1a1aa" /> : row.size > 0 ? <Text style={s.note}>{Math.ceil(row.size / 1024) + " KB"}</Text> : null}
                 </Pressable>)}
               </ScenePane>
-              : view.blocked ? <Text style={[s.note, s.docs]}>{t('viralTemplates.previewUnavailable')}</Text>
+              : view.blocked ? <ScenePane gutter={12}><Text style={[s.note, s.docs]}>{t('viralTemplates.previewUnavailable')}</Text></ScenePane>
               : view.text !== undefined ? <ScenePane gutter={12}><ScrollView horizontal><Text selectable style={s.code}>{view.text}</Text></ScrollView></ScenePane>
-              : <PageContentSkeleton section={false} shape="controls" count={6} style={{ paddingHorizontal: 4, paddingVertical: 12 }} />}
+              : path[path.length - 1]?.type === 'file'
+                ? <PageContentSkeleton section={false} shape="article" count={2} style={{ paddingHorizontal: 4, paddingVertical: 12 }} />
+                : <PageContentSkeleton section={false} shape="controls" count={6} style={{ paddingHorizontal: 4, paddingVertical: 12 }} />}
           </ScrollView>
         </>}
       </PageSafeArea>

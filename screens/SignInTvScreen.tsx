@@ -66,6 +66,7 @@ function PairTv({ linked }: { linked: string }) {
   const [retryKey, setRetryKey] = useState(0);
   const answering = React.useRef(false);
   const [decision, setDecision] = useState<boolean | null>(null);
+  const [uncertain, setUncertain] = useState(false);
   const active = React.useRef(true);
   useEffect(() => {
     active.current = true;
@@ -110,13 +111,14 @@ function PairTv({ linked }: { linked: string }) {
     async (approve: boolean) => {
       if (answering.current) return;
       answering.current = true;
+      setUncertain(false);
       setDecision(approve);
       const ok = await resolvePairing(code, approve);
       if (!active.current) return;
       answering.current = false;
       setDecision(null);
       if (ok === 'error') {
-        toastError(t('common.somethingWentWrong'));
+        setUncertain(true);
         return;
       }
       if (!ok) {
@@ -126,7 +128,6 @@ function PairTv({ linked }: { linked: string }) {
         return;
       }
       if (approve) {
-        toastSuccess(t('tv.signedInOnTv'));
         setPhase('done');
       } else {
         toastSuccess(t('tv.pairRefused'));
@@ -186,7 +187,7 @@ function PairTv({ linked }: { linked: string }) {
                   {t('common.somethingWentWrong')}
                 </Text>
                 <View className="mt-3">
-                  <KitButton variant="quiet" label={t('common.retry')} onPress={() => setRetryKey((k) => k + 1)} />
+                  <KitButton fit style={{ minHeight: 44, minWidth: 44 }} variant="quiet" label={t('common.retry')} onPress={() => setRetryKey((k) => k + 1)} />
                 </View>
               </View>
             )}
@@ -211,13 +212,20 @@ function PairTv({ linked }: { linked: string }) {
             <StatusNote style={{ marginBottom: 16 }}>{t('tv.pairWarning')}</StatusNote>
 
             <View style={{ gap: 12 }}>
+              {uncertain && (
+                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-white text-sm">
+                  {t('tv.pairCheckTv')}
+                </Text>
+              )}
               <KitButton
+                fit
+                style={{ minHeight: 44 }}
                 label={t('tv.pairApprove')}
                 icon={decision === true ? <ButtonLoader /> : undefined}
                 disabled={decision !== null}
                 onPress={() => void answer(true)}
               />
-              <KitButton variant="quiet" label={t('tv.pairDeny')} icon={decision === false ? <ButtonLoader /> : undefined}
+              <KitButton fit style={{ minHeight: 44 }} variant="quiet" label={t('tv.pairDeny')} icon={decision === false ? <ButtonLoader /> : undefined}
                 disabled={decision !== null} onPress={() => void answer(false)} />
             </View>
           </ScenePane>

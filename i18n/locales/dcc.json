@@ -1,4 +1,7 @@
 {
+  "savedFolders": {
+    "emptyFolder": "یہ فولڈر خالی ہے"
+  },
   "composerKit": {"hours": "گھنٹے", "days": "دن", "discardMoment": "یہ کہانی ڈسکارڈ کریں؟"},
   "chatBubble": {
     "title": "ببل کا رنگ",
@@ -203,7 +206,7 @@
     "intro": "ایک مثال دیکھو۔ کوئی اثر یا کردار چنو۔ اپنا فوٹو جوڑو اور اسے اپنا بناؤ۔",
     "motion": "مشن",
     "preview": "پلے {{name}} پریویو",
-    "previewUnavailable": "ہم نے اپنے ہی گھر میں ایک نئی کہانی کی کہانی سنائی ہے۔",
+    "previewUnavailable": "پریویو دستیاب نہیں ہے",
     "products": "پروڈکٹس",
     "search": "مکمل نتائج، کاراکٹر اور رقص",
     "sports": "کھیل",
