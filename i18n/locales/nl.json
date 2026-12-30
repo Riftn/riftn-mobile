@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Dagtegoed",
     "posts": "Posts op Home",
+    "textPosts": "Tekstposts op Home",
     "uploads": "Uploads en herhalingen",
     "left": "Nog {{left}} van {{total}}",
     "homeUsed": "Vandaag geen berichten meer over voor Home. Deze komt op je profiel en bij je volgers.",

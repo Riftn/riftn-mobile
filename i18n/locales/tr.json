@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Günlük hak",
     "posts": "Ana sayfadaki gönderiler",
+    "textPosts": "Ana sayfadaki metin gönderileri",
     "uploads": "Yüklemeler ve tekrarlar",
     "left": "{{total}} içinden {{left}} kaldı",
     "homeUsed": "Bugün Ana Sayfa için gönderi hakkın kalmadı. Bu gönderi profiline ve takipçilerine gider.",

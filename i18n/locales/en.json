@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Daily allowance",
     "posts": "Posts on Home",
+    "textPosts": "Text posts on Home",
     "uploads": "Uploads and replays",
     "left": "{{left}} of {{total}} left",
     "homeUsed": "No posts left on Home today. This one goes to your profile and followers.",

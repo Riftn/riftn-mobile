@@ -4434,7 +4434,7 @@ export default function UploadScreen() {
         </Animated.View>
       )}
       {isLiveMode ? <ReplayKeepsLine quota={postQuota} whole={effectiveShouldMint} /> : null}
-      {!isLiveMode && !isStageMode && visibility === "public" ? <HomePostsWarning quota={postQuota} /> : null}
+      {!isLiveMode && !isStageMode && visibility === "public" ? <HomePostsWarning quota={postQuota} text={!hasMedia} /> : null}
 
 
       {/* People (@) and ticker ($) picks sit just above the toolbar, so they

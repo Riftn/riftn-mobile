@@ -29,10 +29,10 @@ function Line({ text }: { text: string }) {
   );
 }
 
-/** While writing a public post: Home is nearly or fully used up for today. */
-export function HomePostsWarning({ quota }: { quota: PostQuotaStatus | null | undefined }) {
+/** While writing a public post: Home is nearly or fully used up for today. With a badge only text posts are counted. */
+export function HomePostsWarning({ quota, text }: { quota: PostQuotaStatus | null | undefined; text: boolean }) {
   const { t } = useTranslation();
-  if (!quota || quota.textPostsPerDay <= 0) return null;
+  if (!quota || quota.textPostsPerDay <= 0 || (quota.tier && !text)) return null;
   const left = Math.max(0, quota.homePostsRemaining ?? quota.textPostsPerDay - quota.textPostsUsed);
   const state = homePostsLeft(left, quota.textPostsPerDay);
   if (state === "plenty") return null;
@@ -47,7 +47,7 @@ export function ReplayKeepsLine({ quota, whole }: { quota: PostQuotaStatus | nul
   return (
     <Line text={whole
       ? t("goLive.replayWhole")
-      : left <= 0 ? t("goLive.replayTwoHours") : t("goLive.replayTwoHoursMore", { size: formatBytes(left) })}
+      : left < 1024 * 1024 ? t("goLive.replayTwoHours") : t("goLive.replayTwoHoursMore", { size: formatBytes(left) })}
     />
   );
 }

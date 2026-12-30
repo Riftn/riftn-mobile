@@ -35,7 +35,8 @@ function useReset(onReset: () => void) {
   return hour ? spanText({ hour, minute: minutes % 60 }) : spanText({ minute: minutes });
 }
 
-const size = (bytes: number) => (bytes > 0 ? formatBytes(bytes) : '0 GB');
+/** The day is counted to the byte: what is left of a full one can be less than one. */
+const size = (bytes: number) => (bytes >= 1024 * 1024 ? formatBytes(bytes) : '0 GB');
 const within = (value: number, total: number) => Math.max(0, Math.min(total, value));
 
 function Meter({ label, left, total, show }: { label: string; left: number; total: number; show: (value: number) => string }) {
@@ -80,7 +81,7 @@ function Allowance({ quota, onReset }: { quota: PostQuotaStatus; onReset: () => 
       {quota.tier ? (
         <TouchableOpacity activeOpacity={0.7} accessibilityRole="button" onPress={() => openBadgeShowcase(quota.tier, badge.current)}>{row}</TouchableOpacity>
       ) : row}
-      <Meter label={t('dailyAllowance.posts', 'Posts on Home')} total={quota.textPostsPerDay} show={formatCount}
+      <Meter label={quota.tier ? t('dailyAllowance.textPosts', 'Text posts on Home') : t('dailyAllowance.posts', 'Posts on Home')} total={quota.textPostsPerDay} show={formatCount}
         left={within(quota.homePostsRemaining ?? quota.textPostsPerDay - quota.textPostsUsed, quota.textPostsPerDay)} />
       <Meter label={t('dailyAllowance.uploads', 'Uploads and replays')} total={quota.mediaBytesPerDay} show={size}
         left={within(quota.mediaBytesPerDay - quota.mediaBytesUsed, quota.mediaBytesPerDay)} />
