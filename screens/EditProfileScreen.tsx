@@ -802,8 +802,7 @@ const EditProfileScreen = () => {
 
 export default EditProfileScreen;
 
-/** The tag a linked page adds so its link here verifies. Markup to paste, not copy to translate. */
+/** The tag a linked page adds so its link here verifies. It draws nothing on that page. Markup to paste, not copy to translate. */
 function relMeSnippet(handle: string): string {
-  const linkText = "Riftn";
-  return `<a rel="me" href="https://riftn.com/${handle}">${linkText}</a>`;
+  return `<link rel="me" href="https://riftn.com/${handle}">`;
 }
