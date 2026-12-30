@@ -41,6 +41,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/moderation',
   '/christmasjackpot',
   '/botcheck',
+  '/meet',
   '/dao',
   '/work',
   '/affiliate',

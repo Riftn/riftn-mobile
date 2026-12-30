@@ -15,6 +15,7 @@ import { usePerfProbe } from "../../libs/perfTrace";
 import React, { FC, useCallback, useRef, useState } from "react";
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from "react-i18next";
+import { useNavigation } from "@react-navigation/native";
 import { ActivityIndicator, View, Text, ScrollView, TouchableOpacity } from "react-native";
 import Avatar from "./Avatar";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -31,6 +32,8 @@ import {
 import { useAppTheme } from "../../context/ThemeContext";
 import { ExploreSection } from "../Search/ExploreSection";
 import ExploreFollowRow from "../Search/ExploreFollowRow";
+import { ChromeFollowButton } from "../Home/SuggestedAccountCard";
+import { ScreenNames } from "../../navigation/ScreenNames";
 import { personHandle } from "../../libs/person-name";
 import { holdPerson } from "../../libs/item-menu";
 
@@ -46,6 +49,7 @@ const VISIBLE_LIMIT = 20;
 const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) => {
   usePerfProbe("NewMembers");
   const { t } = useTranslation();
+  const navigation = useNavigation<any>();
   const { showUserProfile } = useUserProfileSheet();
   const { isMinimal, skin } = useAppTheme();
   const { requireAuth } = useAuth();
@@ -123,6 +127,7 @@ const NewMembersRail: FC<{ layout?: "rail" | "rows" }> = ({ layout = "rail" }) =
           : undefined}
         onAction={() => setExpanded((v) => !v)}
         chevron={!expanded}
+        extra={<ChromeFollowButton label={t("meetPeople.title")} done={false} onPress={() => navigation.navigate(ScreenNames.MeetPeople)} />}
       >
         {shown.map((member) => {
           const state = followStates[member.address.toLowerCase()];

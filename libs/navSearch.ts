@@ -204,6 +204,7 @@ export const NAV_ENGLISH_NAMES: Record<string, string> = {
   "liveStudio.title": "Live Studio",
   "launchpad.title": "Launchpad",
   "botCheckPage.title": "Engagement checker",
+  "meetPeople.title": "Meet people",
   "publicChat.title": "Public Chat",
   "buyCoins.title": "Buy Tokens",
 };
@@ -271,6 +272,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   "liveStudio.title": ['go live', 'stream', 'streaming', 'obs', 'stream key', 'overlays', 'alerts', 'widgets', 'subathon', 'multistream', 'restream'],
   "launchpad.title": ['launch', 'launch a token', 'create coin', 'make a coin', 'memecoin', 'meme coin', 'pump', 'bonding curve', 'tokenise', 'tokenize', 'presale'],
   "botCheckPage.title": ['bot', 'bots', 'botted', 'fake likes', 'fake followers', 'bought likes', 'engagement checker', 'audit', 'twitter', 'x account'],
+  "meetPeople.title": ['meet', 'new members', 'new people', 'find people', 'who to follow', 'swipe'],
   "publicChat.title": ['chat', 'global chat', 'chat room', 'chatroom', 'lobby', 'trollbox', 'community chat', 'talk'],
   "buyCoins.title": ['buy tokens', 'buy dhb', 'buy rift', 'purchase', 'top up', 'card', 'fiat', 'on ramp', 'credit card', 'apple pay'],
 };
@@ -337,6 +339,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   "liveStudio.title": 'liveStudio',
   "launchpad.title": 'launchpad',
   "botCheckPage.title": 'botCheck',
+  "meetPeople.title": 'meetPeople',
   "publicChat.title": 'publicChat',
   "buyCoins.title": 'buyTokens',
 };

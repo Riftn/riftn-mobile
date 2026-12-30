@@ -4218,6 +4218,7 @@
       "riftn": "Riftn"
     },
     "findWords": {
+      "meetPeople": "nas kirin, kesên nû, endamên nû, dîtina mirovan, kê bişopînim, kişandin",
       "home": "herik, demjimêr, şandiyên dawî, ji bo te, dişopîne, rûpela pêşîn",
       "profile": "profîla min, hesabê min, rûpela min, şandiyên min, avatar, biyografî, şopîner",
       "explore": "lêgerîn, keşf, bibîne, rojev, populer, haştag, kes, afirîner",
@@ -20676,5 +20677,16 @@
     "busy": "Jêrnivîs niha mijûl in. Paşê dîsa biceribîne.",
     "over": "Dema te ya jêrnivîsan qediya.",
     "payFailed": "Dravdan pêk nehat. Dîsa biceribîne."
+  },
+  "meetPeople": {
+    "title": "Mirovan nas bike",
+    "seoTitle": "Li Riftn mirovan nas bike",
+    "seoDescription": "Silavê li endamên nû bike û kesên ku ji heman tiştan hez dikin bibîne. Ji bo şopandinê ber bi rastê, ji bo derbaskirinê ber bi çepê bikişîne.",
+    "joined": "Tevlî bû: {{when}}",
+    "sameTaste": "Ji heman postan hez dike",
+    "follow": "Bişopîne",
+    "skip": "Derbas bike",
+    "done": "Te niha her kes nas kir",
+    "again": "Kesên derbaskirî nîşan bide"
   }
 }

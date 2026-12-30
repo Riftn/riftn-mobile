@@ -2694,6 +2694,7 @@
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "meet, new people, new members, find people, who to follow, swipe",
       "botCheck": "bot, bots, botted, fake likes, fake followers, bought likes, engagement checker, audit, twitter, x account",
       "books": "books, ebook, read, reading, novel, serial, chapters, library, classics, stories, publish a book",
       "riftnGit": "git, repositories, source code, contributors",
@@ -22798,5 +22799,16 @@
     "busy": "Subtitles are busy right now. Try again later.",
     "over": "Your subtitle time is used up.",
     "payFailed": "Couldn't take the payment. Try again."
+  },
+  "meetPeople": {
+    "title": "Meet people",
+    "seoTitle": "Meet people on Riftn",
+    "seoDescription": "Say hello to new members and find people who like what you like. Swipe right to follow, left to skip.",
+    "joined": "Joined {{when}}",
+    "sameTaste": "Likes the same posts as you",
+    "follow": "Follow",
+    "skip": "Skip",
+    "done": "You have met everyone for now",
+    "again": "Show skipped people"
   }
 }

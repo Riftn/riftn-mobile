@@ -451,7 +451,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             ) : null}
             {gifUrl && !editing ? (
               <View style={styles.gifPreview}>
-                <SmartImage source={{ uri: gifUrl }} recyclingKey={gifUrl} style={styles.gifPreviewImage} contentFit="cover" />
+                <SmartImage source={{ uri: gifUrl }} recyclingKey={gifUrl} style={styles.gifPreviewImage} contentFit="contain" />
                 <Pressable onPress={() => setGifUrl(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("liveChat.removeAttachment")}>
                   <Icon name="X" size={15} color="rgba(255,255,255,0.75)" />
                 </Pressable>
