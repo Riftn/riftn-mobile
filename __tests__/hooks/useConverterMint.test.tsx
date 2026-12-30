@@ -1,6 +1,6 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
-import { markForMint, useConverterMint, wantsMint } from "../../hooks/useConverterMint";
+import { canMint, markForMint, useConverterMint, wantsMint } from "../../hooks/useConverterMint";
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("@react-native-async-storage/async-storage", () => ({ getItem: async () => null, setItem: async () => undefined }));
@@ -59,5 +59,23 @@ it.each([
   await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
   expect(seen.ask).toEqual({ tokenId: 904, postType: "video" });
   expect(mockMint).not.toHaveBeenCalled();
+  await act(async () => { view.unmount(); });
+});
+
+it("offers Mint only while there is something to mint", async () => {
+  expect([canMint(done(70)), canMint({ ...done(71), postStatus: "minted" }), canMint({ ...done(72), postStatus: "checking" })]).toEqual([true, false, false]);
+  // Its Mint switch is on: that mint is on its way.
+  await markForMint([73]);
+  expect(canMint(done(73))).toBe(false);
+  const jobs = [done(73)];
+  let view: any;
+  await act(async () => { view = create(<Probe jobs={jobs} />); });
+  await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
+  expect(mockMint).toHaveBeenCalledTimes(1);
+  expect(canMint(done(73))).toBe(false);
+  // One that failed can be tried again.
+  mockMint.mockResolvedValue(false);
+  await act(async () => { await seen.mint(9070, 8453); });
+  expect(canMint(done(70))).toBe(true);
   await act(async () => { view.unmount(); });
 });
