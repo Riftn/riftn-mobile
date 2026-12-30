@@ -13,6 +13,10 @@ import { ChainId, DHB_ADDRESSESS } from "../../config/constants";
 import { useERC20Contract } from "../../hooks/use-web3";
 import { useTopUpCredit } from "../../hooks/useAds";
 import { useTokenPrices } from "../../hooks/useStores";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { getAppTokensConfig } from "../../services/app-tokens.service";
+import { supabase } from "../../services/supabase";
+import { coversAdTransfer } from "../../libs/adPayment";
 import { writeContractAA } from "../../libs/aa.write";
 import { toastError } from "../../libs/toast";
 import { KitButton } from "../page/PageKit";
@@ -45,6 +49,13 @@ export function ChainTopUp({ onPaid }: { onPaid?: () => void }) {
     }
     setBuying(true);
     try {
+      if (!DIGITAL_PURCHASES_ENABLED) throw new Error(t("ads.topUpFailed"));
+      const config = await getAppTokensConfig();
+      if (config?.enabled !== false) throw new Error(t("ads.topUpFailed"));
+      const { data: settlement, error } = await supabase.functions.invoke("ads-topup", { body: { quote: true } });
+      if (error || !coversAdTransfer(config.enabled, ADS_TREASURY, dhbForTopUp, topUpAmount, settlement)) {
+        throw new Error(t("ads.priceUnavailable"));
+      }
       const amountWei = ethers.utils.parseUnits(String(dhbForTopUp), 18);
 
       try {
@@ -81,7 +92,8 @@ export function ChainTopUp({ onPaid }: { onPaid?: () => void }) {
         toastError(t("ads.noTransactionHash"));
         return;
       }
-      await topUp.mutateAsync(txHash);
+      const credit = await topUp.mutateAsync(txHash);
+      if (credit?.ok !== true || !(Number(credit.usdCredited) > 0)) throw new Error(t("ads.topUpFailed"));
       onPaid?.();
     } catch (err: any) {
       const msg = String(err?.message || err || t("ads.topUpFailed"));
@@ -93,7 +105,7 @@ export function ChainTopUp({ onPaid }: { onPaid?: () => void }) {
     } finally {
       setBuying(false);
     }
-  }, [tokenContract, dhbPrice, dhbForTopUp, topUp, onPaid, t]);
+  }, [tokenContract, dhbPrice, dhbForTopUp, topUpAmount, topUp, onPaid, t]);
 
   const busy = buying || topUp.isPending;
   return (
