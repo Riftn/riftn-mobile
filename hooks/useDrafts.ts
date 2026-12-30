@@ -382,6 +382,13 @@ export function useDrafts(address?: string) {
         return current !== null && writeDrafts([entry, ...current], address);
       });
 
+      const saveError = () => new Error(_copy("copy.028afecc47a4", { defaultValue: "Could not save this draft. Your text is still in the composer." }));
+      // A server copy omits device-only files. Keep the composer open
+      // if closing it would discard the only copy of those attachments.
+      const needsLocal = entry.imageUris.length > 0 || entry.videoUri || entry.audio ||
+        entry.articleImageUri || entry.socialImageUri || entry.thumbnailUri || entry.coverUri;
+      if (!savedLocally && needsLocal) throw saveError();
+
       const remoteId = await pushRemote(entry, address);
       if (remoteId) {
         await serial(address, async () => {
@@ -395,7 +402,7 @@ export function useDrafts(address?: string) {
           }
         });
       }
-      if (!savedLocally && !remoteId) throw new Error(_copy("copy.028afecc47a4", { defaultValue: "Could not save this draft. Your text is still in the composer." }));
+      if (!savedLocally && !remoteId) throw saveError();
       return id;
     },
     [address, _copy],

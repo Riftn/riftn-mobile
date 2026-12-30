@@ -166,6 +166,39 @@ describe('hooks/useDrafts', () => {
     expect(JSON.parse(mockStore[KEY])[0].bodyText).toBe('local only');
   });
 
+  it.each([
+    { imageUris: ['file:///photo.jpg'] },
+    { videoUri: 'file:///video.mp4' },
+    { audio: { uri: 'file:///song.mp3' } },
+    { articleImageUri: 'file:///cover.jpg' },
+  ])('does not confirm a text-only remote copy when local media cannot be saved (%j)', async media => {
+    const { result } = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const storage = require('@react-native-async-storage/async-storage');
+    const original = storage.getItem.getMockImplementation();
+    storage.getItem.mockRejectedValue(new Error('busy'));
+    try {
+      await act(async () => {
+        await expect(result.current.saveDraft({ ...newDraft('media'), ...media })).rejects.toThrow();
+      });
+    } finally {
+      storage.getItem.mockImplementation(original);
+    }
+    const chain = (supabase.from as jest.Mock).mock.results[0].value;
+    expect(chain.insert).not.toHaveBeenCalled();
+  });
+
+  it('still permits a remote-only text save after a local read failure', async () => {
+    const { result } = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const storage = require('@react-native-async-storage/async-storage');
+    storage.getItem.mockRejectedValueOnce(new Error('busy'));
+    await act(async () => {
+      await expect(result.current.saveDraft(newDraft('text'))).resolves.toBeTruthy();
+    });
+    expect(result.current.drafts[0].remoteId).toBe('row-1');
+  });
+
   it('folds in server drafts this device has not seen, without media', async () => {
     mockListResult = {
       data: [
