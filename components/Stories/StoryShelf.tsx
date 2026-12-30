@@ -324,7 +324,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
         main: go(row.price ? t("stories.play.collectPrice", { price: row.price, defaultValue: "Collect · {{price}}" }) : t("stories.play.collect", { defaultValue: "Collect" })),
         second: row.openPost ? go(toPost, "go", row.openPost) : undefined };
       case "event": return { ...base,
-        show: { type: "event", eventId: row.id, at: row.at, place: row.place, going: row.going },
+        show: { type: "event", eventId: row.id, at: row.at, place: row.place, going: row.going, event: row.event },
         toggle: row.rsvpOpen ? { type: "rsvp", eventId: row.id } : undefined,
         main: go(t("stories.play.goToEvent", { defaultValue: "Go to event" })) };
       case "scheduledStage": return { ...base,
