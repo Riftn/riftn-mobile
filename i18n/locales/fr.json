@@ -469,6 +469,9 @@
     "title": "Couleur des bulles"
   },
   "insights": {
+    "interactions": "Échanges de qualité",
+    "thisMonth": "Ce mois-ci",
+    "peopleToday": "Participants aujourd'hui : {{value}}",
     "boardTitle": "Missions de la communauté",
     "boardIntro": "Ce que nous visons ensemble. Dès qu'une mission est atteinte, la suivante s'ouvre.",
     "stage": "Objectif {{n}} sur {{total}}",

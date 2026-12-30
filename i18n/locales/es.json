@@ -469,6 +469,9 @@
     "title": "Color de burbuja"
   },
   "insights": {
+    "interactions": "Interacciones con contenido",
+    "thisMonth": "Este mes",
+    "peopleToday": "Personas que participan hoy: {{value}}",
     "boardTitle": "Misiones de la comunidad",
     "boardIntro": "Lo que buscamos juntos. Cuando se cumple una misión, se abre la siguiente.",
     "stage": "Objetivo {{n}} de {{total}}",

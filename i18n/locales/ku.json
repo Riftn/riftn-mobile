@@ -1284,6 +1284,9 @@
     "title": "Rengê balonê"
   },
   "insights": {
+    "interactions": "Têkiliyên watedar",
+    "thisMonth": "Ev meh",
+    "peopleToday": "Kesên ku îro beşdar bûne: {{value}}",
     "allMembers": "Hemû endam",
     "boardTitle": "Mîsyonên civakê",
     "boardIntro": "Ew tiştê ku em bi hev re digihîjin. Dema ku armancek pêk tê, ya din vedibe.",
