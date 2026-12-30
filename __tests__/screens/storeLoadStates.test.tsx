@@ -64,6 +64,8 @@ jest.mock('expo-blur', () => ({ BlurView: 'BlurView', BlurTargetView: 'BlurTarge
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
+jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000000' }));
+jest.mock('../../components/Stores/StoreLook', () => ({ StoreLook: 'StoreLook', StoreShelfPreview: 'StoreShelfPreview' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-image-picker', () => ({}));
 jest.mock('../../libs/date.util', () => ({ appLocale: () => 'en-US' }));
@@ -231,7 +233,7 @@ describe('my store tab load states', () => {
     mockMyStores = query({ isError: true });
     const tree = tab();
     expect(texts(tree)).toContain('common.failedToLoad');
-    expect(texts(tree)).not.toContain('stores.openYourStore');
+    expect(texts(tree)).not.toContain('stores.openStore');
     press(tree, 'common.retry');
     expect(mockMyStores.refetch).toHaveBeenCalled();
   });
@@ -240,13 +242,14 @@ describe('my store tab load states', () => {
     mockMyStores = query({ data: [STORE], isError: true });
     const tree = tab();
     expect(texts(tree)).not.toContain('common.failedToLoad');
-    expect(texts(tree)).not.toContain('stores.openYourStore');
+    expect(texts(tree)).not.toContain('stores.openStore');
   });
 
   it('still shows the setup flow to a seller with no store', () => {
     mockMyStores = query({ data: [] });
     const tree = tab();
-    expect(texts(tree)).toContain('stores.openYourStore');
+    expect(texts(tree)).toContain('stores.openStore');
+    expect(tree.root.findAll((n) => n.type === 'StoreLook')).toHaveLength(1);
   });
 });
 
@@ -265,21 +268,19 @@ describe('opening a store', () => {
     act(() => plus.find((n) => n.type === 'Pressable' && textOf(n).includes('stores.openStore')).props.onPress());
     expect(forms(tree)).toHaveLength(0);
     act(() => plus.props.onDismiss());
-    expect(forms(tree)).toHaveLength(1);
+    // The page itself is the form; no sheet opens over it.
+    expect(forms(tree)).toHaveLength(0);
+    expect(tree.root.findAll((n) => n.type === 'StoreLook')).toHaveLength(1);
   });
 
-  it('keeps one form while the first store arrives, then opens the product form', () => {
+  it('opens the product form once the first store arrives', () => {
     mockMyStores = query({ data: [] });
     const tab = <MyStoreTab isAuthed onSignIn={jest.fn()} intent={{ kind: 'product', at: 1 }} />;
     const tree = render(tab);
-    const [form] = forms(tree);
+    expect(forms(tree)).toHaveLength(0);
     mockMyStores = query({ data: [STORE] });
     act(() => tree.update(React.cloneElement(tab)));
-    expect(forms(tree)).toEqual([form]);
-    act(() => form.props.onRequestClose());
-    expect(forms(tree)).toHaveLength(0);
-    act(() => { form.props.onDismiss(); });
-    act(() => { jest.advanceTimersByTime(1); });
+    act(() => { jest.advanceTimersByTime(1000); });
     expect(forms(tree)).toHaveLength(1);
     expect(texts(tree)).toContain('stores.newListing');
   });

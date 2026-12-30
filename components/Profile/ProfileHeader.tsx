@@ -1,5 +1,5 @@
 import { profileAvatarRadius } from "../../libs/avatar-shape";
-import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, useProfileIdentityLayout } from './useProfileCollapse';
+import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, profileCoverCorners, useProfileIdentityLayout } from './useProfileCollapse';
 import BadgeArtwork from "../common/BadgeArtwork";
 import { PremiumMark } from "../Premium/PremiumMark";
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
@@ -622,7 +622,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           ref={imageMenu.coverRef}
           collapsable={false}
           className={isMinimal || cinematicPhone ? "overflow-hidden" : "rounded-t-xl overflow-hidden"}
-            style={immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }}
+          style={[immersive ? { aspectRatio: 3 } : { height: media ? 108 : PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice)]}
         >
           <Animated.View style={[StyleSheet.absoluteFill, coverHidden]}>
           {/* The same wash as the opening placeholder, until the cover is in. */}

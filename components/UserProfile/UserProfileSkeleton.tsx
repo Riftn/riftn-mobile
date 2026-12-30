@@ -4,7 +4,7 @@ import { useRouteBusy } from '../../context/RouteBusyContext';
 import React, { useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Avatar from '../common/Avatar';
-import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE } from '../Profile/useProfileCollapse';
+import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, profileCoverCorners } from '../Profile/useProfileCollapse';
 import BadgeArtwork from '../common/BadgeArtwork';
 import { PremiumMark } from '../Premium/PremiumMark';
 import { getProfileBadgeStyle, PROFILE_BADGE_SIZE } from '../../libs/misc';
@@ -55,7 +55,7 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
       {/* Match the full-width cover while the profile loads. */}
       <View
         className={isMinimal || cinematicPhone ? 'overflow-hidden' : 'rounded-t-xl overflow-hidden'}
-        style={{ height: 140 }}
+        style={[{ height: PROFILE_COVER_HEIGHT }, profileCoverCorners(themeChoice)]}
       >
         <SkeletonBlock area className="w-full h-full animate-pulse" />
       </View>

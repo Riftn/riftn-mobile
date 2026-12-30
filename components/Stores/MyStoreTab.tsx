@@ -1,5 +1,8 @@
 import EntityCover from '../covers/EntityCover';
+import { randomUUID } from "expo-crypto";
+import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { StoreImport } from "./StoreImport";
+import { StoreLook, StoreShelfPreview, type StorePicture } from "./StoreLook";
 import PrintShopEntry from "./PrintShopSheet";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
@@ -44,7 +47,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { ChipRow, MarketChip } from "../NftMarket/MarketChips";
 import { KitButton, PageEmpty } from "../page/PageKit";
-import { ShowEmpty, ShowHeroButton } from "../page/Showroom";
+import { ShowEmpty } from "../page/Showroom";
 import { PagePanel } from "../page/TileCard";
 import { GlowTabs } from "../ui/GlowTabs";
 import {
@@ -116,34 +119,28 @@ async function pickImages(limit: number): Promise<string[]> {
 
 // ── Store setup / edit ──────────────────────────────────────────────────────
 
-const StoreForm: React.FC<{
-  visible: boolean;
-  existing?: Store | null;
-  onCreated?: (id: string) => void;
-  onClose: () => void;
-  onDismiss?: () => void;
-}> = ({ visible, existing, onCreated, onClose, onDismiss }) => {
+/** What the store form holds, for the sheet and for the page of someone with no store yet. */
+function useStoreForm(existing: Store | null | undefined, onSaved: (id: string) => void) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const createStore = useCreateStore();
   const updateStore = useUpdateStore();
+  // Known before the store exists, so the link shown while typing is the real one.
+  const [newId, setNewId] = useState(() => randomUUID());
   const [name, setName] = useSurfaceDraft("store:name", existing?.name ?? "", existing?.id ?? "new");
   const [description, setDescription] = useSurfaceDraft("components/Stores/MyStoreTab.tsx:description:0", existing?.description ?? "", existing?.id ?? "new");
   const [avatarUrl, setAvatarUrl] = useState(existing?.avatar_url ?? "");
   const [bannerUrl, setBannerUrl] = useState(existing?.banner_url ?? "");
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const [uploading, setUploading] = useState<"avatar" | "banner" | null>(null);
+  const [uploading, setUploading] = useState<StorePicture | null>(null);
 
-  // Re-seed when the sheet opens for a different store
-  React.useEffect(() => {
-    if (!visible) return;
+  const reset = useCallback(() => {
+    setNewId(randomUUID());
     setName.initialize(existing?.name ?? "");
     setDescription.initialize(existing?.description ?? "");
     setAvatarUrl(existing?.avatar_url ?? "");
     setBannerUrl(existing?.banner_url ?? "");
-  }, [visible, existing, setDescription, setName]);
+  }, [existing, setDescription, setName]);
 
-  const upload = useCallback(async (which: "avatar" | "banner") => {
+  const pick = useCallback(async (which: StorePicture) => {
     const uri = await pickImage();
     if (!uri) return;
     setUploading(which);
@@ -158,33 +155,75 @@ const StoreForm: React.FC<{
     }
   }, [t]);
 
-  const busy = createStore.isPending || updateStore.isPending || !!uploading;
+  const pending = createStore.isPending || updateStore.isPending;
+  const ready = !!name.trim() && !pending && !uploading;
 
-  const submit = useCallback(() => {
-    if (!name.trim()) return;
-    if (existing) {
-      updateStore.mutate(
-        {
-          id: existing.id,
-          name: name.trim(),
-          description: description.trim(),
-          avatar_url: avatarUrl || undefined,
-          banner_url: bannerUrl || undefined,
-        },
-        { onSuccess: () => { setName.complete(name, name); setDescription.complete(description, description); onClose(); } },
-      );
-    } else {
-      createStore.mutate(
-        {
-          name: name.trim(),
-          description: description.trim(),
-          avatar_url: avatarUrl || undefined,
-          banner_url: bannerUrl || undefined,
-        },
-        { onSuccess: store => { onCreated?.(store.id); setName.complete(name, name); setDescription.complete(description, description); onClose(); } },
-      );
-    }
-  }, [name, description, avatarUrl, bannerUrl, existing, createStore, updateStore, onCreated, onClose, setDescription, setName]);
+  const submit = () => {
+    if (!ready) return;
+    const store = {
+      name: name.trim(),
+      description: description.trim(),
+      avatar_url: avatarUrl || undefined,
+      banner_url: bannerUrl || undefined,
+    };
+    const saved = (id: string) => {
+      setName.complete(name, name);
+      setDescription.complete(description, description);
+      onSaved(id);
+    };
+    if (existing) updateStore.mutate({ id: existing.id, ...store }, { onSuccess: () => saved(existing.id) });
+    else createStore.mutate({ id: newId, ...store }, { onSuccess: (made) => saved(made.id) });
+  };
+
+  return {
+    look: { id: existing?.id ?? newId, name, description, avatarUrl, bannerUrl, uploading, onName: setName, onDescription: setDescription, onPick: pick },
+    reset,
+    submit,
+    pending,
+    ready,
+  };
+}
+
+/** The page of someone with no store yet: their store, being made. */
+const OpenStorePage: React.FC<{ onCreated: (id: string) => void }> = ({ onCreated }) => {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const form = useStoreForm(null, onCreated);
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET, gap: 20 }}
+      >
+        <StoreLook {...form.look} />
+        <KitButton label={form.pending ? t("communities.creating") : t("stores.openStore")} disabled={!form.ready} onPress={form.submit} />
+        <StoreShelfPreview />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+};
+
+const StoreForm: React.FC<{
+  visible: boolean;
+  existing?: Store | null;
+  onCreated?: (id: string) => void;
+  onClose: () => void;
+  onDismiss?: () => void;
+}> = ({ visible, existing, onCreated, onClose, onDismiss }) => {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const form = useStoreForm(existing, (id) => {
+    if (!existing) onCreated?.(id);
+    onClose();
+  });
+  const { reset } = form;
+
+  // Re-seed when the sheet opens for a different store
+  React.useEffect(() => {
+    if (visible) reset();
+  }, [visible, reset]);
 
   return (
     <SheetModal visible={visible} onRequestClose={onClose} onDismiss={onDismiss}>
@@ -194,7 +233,7 @@ const StoreForm: React.FC<{
             <DrawerSurface />
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
-                {existing ? t("stores.editStore") : t("stores.createYourStore")}
+                {existing ? t("stores.editStore") : t("stores.openStore")}
               </Text>
               <Pressable
                 onPress={onClose}
@@ -207,75 +246,19 @@ const StoreForm: React.FC<{
             </View>
 
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <Pressable
-                style={styles.bannerPick}
-                onPress={() => upload("banner")}
-                accessibilityRole="button"
-              >
-                {bannerUrl ? (
-                  <Image source={storageImageSource(bannerUrl, windowWidth)} style={StyleSheet.absoluteFill} contentFit="cover" />
-                ) : null}
-                <View className={bannerUrl ? "dark-surface" : undefined} style={[styles.pickOverlay, !bannerUrl && styles.pickEmpty]}>
-                  {uploading === "banner" ? (
-                    <ActivityIndicator color="#FFFFFF" />
-                  ) : (
-                    <>
-                      <Icon name="ImagePlus" size={18} color="#FFFFFF" />
-                      <Text style={styles.pickText}>{t("stores.banner")}</Text>
-                    </>
-                  )}
-                </View>
-              </Pressable>
-
-              {/* Icon-only tile: without a label a screen reader just says "button". */}
-              <Pressable
-                style={styles.avatarPick}
-                onPress={() => upload("avatar")}
-                accessibilityRole="button"
-                accessibilityLabel={t("dex.pool.changeImage")}
-              >
-                {avatarUrl ? (
-                  <Image source={storageImageSource(avatarUrl, 64)} style={StyleSheet.absoluteFill} contentFit="cover" />
-                ) : null}
-                <View className={avatarUrl ? "dark-surface" : undefined} style={[styles.pickOverlay, !avatarUrl && styles.pickEmpty]}>
-                  {uploading === "avatar" ? (
-                    <ActivityIndicator color="#FFFFFF" size="small" />
-                  ) : (
-                    <Icon name="ImagePlus" size={16} color="#FFFFFF" />
-                  )}
-                </View>
-              </Pressable>
-
-              <Text style={styles.label}>{t("stores.storeName")}</Text>
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                placeholder={t("stores.storeNamePlaceholder")}
-                placeholderTextColor="#8B8D90"
-                style={styles.input}
-              />
-
-              <Text style={styles.label}>{t("stores.description")}</Text>
-              <TextInput
-                value={description}
-                onChangeText={setDescription}
-                placeholder={t("stores.storeDescriptionPlaceholder")}
-                placeholderTextColor="#8B8D90"
-                multiline
-                style={[styles.input, styles.textarea]}
-              />
+              <StoreLook {...form.look} />
             </ScrollView>
 
             <Pressable
-              onPress={submit}
-              disabled={!name.trim() || busy}
-              style={[styles.primaryBtn, (!name.trim() || busy) && styles.disabled]}
+              onPress={form.submit}
+              disabled={!form.ready}
+              style={[styles.primaryBtn, !form.ready && styles.disabled]}
             >
-              {busy ? (
+              {form.pending ? (
                 <ActivityIndicator color="#000000" />
               ) : (
                 <Text style={styles.primaryBtnText}>
-                  {existing ? t("stores.saveChanges") : t("stores.createStore")}
+                  {existing ? t("stores.saveChanges") : t("stores.openStore")}
                 </Text>
               )}
             </Pressable>
@@ -744,7 +727,8 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
       return;
     }
     setProductAfterStore(intent.kind === "product");
-    openStoreForm(null);
+    // With no store yet the page itself is the form.
+    if (stores.length > 0) openStoreForm(null);
   }, [intent, isAuthed, loadingStores, stores.length, openStoreForm]);
 
   useEffect(() => {
@@ -897,15 +881,16 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
     </>
   );
 
-  // No store yet — web drops straight into the setup flow.
+  // No store yet: the page is the store being made, as on web.
   if (stores.length === 0) {
     return (
       <View style={{ flex: 1 }}>
-        <ShowEmpty
-          object="gift"
-          title={t("stores.openYourStore")}
-          body={t("stores.openStoreDescription")}
-          action={<ShowHeroButton label={t("stores.createStore")} onPress={() => openStoreForm(null)} />}
+        <OpenStorePage
+          onCreated={(id) => {
+            setSelectedStoreId(id);
+            setSubTab("listings");
+            setStoreFormGone(true);
+          }}
         />
         {forms}
       </View>
@@ -1216,33 +1201,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
-
-  bannerPick: {
-    width: "100%",
-    height: 96,
-    borderRadius: 12,
-    overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    marginBottom: 10,
-  },
-  avatarPick: {
-    width: 64,
-    height: 64,
-    borderRadius: 10,
-    overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.05)",
-    marginBottom: 6,
-  },
-  pickOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    backgroundColor: "rgba(0,0,0,0.35)",
-  },
-  // Nothing to darken yet: the tile is an empty field.
-  pickEmpty: { backgroundColor: "transparent" },
-  pickText: { color: "#FFFFFF", fontSize: 11, fontWeight: "600" },
 
   label: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginTop: 12, marginBottom: 6 },
   input: {
