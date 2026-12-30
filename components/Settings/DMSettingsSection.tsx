@@ -11,7 +11,7 @@ import { useDmPreferences } from "../../hooks/useDmPreferences";
 import { updateWhoCanCall, type WhoCanCall } from "../../services/dm/dm.api";
 import { toastError } from "../../libs";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
-import { useRtlRows } from '../../libs/rtl-rows';
+import { headingClass, useRtlRows } from '../../libs/rtl-rows';
 
 const DMSettingsSection: React.FC = () => {
   const user = useUser();
@@ -49,7 +49,7 @@ const DMSettingsSection: React.FC = () => {
 
   return (
     <>
-      <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">
+      <Text className={`${headingClass(rtl)} mb-2`}>
         {t("settings.dmSectionTitle")}
       </Text>
       <View className="-mx-4">

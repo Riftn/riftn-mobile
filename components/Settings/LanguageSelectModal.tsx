@@ -8,7 +8,7 @@ import { SheetScrollView } from "../ui/DraggableSheet";
 import { useOpenedOnce } from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
 import { useRtlRows } from "../../libs/rtl-rows";
-import { SUPPORTED_LANGUAGES, chooseLanguage } from "../../i18n";
+import { SUPPORTED_LANGUAGES, chooseLanguage, languageChoices } from "../../i18n";
 import { toastError } from "../../libs/toast";
 import SheetEmpty from "../ui/SheetEmpty";
 
@@ -40,15 +40,17 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
   const currentLang = selected ?? i18nHook.language;
 
   const filtered = useMemo(() => {
-    if (!search.trim()) return SUPPORTED_LANGUAGES;
+    // Translating a chat keeps every language; the app's own list is the short one.
+    const choices = onSelect ? SUPPORTED_LANGUAGES : languageChoices(currentLang);
+    if (!search.trim()) return choices;
     const q = search.toLowerCase().trim();
-    return SUPPORTED_LANGUAGES.filter(
+    return choices.filter(
       (l) =>
         l.name.toLowerCase().includes(q) ||
         l.nativeName.toLowerCase().includes(q) ||
         l.code.toLowerCase().includes(q)
     );
-  }, [search]);
+  }, [search, onSelect, currentLang]);
 
   const handleSelect = useCallback(
     async (code: string) => {

@@ -78,7 +78,7 @@ import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTa
 import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
 import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, TIP_NAME_VISIBILITY_KEY, VISITS_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic, tipNameShown, visitsArePublic } from '../libs/profile-privacy';
-import { useRtlRows } from '../libs/rtl-rows';
+import { headingClass, useRtlRows } from '../libs/rtl-rows';
 import SheetEmpty from '../components/ui/SheetEmpty';
 import SheetTitle from '../components/ui/SheetTitle';
 
@@ -623,7 +623,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {/* Account Visibility */}
         <SettingsAnchor id="account-visibility">
           <View className="mt-4">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">
+            <Text className={`${headingClass(rtl)} mb-2`}>
               {t('settings.accountVisibility')}
             </Text>
             <View className="-mx-4">
@@ -727,7 +727,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {/* Post Visibility */}
         <SettingsAnchor id="post-visibility">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">
+            <Text className={`${headingClass(rtl)} mb-2`}>
               {t('settings.postVisibility')}
             </Text>
             <View className="-mx-4">
@@ -773,7 +773,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {/* Landing tab: which profile tab visitors see first */}
         <SettingsAnchor id="default-profile-tab">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">
+            <Text className={`${headingClass(rtl)} mb-2`}>
               {t('settings.profile')}
             </Text>
             <View className="-mx-4">
@@ -842,7 +842,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {/* AI Scraping */}
         <SettingsAnchor id="ai-scraping">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">
+            <Text className={`${headingClass(rtl)} mb-2`}>
               {t('settings.aiScraping.section')}
             </Text>
             <View className="-mx-4">
@@ -859,7 +859,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
         {/* Follower Visibility */}
         <SettingsAnchor id="follower-visibility">
           <View className="mt-6">
-            <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">
+            <Text className={`${headingClass(rtl)} mb-2`}>
               {t('settings.followerVisibilitySection')}
             </Text>
             <View className="-mx-4">

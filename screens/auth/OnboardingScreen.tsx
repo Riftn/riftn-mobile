@@ -35,7 +35,7 @@ import * as Updates from "expo-updates";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { AuthStackParamList } from "../../navigation/types";
 import { setHasSeenAuth, setHasSeenOnboarding } from "../../libs/auth.utils";
-import { SUPPORTED_LANGUAGES, chooseLanguage, detectCountryLanguage, detectLanguage, hasChosenLanguage } from "../../i18n";
+import { SUPPORTED_LANGUAGES, chooseLanguage, languageChoices, detectCountryLanguage, detectLanguage, hasChosenLanguage } from "../../i18n";
 import { useAppTheme } from "../../context/ThemeContext";
 import ThemePicker from "../../components/Settings/ThemePicker";
 import KidsModePad from "../../components/Settings/KidsModePad";
@@ -324,9 +324,10 @@ const LanguageStep: React.FC<{ current: string; onPick: (code: string) => void }
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     const top = country ? [country, phone] : [phone];
-    const all = SUPPORTED_LANGUAGES.filter((l) => !top.includes(l)).sort((a, b) => a.name.localeCompare(b.name));
+    const choices = languageChoices(phone.code);
+    const all = choices.filter((l) => !top.includes(l)).sort((a, b) => a.name.localeCompare(b.name));
     if (!q) return [...top, ...all];
-    return SUPPORTED_LANGUAGES.filter(
+    return choices.filter(
       (l) => l.name.toLowerCase().includes(q) || l.nativeName.toLowerCase().includes(q) || l.code.toLowerCase().includes(q),
     );
   }, [query, phone, country]);

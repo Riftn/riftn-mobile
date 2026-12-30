@@ -1585,8 +1585,11 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
   const subtitle = useMemo(() => {
     if (!connected && !joining) return t("liveChat.disconnected");
     if (joining) return t("nav.connecting");
+    // Who is typing takes this line: over the box it pushed the messages up
+    // and down each time somebody started or stopped.
+    if (typingText) return typingText;
     return t("publicChat.online", { count: formatCount(onlineCount) as unknown as number, defaultValue: "{{count}} online" });
-  }, [connected, joining, t, onlineCount]);
+  }, [connected, joining, t, onlineCount, typingText]);
 
   const ListFooter = useMemo(
     () =>
@@ -1810,16 +1813,6 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
           {/* Same as the DM composer and web: plain page colour with the
               hairline on top, no rounded frosted box. */}
           <MessageSurface material={false} />
-          {/* Always there, so the line never moves the field beside it: iPhone
-              put the keyboard away when it did. */}
-          <View collapsable={false}>
-            {typingText ? (
-              <View className="px-4 py-1.5 border-b border-white/5">
-                <Text className="text-white/60 text-xs italic">{typingText}</Text>
-              </View>
-            ) : null}
-          </View>
-
           {picking ? (
             <MessageSelectBar
               count={pickedLines.length}

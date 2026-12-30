@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { arabicAge, isArabic } from './arabic-age';
 
 const ageUnits = [
   { unit: 'year', minutes: 525600, suffix: 'y', key: 'communities.time.years' },
@@ -37,6 +38,7 @@ export function formatPostAge(date: Date | null, language: string, t: TFunction,
   const count = Math.floor(minutes / age.minutes);
   const compactAge = `${count}${age.suffix}`;
   if (/^en(?:-|$)/i.test(locale)) return `${compactAge} ago`;
+  if (isArabic(locale)) return arabicAge(count, age.unit);
 
   if (!relativeFormats.has(locale)) {
     try {
