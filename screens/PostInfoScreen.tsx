@@ -72,6 +72,7 @@ import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
 import { fractionDistribution, fractionOwnership } from "../libs/fractionOwnership";
+import OwnersSection from "../components/Fractions/OwnersSection";
 import FractionHistorySheet from "../components/Fractions/FractionHistorySheet";
 import { getTokenHolders } from "../libs/token-holders";
 import PostNftOffers from "../components/NftMarket/PostNftOffers";
@@ -599,7 +600,12 @@ export default function PostInfoScreen() {
               image={post.imageUrl ? getImageUrl(post.imageUrl) : fractionImageFor(post, 400)} />
           </Panel>
         ) : null}
-        {onTab("ownership") && isMinted && tokenId && collectible ? <CollectorPanel tokenId={tokenId} /> : null}
+        {onTab("ownership") && isMinted && tokenId && collectible ? (
+          <>
+            <View style={{ marginHorizontal: 8 }}><CollectorPanel tokenId={tokenId} /></View>
+            <OwnersSection tokenId={tokenId} wrap={(owners) => <Panel>{owners}</Panel>} />
+          </>
+        ) : null}
 
         {onTab("ownership") && !DIGITAL_PURCHASES_ENABLED && (isMinted || (isUnminted && isOwner)) && (
           <WebPurchaseLink path={`/app/post/${tokenId}/info`} style={{ marginHorizontal: 16, marginTop: 12 }} />

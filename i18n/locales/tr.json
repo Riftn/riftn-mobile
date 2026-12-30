@@ -2574,6 +2574,7 @@
     "retry": "Tekrar dene"
   },
   "nftMarket": {
+    "pastOwners": "Eski sahipler",
     "burnHint": "Kalıcı olarak gider, kimse geri getiremez.",
     "buy": "Satın al",
     "loadMore": "Daha fazla yükle",

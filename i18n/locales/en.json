@@ -1922,6 +1922,7 @@
     "retry": "Retry"
   },
   "nftMarket": {
+    "pastOwners": "Past owners",
     "burnHint": "Gone for good, nobody can bring it back.",
     "buy": "Buy",
     "loadMore": "Load more",
