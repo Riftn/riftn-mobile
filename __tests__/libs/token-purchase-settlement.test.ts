@@ -1,27 +1,48 @@
-let mockKeys = 0;
-jest.mock("../../services/app-tokens.service", () => ({
-  newAppTokenKey: () => `key-${++mockKeys}`,
-}));
+const pack = { productId: "test-pack", tokens: "100" };
+const catalogue = { packs: [pack], appleAccountToken: "buyer", googleAccountId: "buyer" };
 
-import { buyWithTokens } from "../../libs/token-purchase";
+describe.each(["ios", "android"])("%s token pack settlement", (platform) => {
+  const post = jest.fn();
+  const finish = jest.fn();
+  let store: typeof import("../../libs/token-store");
 
-const now = async () => {};
-const answer = (status: number) => Object.assign(new Error("no"), { status });
-
-describe("buying from the Tokens balance", () => {
-  it("keeps one key until an explicit settlement across incomplete replies and timeouts", async () => {
-    const send = jest.fn().mockResolvedValueOnce({}).mockRejectedValueOnce(answer(408))
-      .mockRejectedValueOnce(answer(425)).mockResolvedValueOnce({ pending: false });
-    await expect(buyWithTokens("uncertain", send, now)).resolves.toEqual({ pending: false });
-    expect(send).toHaveBeenCalledTimes(4);
-    expect(new Set(send.mock.calls.map(([key]) => key)).size).toBe(1);
+  beforeEach(() => {
+    jest.resetModules();
+    post.mockReset();
+    finish.mockReset().mockResolvedValue(true);
+    const purchase = { status: "purchased", id: "apple-order", signedTransaction: "receipt",
+      purchaseToken: "play-order", originalJson: "buyer", signature: "signature" };
+    const buy = jest.fn().mockResolvedValue(purchase);
+    const bridge = { buy, buyTokenPack: buy, consume: finish, finishTokenPurchase: finish };
+    jest.doMock("react-native", () => ({ Platform: { OS: platform } }));
+    jest.doMock("expo-modules-core", () => ({ requireOptionalNativeModule: () => bridge }));
+    jest.doMock("../../libs/api.client", () => ({ apiClient: { post } }));
+    store = require("../../libs/token-store");
   });
 
-  it("stops at a rate limit and retains the original payment key", async () => {
-    const send = jest.fn().mockRejectedValueOnce(answer(429)).mockResolvedValue({ pending: false });
-    await expect(buyWithTokens("limited", send, now)).rejects.toThrow("no");
-    expect(send).toHaveBeenCalledTimes(1);
-    await buyWithTokens("limited", send, now);
-    expect(send.mock.calls[0][0]).toBe(send.mock.calls[1][0]);
+  it("leaves the order open until the server confirms settlement", async () => {
+    for (const reply of [
+      null, {}, { ok: true, status: "pending", tokens: "0" },
+      { ok: false, status: "credited", tokens: "100" },
+      { ok: true, status: "credited", tokens: "0" },
+      { ok: true, status: "held", tokens: "100" },
+      { ok: true, status: "unknown", tokens: "100" },
+    ]) {
+      post.mockResolvedValueOnce(reply);
+      await expect(store.buyTokenPack(pack, catalogue)).resolves.toEqual({ status: "pending" });
+    }
+    expect(finish).not.toHaveBeenCalled();
+    post.mockResolvedValueOnce({ ok: true, status: "credited", tokens: "100" });
+    await expect(store.buyTokenPack(pack, catalogue)).resolves.toEqual({ status: "credited", tokens: "100" });
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(finish).toHaveBeenCalledWith(platform === "ios" ? "apple-order" : "play-order");
+  });
+
+  it.each(["held", "already", "refunded"])("does not report a zero %s result as a credit", async (status) => {
+    post.mockResolvedValueOnce({ ok: true, status, tokens: "0" });
+    await expect(store.buyTokenPack(pack, catalogue)).resolves.toEqual({ status: status === "held" ? "held" : "error" });
+    expect(finish).toHaveBeenCalledTimes(1);
   });
 });
+
+export {};
