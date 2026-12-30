@@ -120,7 +120,7 @@ export function PackSection({ widgets, fx, selected, onWidgets, onFx, onBoth }: 
       ) : null}
       {base && fx.packs.length < MAX.packs ? (
         <View className="flex-row items-center gap-2">
-          <TextInput className={`${FIELD} flex-1`} style={{ height: 44 }} value={name} maxLength={40} accessibilityLabel={t("liveStudio.fx.packs.name")} placeholder={t("liveStudio.fx.packs.name")} placeholderTextColor="#71717a" onChangeText={setName} />
+          <TextInput className={`${FIELD} flex-1 min-w-0`} style={{ height: 44 }} value={name} maxLength={40} accessibilityLabel={t("liveStudio.fx.packs.name")} placeholder={t("liveStudio.fx.packs.name")} placeholderTextColor="#71717a" onChangeText={setName} />
           <KitButton variant="quiet" disabled={!canSave} label={t("liveStudio.fx.packs.save")} onPress={save} />
         </View>
       ) : null}

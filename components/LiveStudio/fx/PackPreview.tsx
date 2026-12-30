@@ -43,7 +43,7 @@ export default function PackPreview({ pack, own }: { pack: CreatorPack["base"]; 
   const start = useRef(performance.now() - PACK_IDS.indexOf(pack) * 170);
   return (
     <View
-      style={{ width: "100%", aspectRatio: 2, borderRadius: 10, overflow: "hidden", backgroundColor: "#47494a" }}
+      style={{ width: "100%", aspectRatio: 2, borderRadius: 10, overflow: "hidden", backgroundColor: "hsla(200,2%,28%,1)" }}
       onLayout={(e) => {
         const { width: w, height: h } = e.nativeEvent.layout;
         setSize((s) => (s.w === w && s.h === h ? s : { w, h }));

@@ -99,7 +99,11 @@ export function territory(poll: PollLike): number[] {
   const share = poll.options.map((o) => Math.floor((o.votes / poll.total) * cells));
   let left = cells - share.reduce((a, b) => a + b, 0);
   const order = poll.options.map((o, i) => [((o.votes / poll.total) * cells) % 1, i] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  for (const [, i] of order) if (left > 0 && poll.options[i].votes > 0) (share[i] += 1), (left -= 1);
+  for (const [, i] of order) {
+    if (left <= 0 || poll.options[i].votes <= 0) continue;
+    share[i] += 1;
+    left -= 1;
+  }
   const homes = [[0, 0], [MAP_COLS - 1, MAP_ROWS - 1], [MAP_COLS - 1, 0], [0, MAP_ROWS - 1]];
   const lists = Array.from({ length: n }, (_, i) =>
     Array.from({ length: cells }, (_, c) => c).sort((a, b) => dist(a, homes[i]) - dist(b, homes[i]) || a - b),

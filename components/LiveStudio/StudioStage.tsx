@@ -257,7 +257,7 @@ export function StudioStage({ widgets, fx: config, portrait, selectedId, stats, 
 }
 
 const styles = StyleSheet.create({
-  frame: { ...StyleSheet.absoluteFillObject, borderRadius: 12, overflow: "hidden", backgroundColor: "#18181b" },
+  frame: { ...StyleSheet.absoluteFillObject, borderRadius: 12, overflow: "hidden", backgroundColor: "hsla(240,6%,10%,1)" },
   middle: { alignItems: "center", justifyContent: "center" },
   label: { color: "hsla(0,0%,100%,0.25)", fontSize: 13, fontWeight: "500" },
   dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: "hsla(0,0%,100%,1)", borderWidth: 2, borderColor: "hsla(0,0%,0%,0.7)" },

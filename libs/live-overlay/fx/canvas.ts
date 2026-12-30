@@ -74,8 +74,14 @@ export function resizeFrom(rect: OverlayRect, corner: Corner, dx: number, dy: nu
   let y = (north ? rect.y : rect.y + rect.h) + dy;
   const sx = pull([x], lines(others, 'x'), reachX);
   const sy = pull([y], lines(others, 'y'), reachY);
-  if (sx) (x = sx.at), guides.push({ axis: 'x', at: sx.at });
-  if (sy && !ratio) (y = sy.at), guides.push({ axis: 'y', at: sy.at });
+  if (sx) {
+    x = sx.at;
+    guides.push({ axis: 'x', at: sx.at });
+  }
+  if (sy && !ratio) {
+    y = sy.at;
+    guides.push({ axis: 'y', at: sy.at });
+  }
   const maxW = west ? fixedX : 1 - fixedX;
   const maxH = north ? fixedY : 1 - fixedY;
   let w = Math.min(maxW, Math.max(MIN_SIDE, west ? fixedX - x : x - fixedX));

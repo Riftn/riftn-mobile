@@ -30,7 +30,7 @@ export function PresetSection({ fx, widgets, onFx, onUse }: { fx: StudioFx; widg
       ))}
       {fx.presets.length < MAX.presets ? (
         <View className="flex-row items-center gap-2">
-          <TextInput className={`${FIELD} flex-1`} style={{ height: 44 }} value={name} maxLength={40} accessibilityLabel={t("liveStudio.fx.presets.name")} placeholder={t("liveStudio.fx.presets.name")} placeholderTextColor="#71717a" onChangeText={setName} />
+          <TextInput className={`${FIELD} flex-1 min-w-0`} style={{ height: 44 }} value={name} maxLength={40} accessibilityLabel={t("liveStudio.fx.presets.name")} placeholder={t("liveStudio.fx.presets.name")} placeholderTextColor="#71717a" onChangeText={setName} />
           <KitButton variant="quiet" disabled={!name.trim() || !widgets.length} label={t("liveStudio.fx.presets.save")} onPress={save} />
         </View>
       ) : null}
