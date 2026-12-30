@@ -86,16 +86,26 @@ export type TokenBuyResult =
 
 type ServerAnswer = { ok: true; status: "credited" | "already" | "held" | "pending" | "refunded"; tokens: string };
 
+// Never finish or consume an order on an incomplete server response.
+function confirmed(answer: ServerAnswer): ServerAnswer {
+  if (answer?.ok === true && typeof answer.tokens === "string") {
+    if (["credited", "already"].includes(answer.status) && /^[1-9]\d*$/.test(answer.tokens)) return answer;
+    if (["held", "refunded"].includes(answer.status) && answer.tokens === "0") return answer;
+    if (answer.status === "already" && answer.tokens === "0") return { ...answer, status: "refunded" };
+  }
+  return { ok: true, status: "pending", tokens: "0" };
+}
+
 async function reportApple(p: ApplePurchase): Promise<ServerAnswer> {
-  const answer = await apiClient.post<ServerAnswer>("/app-tokens/store/apple", { signedTransaction: p.signedTransaction });
-  await apple!.finishTokenPurchase(p.id);
+  const answer = confirmed(await apiClient.post<ServerAnswer>("/app-tokens/store/apple", { signedTransaction: p.signedTransaction }));
+  if (answer.status !== "pending") await apple!.finishTokenPurchase(p.id);
   return answer;
 }
 
 async function reportGoogle(p: GooglePurchase): Promise<ServerAnswer> {
-  const answer = await apiClient.post<ServerAnswer>("/app-tokens/store/google", {
+  const answer = confirmed(await apiClient.post<ServerAnswer>("/app-tokens/store/google", {
     originalJson: p.originalJson, signature: p.signature,
-  });
+  }));
   if (answer.status !== "pending") await google!.consume(p.purchaseToken);
   return answer;
 }

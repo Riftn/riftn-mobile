@@ -57,7 +57,8 @@ import * as ImagePicker from "expo-image-picker";
 import { pickWithVideoExport } from "../libs/video-pick-export";
 import * as DocumentPicker from "expo-document-picker";
 import { useAudioRecorder, RecordingPresets, createAudioPlayer, type AudioRecorder, type AudioPlayer } from "expo-audio";
-import { configureForRecording, releaseRecording, configureForDuckedPlayback } from "../libs/audioSession";
+import { configureForDuckedPlayback } from "../libs/audioSession";
+import { acquireRecordingAudio } from "../libs/editor/recordingAudioSession";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { shareAudioWhenSilent } from "../libs/videoAudioMixing";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
@@ -705,6 +706,9 @@ export default function UploadScreen() {
   const [audioRecordingElapsed, setAudioRecordingElapsed] = useState(0);
   const audioRecorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const audioRecordingRef = useRef<AudioRecorder | null>(null);
+  const recordingGeneration = useRef(0);
+  const recordingBusy = useRef(false);
+  const releaseTake = useRef<(() => Promise<void>) | null>(null);
   const audioTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioStartTimeRef = useRef(0);
   const [audioMeterBars, setAudioMeterBars] = useState<number[]>([]);
@@ -716,11 +720,21 @@ export default function UploadScreen() {
   const audioPreviewListenerRef = useRef<{ remove: () => void } | null>(null);
   const [isAudioPreviewPlaying, setIsAudioPreviewPlaying] = useState(false);
 
-  // Stable callback for global audio focus — pauses audio preview when another source plays
+  const previewGeneration = useRef(0);
   const handleStopAudioPreviewFocus = useCallback(() => {
-    audioPreviewRef.current?.pause();
+    previewGeneration.current++;
+    try { audioPreviewRef.current?.pause(); } catch {}
     setIsAudioPreviewPlaying(false);
   }, []);
+
+  const disposePreview = useCallback(() => {
+    handleStopAudioPreviewFocus();
+    try { audioPreviewListenerRef.current?.remove(); } catch {}
+    audioPreviewListenerRef.current = null;
+    try { audioPreviewRef.current?.remove(); } catch {}
+    audioPreviewRef.current = null;
+    releaseAudioFocus(handleStopAudioPreviewFocus);
+  }, [handleStopAudioPreviewFocus]);
   const [isMuted, setIsMuted] = useState(true);
   const [monetization, setMonetization] = useDraftState<MonetizationState>(draftScope + ":monetization", {
     ppvEnabled: false,
@@ -2912,42 +2926,82 @@ export default function UploadScreen() {
   }, [extraVideos.length, appendExtraVideos, t]);
 
   /* ── Audio handlers ─────────────────────────────────────────── */
-  const handleRemoveAudio = useCallback(async () => {
-    // Stop preview if playing
-    if (audioPreviewRef.current) {
-      audioPreviewListenerRef.current?.remove();
-      try { audioPreviewRef.current.remove(); } catch {}
-      audioPreviewRef.current = null;
-      setIsAudioPreviewPlaying(false);
-    }
+  const handleRemoveAudio = useCallback(() => {
+    disposePreview();
     setPickedAudio(null);
     setCoverUri(null);
     setThumbnailUri(null);
     setEmbeddedCover(null);
-  }, []);
+  }, [disposePreview]);
 
   const fmtRecordTime = useCallback((ms: number): string => {
     const s = Math.floor(ms / 1000);
     return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
   }, []);
 
+  const finishTake = useCallback(async (save: boolean) => {
+    if (!save) recordingGeneration.current++;
+    const rec = audioRecordingRef.current;
+    if (!rec) return;
+    audioRecordingRef.current = null;
+    const generation = recordingGeneration.current;
+    const release = releaseTake.current;
+    releaseTake.current = null;
+    if (audioTimerRef.current) clearInterval(audioTimerRef.current);
+    audioTimerRef.current = null;
+    try {
+      let durationMs = Date.now() - audioStartTimeRef.current;
+      try { durationMs = rec.getStatus().durationMillis || durationMs; } catch {}
+      await rec.stop();
+      const uri = rec.uri;
+      if (save && generation === recordingGeneration.current && uri && durationMs > 500) {
+        movePendingBodyToTitle();
+        setPickedAudio({ uri, name: "voice-recording.m4a", mimeType: "audio/x-m4a", durationMs });
+      }
+    } catch (e) {
+      console.error("[UploadScreen] audio recording stop error:", e);
+    } finally {
+      await release?.().catch(() => {});
+      recordingBusy.current = false;
+      setIsAudioRecording(false);
+      setAudioRecordingElapsed(0);
+      setAudioMeterBars([]);
+    }
+  }, [movePendingBodyToTitle]);
+
+  const handleStopAudioRecording = useCallback(() => finishTake(true), [finishTake]);
+  const handleCancelAudioRecording = useCallback(() => finishTake(false), [finishTake]);
+  const cancelTakeRef = useRef(handleCancelAudioRecording);
+  cancelTakeRef.current = handleCancelAudioRecording;
+
   const handleStartAudioRecording = useCallback(async () => {
+    if (recordingBusy.current) return;
+    recordingBusy.current = true;
+    const generation = ++recordingGeneration.current;
+    const current = () => generation === recordingGeneration.current;
+    let release: (() => Promise<void>) | null = null;
     setShowAudioMenu(false);
     try {
       let micGranted = false;
-      await runWithPermissions(["microphone"], async () => {
-        micGranted = true;
-      });
+      await runWithPermissions(["microphone"], async () => { micGranted = true; });
+      if (!current()) return;
       if (!micGranted) {
         toastError(t("upload.micRequired"));
         return;
       }
-
-      await configureForRecording();
+      disposePreview();
+      release = await acquireRecordingAudio(current);
+      if (!release || !current()) return;
       const recording = audioRecorder;
       await recording.prepareToRecordAsync();
+      if (!current()) {
+        await recording.stop().catch(() => {});
+        return;
+      }
       recording.record();
       audioRecordingRef.current = recording;
+      releaseTake.current = release;
+      release = null;
       setIsAudioRecording(true);
       setAudioRecordingElapsed(0);
       setAudioMeterBars([]);
@@ -2980,63 +3034,15 @@ export default function UploadScreen() {
         } catch {}
       }, 150);
     } catch (e) {
+      if (!current()) return;
       console.error("[UploadScreen] audio recording start error:", e);
-      releaseRecording().catch(() => {});
+      if (audioRecordingRef.current) await handleCancelAudioRecording();
       toastError(t("upload.recordFailed"));
+    } finally {
+      await release?.().catch(() => {});
+      if (!audioRecordingRef.current) recordingBusy.current = false;
     }
-  }, [audioRecorder]);
-
-  const handleStopAudioRecording = useCallback(async () => {
-    if (audioTimerRef.current) {
-      clearInterval(audioTimerRef.current);
-      audioTimerRef.current = null;
-    }
-    try {
-      const rec = audioRecordingRef.current;
-      if (!rec) return;
-      const status = rec.getStatus();
-      if (status.isRecording) await rec.stop();
-      const uri = rec.uri;
-      const durationMs = status.durationMillis || audioRecordingElapsed;
-      audioRecordingRef.current = null;
-      setIsAudioRecording(false);
-      setAudioRecordingElapsed(0);
-      setAudioMeterBars([]);
-      await releaseRecording();
-
-      if (uri && durationMs > 500) {
-        movePendingBodyToTitle();
-        setPickedAudio({
-          uri,
-          name: "voice-recording.m4a",
-          mimeType: "audio/x-m4a",
-          durationMs,
-        });
-      }
-    } catch (e) {
-      console.error("[UploadScreen] audio recording stop error:", e);
-      setIsAudioRecording(false);
-    }
-  }, [audioRecordingElapsed, movePendingBodyToTitle]);
-
-  const handleCancelAudioRecording = useCallback(async () => {
-    if (audioTimerRef.current) {
-      clearInterval(audioTimerRef.current);
-      audioTimerRef.current = null;
-    }
-    try {
-      const rec = audioRecordingRef.current;
-      if (rec) {
-        const s = rec.getStatus();
-        if (s.isRecording) await rec.stop();
-      }
-    } catch {}
-    audioRecordingRef.current = null;
-    setIsAudioRecording(false);
-    setAudioRecordingElapsed(0);
-    setAudioMeterBars([]);
-    releaseRecording().catch(() => {});
-  }, []);
+  }, [audioRecorder, disposePreview, handleCancelAudioRecording, handleStopAudioRecording, t]);
 
   const handlePickAudioFile = useCallback(async () => {
     setShowAudioMenu(false);
@@ -3067,6 +3073,8 @@ export default function UploadScreen() {
   }, [movePendingBodyToTitle, mediaUploadLimitBytes, mediaUploadLimitLabel, postQuota?.tier]);
 
   const handleToggleAudioPreview = useCallback(async () => {
+    if (!pickedAudio || recordingBusy.current) return;
+    const generation = ++previewGeneration.current;
     try {
       if (isAudioPreviewPlaying && audioPreviewRef.current) {
         audioPreviewRef.current.pause();
@@ -3083,21 +3091,22 @@ export default function UploadScreen() {
           if (preview.duration > 0 && preview.currentTime >= preview.duration) {
             await preview.seekTo(0);
           }
+          if (generation !== previewGeneration.current) return;
           preview.play();
           setIsAudioPreviewPlaying(true);
           return;
         }
       }
 
-      if (!pickedAudio) return;
       await configureForDuckedPlayback();
+      if (generation !== previewGeneration.current) return;
       audioPreviewListenerRef.current?.remove();
       audioPreviewRef.current?.remove();
       const sound = createAudioPlayer({ uri: pickedAudio.uri });
       audioPreviewRef.current = sound;
       setIsAudioPreviewPlaying(true);
       audioPreviewListenerRef.current = sound.addListener("playbackStatusUpdate", (s) => {
-        if (!s.isLoaded) return;
+        if (sound !== audioPreviewRef.current || !s.isLoaded) return;
         if (s.didJustFinish) {
           setIsAudioPreviewPlaying(false);
           releaseAudioFocus(handleStopAudioPreviewFocus);
@@ -3105,43 +3114,17 @@ export default function UploadScreen() {
       });
       sound.play();
     } catch (e) {
+      if (generation !== previewGeneration.current) return;
       console.error("[UploadScreen] audio preview error:", e);
-      releaseAudioFocus(handleStopAudioPreviewFocus);
+      disposePreview();
     }
-  }, [isAudioPreviewPlaying, pickedAudio]);
+  }, [isAudioPreviewPlaying, pickedAudio, disposePreview, handleStopAudioPreviewFocus]);
 
-  // Cleanup audio recording + preview on unmount
-  useEffect(() => {
-    return () => {
-      if (audioTimerRef.current) clearInterval(audioTimerRef.current);
-      const rec = audioRecordingRef.current;
-      if (rec) {
-        rec.stop().catch(() => {}).finally(() => releaseRecording().catch(() => {}));
-        audioRecordingRef.current = null;
-      }
-      const preview = audioPreviewRef.current;
-      if (preview) {
-        audioPreviewListenerRef.current?.remove();
-        preview.remove();
-        audioPreviewRef.current = null;
-      }
-    };
-  }, []);
-
-  // Stop audio preview + recording when navigating away from screen
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        if (isAudioPreviewPlaying && audioPreviewRef.current) {
-          audioPreviewRef.current.pause();
-          setIsAudioPreviewPlaying(false);
-        }
-        if (isAudioRecording && audioRecordingRef.current) {
-          handleCancelAudioRecording();
-        }
-      };
-    }, [isAudioPreviewPlaying, isAudioRecording, handleCancelAudioRecording])
-  );
+  // A focus cleanup also runs on unmount. It must not depend on playing flags.
+  useFocusEffect(useCallback(() => () => {
+    disposePreview();
+    void cancelTakeRef.current();
+  }, [disposePreview]));
 
   /** Opens the video edit screen on what the post already has. */
   const openVideoEditor = useCallback(() => {
