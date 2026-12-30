@@ -25,7 +25,7 @@ it('sends everything when the fee is on us and keeps the fee back when it is not
   mockRpc.mockResolvedValue('0x3b9aca00');
   expect(amountUnits('0', 6)).toBeNull();
   expect(heldUnits(coin({ balance: null }))).toBe(0n);
-  expect([networkFeeCovered(8453, true), networkFeeCovered(8453, false), networkFeeCovered(5042, true), networkFeeCovered(101, true)]).toEqual([true, false, false, false]);
+  expect([networkFeeCovered(8453, true), networkFeeCovered(8453, false), networkFeeCovered(5042, true), networkFeeCovered(1, true), networkFeeCovered(101, true)]).toEqual([true, false, false, false, false]);
   expect(await maxSendable(coin(), false)).toBe('1.5');
   expect(await maxSendable(native(8453, '1'), true)).toBe('1');
   expect(await maxSendable(native(8453, '1'), false)).toBe('0.999937');

@@ -20,3 +20,8 @@ it('never says "about less than", and gives a row the bare amount', () => {
   expect(tiny?.amount).toMatch(/ETH$/);
   expect(describeCost({ gasCostUsd: 1.5, gasCost: 0.001, gasSymbol: 'ETH' } as any, false, t)?.primary).toBe('≈ $1.50 gas');
 });
+
+it('never calls a mint free where the wallet pays the network fee', () => {
+  expect(describeCost({ ownGas: true, chargeable: false, amount: 0.0003, gasCostUsd: 0.5, gasCost: 0.0003, gasSymbol: 'ETH' } as any, true, t))
+    .toMatchObject({ primary: '≈ $0.50 gas', amount: '0.0003 ETH' });
+});

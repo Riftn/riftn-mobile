@@ -20309,6 +20309,9 @@
     "costs": "Mint etmek 1 yıllık saklama için {{amount}} token tutar."
   },
   "mintChain": {
+    "ownFee": "{{chain}} ağında ağ ücretini sen ödersin.",
+    "networkFee": "{{amount}} ağ ücreti",
+    "notEnoughFee": "{{chain}} ağındaki ağ ücreti için yeterli {{coin}} yok",
     "homeAllowance": "Bugünkü {{total}} mint hakkının {{left}} tanesi Ana Sayfa'ya ulaşır. Fazla mintler profiline ve pazara gider.",
     "homePostsLeft": "Bugün Ana Sayfa için {{total}} gönderi hakkından {{left}} tane kaldı",
     "homePostsNone": "Bugün Ana Sayfa gönderi hakkın bitti. Yeni gönderiler profiline gider",

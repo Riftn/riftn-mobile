@@ -74,6 +74,7 @@ import {
 } from "../libs/permissions.util";
 import { openCroppedImagePicker, getFileName, guessMime, postImageFile, prepareImageForUpload } from "../libs/assets.util";
 import { getCategoriesCached, getMintFee } from "../services/nft.service";
+import { mintTakesCoins } from "../libs/own-gas";
 import type { MintFeeQuoteResponse } from "../services/nft.service";
 import { useMintStorage } from "../hooks/useMintStorage";
 import { getAuthMethod } from "../libs/auth.utils";
@@ -939,7 +940,9 @@ export default function UploadScreen() {
   );
 
   const mintFeeLabel = [
-    mintFee?.chargeable && mintFee.amount > 0 ? `${formatMintFee(mintFee.amount)} ${mintFee.symbol}` : null,
+    !mintTakesCoins(mintFee) ? null : mintFee.ownGas
+      ? t("mintChain.networkFee", { defaultValue: "{{amount}} network fee", amount: `${formatMintFee(mintFee.amount)} ${mintFee.symbol}` })
+      : `${formatMintFee(mintFee.amount)} ${mintFee.symbol}`,
     mintStorage ? t("mintStorage.forYear", { defaultValue: "{{amount}} tokens for 1 year", amount: mintStorage.tokens.toLocaleString() }) : null,
   ].filter(Boolean).join(" + ") || null;
 
@@ -1944,8 +1947,7 @@ export default function UploadScreen() {
       payload = { ...payload, storageTokens: mintStorage.tokens };
     }
 
-    if (payload.shouldMint && !isSolanaChain(payload.postChainId) && mintFee?.chargeable
-        && mintFee.amount > 0) {
+    if (payload.shouldMint && !isSolanaChain(payload.postChainId) && mintTakesCoins(mintFee)) {
       const short = await isShortOfMintFee(mintFee, mintChainId).catch(() => false);
       if (short) {
         payload = { ...payload, shouldMint: false };
@@ -2251,7 +2253,12 @@ export default function UploadScreen() {
   /** Confirm save to draft from the save-draft modal */
   const handleConfirmSaveDraft = useCallback(async () => {
     setShowSaveDraftModal(false);
-    await saveDraft(buildDraftData());
+    try {
+      await saveDraft(buildDraftData());
+    } catch (error) {
+      toastError((error as Error).message);
+      return;
+    }
     // The new save supersedes the restored original — drop it or every
     // restore-and-save cycle would duplicate the draft.
     consumeRestoredDraft();
@@ -2261,7 +2268,12 @@ export default function UploadScreen() {
   /** "Save Draft" from discard warning modal */
   const handleDiscardSaveDraft = useCallback(async () => {
     setShowDiscardModal(false);
-    await saveDraft(buildDraftData());
+    try {
+      await saveDraft(buildDraftData());
+    } catch (error) {
+      toastError((error as Error).message);
+      return;
+    }
     consumeRestoredDraft();
     nav.goBack();
   }, [saveDraft, buildDraftData, nav, consumeRestoredDraft]);

@@ -11,7 +11,7 @@ import React, { useEffect, useState } from "react";
 import EditionOptions from "../Collect/EditionOptions";
 import type { EditionChoice } from "../../services/nft.service";
 import { getDefaultChainId } from '../../libs/defaultChain';
-import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useQueries } from "@tanstack/react-query";
@@ -22,6 +22,7 @@ import Icon from "../ui/Icon";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { chainIcons, supportedChainIdsForMinting } from "../../config/constants";
 import { TIP_CHAIN_NAMES } from "../../libs/tip-funding";
+import { mintTakesCoins, ownGasChain } from "../../libs/own-gas";
 import { getAuthMethod } from "../../libs/auth.utils";
 import { getMintFee, type MintFeeQuoteResponse } from "../../services/nft.service";
 import { useMintStorage } from "../../hooks/useMintStorage";
@@ -37,7 +38,7 @@ const tokens = (n: number, symbol: string) =>
 type T = TFunction;
 
 export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t: T): { primary: string; secondary: string; amount?: string } | null {
-  if (sponsored) {
+  if (sponsored && !quote.ownGas) {
     if (!quote.chargeable || !(quote.amount > 0)) {
       return { primary: t("mintChain.free", { defaultValue: "Free" }), secondary: t("mintChain.gasCovered", { defaultValue: "Gas covered by Riftn" }) };
     }
@@ -59,6 +60,18 @@ export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t:
       ? t("mintChain.paidFromWallet", { defaultValue: "{{amount}} from your wallet", amount: tokens(quote.gasCost, quote.gasSymbol) })
       : t("mintChain.paidFromWalletPlain", { defaultValue: "Paid from your wallet" }),
   };
+}
+
+/** Said before the button, on networks where Riftn does not pay the fee. */
+export function OwnFeeLine({ chainId, style }: { chainId: number | null; style?: StyleProp<TextStyle> }) {
+  const { t } = useTranslation();
+  const chain = ownGasChain(chainId);
+  if (!chain) return null;
+  return (
+    <Text className="text-white text-sm" style={style} testID="own-fee">
+      {t("mintChain.ownFee", { defaultValue: "You pay the network fee on {{chain}}.", chain: chain.name })}
+    </Text>
+  );
 }
 
 interface Props {
@@ -216,6 +229,8 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
           <MintHomeAllowance enabled={visible} style={{ textAlign: "center" }} />
         )}
 
+        <OwnFeeLine chainId={sponsored ? selected : null} style={{ textAlign: "center" }} />
+
         <Pressable
           onPress={blocked ? undefined : press}
           accessibilityRole="button"
@@ -233,7 +248,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
           {isMinting && <ActivityIndicator size="small" color="#000" />}
           <Text style={{ color: "#000", fontSize: 14, fontWeight: "600" }}>
             {short ? t("postFile.getTokens") : storage.failed ? t("common.retry") : selectedCost
-              ? t("mintChain.confirmWithCost", { defaultValue: "Mint on {{chain}} · {{cost}}", chain: selectedName, cost: storagePrice && sponsored && !(selectedQuote?.chargeable && selectedQuote.amount > 0) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(" + ") })
+              ? t("mintChain.confirmWithCost", { defaultValue: "Mint on {{chain}} · {{cost}}", chain: selectedName, cost: storagePrice && sponsored && !selectedQuote?.ownGas && !mintTakesCoins(selectedQuote) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(" + ") })
               : t("mintChain.confirm", { defaultValue: "Mint on {{chain}}", chain: selectedName })}
           </Text>
         </Pressable>

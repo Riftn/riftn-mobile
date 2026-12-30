@@ -71,3 +71,9 @@ describe('external-wallet transaction readiness', () => {
     expect(request).not.toHaveBeenCalled();
   });
 });
+
+it('says the wallet is short of ETH when an Ethereum write cannot pay its own fee', async () => {
+  const provider = { chainConfig: { chainId: '0x1' }, smartAccount: {}, bundlerClient: { sendUserOperation: jest.fn().mockRejectedValue(new Error("AA21 didn't pay prefund")) } };
+  await expect(writeBatchAA(provider, [{ to: '0x2222222222222222222222222222222222222222', data: '0x' }]))
+    .rejects.toThrow('Not enough ETH for the network fee on Ethereum');
+});
