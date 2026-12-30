@@ -46,12 +46,18 @@ export interface CommentDraft {
 type DraftStore = Record<string, CommentDraft>;
 
 let mirror: DraftStore | null = null;
+let previousRaw: string | null | undefined;
+let readable = false;
+// Keep failed saves and deletions until a later write succeeds.
+const pending = new Set<string>();
 
 function load(): DraftStore {
-  if (mirror) return mirror;
   const store: DraftStore = {};
   try {
-    const raw = storage.getString(STORAGE_KEY);
+    const raw = storage.getString(STORAGE_KEY) ?? null;
+    readable = true;
+    if (mirror && raw === previousRaw) return mirror;
+    previousRaw = raw;
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, unknown>;
       const cutoff = Date.now() - MAX_AGE_MS;
@@ -63,13 +69,22 @@ function load(): DraftStore {
       }
     }
   } catch {
-    // Corrupt or unreadable — an empty store is a valid answer.
+    readable = false;
+    return mirror ?? (mirror = {});
+  }
+  if (mirror) {
+    for (const key of pending) {
+      if (mirror[key]) store[key] = mirror[key];
+      else delete store[key];
+    }
   }
   mirror = store;
   return store;
 }
 
-function persist(store: DraftStore): void {
+function persist(store: DraftStore, changed: string): void {
+  pending.add(changed);
+  if (!readable) return;
   try {
     const keys = Object.keys(store);
     if (keys.length > MAX_DRAFTS) {
@@ -81,9 +96,13 @@ function persist(store: DraftStore): void {
     }
     if (Object.keys(store).length === 0) {
       storage.delete(STORAGE_KEY);
-      return;
+      previousRaw = null;
+    } else {
+      const raw = JSON.stringify(store);
+      storage.set(STORAGE_KEY, raw);
+      previousRaw = raw;
     }
-    storage.set(STORAGE_KEY, JSON.stringify(store));
+    pending.clear();
   } catch {
     // MMKV is synchronous and local; a failure here is not worth breaking a
     // keystroke over, and the in-memory mirror still holds the draft.
@@ -113,7 +132,7 @@ export function saveCommentDraft(
   } else {
     delete store[key];
   }
-  persist(store);
+  persist(store, key);
 }
 
 /** The unsent comment for this post, if there is one. */
@@ -128,12 +147,15 @@ export function clearCommentDraft(tokenId: number | string): void {
   const key = String(tokenId ?? "");
   if (!key) return;
   const store = load();
-  if (!store[key]) return;
+  if (!store[key] && readable) return;
   delete store[key];
-  persist(store);
+  persist(store, key);
 }
 
 /** Test seam — drops the in-memory mirror so the next read re-parses storage. */
 export function __resetCommentDraftCacheForTests(): void {
   mirror = null;
+  previousRaw = undefined;
+  readable = false;
+  pending.clear();
 }

@@ -22,6 +22,23 @@ describe("comment draft cache", () => {
     __resetCommentDraftCacheForTests();
   });
 
+  it("merges edits after an unreadable first load", () => {
+    saveCommentDraft("1", { text: "keep" });
+    __resetCommentDraftCacheForTests();
+    const read = jest.spyOn(storage, "getString").mockImplementationOnce(() => {
+      throw new Error("unavailable");
+    });
+    try {
+      saveCommentDraft("2", { text: "new" });
+    } finally {
+      read.mockRestore();
+    }
+    saveCommentDraft("3", { text: "another" });
+    __resetCommentDraftCacheForTests();
+    expect(loadCommentDraft("1")?.text).toBe("keep");
+    expect(loadCommentDraft("2")?.text).toBe("new");
+  });
+
   it('restores guest replies after restart without mixing posts or signed-in accounts', () => {
     const guest = commentDraftKey(undefined, 42);
     const account = commentDraftKey('ALICE', 42);

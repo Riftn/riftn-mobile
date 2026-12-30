@@ -51,6 +51,9 @@ interface DraftEntry {
 type DraftStore = Record<string, DraftEntry>;
 
 let store: DraftStore | null = null;
+let readFailed = false;
+let needsWrite = false;
+const clearedWhileUnreadable = new Set<string>();
 
 /**
  * Monotonic stamp. Several drafts can be written inside one millisecond, and
@@ -81,7 +84,9 @@ function load(): DraftStore {
   if (store) return store;
   store = {};
   try {
+    readFailed = true;
     const raw = storage.getString(STORAGE_KEY);
+    readFailed = false;
     if (!raw) return store;
     const parsed = JSON.parse(raw) as { v?: number; d?: unknown };
     if (!parsed || parsed.v !== 1 || typeof parsed.d !== "object" || parsed.d === null) {
@@ -93,6 +98,7 @@ function load(): DraftStore {
       if (typeof entry?.t !== "string" || typeof entry?.u !== "number") continue;
       if (entry.u < cutoff) continue;
       store[key] = { t: entry.t, u: entry.u };
+      lastStamp = Math.max(lastStamp, entry.u);
     }
   } catch {
     store = {};
@@ -109,6 +115,20 @@ function writeNow(): void {
     pendingWrite = null;
   }
   if (!store) return;
+  if (readFailed) {
+    // Only local edits are known. Recover the older entries before replacing disk.
+    const local = store;
+    store = null;
+    const recovered = load();
+    for (const key of clearedWhileUnreadable) delete recovered[key];
+    for (const [key, entry] of Object.entries(local).sort((a, b) => a[1].u - b[1].u)) {
+      recovered[key] = { t: entry.t, u: stamp() };
+    }
+    store = recovered;
+    if (readFailed) return;
+    clearedWhileUnreadable.clear();
+    trimStore();
+  }
   try {
     let empty = true;
     for (const key in store) {
@@ -116,17 +136,19 @@ function writeNow(): void {
     }
     if (empty) {
       storage.delete(STORAGE_KEY);
+      needsWrite = false;
       return;
     }
     storage.set(STORAGE_KEY, JSON.stringify({ v: 1, w: Date.now(), d: store }));
+    needsWrite = false;
   } catch {
     // MMKV is synchronous and local; a failure here is not worth breaking a
     // keystroke over. The in-memory mirror still holds the draft.
   }
 }
 
-function persist(): void {
-  if (!store) return;
+function trimStore(): number {
+  if (!store) return 0;
   let chars = 0;
   try {
     const snapshot = store;
@@ -145,7 +167,12 @@ function persist(): void {
   } catch {
     // Nothing trimmed; write what is held.
   }
-  if (chars <= SYNC_WRITE_CHARS) {
+  return chars;
+}
+
+function persist(): void {
+  needsWrite = true;
+  if (trimStore() <= SYNC_WRITE_CHARS) {
     writeNow();
     return;
   }
@@ -180,6 +207,7 @@ export function writeDraft(key: string, text: string): void {
   const current = load();
   if (!text.length) {
     if (!(key in current)) return;
+    if (readFailed) clearedWhileUnreadable.add(key);
     delete current[key];
   } else {
     if (current[key]?.t === text) return;
@@ -193,7 +221,8 @@ export function writeDraft(key: string, text: string): void {
 export function clearDraft(key: string): void {
   if (!key) return;
   const current = load();
-  if (!(key in current)) return;
+  if (!(key in current) && !readFailed) return;
+  if (readFailed) clearedWhileUnreadable.add(key);
   delete current[key];
   emit();
   persist();
@@ -230,11 +259,14 @@ export function __resetDraftCacheForTests(): void {
   if (pendingWrite) clearTimeout(pendingWrite);
   pendingWrite = null;
   store = null;
+  readFailed = false;
+  needsWrite = false;
+  clearedWhileUnreadable.clear();
   lastStamp = 0;
   listeners.clear();
 }
 
 /** Lands a gathered write now: on unmount, on leaving the app, after a clear. */
 export function flushDrafts(): void {
-  if (pendingWrite) writeNow();
+  if (pendingWrite || needsWrite) writeNow();
 }
