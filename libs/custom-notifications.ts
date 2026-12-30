@@ -291,9 +291,21 @@ const composeContent = (row: CustomNotificationRow, resolvedUsername?: string | 
   return sentence;
 };
 
-/** Fraction rows name a post by its number; that is what a tap on them opens. */
+/** Fraction and remix notifications link to a post by its numeric ID. */
 const referencedPost = (row: Pick<CustomNotificationRow, 'type' | 'reference_id'>): number | undefined =>
-  row.type?.startsWith('fraction_') && /^[1-9]\d{0,14}$/.test(row.reference_id ?? '') ? Number(row.reference_id) : undefined;
+  (row.type === 'remix' || row.type?.startsWith('fraction_')) && /^[1-9]\d{0,14}$/.test(row.reference_id ?? '')
+    ? Number(row.reference_id)
+    : undefined;
+
+export async function countCustomUnread(wallet: string): Promise<number> {
+  const { count, error } = await withWalletHeader(
+    supabase.from("custom_notifications").select("id", { count: "exact", head: true })
+      .eq("recipient_address", wallet.toLowerCase()).eq("read", false),
+    wallet,
+  );
+  if (error || count == null) throw error ?? new Error("Missing unread count");
+  return count;
+}
 
 const toNotificationItem = (row: CustomNotificationRow): CustomNotificationItem => {
   const resolved = actorProfileCache.get(row.actor_address?.toLowerCase() || "");

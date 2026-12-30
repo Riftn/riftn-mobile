@@ -1,8 +1,10 @@
 jest.mock('../../services/user.service', () => ({ getNotifications: jest.fn() }));
-jest.mock('../../libs/custom-notifications', () => ({ fetchCustomNotifications: jest.fn() }));
+jest.mock('../../libs/custom-notifications', () => ({ fetchCustomNotifications: jest.fn(), countCustomUnread: jest.fn() }));
+jest.mock('../../libs/api.client', () => ({ apiClient: { get: jest.fn() } }));
 
 import { getNotifications } from '../../services/user.service';
-import { fetchCustomNotifications } from '../../libs/custom-notifications';
+import { countCustomUnread, fetchCustomNotifications } from '../../libs/custom-notifications';
+import { apiClient } from '../../libs/api.client';
 import {
   __resetNotificationsCache,
   applyMarkedAllRead,
@@ -11,6 +13,7 @@ import {
   mergeFirstPage,
   noteMarkedAllRead,
   prefetchNotifications,
+  unreadTotal,
   readNotificationSnapshot,
   writeNotificationSnapshot,
 } from '../../libs/notifications-cache';
@@ -35,13 +38,43 @@ it('keeps the list per account, case-insensitively', () => {
   expect(readNotificationSnapshot(null)).toBeNull();
 });
 
+it('uses the server total plus custom rows even when there are more than 100 unread', async () => {
+  (apiClient.get as jest.Mock).mockResolvedValueOnce({ total: 145 });
+  (countCustomUnread as jest.Mock).mockResolvedValueOnce(4);
+  await expect(unreadTotal('0xabc')).resolves.toBe(149);
+  expect(getNotifications).not.toHaveBeenCalled();
+});
+
+it('ignores a late count from the same wallet without discarding other accounts', async () => {
+  let finish!: (value: { total: number }) => void;
+  (apiClient.get as jest.Mock)
+    .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValueOnce({ total: 7 })
+    .mockResolvedValueOnce({ total: 2 });
+  (countCustomUnread as jest.Mock).mockResolvedValue(0);
+  const first = unreadTotal('0xabc');
+  await Promise.resolve();
+  const other = unreadTotal('0xdef');
+  await expect(unreadTotal('0xABC')).resolves.toBe(2);
+  await expect(other).resolves.toBe(7);
+  finish({ total: 100 });
+  await expect(first).resolves.toBeNull();
+});
+
+it('rejects a missing total instead of clearing a badge', async () => {
+  (apiClient.get as jest.Mock).mockResolvedValueOnce({});
+  (countCustomUnread as jest.Mock).mockResolvedValueOnce(0);
+  await expect(unreadTotal('0xabc')).rejects.toThrow('Missing unread total');
+});
+
 it('shares one warm-up fetch between callers and stores what it got', async () => {
-  (getNotifications as jest.Mock).mockResolvedValue({ result: [row('a', '2026-01-01')] });
+  (getNotifications as jest.Mock).mockResolvedValue({ result: [row('a', '2026-01-01')], nextCursor: 'page-two' });
   (fetchCustomNotifications as jest.Mock).mockResolvedValue([row('custom_x', '2026-01-02')]);
   const first = prefetchNotifications('0xabc');
   const second = prefetchNotifications('0xabc');
   expect(second).toBe(first);
-  await first;
+  await expect(first).resolves.toMatchObject({ nextCursor: 'page-two' });
+  expect(getNotifications).toHaveBeenCalledWith(expect.objectContaining({ cursor: 'start' }));
   expect(getNotifications).toHaveBeenCalledTimes(1);
   expect(readNotificationSnapshot('0xabc')?.notifications.map((n) => n._id)).toEqual(['custom_x', 'a']);
   // Fresh snapshot: a second warm-up right after is skipped.

@@ -156,18 +156,20 @@ function LiveDuoTile({ stream, box, from, hidden, heard, soundOn, solo, quiet, f
     return live;
   }, [stream]);
   const ended = useLiveEnded(streamId);
-  const paused = useLivePaused(streamId, stream.status);
+  const [refreshingPlayback, setRefreshingPlayback] = useState(false);
+  const paused = useLivePaused(streamId, stream.status, setRefreshingPlayback);
+  const suspendPlayback = paused || refreshingPlayback;
   const [alreadyPlaying] = useState(() => isSharedLivePlayerPlaying(url));
   const whep = useWhepStream({
     enabled: Platform.OS === "ios" && !alreadyPlaying && !ended && !isBigEvent(stream),
     focused,
     stream: { playbackId: stream.playbackId, provider: stream.provider },
     muted,
-    paused,
+    paused: suspendPlayback,
     standbyReady: () => isSharedLiveReady(url),
   });
   // A head start for the copy that takes over if WebRTC gives up.
-  useSharedLivePlayer(!paused && !ended && (whep.pending || (whep.stream && !whep.hasPicture)) ? url : null);
+  useSharedLivePlayer(!suspendPlayback && !ended && (whep.pending || (whep.stream && !whep.hasPicture)) ? url : null);
   // The room's handlers are new on every draw; the players must not restart for it.
   const room = useRef({ onShape, onEnded });
   room.current = { onShape, onEnded };
@@ -218,7 +220,7 @@ function LiveDuoTile({ stream, box, from, hidden, heard, soundOn, solo, quiet, f
       ) : whep.pending ? (
         <LiveLoadingPoster uri={poster} fit="contain" />
       ) : whep.suspended || !url || ended ? null : (
-        <DuoVideo url={url} poster={poster} muted={muted} paused={paused} focused={focused} onSize={onSize} />
+        <DuoVideo url={url} poster={poster} muted={muted} paused={suspendPlayback} focused={focused} onSize={onSize} />
       )}
       {paused && !ended ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.middle]}>

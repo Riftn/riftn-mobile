@@ -85,7 +85,9 @@ describe('live viewer transport handover', () => {
     expect(player).toContain('((!keepSharedHls && !(restoredMiniPlaying && restoredFromMini?.url === effectiveVideoUrl)) || hlsFailedHere)');
     expect(player).toContain('(whepLive.pending || (whepLive.stream && !whepLive.hasPicture) || warmHls) ? iosLiveUrl : null');
     expect(player).toContain('whepLive.pending && !rejoining && !isPausedEffective ? "poster"');
-    expect(player).toContain('suppressLoadingFeedback={isPausedEffective}');
+    expect(player).toContain('useSharedLivePlayer(!isPausedEffective && !refreshingPlayback');
+    expect(player).toContain('paused: isPausedEffective || refreshingPlayback');
+    expect(player).toContain('suppressLoadingFeedback={isPausedEffective || refreshingPlayback}');
     expect(hook).toContain('pending: !!endpoint && !media && !failed');
   });
 

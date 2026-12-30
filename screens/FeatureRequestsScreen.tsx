@@ -1463,16 +1463,17 @@ function FeatureRequestsBoard() {
     [namesFetching, authorDisplayNames]);
 
   const openCount = (counts?.open ?? requestItems.length) + privateByStatus.requests.length;
+  // Only what the list below shows: rows of people you muted or blocked don't count.
   const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
-    ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
-    : (rows?.length ?? 0) + privateRows.length;
+    ? (rows ?? []).filter(row => mayList(row) && matchesFilters(row)).length + privateRows.filter(matchesFilters).length
+    : (rows ?? []).filter(mayList).length + privateRows.length;
   // The newest rows alone say nothing about how many there are.
   const shippedCount = countsFollowFilters
     ? tabCount(shipped.data, privateByStatus.shipped)
     : (counts?.shipped ?? 0) + privateByStatus.shipped.length;
   const inProgressCount = tabCount(inProgress.data, privateByStatus.shipping);
   const optionsCount = tabCount(options.data && optionRows, NO_ROWS);
-  const notFeasibleCount = (notFeasible.data?.length ?? 0) + privateByStatus.declined.length;
+  const notFeasibleCount = (notFeasible.data ?? []).filter(mayList).length + privateByStatus.declined.length;
 
   const handleVote = useCallback(
     (feature: FeatureRequest, voteType: 1 | -1) => {
