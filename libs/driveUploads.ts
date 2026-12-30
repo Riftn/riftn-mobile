@@ -81,13 +81,13 @@ export function onUploadSaved(cb: (job: UploadJob) => void): () => void {
 }
 
 export function clearFinishedUploads() {
-  jobs = jobs.filter((j) => j.state === 'uploading' || j.state === 'waiting');
+  jobs = jobs.filter((j) => j.state !== 'saved');
   emit();
 }
 
 export function dismissUpload(key: string) {
   const job = jobs.find((j) => j.key === key);
-  cancelled.add(key);
+  if (active.has(key)) cancelled.add(key);
   tasks.get(key)?.forEach((t) => { void t.cancelAsync().catch(() => undefined); });
   tasks.delete(key);
   if (job?.uploadId && job.state !== 'saved') {
@@ -145,14 +145,6 @@ async function isOffline(): Promise<boolean> {
   }
 }
 
-function waitForNetwork(): Promise<void> {
-  return new Promise((resolve) => {
-    const stop = NetInfo.addEventListener((state) => {
-      if (state.isConnected !== false) { stop(); resolve(); }
-    });
-  });
-}
-
 class Cancelled extends Error {
   constructor() { super('cancelled'); }
 }
@@ -176,31 +168,34 @@ async function putPiece(
 ): Promise<string | null> {
   let fileUri = source.uri;
   let temp: string | null = null;
-  if (!whole) {
-    const base64 = await FileSystem.readAsStringAsync(source.uri, { encoding: FileSystem.EncodingType.Base64, position: start, length });
-    temp = `${FileSystem.cacheDirectory ?? ''}drive-piece-${key}-${start}.bin`;
-    await FileSystem.writeAsStringAsync(temp, base64, { encoding: FileSystem.EncodingType.Base64 });
-    fileUri = temp;
-  }
-  const task = FileSystem.createUploadTask(
-    url,
-    fileUri,
-    { httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
-    (p) => onProgress(p.totalBytesSent),
-  );
-  const set = tasks.get(key) ?? new Set<FileSystem.UploadTask>();
-  set.add(task);
-  tasks.set(key, set);
   try {
-    if (cancelled.has(key)) throw new Cancelled();
-    const res = await task.uploadAsync();
-    if (cancelled.has(key)) throw new Cancelled();
-    if (!res) throw new Error('network');
-    if (res.status < 200 || res.status >= 300) throw new Error(`piece_${res.status}`);
-    return headerValue(res.headers, 'ETag');
+    if (!whole) {
+      const base64 = await FileSystem.readAsStringAsync(source.uri, { encoding: FileSystem.EncodingType.Base64, position: start, length });
+      temp = `${FileSystem.cacheDirectory ?? ''}drive-piece-${key}-${start}.bin`;
+      await FileSystem.writeAsStringAsync(temp, base64, { encoding: FileSystem.EncodingType.Base64 });
+      fileUri = temp;
+    }
+    const task = FileSystem.createUploadTask(
+      url,
+      fileUri,
+      { httpMethod: 'PUT', uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT },
+      (p) => onProgress(p.totalBytesSent),
+    );
+    const set = tasks.get(key) ?? new Set<FileSystem.UploadTask>();
+    set.add(task);
+    tasks.set(key, set);
+    try {
+      if (cancelled.has(key)) throw new Cancelled();
+      const res = await task.uploadAsync();
+      if (cancelled.has(key)) throw new Cancelled();
+      if (!res) throw new Error('network');
+      if (res.status < 200 || res.status >= 300) throw new Error(`piece_${res.status}`);
+      return headerValue(res.headers, 'ETag');
+    } finally {
+      set.delete(task);
+    }
   } finally {
-    set.delete(task);
-    if (temp) void FileSystem.deleteAsync(temp, { idempotent: true }).catch(() => undefined);
+    if (temp) await FileSystem.deleteAsync(temp, { idempotent: true }).catch(() => undefined);
   }
 }
 
@@ -227,7 +222,12 @@ async function run(key: string) {
         method: 'POST',
         body: { name: source.name, size: source.size, mime: source.mimeType || 'application/octet-stream', folderId: job.folderId || undefined },
       });
-      if (cancelled.has(key)) throw new Cancelled();
+      if (cancelled.has(key)) {
+        if (started.uploadId && !started.deduped) {
+          void driveCall(`/uploads/${started.uploadId}`, { method: 'DELETE' }).catch(() => undefined);
+        }
+        return;
+      }
       if (started.deduped) {
         patch(key, { state: 'saved', progress: 1, file: started.file });
         sources.delete(key);
@@ -269,14 +269,14 @@ async function run(key: string) {
         const start = (n - 1) * partSize;
         const length = pieceLength(n);
         for (let attempt = 0; ; attempt++) {
+          if (cancelled.has(key)) return;
+          // Release the slot while offline. Resume from confirmed parts on reconnect.
+          if (await isOffline()) throw new Error('offline');
+          if (cancelled.has(key)) return;
           try {
-            if (await isOffline()) {
-              patch(key, { state: 'offline' });
-              await waitForNetwork();
-              if (cancelled.has(key)) throw new Cancelled();
-              patch(key, { state: 'uploading' });
-            }
-            const etag = await putPiece(key, await urlFor(n), source, start, length, partCount === 1 && start === 0 && length === source.size, (sent) => {
+            const url = await urlFor(n);
+            if (cancelled.has(key)) return;
+            const etag = await putPiece(key, url, source, start, length, partCount === 1 && start === 0 && length === source.size, (sent) => {
               loaded.set(n, Math.min(sent, length));
               report();
             });
@@ -285,7 +285,7 @@ async function run(key: string) {
             report();
             break;
           } catch (err) {
-            if (err instanceof Cancelled || attempt >= MAX_ATTEMPTS - 1) throw err;
+            if (cancelled.has(key) || err instanceof Cancelled || attempt >= MAX_ATTEMPTS - 1) throw err;
             loaded.set(n, 0);
             // An expired signature: ask for a fresh one.
             delete urls[n];
@@ -294,8 +294,11 @@ async function run(key: string) {
         }
       }
     };
-    await Promise.all(Array.from({ length: Math.min(MAX_PARALLEL_PIECES, Math.max(1, queue.length)) }, worker));
+    const results = await Promise.allSettled(Array.from({ length: Math.min(MAX_PARALLEL_PIECES, Math.max(1, queue.length)) }, worker));
 
+    if (cancelled.has(key)) return;
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure?.status === 'rejected') throw failure.reason;
     const parts = [...done.entries()].filter(([, etag]) => !!etag).map(([partNumber, etag]) => ({ partNumber, etag }));
     const completed = await driveCall<{ file: DriveFile }>(`/uploads/${uploadId}/complete`, { method: 'POST', body: { parts } });
     patch(key, { state: 'saved', progress: 1, file: completed.file });
@@ -313,6 +316,7 @@ async function run(key: string) {
   } finally {
     tasks.delete(key);
     active.delete(key);
+    cancelled.delete(key);
     pump();
   }
 }
