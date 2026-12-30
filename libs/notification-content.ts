@@ -113,7 +113,7 @@ const fractionTradeTypes = new Set([
 /** 500000 reads "500,000". */
 export function groupedAmount(amount: number | string | undefined): string {
   const n = Number(amount);
-  return Number.isFinite(n) ? n.toLocaleString() : String(amount ?? '');
+  return Number.isFinite(n) ? n.toLocaleString(undefined, { maximumFractionDigits: 8 }) : String(amount ?? '');
 }
 
 function fractionSaleContent(

@@ -32,6 +32,7 @@ import "./libs/globalFont";
 import { AppRegistry, Platform } from "react-native";
 import { registerRootComponent } from "expo";
 import { applyHardwareImageDecode } from "./libs/hardwareImageDecode";
+import { restAnimationsInBackground } from "./libs/restAnimations";
 
 import App from "./App";
 import { installGlobalErrorHandler } from "./libs/errorReporter";
@@ -45,6 +46,7 @@ installGlobalErrorHandler();
 
 // As early as possible: pictures that load before it resolves keep the old path.
 void applyHardwareImageDecode();
+restAnimationsInBackground();
 
 // How the previous run ended, if it did not end by choice. A native crash or
 // an OOM kills the process without the handler above ever running; Android
