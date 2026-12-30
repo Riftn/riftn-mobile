@@ -513,6 +513,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const liveReactionWeight = useEngagementWeight();
   // Stream paused/resumed state
   const [streamPaused, setStreamPaused] = useState(false);
+  const [refreshingPlayback, setRefreshingPlayback] = useState(false);
+  const [playbackAttempt, setPlaybackAttempt] = useState(0);
   // Dynamic chat enabled (settings can change mid-stream)
   const [liveChatEnabled, setLiveChatEnabled] = useState(true);
 
@@ -1350,9 +1352,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         if (typeof chatEnabled === 'boolean') setLiveChatEnabled(chatEnabled);
       }
     });
-    // Stream paused/resumed with grace period countdown
+    // Short reconnects reopen the transport without starting a grace period.
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    setRefreshingPlayback(false);
     bind(LivestreamEvents.StreamPaused as any, (data: any) => {
       if (data?.streamId !== streamId) return;
+      if (data.refreshOnly) {
+        if (refreshTimer !== undefined) clearTimeout(refreshTimer);
+        setRefreshingPlayback(true);
+        setPlaybackAttempt(attempt => attempt + 1);
+        refreshTimer = setTimeout(() => setRefreshingPlayback(false), 250);
+        return;
+      }
       setStreamPaused(true);
       setSocketStatus("PAUSED");
       const grace = typeof data?.gracePeriodSeconds === 'number' ? data.gracePeriodSeconds : LIVE_GRACE_SECONDS;
@@ -1360,7 +1371,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       setGraceCountdown(grace);
     });
     bind(LivestreamEvents.StreamResumed as any, (data: any) => {
-      if (data?.streamId !== streamId) return;
+      if (data?.streamId !== streamId || data.refreshOnly) return;
       setStreamPaused(false);
       setSocketStatus("LIVE");
       setGraceCountdown(0);
@@ -1381,6 +1392,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       updater.onViewCount(typeof viewerCount === "number" ? viewerCount : 0);
     });
     return () => {
+      if (refreshTimer !== undefined) clearTimeout(refreshTimer);
       try {
         /* likesTimer may be pending */ if (likesTimer)
           clearTimeout(likesTimer);
@@ -2013,7 +2025,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
     muted: playbackMuted || rejoining,
-    paused: isPausedEffective,
+    paused: isPausedEffective || refreshingPlayback,
     canFloat: () => {
       const mini = buildMiniRef.current();
       return !!mini && !mini.paused && !isMutedRef.current && !onScreenRef.current;
@@ -2062,7 +2074,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Give AVPlayer a head start on the AAC ladder, without starting playback.
   // VideoArea acquires this same player if WebRTC gives up. If WebRTC shows a
   // frame, release the standby.
-  useSharedLivePlayer(!isPausedEffective
+  useSharedLivePlayer(!isPausedEffective && !refreshingPlayback
     && (whepLive.pending || (whepLive.stream && !whepLive.hasPicture) || warmHls) ? iosLiveUrl : null);
 
   /*
@@ -3105,6 +3117,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   const videoArea = (
     <VideoArea
+      key={isPlayingReplay ? 'replay' : playbackAttempt}
       isTranscoding={false}
       isLockedOrPPV={!!isLockedOrPPV}
       lockedFetchLoading={streamLoading && isLockedOrPPV}
@@ -3135,7 +3148,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       onPlaybackTrouble={isPlayingReplay ? undefined : onHlsTrouble}
       /* A replay is a finished file: it gets a scrubber, a live stream does not. */
       isLive={!isPlayingReplay}
-      suppressLoadingFeedback={isPausedEffective}
+      suppressLoadingFeedback={isPausedEffective || refreshingPlayback}
       onPictureDrawn={markDrawn}
       fullscreen
       hideTopControls
