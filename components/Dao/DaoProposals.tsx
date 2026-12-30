@@ -14,7 +14,7 @@ import Icon from "../ui/Icon";
 import StatusWord from "../ui/StatusWord";
 import GlassModal from "../ui/GlassModal";
 import WhenOpened from "../ui/WhenOpened";
-import { KitButton, PageSection } from "../page/PageKit";
+import { KitButton, PageSection, PageTabs } from "../page/PageKit";
 import { DhbCoin } from "../common/DhbCoin";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
@@ -24,12 +24,14 @@ import { appLocale } from "../../libs/date.util";
 import { openInApp } from "../../libs/links.utils";
 import { parseAmountInput, sanitizeAmountInput } from "../../libs/amount-input";
 import {
+  daoProposalTab,
   effectiveDaoProposalStatus,
   useCreateDaoProposal,
   useDaoProposals,
   useVoteDaoProposal,
   type DaoProposal,
   type DaoProposalKind,
+  type DaoProposalTab,
 } from "../../hooks/useDaoProposals";
 import PageContentSkeleton from "../common/PageContentSkeleton";
 import { ConfirmTick } from "../ui/ConfirmTick";
@@ -141,7 +143,8 @@ const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWe
                 ? t("copy.07070fb32c93", { defaultValue: "Buy offer" })
                 : t("copy.52a9fac889f1", { defaultValue: "Spend request" })}
             </Text>
-            <StatusWord tone={tone}>{label}</StatusWord>
+            {/* The tab already says Open or Rejected. */}
+            {status !== "open" && status !== "rejected" && <StatusWord tone={tone}>{label}</StatusWord>}
             {isOpen && (
               <View style={styles.metaRow}>
                 <Icon name="Clock" size={11} color="#71717A" />
@@ -412,11 +415,20 @@ export function ProposeSheet({ visible, onClose }: { visible: boolean; onClose: 
 export default function DaoProposals({ focusedId }: { focusedId?: string } = {}) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthActions();
-  const { proposals: listed, myVotes, myEligibility, isLoading, isLoadingError, refetch } = useDaoProposals();
-  const proposals = useMemo(
-    () => (focusedId ? [...listed].sort((a, b) => Number(b.id === focusedId) - Number(a.id === focusedId)) : listed),
-    [focusedId, listed],
-  );
+  const { proposals, myVotes, myEligibility, isLoading, isLoadingError, refetch } = useDaoProposals();
+  const [pickedTab, setPickedTab] = useState<DaoProposalTab | null>(null);
+  // A link to one proposal opens the tab it is in.
+  const linked = proposals.find((p) => p.id === focusedId);
+  const tab = pickedTab ?? (linked ? daoProposalTab(linked) : "open");
+  const byTab = useMemo(() => {
+    const groups: Record<DaoProposalTab, DaoProposal[]> = { open: [], accepted: [], rejected: [] };
+    for (const p of proposals) {
+      const group = groups[daoProposalTab(p)];
+      if (p.id === focusedId) group.unshift(p); else group.push(p);
+    }
+    return groups;
+  }, [focusedId, proposals]);
+  const shown = byTab[tab];
   const [proposeOpen, setProposeOpen] = useState(false);
 
   return (
@@ -425,18 +437,25 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
         title={t("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}
         action={DIGITAL_PURCHASES_ENABLED ? <KitButton variant="quiet" label={t("copy.1cbd9e713d93", { defaultValue: "Propose" })} onPress={() => requireAuth(() => setProposeOpen(true))} /> : undefined}
       >
-        <Text style={[styles.faint, { marginBottom: 10 }]}>
-          {t("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}
-        </Text>
+        {proposals.length > 0 ? (
+          <PageTabs
+            value={tab}
+            onChange={setPickedTab}
+            tabs={(["open", "accepted", "rejected"] as const).map((id) => ({ id, label: t(`dao.status.${id}`), count: byTab[id].length || undefined }))}
+            style={{ paddingBottom: 10, paddingHorizontal: 0 }}
+          />
+        ) : null}
         {isLoading ? (
           <PageContentSkeleton section style={{ paddingHorizontal: 0 }} />
         ) : isLoadingError ? (
           <LoadErrorState compact onRetry={refetch} />
         ) : proposals.length === 0 ? (
           <SheetEmpty icon="dao" text={t("copy.1f5440e72187", { defaultValue: "No proposals yet" })} />
+        ) : shown.length === 0 ? (
+          <SheetEmpty icon="dao" text={t(tab === "open" ? "governance.noActiveNow" : tab === "accepted" ? "governance.noPassedYet" : "governance.noRejectedYet")} />
         ) : (
           <View style={{ gap: 10 }}>
-            {proposals.map((p) => (
+            {shown.map((p) => (
               <ProposalCard key={p.id} proposal={p} focused={p.id === focusedId} ownVote={myVotes[p.id]} ownWeight={myEligibility[p.id] ?? 0} />
             ))}
           </View>
