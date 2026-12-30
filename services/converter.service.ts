@@ -87,6 +87,8 @@ export interface ConverterImport {
     editorFile?: { mimeType?: string; fileName?: string; title?: string; durationSeconds?: number; bytes?: number };
     [key: string]: unknown;
   };
+  /** Where the published post stands: `signed` until it is minted. */
+  postStatus?: string;
   failedReason?: string;
 }
 

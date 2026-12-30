@@ -19,7 +19,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** The server said no, as opposed to not being reached or falling over. */
 function refused(error: any): boolean {
   const status = Number(error?.status);
-  return status >= 400 && status < 500;
+  return status >= 400 && status < 500 && ![408, 425, 429].includes(status);
 }
 
 export async function buyWithTokens<T extends { pending: boolean }>(
@@ -33,12 +33,14 @@ export async function buyWithTokens<T extends { pending: boolean }>(
     if (attempt) await wait(WAIT_MS);
     try {
       const result = await send(key);
-      if (result.pending) continue;
-      keys.delete(item);
+      if (result?.pending !== false) continue;
+      if (keys.get(item) === key) keys.delete(item);
       return result as Extract<T, { pending: false }>;
     } catch (error) {
+      // Respect rate limiting and retain the key for the next manual attempt.
+      if (Number((error as { status?: number } | null)?.status) === 429) throw error;
       if (!refused(error)) continue;
-      keys.delete(item);
+      if (keys.get(item) === key) keys.delete(item);
       throw error;
     }
   }
