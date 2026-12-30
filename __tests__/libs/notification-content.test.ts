@@ -10,6 +10,10 @@ describe('notification content', () => {
     instance.init({ lng: language, fallbackLng: 'en', resources: { en: { translation: en }, tr: { translation: tr } } });
     return instance.t.bind(instance);
   };
+  it('groups the digits of a big tip', () => {
+    expect(localizedNotificationContent({ type: 'tip', actorUsername: 'Jad', amount: 500000, currency: 'DHB' }, translate('en'))).toContain('500,000 tokens');
+  });
+
   it('says Someone for a tip whose sender is not named', () => {
     expect(localizedNotificationContent({ type: 'tip', content: 'x', amount: 25 } as never, translate('en'))).toMatch(/^Someone .*25/);
   });
