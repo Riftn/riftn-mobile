@@ -12,6 +12,7 @@ DB=/data/data/$PKG/databases/RKStorage
 for KV in dehub.theme=$THEME dehub.winterNotice=1 riftn.xmasIntroSeen=2026 has_seen_onboarding=true; do
   $A "sqlite3 $DB \"INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('${KV%%=*}','${KV#*=}');\""
 done
+adb logcat -G 8M; adb logcat -v time > shots/log.txt &
 snap() { P=$($A pidof $PKG | tr -d '\r'); $A "cat /proc/$P/task/*/stat 2>/dev/null" > $1; echo "$P" >> $1.pid; }
 cat > diff.py <<'P'
 import re,sys
@@ -34,6 +35,7 @@ while IFS='|' read -r NAME URL; do
   snap a; sleep 10; snap b; python3 diff.py a b 10 "$NAME front" | tee -a shots/cpu.txt
   $A input keyevent 3; sleep 50
   snap a; sleep 45; snap b; python3 diff.py a b 45 "$NAME BACK " | tee -a shots/cpu.txt
+  $A "dumpsys activity $PKG/.MainActivity" | grep -E "ExpoImage" > shots/$NAME-views.txt
   $A "dumpsys activity processes $PKG | grep -m3 -E 'curProcState|oom adj|mCurRawAdj'" >> shots/state.txt
   $A am start -n $PKG/.MainActivity >/dev/null; sleep 6; snap a; sleep 10; snap b; python3 diff.py a b 10 "$NAME again" | tee -a shots/cpu.txt
   $A screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/s.png shots/$NAME-again.png >/dev/null

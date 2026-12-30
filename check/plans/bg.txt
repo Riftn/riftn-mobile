@@ -1,3 +1,1 @@
 profile|dehub://maldoteth
-live|dehub://app/live
-arcade|dehub://app/arcade
