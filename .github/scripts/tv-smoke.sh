@@ -1,24 +1,26 @@
-# Plays the light games on a TV with little memory and reads what the app uses.
+# Plays games on a TV with little memory and reads what the app uses.
+# GAMES holds name:row:column in the list the site has today.
 set -u
+exec </dev/null
 mkdir -p shots
 P=com.riftn.tv
-key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.8; done; }
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
-adb shell grep -E "MemTotal|MemAvailable" /proc/meminfo
-adb install -r riftn-tv-amazon.apk || exit 1
+sh_() { timeout 40 adb shell "$@"; }
+key() { for k in "$@"; do sh_ input keyevent "$k"; sleep 0.8; done; }
+shot() { timeout 30 adb exec-out screencap -p > "shots/$1.png"; }
+sh_ cat /proc/meminfo | grep -E "MemTotal|MemAvailable"
+timeout 180 adb install -r riftn-tv-amazon.apk || exit 1
 adb logcat -c
-# Name, row, column in the list the site has today.
-for g in street-slayer:0:0 tide-crown:0:1 crownfall:0:2 faultline:0:3 riftoff:1:3; do
+for g in $GAMES; do
   IFS=: read -r n r c <<< "$g"
-  adb shell am force-stop $P; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 25
+  sh_ am force-stop $P; sh_ monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 25
   key 21 21 20 20 20 20 20 20 23; sleep 8
   for i in $(seq 1 "$r"); do key 20; done
   for i in $(seq 1 "$c"); do key 22; done
-  shot "$n-list"; key 23; sleep 45; shot "$n-open"; key 23; sleep 10; shot "$n-play"
-  echo "== $n: web views $(adb shell dumpsys activity top | grep -c 'WebView{'), app $(adb shell pidof $P || echo GONE)"
-  adb shell dumpsys meminfo | grep -E "K: (com.riftn.tv|com.google.android.webview:sandboxed|com.android.webview)" | sort -u | head -4
-  adb shell grep MemAvailable /proc/meminfo
+  shot "$n-1list"; key 23; sleep 45; shot "$n-2open"; key 23; sleep 10; shot "$n-3play"
+  echo "== $n: web views $(sh_ dumpsys activity top | grep -c 'WebView{'), app $(sh_ pidof $P || echo GONE)"
+  sh_ dumpsys -t 30 meminfo | grep -E "K: .*(riftn|webview|sandboxed)" | sort -u | head -4
+  sh_ cat /proc/meminfo | grep MemAvailable
 done
-adb logcat -d > shots/logcat.txt
-echo "closed for memory:"; grep -iE "lowmemorykiller|lmkd.*kill|Killing .*(riftn|webview)|rendering process|ANR in com.riftn" shots/logcat.txt | cut -c1-150 | tail -12
+timeout 60 adb logcat -d > shots/logcat.txt
+echo "closed for memory:"; grep -iE "lowmemorykiller|lmkd.*kill|Killing .*(riftn|webview)|rendering process|ANR in com.riftn|FATAL EXCEPTION" shots/logcat.txt | cut -c1-150 | tail -14
 exit 0

@@ -8,11 +8,12 @@ permissions:
 jobs:
   tv:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
         ram: [1024, 2048]
+        games: ['street-slayer:0:0 tide-crown:0:1', 'crownfall:0:2 faultline:0:3', 'jungle-trail:1:0 riftoff:1:3']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +29,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GAMES: ${{ matrix.games }}
         with:
           api-level: 30
           target: android-tv
@@ -39,6 +42,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tv-shots-ram-${{ matrix.ram }}
+          name: tv-shots-ram-${{ matrix.ram }}-${{ strategy.job-index }}
           path: shots/
           retention-days: 30
