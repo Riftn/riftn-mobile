@@ -424,7 +424,6 @@ interface ActionButtonProps {
   /** The icon itself, for measuring where it is. */
   iconRef?: React.RefObject<View | null>;
   side: boolean;
-  circular?: boolean;
   icon: IconName;
   /** Drawn in place of the icon (the optional Distribute share glyph). */
   iconNode?: React.ReactNode;
@@ -453,7 +452,6 @@ const RAIL_ICON = 25;
 
 const ActionButton: React.FC<ActionButtonProps> = ({
   side,
-  circular,
   icon,
   iconNode,
   glyph,
@@ -524,7 +522,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // taps. If that minHeight ever goes, this needs slop instead.
       style={side ? [styles.actionCell, scrollerAction && styles.scrollerCell] : styles.actionRowCell}
     >
-      <Animated.View ref={iconRef} collapsable={iconRef ? false : undefined} style={[circular && styles.actionCircle, { transform: [{ scale }] }]}>
+      <Animated.View ref={iconRef} collapsable={iconRef ? false : undefined} style={{ transform: [{ scale }] }}>
         {iconNode ? iconNode : glyph ? (
           <ReactionEmoji reaction={glyph} animate={glyphAnimated} playing={glyphPlaying} size={22} textStyle={styles.actionGlyph} />
         ) : (
@@ -541,7 +539,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
         )}
       </Animated.View>
       {label !== undefined && (
-        <Text style={[styles.actionCount, circular && { lineHeight: 16 }, scrollerAction && styles.scrollerCount]} numberOfLines={1}>
+        <Text style={[styles.actionCount, scrollerAction && styles.scrollerCount]} numberOfLines={1}>
           {label}
         </Text>
       )}
@@ -3169,7 +3167,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           )}
         </MessageMenuHost>
         <ActionButton
-          side={side} circular={side && railGap != null}
+          side={side}
           icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
           iconNode={scroller || heartTap ? <HeartIcon liked={thumbMine} size={side ? RAIL_ICON : scroller ? 25 : 20} color={ICON_COLOR} /> : undefined}
           glyph={thumbGlyph}
@@ -3193,7 +3191,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const commentCell = (
     <>
       <ActionButton
-        side={side} circular={side && railGap != null}
+        side={side}
         icon="MessageSquare"
         label={formatCompactNumber(commentCount)}
         onPress={handleComment}
@@ -3206,7 +3204,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const shareCell = (
     <>
       <ActionButton
-        side={side} circular={side && railGap != null}
+        side={side}
         icon="Share2"
         iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={side ? RAIL_ICON : 20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
         active={reposted}
@@ -3222,7 +3220,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
     <>
       {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
       <ActionButton
-        side={side} circular={side && railGap != null}
+        side={side}
         icon="Gem"
         iconRef={tipIcon}
         iconNode={postGift ? <TipGemIcon tipped gift={postGift} burstKey={tipBurst} size={side ? RAIL_ICON : 20} color={ICON_COLOR} /> : undefined}
@@ -3237,7 +3235,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   );
   const saveCell = (
     <>
-      <ActionButton side={side} circular={side && railGap != null} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
+      <ActionButton side={side} icon="Bookmark" label={formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
     </>
   );
@@ -3246,7 +3244,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
       {/* The view count takes the old three-dot seat; the dots live top
           right. Scroller's home feed keeps its count by the name. */}
       {(side || !onFeedMenu) && (
-        <ActionButton side={side} circular={side && railGap != null} icon="Eye" label={formatCompactNumber(views)} pagerGesture={pagerGesture}
+        <ActionButton side={side} icon="Eye" label={formatCompactNumber(views)} pagerGesture={pagerGesture}
           onPress={() => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) })}
           onLongPress={onFeedMenu} accessibilityLabel={t("postInfo.title", "Post info")} />
       )}
@@ -6213,7 +6211,6 @@ const styles = StyleSheet.create({
   actionBar: {
     position: "absolute", right: 8, zIndex: 12, alignItems: "center",
   },
-  actionCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(20,20,20,0.82)", alignItems: "center", justifyContent: "center" },
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },

@@ -5,10 +5,10 @@ export function shortsEntryState(selected: boolean, launched: boolean, ready: bo
 }
 
 // Six actions share the space between the creator and scrubber. Preserve the
-// existing compact controls if the available height cannot fit full circles.
+// existing compact controls if the available height cannot fit them.
 export function immersiveRailGap(available: number) {
-  const spare = available - 144 - 6 * 66;
-  return spare < 0 ? null : Math.min(12, Math.floor(spare / 5));
+  const spare = available - 144 - 6 * 44;
+  return spare < 0 ? null : Math.min(16, Math.floor(spare / 5));
 }
 
 // The rail hugs the right edge: a 52pt cell 12pt in puts its centre 38pt
