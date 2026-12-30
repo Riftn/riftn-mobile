@@ -17,6 +17,7 @@ import { AccountAbstractionProvider, SafeSmartAccount } from "@web3auth/account-
 import { supabase } from "../../services/supabase";
 import { createLogger } from "../logger";
 import { pimlicoUserOperationFees } from "../pimlico-fees";
+import { paysOwnGas } from "../own-gas";
 
 const log = createLogger("SmartAccount");
 
@@ -324,7 +325,8 @@ export async function setupAAProvider(
       smartAccountInit: new SafeSmartAccount(),
       chainConfig,
       bundlerConfig: { url: bundlerUrl, userOperation: pimlicoUserOperationFees },
-      paymasterConfig: { url: paymasterUrl },
+      // Where the wallet pays its own fee, no sponsor is asked at all.
+      ...(paysOwnGas(chainId) ? {} : { paymasterConfig: { url: paymasterUrl } }),
     });
     // Purchases funded with native gas tokens must use the buyer's balance for
     // gas. Giving this provider no paymaster prevents an available sponsor from

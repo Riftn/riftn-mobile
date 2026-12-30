@@ -6479,6 +6479,9 @@
     "costs": "Minting this costs {{amount}} tokens for 1 year of storage."
   },
   "mintChain": {
+    "ownFee": "You pay the network fee on {{chain}}.",
+    "networkFee": "{{amount}} network fee",
+    "notEnoughFee": "Not enough {{coin}} for the network fee on {{chain}}",
     "homeAllowance": "{{left}} of {{total}} mints today reach Home. Extra mints go to your profile and the market.",
     "homePostsLeft": "{{left}} of {{total}} home feed posts left today",
     "homePostsNone": "No home feed posts left today. New posts go to your profile",

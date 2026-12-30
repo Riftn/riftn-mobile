@@ -19,7 +19,7 @@ import Icon from "../ui/Icon";
 import { KitButton, PageEmpty, ThemeIcon, useKitColors } from "../page/PageKit";
 import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import NftTile, { NftArt } from "./NftTile";
-import { describeCost } from "../common/MintChainSheet";
+import { OwnFeeLine, describeCost } from "../common/MintChainSheet";
 import { useMintExistingPost } from "../../hooks/useMintExistingPost";
 import { useWalletAddress } from "../../hooks/useCommunityAdmin";
 import { getMintFee, minNft, type MintFeeQuoteResponse } from "../../services/nft.service";
@@ -649,6 +649,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
             </View>
           ), true)}
         </View>
+        <OwnFeeLine chainId={sponsored ? chainId : null} style={{ marginTop: 10, paddingHorizontal: 4 }} />
         <Text style={styles.note}>
           {cost?.secondary ? `${cost.secondary}. ` : ""}{t("nftCreate.showsSoon", { defaultValue: "Shows on the market about a minute after minting." })}
         </Text>

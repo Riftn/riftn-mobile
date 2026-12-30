@@ -19836,6 +19836,9 @@
     "costs": "Minten kost {{amount}} tokens voor 1 jaar opslag."
   },
   "mintChain": {
+    "ownFee": "Op {{chain}} betaal je zelf de netwerkkosten.",
+    "networkFee": "{{amount}} netwerkkosten",
+    "notEnoughFee": "Niet genoeg {{coin}} voor de netwerkkosten op {{chain}}",
     "homeAllowance": "{{left}} van {{total}} mints vandaag bereiken Home. Extra mints gaan naar je profiel en de markt.",
     "homePostsLeft": "Nog {{left}} van {{total}} Home-posts over vandaag",
     "homePostsNone": "Geen Home-posts meer over vandaag. Nieuwe posts gaan naar je profiel",

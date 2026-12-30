@@ -41,6 +41,17 @@ export function fractionAsks(listings: { token_id: string; chain_id: number; pri
   return asks;
 }
 
+/** Fractions by card key: how many of them wait for a buyer, so can't be sent. */
+export function fractionsListed(listings: { token_id: string; chain_id: number; quantity: number; filled_quantity: number; status: string }[]): Map<string, number> {
+  const listed = new Map<string, number>();
+  for (const l of listings) {
+    if (l.status !== "active") continue;
+    const key = cardKey({ tokenId: String(l.token_id), chainId: l.chain_id });
+    listed.set(key, (listed.get(key) ?? 0) + l.quantity - l.filled_quantity);
+  }
+  return listed;
+}
+
 /** Prices of whole posts on the NFT market, by card key, so the fractions list can show them too. */
 export function postAsks(asks: Map<string, NftAsk>, postContracts: Readonly<Record<number, string>>): Map<string, NftAsk> {
   const out = new Map<string, NftAsk>();

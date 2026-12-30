@@ -212,3 +212,13 @@ describe('clearAAProviders', () => {
     expect(getAASetupOutcome(BASE)).toBeNull();
   });
 });
+
+it('asks no sponsor on Ethereum, where the wallet pays its own fee', async () => {
+  mockInvoke.mockResolvedValue(okConfig);
+  mockGetProviderInstance.mockResolvedValue(providerReturning([SAFE]));
+  await setupAAProvider(EOA, PK, ETH_MAINNET);
+  for (const [options] of mockGetProviderInstance.mock.calls) expect(options).not.toHaveProperty('paymasterConfig');
+  mockGetProviderInstance.mockClear();
+  await setupAAProvider(EOA, PK, BASE);
+  expect(mockGetProviderInstance.mock.calls[0][0]).toHaveProperty('paymasterConfig');
+});

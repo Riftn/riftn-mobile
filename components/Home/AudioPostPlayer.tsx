@@ -608,7 +608,7 @@ export interface AudioPostPlayerProps {
   /** The artist's picture, on the record's label when the song has no cover. */
   labelUrl?: string;
   /** One short row for the feed (see AudioRow); a tap on its cover or title opens the post. */
-  row?: { onOpen?: () => void; /** Immersive: its cover edge to edge. */ big?: boolean };
+  row?: { onOpen?: () => void; /** A small chip above the time. */ badge?: React.ReactNode; /** Immersive: its cover edge to edge. */ big?: boolean };
   /** Draws the Music page's deck instead of a card (see AudioDeck). */
   deck?: AudioDeckControls;
 }
@@ -1392,7 +1392,9 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     return (
       <AudioRow
         title={resolvedTitle}
-        cover={(artworkUrl && !artworkUrl.split('?')[0].endsWith('/placeholder.svg') ? artworkUrl : undefined) || labelUrl}
+        cover={(artworkUrl && !artworkUrl.split('?')[0].endsWith('/placeholder.svg') ? artworkUrl : undefined)}
+        artist={labelUrl}
+        badge={row.badge}
         seed={seed}
         position={position}
         light={isLight}

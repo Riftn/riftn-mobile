@@ -156,6 +156,49 @@ describe('hooks/useDrafts', () => {
     expect(result.current.drafts[0].remoteId).toBeUndefined();
   });
 
+  it('can show remote drafts without overwriting an unreadable local list', async () => {
+    mockStore[KEY] = JSON.stringify([{ ...newDraft('local only'), id: 'old', createdAt: 1 }]);
+    mockListResult = { data: [{ id: 'other', text: 'remote' }], error: null };
+    const storage = require('@react-native-async-storage/async-storage');
+    storage.getItem.mockRejectedValueOnce(new Error('busy'));
+    const { result } = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(result.current.drafts[0]?.bodyText).toBe('remote'));
+    expect(JSON.parse(mockStore[KEY])[0].bodyText).toBe('local only');
+  });
+
+  it.each([
+    { imageUris: ['file:///photo.jpg'] },
+    { videoUri: 'file:///video.mp4' },
+    { audio: { uri: 'file:///song.mp3' } },
+    { articleImageUri: 'file:///cover.jpg' },
+  ])('does not confirm a text-only remote copy when local media cannot be saved (%j)', async media => {
+    const { result } = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const storage = require('@react-native-async-storage/async-storage');
+    const original = storage.getItem.getMockImplementation();
+    storage.getItem.mockRejectedValue(new Error('busy'));
+    try {
+      await act(async () => {
+        await expect(result.current.saveDraft({ ...newDraft('media'), ...media })).rejects.toThrow();
+      });
+    } finally {
+      storage.getItem.mockImplementation(original);
+    }
+    const chain = (supabase.from as jest.Mock).mock.results[0].value;
+    expect(chain.insert).not.toHaveBeenCalled();
+  });
+
+  it('still permits a remote-only text save after a local read failure', async () => {
+    const { result } = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const storage = require('@react-native-async-storage/async-storage');
+    storage.getItem.mockRejectedValueOnce(new Error('busy'));
+    await act(async () => {
+      await expect(result.current.saveDraft(newDraft('text'))).resolves.toBeTruthy();
+    });
+    expect(result.current.drafts[0].remoteId).toBe('row-1');
+  });
+
   it('folds in server drafts this device has not seen, without media', async () => {
     mockListResult = {
       data: [
@@ -240,5 +283,33 @@ describe('hooks/useDrafts', () => {
     expect(stored.map((d: any) => d.bodyText)).toEqual(['edited']);
     expect(stored[0].videoUri).toBe('file:///clip.mp4');
     expect(result.current.drafts.map((d) => d.bodyText)).toEqual(['edited']);
+  });
+});
+
+describe('local draft mutations', () => {
+  const local = '@dhb_drafts';
+  beforeEach(() => {
+    mockStore[local] = JSON.stringify([{ ...newDraft('original'), id: 'old', createdAt: 1 }]);
+  });
+
+  it('keeps both saves from simultaneous composers', async () => {
+    const a = renderHook(() => useDrafts());
+    const b = renderHook(() => useDrafts());
+    await waitFor(() => expect(b.result.current.loading).toBe(false));
+    await act(async () => {
+      await Promise.all([a.result.current.saveDraft(newDraft('one')), b.result.current.saveDraft(newDraft('two'))]);
+    });
+    expect(JSON.parse(mockStore[local]).map((d: any) => d.bodyText).sort()).toEqual(['one', 'original', 'two']);
+  });
+
+  it('does not replace unreadable storage with a single new draft', async () => {
+    const { result } = renderHook(() => useDrafts());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const storage = require('@react-native-async-storage/async-storage');
+    storage.getItem.mockRejectedValueOnce(new Error('busy'));
+    await act(async () => {
+      await expect(result.current.saveDraft(newDraft('later'))).rejects.toThrow();
+    });
+    expect(JSON.parse(mockStore[local])[0].bodyText).toBe('original');
   });
 });

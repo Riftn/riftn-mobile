@@ -19791,6 +19791,9 @@
     "costs": "Le mint coûte {{amount}} tokens pour 1 an de stockage."
   },
   "mintChain": {
+    "ownFee": "Sur {{chain}}, vous payez les frais de réseau.",
+    "networkFee": "{{amount}} de frais de réseau",
+    "notEnoughFee": "Pas assez de {{coin}} pour les frais de réseau sur {{chain}}",
     "homeAllowance": "{{left}} mints sur {{total}} aujourd'hui atteignent l'Accueil. Les mints en plus vont sur votre profil et sur le marché.",
     "homePostsLeft": "Il vous reste {{left}} posts sur {{total}} pour l'Accueil aujourd'hui",
     "homePostsNone": "Plus de posts pour l'Accueil aujourd'hui. Les nouveaux vont sur votre profil",

@@ -251,10 +251,6 @@ export default function DaoScreen() {
           </View>
         </PageSection>
       )}
-
-      <PageSection title={t("dao.howItWorksTitle")}>
-        <Text style={styles.body}>{t("dao.howItWorksBody")}</Text>
-      </PageSection>
     </>
   );
 
@@ -285,6 +281,13 @@ export default function DaoScreen() {
         <View onLayout={(e) => onProposalsLayout(e.nativeEvent.layout.y)}>
           <DaoProposals focusedId={focusedProposalId} />
         </View>
+        <PageSection title={t("dao.howItWorksTitle")}>
+          <View style={{ gap: 8 }}>
+            <Text style={styles.body}>{t("dao.howItWorksBody")}</Text>
+            <Text style={styles.body}>{t("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</Text>
+            <Text style={styles.body}>{t("dao.votingPowerNote")}</Text>
+          </View>
+        </PageSection>
         <PageSection
           rows={contributors.length > 0}
           title={t("dao.contributors")}

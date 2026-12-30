@@ -19791,6 +19791,9 @@
     "costs": "Acuñar esto cuesta {{amount}} tokens por 1 año de almacenamiento."
   },
   "mintChain": {
+    "ownFee": "En {{chain}} pagas tú la comisión de red.",
+    "networkFee": "{{amount}} de comisión de red",
+    "notEnoughFee": "No tienes suficiente {{coin}} para la comisión de red en {{chain}}",
     "homeAllowance": "{{left}} de {{total}} acuñaciones de hoy llegan a Inicio. Las acuñaciones extra van a tu perfil y al mercado.",
     "homePostsLeft": "Te quedan {{left}} de {{total}} publicaciones en Inicio hoy",
     "homePostsNone": "Hoy no te quedan publicaciones en Inicio. Las nuevas van a tu perfil",
