@@ -105,6 +105,14 @@ it('throws the copies away when the picker is closed, and says when a file could
   expect(mockError).toHaveBeenCalledWith('reactionInfo.fileError');
 });
 
+it('keeps the copies once a send has begun, so its chats can still read them', () => {
+  mockQueue = [{ id: '8', files: [photo] }];
+  render(<SharedInHost navigationRef={nav} />);
+  act(() => mockSheet.onSending());
+  act(() => mockSheet.onClose());
+  expect(mockDiscard).not.toHaveBeenCalled();
+});
+
 it('fills a new post with the words, the video or the song', () => {
   expect(postParams(readSharedIn({ id: '1', text: 'https://riftn.com' })!)).toEqual({ sharedPhotoId: '1', initialText: 'https://riftn.com' });
   expect(postParams(readSharedIn({ id: '2', files: [{ uri: 'file:///v.mp4', name: 'v.mp4', mimeType: 'video/mp4' }] })!)).toMatchObject({ sharedVideoId: '2', video: { fileName: 'v.mp4' } });

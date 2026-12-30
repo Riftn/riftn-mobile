@@ -1,8 +1,8 @@
 /**
  * Receives what another app shared into Riftn (the phone's share menu, or a
  * "Share to Riftn" button on a website) and asks where it should go: a private chat, a group, Public Chat or a new post.
- * Nothing is sent from here. The chosen screen opens with everything waiting
- * in its box, so the person can look it over, add words, and press Send.
+ * Picked people and groups are sent to from the sheet itself. A new post and
+ * Public chat open with everything waiting in their box.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -159,12 +159,14 @@ export default function SharedInHost({ navigationRef }: { navigationRef: Navigat
     setOpen(true);
   }, [share, open, isBootLoading, isSignedIn, needsUsername, stackReady, account, deliver, t]);
 
+  // Once a send has begun its chats read the copies, also for a later Retry.
+  const inUse = useRef<string | null>(null);
   const close = useCallback(() => {
-    if (share) discardShared(share.id);
+    if (share && inUse.current !== share.id) discardShared(share.id);
     setOpen(false);
     setShare(null);
   }, [share]);
 
   if (!share || !open) return null;
-  return <ShareToDmSheet visible onClose={close} incoming={share} onPick={(pick) => deliver(share, pick)} />;
+  return <ShareToDmSheet visible onClose={close} incoming={share} onSending={() => { inUse.current = share.id; }} onPick={(pick) => deliver(share, pick)} />;
 }

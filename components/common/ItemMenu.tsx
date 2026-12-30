@@ -1,7 +1,6 @@
 /** The sheet behind ItemMenuHost: the same tiles as a held message or post. */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as Clipboard from "expo-clipboard";
-import { useNavigation, type NavigationProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import HoldSheet, { type HoldTile } from "../ui/HoldSheet";
@@ -75,9 +74,14 @@ function PageMenu({ item, visible, onClose }: MenuProps<HeldPage>) {
   );
 }
 
+/** The app-wide menu sits beside the navigator, not inside it, so there is no navigation hook here. */
+function openScreen<S extends keyof RootStackParamList>(screen: S, params: RootStackParamList[S]) {
+  const { navigationRef } = require("../../App");
+  if (navigationRef.isReady()) navigationRef.navigate(screen, params);
+}
+
 function PersonMenu({ item, visible, nested, onClose }: MenuProps<HeldPerson>) {
   const { t } = useTranslation();
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const queryClient = useQueryClient();
   const { requireAuth } = useAuthActions();
   const viewer = useUser();
@@ -131,7 +135,7 @@ function PersonMenu({ item, visible, nested, onClose }: MenuProps<HeldPerson>) {
     // From inside another sheet the chat would open behind it.
     if (!nested) tiles.push({
       key: "message", icon: "MessageCircle", label: t("profileOptions.message"),
-      onPress: run(() => requireAuth(() => navigation.navigate(ScreenNames.App, {
+      onPress: run(() => requireAuth(() => openScreen(ScreenNames.App, {
         screen: ScreenNames.Chat,
         params: { targetAddress: address, title: name, targetUser: { address, username: username || undefined, displayName: person.displayName || undefined, avatarImageUrl: person.avatarImageUrl || undefined } },
       }))),

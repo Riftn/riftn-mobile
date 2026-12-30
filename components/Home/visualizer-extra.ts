@@ -751,9 +751,11 @@ const P: Record<ExtraStyle, Painter> = {
     const L = R * 0.335;
     soft(cx, cy, L * 0.96, L * 1.1, 0.7);
     c.save(); c.translate(cx, cy); c.rotate(S.r);
-    const art = S.art && c.drawImage ? S.art : null;
+    // A cover the browser failed to decode has no size, and drawing it throws.
+    const iw = S.art?.naturalWidth ?? S.art?.width ?? 0, ih = S.art?.naturalHeight ?? S.art?.height ?? 0;
+    const art = c.drawImage && iw > 0 && ih > 0 ? S.art : null;
     if (art) {
-      const iw = art.naturalWidth || art.width || 1, ih = art.naturalHeight || art.height || 1, side = Math.min(iw, ih);
+      const side = Math.min(iw, ih);
       c.save(); c.beginPath(); circle(c, 0, 0, L); c.clip();
       c.drawImage!(art, (iw - side) / 2, (ih - side) / 2, side, side, -L, -L, L * 2, L * 2);
       c.restore();

@@ -1153,6 +1153,7 @@ const SearchScreen: React.FC = () => {
 
         return (
           <Animated.FlatList
+            key="accounts"
             data={accounts}
             renderItem={renderAccountItem}
             keyExtractor={accountKeyExtractor}
@@ -1242,7 +1243,10 @@ const SearchScreen: React.FC = () => {
       }
 
       return (
+        // Its own key: a list may not gain or lose its "what is on screen"
+        // handler while mounted, and the others here have none.
         <Animated.FlatList
+          key="results"
           data={visibleContent}
           initialNumToRender={2}
           maxToRenderPerBatch={1}
@@ -1430,6 +1434,7 @@ const SearchScreen: React.FC = () => {
       : { rows: trendingVideos, loading: trendingLoading, failed: trendingFailed, retry: () => retryIdle.current() };
     return (
       <Animated.FlatList
+        key="idle"
         {...idle}
         data={list.loading ? NO_ROWS : list.rows}
         renderItem={renderTrendingItem}

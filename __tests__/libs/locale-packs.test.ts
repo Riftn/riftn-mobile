@@ -71,6 +71,24 @@ it('falls back to the newest live packs when its own are gone', async () => {
   expect(fetchPack.mock.calls.every(([url]) => url.startsWith('https://riftn.com/locale-packs/mobile/'))).toBe(true);
 });
 
+it('does not report a pack the website has replaced with a newer one', async () => {
+  const storage = require('@react-native-async-storage/async-storage').default;
+  await storage.clear();
+  mockUpdates();
+  const reportError = jest.fn();
+  jest.doMock('../../libs/errorReporter', () => ({ reportError }));
+  const page = { ok: true, headers: { get: () => 'text/html' }, json: async () => { throw new SyntaxError('Unexpected character: <'); } };
+  global.fetch = jest.fn(async (url: string) => {
+    if (url.endsWith('/current.json')) return { ok: true, json: async () => ({ versions: [NEWEST] }) };
+    if (url.includes(BASE)) return page;
+    return { ok: true, json: async () => ({ common: { newestProbe: 'Bonjour' } }) };
+  }) as unknown as typeof fetch;
+  const { loadLanguage } = require('../../i18n');
+  expect(await loadLanguage('fr')).toBe(true);
+  expect(reportError).not.toHaveBeenCalled();
+  jest.dontMock('../../libs/errorReporter');
+});
+
 it('uses a cached pack on the next launch without a network request for it', async () => {
   const storage = require('@react-native-async-storage/async-storage').default;
   await storage.clear();

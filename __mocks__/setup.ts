@@ -257,3 +257,15 @@ if (!process.env.DEBUG_TESTS) {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'warn').mockImplementation(() => {});
 }
+
+// The error log is the live one, so a test run that logs an error would file
+// it next to the ones real people hit. Tests that check the sending itself
+// put their own fetch here.
+const realFetch = global.fetch;
+if (realFetch) {
+  global.fetch = ((input: any, init?: any) => {
+    const url = typeof input === 'string' ? input : input?.url ?? String(input);
+    if (url.includes('/functions/v1/client-logs')) return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    return realFetch(input, init);
+  }) as typeof fetch;
+}

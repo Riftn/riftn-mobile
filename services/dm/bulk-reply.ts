@@ -24,7 +24,7 @@ export async function sendDmLine(conversationId: string, me: BulkSender, content
   if (!sent) throw new Error("not sent");
 }
 
-export async function sendCommunityLine(communityId: string, me: BulkSender, content: string): Promise<void> {
+export async function sendCommunityLine(communityId: string, me: BulkSender, content: string, imageUrl?: string): Promise<void> {
   const wallet = me.address.toLowerCase();
   const { data, error } = await withWalletHeader(
     supabase.from("community_chat_messages").insert({
@@ -35,8 +35,8 @@ export async function sendCommunityLine(communityId: string, me: BulkSender, con
       avatar_url: me.avatarUrl || null,
       badge_balance: me.badgeBalance ?? null,
       content,
-      message_type: "text",
-      image_url: null,
+      message_type: imageUrl ? "image" : "text",
+      image_url: imageUrl ?? null,
       reply_to_id: null,
       reactions: {},
     } as any).select("id").single(),
