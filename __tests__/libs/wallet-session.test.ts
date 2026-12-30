@@ -29,6 +29,32 @@ const restCalls = (base: jest.Mock) => base.mock.calls.filter(([u]) => String(u)
 describe('wallet session fetch', () => {
   beforeEach(() => jest.resetModules());
 
+  it('backs off repeated empty replies and resumes signed requests after recovery', async () => {
+    jest.useFakeTimers();
+    try {
+      const { createWalletSessionFetch } = require('../../libs/wallet-session');
+      const base = makeBase({});
+      const request = createWalletSessionFetch(base);
+      const init = { headers: { 'x-wallet-address': WALLET } };
+      await request(REST, init);
+      jest.advanceTimersByTime(60_001);
+      await request(REST, init);
+      jest.advanceTimersByTime(60_001);
+      await request(REST, init);
+      expect(base).toHaveBeenCalledTimes(2);
+      expect(restCalls(base)).toHaveLength(0);
+      jest.advanceTimersByTime(60_000);
+      base.mockResolvedValueOnce({ ok: true, json: async () => ({
+        wallet: WALLET, token: 'signed', expiresAt: new Date(Date.now() + 12 * 3600e3).toISOString(),
+      }) } as Response);
+      await request(REST, init);
+      expect(restCalls(base)).toHaveLength(1);
+      expect(new Headers(restCalls(base)[0][1].headers).get('x-wallet-session')).toBe('signed');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('lets a call ring with the signed insert session while refresh stalls', async () => {
     jest.useFakeTimers();
     try {
