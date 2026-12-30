@@ -1,4 +1,15 @@
 {
+  "coHost": {
+    "title": "Invités",
+    "awaiting": "Demandes de participation en attente",
+    "inviteSomeone": "Inviter quelqu’un",
+    "requestsOn": "Autoriser les demandes",
+    "guest": "Invité",
+    "changed": "Impossible de mettre à jour les invités. Réessayez.",
+    "shareError": "Partage impossible. Réessayez.",
+    "disconnected": "Connexion aux invités perdue. Réessayez.",
+    "stopFirst": "Retirez les invités avant de partager votre écran."
+  },
   "dailyAllowance": {
     "title": "Quota du jour",
     "posts": "Posts sur Accueil",

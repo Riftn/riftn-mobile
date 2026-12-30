@@ -1,4 +1,15 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "awaiting": "Co-host, requests waiting",
+    "inviteSomeone": "Invite someone",
+    "requestsOn": "Allow requests",
+    "guest": "Guest",
+    "changed": "Couldn't update guests. Try again.",
+    "shareError": "Couldn't share. Try again.",
+    "disconnected": "Co-host disconnected. Try again.",
+    "stopFirst": "Remove guests before sharing your screen."
+  },
   "dailyAllowance": {
     "title": "Daily allowance",
     "posts": "Posts on Home",

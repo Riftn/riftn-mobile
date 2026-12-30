@@ -1,4 +1,15 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "awaiting": "Co-host, openstaande verzoeken",
+    "inviteSomeone": "Iemand uitnodigen",
+    "requestsOn": "Verzoeken toestaan",
+    "guest": "Gast",
+    "changed": "Gasten bijwerken lukt niet. Probeer het opnieuw.",
+    "shareError": "Delen lukt niet. Probeer het opnieuw.",
+    "disconnected": "De verbinding met de co-host is verbroken. Probeer het opnieuw.",
+    "stopFirst": "Verwijder gasten voordat je je scherm deelt."
+  },
   "dailyAllowance": {
     "title": "Dagtegoed",
     "posts": "Posts op Home",
