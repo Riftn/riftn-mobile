@@ -70,9 +70,6 @@ import ProfilesSection from "../components/Settings/ProfilesSection";
 import BadgeMuseumSection from "../components/Settings/BadgeMuseumSection";
 import AccountTypeSection from "../components/Profile/AccountTypeSection";
 import GithubLinkRow from "../components/Profile/GithubLinkRow";
-
-// Brand name, the same in every language.
-const GITHUB_BRAND = "GitHub";
 import EnsHandleSection from "../components/Settings/EnsHandleSection";
 import FediverseHandleSection from "../components/Settings/FediverseHandleSection";
 import SignedFollowsSection from "../components/Settings/SignedFollowsSection";
