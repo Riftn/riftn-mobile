@@ -1,19 +1,25 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useWebSocket } from "../context/WebSocketContext";
+import { getAuthToken } from "../libs/auth.utils";
+import { tokenRefreshManager } from "../libs/token-refresh";
 import { SOURCE_LANGUAGE } from "../libs/stage-caption-channel";
-import { FINAL_MS, INTERIM_MS, LIVE_CAPTIONS, LONGEST_DELAY_SEC, readLiveCaption, type LiveCaptionLine } from "../libs/live-captions";
+import { FINAL_MS, INTERIM_MS, LIVE_CAPTIONS, LONGEST_DELAY_SEC, readLiveCaption, readOffer, type LiveCaptionLine, type LiveCaptionsOffer } from "../libs/live-captions";
 import { useCaptionLanguage, useShowLiveCaptions } from "./useStageCaptions";
 
 /**
  * What is being said on a live, in this person's language. The server hears the
- * live itself; without a language this only asks whether it can.
+ * live itself, once this person has paid time left; without a language this
+ * only asks whether it can and what it costs.
  */
-export function useLiveCaptions(streamId: string | null | undefined, watching: boolean, behind: () => number) {
+export function useLiveCaptions(streamId: string | null | undefined, watching: boolean, behind: () => number, viewer: string | null, onOver: () => void) {
   const { on, emitAuthed, isCoreConnected, coreConnected, connectionEpoch } = useWebSocket();
   const language = useCaptionLanguage() ?? SOURCE_LANGUAGE;
   const wanted = useShowLiveCaptions();
-  const [offered, setOffered] = useState(false);
+  const [offer, setOffer] = useState<LiveCaptionsOffer | null>(null);
+  const askRef = useRef<() => void>(() => {});
+  /** Ask the server again: after a payment, or to see how much time is left. */
+  const ask = useCallback(() => askRef.current(), []);
   const [line, setLine] = useState<LiveCaptionLine | null>(null);
   const [foreground, setForeground] = useState(AppState.currentState === "active");
   useEffect(() => {
@@ -42,19 +48,37 @@ export function useLiveCaptions(streamId: string | null | undefined, watching: b
           waiting.add(timer);
         })
       : null;
-    emitAuthed(LIVE_CAPTIONS.join, { streamId, ...(show ? { language } : {}) }, (answer?: { ok?: boolean }) => {
-      if (!over) setOffered(answer?.ok === true);
-    });
+    const stopOver = show
+      ? on(LIVE_CAPTIONS.over, (raw) => {
+          if (raw?.streamId !== streamId) return;
+          setOffer((now) => (now ? { ...now, leftSec: 0, on: false } : now));
+          onOver();
+        })
+      : null;
+    const ask = async () => {
+      // The connection may be older than the sign-in, which lasts minutes.
+      if (viewer) await tokenRefreshManager.ensureFreshToken().catch(() => undefined);
+      const token = viewer ? await getAuthToken().catch(() => null) : null;
+      if (over) return;
+      emitAuthed(LIVE_CAPTIONS.join, { streamId, pay: true, ...(token ? { token } : {}), ...(show ? { language } : {}) }, (answer?: any) => {
+        if (!over) setOffer(readOffer(answer));
+      });
+    };
+    askRef.current = () => { void ask(); };
+    void ask();
     return () => {
       over = true;
+      askRef.current = () => {};
       stopHearing?.();
+      stopOver?.();
       waiting.forEach(clearTimeout);
       clearTimeout(expiry);
       setLine(null);
       if (show && isCoreConnected()) emitAuthed(LIVE_CAPTIONS.leave, { streamId });
     };
-  }, [streamId, watching, show, language, coreConnected, connectionEpoch, on, emitAuthed, isCoreConnected, behind]);
+  }, [streamId, watching, show, language, coreConnected, connectionEpoch, on, emitAuthed, isCoreConnected, behind, viewer, onOver]);
 
-  useEffect(() => { if (!watching) setOffered(false); }, [watching, streamId]);
-  return { offered: offered && watching, on: wanted, line: show ? line : null };
+  useEffect(() => { if (!watching) setOffer(null); }, [watching, streamId]);
+  // Switched on once stays on, but only paid time makes words.
+  return { offer: watching ? offer : null, wanted, on: wanted && !!offer?.on, line: show ? line : null, ask };
 }

@@ -22818,5 +22818,13 @@
     "address": "Adres om in de app te plakken",
     "nothingYet": "Nog niets.",
     "copied": "Gekopieerd"
+  },
+  "liveCaptions": {
+    "title": "{{minutes}} minuten ondertiteling",
+    "note": "De tijd loopt alleen als de ondertiteling aan staat. Wat overblijft werkt bij elke live.",
+    "left": "Nog {{count}} min",
+    "busy": "Ondertiteling is nu bezet. Probeer het later opnieuw.",
+    "over": "Je ondertiteltijd is op.",
+    "payFailed": "Betalen lukte niet. Probeer het opnieuw."
   }
 }

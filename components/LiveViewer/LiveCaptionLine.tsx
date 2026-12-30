@@ -7,7 +7,11 @@ import { CAPTION_LANGUAGES, setCaptionLanguage, useCaptionLanguage } from "../..
 const AS_SPOKEN = "source";
 
 /** What is being said, over the picture. Tapping the words picks another language. */
-function LiveCaptionLine({ text, bottom, inset = 56 }: { text: string | null; bottom: number; inset?: number }) {
+function LiveCaptionLine({ text, bottom, inset = 56, leftSec, onAsk }: {
+  text: string | null; bottom: number; inset?: number;
+  /** Paid time left, shown with the languages. `onAsk` reads it again. */
+  leftSec: number; onAsk: () => void;
+}) {
   const { t } = useTranslation();
   const language = useCaptionLanguage();
   const [picking, setPicking] = useState(false);
@@ -20,7 +24,7 @@ function LiveCaptionLine({ text, bottom, inset = 56 }: { text: string | null; bo
       {text ? (
         <View pointerEvents="box-none" style={{ position: "absolute", left: inset, right: inset, bottom, alignItems: "center", zIndex: 6 }}>
           <Pressable
-            onPress={() => setPicking(true)}
+            onPress={() => { onAsk(); setPicking(true); }}
             accessibilityRole="button"
             accessibilityHint={t("stages.language")}
             accessibilityLiveRegion="polite"
@@ -35,7 +39,7 @@ function LiveCaptionLine({ text, bottom, inset = 56 }: { text: string | null; bo
       <SettingsOptionModal
         visible={picking}
         onClose={() => setPicking(false)}
-        title={t("stages.language")}
+        title={`${t("stages.language")} · ${t("liveCaptions.left", { count: Math.ceil(leftSec / 60) })}`}
         value={language ?? AS_SPOKEN}
         options={options}
         onSelect={(code) => { setCaptionLanguage(code === AS_SPOKEN ? null : code); setPicking(false); }}

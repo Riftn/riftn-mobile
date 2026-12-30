@@ -270,6 +270,11 @@ export function topUpAdsWithAppTokens(body: { usd: number; key: string }): Promi
   return apiClient.post("/app-tokens/ads/topup", body);
 }
 
+/** Buy one lot of subtitle time for lives. The same `key` never pays twice. */
+export function payLiveCaptions(body: { streamId: string; tokens: number; key: string }): Promise<{ leftSec: number }> {
+  return apiClient.post("/live-captions/pay", body, { isAuthRequired: true });
+}
+
 export function toTokenAmount(value: number): string {
   return (Math.floor(value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, "");
 }

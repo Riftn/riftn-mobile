@@ -2,6 +2,7 @@ const mockInvoke = jest.fn();
 const mockTelegramPayload = jest.fn();
 let mockSessionUid: string | null = 'uid-1';
 let mockStoredUid: string | null = 'uid-1';
+let mockIdentity: string | null = null;
 
 jest.mock('../../services/supabase', () => ({ supabase: { functions: { invoke: (...a: unknown[]) => mockInvoke(...a) } } }));
 jest.mock('../../libs/auth.utils', () => ({ getStoredSupabaseUserId: async () => mockStoredUid }));
@@ -10,6 +11,8 @@ jest.mock('../../services/auth/supabaseAuth.service', () => ({
   requestTelegramPayload: () => mockTelegramPayload(),
   sendPhoneOtp: jest.fn(),
 }));
+
+jest.mock('../../services/email-link.service', () => ({ getEmailLinkStatus: async () => ({ identityId: mockIdentity }) }));
 
 import { getLoginMethods, linkPhone, linkTelegram, loginMethodsEnabled } from '../../services/auth/loginMethods.service';
 
@@ -34,6 +37,15 @@ describe('login methods', () => {
     expect(await getLoginMethods()).toBeNull();
     await expect(linkPhone('+34600111340', '123456')).rejects.toThrow('Sign in again');
     expect(mockInvoke).not.toHaveBeenCalled();
+  });
+
+  it('asks the account whose login it is when a wallet was connected after the email', async () => {
+    mockStoredUid = null;
+    mockIdentity = 'uid-2';
+    expect(await getLoginMethods()).toBeNull();
+    mockIdentity = 'uid-1';
+    mockInvoke.mockResolvedValue({ data: { methods }, error: null });
+    expect(await getLoginMethods()).toEqual(methods);
   });
 
   it('shows what the server refused', async () => {

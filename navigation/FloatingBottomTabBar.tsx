@@ -52,7 +52,7 @@ import { openInApp } from "../libs/links.utils";
 import { useTabBarHide } from "../context/TabBarHideContext";
 import { useAuthActions, useAuthState, useUser } from "../context/AuthContext";
 import { useTotalUnreadMessagesCount } from "../store/dm.store";
-import { usePublicChatUnreadCount } from "../hooks/usePublicChatUnread";
+import { usePublicChatMenuCount } from "../hooks/usePublicChatUnread";
 import { setPublicChatOnBar } from "../libs/publicChatOnBar";
 import { storage } from "../libs/storage";
 import { mirrorDurable, restoreDurable } from "../libs/durable-setting";
@@ -767,7 +767,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const user = useUser();
   const myUserId = ((user as any)?._id || (user as any)?.id) as string | undefined;
   const dmUnread = useTotalUnreadMessagesCount(myUserId);
-  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatUnread = usePublicChatMenuCount();
   // Resting state by default: a mount that happens underneath the boot
   // preloader (every cold start) must appear settled, or the user catches the
   // tail of this choreography as movement right on top of the reveal. The

@@ -41,6 +41,7 @@ import {
 } from "react-native";
 import PageContentSkeleton from "./PageContentSkeleton";
 import SmartImage from "./SmartImage";
+import { AccountField } from "./AccountField";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
@@ -497,16 +498,12 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               <Text className="text-xs text-zinc-400">
                 {t("superpowers.aimAtAccount", { defaultValue: "Whose followers should see it?" })}
               </Text>
-              <TextInput
+              <AccountField
                 value={targetAccount}
-                onChangeText={setTargetAccount}
+                onChange={setTargetAccount}
                 placeholder={t("superpowers.aimPlaceholder", {
                   defaultValue: "Username or wallet address",
                 })}
-                placeholderTextColor="#71717A"
-                autoCapitalize="none"
-                autoCorrect={false}
-                className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-3 text-[16px] text-white"
               />
             </View>
           ) : null}

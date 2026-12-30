@@ -22772,5 +22772,13 @@
     "address": "Address to paste in the app",
     "nothingYet": "Nothing yet.",
     "copied": "Copied"
+  },
+  "liveCaptions": {
+    "title": "Subtitles for {{minutes}} minutes",
+    "note": "Time only runs while subtitles are on. What's left works on any live.",
+    "left": "{{count}} min left",
+    "busy": "Subtitles are busy right now. Try again later.",
+    "over": "Your subtitle time is used up.",
+    "payFailed": "Couldn't take the payment. Try again."
   }
 }
