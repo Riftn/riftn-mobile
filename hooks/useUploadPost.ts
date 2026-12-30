@@ -20,6 +20,7 @@ import {
 } from "../config/constants";
 import { supportedNetworks } from "../config/web3.constants";
 import { isChainAASupported, hasAASetupFailed } from "../libs/wallet-core/smart-account";
+import { paysOwnGas } from "../libs/own-gas";
 import { isSolanaChain } from "../config/solana.constants";
 import type { MonetizationState } from "../components/Upload/MonetizationPanel";
 import type { AttachedSound } from "./usePostSound";
@@ -255,7 +256,9 @@ export function useUploadPost() {
         // Local wallets on a chain with Safe/Pimlico support (Base, BNB) are gasless --
         // no ETH needed regardless of balance. Only chains without an AA setup still
         // fall back to a plain EOA transaction, which does need ETH for gas.
-        if (!isChainAASupported(activeChainId)) {
+        // A bounty has to go on-chain, so on a network where the wallet pays the
+        // fee it cannot be posted without some. A plain post goes out unminted.
+        if (!isChainAASupported(activeChainId) || (paysOwnGas(activeChainId) && p.monetization.bountyEnabled)) {
           return {
             valid: false,
             error: _copy("copy.5ee0b51d0cb7", { defaultValue: "Free posting isn't available on this network. Add a little ETH for the network fee and try again." }),

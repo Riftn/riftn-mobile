@@ -7,6 +7,7 @@
  */
 import { ethers } from 'ethers';
 import { isSolanaChain } from '../config/solana.constants';
+import { paysOwnGas } from './own-gas';
 import { walletRpc, WALLET_CHAINS, type WalletToken } from './wallet-tokens';
 
 const ARC_CHAIN_ID = 5042;
@@ -42,7 +43,7 @@ export function recipientProblem(to: string, coin: Pick<WalletToken, 'chainId' |
 
 /** Whether Riftn's gas sponsor pays the network for this send. */
 export function networkFeeCovered(chainId: number, builtInWallet: boolean): boolean {
-  return builtInWallet && chainId !== ARC_CHAIN_ID && !isSolanaChain(chainId);
+  return builtInWallet && chainId !== ARC_CHAIN_ID && !paysOwnGas(chainId) && !isSolanaChain(chainId);
 }
 
 /** The coin a network charges its fee in. */

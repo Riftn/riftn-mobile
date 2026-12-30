@@ -112,14 +112,28 @@ function draftsKey(address?: string): string {
 const generateId = (): string =>
   `draft_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-const readDrafts = async (address?: string): Promise<Draft[]> => {
+// Serialize local read/modify/write cycles across mounted composers. Never
+// hold this queue over a network call.
+const pending = new Map<string, Promise<void>>();
+function serial<T>(address: string | undefined, work: () => Promise<T>): Promise<T> {
+  const key = draftsKey(address);
+  const result = (pending.get(key) ?? Promise.resolve()).then(work);
+  const tail = result.then(() => {}, () => {});
+  pending.set(key, tail);
+  void tail.then(() => {
+    if (pending.get(key) === tail) pending.delete(key);
+  });
+  return result;
+}
+
+const readDrafts = async (address?: string): Promise<Draft[] | null> => {
   try {
     const raw = await AsyncStorage.getItem(draftsKey(address));
-    if (!raw) return [];
+    if (raw == null) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed : null;
   } catch {
-    return [];
+    return null;
   }
 };
 
@@ -283,9 +297,13 @@ const removeRemote = async (remoteId?: string, address?: string): Promise<void> 
 
 
 export async function consumePublishedDraft(id: string, address: string): Promise<void> {
-  const drafts = await readDrafts(address);
-  const target = drafts.find(draft => draft.id === id);
-  await writeDrafts(drafts.filter(draft => draft.id !== id), address);
+  const target = await serial(address, async () => {
+    const drafts = await readDrafts(address);
+    const found = drafts?.find(draft => draft.id === id);
+    if (!drafts || !found) return;
+    await writeDrafts(drafts.filter(draft => draft.id !== id), address);
+    return found;
+  });
   await removeRemote(target?.remoteId, address);
 }
 
@@ -299,6 +317,8 @@ export function useDrafts(address?: string) {
   // paints immediately, then the server pass folds in anything new.
   useEffect(() => {
     const key = draftsKey(address);
+    setDrafts([]);
+    setLoading(true);
     const onWrite = (changedKey: string, latest: Draft[]) => {
       if (changedKey !== key) return;
       revision.current += 1;
@@ -310,12 +330,20 @@ export function useDrafts(address?: string) {
     (async () => {
       const data = await readDrafts(address);
       if (revision.current !== start) return;
-      setDrafts(data);
       setLoading(false);
+      if (!data) {
+        const remote = await mergeRemote([], address);
+        if (revision.current === start) setDrafts(remote);
+        return;
+      }
+      setDrafts(data);
       const merged = await mergeRemote(data, address);
       if (revision.current === start && merged !== data) {
-        setDrafts(merged);
-        await writeDrafts(merged, address);
+        await serial(address, async () => {
+          if (revision.current !== start) return;
+          setDrafts(merged);
+          await writeDrafts(merged, address);
+        });
       }
     })();
     return () => {
@@ -328,10 +356,15 @@ export function useDrafts(address?: string) {
   const reload = useCallback(async () => {
     const start = revision.current;
     const data = await readDrafts(address);
+    if (!data) return;
     const merged = await mergeRemote(data, address);
     if (revision.current !== start) return;
-    setDrafts(merged);
-    if (merged !== data) await writeDrafts(merged, address);
+    if (merged === data) setDrafts(data);
+    else await serial(address, async () => {
+      if (revision.current !== start) return;
+      setDrafts(merged);
+      await writeDrafts(merged, address);
+    });
   }, [address]);
 
   /** Save a new draft and return its id */
@@ -344,20 +377,32 @@ export function useDrafts(address?: string) {
     async (draft: Omit<Draft, "id" | "createdAt">): Promise<string> => {
       const id = generateId();
       const entry: Draft = { ...draft, id, createdAt: Date.now() };
-      const updated = [entry, ...(await readDrafts(address))];
-      setDrafts(updated);
-      const savedLocally = await writeDrafts(updated, address);
+      const savedLocally = await serial(address, async () => {
+        const current = await readDrafts(address);
+        return current !== null && writeDrafts([entry, ...current], address);
+      });
 
-      // The draft is already saved locally by this point, so the server write
-      // is allowed to be slow or to fail without the caller waiting on it.
+      const saveError = () => new Error(_copy("copy.028afecc47a4", { defaultValue: "Could not save this draft. Your text is still in the composer." }));
+      // A server copy omits device-only files. Keep the composer open
+      // if closing it would discard the only copy of those attachments.
+      const needsLocal = entry.imageUris.length > 0 || entry.videoUri || entry.audio ||
+        entry.articleImageUri || entry.socialImageUri || entry.thumbnailUri || entry.coverUri;
+      if (!savedLocally && needsLocal) throw saveError();
+
       const remoteId = await pushRemote(entry, address);
       if (remoteId) {
-        const latest = await readDrafts(address);
-        const withRemote = latest.map((d) => (d.id === id ? { ...d, remoteId } : d));
-        setDrafts(withRemote);
-        await writeDrafts(withRemote, address);
+        await serial(address, async () => {
+          const latest = await readDrafts(address);
+          if (!latest) return;
+          const linked = { ...entry, remoteId };
+          if (latest.some(d => d.id === id)) {
+            await writeDrafts(latest.map(d => d.id === id ? { ...d, remoteId } : d), address);
+          } else if (!savedLocally) {
+            await writeDrafts([linked, ...latest], address);
+          }
+        });
       }
-      if (!savedLocally && !remoteId) throw new Error(_copy("copy.028afecc47a4", { defaultValue: "Could not save this draft. Your text is still in the composer." }));
+      if (!savedLocally && !remoteId) throw saveError();
       return id;
     },
     [address, _copy],
@@ -366,11 +411,13 @@ export function useDrafts(address?: string) {
   /** Delete a draft by id */
   const deleteDraft = useCallback(
     async (id: string): Promise<void> => {
-      const current = await readDrafts(address);
-      const target = current.find((d) => d.id === id) ?? drafts.find((d) => d.id === id);
-      const updated = current.filter((d) => d.id !== id);
-      setDrafts(updated);
-      await writeDrafts(updated, address);
+      const target = await serial(address, async () => {
+        const current = await readDrafts(address);
+        if (!current) return;
+        const found = current.find(d => d.id === id) ?? drafts.find(d => d.id === id);
+        await writeDrafts(current.filter(d => d.id !== id), address);
+        return found;
+      });
       await removeRemote(target?.remoteId, address);
     },
     [drafts, address],
@@ -379,8 +426,7 @@ export function useDrafts(address?: string) {
   /** Delete all drafts */
   const clearAllDrafts = useCallback(async (): Promise<void> => {
     const remoteIds = drafts.map((d) => d.remoteId).filter(Boolean) as string[];
-    setDrafts([]);
-    await writeDrafts([], address);
+    await serial(address, () => writeDrafts([], address));
     await Promise.all(remoteIds.map((rid) => removeRemote(rid, address)));
   }, [drafts, address]);
 

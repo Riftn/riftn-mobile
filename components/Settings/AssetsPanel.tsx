@@ -37,6 +37,7 @@ import { formatCompactNumber } from '../../libs/numbers.util';
 import { dhbPosition } from '../../libs/dhb-position';
 import { useAppTokens, useAppTokensEnabled, useAppTokensSettling, useAppTokensUnknown } from '../../hooks/useAppTokens';
 import { isChainAASupported } from '../../libs/wallet-core/smart-account';
+import { paysOwnGas } from '../../libs/own-gas';
 import { forgetLocalWalletForIdentity } from '../../libs/identity-wallet';
 import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
 import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
@@ -122,7 +123,7 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   );
   // Gas is sponsored for any local wallet on a chain with Safe/Pimlico support (Base, BNB) --
   // "local" alone (used for the "Imported" label) no longer implies self-paid gas.
-  const gasSponsored = authMethod === 'local' && isChainAASupported(chainId ?? ChainId.BASE_MAINNET);
+  const gasSponsored = authMethod === 'local' && isChainAASupported(chainId ?? ChainId.BASE_MAINNET) && !paysOwnGas(chainId);
   // Was `tokenBalances.DHB`, the liquid half only — and most DHB is staked, so
   // a staker saw a fraction of what they hold. This is the whole position.
   const legacyDhb = dhbPosition(user, user?.tokenBalances?.DHB ?? 0);

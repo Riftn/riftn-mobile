@@ -1,3 +1,4 @@
+import { paysOwnGas } from "../libs/own-gas";
 import { apiClient } from "../libs";
 import { markPostCommented } from "../hooks/useViewerCommentedPost";
 import i18n from "i18next";
@@ -1212,6 +1213,17 @@ export interface MintFeeQuoteResponse {
   gasCostUsd?: number;
   gasCost?: number;
   gasSymbol?: string;
+  /** The wallet pays the network fee itself, and nothing goes to Riftn: `amount` is that fee. */
+  ownGas?: boolean;
+}
+
+/** On a network Riftn does not cover, the only cost is the wallet's own network fee. */
+function asOwnGas(quote: MintFeeQuoteResponse): MintFeeQuoteResponse {
+  if (!paysOwnGas(quote.chainId)) return quote;
+  return {
+    ...quote, ownGas: true, chargeable: false, recipient: undefined, isNative: true, decimals: 18,
+    amount: quote.gasCost ?? 0, symbol: quote.gasSymbol ?? quote.symbol,
+  };
 }
 
 /**
@@ -1230,7 +1242,7 @@ export async function getMintFee(chainId: number): Promise<MintFeeQuoteResponse 
     // when it is the quote itself; reading `.result` blindly gave `true` and
     // every quote came back null.
     const quote = raw && typeof (raw as any).result === "object" ? (raw as any).result : raw;
-    return quote && typeof quote.amount === "number" ? (quote as MintFeeQuoteResponse) : null;
+    return quote && typeof quote.amount === "number" ? asOwnGas({ ...quote, chainId }) : null;
   } catch (e) {
     console.warn("[NFTService] getMintFee failed", e);
     return null;

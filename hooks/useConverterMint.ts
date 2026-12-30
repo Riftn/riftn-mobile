@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getMintFee, getMintStorage, getNFT } from "../services/nft.service";
 import { getPostQuota } from "../services/post-quota.service";
 import type { ConverterImport } from "../services/converter.service";
+import { mintTakesCoins } from "../libs/own-gas";
 import { getAuthMethod } from "../libs/auth.utils";
 import { getDefaultChainId } from "../libs/defaultChain";
 import { paysMintStorage } from "./useMintStorage";
@@ -47,7 +48,7 @@ async function isFreeMint(chainId: number, postType: string): Promise<boolean> {
     paysMintStorage(postType) ? getMintStorage(postType) : null,
     getPostQuota().catch(() => null),
   ]);
-  if (!fee || (fee.chargeable && fee.amount > 0)) return false;
+  if (!fee || fee.ownGas || mintTakesCoins(fee)) return false;
   if (paysMintStorage(postType) && (!storage || storage.chargeable)) return false;
   return !(quota && Number(quota.mintsPerDay) > 0 && quota.homeMintsRemaining === 0);
 }

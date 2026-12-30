@@ -1,6 +1,6 @@
 import { Connection, SendTransactionError } from '@solana/web3.js';
 import { ethers } from 'ethers';
-import { ChainId } from '../config/constants';
+import { networkFeeCovered } from '../libs/coin-send';
 import { getSolanaRpcUrl, isSolanaChain } from '../config/solana.constants';
 import { writeBatchAA, writeContractAA } from '../libs/aa.write';
 import { buildSolanaSend, solanaSendLanded } from '../libs/solana-send';
@@ -66,8 +66,7 @@ export async function sendCoin(input: CoinSendInput): Promise<CoinSendResult> {
       const call = coin.isNative
         ? { to, data: '0x' as const, value: amount }
         : { to: coin.address, data: transfer.encodeFunctionData('transfer', [to, amount]) as `0x${string}` };
-      // On Arc the wallet pays its own gas in USDC; everywhere else it is on us.
-      const { hash } = await writeBatchAA(safe, [call], { context: 'send', sponsored: coin.chainId !== ChainId.ARC_MAINNET });
+      const { hash } = await writeBatchAA(safe, [call], { context: 'send', sponsored: networkFeeCovered(coin.chainId, true) });
       return { hash, landed: Promise.resolve(true) };
     }
     // An imported key holds coins at its plain address: the session signer has it.

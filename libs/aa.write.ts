@@ -3,9 +3,18 @@ import { receiptRpcUrls, waitForSubmittedReceipt } from './transaction-receipt';
 import { parseTxError, applyGasMargin } from "./web3.util";
 import { createLogger } from "./logger";
 import { userOperationErrorDetail } from "./user-operation-error";
+import { isGasShortage, ownGasChain } from "./own-gas";
+import { translateCopy } from "../i18n/copy";
 import { prepareWalletRelay } from "./wallet-relay";
 
 type Hex = `0x${string}`;
+
+/** Too little coin for the network fee, on a network where the wallet pays it. */
+function ownGasShortage(error: unknown, chainId: number): string | null {
+  const chain = ownGasChain(chainId);
+  if (!chain || !isGasShortage(userOperationErrorDetail(error))) return null;
+  return translateCopy("mintChain.notEnoughFee", { defaultValue: "Not enough {{coin}} for the network fee on {{chain}}", coin: chain.coin, chain: chain.name });
+}
 
 export const SELF_FUNDED_GAS_INSUFFICIENT = "SELF_FUNDED_GAS_INSUFFICIENT";
 
@@ -120,7 +129,7 @@ export async function writeContractAA(
   } catch (eoaErr: any) {
     // TEMP DEBUG (remove once Pimlico sponsorship issue is diagnosed)
     console.error("[TipDebug] send raw error:", eoaErr?.message, eoaErr?.error?.message, eoaErr?.data?.message, eoaErr);
-    const friendly = parseTxError(eoaErr, context);
+    const friendly = ownGasShortage(eoaErr, Number(provider?.network?.chainId)) ?? parseTxError(eoaErr, context);
     throw Object.assign(new Error(friendly), { code: eoaErr?.code });
   }
 }
@@ -193,7 +202,9 @@ export async function writeBatchAA(
         throw new Error(SELF_FUNDED_GAS_INSUFFICIENT);
       }
     }
-    const failure = new Error(parseTxError(err, options?.context || "send"));
+    const failure = new Error(
+      (phase === 'submission' && ownGasShortage(err, Number(provider?.chainConfig?.chainId))) || parseTxError(err, options?.context || "send"),
+    );
     // Already on its way when the wait gave up: it may still land, so a caller
     // moving money must not offer to send it again.
     if (phase === 'receipt') Object.assign(failure, { code: 'TRANSACTION_CONFIRMATION_PENDING' });
