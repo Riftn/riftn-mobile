@@ -11,6 +11,15 @@ export const TIMESHIFT_WINDOW_SEC = 180;
 /** Further back than this and the viewer is "behind": the LIVE tag turns white. */
 export const BEHIND_LIVE_SEC = 3;
 
+/**
+ * A live that stopped to load comes back about this far behind the clock, on
+ * finished segments instead of the newest parts. That is live: going closer
+ * only stops it again.
+ */
+export const SETTLED_LIVE_OFFSET_SEC = 6;
+/** Readings wander this much around it. */
+const SETTLED_SLACK_SEC = 2;
+
 /** Let go this close to the right end (0..1) and it means live, not a second ago. */
 export const LIVE_END_RATIO = 0.97;
 
@@ -56,6 +65,8 @@ export interface LiveControl {
   play: () => void;
   /** Stand this far behind live. Kept for later while the player is still opening. */
   goTo: (behind: number, base: number | null, by: number) => void;
+  /** Stopped to load: open again at live. False when it is not stopped, and can just move. */
+  reopen: () => boolean;
 }
 
 /** Where a live opens: `behind` seconds back at the moment `at`. */
@@ -165,6 +176,7 @@ export function createLiveTimeshift(player: TimeshiftPlayer): LiveTimeshift {
     // The player's normal distance from the edge is not "behind".
     if (st.base == null) st.base = control.base();
     if (!st.active && !aim) st.base = st.base == null ? offset : Math.min(st.base, offset);
+    if (!st.active && offset <= SETTLED_LIVE_OFFSET_SEC + SETTLED_SLACK_SEC) return 0;
     return behindFromOffset(offset, st.base);
   };
 
@@ -208,7 +220,8 @@ export function createLiveTimeshift(player: TimeshiftPlayer): LiveTimeshift {
     if (!control) return;
     const from = reading() ?? st.estimate;
     st.estimate = behind;
-    control.goTo(behind, st.base, from - behind);
+    if (!aim.live) control.goTo(behind, st.base, from - behind);
+    else if (!control.reopen()) control.goTo(0, Math.max(st.base ?? 0, SETTLED_LIVE_OFFSET_SEC), from);
     aim.sentAt = movedAt = Date.now();
   };
 

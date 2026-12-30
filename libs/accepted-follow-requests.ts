@@ -41,7 +41,7 @@ export function acceptedFollowRows(rows: Row[], ids: ReadonlySet<string>): Row[]
       const metadata = { ...row.metadata };
       delete metadata.followId;
       delete metadata.action;
-      result.push({ ...row, type: 'following', content: '', metadata });
+      result.push({ ...row, type: 'following', read: true, content: '', metadata });
     }
   }
   return result;

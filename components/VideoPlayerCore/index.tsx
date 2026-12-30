@@ -318,7 +318,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   useEffect(() => { player.loop = isLooping; }, [player, isLooping]);
   // Watch time for the creator's stats.
   useEffect(() => trackPlayerWatchTime(player, liveMode ? null : tokenId), [player, liveMode, tokenId]);
-  const { recovery, phase: playbackPhase } = usePlaybackRecovery(player, sourceUrl, {
+  const { recovery, phase: playbackPhase, reloadAtLive } = usePlaybackRecovery(player, sourceUrl, {
     component: 'VideoPlayerCore', postId: tokenId,
     live: liveMode,
     livePaused: liveMode && suppressLoadingFeedback,
@@ -812,6 +812,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       setPlayRequested(true);
       recovery.start();
     }, [recovery]),
+    reload: reloadAtLive,
   });
 
   const handleSeek = useCallback(

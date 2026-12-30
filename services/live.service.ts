@@ -480,11 +480,22 @@ export async function getStreamRecap(streamId: string): Promise<StreamRecap> {
   };
 }
 
+async function streamsOf(address: string): Promise<any[]> {
+  const res: any = await apiClient.get<any>(`/live/user/${encodeURIComponent(address)}`, { isAuthRequired: true });
+  return Array.isArray(res?.result) ? res.result : Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+}
+
+/** The creator's stream that is on air now, from any source, or null. */
+export async function getRunningStreamId(address: string): Promise<string | null> {
+  const row = (await streamsOf(address)).find((s) =>
+    ["LIVE", "PAUSED"].includes(String(s?.status || "").toUpperCase()) && s?.settings?.status !== "ended" && !s?.isTest);
+  return row?._id ? String(row._id) : null;
+}
+
 /** The creator's most recent finished stream, or null if they have not streamed. */
 export async function getLastEndedStreamId(address: string): Promise<string | null> {
   if (!address) return null;
-  const res: any = await apiClient.get<any>(`/live/user/${encodeURIComponent(address)}`, { isAuthRequired: true });
-  const rows: any[] = Array.isArray(res?.result) ? res.result : Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+  const rows = await streamsOf(address);
   const ended = rows.find((s) => String(s?.status || "").toUpperCase() === "ENDED" && !s?.isTest);
   const id = ended?._id ?? ended?.streamId ?? ended?.id;
   return id ? String(id) : null;

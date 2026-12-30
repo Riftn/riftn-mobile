@@ -33,6 +33,7 @@ import { createRuleBus, RuleAudio, RuleBusContext } from "../components/LiveOver
 import { RulesEditor } from "../components/LiveStudio/RulesEditor";
 import { PollEditor } from "../components/LiveStudio/PollEditor";
 import { RecapSection } from "../components/LiveStudio/RecapSection";
+import { RunningStream } from "../components/LiveStudio/RunningStream";
 import { QuickControls } from "../components/LiveStudio/QuickControls";
 import { DestinationsSection } from "../components/LiveStudio/DestinationsSection";
 import { SubathonEditor } from "../components/LiveStudio/SubathonEditor";
@@ -320,6 +321,7 @@ export default function LiveStudioScreen() {
         ) : null}
 
         <Group id="stream" onY={onGroupY}>
+          <RunningStream address={myAddress} />
           <Section title={t("liveStudio.controls.title")}>
             <QuickControls overlay={data} queryKey={MY_OVERLAY_KEY} />
           </Section>

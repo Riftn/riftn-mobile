@@ -30,15 +30,17 @@ interface Options {
   pictured: boolean;
   pause: () => void;
   play: () => void;
+  /** Load the live again from its edge. */
+  reload: () => void;
 }
 
 const secondsSince = (at: number) => (Date.now() - at) / 1000;
 
-export function useLiveControl({ ref, player, start, pictured, pause, play }: Options) {
+export function useLiveControl({ ref, player, start, pictured, pause, play, reload }: Options) {
   const picturedRef = useRef(pictured);
   picturedRef.current = pictured;
-  const pressRef = useRef({ pause, play });
-  pressRef.current = { pause, play };
+  const pressRef = useRef({ pause, play, reload });
+  pressRef.current = { pause, play, reload };
   /** Where to go once open. */
   const waiting = useRef<LiveStart | null>(ref ? start ?? null : null);
 
@@ -112,6 +114,13 @@ export function useLiveControl({ ref, player, start, pictured, pause, play }: Op
         }
         const offset = read();
         seekBy(offset == null || liveOffset == null ? by : offset - liveOffset - behind, !behind);
+      },
+      reopen: () => {
+        // Moving a player that has run dry only makes it wait again.
+        if (!openedOn || ready()) return false;
+        waiting.current = null;
+        pressRef.current.reload();
+        return true;
       },
     };
     return () => {

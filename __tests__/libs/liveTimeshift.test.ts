@@ -87,7 +87,7 @@ function room({ webRtc = false, answersIn = 600 } = {}) {
   let offset = LIVE;
   let settled = true;
   let arrive: ReturnType<typeof setTimeout> | undefined;
-  const state = { webRtc, mounted: !webRtc, live: true };
+  const state = { webRtc, mounted: !webRtc, live: true, dry: false };
   const control = {
     offset: () => offset,
     base: () => LIVE,
@@ -100,6 +100,7 @@ function room({ webRtc = false, answersIn = 600 } = {}) {
       clearTimeout(arrive);
       arrive = setTimeout(() => { offset = LIVE + behind; settled = true; }, answersIn);
     }),
+    reopen: jest.fn(() => state.dry),
   } satisfies LiveControl;
   const player = {
     live: () => state.live,
@@ -185,7 +186,7 @@ describe('moving through a live', () => {
     jest.advanceTimersByTime(1000);
     timeshift.goLive();
     expect(timeshift.snapshot()).toMatchObject({ behind: 0, loading: true });
-    expect(control.goTo).toHaveBeenLastCalledWith(0, 4, expect.closeTo(90, 0));
+    expect(control.goTo).toHaveBeenLastCalledWith(0, 6, expect.closeTo(90, 0));
     expect(player.backToWebRtc).toHaveBeenCalledTimes(1);
     jest.advanceTimersByTime(1000);
     expect(timeshift.snapshot()).toMatchObject({ behind: 0, ratio: 1 });
@@ -198,6 +199,25 @@ describe('moving through a live', () => {
     timeshift.jump(-10);
     expect(player.stayOnHls).toHaveBeenCalledTimes(2);
     expect(timeshift.snapshot()!.behind).toBe(10);
+  });
+
+  it('opens the live again when it had stopped to load', () => {
+    const { timeshift, control, state } = room();
+    timeshift.seek(0.5);
+    jest.advanceTimersByTime(1000);
+    control.goTo.mockClear();
+    state.dry = true;
+    timeshift.goLive();
+    expect(control.reopen).toHaveBeenCalledTimes(1);
+    expect(control.goTo).not.toHaveBeenCalled();
+  });
+
+  it('calls a live that came back a few seconds behind live', () => {
+    const { timeshift, control } = room();
+    control.offset = () => 7.5;
+    expect(timeshift.snapshot()!.behind).toBe(0);
+    control.offset = () => 20;
+    expect(isBehindLive(timeshift.snapshot())).toBe(true);
   });
 
   it('has nowhere to go past live', () => {

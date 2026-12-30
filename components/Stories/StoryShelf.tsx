@@ -559,13 +559,12 @@ function CreateTile({ index, paused }: { index: number; paused: boolean }) {
 
 /** Faces only, nothing of yours up: your picture with the + on it. */
 function OwnFace({ uri, name }: { uri: string | null; name: string }) {
-  const c = usePillColors();
   const outer = BUSY_FACE + 8;
   return (
     <StoryCreatePlus>
       <MaskedView style={styles.tagged} maskElement={<PlusCutout size={PILL_H} bottom />}>
-        <View collapsable={false} style={[styles.ring, styles.busyRing, { width: outer, height: outer, borderRadius: outer / 2, borderColor: c.ring }]} pointerEvents="none">
-          <Avatar uri={uri} size={BUSY_FACE} radius={BUSY_FACE / 2} name={name} />
+        <View collapsable={false} style={[styles.ring, styles.noRing, { width: outer, height: outer, borderRadius: outer / 2 }]} pointerEvents="none">
+          <Avatar uri={uri} size={outer} radius={outer / 2} name={name} />
         </View>
       </MaskedView>
     </StoryCreatePlus>

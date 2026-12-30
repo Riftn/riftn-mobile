@@ -21,33 +21,53 @@ export async function showRsvp(client: QueryClient, { eventId, status, wallet }:
     client.cancelQueries({ predicate: (query) => isMine(query.queryKey) || isList(query.queryKey) }),
   ]);
 
+  const cache = client.getQueryCache();
+  const guestQuery = cache.find({ queryKey: guestsKey, exact: true });
   const guests = client.getQueryData<EventRsvp[]>(guestsKey);
   const guest = guests?.find((row) => row.wallet_address.toLowerCase() === me);
-  const answers = client.getQueriesData<Record<string, RsvpStatus>>({ predicate: (query) => isMine(query.queryKey) }).find(([, rows]) => rows)?.[1];
+  const mine = client.getQueriesData<Record<string, RsvpStatus>>({ predicate: query => isMine(query.queryKey) });
+  const answers = mine.find(([, rows]) => rows)?.[1];
   const known = !!answers || !!guests;
   const before = answers ? answers[eventId] : guest?.status;
 
-  const setMine = (next?: RsvpStatus) =>
-    client.setQueriesData<Record<string, RsvpStatus>>({ predicate: (query) => isMine(query.queryKey) }, (rows) => {
-      if (!rows) return rows;
-      const { [eventId]: _old, ...others } = rows;
-      return next ? { ...others, [eventId]: next } : others;
+  const undo: Array<() => void> = [];
+  const next = status === "remove" ? undefined : status;
+  for (const [key, rows] of mine) {
+    if (!rows) continue;
+    const query = cache.find({ queryKey: key, exact: true });
+    const { [eventId]: original, ...others } = rows;
+    client.setQueryData(key, next ? { ...others, [eventId]: next } : others);
+    undo.push(() => {
+      const current = client.getQueryData<Record<string, RsvpStatus>>(key);
+      if (!current || current[eventId] !== next || cache.find({ queryKey: key, exact: true }) !== query) return;
+      const { [eventId]: _old, ...rest } = current;
+      client.setQueryData(key, original ? { ...rest, [eventId]: original } : rest);
     });
-  // Without the old answer there is no telling whether the number should move.
-  const move = (by: 1 | -1) => {
-    if (!known) return;
-    const going = by * (Number(status === "going") - Number(isGoing(before)));
-    const interested = by * (Number(status === "interested") - Number(before === "interested"));
-    client.setQueriesData<CommunityEvent[]>({ predicate: (query) => isList(query.queryKey) }, (rows) =>
-      Array.isArray(rows)
-        ? rows.map((row) => row.id === eventId
-          ? { ...row, going_count: Math.max(0, (row.going_count || 0) + going), interested_count: Math.max(0, (row.interested_count || 0) + interested) }
-          : row)
-        : rows);
-  };
+  }
 
-  setMine(status === "remove" ? undefined : status);
-  move(1);
+  // A clamped decrement cannot be reversed by incrementing. Restore each
+  // list's own row only while it is still the optimistic version.
+  if (known) {
+    const going = Number(status === "going") - Number(isGoing(before));
+    const interested = Number(status === "interested") - Number(before === "interested");
+    const lists = client.getQueriesData<CommunityEvent[]>({ predicate: query => isList(query.queryKey) });
+    for (const [key, rows] of lists) {
+      if (!Array.isArray(rows)) continue;
+      const original = rows.find(row => row.id === eventId);
+      if (!original) continue;
+      const updated = client.setQueryData<CommunityEvent[]>(key, rows.map(row => row === original
+        ? { ...row, going_count: Math.max(0, (row.going_count || 0) + going), interested_count: Math.max(0, (row.interested_count || 0) + interested) }
+        : row));
+      const optimistic = updated?.find(row => row.id === eventId);
+      undo.push(() => {
+        const current = client.getQueryData<CommunityEvent[]>(key);
+        if (optimistic && Array.isArray(current) && current.includes(optimistic)) {
+          client.setQueryData(key, current.map(row => row === optimistic ? original : row));
+        }
+      });
+    }
+  }
+
   client.setQueryData<EventRsvp[]>(guestsKey, (rows) => {
     if (!rows) return rows;
     if (status === "remove") return rows.filter((row) => row.wallet_address.toLowerCase() !== me);
@@ -55,12 +75,13 @@ export async function showRsvp(client: QueryClient, { eventId, status, wallet }:
     return [...rows, { id: `mine-${eventId}`, event_id: eventId, wallet_address: me, status, created_at: new Date().toISOString() }];
   });
 
+  const mineIn = (rows?: EventRsvp[]) => rows?.find(row => row.wallet_address.toLowerCase() === me);
+  const optimisticGuest = mineIn(client.getQueryData<EventRsvp[]>(guestsKey));
   return () => {
-    setMine(before);
-    move(-1);
-    client.setQueryData<EventRsvp[]>(guestsKey, (rows) => {
-      const others = rows?.filter((row) => row.wallet_address.toLowerCase() !== me);
-      return others && guest ? [...others, guest].sort((a, b) => a.created_at.localeCompare(b.created_at)) : others;
-    });
+    undo.forEach(restore => restore());
+    const rows = client.getQueryData<EventRsvp[]>(guestsKey);
+    if (!guests || !rows || cache.find({ queryKey: guestsKey, exact: true }) !== guestQuery || mineIn(rows) !== optimisticGuest) return;
+    const others = rows.filter(row => row.wallet_address.toLowerCase() !== me);
+    client.setQueryData(guestsKey, guest ? [...others, guest].sort((a, b) => a.created_at.localeCompare(b.created_at)) : others);
   };
 }

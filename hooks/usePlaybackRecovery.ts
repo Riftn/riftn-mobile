@@ -1,5 +1,5 @@
 import { useShortFrameWatch } from './useShortFrameWatch';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
 import { createPlaybackRecovery, playbackSourceIdentity, playerErrorCode, type PlaybackPhase } from '../libs/playback-recovery';
@@ -148,6 +148,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
   // The play request being seen through (see START_TICK_MS).
   const ask = useRef({ at: 0, asks: 0, moved: false, quietUntil: 0 });
   const watchStart = useRef<(() => void) | null>(null);
+  /** The viewer pressed LIVE: the next reload does not go back to where it froze. */
+  const toLive = useRef(false);
   /** What the player itself said about its last error, for the report. */
   const lastError = useRef<string | undefined>(undefined);
   const recovery = useMemo(() => createPlaybackRecovery({
@@ -177,7 +179,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
         // viewer who was at the edge starts a little behind it as before.
         if (live) {
           startReloadedLiveBehindEdge(player);
-          keepLiveOffsetAfterReload(player, liveOffset);
+          if (!toLive.current) keepLiveOffsetAfterReload(player, liveOffset);
+          toLive.current = false;
         }
         else if (position > 0 && (position < player.duration ||
           ((Platform.OS === 'android' || latest.current.lateStallHandover) && !(player.duration > 0)))) {
@@ -502,5 +505,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       player.play();
     } catch { /* Ownership changed while the native event was in flight. */ }
   };
-  return { recovery, phase, recoverFrozenClock };
+  const reloadAtLive = useCallback(() => {
+    toLive.current = true;
+    recovery.watch();
+    recovery.fail('back-to-live');
+  }, [recovery]);
+  return { recovery, phase, recoverFrozenClock, reloadAtLive };
 }
