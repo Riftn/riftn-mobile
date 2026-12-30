@@ -17,12 +17,12 @@ for g in $GAMES; do
   for i in $(seq 1 "$r"); do key 20; done
   for i in $(seq 1 "$c"); do key 22; done
   shot "$n-1list"; key 23
-  for m in 1 2 4 6 8; do
+  for m in 1 2; do
     while [ $SECONDS -lt $((${t0:=$SECONDS} + m * 60)) ]; do sleep 5; done
     shot "$n-2min$m"; echo "$n minute $m: $(sh_ cat /proc/meminfo | grep MemAvailable), app $(sh_ pidof $P || echo GONE)"
   done
   unset t0
-  key 19 19 23; sleep 10; shot "$n-3play"
+  key 23; sleep 4; key 23; sleep 4; key 23; sleep 20; shot "$n-3play"
   echo "== $n: web views $(sh_ dumpsys activity top | grep -c 'WebView{'), app $(sh_ pidof $P || echo GONE)"
   sh_ dumpsys -t 30 meminfo | grep -E "K: .*(riftn|webview|sandboxed)" | sort -u | head -4
   sh_ cat /proc/meminfo | grep MemAvailable

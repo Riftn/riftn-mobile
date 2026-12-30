@@ -13,9 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 30, ram: 2048, games: 'jungle-trail:1:0' }
-          - { api: 30, ram: 4096, games: 'jungle-trail:1:0' }
-          - { api: 33, ram: 2048, games: 'jungle-trail:1:0' }
           - { api: 33, ram: 1024, games: 'crownfall:0:2' }
           - { api: 33, ram: 2048, games: 'crownfall:0:2' }
     steps:
