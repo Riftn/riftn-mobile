@@ -34,4 +34,6 @@ while IFS='|' read -r NAME URL; do
   $A input keyevent 3; sleep 50
   snap a; sleep 45; snap b; python3 diff.py a b 45 "$NAME BACK " | tee -a shots/cpu.txt
   $A "dumpsys activity processes $PKG | grep -m3 -E 'curProcState|oom adj|mCurRawAdj'" >> shots/state.txt
+  $A am start -n $PKG/.MainActivity >/dev/null; sleep 6; snap a; sleep 10; snap b; python3 diff.py a b 10 "$NAME again" | tee -a shots/cpu.txt
+  $A screencap -p /data/local/tmp/s.png; adb pull /data/local/tmp/s.png shots/$NAME-again.png >/dev/null
 done < check/plans/bg.txt

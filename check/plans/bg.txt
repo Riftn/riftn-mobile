@@ -1,8 +1,3 @@
-home|
-shorts|dehub://app/shorts
-publicchat|dehub://app/public-chat
-arcade|dehub://app/arcade
-live|dehub://app/live
-music|dehub://app/music
 profile|dehub://maldoteth
-settings|dehub://app/settings
+live|dehub://app/live
+arcade|dehub://app/arcade
