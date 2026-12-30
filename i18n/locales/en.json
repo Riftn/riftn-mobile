@@ -5245,6 +5245,7 @@
     "shareChannel": "Share channel",
     "noSearchResults": "No channels match your search",
     "noChannels": "No channels available",
+    "pairCheckTv": "We couldn't confirm the result. Check your TV before trying again.",
     "pairCodeExpired": "That code has expired. Ask the TV for a new one.",
     "signedInOnTv": "Signed in on your TV",
     "pairRefused": "Refused",

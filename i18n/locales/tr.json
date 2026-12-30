@@ -5894,6 +5894,7 @@
     "shareChannel": "Kanalı paylaş",
     "noSearchResults": "Aramanla eşleşen kanal yok",
     "noChannels": "Kullanılabilir kanal yok",
+    "pairCheckTv": "Sonucu doğrulayamadık. Tekrar denemeden önce TV’ni kontrol et.",
     "pairCodeExpired": "Bu kodun süresi doldu. Televizyondan yenisini iste.",
     "signedInOnTv": "TV'nde oturum açıldı",
     "pairRefused": "reddedildi",
