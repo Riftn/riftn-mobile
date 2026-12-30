@@ -14,7 +14,7 @@ import LiveFeedPreview from "../common/LiveFeedPreview";
 import Icon from "../ui/Icon";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { LiveSlide } from "../../libs/live-shorts";
-import { useClockRoom } from "../../libs/clockRoom";
+import { useScrollerBar } from "../../libs/clockRoom";
 import { useUser } from "../../context/AuthContext";
 import PostOptionsMenu from "../common/PostOptionsMenu";
 
@@ -29,7 +29,7 @@ const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0
 
 function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
   const { t } = useTranslation();
-  const clockRoom = useClockRoom();
+  const { contentTop } = useScrollerBar();
   const { theme, colors } = useAppTheme();
   const scroller = theme === "scroller";
   const badge = slide.replay ? t("stageCover.replay").toUpperCase() : t("liveShorts.live", { defaultValue: "LIVE" });
@@ -59,7 +59,7 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
 
       {openOptions && <Pressable testID="live-slide-hold" style={StyleSheet.absoluteFill} accessible={false}
         onPress={open} onLongPress={openOptions} delayLongPress={400} />}
-      <View pointerEvents="none" style={[styles.badges, { top: 104 + clockRoom }]}>
+      <View pointerEvents="none" style={[styles.badges, { top: 104 + contentTop }]}>
         <View style={[styles.liveBadge, scroller && { backgroundColor: colors.accent }]}>
           {!scroller && <LiveDot />}
           <Text style={[styles.liveText, scroller && { color: "#000" }]}>{badge}</Text>

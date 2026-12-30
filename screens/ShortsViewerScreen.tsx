@@ -49,7 +49,7 @@ import { usePlaybackUrl } from '../hooks/usePlaybackUrl';
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo, subscribePictureInPicture, getPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useClockRoom } from "../libs/clockRoom";
+import { useClockRoom, useScrollerBar } from "../libs/clockRoom";
 import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive } from "../libs/visualActivity";
 /**
  * Shorts Viewer — full-screen vertical carousel.
@@ -268,6 +268,7 @@ import {
 } from "../libs/tap-gesture";
 import { MEDIA_TAP_SLOP_PX } from "../libs/media-gesture";
 import GlassModal from "../components/ui/GlassModal";
+import { CHIP_FADE, FadeEdgeRow } from "../components/ui/FadeEdgeRow";
 import { ScrollerControls, ScrollerTabs, type ScrollerActions } from "../components/Shorts/ScrollerControls";
 import { ScrollerSlideSkeleton } from "../components/Shorts/ScrollerSlideSkeleton";
 import { useDrawerActions } from "../context/DrawerContext";
@@ -799,6 +800,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const appTheme = useAppTheme();
   const insets = useSafeAreaInsets();
   const clockRoom = useClockRoom();
+  const scrollerBar = useScrollerBar();
+  const barTop = scrollerBar.contentTop;
+  const menuTop = insets.top - clockRoom + barTop;
   const scroller = appTheme.theme === "scroller";
   const photoBackdrop = "#000";
   // Clear until its photo is drawn, so the tapped picture under the pager stays
@@ -2630,7 +2634,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
    * never saw its press, and the tap hid the buttons instead of going back.
    */
 
-  const topChromeBand = (onFeedMenu ? clockRoom : insets.top) + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
+  const topChromeBand = onFeedMenu && scrollerBar.oneRow ? scrollerBar.rowTop + 44
+    : (onFeedMenu ? barTop : insets.top) + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
 
   // The drag down has already slid the viewer off the bottom. If the route
   // does not go (not focused at that moment, or the pop was refused), an
@@ -3363,7 +3368,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
             still={shownStill ?? reelStill}
             width={SCREEN_WIDTH}
             sideRail={side}
-            top={onFeedMenu ? insets.top + 104 : undefined}
+            top={onFeedMenu ? menuTop + 104 : undefined}
             foot={onFeedMenu && side ? stackBottom + 84 : undefined}
             height={itemHeight}
             isActive={isActive}
@@ -3375,9 +3380,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           />
         )}
         {photoMedia?.audioPost && <ShortsAudioStage id={String(tokenId)} cover={photoMedia.thumbnail} artist={displayName} width={SCREEN_WIDTH}
-          top={onFeedMenu ? insets.top + 96 : topChromeBand} bottom={stackBottom} stackHeight={overlayHeight} active={isActive}
+          top={onFeedMenu ? menuTop + 96 : topChromeBand} bottom={stackBottom} stackHeight={overlayHeight} active={isActive}
           sounding={isPlaying && !isMuted && volume > 0} progress={progress} getDuration={getClipDuration} onSeek={seekSong} onToggle={toggleSong} touchAt={stageTouchAt} pagerGesture={pagerGesture} />}
-        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} overPicture={!!thumbnailOverride} onShown={() => setPhotoShown(true)} galleryKey={String(tokenId)} width={SCREEN_WIDTH} height={itemHeight} pagerGesture={pagerGesture} counterTop={onFeedMenu ? insets.top + 108 : topChromeBand + 4} />}
+        {photoMedia && !photoMedia.audioPost && <ShortsPhotoPager images={photoMedia.imageUrls} active={isActive} overPicture={!!thumbnailOverride} onShown={() => setPhotoShown(true)} galleryKey={String(tokenId)} width={SCREEN_WIDTH} height={itemHeight} pagerGesture={pagerGesture} counterTop={onFeedMenu ? menuTop + 108 : topChromeBand + 4} />}
         {showLockCard && (
           <ReelLockCard
             subscribers={subLocked}
@@ -3390,7 +3395,7 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
           />
         )}
         {playbackPhase === 'failed' && isActive && <Pressable accessibilityRole="button"
-          accessibilityLabel={t('common.retry')} style={{ position: 'absolute', top: 140 + (onFeedMenu ? clockRoom : 0), alignSelf: 'center', minHeight: 44, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.7)' }}
+          accessibilityLabel={t('common.retry')} style={{ position: 'absolute', top: 140 + (onFeedMenu ? barTop : 0), alignSelf: 'center', minHeight: 44, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.7)' }}
           onPress={() => {
             setIsPausedByUser(false);
             playIfActive();
@@ -3984,8 +3989,8 @@ function HomeCategories({ home, activityOpen, toggleActivity }: {
   );
   const openFollowing = () => requireAuth(() => home.setFollowing(true));
   return (
-    <View style={railStyles.row} onLayout={e => setRowWidth(e.nativeEvent.layout.width)}>
-      <ScrollView ref={rail} horizontal showsHorizontalScrollIndicator={false}
+    <View style={railStyles.row}>
+      <FadeEdgeRow scrollRef={rail} onRowWidth={setRowWidth} fadeWidth={CHIP_FADE}
         contentContainerStyle={[railStyles.track, { minWidth: rowWidth }]}>
         <Pressable onPress={home.openLive} onLongPress={home.openMenu} accessibilityRole="button"
           accessibilityLabel={t("liveShorts.live")} style={railStyles.live}>
@@ -3999,7 +4004,7 @@ function HomeCategories({ home, activityOpen, toggleActivity }: {
         {tab("all", t("filters.forYou", "For You"), !home.following && home.postType === "all", () => home.setFollowing(false))}
         {homeTypes.slice(1).map(([type, key]) =>
           tab(type, t(key), !home.following && home.postType === type, () => home.selectType(type)))}
-      </ScrollView>
+      </FadeEdgeRow>
     </View>
   );
 }
@@ -4012,7 +4017,7 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
   const { t } = useCopy();
   const navigation = useNavigation<any>();
   const { isLight } = useAppTheme();
-  const clockRoom = useClockRoom();
+  const { oneRow, rowTop, contentTop: barTop } = useScrollerBar();
   const [activityOpen, setActivityOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const LogoMenu: typeof import("../components/Profile/ScrollerProfileDrawer").default | null =
@@ -4023,37 +4028,44 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
   const toggleActivity = useCallback(() => setActivityOpen(open => !open), []);
   const openOptions = () => home.postOptions.current?.();
   if (hidden) return null;
+  const filters = (
+    <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
+      accessibilityLabel={t("quickActions.title")} style={railStyles.shortcut}>
+      <View style={railStyles.shade}><Icon name="Settings" size={20} color="#fff" /></View>
+    </Pressable>
+  );
+  const search = (
+    <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)}
+      accessibilityRole="button" accessibilityLabel={t("nav.explore")} style={railStyles.shortcut}>
+      <View style={railStyles.shade}><Icon name="Search" size={20} color="#fff" /></View>
+    </Pressable>
+  );
+  const tabs = <HomeCategories home={home} activityOpen={activityOpen} toggleActivity={toggleActivity} />;
   return (
     <>
       {home.following && activityOpen && (
-        <View style={{ position: "absolute", top: clockRoom + EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
+        <View style={{ position: "absolute", top: barTop + EDGE + 92, left: 10, right: 10, paddingHorizontal: 6,
           zIndex: 24, borderRadius: 16, backgroundColor: isLight ? "#fffffff0" : "#101014df" }}>
           <StoryShelf />
         </View>
       )}
       {LogoMenu && <LogoMenu onClose={() => setMenuOpen(false)} />}
-      <View className="dark-surface" style={[railStyles.bar, { top: clockRoom }]} pointerEvents="box-none">
-        <View style={railStyles.header} pointerEvents="box-none">
-          <View style={railStyles.toolbar} pointerEvents="box-none">
-            <Pressable onPress={home.openMenu} onLongPress={openOptions} accessibilityRole="button"
-              accessibilityLabel={t("quickActions.title")} style={railStyles.shortcut}>
-              <View style={railStyles.shade}><Icon name="Settings" size={20} color="#fff" /></View>
-            </Pressable>
-            <Pressable onPress={() => setMenuOpen(true)} onLongPress={openOptions} delayLongPress={400} accessibilityRole="button"
-              accessibilityLabel={t("profileDrawer.profileMenu")} accessibilityState={{ expanded: menuOpen }} style={railStyles.shortcut}>
-              <View style={railStyles.shade}>
-                <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain" style={{ width: 22, height: 22 }} pointerEvents="none" />
-              </View>
-            </Pressable>
-            <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)}
-              accessibilityRole="button" accessibilityLabel={t("nav.explore")} style={railStyles.shortcut}>
-              <View style={railStyles.shade}><Icon name="Search" size={20} color="#fff" /></View>
-            </Pressable>
+      <View className="dark-surface" style={[railStyles.bar, { top: rowTop }, oneRow && railStyles.oneRow]} pointerEvents="box-none">
+        {oneRow ? <>{filters}{tabs}{search}</> : (
+          <View style={railStyles.header} pointerEvents="box-none">
+            <View style={railStyles.toolbar} pointerEvents="box-none">
+              {filters}
+              <Pressable onPress={() => setMenuOpen(true)} onLongPress={openOptions} delayLongPress={400} accessibilityRole="button"
+                accessibilityLabel={t("profileDrawer.profileMenu")} accessibilityState={{ expanded: menuOpen }} style={railStyles.shortcut}>
+                <View style={railStyles.shade}>
+                  <Image source={require("../assets/web-icons/dehub-mark.png")} contentFit="contain" style={{ width: 22, height: 22 }} pointerEvents="none" />
+                </View>
+              </Pressable>
+              {search}
+            </View>
+            <View style={railStyles.feeds} pointerEvents="box-none">{tabs}</View>
           </View>
-          <View style={railStyles.feeds} pointerEvents="box-none">
-            <HomeCategories home={home} activityOpen={activityOpen} toggleActivity={toggleActivity} />
-          </View>
-        </View>
+        )}
       </View>
     </>
   );
@@ -4062,6 +4074,7 @@ export function ScrollerHomeHeader({ home, hidden }: { home: HomeMode; hidden: b
 const railStyles = StyleSheet.create({
   bar: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 25, paddingTop: EDGE, paddingHorizontal: EDGE, paddingBottom: 10, flexDirection: "row" },
   header: { flex: 1, minWidth: 0 },
+  oneRow: { paddingTop: 0, paddingHorizontal: 8 },
   toolbar: { flexDirection: "row", height: 44, alignItems: "center", justifyContent: "space-between" },
   shortcut: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   // The tabs' soft shadow, so the white icons hold on a white post. The padding

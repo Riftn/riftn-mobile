@@ -91,7 +91,10 @@ it('opens LIVE from Home with the room playing under discovery and keeps the fir
   const home = read('screens/ShortsViewerScreen.tsx');
   expect(home).toContain('onPress={home.openLive}');
   const toolbar = home.slice(home.indexOf('<View style={railStyles.toolbar}'), home.indexOf('const railStyles'));
-  expect(toolbar).toMatch(/home\.openMenu[\s\S]*dehub-mark\.png[\s\S]*ScreenNames\.Explore[\s\S]*<HomeCategories/);
+  expect(toolbar).toMatch(/\{filters\}[\s\S]*dehub-mark\.png[\s\S]*\{search\}[\s\S]*\{tabs\}/);
+  // Under an iPhone's island or notch: one row, no logo.
+  expect(home).toContain('{oneRow ? <>{filters}{tabs}{search}</> : (');
+  expect(home).toMatch(/const filters = \([\s\S]*home\.openMenu[\s\S]*const search = \([\s\S]*ScreenNames\.Explore[\s\S]*const tabs = <HomeCategories/);
   expect(home.slice(home.indexOf('function HomeCategories'), home.indexOf('function ScrollerHomeHeader'))).toMatch(/home\.openLive[\s\S]*"following"[\s\S]*filters\.forYou[\s\S]*homeTypes\.slice\(1\)/);
   expect(home.slice(home.indexOf('function HomeCategories'), home.indexOf('function ScrollerHomeHeader'))).not.toContain('name="Settings"');
   expect(home).toContain('homeTypes.slice(1).map');
