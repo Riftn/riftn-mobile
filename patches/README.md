@@ -29,7 +29,11 @@ Glide decodes pictures as hardware bitmaps (Android 9+, no blur), so a
 scrolling frame no longer uploads each new picture on the render thread. It
 defaults to off; `libs/hardwareImageDecode.ts` turns it on for a share of
 installs (`HARDWARE_IMAGE_ROLLOUT_PERCENT`), and an update setting that back to
-0 switches it off. Recreate it when expo-image is upgraded.
+0 switches it off. It also stops a GIF or moving WebP that leaves the screen,
+and rests them all while the app is in the background (Android): nothing else
+did, so they went on decoding until the system closed the app for using too
+much power. That part is JavaScript, so it ships in an
+update. Recreate the patch when expo-image is upgraded.
 
 `react-native+0.83.10.patch` keeps a frozen page's native views on iPhone.
 react-navigation freezes a page you have left (`freezeOnBlur`) with a Suspense

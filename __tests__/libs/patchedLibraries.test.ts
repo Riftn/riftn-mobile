@@ -20,3 +20,13 @@ it("keeps a closing post's content inside its blur target", () => {
   expect(patch).toContain("blurTargetView.startViewTransition(view)");
   expect(patch).toContain("blurTargetView.endViewTransition(view)");
 });
+
+// Without it Android closed the app for using too much power in the background.
+it("stops a moving picture that leaves the screen, and rests them all in the background", () => {
+  const patch = readFileSync(resolve(root, "patches/expo-image+55.0.11.patch"), "utf8");
+  expect(patch).toContain("+      movingPictures.forEach((picture) => picture.rest());");
+  expect(patch).toContain("+    } else if (state === 'active') movingPictures.forEach((picture) => picture.play());");
+  expect(patch).toMatch(/\+ {2}componentWillUnmount\(\) \{\n\+ {4}this\.leave\(\);/);
+  expect(patch).toContain("+      if (someLeft) void ImageModule.clearMemoryCache()");
+  expect(patch).toContain("+    for (const other of movingPictures) if (other.movingUrl === url) return;");
+});
