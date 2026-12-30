@@ -1,7 +1,9 @@
 import React from 'react';
+import { Share } from 'react-native';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fireEvent, render } from '@testing-library/react-native';
+import ShareSheet from '../../components/Home/ShareSheet';
 import RepostShareSheet, { shareTargetUrl } from '../../components/Home/RepostShareSheet';
 import CommentsSheetHead from '../../components/Comments/CommentsSheetHead';
 
@@ -10,12 +12,13 @@ jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime')
 jest.mock('react-native-css-interop', () => ({ createInteropElement: jest.requireActual('react').createElement }));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
-  View: 'View', Pressable: 'Pressable', Text: 'Text',
+  View: 'View', Pressable: 'Pressable', TouchableOpacity: 'TouchableOpacity', Text: 'Text',
   StyleSheet: { create: (s: unknown) => s, flatten: (style: unknown) => style, hairlineWidth: 1 },
   Linking: { openURL: jest.fn(() => Promise.resolve()) },
-  Share: { share: jest.fn(() => Promise.resolve()) },
+  Share: { sharedAction: 'sharedAction', share: jest.fn().mockResolvedValue({ action: 'dismissedAction' }) },
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue?: string; [name: string]: unknown }) => (options?.defaultValue ?? key).replace(/{{(\w+)}}/g, (token, name) => String(options?.[name] ?? token)) }) }));
+jest.mock('../../components/Stories/MomentIcons', () => ({ MomentAdd: 'MomentAdd' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/GlassModal', () => ({ __esModule: true, default: ({ children }: any) => children }));
 jest.mock('../../components/Home/ReactionPicker', () => 'ReactionPicker');
@@ -50,7 +53,10 @@ describe('repost and share sheet', () => {
     };
   }
 
-  beforeEach(() => jest.useFakeTimers());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers();
+  });
   afterEach(() => jest.useRealTimers());
 
   it('offers repost, quote, the share targets and both lists with their counts', () => {
@@ -59,7 +65,7 @@ describe('repost and share sheet', () => {
     expect(view.getByText('feedCard.repostAndShare')).toBeTruthy();
     expect(view.getByLabelText('feedCard.repost')).toBeTruthy();
     expect(view.getByLabelText('transcript.quote')).toBeTruthy();
-    for (const label of ['postOptions.copyLink', 'X', 'careers.telegram', 'WhatsApp', 'feedCard.moreShare']) {
+    for (const label of ['postOptions.copyLink', 'X', 'careers.telegram', 'feedCard.shareTo']) {
       expect(view.getByLabelText(label)).toBeTruthy();
     }
     fireEvent.press(view.getByLabelText('feedCard.viewQuotes, 12'));
@@ -68,6 +74,23 @@ describe('repost and share sheet', () => {
     expect(p.onViewQuotes).toHaveBeenCalledTimes(1);
     expect(p.onViewReposts).toHaveBeenCalledTimes(1);
     expect(p.onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['feed', 'post'])('shares the link from the %s menu after closing it', (menu) => {
+    const p = sheetProps();
+    const view = render(menu === 'feed' ? <ShareSheet {...p} /> : <RepostShareSheet {...p} />);
+    expect(view.queryByText('WhatsApp')).toBeNull();
+    expect(view.queryByText('feedCard.moreShare')).toBeNull();
+    expect(view.queryByText('communities.shareLink')).toBeNull();
+    fireEvent.press(view.getByText('feedCard.shareTo'));
+    expect(p.onClose).toHaveBeenCalledTimes(1);
+    expect(Share.share).not.toHaveBeenCalled();
+    jest.runAllTimers();
+    expect(Share.share).toHaveBeenCalledTimes(1);
+    expect(Share.share).toHaveBeenCalledWith({
+      message: menu === 'feed' ? p.shareUrl : `${p.shareText}\n${p.shareUrl}`,
+      url: p.shareUrl,
+    });
   });
 
   it('turns repost into undo once reposted', () => {
@@ -82,7 +105,6 @@ describe('repost and share sheet', () => {
     const url = 'https://dehub.io/app/post/1';
     expect(shareTargetUrl('x', url)).toBe('https://x.com/intent/post?url=https%3A%2F%2Fdehub.io%2Fapp%2Fpost%2F1');
     expect(shareTargetUrl('telegram', url, 'Hi')).toContain('t.me/share/url?url=https%3A%2F%2Fdehub.io');
-    expect(shareTargetUrl('whatsapp', url)).toBe('https://wa.me/?text=https%3A%2F%2Fdehub.io%2Fapp%2Fpost%2F1');
   });
 });
 

@@ -94,6 +94,7 @@ export async function sendBroadcast(
       if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id)) throw new Error("Conversation unavailable");
       const wire = await prepareOutgoing(address, message);
       const payload = { dmId: id, content: wire.content, type: "msg" };
+      await ws.whenDmReady("");
       await confirmDmSend({
         on: (event: string, handler: any) => (event === "disconnected" ? () => {} : ws.on(event as any, handler)),
         emit: () => ws.emitAuthed("sendMessage" as any, payload),

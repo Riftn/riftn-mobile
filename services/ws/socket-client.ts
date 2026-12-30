@@ -16,11 +16,16 @@ export interface WebSocketClientOptions {
   getAuthToken: () => string | null;
   getAddress?: () => string | null;
   autoConnect?: boolean;
+  /** Never open without a signed-in account: the server closes such a socket for good. */
+  requireAuth?: boolean;
   heartbeatIntervalMs?: number;
   reconnectAttempts?: number;
   timeoutMs?: number;
   debug?: boolean;
 }
+
+export const notConnectedError = () =>
+  new Error(_translateCopy("copy.d2de8a1bb283", { defaultValue: "Not connected to chat. Check your connection and try again." }));
 
 type ListenerMap = Map<string, Set<GenericHandler>>;
 
@@ -45,6 +50,7 @@ export class WebSocketClient {
   constructor(opts: WebSocketClientOptions) {
     this.opts = {
       autoConnect: true,
+      requireAuth: false,
       heartbeatIntervalMs: 25000,
       reconnectAttempts: 20,
       timeoutMs: 20000,
@@ -248,6 +254,7 @@ export class WebSocketClient {
     });
     if (this.destroyed || this.connecting) return;
     if (this.socket && this.socket.connected) return;
+    if (this.opts.requireAuth && !(this.opts.getAuthToken() && this.opts.getAddress())) return;
     if (!this.socket) this.buildSocket();
 
     this.connecting = true;
@@ -426,8 +433,17 @@ export class WebSocketClient {
     this.lastAuthToken = newToken;
     this.lastAddress = newAddress;
     this.destroySocketOnly();
-    this.buildSocket();
     this.connect();
+  }
+
+  /** Resolves once the transport is up, reconnecting if it is down. Rejects after `timeoutMs`. */
+  whenConnected(timeoutMs: number): Promise<void> {
+    if (this.socket?.connected) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const stop = this.on("connected", () => { clearTimeout(timer); stop(); resolve(); });
+      const timer = setTimeout(() => { stop(); reject(notConnectedError()); }, timeoutMs);
+      this.connect();
+    });
   }
 
   emit<T = any>(
@@ -439,7 +455,7 @@ export class WebSocketClient {
     // the user has been told it failed. A fresh attempt can reconnect first.
     if (event === "sendMessage" && !this.socket?.connected) {
       this.connect();
-      throw new Error(_translateCopy("copy.d2de8a1bb283", { defaultValue: "Not connected to chat. Check your connection and try again." }));
+      throw notConnectedError();
     }
     // Live activity must never replay when the transport reconnects.
     if (!this.socket?.connected && (

@@ -48,6 +48,7 @@ interface WsRef {
   emitAuthed: (event: string, payload?: any) => void;
   on: (event: string, handler: (data: any) => void) => () => void;
   off: (event: string, handler: (data: any) => void) => void;
+  whenDmReady?: (address: string) => Promise<void>;
 }
 
 
@@ -753,6 +754,9 @@ class DmSendQueue {
     };
     for (let attempt = 0; ; attempt++) {
       try {
+        // Right after an account switch or a trip to the background chat is
+        // still reconnecting: wait for it, the line keeps its spinner.
+        await this.ws!.whenDmReady?.(job.address);
         return await confirmDmSend<DmMessage>(transport, payload);
       } catch (e) {
         if (!isUnconfirmedSend(e) || attempt >= UNCONFIRMED_RESENDS) throw e;

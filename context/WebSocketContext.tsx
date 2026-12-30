@@ -1,7 +1,7 @@
 import { createForegroundReconnect } from '../libs/foreground-reconnect';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useCallback, useState } from 'react';
 import { useUser } from './AuthContext';
-import { WebSocketClient } from '../services/ws/socket-client';
+import { notConnectedError, WebSocketClient } from '../services/ws/socket-client';
 import env from '../config/env';
 import { AppState, Platform } from 'react-native';
 import { getAuthToken as readStoredAuthToken } from '../libs/auth.utils';
@@ -9,7 +9,9 @@ import { tokenRefreshManager } from '../libs/token-refresh';
 import { createLogger } from '../libs/logger';
 import { DMSocketEvent, DMSocketEventSet } from '../services/enums/dm-socket-events.enum';
 import { bindSocketEvents } from '../libs/socket-events';
-import { translateCopy as _translateCopy } from '../i18n/copy';
+
+/** How long a message waits for chat to come back before it counts as not sent. */
+const DM_READY_TIMEOUT_MS = 12_000;
 
 /**
  * Connection state. Changes on every connect and disconnect of either
@@ -58,6 +60,11 @@ export interface WebSocketApi {
    * component subscribing to the status for the rest of its life.
    */
   isCoreConnected: () => boolean;
+  /**
+   * Resolves once chat is up for this account, rejects if it can't be reached
+   * in time or somebody else is signed in by then.
+   */
+  whenDmReady: (address: string, timeoutMs?: number) => Promise<void>;
   /** Recover an open thread after the DM transport reconnects. */
   onDmReconnect: (listener: () => void) => () => void;
   /** Direct access to the underlying client for advanced use-cases (avoid in generic UI code) */
@@ -89,15 +96,35 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       tokenRef.current = null;
     }
   }, []);
-  // Load token initially and whenever user changes
+  // Stable getters (no deps) that read from ref; the socket will call these at reconnect/build time
+  const getAuthToken = useCallback(() => tokenRef.current, []);
+  const getAddress = useCallback(() => {
+    const u = userRef.current;
+    return u ? ((u as any)?.walletAddress || (u as any)?.address || null) : null;
+  }, []);
+  const clientRef = useRef<WebSocketClient | null>(null);
+  const dmClientRef = useRef<WebSocketClient | null>(null);
+  // Load the token first, then move both sockets to it. Reconnecting before the
+  // token is read opens chat as the previous account, or as nobody.
+  const accountRef = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
+    const account = getAddress();
+    if (accountRef.current !== account) {
+      accountRef.current = account;
+      tokenRef.current = null;
+      // Nothing may go out on the previous account's chat meanwhile.
+      dmClientRef.current?.detach();
+    }
     (async () => {
       await refreshTokenFromStore();
-      if (!cancelled) clientRef.current?.updateAuth();
+      if (cancelled) return;
+      clientRef.current?.updateAuth();
+      dmClientRef.current?.updateAuth();
+      if (AppState.currentState !== 'background') dmClientRef.current?.connect();
     })();
     return () => { cancelled = true; };
-  }, [user, refreshTokenFromStore]);
+  }, [user, refreshTokenFromStore, getAddress]);
   // Also refresh token on foreground
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (s) => {
@@ -118,14 +145,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
     return unsubscribe;
   }, [refreshTokenFromStore]);
-  // Stable getters (no deps) that read from ref; the socket will call these at reconnect/build time
-  const getAuthToken = useCallback(() => tokenRef.current, []);
-  const getAddress = useCallback(() => {
-    const u = userRef.current;
-    return u ? ((u as any)?.walletAddress || (u as any)?.address || null) : null;
-  }, []);
-  const clientRef = useRef<WebSocketClient | null>(null);
-  const dmClientRef = useRef<WebSocketClient | null>(null);
   const [connected, setConnected] = useState(false);
   const [coreConnected, setCoreConnected] = useState(false);
   const [connectionEpoch, setConnectionEpoch] = useState(0);
@@ -160,7 +179,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, [attachSub]);
 
-  // Initialize or update auth.
+  // Create the sockets.
   //
   // Gated on having a wallet address. Both sockets used to be constructed with
   // autoConnect on the provider's first render, which is unconditional and sits
@@ -215,6 +234,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         url: dmUrl,
         getAuthToken,
         getAddress,
+        requireAuth: true,
         autoConnect: true,
         debug: !!env.DEBUG,
       });
@@ -239,17 +259,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
       // Anything that subscribed before sign-in is bound now.
       attachPendingSubs();
-    } else {
-      clientRef.current.updateAuth();
-      dmClientRef.current?.updateAuth();
     }
   }, [hasIdentity, getAuthToken, getAddress, attachPendingSubs]);
-
-  // When user changes (token/address), ask client to refresh handshake auth
-  useEffect(() => {
-    clientRef.current?.updateAuth();
-    dmClientRef.current?.updateAuth();
-  }, [user]);
 
   // Track background timestamp for smart reconnection
   const backgroundTimestampRef = useRef<number | null>(null);
@@ -316,10 +327,17 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const emit = useCallback((event: string, payload?: any, ack?: (resp?: any, err?: any) => void) => {
     const target = isDmEvent(event) ? dmClientRef.current : clientRef.current;
     if (event === DMSocketEvent.SendMessage && !target) {
-      throw new Error(_translateCopy("copy.d2de8a1bb283", { defaultValue: "Not connected to chat. Check your connection and try again." }));
+      throw notConnectedError();
     }
     target?.emit(event, payload, ack);
   }, [isDmEvent]);
+
+  const whenDmReady = useCallback(async (address: string, timeoutMs = DM_READY_TIMEOUT_MS) => {
+    const isTheirs = () => !address || getAddress()?.toLowerCase() === address.toLowerCase();
+    if (!dmClientRef.current || !isTheirs()) throw notConnectedError();
+    await dmClientRef.current.whenConnected(timeoutMs);
+    if (!isTheirs()) throw notConnectedError();
+  }, [getAddress]);
 
   /**
    * Kept as a distinct name because eight DM call sites use it, but it no
@@ -364,9 +382,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // single change per session in practice — and stays put through reconnects.
   const clientCreated = coreConnected || !!clientRef.current;
   const api = useMemo<WebSocketApi>(
-    () => ({ emit, emitAuthed, on, off, isCoreConnected, onDmReconnect, client: clientRef.current }),
+    () => ({ emit, emitAuthed, on, off, isCoreConnected, onDmReconnect, whenDmReady, client: clientRef.current }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [emit, emitAuthed, on, off, isCoreConnected, onDmReconnect, clientCreated],
+    [emit, emitAuthed, on, off, isCoreConnected, onDmReconnect, whenDmReady, clientCreated],
   );
   const status = useMemo<WebSocketStatus>(
     () => ({ connected, coreConnected, connectionEpoch }),
