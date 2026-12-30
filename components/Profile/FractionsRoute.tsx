@@ -34,7 +34,9 @@ import FractionActionsSheet from "../Fractions/FractionActionsSheet";
 import { padGrid } from "../Fractions/fractionFormat";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
-import { useFractionWallet } from "../../hooks/useFractionMarket";
+import { useFractionWallet, useMyListings } from "../../hooks/useFractionMarket";
+import { fractionsListed } from "../../libs/my-asks";
+import { toastInfo } from "../../libs/toast";
 import { useCardBinder } from "../../hooks/useCards";
 import { useHiddenCards } from "../../hooks/useHiddenCards";
 import { cardKey } from "../../libs/hidden-cards";
@@ -182,13 +184,23 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     navigation.navigate(ScreenNames.Fractions as never);
   }, [navigation, hideUserProfile]);
 
+  const { data: listings } = useMyListings(isOwnProfile && !preview ? me ?? "" : "");
+  const listed = useMemo(() => fractionsListed(listings ?? []), [listings]);
+  const forSaleOf = (c: TradingCardData) => listed.get(cardKey(c)) ?? 0;
+  const stuck = (c: TradingCardData) => forSaleOf(c) > 0 && forSaleOf(c) >= (c.balance ?? 0);
+
   const send = useCallback((c: TradingCardData) => {
+    const forSale = listed.get(cardKey(c)) ?? 0;
+    if (forSale > 0 && forSale >= (c.balance ?? 0)) {
+      toastInfo(t("fractions.giftListedNote", { count: forSale }));
+      return;
+    }
     setSending({
       tokenId: c.tokenId,
       chainId: c.chainId,
       post: { title: c.title || undefined, imageUrl: c.imageUrl || undefined, type: c.postType || undefined },
     });
-  }, []);
+  }, [listed, t]);
 
   const sell = useCallback((c: TradingCardData) => {
     setSelling({
@@ -320,7 +332,7 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
                 <Text style={styles.actionText} numberOfLines={1}>{t("nftMarket.list", "List it")}</Text>
               </Pressable>
             )}
-            <Pressable onPress={() => send(card)} style={[styles.action, styles.actionHalf]} accessibilityRole="button" accessibilityLabel={t("commandCentre.transfer", "Transfer")} testID="card-transfer-button">
+            <Pressable onPress={() => send(card)} accessibilityState={{ disabled: stuck(card) }} style={[styles.action, styles.actionHalf, stuck(card) && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel={t("commandCentre.transfer", "Transfer")} testID="card-transfer-button">
               <Text style={styles.actionText} numberOfLines={1}>{t("commandCentre.transfer", "Transfer")}</Text>
             </Pressable>
           </View>
