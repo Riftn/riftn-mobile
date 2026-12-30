@@ -407,6 +407,7 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
       await tokenRefreshManager.ensureFreshToken();
       const stored = await getAuthToken();
       if (!stored) throw signedOut();
+      if (abortRef?.current) throw new CancelledError();
       token = stored;
 
       if (!sessionUrl) {
@@ -423,6 +424,7 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
         resync = created.resumed;
       }
 
+      if (abortRef?.current) throw new CancelledError();
       if (resync || offset >= size) {
         const state = await probe();
         if (state.result !== undefined) {
@@ -434,6 +436,8 @@ export async function resumableUploadFile<T = any>(opts: ResumableUploadOptions)
         report(offset);
       }
 
+      // A cancellation can arrive while a probe is in flight or in onProgress.
+      if (abortRef?.current) throw new CancelledError();
       const start = offset;
       const end = Math.min(start + chunk, size);
       const startedAt = Date.now();

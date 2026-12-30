@@ -2724,34 +2724,52 @@ const NotificationScreen = () => {
       await acceptFollowRequest(followId);
       recordAcceptedFollow(wallet, followId);
       if (walletAddressRef.current !== wallet) return;
-      patchUser?.({ followers: (user?.followers || 0) + 1 });
+      patchUser?.((current) => ({ followers: (current.followers || 0) + 1 }));
       handleMarkRead(notification);
     } catch (e) {
       log.error("acceptFollowRequest error", e);
     } finally {
       accepting.current.delete(followId);
     }
-  }, [patchUser, user?.followers, handleMarkRead]);
+  }, [patchUser, handleMarkRead]);
 
   const handleRejectFollowRequest = useCallback(async (notification: NotificationItem) => {
-    if (notification.metadata?.followId && accepting.current.has(notification.metadata.followId)) return;
+    const wallet = walletAddressRef.current;
+    if (!wallet) return;
     const followId = notification.metadata?.followId;
     if (!followId) {
       log.warn("Missing followId in notification metadata");
       return;
     }
-    // Optimistic: remove from list
-    setNotifications((prev) => prev.filter((n) => n._id !== notification._id));
+    if (accepting.current.has(followId)) return;
+    accepting.current.add(followId);
+    const filter = rowsFilterRef.current;
+    const index = notificationsRef.current.findIndex(n => n._id === notification._id);
+    const tabs = tabCacheRef.current;
+    const keep = (n: NotificationItem) => n._id !== notification._id;
+    setNotifications(prev => prev.filter(keep));
     try {
       await rejectFollowRequest(followId);
+      invalidateNotificationSnapshot(wallet);
+      for (const [key, entry] of tabs) {
+        tabs.set(key, { ...entry, rows: entry.rows.filter(keep) });
+      }
+      if (walletAddressRef.current !== wallet) return;
+      setNotifications(prev => prev.filter(keep));
+      setCountsSource(prev => prev.filter(keep));
     } catch (e) {
       log.error("rejectFollowRequest error", e);
-      // Revert
-      setNotifications((prev) => {
-        const exists = prev.some((n) => n._id === notification._id);
-        if (exists) return prev;
-        return [notification, ...prev];
+      if (walletAddressRef.current !== wallet) return;
+      // A switched tab can have cached the optimistic removal. Refresh it
+      // when revisited, without inserting its row into the current list.
+      tabFetchedAtRef.current.delete(filter);
+      if (index < 0 || rowsFilterRef.current !== filter) return;
+      setNotifications(prev => {
+        if (prev.some(n => n._id === notification._id)) return prev;
+        return [...prev.slice(0, index), notification, ...prev.slice(index)];
       });
+    } finally {
+      accepting.current.delete(followId);
     }
   }, []);
 
