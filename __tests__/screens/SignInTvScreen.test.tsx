@@ -82,3 +82,28 @@ it('clears the error as soon as the code is edited', async () => {
   expect(view.queryByText('common.retry')).toBeNull();
   expect(view.queryByText('common.somethingWentWrong')).toBeNull();
 });
+
+it('drops an unfinished lookup when a code is edited', async () => {
+  let finish!: (value: { deviceName: string }) => void;
+  mockLookup.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+  const view = render(<SignInTvScreen />);
+  const input = view.UNSAFE_getByType('TextInput' as any);
+  fireEvent.changeText(input, 'abcd1234');
+  await waitFor(() => expect(view.getByText('setProfile.checking')).toBeTruthy());
+  fireEvent.changeText(input, 'abcd123');
+  await act(async () => { finish({ deviceName: 'Old TV' }); });
+  expect(view.queryByText('setProfile.checking')).toBeNull();
+  expect(view.queryByText('Old TV')).toBeNull();
+});
+
+it('looks up the new Xbox code instead of confirming the previous TV', async () => {
+  mockRoute.params = { code: 'abcd1234' };
+  mockLookup.mockResolvedValueOnce({ deviceName: 'Old TV' }).mockResolvedValueOnce({ deviceName: 'Riftn TV (Xbox)' });
+  const view = render(<SignInTvScreen />);
+  await waitFor(() => expect(view.getByText('Old TV')).toBeTruthy());
+  mockRoute.params = { code: 'wxyz-5678' };
+  view.rerender(<SignInTvScreen />);
+  await waitFor(() => expect(view.getByText('Riftn TV (Xbox)')).toBeTruthy());
+  expect(view.queryByText('Old TV')).toBeNull();
+  expect(mockLookup).toHaveBeenLastCalledWith('WXYZ-5678');
+});

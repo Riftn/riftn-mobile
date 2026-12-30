@@ -45,14 +45,15 @@ export function ClientSource({ close }: { close: () => void }) {
           <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 32 }}>
             {view.error ? <LoadErrorState art="features" gutter={12} onRetry={tree.retry} />
               : view.rows ? <ScenePane gutter={12}>
-                {!path.length && client === "Xbox" ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
+                {tree.docsOnly ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
                 {view.rows.map((row, i) => <Pressable key={row.name} accessibilityRole="button" onPress={() => tree.open(row)}
                   style={({ pressed }) => [s.row, i < view.rows!.length - 1 && line, pressed && { opacity: 0.85 }]}>
                   <Icon name={row.type === "dir" ? "Folder" : "FileText"} size={16} color="#a1a1aa" />
-                  <Text numberOfLines={1} style={s.name}>{row.name}</Text>
-                  {row.type === "dir" ? <Icon name="ChevronRight" size={16} color="#a1a1aa" /> : <Text style={s.note}>{Math.ceil(row.size / 1024) + " KB"}</Text>}
+                  <Text style={s.name}>{row.name}</Text>
+                  {row.type === "dir" ? <Icon name="ChevronRight" size={16} color="#a1a1aa" /> : row.size > 0 ? <Text style={s.note}>{Math.ceil(row.size / 1024) + " KB"}</Text> : null}
                 </Pressable>)}
               </ScenePane>
+              : view.notice ? <Text style={[s.note, s.docs]}>{view.notice}</Text>
               : view.text !== undefined ? <ScenePane gutter={12}><ScrollView horizontal><Text selectable style={s.code}>{view.text}</Text></ScrollView></ScenePane>
               : <PageContentSkeleton section={false} shape="controls" count={6} style={{ paddingHorizontal: 4, paddingVertical: 12 }} />}
           </ScrollView>

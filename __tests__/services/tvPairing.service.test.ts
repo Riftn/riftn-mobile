@@ -14,10 +14,10 @@ it('names the device behind a live code', async () => {
   expect(await lookupPairing('ABCD-1234')).toEqual({ deviceName: 'Living room TV', expiresAt: '2026-09-29T12:00:00Z' });
 });
 
-it('keeps an empty answer and any 4xx as "not found"', async () => {
+it('keeps an empty answer and code errors as "not found"', async () => {
   get.mockResolvedValueOnce({});
   expect(await lookupPairing('ABCD-1234')).toBeNull();
-  for (const status of [400, 404, 410]) {
+  for (const status of [400, 404, 410, 422]) {
     get.mockRejectedValueOnce(failWith(status));
     expect(await lookupPairing('ABCD-1234')).toBeNull();
   }
@@ -31,6 +31,8 @@ it('reports a failed lookup as an error, not as a wrong code', async () => {
   expect(await lookupPairing('ABCD-1234')).toBe('error');
   get.mockRejectedValueOnce(new Error('Authentication required'));
   expect(await lookupPairing('ABCD-1234')).toBe('error');
-  get.mockRejectedValueOnce(failWith(502));
-  expect(await lookupPairing('ABCD-1234')).toBe('error');
+  for (const status of [401, 403, 408, 429, 502]) {
+    get.mockRejectedValueOnce(failWith(status));
+    expect(await lookupPairing('ABCD-1234')).toBe('error');
+  }
 });
