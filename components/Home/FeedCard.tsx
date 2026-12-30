@@ -1584,8 +1584,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     handleReaction(reaction);
   }, [handleReaction, liked, disliked, myReaction]);
 
+  const savingPosts = useRef(new Set<string>());
   const handleSavePress = useCallback(() => {
     requireAuth?.(() => {
+      const requestKey = userAddress + ':' + tokenId;
+      if (tokenId == null || savingPosts.current.has(requestKey)) return;
+      savingPosts.current.add(requestKey);
       const wasSaved = saved;
       const willBeSaved = !wasSaved;
       applyEngagement(engagementKey, { isSaved: willBeSaved });
@@ -1594,7 +1598,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           revertEngagement(engagementKey, { isSaved: wasSaved });
           toastError(t("feedCard.saveFailed"));
         };
-        savePost(Number(tokenId), userAddress)
+        savePost(Number(tokenId), willBeSaved)
           .then((res) => {
             if (isFailedResponse(res)) {
               rollback();
@@ -1604,7 +1608,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               toastWithAction("success", t("toasts.saved_to_bookmarks"), t("addToFolder.title"), () => setShowAddToFolder(true));
             }
           })
-          .catch(rollback);
+          .catch(rollback)
+          .finally(() => savingPosts.current.delete(requestKey));
       }
     });
   }, [tokenId, userAddress, saved, engagementKey, requireAuth, setShowAddToFolder, t]);

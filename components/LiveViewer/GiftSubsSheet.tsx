@@ -155,7 +155,7 @@ function GiftSubsSheet({ visible, onClose, creatorAddress, creatorName, streamId
 
   return (
     <>
-    <GlassModal scrollable visible={visible && !buyOpen} onClose={() => { if (!busy) onClose(); }} presentation="bottom" maxHeight="85%" blurIntensity={30}>
+    <GlassModal scrollable visible={visible && !buyOpen} onClose={() => { if (!busy) onClose(); }} presentation="bottom" maxHeight="85%">
       <View className="px-4 pt-2 pb-6" style={{ gap: 14 }}>
         <Text className="text-theme-neutrals-100 text-lg font-bold py-2">{t("liveHype.gift.title", { defaultValue: "Gift subscriptions" })}</Text>
 

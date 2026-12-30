@@ -440,7 +440,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
   const previewAnimated = !!preview?.anim && (!tone || !preview.skins);
 
   return (
-    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent={!adding} maxHeight="70%" blurIntensity={40}>
+    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent={!adding} maxHeight="70%">
       <View style={[styles.wrap, { height: sheetHeight }]}>
         {/* Search + skin tone */}
         <View style={styles.topBar}>

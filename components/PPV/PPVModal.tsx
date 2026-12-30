@@ -416,7 +416,6 @@ const PPVModal: React.FC<PPVModalProps> = ({
           visible={true}
           onClose={close}
           presentation="center"
-          blurIntensity={45}
         >
           <TouchableOpacity
             activeOpacity={1}

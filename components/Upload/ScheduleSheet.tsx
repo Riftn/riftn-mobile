@@ -211,7 +211,7 @@ function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title,
   const ink = (active: boolean) => ({ color: active ? c.activeInk : "#FFFFFF" });
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="92%" blurIntensity={40}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="92%">
       <View style={styles.header}>
         <Text style={styles.title}>{title ?? t("whenSheet.title", { defaultValue: "When?" })}</Text>
         <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={[styles.close, { marginRight: -8 }]}>

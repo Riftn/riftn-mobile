@@ -212,7 +212,6 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         onClose={handleClose}
         presentation="center"
         maxHeight="50%"
-        blurIntensity={40}
       >
         <View className="p-6 items-center">
           <View className="mb-4">
@@ -244,7 +243,6 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
       }}
       presentation="bottom" dragFromContent
       maxHeight="85%"
-      blurIntensity={50}
       dismissible={!submitting}
     >
       {/* Handle */}

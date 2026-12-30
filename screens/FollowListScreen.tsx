@@ -1572,7 +1572,6 @@ const FollowListScreen: React.FC = () => {
         onClose={() => setRemoveTarget(null)}
         presentation="center"
         maxHeight="40%"
-        blurIntensity={50}
       >
         <View className="px-5 py-6 items-center">
           <Text className="text-white text-lg font-semibold text-center mb-2">

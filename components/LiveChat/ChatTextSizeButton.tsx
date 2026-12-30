@@ -44,7 +44,7 @@ export function ChatTextSizePicker({ visible, onClose }: { visible: boolean; onC
     if (next && next !== size) setAppPref("chatTextSize", next);
   };
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
       <View style={[{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }, rootStyle]}>
         <View style={{ marginHorizontal: -20 }}><SheetTitle>{t("settings.chatTextSize")}</SheetTitle></View>
         {/* Height fixed at the largest step, so the sheet never jumps while sliding. */}

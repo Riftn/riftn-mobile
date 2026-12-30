@@ -76,7 +76,7 @@ const ResetWalletModal: React.FC<Props> = ({ visible, onClose, currentAddress })
   }, [password, confirm, needsTwoFactor, twoFactorCode, currentAddress, signInWithWallet, onClose, t]);
 
   return (
-    <GlassModal visible={visible} onClose={close} presentation="center" maxHeight="85%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={close} presentation="center" maxHeight="85%">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20 }}>
         <Text style={[authText.title, { marginBottom: 12 }]}>
           {t("resetWallet.title", { defaultValue: "Reset wallet" })}

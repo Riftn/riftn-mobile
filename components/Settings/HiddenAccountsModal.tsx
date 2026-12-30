@@ -22,7 +22,7 @@ type Props = {
 const HiddenAccountsModal: React.FC<Props> = ({ visible, onClose, onPick, blockedDescription }) => {
   const { t } = useTranslation();
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%">
       <View className="px-5 pt-4">
         <Text accessibilityRole="header" className="text-white font-bold text-lg">{t('hiddenAccounts.title')}</Text>
       </View>

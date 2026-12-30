@@ -44,13 +44,6 @@ export interface GlassModalProps {
    * the drawer has not covered yet. Not called on iOS, which waits by itself.
    */
   onRise?: () => void;
-  /**
-   * @deprecated Ignored. Every drawer's backdrop blur has the same strength
-   * (SheetBackdrop), whatever the sheet passes.
-   */
-  blurIntensity?: number; // 0-100
-  /** @deprecated Ignored; the backdrop follows the theme. */
-  blurTint?: "dark" | "light" | "default";
   children: React.ReactNode;
   presentation?: "center" | "bottom";
   maxHeight?: number | string;
