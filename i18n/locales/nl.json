@@ -8523,7 +8523,8 @@
     "visualizerColour": "Kleur van de visualisatie",
     "lyrics": "Songtekst",
     "lyricsLoading": "Songtekst zoeken…",
-    "lyricsNone": "Geen songtekst gevonden"
+    "lyricsNone": "Geen songtekst gevonden",
+    "lyricsNotAdded": "Je post staat online, maar de songtekst is niet opgeslagen. Voeg hem toe via Post bewerken."
   },
   "transfer": {
   },

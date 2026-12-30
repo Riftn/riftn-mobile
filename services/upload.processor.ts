@@ -31,6 +31,7 @@ import { markPublishedProfileStale } from "../libs/profilePublication";
 import { postLandingActions } from "../libs/postLanding";
 import type { MintNftResponse } from "../services/nft.service";
 import { createPoll } from "../services/polls.service";
+import { savePostLyrics } from "./post-lyrics.service";
 import { prepareWalletForQueuedMint } from "../libs/wallet-signing-preflight";
 import { getDraftVideo, releaseDraftVideo, waitForDraftVideo, sendDraftFile } from "./draftVideo";
 import { needsResumableUpload } from "../libs/upload-limits";
@@ -754,6 +755,13 @@ async function processJob(job: UploadJob): Promise<void> {
       pollPublished = false;
       console.warn("[upload.processor] poll creation failed:", e);
     }
+  }
+
+  if (job.payload.lyrics && ownsUploadJob(job)) {
+    // A failed save must never retry the already published post.
+    await savePostLyrics(mintParams.createdTokenId, job.payload.lyrics).catch(() => {
+      toastError(_translateCopy("audioPost.lyricsNotAdded", { defaultValue: "Your post is up, but the lyrics were not saved. Add them from Edit post." }));
+    });
   }
 
   if (job.payload.playlistId && ownsUploadJob(job)) {

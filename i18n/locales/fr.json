@@ -8572,7 +8572,8 @@
     "visualizerColour": "Couleur de la visualisation",
     "lyrics": "Paroles",
     "lyricsLoading": "Recherche des paroles…",
-    "lyricsNone": "Aucune parole trouvée"
+    "lyricsNone": "Aucune parole trouvée",
+    "lyricsNotAdded": "Votre publication est en ligne, mais les paroles n'ont pas été enregistrées. Ajoutez-les depuis Modifier la publication."
   },
   "transfer": {
   },

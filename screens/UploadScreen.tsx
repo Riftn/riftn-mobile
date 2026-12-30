@@ -38,6 +38,7 @@ import { useKeyboardLiftValue } from "../hooks/useKeyboardLiftValue";
 import { selfLiftingComposers } from "../hooks/useComposerKeyboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { audioThumbnail } from "../libs/audioThumbnail";
+import { LYRICS_MAX } from "../libs/own-lyrics";
 import SmartImage from "../components/common/SmartImage";
 import { useNavigation, useRoute, CommonActions, useFocusEffect } from "@react-navigation/native";
 import type { RouteProp } from "@react-navigation/native";
@@ -300,6 +301,9 @@ async function measureUploadBytes(payload: {
 const SHOW_TITLE_PREF_KEY = "@dhb_post_show_title";
 const BASE_MEDIA_UPLOAD_SIZE_BYTES = 1024 * 1024 * 1024; // 1 GB
 const MAX_AUDIO_DURATION_MS = 60_000; // 60 seconds
+const isMusicPost = (title: string, body: string, categories: string[]) =>
+  mergeHashtagCategories(title, body, categories).some((category) => category.toLowerCase() === "music");
+
 const AUDIO_MIME_TYPES = ["audio/mpeg", "audio/wav", "audio/aac", "audio/ogg", "audio/x-m4a", "audio/mp4", "audio/webm"];
 const CATEGORIES_MIN = 0;
 const CATEGORIES_MAX = 5;
@@ -490,6 +494,8 @@ export default function UploadScreen() {
   const [showTitle, setShowTitle] = useDraftState(draftScope + ":showTitle", false);
   const [articleMode, setArticleMode] = useDraftState(draftScope + ":articleMode", false);
   const [articleBody, setArticleBody] = useDraftState(draftScope + ":articleBody", "");
+  // The song's own words, for music and music videos.
+  const [lyrics, setLyrics] = useDraftState(draftScope + ":lyrics", "");
   const [articlePreview, setArticlePreview] = useState(false);
   const [articleSelection, setArticleSelection] = useState({ start: 0, end: 0 });
   const formatArticle = useCallback((before: string, after: string, placeholder: string, block = false) => {
@@ -1190,6 +1196,7 @@ export default function UploadScreen() {
     } else {
       setBodyText.initialize(incomingDraft.bodyText || incomingDraft.description);
     }
+    if (incomingDraft.lyrics) setLyrics.initialize(incomingDraft.lyrics);
     if (incomingDraft.articleBody) {
       setArticleMode.initialize(true);
       setArticleBody.initialize(incomingDraft.articleBody);
@@ -1264,14 +1271,14 @@ export default function UploadScreen() {
   const captureActiveDraft = useCallback(() => {
     const account = authUser?.walletAddress || authUser?.address;
     const receipt: Record<string, string> = {};
-    const values = { bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile };
+    const values = { bodyText, titleText, showTitle, articleMode, articleBody, lyrics, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile };
     for (const [field, value] of Object.entries(values)) {
       const key = accountDraftKey(account, `${draftScope}:${field}`);
       const expected = JSON.stringify({ value });
       if (key && readDraft(key) === expected) receipt[key] = expected;
     }
     return receipt;
-  }, [draftScope, authUser?.walletAddress, authUser?.address, bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile]);
+  }, [draftScope, authUser?.walletAddress, authUser?.address, bodyText, titleText, showTitle, articleMode, articleBody, lyrics, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile]);
 
   const clearActiveDraft = useCallback(() => {
     setBodyText.complete(bodyText, bodyText);
@@ -1279,6 +1286,7 @@ export default function UploadScreen() {
     setShowTitle.complete(showTitle, showTitle);
     setArticleMode.complete(articleMode, articleMode);
     setArticleBody.complete(articleBody, articleBody);
+    setLyrics.complete(lyrics, lyrics);
     setCategories.complete(categories, categories);
     setMonetization.complete(monetization, monetization);
     setPostFile.complete(postFile, postFile);
@@ -1288,7 +1296,7 @@ export default function UploadScreen() {
     setPollDurationHours.complete(pollDurationHours, pollDurationHours);
     setPollIsMultiple.complete(pollIsMultiple, pollIsMultiple);
     setShopLinks.complete(shopLinks, shopLinks);
-  }, [bodyText, titleText, showTitle, articleMode, articleBody, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile, setPostFile, setBodyText, setTitleText, setShowTitle, setArticleMode, setArticleBody, setCategories, setMonetization, setPollEnabled, setPollQuestion, setPollOptions, setPollDurationHours, setPollIsMultiple, setShopLinks]);
+  }, [bodyText, titleText, showTitle, articleMode, articleBody, lyrics, setLyrics, categories, monetization, pollEnabled, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, shopLinks, postFile, setPostFile, setBodyText, setTitleText, setShowTitle, setArticleMode, setArticleBody, setCategories, setMonetization, setPollEnabled, setPollQuestion, setPollOptions, setPollDurationHours, setPollIsMultiple, setShopLinks]);
 
   /** Delete the restored draft once the composer has produced something from it. */
   const consumeRestoredDraft = useCallback(() => {
@@ -1704,6 +1712,7 @@ export default function UploadScreen() {
       description: descWithSound,
       allowLyricSongs: canOfferLyrics && allowLyricSongs,
       articleBody: articleMode ? articleBody.trim() : undefined,
+      lyrics: !isLiveMode && (pickedAudio || (pickedVideo && isMusicPost(titleText, bodyText, categories))) ? lyrics.trim() || undefined : undefined,
       articleImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
       socialImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
       categories,
@@ -1756,7 +1765,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, extraVideos, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, lyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, extraVideos, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -2188,6 +2197,7 @@ export default function UploadScreen() {
     bodyText,
     titleText,
     articleBody: articleMode ? articleBody : undefined,
+    lyrics: lyrics.trim() ? lyrics : undefined,
     articleImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
     socialImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
     description: "",
@@ -2229,7 +2239,7 @@ export default function UploadScreen() {
     postFile,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, postFile]);
+  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, lyrics, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, postFile]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -2293,8 +2303,7 @@ export default function UploadScreen() {
     }
   }, []);
 
-  const musicVideo = !!pickedVideo && mergeHashtagCategories(titleText, bodyText, categories)
-    .some(category => category.toLowerCase() === "music");
+  const musicVideo = !!pickedVideo && isMusicPost(titleText, bodyText, categories);
   useEffect(() => {
     const auto = automaticCover.current;
     if (!auto || auto.video !== pickedVideo?.uri || coverUri || videoCoverAt != null || videoTrim || videoEdits) return;
@@ -4228,6 +4237,21 @@ export default function UploadScreen() {
                   </TouchableOpacity>
                 </View>
               </ThemePanel>
+            )}
+
+            {!isLiveMode && !isAudioRecording && ((mediaMode === "audio" && pickedAudio) || (mediaMode === "video" && musicVideo)) && (
+              <TextInput
+                value={lyrics}
+                onChangeText={setLyrics}
+                placeholder={t("audioPost.lyrics")}
+                accessibilityLabel={t("audioPost.lyrics")}
+                placeholderTextColor="#8B8D90"
+                maxLength={LYRICS_MAX}
+                multiline
+                textAlignVertical="top"
+                className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-white text-sm"
+                style={{ minHeight: 64, maxHeight: 200 }}
+              />
             )}
 
             {isQuoteMode && quotedTokenId != null && (

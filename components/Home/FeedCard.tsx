@@ -170,6 +170,7 @@ import { useCoAuthorState } from "../../libs/coAuthors";
 import PollCard from "../DM/PollCard";
 import { ArticleLook, ImmersiveLookContext, LiveChatLines, bigWordsFor, type ImmersiveLook } from "./ImmersiveLooks";
 import QuizCard from "../Quiz/QuizCard";
+import OwnLyrics from "./OwnLyrics";
 import PostFileCard from "../PostFile/PostFileCard";
 import QuizEditorSheet from "../Quiz/QuizEditorSheet";
 import PhotoTagsOverlay from "../PhotoTags/PhotoTagsOverlay";
@@ -2694,6 +2695,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     return null;
   }
 
+  // The song's own words, on the opened post only.
+  const ownLyrics = fullContent && (isAudioPost || isVideo) && tokenId != null && !isHidden && !requiresVideoAccess
+    && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden ? (
+    <OwnLyrics key={`lyrics-${postKey}`} tokenId={tokenId} kind={isAudioPost ? "audio" : "video"} has={!!(item as any).hasLyrics} />
+  ) : null;
+
   // Duet / stitch / reaction credit and counts, as on web's video card.
   const lyricSongs = textOnly && streamInfo?.allowLyricSongs === true && tokenId != null && isPublicPost
     && !isHidden && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden
@@ -3130,6 +3137,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               {remixCredits}
               <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
               <AssetRefCards refs={assetRefs} />
+              {ownLyrics}
               {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
               {tokenId != null && <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />}
               {tokenId != null && hasQuiz && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
@@ -3254,6 +3262,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <AssetRefCards refs={assetRefs} />
           </>
         )}
+        {ownLyrics}
         {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
         {tokenId != null && !isLive && (
           <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />
@@ -3620,6 +3629,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </>
           ) : null}
           {embeds}
+          {ownLyrics}
           {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
           {tokenId != null && !isLive && (
             <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />
@@ -3906,6 +3916,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           on the post. Each holds per-post state of its own (a vote, a fetched
           preview, an open board), and they are small enough that a fresh one
           per post is simpler than resetting each. */}
+      {!desk && ownLyrics}
       {postFile && !desk && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
       {tokenId != null && !isLive && !desk && (
         <PollCard key={`poll-${postKey}`} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} postTranslated={isTranslated} glow={pollGlow} onPollState={lookOn ? onPollState : undefined} />

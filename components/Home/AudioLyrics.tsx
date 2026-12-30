@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { hasAiConsent } from "../../libs/ai-consent";
 import { useTranslation } from "react-i18next";
 import { useTranscript } from "../../hooks/useTranscript";
+import { usePostLyrics } from "../../hooks/usePostLyrics";
 import { lyricAt, lyricLines } from "../../libs/lyrics-lines";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 
@@ -26,7 +27,13 @@ export function AudioLyrics({ tokenId, currentTime, top = 48, bottom = 56 }: { t
     start();
   }, [status, inFlight, canRetry, start]);
 
-  const lines = useMemo(() => lyricLines(transcript?.segments), [transcript?.segments]);
+  // Words the creator wrote win over the ones heard, once they are lined up with the song.
+  const own = usePostLyrics(tokenId, "audio");
+  const lines = useMemo(() => {
+    const written = own.filter((line): line is { text: string; start: number } => line.start !== null && !!line.text);
+    if (!written.length) return lyricLines(transcript?.segments);
+    return lyricLines(written.map((line, i) => ({ text: line.text, start: line.start, end: Math.min(written[i + 1]?.start ?? line.start + 6, line.start + 12) })));
+  }, [own, transcript?.segments]);
   const { current, next } = lyricAt(lines, currentTime);
   const waiting = status === "absent" || inFlight || (status === "failed" && canRetry);
   const message = lines.length ? null : waiting ? t("audioPost.lyricsLoading") : t("audioPost.lyricsNone");

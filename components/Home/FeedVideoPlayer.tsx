@@ -647,7 +647,11 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // Lets the skippable-sections sheet (opened from the options menu) read
   // where this video is up to.
   useEffect(
-    () => registerVideoClock(tokenId, () => playerRef.current?.currentTime ?? 0),
+    () => registerVideoClock(
+      tokenId,
+      () => playerRef.current?.currentTime ?? 0,
+      (seconds) => { if (playerRef.current) playerRef.current.currentTime = seconds; },
+    ),
     [tokenId],
   );
 

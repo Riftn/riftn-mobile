@@ -8812,7 +8812,8 @@
     "visualizerColour": "Visualizer colour",
     "lyrics": "Lyrics",
     "lyricsLoading": "Finding lyrics…",
-    "lyricsNone": "No lyrics found"
+    "lyricsNone": "No lyrics found",
+    "lyricsNotAdded": "Your post is up, but the lyrics were not saved. Add them from Edit post."
   },
   "transfer": {
   },

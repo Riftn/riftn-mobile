@@ -9429,7 +9429,8 @@
     "visualizerColour": "Görselleştirici rengi",
     "lyrics": "Şarkı sözleri",
     "lyricsLoading": "Sözler aranıyor…",
-    "lyricsNone": "Söz bulunamadı"
+    "lyricsNone": "Söz bulunamadı",
+    "lyricsNotAdded": "Gönderin yayında ama şarkı sözleri kaydedilmedi. Gönderiyi düzenle bölümünden ekle."
   },
   "transfer": {
   },
