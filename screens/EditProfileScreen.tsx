@@ -132,6 +132,7 @@ const EditProfileScreen = () => {
     setSocialFollowers((prev) => ({ ...prev, [platform]: sanitizeFollowerInput(value) }));
   }, [setSocialFollowers]);
 
+  const [checkOpen, setCheckOpen] = useState(false);
   const [localAvatar, setLocalAvatar] = useState<string | null>(null);
   const [localCover, setLocalCover] = useState<string | null>(null);
   // Delete on the picture / banner hold menu: cleared on screen now, saved straight after.
@@ -662,7 +663,15 @@ const EditProfileScreen = () => {
                   {t("profileFields.needsLabel", { defaultValue: "Give each custom field a label" })}
                 </Text>
               ) : null}
-              {hasUnverifiedLink(fieldRows) ? (
+              {/* Any link saves and opens as it is. The check mark is an extra, so its steps wait for a tap. */}
+              {hasUnverifiedLink(fieldRows) && !checkOpen ? (
+                <TouchableOpacity onPress={() => setCheckOpen(true)} accessibilityRole="button" activeOpacity={0.7}
+                  className="flex-row items-center self-start mt-1" style={{ minHeight: 44, gap: 6 }}>
+                  <Icon name="CircleCheck" size={16} color="#A1A1AA" />
+                  <Text className="text-neutral-400 text-xs">{t("profileFields.getCheck")}</Text>
+                </TouchableOpacity>
+              ) : null}
+              {hasUnverifiedLink(fieldRows) && checkOpen ? (
                 <Text className="text-neutral-500 text-xs mt-3" selectable>
                   {t("profileFields.verifyHint", {
                     snippet: relMeSnippet(String(user?.username || user?.address || "").replace(/^@/, "")),

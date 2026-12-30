@@ -3,12 +3,13 @@ import { act, create } from 'react-test-renderer';
 import { Platform } from 'react-native';
 import MediaSteadyPage from '../../components/common/MediaSteadyPage';
 import { useBehindButtons } from '../../context/BehindButtonsContext';
-import { setEdgeToEdgeMedia } from '../../libs/edgeToEdgeMedia';
+import { setEdgeToEdgeMedia, setStackUnderClock } from '../../libs/edgeToEdgeMedia';
 import { beginProfileCover, isProfileCovering, onViewerLeaving, viewerCovered } from '../../libs/profileCover';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'android' } }));
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ colors: { background: '#0b0b0b' } }) }));
 jest.mock('../../components/theme/ScenePageBack', () => ({ __esModule: true, default: 'ScenePageBack' }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 32, bottom: 24, left: 0, right: 0 }), useSafeAreaFrame: () => ({ x: 0, y: 0, width: 400, height: 800 }) }));
 
@@ -32,7 +33,7 @@ const page = (name: string, presentation?: string, navigation = stack(), inside:
   return { top: () => box().marginTop ?? 0, bottom: () => box().marginBottom ?? box().paddingBottom ?? 0, height: () => box().height, done: () => act(() => tree.unmount()) };
 };
 
-afterEach(() => { act(() => setEdgeToEdgeMedia(false)); Platform.OS = 'android'; });
+afterEach(() => { act(() => { setEdgeToEdgeMedia(false); setStackUnderClock(false); }); Platform.OS = 'android'; });
 
 it('keeps an Android page below the clock whether a viewer is open or not, so nothing moves', () => {
   const post = page(ScreenNames.FeedDetail);
@@ -251,4 +252,23 @@ it('does not start a page again when the window under it goes', () => {
   act(() => tree.update(draw(false)));
   expect(mounted).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
+});
+
+it('in Scroller on iPhone keeps every page under the clock and covers the video behind it', () => {
+  Platform.OS = 'ios';
+  act(() => setStackUnderClock(true));
+  let tree!: ReturnType<typeof create>;
+  const show = (name: string) => act(() => { tree = create(<MediaSteadyPage name={name} routeKey={name} navigation={stack()}>page</MediaSteadyPage>); });
+  const strips = () => tree.root.findAllByProps({ testID: 'clock-strip' });
+  show(ScreenNames.FeedDetail);
+  expect(strips()[0].props.style).toMatchObject({ height: 32, backgroundColor: '#0b0b0b' });
+  expect(tree.root.findAllByType('View' as any)[1].props.style.marginTop).toBe(32);
+  act(() => setEdgeToEdgeMedia(true));
+  expect(tree.root.findAllByType('View' as any)[1].props.style.marginTop).toBe(32);
+  act(() => tree.unmount());
+  for (const name of [ScreenNames.Root, ScreenNames.ShortsViewer]) {
+    show(name);
+    expect(strips()).toHaveLength(0);
+    act(() => tree.unmount());
+  }
 });

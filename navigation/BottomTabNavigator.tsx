@@ -12,7 +12,7 @@ import AndroidTabScene from "../components/navigation/AndroidTabScene";
 import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import { homeTabEvents } from "../libs/eventBus";
-import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
+import { useEdgeToEdgeMedia, useStackUnderClock } from "../libs/edgeToEdgeMedia";
 import { AboveButtons } from "../components/common/WindowEdges";
 import { BehindButtonsContext } from "../context/BehindButtonsContext";
 import { perfMark } from "../libs/perfTrace";
@@ -53,6 +53,8 @@ function BottomTabNavigator() {
   // it has just put back one frame late, so a tap on Home showed an empty page
   // until the whole feed was laid out again.
   const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
+  // Scroller Home draws up behind the clock, past the top of the tabs.
+  const openTop = useStackUnderClock();
   const peekAwake = useSyncExternalStore(subscribeTabPeekAwake, tabPeekAwake, tabPeekAwake);
   const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string; key: string } }) => ({
     focus: () => {
@@ -83,6 +85,7 @@ function BottomTabNavigator() {
       // Given at all, the tab view uses the screen container that can draw a
       // page under the open one.
       {...((SLIDING_TAB_BACK || Platform.OS === "android" ? { peekRouteKey, peekAwake } : {}) as object)}
+      {...((openTop ? { openTop } : {}) as object)}
       screenListeners={screenListeners}
       screenOptions={{
         headerShown: false,
@@ -152,8 +155,9 @@ function BottomTabNavigator() {
 function BottomTabNavigatorWithDrawer() {
   // The tabs show through the Shorts viewer while it is dragged away, so they
   // must not jump up when the window goes edge to edge for it. On Android the
-  // stack always runs the whole window (WholeWindow).
-  const edgeToEdge = useEdgeToEdgeMedia() || Platform.OS === 'android';
+  // stack always runs the whole window (WholeWindow), and in the Scroller theme on iPhone.
+  const underClock = useStackUnderClock();
+  const edgeToEdge = useEdgeToEdgeMedia() || underClock || Platform.OS === 'android';
   const { top } = useSafeAreaInsets();
   return (
     <TabBarHideProvider>

@@ -32,3 +32,27 @@ function subscribe(listener: () => void) {
 export function useEdgeToEdgeMedia() {
   return useSyncExternalStore(subscribe, () => current, () => false);
 }
+
+/**
+ * iPhone, Scroller theme: the page stack runs up behind the clock the whole
+ * time, as it does on Android, so Home's videos reach the top of the screen.
+ * Held for as long as the theme is on, not only while Home is open: handing
+ * the strip over with every page change moved the page under it.
+ */
+let underClock = false;
+const underClockListeners = new Set<() => void>();
+
+export function setStackUnderClock(next: boolean) {
+  if (next === underClock) return;
+  underClock = next;
+  underClockListeners.forEach(listener => listener());
+}
+
+function subscribeUnderClock(listener: () => void) {
+  underClockListeners.add(listener);
+  return () => { underClockListeners.delete(listener); };
+}
+
+export function useStackUnderClock() {
+  return useSyncExternalStore(subscribeUnderClock, () => underClock, () => false);
+}

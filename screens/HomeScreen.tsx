@@ -105,6 +105,7 @@ import { MODERATE_FEED, deleteFeedPreset, feedPresetsEvents, namedFeedFor, prese
 import { setFeedPostHost } from "../libs/feedPostHost";
 import { revealNavChrome } from "../libs/nav-chrome-reveal";
 import { ScrollerSlideSkeleton } from "../components/Shorts/ScrollerSlideSkeleton";
+import { useClockRoom } from "../libs/clockRoom";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // The post page Home opens in place. Required on first use so the screen's
@@ -367,7 +368,9 @@ function ScrollerViewport() {
   // On Android Home extends behind the system keys. The pager already
   // reserves the app bar, so add only its lift.
   const insets = useSafeAreaInsets();
-  return <View style={{ flex: 1, backgroundColor: "#000", paddingBottom: insets.bottom }}><ScrollerHome /></View>;
+  // On iPhone its black and its videos run up behind the clock.
+  const up = useClockRoom();
+  return <View style={{ flex: 1, backgroundColor: "#000", marginTop: -up, paddingTop: up, paddingBottom: insets.bottom }}><ScrollerHome /></View>;
 }
 
 export default function HomeScreen() {

@@ -14,11 +14,12 @@ import SafetyLine from "./SafetyLine";
 /** Long enough for an answer, short enough that a slow check never holds anybody up. */
 const WAIT_MS = 2_500;
 
-export default function LeaveSheet({ url, visible, onClose, onShow, onOpen, onReport }: {
+export default function LeaveSheet({ url, visible, onClose, onShow, onDismiss, onOpen, onReport }: {
   url: URL;
   visible: boolean;
   onClose: () => void;
   onShow?: () => void;
+  onDismiss?: () => void;
   onOpen: (always: boolean) => void;
   onReport: (report: SafetyReportTarget) => void;
 }) {
@@ -49,6 +50,7 @@ export default function LeaveSheet({ url, visible, onClose, onShow, onOpen, onRe
       visible={visible}
       onClose={onClose}
       onShow={onShow}
+      onDismiss={onDismiss}
       title={t(danger ? "safety.dangerTitle" : program ? "safety.programTitle" : "safety.leaveTitle")}
       subtitle={stop ? undefined : t("safety.leaveBody")}
     >

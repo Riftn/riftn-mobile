@@ -2,11 +2,13 @@ import React, { createContext, type ReactNode } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BehindButtonsContext } from "../../context/BehindButtonsContext";
+import { useStackUnderClock } from "../../libs/edgeToEdgeMedia";
 
 /**
  * The page stack runs down to the bottom edge of the window, behind the phone's
  * own buttons or home line, and a page that must not keeps itself above them.
- * On Android it reaches up behind the clock as well.
+ * On Android, and on iPhone in the Scroller theme, it reaches up behind the
+ * clock as well.
  *
  * The strips used to be handed over only while Home, a video, a story or a
  * live was open. A native page learns its new height from the phone a while
@@ -16,7 +18,8 @@ import { BehindButtonsContext } from "../../context/BehindButtonsContext";
  */
 export function WholeWindow({ children }: { children: ReactNode }) {
   const { top, bottom } = useSafeAreaInsets();
-  return <View style={{ flex: 1, marginTop: Platform.OS === "android" ? -top : 0, marginBottom: -bottom }}>{children}</View>;
+  const underClock = useStackUnderClock() || Platform.OS === "android";
+  return <View style={{ flex: 1, marginTop: underClock ? -top : 0, marginBottom: -bottom }}>{children}</View>;
 }
 
 /**
@@ -29,9 +32,10 @@ export const FramedPage = createContext(false);
 /** A page of the stack that has no MediaSteadyPage around it. */
 export function BetweenBars({ children }: { children: ReactNode }) {
   const { top, bottom } = useSafeAreaInsets();
+  const underClock = useStackUnderClock() || Platform.OS === "android";
   return (
     <FramedPage.Provider value>
-      <View style={{ flex: 1, marginTop: Platform.OS === "android" ? top : 0, marginBottom: bottom }}>{children}</View>
+      <View style={{ flex: 1, marginTop: underClock ? top : 0, marginBottom: bottom }}>{children}</View>
     </FramedPage.Provider>
   );
 }
@@ -49,6 +53,7 @@ export function AboveButtons({ children }: { children: ReactNode }) {
 /** What floats over the stack: the bottom bar, the menu. It reaches the bottom of the window. */
 export function OverPages({ children }: { children: ReactNode }) {
   const { top } = useSafeAreaInsets();
-  if (Platform.OS !== "android") return <>{children}</>;
+  const underClock = useStackUnderClock() || Platform.OS === "android";
+  if (!underClock) return <>{children}</>;
   return <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { top }]}>{children}</View>;
 }

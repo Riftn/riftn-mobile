@@ -38,7 +38,7 @@ import { onBackOnline } from "./libs/network-online";
 import { PictureInPictureHost } from './components/common/PersistentVideoView';
 import InAppVideoMiniPlayerHost from './components/common/InAppVideoMiniPlayer';
 import LiveMiniPlayerHost from './components/LiveViewer/LiveMiniPlayer';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   AppState,
   StatusBar,
@@ -138,7 +138,7 @@ import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { watchTransformOrigin } from "./libs/cdnImage";
 import { SceneVeil } from "./components/theme/SceneVeil";
 import { WholeWindow } from "./components/common/WindowEdges";
-import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
+import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, setStackUnderClock, useEdgeToEdgeMedia, useStackUnderClock } from "./libs/edgeToEdgeMedia";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, isFirstScreenReady, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
@@ -456,10 +456,11 @@ const MEDIA_EDGES: React.ComponentProps<typeof SafeAreaView>["edges"] = ["left",
  * The page stack runs down behind the phone's own buttons (WholeWindow), and a
  * page without the bottom bar keeps itself above them. On Android it runs up
  * behind the clock too, and this frame never changes. What floats beside the
- * stack stays inside it.
+ * stack stays inside it. The Scroller theme does the same on iPhone.
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
-  const edgeToEdgeMedia = useEdgeToEdgeMedia();
+  const underClock = useStackUnderClock();
+  const edgeToEdgeMedia = useEdgeToEdgeMedia() && !underClock;
   const insets = useSafeAreaInsets();
   if (Platform.OS !== "android") {
     return <SafeAreaView className="flex-1" edges={edgeToEdgeMedia ? MEDIA_EDGES : undefined}>{children}</SafeAreaView>;
@@ -481,6 +482,7 @@ function MediaSafeArea({ children }: { children: React.ReactNode }) {
 const BootGate: React.FC = () => {
   const appTheme = useAppTheme();
   const { colors, pageColors, isLight, theme } = appTheme;
+  useLayoutEffect(() => setStackUnderClock(Platform.OS === "ios" && theme === "scroller"), [theme]);
   // Everything the preloader waits on before the navigator may mount. Fonts
   // and words load in parallel with the provider tree, which mounts at once
   // and does its boot work hidden behind the preloader instead of serialised

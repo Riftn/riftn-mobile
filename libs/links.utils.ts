@@ -112,19 +112,28 @@ export async function openInApp(rawUrl?: string) {
   }
 }
 
+/** A second tap while the page is on its way up is not a stuck one. */
+const STUCK_AFTER_MS = 1_500;
+let lastOpenAt = 0;
+
 async function openInAppNow(url: string) {
+  const sinceLast = Date.now() - lastOpenAt;
+  lastOpenAt = Date.now();
   try {
     if (opensInOwnApp(url)) {
       await Linking.openURL(url);
       return;
     }
     try {
-      await WebBrowser.openBrowserAsync(url, {
+      const result = await WebBrowser.openBrowserAsync(url, {
         enableBarCollapsing: true,
         dismissButtonStyle: 'done',
         // Android: keep the browser inside Riftn's own card in recents.
         createTask: false,
       } as any);
+      // iPhone: a page that never made it onto the screen still counts as open,
+      // and every link after it went nowhere until the app was restarted.
+      if (result?.type === 'locked' && sinceLast > STUCK_AFTER_MS) await Linking.openURL(url);
     } catch (e) {
       // Fallback to system browser
       const ok = await Linking.canOpenURL(url);

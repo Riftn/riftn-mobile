@@ -14,6 +14,7 @@ import LiveFeedPreview from "../common/LiveFeedPreview";
 import Icon from "../ui/Icon";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import type { LiveSlide } from "../../libs/live-shorts";
+import { useClockRoom } from "../../libs/clockRoom";
 import { useUser } from "../../context/AuthContext";
 import PostOptionsMenu from "../common/PostOptionsMenu";
 
@@ -28,6 +29,7 @@ const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0
 
 function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
   const { t } = useTranslation();
+  const clockRoom = useClockRoom();
   const { theme, colors } = useAppTheme();
   const scroller = theme === "scroller";
   const badge = slide.replay ? t("stageCover.replay").toUpperCase() : t("liveShorts.live", { defaultValue: "LIVE" });
@@ -57,7 +59,7 @@ function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
 
       {openOptions && <Pressable testID="live-slide-hold" style={StyleSheet.absoluteFill} accessible={false}
         onPress={open} onLongPress={openOptions} delayLongPress={400} />}
-      <View pointerEvents="none" style={styles.badges}>
+      <View pointerEvents="none" style={[styles.badges, { top: 104 + clockRoom }]}>
         <View style={[styles.liveBadge, scroller && { backgroundColor: colors.accent }]}>
           {!scroller && <LiveDot />}
           <Text style={[styles.liveText, scroller && { color: "#000" }]}>{badge}</Text>
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
   slide: { width: "100%", backgroundColor: "#000", overflow: "hidden" },
   topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 160 },
   bottomShade: { position: "absolute", bottom: 0, left: 0, right: 0, height: 260 },
-  badges: { position: "absolute", left: 16, top: 104, flexDirection: "row", alignItems: "center", gap: 8 },
+  badges: { position: "absolute", left: 16, flexDirection: "row", alignItems: "center", gap: 8 },
   liveBadge: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(0,0,0,0.8)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 4 },
   liveText: { color: "#fff", fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },
   viewers: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.15)", paddingHorizontal: 8, paddingVertical: 4 },
