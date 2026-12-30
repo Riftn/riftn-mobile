@@ -439,6 +439,7 @@ export const DeepLinkPaths = {
   NFT_MARKET_PRO: 'nftmarket',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
+  ARCADE_SEC: 'arcade/sec',
   ARCADE_SPLURGE: 'arcade/splurge',
   MUSIC_BINARY_METAL: 'music/binary-metal',
   // Your own year, riftn.com/<you>/2026wrapup. Declared under a fixed first
@@ -720,6 +721,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.StreamWich]: DeepLinkPaths.ARCADE_STREAMWICH,
 
           [ScreenNames.Chestard]: DeepLinkPaths.ARCADE_CHESTARD,
+          [ScreenNames.Sec]: DeepLinkPaths.ARCADE_SEC,
           [ScreenNames.Splurge]: DeepLinkPaths.ARCADE_SPLURGE,
           [ScreenNames.BinaryMetal]: DeepLinkPaths.MUSIC_BINARY_METAL,
           [ScreenNames.WrapUp]: DeepLinkPaths.WRAP_UP,

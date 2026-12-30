@@ -495,6 +495,10 @@ function AppNavigatorContent() {
           getComponent={() => deferredScreen('../screens/ChestardScreen#default', () => require("../screens/ChestardScreen").default)}
         />
         <Stack.Screen
+          name={ScreenNames.Sec}
+          getComponent={() => deferredScreen('../screens/CommissionScreen#default', () => require("../screens/CommissionScreen").default)}
+        />
+        <Stack.Screen
           name={ScreenNames.Splurge}
           getComponent={() => deferredScreen('../screens/SplurgeScreen#default', () => require("../screens/SplurgeScreen").default)}
         />

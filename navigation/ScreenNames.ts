@@ -129,6 +129,7 @@ export enum ScreenNames {
   NftMarketPro = 'NftMarketPro',
   Spend = 'Spend',
   Chestard = 'Chestard',
+  Sec = 'Sec',
   Splurge = 'Splurge',
   BinaryMetal = 'BinaryMetal',
   WrapUp = 'WrapUp',

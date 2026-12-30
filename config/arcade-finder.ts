@@ -11,6 +11,7 @@ export type Sort = typeof SORTS[number];
 export interface GameFacts { genre: Genre; ways: readonly Way[]; added: string }
 
 export const GAME_FACTS: Record<string, GameFacts> = {
+  sec: { genre: 'social', ways: ['online'], added: '2026-12-30' },
   hq: { genre: 'social', ways: ['multi', 'online'], added: '2026-12-29' },
   smashed: { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-12-29' },
   'home-for-christmas': { genre: 'action', ways: ['single'], added: '2026-12-27' },

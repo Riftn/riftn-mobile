@@ -6,6 +6,7 @@
  * without 3D or without a connection gets. It reads `config/arcade-games`; the
  * cards use the same approved branding or game captures as the web cards.
  */
+import { commissionCopy } from "../libs/commission-copy";
 import React, { useCallback } from "react";
 import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Linking, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -211,6 +212,7 @@ const SquareCard = ({ open, onPress }: { open: boolean; onPress: () => void }) =
 };
 
 const LINK_GAMES = [
+  { screen: ScreenNames.Sec, creator: "riftn", icon: "Shield", title: "games.sec.title", body: "games.sec.cardBlurb", tint: "hsla(215, 59%, 19%, 1)" },
   { screen: ScreenNames.Okey, creator: { username: 'galatasaray' }, icon: "Users", title: "games.okey.title", body: "games.okey.cardBlurb", tint: "hsla(155, 55%, 20%, 1)" },
   { screen: ScreenNames.SillyCoin, creator: COCHRANIZ3R, icon: "Coins", title: "games.sillycoin.title", body: "games.sillycoin.cardBlurb", tint: "hsla(35, 70%, 22%, 1)" },
   { screen: ScreenNames.PlayCoins, creator: COCHRANIZ3R, icon: "Coins", title: "games.playcoins.cardTitle", body: "games.playcoins.cardBlurb", tint: "hsla(45, 70%, 20%, 1)" },
@@ -255,6 +257,7 @@ const ArcadeScreen = () => {
     if (id === HQ.slug) { navigation.navigate(ScreenNames.FeatureRequests, { hqFrom: "arcade" }); return; }
     if (href.startsWith("https://")) { void Linking.openURL(href); return; }
     const link = LINK_GAMES.find((game) => arcadeListingSlug(game) === id);
+    if (id === "sec" && kids) return;
     if (link) navigation.navigate(link.screen);
     else if (href.startsWith("/arcade/correspondence-chess")) navigation.navigate(ScreenNames.CorrespondenceChess, href.includes("play=computer") ? { play: "computer" } : undefined);
     else if (href === "/arcade/kings-gambit/online") navigation.navigate(ScreenNames.ArcadeChessOnline);
@@ -299,7 +302,8 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
   const scroller = useAppTheme().theme === 'scroller';
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const sec = commissionCopy(i18n?.language);
   const { width } = useWindowDimensions();
   const cardWidth = Math.min(width * 0.82, 344);
   const { showUserProfile } = useUserProfileSheet();
@@ -396,6 +400,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
     const games = group.games.filter((game) => {
       if (game === SQUARE || game === HQ) return !kids;
       const slug = arcadeListingSlug(game);
+      if (kids && slug === "sec") return false;
       return !slug || (listings.data && (!listings.data.hidden.includes(slug) || listings.data.editable.includes(slug)));
     }).map((game) => ({ game, by: name }));
     const avatar = profile?.avatarImageUrl ? getAvatarUrl(profile.avatarImageUrl, 32) : group.avatarUrl;
@@ -408,7 +413,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
   const about = ({ game, by }: Shown) => {
     const id = "slug" in game ? game.slug : arcadeListingSlug(game) ?? "";
     const { genre, ways } = factsOf(id);
-    const [title, line] = game === HQ ? ["Riftn HQ", t("arcade.hqLine")] : !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : [t(game.title), t(game.body)];
+    const [title, line] = game === HQ ? ["Riftn HQ", t("arcade.hqLine")] : !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : game.screen === ScreenNames.Sec ? ['SEC · ' + sec.title, sec.blurb] : [t(game.title), t(game.body)];
     return { id, title, line, creator: by, handle: shelves.find(({ name }) => name === by)?.group.username, words: [genreWords[genre], ...ways.map((way) => wayWords[way])].join(" ") };
   };
   const all = shelves.flatMap(({ games }) => games);
@@ -453,15 +458,15 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
         ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t(game.title)}
+            accessibilityLabel={game.screen === ScreenNames.Sec ? sec.title : t(game.title)}
             onPress={() => navigation.navigate(game.screen)}
             style={({ pressed }) => [styles.fill, pressed && styles.cardPressed]}
           >
             <View className="dark-surface" style={[styles.friendCard, styles.fill, { backgroundColor: game.tint }]}>
               <Icon name={game.icon} size={18} color="#FFFFFF" />
               <View style={styles.fill} />
-              <Text style={styles.friendTitle} numberOfLines={1}>{t(game.title)}</Text>
-              <Text style={styles.friendBody} numberOfLines={3}>{t(game.body)}</Text>
+              <Text style={styles.friendTitle} numberOfLines={1}>{game.screen === ScreenNames.Sec ? 'SEC · ' + sec.short : t(game.title)}</Text>
+              <Text style={styles.friendBody} numberOfLines={3}>{game.screen === ScreenNames.Sec ? sec.blurb : t(game.body)}</Text>
             </View>
           </Pressable>
         )}
@@ -472,7 +477,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet }: { squareOpen: boolean
         {canEdit && (
           <PrimaryButton
             title={action}
-            accessibilityLabel={t("arcade.listingActionLabel", { action, game: "screen" in game ? t(game.title) : game.slug })}
+            accessibilityLabel={t("arcade.listingActionLabel", { action, game: "screen" in game ? (game.screen === ScreenNames.Sec ? sec.short : t(game.title)) : game.slug })}
             icon={hidden ? "Eye" : "EyeOff"}
             loading={loading}
             disabled={changeListing.isPending && !loading}

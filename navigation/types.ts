@@ -335,6 +335,7 @@ export type AppStackParamList = {
   [ScreenNames.NftMarketPro]: { c?: string; tab?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;
+  [ScreenNames.Sec]: undefined;
   [ScreenNames.Splurge]: undefined;
   [ScreenNames.Apps]: undefined;
   /** `slug` keys into miniapp_apps; `from` is the launch source the app sees. */
