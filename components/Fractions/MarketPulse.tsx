@@ -11,6 +11,7 @@ import { supabase } from "../../services/supabase";
 import { PageSection, useKitColors } from "../page/PageKit";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import { formatCount } from "../../libs/format-count";
+import { getCommunityOwnership } from "../../services/fraction-history.service";
 import {
   PULSE_PERIODS, marketPulse, type PulseListing, type PulsePeriod, type PulseTrade,
 } from "../../libs/market-pulse";
@@ -37,6 +38,30 @@ export function useMarketPulseData() {
     },
     staleTime: 60_000,
   });
+}
+
+/** What fans hold today. It has no period, so it sits under the sales numbers. */
+function CommunityOwned() {
+  const { t } = useTranslation();
+  const c = useKitColors();
+  const { data } = useQuery({ queryKey: ["community-ownership"], queryFn: getCommunityOwnership, staleTime: 10 * 60_000 });
+  if (!data) return null;
+  const stats = [
+    { key: "community", value: `${data.percent}%` },
+    { key: "communityFractions", value: formatCount(data.fractions) },
+    { key: "communityOwners", value: formatCount(data.owners) },
+    { key: "communityCreators", value: formatCount(data.creators) },
+  ];
+  return (
+    <View style={[styles.grid, styles.community, { borderTopColor: c.hairline }]} testID="community-owned">
+      {stats.map((s) => (
+        <View key={s.key} style={styles.stat}>
+          <Text style={styles.label} numberOfLines={1}>{t(`fractions.pulse.${s.key}`)}</Text>
+          <Text style={styles.value}>{s.value}</Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 export default function MarketPulse() {
@@ -102,6 +127,7 @@ export default function MarketPulse() {
           </View>
         ))}
       </View>
+      <CommunityOwned />
     </View>
     </PageSection>
   );
@@ -113,6 +139,7 @@ const styles = StyleSheet.create({
   period: { height: 28, paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   periodText: { fontSize: 12, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
+  community: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14 },
   stat: { width: "50%", height: 43, gap: 4, paddingRight: 8 },
   label: { color: "#A1A1AA", fontSize: 12, fontWeight: "600" },
   valueRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },

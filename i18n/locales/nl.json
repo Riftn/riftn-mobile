@@ -14709,6 +14709,10 @@
     "cancelClaim": "Annuleren",
     "claimCancelled": "Claim geannuleerd",
     "pulse": {
+      "community": "Van de community",
+      "communityFractions": "Bij fans",
+      "communityOwners": "Eigenaren",
+      "communityCreators": "Gesteunde makers",
       "period_24h": "24 u",
       "period_7d": "7 d",
       "period_30d": "30 d",

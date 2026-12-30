@@ -34,7 +34,7 @@ import SheetTitle from "../components/ui/SheetTitle";
 import { shareWithRef } from "../libs/shareRef";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import Icon from "../components/ui/Icon";
+import Icon, { type IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import FractionsMarket from "../components/Fractions/FractionsMarket";
 import MyCollection from "../components/Fractions/MyCollection";
@@ -75,11 +75,11 @@ const OLD_TABS: Record<string, View_> = {
   collect: "nfts", marketplace: "nfts", browse: "fractions", portfolio: "mine",
 };
 /** Tab artwork: theme icon keys (theme/icons.ts). */
-const GROUP_TABS: { key: Group; icon: string; labelKey: string; fallback: string }[] = [
-  { key: "nfts", icon: "nfts", labelKey: "nftMarket.shortTitle", fallback: "NFTs" },
-  { key: "fractions", icon: "fractions", labelKey: "fractions.title", fallback: "Fractions" },
-  { key: "mine", icon: "wallet", labelKey: "fractions.tabCollection", fallback: "My collection" },
-  { key: "activity", icon: "stats", labelKey: "fractions.tabActivity", fallback: "Activity" },
+const GROUP_TABS: { key: Group; icon: IconName; labelKey: string; fallback: string }[] = [
+  { key: "nfts", icon: "Gem", labelKey: "nftMarket.shortTitle", fallback: "NFTs" },
+  { key: "fractions", icon: "ChartPie", labelKey: "fractions.title", fallback: "Fractions" },
+  { key: "mine", icon: "Wallet", labelKey: "fractions.tabCollection", fallback: "My collection" },
+  { key: "activity", icon: "ChartColumn", labelKey: "fractions.tabActivity", fallback: "Activity" },
 ];
 /** The App Store build keeps the NFT market only, view only (guideline 3.1.1). */
 const NFTS_ONLY = !DIGITAL_PURCHASES_ENABLED;
@@ -200,7 +200,7 @@ export default function FractionsScreen() {
             onChange={onTab}
             tabs={GROUP_TABS.map(({ key, icon, labelKey, fallback }) => ({
               id: key,
-              icon,
+              icon: (ink: string) => <Icon name={icon} size={16} color={ink} />,
               label: t(labelKey, { defaultValue: fallback }),
               count: key === "mine" && needsAction > 0 ? needsAction : undefined,
             }))}
