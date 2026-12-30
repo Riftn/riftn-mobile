@@ -60,6 +60,7 @@ import { useTipAnimations, type GiftMeta } from "../../hooks/useTipAnimations";
 import { useReactions } from "../../hooks/useReactions";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 import { LIVE_HOLD_REACTIONS, STRIP_TO_POST_REACTION } from "../../libs/live-reaction-picker";
 import { useWebSocket } from "../../context/WebSocketContext";
 import { acquireStreamViewer, holdStreamSeat } from '../../libs/stream-presence';
@@ -2953,7 +2954,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       });
     }
     const heldReactions = held && canInteract
-      ? LIVE_HOLD_REACTIONS.map((emoji) => ({
+      ? recentFirst(LIVE_HOLD_REACTIONS).map((emoji) => ({
           key: emoji,
           emoji,
           selected: !!me && (heldMessage?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me),
@@ -2985,7 +2986,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         layout={held?.layout ?? null}
         onClose={close}
         reactions={heldReactions}
-        onReaction={handleHeldReaction}
+        onReaction={(emoji) => { pushRecent(emoji); handleHeldReaction(emoji); }}
         tiles={holdTiles}
         summary={heldSummary}
         onMore={heldReactions ? () => {

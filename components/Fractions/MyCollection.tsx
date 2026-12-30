@@ -17,8 +17,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
+import Icon from "../ui/Icon";
 import LoadErrorState from "../ui/LoadErrorState";
-import { KitButton, PageEmpty, PageSection, ScenePane, ThemeIcon, useKitColors, useSideGap } from "../page/PageKit";
+import { KitButton, PageEmpty, PageSection, ScenePane, useKitColors, useSideGap } from "../page/PageKit";
 import { GlowTabs } from "../ui/GlowTabs";
 import CollectedGrid from "../NftMarket/CollectedGrid";
 import { ChipRow, MarketChip } from "../NftMarket/MarketChips";
@@ -100,7 +101,7 @@ function KindTab({ kind, label, total, active, onPress }: { kind: CollectionKind
       style={({ pressed }) => [styles.kindHit, pressed && styles.pressed]}
     >
       <View style={[styles.kind, { backgroundColor: active ? "rgba(255,255,255,0.14)" : c.chipBg, borderColor: active ? "rgba(255,255,255,0.45)" : c.hairline }]}>
-        <ThemeIcon icon={kind} size={24} />
+        <Icon name={kind === "nfts" ? "Gem" : "ChartPie"} size={18} color={active ? "#FFFFFF" : "#A1A1AA"} />
         <Text style={[styles.kindLabel, !active && styles.kindOff]} numberOfLines={1}>{label}</Text>
         {total ? <Text style={styles.kindTotal}>{total}</Text> : null}
       </View>

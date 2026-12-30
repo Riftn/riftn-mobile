@@ -15,6 +15,7 @@ import { useSaveGifAction } from "../../hooks/useSaveGifAction";
 import { buildCdnPath } from "../../libs/misc";
 import type { LiveChatMessageData } from "../../services/livechat.service";
 import EmojiSheet from "../Upload/EmojiSheet";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 import WhenOpened from "../ui/WhenOpened";
 
 import type { TranslateToggle } from "../ui/TranslateButton";
@@ -128,6 +129,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   const handleReaction = useCallback(
     (emoji: string) => {
       if (!message) return;
+      pushRecent(emoji);
       onReact?.(message._id, emoji);
       onClose();
     },
@@ -272,7 +274,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   });
 
   const reactions: HoldReactionChip[] | null = onReact
-    ? REACTION_EMOJIS.map((emoji) => ({
+    ? recentFirst(REACTION_EMOJIS).map((emoji) => ({
         key: emoji,
         emoji,
         selected: !!myAddress && (message.reactions?.[emoji]?.some((a) => a?.toLowerCase() === myAddress) ?? false),

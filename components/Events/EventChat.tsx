@@ -10,6 +10,7 @@ import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow
 import MessageActionLayer from "../Chat/MessageActionLayer";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { InlineEmoji } from "../common/EmojiText";
@@ -116,12 +117,13 @@ function EventActions({ m, me, isSignedIn, reportLabel, close, onReact, onReply,
   const mine = !!me && m.wallet_address.toLowerCase() === me;
   return (
     <View style={styles.anchoredActions}>
-      {QUICK_REACTIONS.map((emoji) => (
+      {recentFirst(QUICK_REACTIONS, 6).map((emoji) => (
         <Pressable
           key={emoji}
           accessibilityRole="button" accessibilityLabel={emoji}
           hitSlop={4}
           onPress={() => {
+            pushRecent(emoji);
             onReact(m, emoji);
             close();
           }}

@@ -109,6 +109,7 @@ import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCa
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
 import MentionSuggestions from "../common/MentionSuggestions";
 import EmojiSheet from "../Upload/EmojiSheet";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 import WhenOpened from "../ui/WhenOpened";
 import LanguageSelectModal from "../Settings/LanguageSelectModal";
 import { useComposeTranslate } from "../../hooks/useComposeTranslate";
@@ -1994,11 +1995,12 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   text={sheetFor.message_type === "gif" ? "GIF" : chatBodyText(sheetFor)} />
                 {canSend && (
                   <View style={styles.emojiRow}>
-                    {REACTION_EMOJIS.map((emoji) => (
+                    {recentFirst(REACTION_EMOJIS, 6).map((emoji) => (
                       <Pressable
                         key={emoji}
                         style={styles.emojiBtn}
                         onPress={() => {
+                          pushRecent(emoji);
                           handleToggleReaction(sheetFor.id, emoji);
                           close();
                         }}
