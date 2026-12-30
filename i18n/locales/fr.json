@@ -5031,6 +5031,8 @@
     "likesPrivateTitle": "Les j'aime sont privés"
   },
   "tv": {
+    "pairWaitToRetry": "Trop de tentatives. Patientez un instant.",
+    "pairCheckTv": "Impossible de confirmer le résultat. Vérifiez votre TV avant de réessayer.",
     "nowOn": "En ce moment sur {{device}}",
     "tipNow": "Pourboire",
     "sortAZ": "De A à Z",

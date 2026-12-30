@@ -164,10 +164,18 @@ const texts = (tree: ReactTestRenderer) => tree.root.findAll((n) => n.type === '
 const press = (tree: ReactTestRenderer, label: string) =>
   tree.root.find((n) => n.type === 'Pressable' && textOf(n) === label).props.onPress();
 
+const mounted: ReactTestRenderer[] = [];
+afterEach(() => {
+  act(() => {
+    for (const tree of mounted.splice(0)) tree.unmount();
+  });
+});
+
 const render = (el: React.ReactElement) => {
   let tree!: ReactTestRenderer;
   act(() => {
     tree = create(el);
+    mounted.push(tree);
   });
   return tree;
 };

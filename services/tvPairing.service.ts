@@ -43,11 +43,9 @@ export function isCompletePairingCode(code: string): boolean {
  * code exists.
  *
  * Returns 'error' when the lookup itself failed and says nothing about the
- * code: no connection, a timeout, a server fault, or a session that could not
- * be refreshed (all of which arrive without a status, or with a 5xx). Any other
- * 4xx is still the server's answer about the code, so it stays null.
+ * code, including a timeout or a session that needs a refresh. A 429 returns 'rate-limit'.
  */
-export async function lookupPairing(code: string): Promise<TvPairingTarget | null | "error"> {
+export async function lookupPairing(code: string): Promise<TvPairingTarget | null | "error" | "rate-limit"> {
   try {
     const res = await apiClient.get<any>("/tv/pair/lookup", {
       isAuthRequired: true,
@@ -58,12 +56,13 @@ export async function lookupPairing(code: string): Promise<TvPairingTarget | nul
   } catch (e) {
     log.warn("lookupPairing failed", e);
     const status = (e as { status?: number } | null)?.status;
-    return !status || status >= 500 ? "error" : null;
+    if (status === 429) return "rate-limit";
+    return status && [400, 404, 410, 422].includes(status) ? null : "error";
   }
 }
 
-/** Approve, or refuse. Returns false when the code has expired or been used. */
-export async function resolvePairing(code: string, approve: boolean): Promise<boolean> {
+/** Only a definitive code rejection can clear the pending device. */
+export async function resolvePairing(code: string, approve: boolean): Promise<boolean | "error"> {
   try {
     await apiClient.post(
       "/tv/pair/approve",
@@ -73,6 +72,7 @@ export async function resolvePairing(code: string, approve: boolean): Promise<bo
     return true;
   } catch (e) {
     log.warn("resolvePairing failed", e);
-    return false;
+    const status = (e as { status?: number } | null)?.status;
+    return status && [400, 404, 410, 422].includes(status) ? false : "error";
   }
 }

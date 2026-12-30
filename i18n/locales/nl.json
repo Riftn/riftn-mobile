@@ -5031,6 +5031,8 @@
     "likesPrivateTitle": "Likes zijn privé"
   },
   "tv": {
+    "pairWaitToRetry": "Te veel pogingen. Wacht even.",
+    "pairCheckTv": "We konden de uitkomst niet bevestigen. Kijk eerst op je tv voordat je het opnieuw probeert.",
     "nowOn": "Nu op {{device}}",
     "tipNow": "Fooi",
     "sortAZ": "A tot Z",
