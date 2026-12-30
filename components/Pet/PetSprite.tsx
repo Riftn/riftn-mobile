@@ -7,10 +7,10 @@
  *
  * It looks the same in every theme: the pet is its creator's.
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
-import { useReducedMotion } from "react-native-reanimated";
+import Motion, { useAnimatedStyle, useReducedMotion } from "react-native-reanimated";
 import { optionalSkia } from "../../libs/skia";
 import { PET_STAGES, type PetColor, type PetLook, type PetMood, type PetStage } from "../../services/stream-pet.service";
 import type { PetLegs } from "./PetAlive";
@@ -61,6 +61,15 @@ function useLoop(duration: number, run: boolean) {
     return () => loop.stop();
   }, [v, duration, run]);
   return v;
+}
+
+/** The still picture can only flip; the moving one turns itself round. */
+function Turning({ legs, children }: { legs?: Props["legs"]; children: ReactNode }) {
+  return legs ? <Flipped legs={legs}>{children}</Flipped> : <>{children}</>;
+}
+function Flipped({ legs, children }: { legs: NonNullable<Props["legs"]>; children: ReactNode }) {
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleX: legs.value.turn }] }));
+  return <Motion.View style={[StyleSheet.absoluteFill, style]}>{children}</Motion.View>;
 }
 
 export default function PetSprite({ look, color, stage, mood, size = 96, chomp = 0, fit = false, alive = false, lookLeft = false, legs, tint }: Props) {
@@ -125,15 +134,17 @@ export default function PetSprite({ look, color, stage, mood, size = 96, chomp =
     <View style={{ width: size, height: size }} pointerEvents="none" testID={`pet-${look}-${PET_STAGES[index]}`}>
       <Animated.View style={bodyStyle}>
         <View style={[StyleSheet.absoluteFill, lookLeft && petFaces(look, index) > 0 ? { transform: [{ scaleX: -1 }] } : null]}>
-          <Image
-            source={petArt(look, color, index, badge ? "small" : asleep ? "asleep" : "full")}
-            style={[StyleSheet.absoluteFill, { opacity: moves && painted ? 0 : 1 }]}
-            contentFit="contain"
-            contentPosition="bottom"
-            cachePolicy="memory-disk"
-            tintColor={tint}
-            accessible={false}
-          />
+          <Turning legs={legs}>
+            <Image
+              source={petArt(look, color, index, badge ? "small" : asleep ? "asleep" : "full")}
+              style={[StyleSheet.absoluteFill, { opacity: moves && painted ? 0 : 1 }]}
+              contentFit="contain"
+              contentPosition="bottom"
+              cachePolicy="memory-disk"
+              tintColor={tint}
+              accessible={false}
+            />
+          </Turning>
           {moves && PetAlive ? <PetAlive look={look} color={color} stage={index} asleep={asleep} size={box} legs={legs} onPainted={setPainted} /> : null}
         </View>
       </Animated.View>

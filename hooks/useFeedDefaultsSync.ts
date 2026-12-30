@@ -9,13 +9,14 @@ import {
   feedDefaultsEvents,
 } from '../libs/feed-defaults';
 import { adoptAccountFeedPresets, feedPresetsCustoms, feedPresetsEvents } from '../libs/feed-presets';
+import { adoptAccountReadButton, onReadButtonPicked, readButtonCustoms } from '../libs/readButton';
 
 const logger = createLogger('FeedDefaults');
 const SAVE_DELAY_MS = 1500;
 
 /**
- * Carries the default feed tab and saved feed toggles (libs/feed-defaults)
- * between this device and the account, the way web's FeedDefaultsSync does.
+ * Carries the default feed tab, saved feed toggles (libs/feed-defaults) and the
+ * place of the "mark all read" button between this device and the account, the way web's FeedDefaultsSync does.
  * Mounted once by HomeScreen, which is always on the stack.
  *
  * `onAdopted` runs when the account's values replaced this device's, so Home
@@ -45,9 +46,10 @@ export function useFeedDefaultsSync(onAdopted: () => void) {
     adoptedFor.current = userKey;
     const { hasTab, hasToggles, changed } = adoptAccountFeedDefaults(customsRef.current);
     const presets = adoptAccountFeedPresets(customsRef.current);
+    const newReadButton = adoptAccountReadButton(customsRef.current);
     if (changed) onAdoptedRef.current();
     // Set on this device before the account had any: send them up.
-    if (!hasTab || !hasToggles || !presets.has) feedDefaultsEvents.emit();
+    if (!hasTab || !hasToggles || !presets.has || newReadButton) feedDefaultsEvents.emit();
   }, [isSignedIn, userKey, user]);
 
   // Changes out: debounced, merged over the latest customs.
@@ -65,7 +67,7 @@ export function useFeedDefaultsSync(onAdopted: () => void) {
         const core = res?.data?.result || res?.result;
         if (core?.customs && typeof core.customs === 'object') existing = { ...existing, ...core.customs };
       } catch { /* use the cached copy */ }
-      const next = { ...feedDefaultsCustoms(), ...feedPresetsCustoms() };
+      const next = { ...feedDefaultsCustoms(), ...feedPresetsCustoms(), ...readButtonCustoms() };
       if (Object.entries(next).every(([k, v]) => existing[k] === v)) return;
       const merged = { ...existing, ...next };
       try {
@@ -82,9 +84,11 @@ export function useFeedDefaultsSync(onAdopted: () => void) {
     };
     const unsubscribe = feedDefaultsEvents.subscribe(schedule);
     const unsubscribePresets = feedPresetsEvents.subscribe(schedule);
+    const unsubscribeReadButton = onReadButtonPicked(schedule);
     return () => {
       unsubscribe();
       unsubscribePresets();
+      unsubscribeReadButton();
       if (timer) { clearTimeout(timer); void save(); }
     };
   }, [isSignedIn, patchUser]);

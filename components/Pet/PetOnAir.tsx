@@ -252,11 +252,11 @@ export default function PetOnAir({ pet, queue, scale = 1, me, pose }: Props) {
     return { transform: [{ translateY: size * 0.42 }, { scale: bite }, { translateY: -size * 0.42 }] };
   }, [clock, kind, size, still]);
 
-  // The corner carries it along and up (the touch goes with it); it leans and turns here, and its shadow stays on the ground.
+  // The corner carries it along and up (the touch goes with it); it leans here (its painter turns it round), and its shadow stays on the ground.
   const body = useAnimatedStyle(() => {
-    const { turn, tilt } = pose.value;
+    const { tilt } = pose.value;
     return {
-      transform: [{ translateY: size / 2 }, { rotate: `${tilt}deg` }, { scaleX: turn }, { translateY: -size / 2 }],
+      transform: [{ translateY: size / 2 }, { rotate: `${tilt}deg` }, { translateY: -size / 2 }],
     };
   });
   const shadow = useAnimatedStyle(() => {
