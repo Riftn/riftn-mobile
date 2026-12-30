@@ -22,6 +22,7 @@ import ArcadeStreet from "../components/Arcade/ArcadeStreet";
 import ArcadeFilterSheet, { badgeUser, Ways, type ArcadeMaker } from "../components/Arcade/ArcadeFilterSheet";
 import NameBadge from "../components/common/NameBadge";
 import StreetWait from "../components/Arcade/StreetWait";
+import OriginalsLogo from "../components/games/OriginalsLogo";
 import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageEmpty, PageSection, SceneGlass } from "../components/page/PageKit";
@@ -49,7 +50,7 @@ import { useAppTheme } from '../context/ThemeContext';
 import { useRouteBusy } from '../context/RouteBusyContext';
 
 type CardGame = Pick<ArcadeGame, "slug" | "title" | "description" | "action" | "art" | "artAlt">
-  & Partial<Pick<ArcadeGame, "artTitled" | "brand">>;
+  & Partial<Pick<ArcadeGame, "artTitled" | "brand" | "creator">>;
 
 const GameCard = ({
   game,
@@ -111,6 +112,7 @@ const GameCard = ({
           {!!now && <Text style={styles.artNow} numberOfLines={1}>{now}</Text>}
         </View>
       </>}
+      {game.creator === "riftn" && <OriginalsLogo />}
     </View>
 
     <View style={[styles.cardBody, styles.fill]}>
