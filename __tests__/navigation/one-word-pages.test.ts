@@ -23,6 +23,7 @@ beforeEach(() => (emitProfileDeepLink as jest.Mock).mockClear());
 it.each([
   ['/live-studio', 'LiveStudio'],
   ['/week', 'MyWeek'],
+  ['/meet', 'MeetPeople'],
   ['/planned', 'Planned'],
   ['/playcoins', 'PlayCoins'],
   ['/fraction-earnings', 'FractionEarnings'],

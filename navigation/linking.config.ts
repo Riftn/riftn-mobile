@@ -436,6 +436,7 @@ export const DeepLinkPaths = {
   MODERATION: 'moderation',
   JACKPOT: 'christmasjackpot',
   BOTCHECK: 'botcheck',
+  MEET: 'meet',
   NFT_MARKET_PRO: 'nftmarket',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
@@ -734,6 +735,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           },
           [ScreenNames.Jackpot]: DeepLinkPaths.JACKPOT,
           [ScreenNames.BotCheck]: DeepLinkPaths.BOTCHECK,
+          [ScreenNames.MeetPeople]: DeepLinkPaths.MEET,
           [ScreenNames.Debates]: {
             path: DeepLinkPaths.DEBATES,
             parse: { debate: (debate: string) => debate },

@@ -126,6 +126,7 @@ export enum ScreenNames {
   Moderation = 'Moderation',
   Jackpot = 'Jackpot',
   BotCheck = 'BotCheck',
+  MeetPeople = 'MeetPeople',
   NftMarketPro = 'NftMarketPro',
   Spend = 'Spend',
   Chestard = 'Chestard',

@@ -100,5 +100,7 @@ export const chatBodyText = (message: {
 export const gifBox = (gif: ChatGif, maxWidth = 240, maxHeight = 240) => {
   const width = Math.min(maxWidth, gif.width ?? maxWidth);
   if (!gif.width || !gif.height) return { width, height: Math.min(maxHeight, 180) };
-  return { width, height: Math.min(maxHeight, (gif.height / gif.width) * width) };
+  // Too tall: narrower instead of cut off.
+  const fit = Math.min(1, maxHeight / ((gif.height / gif.width) * width));
+  return { width: width * fit, height: (gif.height / gif.width) * width * fit };
 };

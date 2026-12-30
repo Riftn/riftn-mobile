@@ -107,7 +107,7 @@ describe('gifBox', () => {
   });
 
   it('caps a tall gif instead of letting it run down the screen', () => {
-    expect(gifBox({ url: GIPHY, width: 100, height: 400 }).height).toBe(240);
+    expect(gifBox({ url: GIPHY, width: 100, height: 400 })).toEqual({ width: 60, height: 240 });
   });
 });
 

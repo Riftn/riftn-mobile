@@ -534,6 +534,11 @@ function AppNavigatorContent() {
           name={ScreenNames.BotCheck}
           getComponent={() => deferredScreen('../screens/BotCheckScreen#default', () => require("../screens/BotCheckScreen").default)}
         />
+        {/* riftn.com/meet: swipe through new members and suggested people. */}
+        <Stack.Screen
+          name={ScreenNames.MeetPeople}
+          getComponent={() => deferredScreen('../screens/MeetPeopleScreen#default', () => require("../screens/MeetPeopleScreen").default)}
+        />
         {/* riftn.com/nftmarket: the trader desk (rankings, live tape, sweep). */}
         <Stack.Screen
           name={ScreenNames.NftMarketPro}

@@ -250,6 +250,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "CalendarDays", labelKey: "planned.title", screen: ScreenNames.Planned, requiresAuth: true, searchOnly: true },
   { icon: "Tv", labelKey: "liveStudio.title", screen: ScreenNames.LiveStudio, requiresAuth: true, searchOnly: true },
   { icon: "ScanLine", labelKey: "botCheckPage.title", screen: ScreenNames.BotCheck, searchOnly: true },
+  { icon: "Users", labelKey: "meetPeople.title", screen: ScreenNames.MeetPeople, searchOnly: true },
   { icon: "ChartColumn", labelKey: "launchpad.title", screen: ScreenNames.Launchpad, storefrontHidden: true, searchOnly: true },
 ];
 
@@ -280,7 +281,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.migrate": "bridge", "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",
   "nav.blog": "email", "nav.premium": "boost", "nav.pricing": "buy",
   "top100.title": "trophy", "work.myBounties": "bounties", "buyCoins.title": "buy", "publicChat.title": "messages",
-  "planned.title": "events", "liveStudio.title": "live", "launchpad.title": "buy", "botCheckPage.title": "botcheck",
+  "planned.title": "events", "liveStudio.title": "live", "launchpad.title": "buy", "botCheckPage.title": "botcheck", "meetPeople.title": "communities",
 };
 
 /** What the themes layer hands us; null for system/minimal (dark glass). */
