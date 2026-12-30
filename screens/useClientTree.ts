@@ -4,7 +4,7 @@ import { canPreview, isReadmeOnly } from "./sourcePreview";
 export const clients = ["Web", "Mobile", "TV", "Xbox"] as const;
 export type Client = typeof clients[number];
 type Entry = { name: string; type: string; size: number };
-type View = { rows?: Entry[]; text?: string; notice?: string; error?: boolean };
+type View = { rows?: Entry[]; text?: string; blocked?: boolean; error?: boolean };
 
 export function useClientTree() {
   const [client, setClient] = useState<Client>("Web");
@@ -16,7 +16,7 @@ export function useClientTree() {
   const filename = path.map(item => encodeURIComponent(item.name)).join("/");
   const blocked = current?.type === "file" && !canPreview(filename, current.size);
   // A new path must never show the previous directory or file for one frame.
-  const view: View = blocked ? { notice: "Preview unavailable for this file type or size." }
+  const view: View = blocked ? { blocked: true }
     : loaded?.path === path && loaded.retry === retry ? loaded.view : {};
   useEffect(() => {
     if (blocked) return;

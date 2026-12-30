@@ -65,6 +65,12 @@ function PairTv({ linked }: { linked: string }) {
   const [lookupError, setLookupError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const answering = React.useRef(false);
+  const [decision, setDecision] = useState<boolean | null>(null);
+  const active = React.useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
 
   const complete = isCompletePairingCode(code);
 
@@ -104,10 +110,15 @@ function PairTv({ linked }: { linked: string }) {
     async (approve: boolean) => {
       if (answering.current) return;
       answering.current = true;
-      setBusy(true);
+      setDecision(approve);
       const ok = await resolvePairing(code, approve);
+      if (!active.current) return;
       answering.current = false;
-      setBusy(false);
+      setDecision(null);
+      if (ok === 'error') {
+        toastError(t('common.somethingWentWrong'));
+        return;
+      }
       if (!ok) {
         toastError(t('tv.pairCodeExpired'));
         setPhase('entry');
@@ -202,11 +213,12 @@ function PairTv({ linked }: { linked: string }) {
             <View style={{ gap: 12 }}>
               <KitButton
                 label={t('tv.pairApprove')}
-                icon={busy ? <ButtonLoader /> : undefined}
-                disabled={busy}
+                icon={decision === true ? <ButtonLoader /> : undefined}
+                disabled={decision !== null}
                 onPress={() => void answer(true)}
               />
-              <KitButton variant="quiet" label={t('tv.pairDeny')} disabled={busy} onPress={() => void answer(false)} />
+              <KitButton variant="quiet" label={t('tv.pairDeny')} icon={decision === false ? <ButtonLoader /> : undefined}
+                disabled={decision !== null} onPress={() => void answer(false)} />
             </View>
           </ScenePane>
         )}

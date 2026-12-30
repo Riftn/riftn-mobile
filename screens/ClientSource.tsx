@@ -44,6 +44,7 @@ export function ClientSource({ close }: { close: () => void }) {
           <View><PageTabs tabs={TABS} value={client} onChange={tree.select} /></View>
           <ScrollView key={client + JSON.stringify(path)} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 8, paddingBottom: 32 }}>
             {view.error ? <LoadErrorState art="features" gutter={12} onRetry={tree.retry} />
+              : view.rows?.length === 0 ? <Text style={[s.note, s.docs]}>{t('savedFolders.emptyFolder')}</Text>
               : view.rows ? <ScenePane gutter={12}>
                 {tree.docsOnly ? <Text style={[s.note, s.docs]}>{t('riftnDirectory.docs')}</Text> : null}
                 {view.rows.map((row, i) => <Pressable key={row.name} accessibilityRole="button" onPress={() => tree.open(row)}
@@ -53,7 +54,7 @@ export function ClientSource({ close }: { close: () => void }) {
                   {row.type === "dir" ? <Icon name="ChevronRight" size={16} color="#a1a1aa" /> : row.size > 0 ? <Text style={s.note}>{Math.ceil(row.size / 1024) + " KB"}</Text> : null}
                 </Pressable>)}
               </ScenePane>
-              : view.notice ? <Text style={[s.note, s.docs]}>{view.notice}</Text>
+              : view.blocked ? <Text style={[s.note, s.docs]}>{t('viralTemplates.previewUnavailable')}</Text>
               : view.text !== undefined ? <ScenePane gutter={12}><ScrollView horizontal><Text selectable style={s.code}>{view.text}</Text></ScrollView></ScenePane>
               : <PageContentSkeleton section={false} shape="controls" count={6} style={{ paddingHorizontal: 4, paddingVertical: 12 }} />}
           </ScrollView>

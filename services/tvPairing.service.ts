@@ -60,8 +60,8 @@ export async function lookupPairing(code: string): Promise<TvPairingTarget | nul
   }
 }
 
-/** Approve, or refuse. Returns false when the code has expired or been used. */
-export async function resolvePairing(code: string, approve: boolean): Promise<boolean> {
+/** Only a definitive code rejection can clear the pending device. */
+export async function resolvePairing(code: string, approve: boolean): Promise<boolean | "error"> {
   try {
     await apiClient.post(
       "/tv/pair/approve",
@@ -71,6 +71,7 @@ export async function resolvePairing(code: string, approve: boolean): Promise<bo
     return true;
   } catch (e) {
     log.warn("resolvePairing failed", e);
-    return false;
+    const status = (e as { status?: number } | null)?.status;
+    return status && [400, 404, 410, 422].includes(status) ? false : "error";
   }
 }

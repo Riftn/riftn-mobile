@@ -22,7 +22,7 @@ it('keeps blocked-file notices out of the code viewer and drops responses for th
     expect(result.current.docsOnly).toBe(false);
     expect(result.current.view.rows?.[0]?.name).toBe('Riftn.png');
     act(() => { result.current.open(result.current.view.rows![0]); });
-    expect(result.current.view.notice).toBeTruthy();
+    expect(result.current.view.blocked).toBe(true);
     expect(result.current.view.text).toBeUndefined();
     expect(result.current.view.rows).toBeUndefined();
     expect(calls.some(url => url.includes('/raw/'))).toBe(false);

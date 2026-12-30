@@ -34,8 +34,23 @@ jest.mock('../../services/tvPairing.service', () => ({
 }));
 
 import SignInTvScreen from '../../screens/SignInTvScreen';
+import { resolvePairing } from '../../services/tvPairing.service';
 
 beforeEach(() => { mockLookup.mockReset(); mockRoute.params = undefined; });
+
+it('keeps the same TV on screen after a refusal loses its response', async () => {
+  mockRoute.params = { code: 'abcd1234' };
+  mockLookup.mockResolvedValue({ deviceName: 'Xbox', expiresAt: '' });
+  const answer = resolvePairing as jest.Mock;
+  answer.mockResolvedValueOnce('error').mockResolvedValueOnce(true);
+  const view = render(<SignInTvScreen />);
+  await view.findByText('Xbox');
+  await act(async () => { fireEvent.press(view.getByText('tv.pairDeny')); });
+  expect(view.getByText('Xbox')).toBeTruthy();
+  await act(async () => { fireEvent.press(view.getByText('tv.pairDeny')); });
+  expect(answer).toHaveBeenNthCalledWith(2, 'ABCD-1234', false);
+  expect(view.queryByText('Xbox')).toBeNull();
+});
 
 it('looks up the code the TV link brought along', async () => {
   mockRoute.params = { code: 'abcd1234' };
