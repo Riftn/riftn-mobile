@@ -88,17 +88,6 @@ export interface NFTMetadataLike {
   [key: string]: any; // allow forward compatibility
 }
 
-// (Deprecated) Kept for backward compatibility types only. No longer used externally.
-export interface GetStreamAccessParamsLegacy {
-  nftMetadata: NFTMetadataLike | null | undefined;
-  userInfo: UserInfoLite | null;
-  chainId: number;
-  supportedTokens: SupportedToken[];
-  supportedTokensForLockContent: SupportedToken[];
-  defaultChainId: number;
-  defaultTokenSymbol: string;
-}
-
 export interface StreamAccessResult {
   streamStatus: StreamStatus | null;
   lockTokenWithLockContent: SupportedToken | null;

@@ -72,7 +72,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="80%" blurIntensity={50}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="80%">
       <View style={[{ paddingHorizontal: 16, paddingBottom: 24 }, rootStyle]}>
         <View style={{ alignItems: "center", paddingTop: 12, paddingBottom: 6 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />

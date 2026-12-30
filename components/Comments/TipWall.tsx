@@ -183,7 +183,7 @@ function TipWall({ postTotal, rows, openId, landedId, onToggle }: TipWallProps) 
         {totalView}
         <Icon name="ChevronRight" size={16} color="#8B8D90" />
       </Pressable>
-      <GlassModal visible={listOpen} onClose={() => setListOpen(false)} presentation="bottom" maxHeight="75%" blurIntensity={40}>
+      <GlassModal visible={listOpen} onClose={() => setListOpen(false)} presentation="bottom" maxHeight="75%">
         <View style={styles.sheetHead}>
           <Text style={[styles.sheetTitle, { color: colors.foreground }]}>{tippers}</Text>
           {totalView}

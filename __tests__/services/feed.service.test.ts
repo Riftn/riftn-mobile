@@ -59,13 +59,20 @@ describe('services/feed.service', () => {
 
   describe('savePost', () => {
     it('sends tokenId as number', async () => {
-      mockPost.mockResolvedValueOnce({ result: { saved: true } });
-      await savePost(42, '0xabc');
+      mockPost.mockResolvedValueOnce({ status: 'success', saved: true });
+      await savePost(42, true);
 
       const [endpoint, body] = mockPost.mock.calls[0];
       expect(endpoint).toBe('/savePost');
       expect(body.tokenId).toBe(42);
-      expect(body.address).toBe('0xabc');
+      expect(body).toEqual({ tokenId: 42, saved: true });
+    });
+
+    it('rejects a soft failure or the opposite state', async () => {
+      mockPost.mockResolvedValueOnce({ status: 'error', message: 'User not found' });
+      await expect(savePost(42, true)).rejects.toThrow();
+      mockPost.mockResolvedValueOnce({ status: 'success', saved: true });
+      await expect(savePost(42, false)).rejects.toThrow();
     });
 
     it('throws for null tokenId', async () => {

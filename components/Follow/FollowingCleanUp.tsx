@@ -125,7 +125,7 @@ export function CleanUpBar({ cleanUp, total }: { cleanUp: CleanUp; total: number
           style={{ flex: 1.4 }}
         />
       </View>
-      <GlassModal visible={asking} onClose={() => setAsking(false)} presentation="center" maxHeight="40%" blurIntensity={50}>
+      <GlassModal visible={asking} onClose={() => setAsking(false)} presentation="center" maxHeight="40%">
         <View className="px-5 py-6 items-center">
           <Text className="text-white text-lg font-semibold text-center mb-6">
             {t("network.unfollowMany", { count, n: formatCount(count) })}

@@ -132,7 +132,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
   if (!openedOnce) return null;
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="85%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="85%">
       <View className="px-4 pt-4">
         <Text className="text-white font-bold text-lg">{t('keywordFilters.title')}</Text>
         <Text className="text-theme-neutrals-400 text-xs mt-1">{t('keywordFilters.description')}</Text>

@@ -133,7 +133,7 @@ export default function ShopSheet({
     );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" blurIntensity={40}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%">
       <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
         <Text className="flex-1 text-white text-lg font-bold">{t("upload.shop")}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("common.close")} onPress={onClose} activeOpacity={0.7} hitSlop={10}>

@@ -836,7 +836,6 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
         onClose={handleClose}
         yieldToWalletUnlock={false}
         presentation="bottom"
-        blurIntensity={50}
         maxHeight="92%"
         // This sheet sits between a finished identity sign-in and the app, so
         // a stray tap on the dim backdrop, a swipe or an edge-swipe must not

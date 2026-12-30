@@ -66,7 +66,7 @@ export default function ShippedFeatureNotice() {
   };
 
   return (
-    <GlassModal visible={show} onClose={dismiss} presentation="center" blurIntensity={40}>
+    <GlassModal visible={show} onClose={dismiss} presentation="center">
       <View className="px-4 pt-4 pb-4" style={themeVars}>
         <View className="flex-row items-start" style={{ gap: 12 }}>
           <Text className="font-bold text-lg flex-1" style={{ color: ink }}>

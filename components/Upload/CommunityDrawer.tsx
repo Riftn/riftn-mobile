@@ -110,7 +110,6 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
       onClose={onClose}
       presentation="bottom" dragFromContent
       maxHeight="65%"
-      blurIntensity={40}
     >
       <View style={{ maxHeight: drawerHeight, flexShrink: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
