@@ -21644,6 +21644,7 @@
     }
   },
   "collect": {
+    "fullNft": "NFT كامل",
     "editionSummary": "{{copies}} نسخة · {{royalty}} عند إعادة البيع",
     "removeFileAsk": "إزالة هذا الملف؟",
     "editionTitle": "النسخ والعوائد",

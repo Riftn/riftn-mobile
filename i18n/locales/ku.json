@@ -20094,6 +20094,7 @@
     }
   },
   "collect": {
+    "fullNft": "NFT-ya tevahî",
     "editionSummary": "{{copies}} nusxe · {{royalty}} ji firotina nû",
     "editionTitle": "Nusxe û xelatên mafên nivîskar",
     "copiesLabel": "Çend nusxe",
