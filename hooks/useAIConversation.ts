@@ -811,6 +811,7 @@ export function useAIConversation(userId: string, surface = 'assistant') {
     historyFailed,
     restoring,
     startNewConversation,
+    isStale: draftSession.isStale,
     appendLocalMessage,
     loadConversation,
     saveMessage,
