@@ -35,6 +35,7 @@ jest.mock('react-native-reanimated', () => ({
   useSharedValue: (value: number) => jest.requireActual('react').useRef({ value }).current,
   useScrollOffset: (_ref: unknown, offset: { value: number }) => { mockScroll = offset; },
   runOnJS: (fn: unknown) => fn,
+  runOnUI: (fn: unknown) => fn,
   cancelAnimation: jest.fn(),
   withSpring: (value: number) => value,
   withTiming: (value: number, _options: unknown, finish?: (done: boolean) => void) => {
@@ -173,7 +174,9 @@ it('tracks the first movement on any row of a scrollable drawer and closes on a 
   expect(screen.UNSAFE_getByType(ScrollView).props.keyboardShouldPersistTaps).toBe('handled');
   const { pan, offset, begin, move, end } = panel(screen);
   expect(pan.hitSlop).toBeUndefined();
-  expect(pan.failOffsetX).toEqual([-9, 9]);
+  expect(pan.failOffsetX).toEqual([-14, 14]);
+  // A tap on the X that slips a few points stays a tap.
+  expect(pan.activeOffsetY).toBe(8);
   expect(pan.failOffsetY).toBe(-5);
   expect(pan.maxPointers).toBe(1);
   begin();
@@ -420,4 +423,49 @@ it('draws nothing until it is first opened, then stays mounted through its close
 
   screen.rerender(<GlassModal visible={false} onClose={jest.fn()}><View testID="sheet-content" /></GlassModal>);
   expect(screen.UNSAFE_getByType('Modal' as any).props.visible).toBe(false);
+});
+
+it.each(['ios', 'android'])('sends a pulled drawer off by itself on %s, and never back up while it leaves', (os) => {
+  const platform = jest.requireMock('react-native').Platform;
+  platform.OS = os;
+  try {
+    const { act } = jest.requireActual('@testing-library/react-native');
+    const sheet = (visible: boolean, onClose = jest.fn()) => <GlassModal visible={visible} presentation="bottom" scrollable onClose={onClose}><View /></GlassModal>;
+    const close = jest.fn();
+    const screen = render(sheet(true, close));
+    const box = screen.UNSAFE_getByType(DraggableSheet);
+    act(() => box.props.onLayout({ nativeEvent: { layout: { height: 600 } } }));
+    const { offset, begin, move, end } = panel(screen);
+    begin();
+    move(120);
+    end();
+    // On its way before the screen behind has answered.
+    expect(offset.value).toBe(600);
+    expect(close).toHaveBeenCalledTimes(1);
+    screen.rerender(sheet(false));
+    expect(offset.value).toBe(600);
+    act(() => mockFinish?.(true));
+    screen.rerender(sheet(true));
+    if (os === 'ios') expect(offset.value).toBe(0);
+    screen.unmount();
+  } finally {
+    platform.OS = 'ios';
+  }
+});
+
+it('brings a pulled drawer back when the screen keeps it open', () => {
+  jest.useFakeTimers();
+  try {
+    const screen = render(<GlassModal visible presentation="bottom" scrollable onClose={jest.fn()}><View /></GlassModal>);
+    screen.UNSAFE_getByType(DraggableSheet).props.onLayout({ nativeEvent: { layout: { height: 600 } } });
+    const { offset, begin, move, end } = panel(screen);
+    begin();
+    move(120);
+    end();
+    expect(offset.value).toBe(600);
+    jest.advanceTimersByTime(60);
+    expect(offset.value).toBe(0);
+  } finally {
+    jest.useRealTimers();
+  }
 });

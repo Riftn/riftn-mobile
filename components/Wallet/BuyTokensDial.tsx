@@ -126,8 +126,9 @@ export function BuyTokensDial({ packs, value, onChange, owned, balance, price, p
   }
   // Touches are measured on a box 22 wider at each end than the rail.
   const slide = (x: number) => pick(stopAt(x - 22, width - 44, packs.length, I18nManager.isRTL));
+  // A pull down that starts here belongs to the drawer.
   const gesture = Gesture.Exclusive(
-    Gesture.Pan().runOnJS(true).activeOffsetX([-4, 4]).failOffsetY([-12, 12]).onUpdate(event => slide(event.x)),
+    Gesture.Pan().runOnJS(true).activeOffsetX([-8, 8]).failOffsetY([-8, 8]).onUpdate(event => slide(event.x)),
     Gesture.Tap().runOnJS(true).onEnd(event => slide(event.x)),
   );
   const round = colors.isMinimal ? 0 : 999;

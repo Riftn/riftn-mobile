@@ -30,10 +30,11 @@ const WEB_LADDER: Array<[string, number, string]> = [
   ["crown", 50_000, "Crown"],
   ["bouquet", 25_000, "Bouquet of Flowers"],
   ["chocolate", 10_000, "Box of Chocolate"],
+  ["applause", 2_000, "Applause"],
   ["heart", 1_000, "Love Heart"],
   ["rocket", 900, "Rockets"],
   ["posy", 800, "Butterfly"],
-  ["applause", 700, "Applause"],
+  ["clover", 700, "Clovers"],
   ["planet", 600, "Planets"],
   ["earth", 500, "Earth"],
   ["maple", 400, "Maple Leaves"],
@@ -47,12 +48,14 @@ describe("gift tiers", () => {
     expect(GIFT_TIERS.map((t) => [t.key, t.min, t.name])).toEqual(WEB_LADDER);
   });
 
-  it("still knows a clover sent before applause took its place", () => {
-    expect(tierFromGift({ amount: 700, selectedTier: "Clovers" }).key).toBe("applause");
+  it("keeps the clover at 700, and an applause sent while it cost 700", () => {
+    expect(tierFromGift({ amount: 700, selectedTier: "Clovers" }).key).toBe("clover");
+    expect(tierFromGift({ amount: 700, selectedTier: "Applause" }).key).toBe("applause");
   });
 
   it("puts an amount on the rung it bought", () => {
-    expect(tierFromAmount(9_999).key).toBe("heart");
+    expect(tierFromAmount(1_999).key).toBe("heart");
+    expect(tierFromAmount(9_999).key).toBe("applause");
     expect(tierFromAmount(10_000).key).toBe("chocolate");
     expect(tierFromAmount(75_000).key).toBe("champagne");
     expect(tierFromAmount(250_000).key).toBe("supercar");

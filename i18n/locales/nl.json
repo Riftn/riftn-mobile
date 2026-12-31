@@ -11080,6 +11080,7 @@
       "earth": "De aarde",
       "planet": "Planeten",
       "applause": "Applaus",
+      "clover": "Klavertjes",
       "posy": "Vlinder",
       "rocket": "Raketten",
       "heart": "Liefdeshart",
@@ -11100,6 +11101,7 @@
     },
     "tierDesc": {
       "small": "Vliegt omhoog vanaf de hartknop.",
+      "applause": "Een publiek steekt onderin de handen op en klapt.",
       "heart": "Harten zweven omhoog in de hoek van de stream.",
       "chocolate": "Een doos chocolade tuimelt omhoog op het scherm.",
       "bouquet": "Een boeket barst open in de hoek.",

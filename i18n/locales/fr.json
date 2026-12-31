@@ -11129,6 +11129,7 @@
       "earth": "La Terre",
       "planet": "Planètes",
       "applause": "Applaudissements",
+      "clover": "Trèfles",
       "posy": "Papillon",
       "rocket": "Fusées",
       "heart": "Cœur d'amour",
@@ -11149,6 +11150,7 @@
     },
     "tierDesc": {
       "small": "S'envole depuis le bouton cœur.",
+      "applause": "Un public lève les mains en bas et applaudit.",
       "heart": "Des cœurs flottent dans le coin du stream.",
       "chocolate": "Une boîte de chocolats dégringole sur l'écran.",
       "bouquet": "Un bouquet éclate dans le coin.",

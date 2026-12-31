@@ -2,13 +2,15 @@ import React, { createContext, forwardRef, useContext, useEffect, useImperativeH
 import { ScrollView, type ScrollViewProps } from "react-native";
 import { Gesture, GestureDetector, type NativeGesture } from "react-native-gesture-handler";
 import Animated, {
-  runOnJS, useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue,
-  withSpring, type SharedValue,
+  Easing, runOnJS, useAnimatedRef, useAnimatedStyle, useScrollOffset, useSharedValue,
+  withSpring, withTiming, type SharedValue,
 } from "react-native-reanimated";
-import { SNAP_SPRING } from "../../theme/motion";
+import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { OnPane } from "../../libs/jsx/pane";
 
 type SheetList = { native: NativeGesture; y: SharedValue<number> };
+/** A finger drifts a few points during a tap. Less than this stays a tap, so an X still closes. */
+const SLIP = 8;
 const ListContext = createContext<SheetList | null>(null);
 
 // Track the native scroller without replacing a virtualized list's onScroll.
@@ -47,10 +49,16 @@ type Props = React.ComponentProps<typeof Animated.View> & {
   // Handoff is reserved for lists that explicitly continue pulling past zero.
   dragArea?: "panel" | "header" | "handoff";
   headerHeight?: number;
+  /**
+   * How far down is off the screen. Let go past the closing point and the sheet
+   * leaves from there at once, without waiting for the page behind to answer.
+   * Only for an owner that brings `offset` back when it stays open.
+   */
+  leaveTo?: SharedValue<number>;
 };
 
 export default function DraggableSheet({
-  onPullClose, offset, enabled = true, dragArea = "panel", headerHeight = 0,
+  onPullClose, offset, enabled = true, dragArea = "panel", headerHeight = 0, leaveTo,
   style, children, ...props
 }: Props) {
   const ownY = useSharedValue(0);
@@ -69,9 +77,9 @@ export default function DraggableSheet({
     const gesture = Gesture.Pan()
       .enabled(enabled)
       .maxPointers(1)
-      .activeOffsetY(4)
+      .activeOffsetY(SLIP)
       .failOffsetY(-5)
-      .failOffsetX([-9, 9])
+      .failOffsetX([-14, 14])
       .simultaneousWithExternalGesture(list.native)
       .onBegin((event) => {
         origin.value = event.absoluteY;
@@ -101,6 +109,9 @@ export default function DraggableSheet({
         const distance = y.value - base.value;
         if (success && event.velocityY > -500 &&
             (distance >= 76 || (distance >= 18 && event.velocityY >= 550))) {
+          if (leaveTo && leaveTo.value > y.value) {
+            y.value = withTiming(leaveTo.value, { duration: MOTION.close, easing: Easing.out(Easing.quad) });
+          }
           runOnJS(close)();
         } else {
           y.value = withSpring(0, SNAP_SPRING);
@@ -109,7 +120,7 @@ export default function DraggableSheet({
     // A geometric hit area leaves header buttons tappable without an overlay.
     if (dragArea === "header") gesture.hitSlop({ top: 0, height: 64 });
     return gesture;
-  }, [enabled, list, origin, fromHeader, headerHeight, pulling, scrollY, base, y, dragArea, close]);
+  }, [enabled, list, origin, fromHeader, headerHeight, pulling, scrollY, base, y, dragArea, close, leaveTo]);
 
   const motion = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   return (
