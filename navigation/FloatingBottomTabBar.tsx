@@ -184,10 +184,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Blog", labelKey: "nav.blog", url: `${WEBSITE_LINK}/docs/blog` },
   { icon: "Briefcase", labelKey: "nav.careers", screen: ScreenNames.Careers },
   { icon: "Star", labelKey: "nav.creators", screen: ScreenNames.Creators },
-  { icon: "ArrowDownToLine", labelKey: "nav.converter", screen: ScreenNames.Converter },
-  // The converter's batch twin. Sits next to it because a creator who finds
-  // one wants the other: one link, or the whole back catalogue.
-  { icon: "FolderInput", labelKey: "nav.migrate", screen: ScreenNames.Migrate },
+  { icon: "ArrowDownToLine", labelKey: "converter.import", screen: ScreenNames.Converter },
   { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare },
   { icon: "Gamepad2", labelKey: "nav.arcade", screen: ScreenNames.Arcade },

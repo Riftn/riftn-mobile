@@ -231,8 +231,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // Play coins only (SillyCoin, StreamWich, PlayCoins), kept apart from the real wallet.
   { icon: "Coins", labelKey: "nav.playcoins", screen: ScreenNames.PlayCoins },
   // The third-party mini app store has its own storefront review pending.
-  { icon: "ArrowDownToLine", labelKey: "nav.converter", screen: ScreenNames.Converter, requiresAuth: true, storefrontHidden: true },
-  { icon: "FolderInput", labelKey: "nav.migrate", screen: ScreenNames.Migrate, storefrontHidden: true },
+  { icon: "ArrowDownToLine", labelKey: "converter.import", screen: ScreenNames.Converter, requiresAuth: true, storefrontHidden: true },
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare, storefrontHidden: true },
   { icon: "Map", labelKey: "nav.guide", screen: ScreenNames.Guide },
   { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
@@ -277,8 +276,8 @@ const ICON_KEYS: Record<string, string> = {
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
   "ads.advertiseTitle": "ads", "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary",
   "nav.wallet": "buy", "creatorPacks.title": "images", "nav.affiliate": "subscriptions",
-  "nav.creators": "subscriptions", "nav.agents": "assistant", "nav.converter": "videos",
-  "nav.migrate": "bridge", "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",
+  "nav.creators": "subscriptions", "nav.agents": "assistant", "converter.import": "videos",
+  "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",
   "nav.blog": "email", "nav.premium": "boost", "nav.pricing": "buy",
   "top100.title": "trophy", "work.myBounties": "bounties", "buyCoins.title": "buy", "publicChat.title": "messages",
   "planned.title": "events", "liveStudio.title": "live", "launchpad.title": "buy", "botCheckPage.title": "botcheck", "meetPeople.title": "communities",
