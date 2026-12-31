@@ -83,6 +83,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
   const createListing = useCreateListing();
   // "Give away free" lists at price 0: people claim, you approve each one.
   const [free, setFree] = useState(false);
+  const [maxEach, setMaxEach] = useState("");
   // "Whole post": all 1,000 fractions as one lot, fixed price or auction.
   const [whole, setWhole] = useState(false);
   // "Send to a member": hands the same post over to the send sheet, which
@@ -120,6 +121,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
     setQuantity(sellable > 0 ? Math.max(1, Math.floor(sellable / 10)) : 0);
     setPrice(floorPrice ? String(floorPrice) : "");
     setFree(false);
+    setMaxEach("");
     setWhole(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target?.tokenId, balance === undefined]);
@@ -141,6 +143,7 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
         pricePerFraction: prc,
         chainId: target.chainId,
         post: target.post,
+        maxPerPerson: free ? parseInt(maxEach, 10) || undefined : undefined,
       })
       .catch(() => null);
     if (!result) return;
@@ -264,6 +267,15 @@ const SellFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
               ) : null
             }
           />
+          )}
+
+          {free && (
+            <NumberField
+              label={t("fractions.maxPerPerson")}
+              value={maxEach}
+              onChange={(v) => setMaxEach(v.replace(/\D/g, "").slice(0, 4))}
+              placeholder={t("fractions.noMax")}
+            />
           )}
 
           <Panel>

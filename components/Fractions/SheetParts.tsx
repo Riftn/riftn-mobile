@@ -156,7 +156,8 @@ export const NumberField: React.FC<{
   unit?: React.ReactNode;
   decimal?: boolean;
   right?: React.ReactNode;
-}> = ({ label, value, onChange, unit, decimal, right }) => (
+  placeholder?: string;
+}> = ({ label, value, onChange, unit, decimal, right, placeholder }) => (
   <View style={styles.field}>
     <View style={styles.qtyHead}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -167,8 +168,8 @@ export const NumberField: React.FC<{
         value={value}
         onChangeText={(txt) => onChange(decimal ? txt.replace(",", ".").replace(/[^\d.]/g, "") : txt.replace(/[^\d]/g, ""))}
         keyboardType={decimal ? "decimal-pad" : "number-pad"}
-        placeholder={decimal ? "0.00" : "0"}
-        placeholderTextColor="#52525B"
+        placeholder={placeholder ?? (decimal ? "0.00" : "0")}
+        placeholderTextColor={placeholder ? "#A1A1AA" : "#52525B"}
         style={styles.input}
         accessibilityLabel={label}
       />

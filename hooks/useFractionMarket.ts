@@ -89,6 +89,8 @@ export interface FractionListing {
   post_type: string | null;
   creator_address: string | null;
   creator_username: string | null;
+  /** Free giveaways: the most one person can claim. */
+  max_per_person?: number | null;
 }
 
 // A fully reserved listing can still be active while the trade settles.
