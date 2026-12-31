@@ -1,8 +1,8 @@
 /**
  * Settings > Privacy > Account security > Linked wallets.
  *
- * Wallets kept somewhere else whose tokens count for the person's leaderboard
- * place and badge. Nothing moves, and only they see which wallets. Same steps
+ * Wallets kept somewhere else that share the account's Token balance: each one
+ * shows and spends the same total. Only the person sees which wallets. Same steps
  * and words as the website's LinkedWalletsSettings.
  */
 import React, { useState } from 'react';
@@ -62,6 +62,7 @@ export default function LinkedWalletsRow() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const balance = data?.balance ?? data?.total ?? 0;
   const go = (next: Step) => { setStep(next); setError(''); };
   const show = () => {
     if (failed) { void refetch(); return; }
@@ -77,11 +78,11 @@ export default function LinkedWalletsRow() {
   };
   const added = (next: LinkedWallets) => {
     queryClient.setQueryData(key, next);
-    toastSuccess(t('linkedWallets.added', 'Wallet linked. It counts in {{hours}} hours', { hours: next.waitDays * 24 }));
+    toastSuccess(t('linkedWallets.sharedAdded', 'Wallet linked. It shares your balance now'));
     go('home');
   };
 
-  const note = (row: LinkedWallet) => ({
+  const note = (row: LinkedWallet) => row.shared ? t('linkedWallets.shares', 'Shares this balance') : ({
     counting: t('linkedWallets.counting', 'Counting since {{date}}', { date: day(row.countsFrom) }),
     waiting: t('linkedWallets.waiting', 'Counts from {{date}}', { date: day(row.countsFrom) }),
     has_account: t('linkedWallets.hasAccount', 'Not counted. It has its own Riftn account'),
@@ -98,14 +99,14 @@ export default function LinkedWalletsRow() {
     body = (
       <>
         <View>
-          <Text style={s.total}>{formatCount(data.total)}</Text>
-          <Text style={[s.muted, s.center]}>{t('linkedWallets.total', 'Tokens for your rank and badge')}</Text>
+          <Text style={s.total}>{formatCount(balance)}</Text>
+          <Text style={[s.muted, s.center]}>{t('linkedWallets.sharedTotal', 'Tokens, one balance for every linked wallet')}</Text>
         </View>
         <View>
-          <Line name={t('linkedWallets.own', 'Your Riftn account')} note={t('linkedWallets.always', 'Always counts')} amount={data.own} />
+          <Line name={t('linkedWallets.own', 'Your Riftn account')} note={t('linkedWallets.holds', 'Holds the balance')} amount={balance} />
           {data.wallets.map(row => (
             <View key={row.wallet} style={s.divided}>
-              <Line name={shortAddress(row.wallet)} note={note(row)} amount={row.tokens} off={row.state !== 'counting'} onPress={() => { setPicked(row); go('unlink'); }} />
+              <Line name={shortAddress(row.wallet)} note={note(row)} amount={row.shared ? balance : row.tokens} off={!row.shared} onPress={() => { setPicked(row); go('unlink'); }} />
             </View>
           ))}
           <View style={[s.line, s.divided]}>
@@ -121,13 +122,13 @@ export default function LinkedWalletsRow() {
         {!full && (
           <KitButton variant="quiet" disabled={busy} label={data.wallets.length ? t('linkedWallets.another', 'Link another wallet') : t('linkedWallets.first', 'Link a wallet')} onPress={() => go('link')} />
         )}
-        <Small>{t('linkedWallets.rules', 'A new wallet counts after {{hours}} hours, and only on one profile. Up to {{limit}} wallets.', { hours: data.waitDays * 24, limit: data.limit })}</Small>
+        <Small>{t('linkedWallets.sharedRules', 'Spend from any of them and it comes off this balance. Up to {{limit}} wallets, each on one profile.', { limit: data.limit })}</Small>
       </>
     );
   } else if (data && step === 'link') {
     body = (
       <>
-        <Body>{t('linkedWallets.intro', 'Sign a message to show the wallet is yours. It’s free and your tokens stay where they are.')}</Body>
+        <Body>{t('linkedWallets.sharedIntro', 'Sign a free message to show the wallet is yours. Its Tokens join this account’s balance, and either can spend them.')}</Body>
         <OutsideWalletProof purpose="count" onProof={async proof => added(await LinkedWalletService.add(proof))} />
         <Small>{t('linkedWallets.privacy', 'Others see how many wallets you linked, never which ones.')}</Small>
         {back}
@@ -137,7 +138,7 @@ export default function LinkedWalletsRow() {
     body = (
       <>
         <View style={s.box}><Text selectable style={s.mono}>{picked.wallet}</Text></View>
-        <Body>{t('linkedWallets.unlinkBody', 'It stops counting right away. To use it on another profile you’ll wait {{days}} days.', { days: data.cooldownDays })}</Body>
+        <Body>{t('linkedWallets.sharedUnlink', 'It stops sharing right away, and the Tokens stay in this account. To use it on another profile you’ll wait {{days}} days.', { days: data.cooldownDays })}</Body>
         <Problem>{error}</Problem>
         <Danger label={t('coldWallet.unlink')} busy={busy} onPress={() => { void act(async () => { queryClient.setQueryData(key, await LinkedWalletService.remove(picked.wallet)); go('home'); }); }} />
         {back}
@@ -151,8 +152,8 @@ export default function LinkedWalletsRow() {
         icon="Wallet"
         label={t('linkedWallets.title', 'Linked wallets')}
         description={failed ? t('coldWallet.loadFailed', 'Couldn’t load this. Try again.')
-          : data?.wallets.length ? t('linkedWallets.rowTotal', '{{amount}} tokens for your rank and badge', { amount: formatCount(data.total) })
-          : t('linkedWallets.rowDesc', 'Count tokens you keep in other wallets for your leaderboard rank and badge.')}
+          : data?.wallets.length ? t('linkedWallets.sharedRow', '{{amount}} Tokens, shared by your linked wallets', { amount: formatCount(balance) })
+          : t('linkedWallets.sharedDesc', 'Share one Token balance with your other wallets.')}
         onPress={show}
       />
       <GlassModal visible={open} onClose={close} onBack={data && step !== 'home' ? () => go('home') : undefined} presentation="bottom" maxHeight="92%" scrollable dismissible={!busy}>

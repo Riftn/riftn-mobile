@@ -1011,6 +1011,8 @@
     "undo": "Ongedaan maken"
   },
   "chatBackground": {
+    "lines": "Fijne lijnen",
+    "landscapes": "Landschappen",
     "menu": "Achtergrond",
     "title": "Chatachtergrond",
     "onlyYou": "Alleen jij ziet hem. Elke chat houdt zijn eigen.",
@@ -7689,6 +7691,12 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "topOnline": "Beste online spelers",
+    "bestScore": "Hoogste scores",
+    "mostWins": "Meeste overwinningen",
+    "mostTime": "Meeste speeltijd",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Log in om je score te bewaren",
     "lobbyLabel": "Lobby",
     "leaveTitle": "{{title}} verlaten?",
     "manageGames": "Mijn games beheren",
@@ -10816,6 +10824,17 @@
     "discordOptional": "Discord (optioneel)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migreren vanuit DeSo",
+      "web": "Opent de beveiligde webimporteur.",
+      "error": "De DeSo-importeur kon niet worden geopend.",
+      "hosted": "Gehost op DeSo",
+      "original": "Oorspronkelijk DeSo-bericht",
+      "showMedia": "Oorspronkelijke media tonen",
+      "fallback": "Als de media hier niet afspelen, open dan het oorspronkelijke bericht.",
+      "linkOnly": "Sommige media zijn alleen beschikbaar in het oorspronkelijke bericht.",
+      "playSource": "Afspelen bij oorspronkelijke host"
+    },
     "flatIntro": "Elke video kost evenveel, hoeveel je er ook meebrengt.",
     "flatIntroShort": "Elke video kost evenveel, hoeveel je er ook meebrengt. Je ziet de exacte prijs voordat je betaalt.",
     "flatNote": "Je betaalt één keer in tokens voordat het begint. Kan een video niet worden geïmporteerd, dan krijg je dat deel terug als tegoed.",
@@ -19071,6 +19090,7 @@
       "name": "Naam",
       "when": "Wanneer",
       "then": "Dan",
+      "maxAmount": "Grootste tip (tokens), 0 voor geen limiet",
       "minAmount": "Kleinste tip (tokens)",
       "command": "Opdracht",
       "keyword": "Woord of zin",
@@ -19113,9 +19133,11 @@
         "webhook": "Naar een webhook sturen"
       },
       "summary": {
+        "tipRange": "Tip van {{min}} tot {{max}} tokens",
         "tip": "Tip van {{amount}} tokens of meer"
       },
       "presets": {
+        "tipReply": "Reageer op tips per bedrag",
         "blank": "Blanco regel",
         "readChat": "Chat hardop voorlezen",
         "bigTip": "Luchthoorn voor grote tips",
@@ -19123,6 +19145,7 @@
         "command": "Chatopdracht"
       },
       "presetHints": {
+        "tipReply": "Plaatst je eigen bericht in de chat voor tips binnen een bereik",
         "blank": "Begin met niets",
         "readChat": "Leest de berichten van je volgers hardop voor, één per kijker per 30 seconden",
         "bigTip": "Speelt een luchthoorn en toont een melding bij fooien van 100.000 tokens of meer",
@@ -19130,6 +19153,7 @@
         "command": "Beantwoordt een !-opdracht in je chat"
       },
       "presetText": {
+        "tipReply": "Bedankt voor de {amount} tokens, {name}!",
         "readChat": "{name} zegt {message}",
         "bigTip": "{name} verzonden {amount} tokens!",
         "thankFollowers": "Bedankt voor het volgen, {name}!",
@@ -20337,6 +20361,16 @@
     "viewMoment": "Story bekijken"
   },
   "linkedWallets": {
+    "sharedDesc": "Deel één Token-saldo met je andere wallets.",
+    "sharedRow": "{{amount}} Tokens, gedeeld door je gekoppelde wallets",
+    "sharedTotal": "Tokens, één saldo voor elke gekoppelde wallet",
+    "holds": "Bewaart het saldo",
+    "shares": "Deelt dit saldo",
+    "sharedRules": "Geef uit vanaf een van de wallets en het gaat van dit saldo af. Tot {{limit}} wallets, elk op één profiel.",
+    "sharedIntro": "Onderteken een gratis bericht om te laten zien dat de wallet van jou is. De Tokens komen bij het saldo van dit account, en beide kunnen ze uitgeven.",
+    "sharedAdded": "Wallet gekoppeld. Hij deelt nu je saldo",
+    "sharedUnlink": "Delen stopt meteen en de Tokens blijven in dit account. Om hem op een ander profiel te gebruiken wacht je {{days}} dagen.",
+    "movedIn": "Gekoppelde wallet",
     "title": "Gekoppelde wallets",
     "rowDesc": "Laat tokens in je andere wallets meetellen voor je plek op de ranglijst en je badge.",
     "rowTotal": "{{amount}} tokens voor je plek en badge",

@@ -38,6 +38,8 @@ const SEED_KEEP_MS = 14 * 24 * 60 * 60_000;
 const SCOPE_CHECK_MS = 15_000;
 const RECENT_MAX = 24;
 const LIST_MAX = 10;
+/** Rows shown before the server answers. Few, so its best match lands in view under them. */
+const GUESS_MAX = 5;
 const COMMUNITY_MAX = 4;
 const STORE_PREFIX = "mention.people.v1:";
 
@@ -252,11 +254,38 @@ export function guessPeople(q: string): MentionUser[] {
     add(peopleAnswers.fromPrefix(q), 2);
     add(peopleAnswers.all(), 3);
   }
-  // The assistant leads its own matches, then the handle typed in full, then
-  // the viewer's own people before strangers, a closer spelling first.
-  const lead = (row: { user: MentionUser; rank: number }) => (row.user.isAssistant ? 0 : row.rank === 0 ? 1 : 2);
-  scored.sort((a, b) => lead(a) - lead(b) || Math.min(a.source, 2) - Math.min(b.source, 2) || a.rank - b.rank || a.order - b.order);
-  return scored.slice(0, LIST_MAX).map((row) => row.user);
+  // The assistant leads its own matches, then names that start with the
+  // letters typed, the viewer's own people before strangers.
+  const lead = (row: { user: MentionUser }) => (row.user.isAssistant ? 0 : 1);
+  scored.sort((a, b) => lead(a) - lead(b) || a.rank - b.rank || Math.min(a.source, 2) - Math.min(b.source, 2) || a.order - b.order);
+  return scored.slice(0, q ? GUESS_MAX : LIST_MAX).map((row) => row.user);
+}
+
+/** Names that start with the letters first; the server's order inside each group. */
+export function closestFirst(users: MentionUser[], q: string): MentionUser[] {
+  const place = (user: MentionUser) => {
+    if (user.isAssistant) return -1;
+    const rank = mentionMatchRank(user, q);
+    return rank < 0 ? 4 : rank;
+  };
+  return users
+    .map((user, order) => ({ user, order, at: place(user) }))
+    .sort((a, b) => a.at - b.at || a.order - b.order)
+    .map((row) => row.user);
+}
+
+/**
+ * A later answer for the same letters. Rows already on screen keep their
+ * place, so a finger on its way down lands on the person it aimed at; anyone
+ * new goes underneath. Only another letter may reorder the list.
+ */
+export function keepStill(shown: MentionUser[], next: MentionUser[]): MentionUser[] {
+  if (shown.length === 0) return next;
+  const key = (user: MentionUser) => user.address || user.username;
+  const fresh = new Map(next.map((user) => [key(user), user]));
+  const kept = shown.map((user) => fresh.get(key(user)) ?? user);
+  const seen = new Set(shown.map(key));
+  return [...kept, ...next.filter((user) => !seen.has(key(user)))];
 }
 
 /**
@@ -272,7 +301,8 @@ export function fetchPeople(q: string): Promise<MentionUser[]> {
   if (running) return running;
   const forScope = scope;
   const request = mentionSearch(q).then(
-    (people) => {
+    (found) => {
+      const people = closestFirst(found, q);
       peopleInflight.delete(q);
       if (people.length > 0 && (forScope === null || forScope === scope)) peopleAnswers.set(q, people);
       return people;

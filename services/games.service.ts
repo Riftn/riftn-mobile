@@ -52,6 +52,16 @@ export const getArcadeListings = (signedIn: boolean) =>
 export const setArcadeListing = (slug: string, hidden: boolean) =>
   post<{ slug: string; hidden: boolean }>(`/games/arcade-listings/${encodeURIComponent(slug)}`, { hidden });
 
+export interface ArcadeBoard {
+  /** `time` totals are milliseconds. */
+  unit: 'time' | 'wins' | 'metres' | 'points';
+  rows: { rank: number; player: GamePlayer; total: number }[];
+}
+export const arcadeBoards = async () => (await get<{ boards: Record<string, ArcadeBoard> }>('/games/arcade-boards', false)).boards;
+/** A game just ended: saves its score and answers with the board and your own place. */
+export const afterRun = (game: string, scores?: number[]) =>
+  post<ArcadeBoard & { you: ArcadeBoard['rows'][number] | null }>('/games/arcade-run', { game, scores });
+
 export const stillPlaying = (game: string) => post<{ counted: number }>('/games/arcade-time', { game });
 
 const SPEND_API = '/games/spend';

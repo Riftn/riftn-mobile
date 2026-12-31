@@ -41,6 +41,7 @@ import {
 } from 'react-native';
 import SmartImage from "../components/common/SmartImage";
 import * as Clipboard from 'expo-clipboard';
+import * as WebBrowser from 'expo-web-browser';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -622,6 +623,14 @@ export default function MigrateScreen({ onPart }: { onPart?: (part: BringPart) =
   const header = (
     <View className="gap-4">
     {onPart ? <BringTabs value="all" onChange={onPart} /> : null}
+    <Pressable
+      accessibilityRole="button"
+      className="mx-4 rounded-xl border border-theme-neutrals-600 px-4 py-3"
+      onPress={() => void WebBrowser.openBrowserAsync('https://riftn.com/migrate-youtube?source=deso').catch(() => toastError(t('migrate.deso.error', { defaultValue: 'Could not open the DeSo importer.' })))}
+    >
+      <Text className="text-theme-neutrals-50 font-semibold">{t('migrate.deso.title', { defaultValue: 'Migrate from DeSo' })}</Text>
+      <Text className="text-theme-neutrals-300 text-xs mt-1">{t('migrate.deso.web', { defaultValue: 'Opens the secure web importer.' })}</Text>
+    </Pressable>
     <ScenePane edge><View className="gap-3 px-4 pb-1">
       {(stage === 'idle' || stage === 'fetching') && pasteSection}
       {quoteSection}

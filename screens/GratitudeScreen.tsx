@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
+import EndBoard from '../components/games/EndBoard';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection, useKitColors } from '../components/page/PageKit';
 import StatusWord from '../components/ui/StatusWord';
@@ -365,6 +366,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
         {game.status === 'active' && !isQuick(game) ? <Text style={[styles.sub, { marginTop: 12 }]}>{t('games.gratitude.pushNote')}</Text> : null}
       </PageSection>
 
+      {game.status === 'finished' ? <PageSection><EndBoard game="gratitude" match={id} /></PageSection> : null}
       <Rules />
     </View>
   );

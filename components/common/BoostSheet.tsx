@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import LoadErrorState from "../ui/LoadErrorState";
 import BadgeArtwork from "./BadgeArtwork";
+import { AccountField } from "./AccountField";
 /**
  * Boost Sheet
  * ===========
@@ -27,7 +28,7 @@ import BadgeArtwork from "./BadgeArtwork";
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, Pressable, ActivityIndicator, TextInput } from "react-native";
+import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
@@ -320,14 +321,10 @@ export default function BoostSheet({
             {active?.targeting === "account" && (
               <View className="gap-1.5">
                 <Text className="text-xs text-zinc-400">{t("superpowers.aimAtAccount")}</Text>
-                <TextInput
+                <AccountField
                   value={targetAccount}
-                  onChangeText={setTargetAccount}
+                  onChange={setTargetAccount}
                   placeholder={t("superpowers.aimPlaceholder")}
-                  placeholderTextColor="#52525B"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  className="rounded-[12px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white"
                 />
               </View>
             )}

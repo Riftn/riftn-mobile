@@ -1011,6 +1011,8 @@
     "undo": "Undo"
   },
   "chatBackground": {
+    "lines": "Fine lines",
+    "landscapes": "Landscapes",
     "menu": "Background",
     "title": "Chat background",
     "onlyYou": "Only you see it. Each chat keeps its own.",
@@ -7933,6 +7935,12 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "topOnline": "Top online players",
+    "bestScore": "Highest scores",
+    "mostWins": "Most wins",
+    "mostTime": "Most time played",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Sign in to save your score",
     "lobbyLabel": "Lobby",
     "leaveTitle": "Leave {{title}}?",
     "pricePerStart": "In-app RIFT per start",
@@ -11108,6 +11116,17 @@
     "discordOptional": "Discord (optional)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migrate from DeSo",
+      "web": "Opens the secure web importer.",
+      "error": "Could not open the DeSo importer.",
+      "hosted": "Hosted on DeSo",
+      "original": "Original DeSo post",
+      "showMedia": "Show original media",
+      "fallback": "If the media cannot play here, open the original post.",
+      "linkOnly": "Some media is available only on the source post.",
+      "playSource": "Play on original host"
+    },
     "flatIntro": "Every video costs the same, however many you bring.",
     "flatIntroShort": "Every video costs the same, however many you bring. You see the exact price before you pay.",
     "flatNote": "Paid once in tokens before it starts. If a video can’t be imported, you get its share back as credit.",
@@ -11592,6 +11611,7 @@
       "name": "Name",
       "when": "When",
       "then": "Then",
+      "maxAmount": "Largest tip (tokens), 0 for no limit",
       "minAmount": "Smallest tip (tokens)",
       "command": "Command",
       "keyword": "Word or phrase",
@@ -11638,9 +11658,11 @@
         "wheel": "Spin a wheel"
       },
       "summary": {
+        "tipRange": "Tip of {{min}} to {{max}} tokens",
         "tip": "Tip of {{amount}} tokens or more"
       },
       "presets": {
+        "tipReply": "Reply to tips by amount",
         "blank": "Blank rule",
         "readChat": "Read chat aloud",
         "bigTip": "Air horn for big tips",
@@ -11648,6 +11670,7 @@
         "command": "Chat command"
       },
       "presetHints": {
+        "tipReply": "Posts your own message in chat for tips in a range",
         "blank": "Start from nothing",
         "readChat": "Reads your followers' messages aloud, one per viewer every 30 seconds",
         "bigTip": "Plays an air horn and shows an alert for tips of 100,000 tokens or more",
@@ -11655,6 +11678,7 @@
         "command": "Answers a !command in your chat"
       },
       "presetText": {
+        "tipReply": "Thanks for the {amount} tokens, {name}!",
         "readChat": "{name} says {message}",
         "bigTip": "{name} sent {amount} tokens!",
         "thankFollowers": "Thanks for the follow, {name}!",
@@ -20418,6 +20442,16 @@
     "viewMoment": "View story"
   },
   "linkedWallets": {
+    "sharedDesc": "Share one Token balance with your other wallets.",
+    "sharedRow": "{{amount}} Tokens, shared by your linked wallets",
+    "sharedTotal": "Tokens, one balance for every linked wallet",
+    "holds": "Holds the balance",
+    "shares": "Shares this balance",
+    "sharedRules": "Spend from any of them and it comes off this balance. Up to {{limit}} wallets, each on one profile.",
+    "sharedIntro": "Sign a free message to show the wallet is yours. Its Tokens join this account’s balance, and either can spend them.",
+    "sharedAdded": "Wallet linked. It shares your balance now",
+    "sharedUnlink": "It stops sharing right away, and the Tokens stay in this account. To use it on another profile you’ll wait {{days}} days.",
+    "movedIn": "Linked wallet",
     "title": "Linked wallets",
     "rowDesc": "Count tokens you keep in other wallets for your leaderboard rank and badge.",
     "rowTotal": "{{amount}} tokens for your rank and badge",

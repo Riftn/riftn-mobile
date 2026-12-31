@@ -1011,6 +1011,8 @@
     "undo": "Deshacer"
   },
   "chatBackground": {
+    "lines": "Líneas finas",
+    "landscapes": "Paisajes",
     "menu": "Fondo",
     "title": "Fondo del chat",
     "onlyYou": "Solo tú lo ves. Cada chat tiene el suyo.",
@@ -7690,6 +7692,12 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "topOnline": "Mejores jugadores en línea",
+    "bestScore": "Mejores puntuaciones",
+    "mostWins": "Más victorias",
+    "mostTime": "Más tiempo jugado",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Inicia sesión para guardar tu puntuación",
     "lobbyLabel": "Sala",
     "leaveTitle": "¿Salir de {{title}}?",
     "pricePerStart": "RIFT de la aplicación por partida",
@@ -10865,6 +10873,17 @@
     "discordOptional": "Discord (opcional)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migrar desde DeSo",
+      "web": "Abre el importador web seguro.",
+      "error": "No se pudo abrir el importador de DeSo.",
+      "hosted": "Alojado en DeSo",
+      "original": "Publicación original de DeSo",
+      "showMedia": "Ver archivos originales",
+      "fallback": "Si el archivo no se reproduce aquí, abre la publicación original.",
+      "linkOnly": "Algunos archivos solo están disponibles en la publicación original.",
+      "playSource": "Reproducir en el alojamiento original"
+    },
     "flatIntro": "Cada vídeo cuesta lo mismo, traigas los que traigas.",
     "flatIntroShort": "Cada vídeo cuesta lo mismo, traigas los que traigas. Ves el precio exacto antes de pagar.",
     "flatNote": "Se paga una vez en tokens antes de empezar. Si un vídeo no se puede importar, recuperas su parte como crédito.",
@@ -19025,6 +19044,7 @@
       "name": "Nombre",
       "when": "Cuándo",
       "then": "Entonces",
+      "maxAmount": "Propina máxima (tokens), 0 sin límite",
       "minAmount": "Propina mínima (tokens)",
       "command": "Comando",
       "keyword": "Palabra o frase",
@@ -19068,9 +19088,11 @@
         "webhook": "Enviar a un webhook"
       },
       "summary": {
+        "tipRange": "Propina de {{min}} a {{max}} tokens",
         "tip": "Propina de {{amount}} tokens o más"
       },
       "presets": {
+        "tipReply": "Responder a propinas según el importe",
         "blank": "Regla en blanco",
         "readChat": "Leer el chat en voz alta",
         "bigTip": "Bocina para propinas grandes",
@@ -19078,6 +19100,7 @@
         "command": "Comando de chat"
       },
       "presetHints": {
+        "tipReply": "Publica tu propio mensaje en el chat para propinas dentro de un rango",
         "blank": "Empezar de la nada",
         "readChat": "Lee los mensajes de tus seguidores en voz alta, uno por espectador cada 30 segundos",
         "bigTip": "Toca una bocina de aire y muestra una alerta de propinas de 100.000 tokens o más",
@@ -19085,6 +19108,7 @@
         "command": "Responde a un !comando en tu chat"
       },
       "presetText": {
+        "tipReply": "¡Gracias por los {amount} tokens, {name}!",
         "readChat": "{name} dice {message}",
         "bigTip": "¡{name} ha enviado {amount} tokens!",
         "thankFollowers": "¡Gracias por seguirnos, {name}!",
@@ -20292,6 +20316,16 @@
     "viewMoment": "Ver historia"
   },
   "linkedWallets": {
+    "sharedDesc": "Comparte un solo saldo de Tokens con tus otras billeteras.",
+    "sharedRow": "{{amount}} Tokens, compartidos por tus billeteras vinculadas",
+    "sharedTotal": "Tokens, un solo saldo para cada billetera vinculada",
+    "holds": "Guarda el saldo",
+    "shares": "Comparte este saldo",
+    "sharedRules": "Gasta desde cualquiera y se descuenta de este saldo. Hasta {{limit}} billeteras, cada una en un solo perfil.",
+    "sharedIntro": "Firma un mensaje gratis para mostrar que la billetera es tuya. Sus Tokens se suman al saldo de esta cuenta y ambas pueden gastarlos.",
+    "sharedAdded": "Billetera vinculada. Ya comparte tu saldo",
+    "sharedUnlink": "Deja de compartir al momento y los Tokens se quedan en esta cuenta. Para usarla en otro perfil esperarás {{days}} días.",
+    "movedIn": "Billetera vinculada",
     "title": "Billeteras vinculadas",
     "rowDesc": "Cuenta los tokens que guardas en otras billeteras para tu puesto en la clasificación y tu insignia.",
     "rowTotal": "{{amount}} tokens para tu puesto e insignia",

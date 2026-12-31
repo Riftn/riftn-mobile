@@ -1011,6 +1011,8 @@
     "undo": "Geri al"
   },
   "chatBackground": {
+    "lines": "İnce çizgiler",
+    "landscapes": "Manzaralar",
     "menu": "Arka plan",
     "title": "Sohbet arka planı",
     "onlyYou": "Sadece sen görürsün. Her sohbet kendi arka planını tutar.",
@@ -8547,6 +8549,12 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "topOnline": "En iyi çevrimiçi oyuncular",
+    "bestScore": "En yüksek skorlar",
+    "mostWins": "En çok kazananlar",
+    "mostTime": "En çok oynayanlar",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Skorunu kaydetmek için giriş yap",
     "lobbyLabel": "Lobi",
     "leaveTitle": "{{title}} oyunundan çıkılsın mı?",
     "manageGames": "Oyunlarımı yönet",
@@ -11722,6 +11730,17 @@
     "discordOptional": "Discord (isteğe bağlı)"
   },
   "migrate": {
+    "deso": {
+      "title": "DeSo’dan taşı",
+      "web": "Güvenli web aktarıcısını açar.",
+      "error": "DeSo aktarıcısı açılamadı.",
+      "hosted": "DeSo’da barındırılıyor",
+      "original": "Orijinal DeSo gönderisi",
+      "showMedia": "Orijinal medyayı göster",
+      "fallback": "Medya burada oynatılamazsa orijinal gönderiyi açın.",
+      "linkOnly": "Bazı medya yalnızca kaynak gönderide kullanılabilir.",
+      "playSource": "Orijinal sunucuda oynat"
+    },
     "flatIntro": "Kaç video getirirsen getir, her video aynı fiyat.",
     "flatIntroShort": "Kaç video getirirsen getir, her video aynı fiyat. Ödemeden önce kesin fiyatı görürsün.",
     "flatNote": "Başlamadan önce tokenlarla bir kez ödenir. Bir video içe aktarılamazsa payı sana kredi olarak geri döner.",
@@ -19888,6 +19907,7 @@
       "name": "Adı",
       "when": "Ne zaman",
       "then": "Sonra",
+      "maxAmount": "En yüksek bahşiş (token), sınırsız için 0",
       "minAmount": "En düşük bahşiş (token)",
       "command": "Komut",
       "keyword": "Kelime veya ifade",
@@ -19931,9 +19951,11 @@
         "webhook": "Bir web kancasına gönder"
       },
       "summary": {
+        "tipRange": "{{min}} ile {{max}} token arası bahşiş",
         "tip": "{{amount}} token veya daha fazlasının bahşişi"
       },
       "presets": {
+        "tipReply": "Bahşişe miktarına göre yanıt ver",
         "blank": "Boş kural",
         "readChat": "Sohbeti yüksek sesle oku",
         "bigTip": "Büyük bahşişler için havalı korna",
@@ -19941,6 +19963,7 @@
         "command": "Sohbet komutu"
       },
       "presetHints": {
+        "tipReply": "Belirlediğin aralıktaki bahşişlerde sohbete kendi mesajını yazar",
         "blank": "Sıfırdan başla",
         "readChat": "Takipçilerinin mesajlarını yüksek sesle okur, her 30 saniyede bir izleyici başına bir tane",
         "bigTip": "100.000 token veya daha fazla bahşişte havalı korna çalar ve uyarı gösterir",
@@ -19948,6 +19971,7 @@
         "command": "Sohbetinde a !komutunu yanıtlar"
       },
       "presetText": {
+        "tipReply": "{amount} token için teşekkürler, {name}!",
         "readChat": "{name} diyor ki: {message}",
         "bigTip": "{name},{amount} token gönderdi!",
         "thankFollowers": "Takip için teşekkürler, {name}!",
@@ -21156,6 +21180,16 @@
     "viewMoment": "Hikayeyi görüntüle"
   },
   "linkedWallets": {
+    "sharedDesc": "Diğer cüzdanlarınla tek bir Token bakiyesi paylaş.",
+    "sharedRow": "{{amount}} Token, bağlı cüzdanların ortak bakiyesi",
+    "sharedTotal": "Token, bağlı her cüzdan için tek bakiye",
+    "holds": "Bakiyeyi tutar",
+    "shares": "Bu bakiyeyi paylaşır",
+    "sharedRules": "Herhangi birinden harca, bu bakiyeden düşer. En fazla {{limit}} cüzdan, her biri tek profilde.",
+    "sharedIntro": "Cüzdanın senin olduğunu göstermek için ücretsiz bir mesaj imzala. Tokenleri bu hesabın bakiyesine katılır ve ikisi de harcayabilir.",
+    "sharedAdded": "Cüzdan bağlandı. Artık bakiyeni paylaşıyor",
+    "sharedUnlink": "Paylaşım hemen durur, Tokenler bu hesapta kalır. Başka profilde kullanmak için {{days}} gün beklersin.",
+    "movedIn": "Bağlı cüzdan",
     "title": "Bağlı cüzdanlar",
     "rowDesc": "Diğer cüzdanlarındaki token’lar sıralaman ve rozetin için sayılsın.",
     "rowTotal": "Sıralaman ve rozetin için {{amount}} token",

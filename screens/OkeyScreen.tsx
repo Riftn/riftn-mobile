@@ -22,6 +22,7 @@ import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection, ScenePane, useSideGap } from '../components/page/PageKit';
+import EndBoard from '../components/games/EndBoard';
 import OkeyTileNative from '../components/games/OkeyTileNative';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
@@ -424,6 +425,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
               );
             })}
             <Text style={[styles.panelMuted, { fontSize: 11 }]}>{t('games.okey.scoreHelp')}</Text>
+            <EndBoard game="okey" match={`${id}-${round.number}`} />
             {seated ? <KitButton label={t('games.okey.nextRound')} disabled={busy} onPress={() => void run(() => okeyNext(id))} /> : null}
           </View>
         </PageSection>
