@@ -737,6 +737,7 @@ const LiveProducerScreen: React.FC = () => {
         meta: {
           username: userRef?.username || data?.username,
           avatarImageUrl: userRef?.avatarImageUrl,
+          ...(data?.arrival === true ? { arrival: true } : {}),
         },
       });
     });
@@ -1945,6 +1946,8 @@ const LiveProducerScreen: React.FC = () => {
                   isLive={stage === "live"}
                   canSend={stage === "live" && liveChatEnabled}
                   onSendMessage={handleSendChatMessage}
+                  onTyping={liveChat.setTyping}
+                  typers={liveChat.typingUsers}
                   onHold={chatTokenId != null && me ? openHeldLine : undefined}
                   onShowReactors={setReactorsFor}
                   me={me}
