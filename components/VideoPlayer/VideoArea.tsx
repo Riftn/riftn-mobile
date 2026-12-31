@@ -413,7 +413,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
           </Text>
           {minterAddress ? (
             <TouchableOpacity
-              onPress={() => showUserProfile(minterAddress, { source: 'subscriber-gate' })}
+              onPress={() => showUserProfile(minterAddress, DIGITAL_PURCHASES_ENABLED ? { source: 'subscription-gate' } : undefined)}
               className="mt-4 min-h-[44px] items-center justify-center bg-white/10 border border-white/20 rounded-[10px] px-5"
               activeOpacity={0.85}
             >
