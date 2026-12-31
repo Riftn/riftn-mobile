@@ -12,6 +12,7 @@ import { useOnScene } from '../components/page/tileGlass';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import { useAuth } from '../context/AuthContext';
 import { DarkRoomProvider, useAppTheme } from '../context/ThemeContext';
+import { useArcadeTime } from '../hooks/useArcadeTime';
 import { SPLURGE_ITEM_LIMIT, useSplurge, type SplurgeMode } from '../hooks/use-splurge';
 import { formatSplurgeAmount, splurgeCurrency } from '../libs/splurge-currency';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -40,6 +41,7 @@ function SplurgeGame({ address }: { address: string | null }) {
   const locale = region?.languageTag ?? 'en-US';
   const currency = splurgeCurrency(locale, region?.regionCode);
   const game = useSplurge(address, currency, randomUUID);
+  useArcadeTime('splurge', !!address);
   const { history } = game;
   const crt = game.mode === 'crt';
   const onScene = useOnScene();
