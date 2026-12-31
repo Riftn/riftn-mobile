@@ -33,10 +33,13 @@ import { KeepDarkScope } from "../../libs/jsx/tone";
 import { HAS_SKIA, optionalSkia } from "../../libs/skia";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastSuccess } from "../../libs/toast";
+import { createLogger } from "../../libs/logger";
 import CreditPaywallSheet from "../Assistant/CreditPaywallSheet";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODEL_OPTIONS } from "../../config/ai-models.constants";
 import * as FileSystem from "expo-file-system/legacy";
 import { GlowTabButton } from "../ui/GlowTabs";
+
+const createLog = createLogger("CreateNft");
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
@@ -292,6 +295,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
       }
     } catch (e) {
       setUploading(false);
+      createLog.error((e as Error)?.message || "Create NFT failed", { step: tokenId == null ? "upload" : "mint", chainId, type: art?.mimeType ?? "text" });
       toastError((e as Error)?.message || t("nftCreate.failed", { defaultValue: "Could not create the NFT" }));
     } finally {
       void queryClient.invalidateQueries({ queryKey: ["nft-creations", me] });

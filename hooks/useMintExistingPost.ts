@@ -8,6 +8,9 @@ import { supportedTokens } from "../config/constants";
 import { mintTakesCoins, ownGasChain } from "../libs/own-gas";
 import { getAuthMethod } from "../libs/auth.utils";
 import { toastError, toastSuccess } from "../libs/toast";
+import { createLogger } from "../libs/logger";
+
+const mintLog = createLogger("MintExistingPost");
 
 /**
  * Put a post that was published off-chain onto the chain.
@@ -99,7 +102,7 @@ export function useMintExistingPost() {
         toastSuccess(_copy("copy.4ae79158e4cd", { defaultValue: "Post minted" }));
         return true;
       } catch (e: any) {
-        console.error("[useMintExistingPost] failed", e);
+        mintLog.error(e?.message || "Mint failed", { tokenId, chainId: chosenChainId ?? chainId });
         toastError(e?.message || _copy("copy.af3e311c0946", { defaultValue: "Could not mint this post" }));
         return false;
       } finally {

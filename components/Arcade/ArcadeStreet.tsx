@@ -80,6 +80,11 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
     return () => sub.remove();
   }, [showing, reading, boardsOnly, onBack]);
 
+  // A phone short of memory may end the page behind a game. It opens again when somebody is back, not under the game.
+  const [dropped, setDropped] = useState(false);
+  const ended = () => { setReading(false); setReady(false); setLit(false); setAttempt((n) => n + 1); setDropped(!showing); };
+  useEffect(() => { if (showing) setDropped(false); }, [showing]);
+
   useEffect(() => {
     page.current?.injectJavaScript(showing
       ? "window.dispatchEvent(new Event('arcade:outside'));true;"
@@ -110,7 +115,7 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   return (
     <View style={styles.page} onTouchStart={() => { taken.current = 0; }} onTouchCancel={() => { taken.current = Date.now(); }}>
       {focused && <StatusBar barStyle="light-content" />}
-      <WebView
+      {!dropped && <WebView
         key={attempt}
         ref={page}
         source={{ uri: address }}
@@ -120,8 +125,8 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
         domStorageEnabled
         onError={onFailed}
         onHttpError={onFailed}
-        onContentProcessDidTerminate={() => { setReading(false); setReady(false); setLit(false); page.current?.reload(); }}
-        onRenderProcessGone={() => { setReading(false); setReady(false); setLit(false); setAttempt((n) => n + 1); }}
+        onContentProcessDidTerminate={ended}
+        onRenderProcessGone={ended}
         originWhitelist={[ORIGIN]}
         onShouldStartLoadWithRequest={({ url }) => url === address || url === "about:blank"}
         contentInsetAdjustmentBehavior="never"
@@ -132,7 +137,7 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
         onMessage={({ nativeEvent: { url, data: message } }) => {
           if (typeof url === "string" && fromStreet(url) && typeof message === "string") said(message);
         }}
-      />
+      />}
       {!ready && (
         <Animated.View exiting={FadeOut.duration(220)} style={StyleSheet.absoluteFill}>
           <StreetWait moonlight onBack={onBack} lit={lit} />

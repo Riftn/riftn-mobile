@@ -264,3 +264,15 @@ it('stays in the street when a swipe looks round, and leaves with the back butto
   say('arcade:list');
   expect(mockOptions).toHaveBeenLastCalledWith({ gestureEnabled: true });
 });
+
+it('leaves a street the phone has ended alone until the game over it is closed', async () => {
+  await open();
+  say('arcade:ready');
+  say('arcade:game:square:/square');
+  act(() => { all('WebView')[0].props.onRenderProcessGone(); });
+  expect(all('WebView')).toHaveLength(0);
+  act(() => { all('SquareWorld')[0].props.onLeave(); });
+  expect(all('WebView')).toHaveLength(1);
+  act(() => { all('WebView')[0].props.onRenderProcessGone(); });
+  expect(all('WebView')).toHaveLength(1);
+});
