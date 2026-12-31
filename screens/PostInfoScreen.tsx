@@ -553,6 +553,12 @@ export default function PostInfoScreen() {
               <Icon name="Copy" size={18} color="rgba(255,255,255,0.6)" />
             </Pressable>
           </Pressable>
+          {/* A minted post says its date in the block above. */}
+          {isUnminted && created ? (
+            <Text style={[styles.muted, { marginTop: 12 }]}>
+              {t("postStats.postedOn", { date: formatPostDate(created, i18n.language, { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) })}
+            </Text>
+          ) : null}
         </Section>
         )}
 

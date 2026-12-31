@@ -35,7 +35,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import { GestureDetector } from "react-native-gesture-handler";
-import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
+import { useHorizontalScrollGuard, useHorizontalSectionGuard } from "../../context/PagerGestureContext";
 import { FeedScrubContext, useFeedScrubBoundary } from "../../hooks/useFeedScrubBoundary";
 import { useNavigation } from "@react-navigation/native";
 import { PostShopButton } from "./PostShopButton";
@@ -1919,6 +1919,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Non-null only when this card sits inside a horizontal pager (Home). Lets the
   // multi-image gallery below keep its own swipes — see renderImageContent.
   const scrollGuard = useHorizontalScrollGuard();
+  // A sideways drag on the photos belongs to the photos from its first points,
+  // so a slightly slanted swipe no longer scrolls the feed under it.
+  const galleryGuard = useHorizontalSectionGuard(scrollGuard);
 
   const handleAiPress = useCallback(() => {
     requireAuth?.(() => {
@@ -2355,7 +2358,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         {/* Inside Home's swipe pager the gallery wraps its own ScrollView in
             the scroll guard, so paging through photos wins over the page turn.
             Elsewhere (profile, search) the hook returns null. */}
-        {gallery}
+        {galleryGuard ? <GestureDetector gesture={galleryGuard}><View collapsable={false}>{gallery}</View></GestureDetector> : gallery}
       </View>
     );
   };

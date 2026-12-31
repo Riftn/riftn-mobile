@@ -66,6 +66,8 @@ export interface ScreenHeaderProps {
   appearance?: 'island' | 'plain' | 'flat' | 'controls' | 'centered';
   /** Page navigation stays inside the same island as its title. */
   tabs?: React.ReactNode;
+  /** Give the title its own line and put the tabs under it, inside the pill. */
+  tabsUnderTitle?: boolean;
   /** Search and filters. On the pill they wait behind a search button and
    *  slide out as a drawer under it. */
   children?: React.ReactNode;
@@ -95,6 +97,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   icon,
   appearance = 'island',
   tabs,
+  tabsUnderTitle,
   children,
   pillLine,
   drawerOpen,
@@ -274,6 +277,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
         titleBadge={titleBadge}
         rightContent={rightContent}
         tabs={tabs}
+        tabsUnderTitle={tabsUnderTitle}
         pillLine={pillLine}
         drawerOpen={drawerOpen}
         onRestHeight={onRestHeight}

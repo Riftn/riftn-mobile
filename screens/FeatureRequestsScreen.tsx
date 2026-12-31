@@ -487,15 +487,20 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
 
   // Same auto-translate as posts: a request in another language reads in the
   // reader's own, with the usual "Translated from ... / Show original" line.
-  const translationTexts = useMemo(() => ({ title: feature.title || "", description: feature.description || "", statusNote: feature.status_note?.trim() || "" }),
-    [feature.title, feature.description, feature.status_note]);
+  const translationTexts = useMemo(() => ({ title: feature.title || "", description: feature.description || "" }),
+    [feature.title, feature.description]);
   const translation = useAutoTranslate(translationTexts, undefined, true, true, feature.id);
   const shownTitle = translation.isTranslated ? (translation.translatedTexts.title || feature.title) : feature.title;
   const shownDescription = translation.isTranslated
     ? (translation.translatedTexts.description || feature.description)
     : feature.description;
 
-  const statusNote = (translation.isTranslated && translation.translatedTexts.statusNote) || feature.status_note?.trim() || "";
+  // The team's note is in our words, not the poster's: read together with the
+  // request, a request already in the reader's language left it in English.
+  const noteText = feature.status_note?.trim() || "";
+  const noteTexts = useMemo(() => ({ note: noteText }), [noteText]);
+  const noteTranslation = useAutoTranslate(noteTexts, undefined, true, true, feature.id);
+  const statusNote = (noteTranslation.isTranslated && noteTranslation.translatedTexts.note) || noteText;
   const isNotFeasible = feature.status === "declined";
   const notFeasibleReason = isNotFeasible ? statusNote : "";
   // Owner typing the optional Not feasible reason; null when closed.
@@ -826,8 +831,8 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
               isTranslated={translation.isTranslated}
               isLoading={translation.isLoading}
               detectedLanguage={translation.sourceLang}
-              onTranslate={translation.handleTranslate}
-              onShowOriginal={translation.handleShowOriginal}
+              onTranslate={() => { translation.handleTranslate(); noteTranslation.handleTranslateSilently(); }}
+              onShowOriginal={() => { translation.handleShowOriginal(); noteTranslation.handleShowOriginalSilently(); }}
             />
           )}
 

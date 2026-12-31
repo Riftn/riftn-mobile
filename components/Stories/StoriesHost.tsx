@@ -18,6 +18,7 @@ import { subscribe, useSnapshot } from "valtio";
 import { closeStoryCreator, closeStoryViewer, requestCloseStoryCreator, storiesState } from "../../store/stories.store";
 import type { MadeFilter } from "../../services/made-filters.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import StoryCreator from "./StoryCreator";
 
 /** iPhone: how long the viewer's page takes to leave before another page or window can go up over the app. */
@@ -97,6 +98,9 @@ export default function StoriesHost() {
           return;
         }
         requested = viewer;
+        // A profile sheet stands above the pages: the story played behind it.
+        // It comes back by itself when the viewer closes.
+        closeProfileSheetForLink();
         (nav.navigate as (name: string) => void)(ScreenNames.StoryViewer);
         return;
       }

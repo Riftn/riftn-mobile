@@ -327,11 +327,13 @@ interface TypeTabsProps {
   counts: Record<NotificationTypeFilter, number>;
   activityCounts: Record<NotificationTypeFilter, number>;
   actions?: React.ReactNode;
+  /** Tabs as words instead of icons. */
+  words?: boolean;
 }
 
 const toolbarButton = { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' } as const;
 
-const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, counts, activityCounts, actions }) => {
+const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, counts, activityCounts, actions, words }) => {
   const { t } = useTranslation();
   const { skin } = useAppTheme();
   const [tabWidth, setTabWidth] = useState(0);
@@ -345,7 +347,7 @@ const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, coun
       {actions}
       <View style={{ flex: 1, minWidth: 0 }} onLayout={event => setTabWidth(event.nativeEvent.layout.width)}>
         <PageTabs
-          iconOnly
+          iconOnly={!words}
           value={selected}
           onChange={onSelect}
           tabs={orderedTabKeys.map((tabKey) => {
@@ -357,7 +359,7 @@ const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, coun
               id: tab.key,
               label,
               count: count > 0 ? count : undefined,
-              icon: (ink: string) => (
+              icon: words ? undefined : (ink: string) => (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <Icon name={tab.icon as any} size={tab.key === 'reposts' ? 22 : 20}
                     color={isActive && !skin ? '#ff697d' : ink} strokeWidth={isActive ? 2 : 1.8} />
@@ -1532,7 +1534,10 @@ const NotificationScreen = () => {
   const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
   const scroller = themeName === 'scroller';
   const openPage = useOpenPage();
-  const toolsBesideTitle = scroller || openPage;
+  // Legacy keeps the title, the tools and the worded tabs in light mode too:
+  // squeezed into one line of icons, nobody could tell the tabs apart.
+  const legacy = themeName === 'system';
+  const toolsBesideTitle = scroller || openPage || legacy;
   const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
@@ -3149,6 +3154,7 @@ const NotificationScreen = () => {
               closeLabel={t("notifications.searchClose", "Close search")}
             />
           ) : undefined}
+          tabsUnderTitle={legacy && !selection}
           tabs={selection ? (
             // One line that fits the 36pt pill row. It used to wrap onto a
             // second line on a 390pt iPhone and the pill clipped both
@@ -3173,6 +3179,7 @@ const NotificationScreen = () => {
               onSelect={handleFilterChange}
               counts={tabCounts}
               activityCounts={tabCounts}
+              words={legacy}
               actions={
                 toolsBesideTitle ? null : toolbar
               }

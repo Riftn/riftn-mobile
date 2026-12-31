@@ -277,7 +277,9 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
     seen.add(key);
     return true;
   };
-  const liveOne = eligibleLive.filter(item => firstFor(item.wallet));
+  // Yours leads, where your own tile sits.
+  const isMine = (item: LiveNowItem) => !!me && (item.wallet || "").toLowerCase() === me;
+  const liveOne = [...eligibleLive.filter(isMine), ...eligibleLive.filter(item => !isMine(item))].filter(item => firstFor(item.wallet));
   const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
   const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
   const moreOne = more.filter(row => firstFor(row.wallet));
@@ -402,8 +404,8 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   const seats = expectedRowLook();
   // Faces only when busy, unless the row's menu fixed one look.
   const avatarsOnly = view === "faces" || (view === "auto" && (holding ? seats.faces : steadyFaces(upCount > 6)));
-  // Faces only: your story and the + share one circle, or the + sits on your picture.
-  const oneCircle = avatarsOnly && (holding ? seats.own : showMe);
+  // Faces only: your live or story and the + share one circle, or the + sits on your picture.
+  const oneCircle = avatarsOnly && (holding ? seats.own : showMe || (storiesEnabled && onAir));
   const ownFace = user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me ?? "", username: null, displayName: null, avatarImageUrl: null }, 96);
   if (!holding) look.current = { faces: avatarsOnly, count: upCount, own: oneCircle };
 
@@ -423,7 +425,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
     <>
       <AvatarsOnly.Provider value={avatarsOnly}>
       <RowPaintProvider value={paint}>
-      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me) && !oneCircle} ownFace={avatarsOnly && !onAir ? <OwnFace uri={ownFace} name={personHandle(user) || t("stories.you", { defaultValue: "You" })} /> : null} paused={holding || !!menu}>
+      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me) && !oneCircle} ownFace={avatarsOnly ? <OwnFace uri={ownFace} name={personHandle(user) || t("stories.you", { defaultValue: "You" })} /> : null} paused={holding || !!menu}>
         {showMe ? (
           <MeTile
             single={single}
@@ -440,8 +442,8 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
           />
         ) : null}
         {holding ? Array.from({ length: seats.count }, (_, index) => <LoadingPill key={`loading-${index}`} />) : null}
-        {liveOne.map((item) => (
-          <LiveTile key={liveKey(item)} item={item} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
+        {liveOne.map((item, index) => (
+          <LiveTile key={liveKey(item)} item={item} plus={oneCircle && !holding && !showMe && index === 0} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
         ))}
         {lobbyOne.map(room => (
@@ -784,7 +786,7 @@ function MeTile({
   return avatarsOnly ? <View>{tile}<StoryCreatePlus /></View> : tile;
 }
 
-function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
+function LiveTile({ item, seen, plus, single, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; plus: boolean; single: boolean; onOpen: () => void; onMenu: () => void }) {
   const { t } = useTranslation();
   const liveLabel = t("stages.live");
   const line = item.kind === "stage"
@@ -793,14 +795,14 @@ function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; s
         item.count ? t("liveViewer.hereCount", { formatted: formatCount(item.count), defaultValue: "{{formatted}} here" }) : "",
         item.views != null ? t("stories.spot.views", { count: item.views, n: formatCount(item.views) }) : "",
       ];
-  return (
+  const tile = (
     <Pill
       single={single}
       label={`${item.title}, ${liveLabel}`}
       onPress={onOpen}
       onMenu={onMenu}
     >
-      <PillFace kind={item.kind} seen={seen}>
+      <PillFace kind={item.kind} seen={seen} plus={plus}>
         {face => <LiveFace item={item} {...face} live={false} />}
       </PillFace>
       <PillText kind={item.kind}
@@ -809,6 +811,7 @@ function LiveTile({ item, seen, single, onOpen, onMenu }: { item: LiveNowItem; s
       />
     </Pill>
   );
+  return plus ? <View>{tile}<StoryCreatePlus /></View> : tile;
 }
 
 /**

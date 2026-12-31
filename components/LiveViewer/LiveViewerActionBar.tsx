@@ -581,13 +581,14 @@ const LiveViewerActionBar: React.FC<Props> = ({
             /* A tap always sends another like; hold for the strip (and Unlike). */
             accessibilityLabel={postHeart ? t("reactionInfo.labels.love", { defaultValue: "Love" }) : _copy("copy.64f915cb8bfc", { defaultValue: "Like" })}
             accessibilityHint={isLive ? t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" }) : undefined}
+            accessibilityState={{ selected: isLiked }}
             style={styles.circle}
           >
             <View style={styles.circleFill} pointerEvents="none" />
-            {/* Every tap is a like that floats up, so the thumb never
-                latches white: it pops on each tap instead. */}
+            {/* Every tap is a like that floats up; the heart stays filled
+                once yours is in, so it never reads as not liked. */}
             <Animated.View style={likePopStyle}>
-              {postHeart ? <HeartIcon size={19} color="#fff" /> : <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill="none" />}
+              {postHeart ? <HeartIcon liked={isLiked} size={19} color="#fff" /> : <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill={isLiked ? "#fff" : "none"} />}
             </Animated.View>
             {/* No tally. The icon is the control, and a number hung off
                 each of three buttons is three more figures on somebody
