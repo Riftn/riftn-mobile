@@ -34,6 +34,8 @@ import { useHoldDragClear } from "../../hooks/useHoldDragClear";
 import { UnreadJumpButton } from "../DM/UnreadJump";
 import { chatListWindow } from "../../libs/chatListWindow";
 import NameBadge from "../common/NameBadge";
+import { WhaleBeat, WhaleLight } from "../common/WhaleLight";
+import { isWhale } from "../../libs/whale";
 import { wallRows } from "../common/RowWall";
 
 /**
@@ -178,6 +180,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
     () => (a.user && !a.user.hideBadgeAndBalance ? getBadgeUrlFor(a.user) : undefined),
     [a.user],
   );
+  const whale = useMemo(() => isWhale(a.user), [a.user]);
+  const [justCame] = useState(() => Date.now() - (a.createdAt ?? 0) < 6000);
   // Earned from this stream's creator (at most three): emoji beside the name.
   const creatorBadges = useMemo(() => {
     const list = (a.user?.creatorBadges ?? []).filter((b) => b && typeof b.emoji === "string" && b.emoji).slice(0, 3);
@@ -226,6 +230,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               {"\u21B3 "}<Text className="font-semibold">{a.replyTo.name}</Text>{a.replyTo.content ? ` ${stripBold(a.replyTo.content)}` : ""}
             </Text>
           ) : null}
+          <View>
           <Text style={MESSAGE_TEXT} className="text-[15px] leading-[21px]">
             <Text
               className="font-bold"
@@ -241,6 +246,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
             </Text>
             {!a.meta?.gifUrl ? <Text style={{ color: '#FFFFFF' }}>{expandEmojiTokens(renderLinkEmojis(translation.isTranslated ? translation.translatedTexts.content : a.meta?.content, { onLongPress: onHold ? handleHold : undefined }))}</Text> : null}
           </Text>
+          {whale ? <WhaleLight name={displayName} className="text-[15px] leading-[21px] font-bold"><NameBadge address={a.user?.address || a.address} badge={badgeImg} size={15} inline /></WhaleLight> : null}
+          </View>
           {a.meta?.gifUrl ? <Image source={{ uri: outsideImage(a.meta.gifUrl) }} style={{ width: 160, height: 120, borderRadius: 8, marginTop: 4 }} contentFit="cover" /> : null}
           {translation.shouldShow && (
             <TranslateButton
@@ -282,12 +289,25 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={displayName} onPress={handlePress} activeOpacity={0.7} style={FACE_COLUMN}>
             <Avatar uri={avatarUrl} size={16} name={displayName} />
           </TouchableOpacity>
+          {whale ? (
+            <Pressable onPress={handlePress} className="flex-row items-center">
+              <View>
+                <Text numberOfLines={1} style={MESSAGE_TEXT} className="text-[14px] leading-[20px] font-bold">{displayName}</Text>
+                <WhaleLight name={displayName} className="text-[14px] leading-[20px] font-bold" />
+              </View>
+              {justCame
+                ? <WhaleBeat><NameBadge address={a.user?.address || a.address} badge={badgeImg} size={17} lineHeight={20} /></WhaleBeat>
+                : <NameBadge address={a.user?.address || a.address} badge={badgeImg} size={17} lineHeight={20} />}
+              <Text className="text-white/60 text-[12px] ml-1.5">{t("liveViewer.joined")}</Text>
+            </Pressable>
+          ) : (
           <Text className="text-white/40 text-[11px]">
             <Text onPress={handlePress} className="font-medium">
               {displayName}
             </Text>{" "}
             {t("liveViewer.joined")}
           </Text>
+          )}
         </View>
       );
 

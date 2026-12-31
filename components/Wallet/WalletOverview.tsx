@@ -21,6 +21,7 @@ import { useAuthActions, useProvider, useUser } from '../../context/AuthContext'
 import { useBannedAccount } from '../../hooks/useBannedAccount';
 import { useWalletBackupStatus } from '../../hooks/useWalletBackupStatus';
 import { BannedAccountNotice } from '../common/BannedAccountNotice';
+import { HIDDEN_BALANCE, setBalanceHidden, useBalanceHidden } from '../../libs/balancePrivacy';
 import { useWalletTokens } from '../../hooks/useWalletTokens';
 import { useSubscriptionCredits } from '../../hooks/useSubscriptionCredits';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -46,8 +47,8 @@ import { tokenLabel, tokenName, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
 import PageContentSkeleton from '../common/PageContentSkeleton';
 
-const dollars = (value: number) => value > 0 && value < 0.01 ? '<$0.01' : `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const format = (value: number) => value > 0 && value < 0.01 ? '<0.01' : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const plainDollars = (value: number) => value > 0 && value < 0.01 ? '<$0.01' : `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const plainAmount = (value: number) => value > 0 && value < 0.01 ? '<0.01' : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const networkName = (chainId: number) => WALLET_CHAINS.find(chain => chain.id === chainId)?.name || String(chainId);
 
 function Action({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
@@ -103,6 +104,9 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const { authMethod } = useProvider();
   const walletAddress = ((user as any)?.walletAddress || (user as any)?.address || '') as string;
   const wallet = useWalletTokens();
+  const amountsHidden = useBalanceHidden();
+  const format = (value: number) => amountsHidden ? HIDDEN_BALANCE : plainAmount(value);
+  const dollars = (value: number) => amountsHidden ? HIDDEN_BALANCE : plainDollars(value);
   const { data: credits } = useSubscriptionCredits();
   // The app-token ledger supplies the in-app balance and Send action.
   const appTokensOn = useAppTokensEnabled();
@@ -180,13 +184,14 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           {settling
             ? <View style={s.totalRoom}><SkeletonBlock style={s.totalBar} /></View>
             : <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{unknown ? '—' : format(position)}</Text>}
+          <Pressable accessibilityRole="button" accessibilityLabel={amountsHidden ? t('wallet.showBalance') : t('wallet.hideBalance')} accessibilityState={{ selected: amountsHidden }} onPress={() => setBalanceHidden(!amountsHidden)} hitSlop={13}><Icon name={amountsHidden ? 'EyeOff' : 'Eye'} size={18} color="#aaa" /></Pressable>
           {!settling && !unknown && !appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
           <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10} style={s.copyAddress}>
             <Text style={[s.muted, { flexShrink: 1 }]}>{t('dpay.walletAddress')}</Text>
             <Icon name="Copy" size={18} color="#aaa" />
           </Pressable>
         </View>
-        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !unknown && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
+        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !unknown && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? amountsHidden ? HIDDEN_BALANCE : `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
         {breakdown && !appTokensOn && <View style={s.sectionGap}>
           <Text style={s.muted}>{t('assets.dhbPositionNote')}</Text>
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}
@@ -248,7 +253,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {visible.map(item => <Pressable key={item.symbol} accessibilityRole="button" accessibilityLabel={`${tokenLabel(item.symbol)}, ${item.unknown ? t('common.failedToLoad') : format(item.amount)}`} onPress={() => setGroup(item)} style={s.tokenRow}>
           <TokenIcon symbol={item.symbol} />
           <View style={s.tokenName}><Text style={s.label}>{tokenName(item.symbol)}</Text><Text numberOfLines={1} style={s.muted}>{[...new Set(item.tokens.filter(token => Number(token.balance) > 0 || token.isCustom).map(token => networkName(token.chainId)))].join(' · ') || item.name}</Text></View>
-          <View style={s.tokenValue}><Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{item.unknown ? (item.amount > 0 ? `≈ ${format(item.amount)}` : '—') : format(item.amount)}</Text><Text style={s.muted}>{!item.unknown && wallet.prices[item.symbol] ? dollars(item.amount * wallet.prices[item.symbol]) : '—'}</Text></View>
+          <View style={s.tokenValue}><Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{item.unknown ? (item.amount > 0 ? `${amountsHidden ? '' : '≈ '}${format(item.amount)}` : '—') : format(item.amount)}</Text><Text style={s.muted}>{!item.unknown && wallet.prices[item.symbol] ? dollars(item.amount * wallet.prices[item.symbol]) : '—'}</Text></View>
           <Icon name="ChevronRight" size={16} color="#999" />
         </Pressable>)}
         {!wallet.loading && !visible.length && !wallet.failedChains.length && !showAppTokens && !settling && <Text style={s.empty}>{t(query ? 'common.noResults' : 'wallet.zeroBalance')}</Text>}
@@ -293,7 +298,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           ))}
         </View>
         <KitButton label={t('wallet.peer.more', { defaultValue: 'All payment methods' })} onPress={() => openPeer('')} />
-        <Text style={s.label}>{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc?.balance ?? '—'}</Text>
+        <Text style={s.label}>{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {amountsHidden ? HIDDEN_BALANCE : peerUsdc?.balance ?? '—'}</Text>
         <KitButton variant="quiet" label={t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })} onPress={() => { void wallet.refresh(); }} />
         {Number(peerUsdc?.balance) > 0 && <KitButton label={t('wallet.trade')} onPress={() => { setPeerOwner(null); setTrade(true); }} />}
       </View>
@@ -404,9 +409,9 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 
 const s = StyleSheet.create({
   screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { gap: 16 }, /** The pane above brings the gap itself. */ underPane: { marginTop: -10 },
-  copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%' },
+  copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%', marginLeft: 'auto' },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
-  total: { flex: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flex: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  total: { flexShrink: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flexShrink: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 18, lineHeight: 24, fontWeight: '700' },
   actions: { flexDirection: 'row', gap: 6 }, action: { flex: 1, minWidth: 0, minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
   actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, nftTitle: { color: '#fff', fontSize: 15, fontWeight: '600' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },

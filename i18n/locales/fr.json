@@ -7284,7 +7284,6 @@
     "bannerTaken": "@{{handle}} appartient à quelqu'un qui ne l'a pas mis en vente.",
     "bannerReserved": "@{{handle}} est une route Riftn, personne ne peut donc le détenir ni le vendre.",
     "noSearchResults": "Aucun pseudo en vente ne correspond",
-    "examplesHeading": "Exemples uniquement",
     "noListings": "Aucun pseudo n'est encore en vente",
     "askingPrice": "Prix demandé",
     "priceHint": "≈ {{usd}} $ · versé directement au vendeur, Riftn ne prend aucune commission",
@@ -8667,6 +8666,11 @@
     "lyricsNotAdded": "Votre publication est en ligne, mais les paroles n'ont pas été enregistrées. Ajoutez-les depuis Modifier la publication."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "Apportez votre contenu",
+    "quick": "Import rapide",
+    "all": "Migration complète"
   },
   "converter": {
     "musicVideo": "Clip musical",
@@ -10613,7 +10617,7 @@
     "removeSaveFailed": "Impossible de retirer le message enregistré",
     "saveFailed": "Impossible d’enregistrer ce message",
     "savedMessages": "Messages enregistrés",
-    "screenshotDisclosure": "Les captures d’écran peuvent prévenir l’autre personne de cette discussion.",
+    "screenshotSent": "L’autre personne est prévenue de votre capture.",
     "screenshotReceived": "L’autre appareil a signalé une capture d’écran dans cette discussion."
   },
   "editPost": {
@@ -10898,7 +10902,6 @@
     "howNote": "Les vidéos sont publiées comme des publications normales, sans mint.",
     "howTitle": "Comment ça marche",
     "importedBadge": "Importé",
-    "justOne": "Une seule vidéo ?",
     "noUploadsTitle": "Aucun upload trouvé",
     "ownership": "C'est ma chaîne, ou j'ai la permission du détenteur des droits pour publier ses vidéos sur Riftn.",
     "paste": "Coller",

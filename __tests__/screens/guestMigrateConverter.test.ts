@@ -28,7 +28,7 @@ describe('Migrate and Converter for signed-out users', () => {
     const guard = converter.indexOf('if (!(isSignedIn && !needsUsername)) {');
     expect(guard).toBeGreaterThan(-1);
     const guestView = converter.slice(guard, converter.indexOf('\n  }', guard));
-    expect(guestView).toContain("<ScreenHeader title={t('converter.title')} />");
+    expect(guestView).toContain("<ScreenHeader title={t('bringContent.title', { defaultValue: 'Bring your content' })} />");
     expect(guestView).toContain('<SignInPrompt />');
   });
 

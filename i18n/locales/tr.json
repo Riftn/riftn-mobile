@@ -8141,7 +8141,6 @@
     "bannerTaken": "@{{handle}} satışa çıkarmamış birine ait.",
     "bannerReserved": "@{{handle}} bir Riftn yolu, bu yüzden kimse onu tutamaz veya satamaz.",
     "noSearchResults": "Buna uyan satılık kullanıcı adı yok",
-    "examplesHeading": "Yalnızca örnek",
     "noListings": "Henüz satılık kullanıcı adı yok",
     "askingPrice": "İstenen fiyat",
     "priceHint": "≈ {{usd}} $ · doğrudan satıcıya ödenir, Riftn komisyon almaz",
@@ -9524,6 +9523,11 @@
     "lyricsNotAdded": "Gönderin yayında ama şarkı sözleri kaydedilmedi. Gönderiyi düzenle bölümünden ekle."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "İçeriğini getir",
+    "quick": "Hızlı aktarım",
+    "all": "Tam taşıma"
   },
   "converter": {
     "musicVideo": "Müzik videosu",
@@ -11470,7 +11474,7 @@
     "removeSaveFailed": "Kayıtlı mesaj kaldırılamadı",
     "saveFailed": "Bu mesaj kaydedilemedi",
     "savedMessages": "Kaydedilen mesajlar",
-    "screenshotDisclosure": "Ekran görüntüleri bu sohbetteki diğer kişiye bildirilebilir.",
+    "screenshotSent": "Diğer kişiye ekran görüntün bildirilir.",
     "screenshotReceived": "Diğer cihaz bu sohbette ekran görüntüsü alındığını bildirdi."
   },
   "editPost": {
@@ -11755,7 +11759,6 @@
     "howNote": "Videolar normal gönderi olarak yayınlanır, mint edilmez.",
     "howTitle": "Nasıl çalışır",
     "importedBadge": "İçe aktarıldı",
-    "justOne": "Sadece bir video mi?",
     "noUploadsTitle": "Yükleme bulunamadı",
     "ownership": "Bu benim kanalım veya videolarını Riftn'da yayınlamak için hak sahibinden iznim var.",
     "paste": "Yapıştır",

@@ -7527,7 +7527,6 @@
     "bannerTaken": "@{{handle}} belongs to someone who has not listed it.",
     "bannerReserved": "@{{handle}} is a Riftn route, so nobody can hold it or sell it.",
     "noSearchResults": "No handles for sale match that",
-    "examplesHeading": "Examples only",
     "noListings": "No handles are for sale yet",
     "askingPrice": "Asking price",
     "priceHint": "≈ ${{usd}} · paid straight to the seller, Riftn takes no cut",
@@ -8910,6 +8909,11 @@
     "lyricsNotAdded": "Your post is up, but the lyrics were not saved. Add them from Edit post."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "Bring your content",
+    "quick": "Quick import",
+    "all": "Full migration"
   },
   "converter": {
     "musicVideo": "Music video",
@@ -10856,7 +10860,7 @@
     "removeSaveFailed": "Could not remove saved message",
     "saveFailed": "Could not save this message",
     "savedMessages": "Saved messages",
-    "screenshotDisclosure": "Screenshots can notify the other person in this chat.",
+    "screenshotSent": "The other person gets a notice about your screenshot.",
     "screenshotReceived": "The other device reported a screenshot in this chat."
   },
   "editPost": {
@@ -11141,7 +11145,6 @@
     "howNote": "Videos are published as normal posts and aren’t minted.",
     "howTitle": "How it works",
     "importedBadge": "Imported",
-    "justOne": "Just one video?",
     "noUploadsTitle": "No uploads found",
     "ownership": "This is my channel, or I have the rights holder's permission to publish its videos on Riftn.",
     "paste": "Paste",

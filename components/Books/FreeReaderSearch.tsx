@@ -2,7 +2,7 @@
  * Book editor > people who read free: typing lists matching people, a tap adds
  * one (web FreeReaderSearch).
  */
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -20,7 +20,7 @@ const pictureOf = (person: MentionUser): string | null => {
   return picture && picture !== "default-avatar" ? picture : null;
 };
 
-export function FreeReaderSearch({ label, placeholder, placeholderColor, boxStyle, inputStyle, ink, muted, exclude, onPick }: {
+export function FreeReaderSearch({ label, placeholder, placeholderColor, boxStyle, inputStyle, ink, muted, exclude, onPick, onReveal }: {
   label: string;
   placeholder: string;
   placeholderColor: string;
@@ -31,6 +31,8 @@ export function FreeReaderSearch({ label, placeholder, placeholderColor, boxStyl
   /** Lowercase wallets already on the list, and your own. */
   exclude: ReadonlySet<string>;
   onPick: (person: { address: string; username: string | null; displayName: string | null; avatar: string | null }) => void;
+  /** Names are showing: the page brings the field up, so the keyboard does not cover them. */
+  onReveal?: (field: View) => void;
 }) {
   const { t } = useTranslation();
   const [input, setInput] = useState("");
@@ -46,6 +48,14 @@ export function FreeReaderSearch({ label, placeholder, placeholderColor, boxStyl
     .filter((person) => person.username && /^0x[0-9a-f]{40}$/i.test(person.address) && !exclude.has(person.address.toLowerCase()))
     .slice(0, 6);
   const loading = query !== debounced || isFetching;
+  const field = useRef<View>(null);
+  const showing = query.length > 1;
+  useEffect(() => {
+    if (!showing) return;
+    const frame = requestAnimationFrame(() => { if (field.current) onReveal?.(field.current); });
+    return () => cancelAnimationFrame(frame);
+    // Again when the names land: the page is taller then.
+  }, [showing, loading, onReveal]);
   const pick = (person: MentionUser) => {
     onPick({
       address: person.address.toLowerCase(), username: person.username ?? null,
@@ -56,7 +66,7 @@ export function FreeReaderSearch({ label, placeholder, placeholderColor, boxStyl
 
   return (
     <>
-      <View style={[boxStyle, { marginTop: 8 }]}>
+      <View ref={field} collapsable={false} style={[boxStyle, { marginTop: 8 }]}>
         <TextInput
           value={input}
           onChangeText={(s) => setInput(s.slice(0, 40))}
@@ -70,7 +80,7 @@ export function FreeReaderSearch({ label, placeholder, placeholderColor, boxStyl
           style={inputStyle}
         />
       </View>
-      {query.length > 1 ? (
+      {showing ? (
         loading ? <PageContentSkeleton section count={3} style={{ paddingVertical: 8 }} />
           : people.length ? people.map((person) => {
             const name = personName(person);
