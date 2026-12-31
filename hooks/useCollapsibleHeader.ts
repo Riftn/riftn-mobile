@@ -260,6 +260,8 @@ export const useCollapsibleHeader = ({ collapseHeight, initialHeight = 0, held =
 
   return {
     translateY,
+    /** 1 while the header is meant to be on screen, 0 once a scroll down took it. */
+    visible: visibleSV,
     scrollOffset,
     headerHeight,
     headerAnimatedStyle,

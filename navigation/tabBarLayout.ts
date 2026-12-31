@@ -32,8 +32,19 @@ export function restDrop(bottomInset: number, scrolledAway: number, draggedAway:
   return draggedAway > 0 ? dragged : bottomInset * scrolledAway;
 }
 
+/** What a page writes into TabBarHideContext to put the bar away; it hides below -55. */
+export const TAB_BAR_HIDDEN = -100;
+
 /** How far the bar's wrapper hangs below the bottom of the screen area. */
 export const TAB_BAR_DROP = 12;
+
+/** Android's three-button bar is 48dp tall; the gesture line takes 16-34dp. */
+const ANDROID_BUTTONS_MIN = 40;
+
+/** Height of the solid strip behind Android's own buttons, 0 with gestures and on iPhone. */
+export function androidButtonStrip(insetBottom: number, os: string): number {
+  return os === "android" && insetBottom >= ANDROID_BUTTONS_MIN ? insetBottom : 0;
+}
 
 /**
  * Padding under the pill. On Android gesture navigation (an inset of roughly
@@ -42,7 +53,7 @@ export const TAB_BAR_DROP = 12;
  * the bar was laid out against.
  */
 export function tabBarBottomPadding(insetBottom: number, os: string): number {
-  const androidGestureNav = os === "android" && insetBottom > 0 && insetBottom < 40;
+  const androidGestureNav = os === "android" && insetBottom > 0 && insetBottom < ANDROID_BUTTONS_MIN;
   return androidGestureNav ? insetBottom + 12 : Math.max(os === "android" ? 6 : 2, insetBottom - 22);
 }
 

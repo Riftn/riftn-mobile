@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { useTabBarHide } from '../context/TabBarHideContext';
+import { TAB_BAR_HIDDEN } from '../navigation/tabBarLayout';
 import { onRevealNavChrome } from '../libs/nav-chrome-reveal';
 
 // Same feel as the home feed (useCollapsibleHeader): hidden after a deliberate
@@ -10,8 +11,6 @@ const TOP_THRESHOLD = 60;
 const SCROLL_DEAD_ZONE = 40;
 const JUMP_GUARD = 300;
 const COOLDOWN_MS = 380;
-// FloatingBottomTabBar hides once the value drops below -55.
-const HIDDEN = -100;
 
 /**
  * Hide-on-scroll for the bottom nav on screens that have no collapsing header
@@ -51,7 +50,7 @@ export function useTabBarScrollHide() {
       if (now - lastToggle.value < COOLDOWN_MS) return;
 
       if (accum.value > SCROLL_DEAD_ZONE && tabBarHide.value === 0) {
-        tabBarHide.value = HIDDEN;
+        tabBarHide.value = TAB_BAR_HIDDEN;
         accum.value = 0;
         lastToggle.value = now;
       } else if (accum.value < -SCROLL_DEAD_ZONE && tabBarHide.value !== 0) {
