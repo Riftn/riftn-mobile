@@ -59,7 +59,7 @@ export default function CommunityShareMenu({ open, onClose, community, wallet, c
         <View style={{ padding: 12, paddingBottom: 24 }}>
           <Text numberOfLines={1} style={{ color: '#F4F4F5', fontSize: 16, fontWeight: '600', padding: 14 }}>{community.name}</Text>
           {isMember && canInvite && !!wallet && row('Users', t('communities.followerInvites.title'), () => later(() => setFollowersOpen(true)))}
-          {row('FileText', t('communities.post'), () => signedIn(() => navigation.navigate(ScreenNames.Upload, { tab: 'feed', initialText: url })))}
+          {row('FileText', t('communities.post'), () => signedIn(() => navigation.navigate(ScreenNames.Upload, { tab: 'feed', initialText: url, community: isMember ? community.slug : undefined })))}
           {canInvite && row('Send', t('communities.sendInMessage'), () => signedIn(() => setDmOpen(true)))}
           {row('Link', t('communities.copyLink'), () => {
             copyToClipboard(url);

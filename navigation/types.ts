@@ -68,6 +68,8 @@ export type AppStackParamList = {
     mint?: boolean;
     /** Open with "Who can see this" on one of your saved lists. */
     list?: string;
+    /** File the post under this community (its slug). */
+    community?: string;
     /** Body text to open the composer with, e.g. a scheduled stage announcement. */
     initialText?: string;
     /**

@@ -1,3 +1,4 @@
+import { postingCommunity } from "../libs/posting-community";
 import React, { useMemo } from "react";
 import { Platform } from "react-native";
 import { CommonActions } from "@react-navigation/native";
@@ -72,7 +73,12 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
         // Signed out: the same sign-in sheet as everywhere else; the log-in
         // then lands on its arrival, not in the composer.
         if (!creatingBounty && !isAuthed) requireAuth(() => {});
-        else push(() => navigationRef.navigate(target));
+        else {
+          const community = creatingBounty ? undefined : postingCommunity();
+          push(() => (community
+            ? (navigationRef.navigate as (screen: string, params: Record<string, unknown>) => void)(target, { community })
+            : navigationRef.navigate(target)));
+        }
       } else if (name === ScreenNames.Profile && isAuthed) {
         armReturnFromPage();
         // Your profile is a kept-loaded tab; pop back to it rather than

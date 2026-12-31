@@ -20,17 +20,18 @@ import { shareWithRef } from "../libs/shareRef";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { Image } from "expo-image";
 import { storageImageSource } from "../libs/cdnImage";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { toolCopy } from "../libs/community-tools";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors, useSideGap } from "../components/page/PageKit";
 import { OnPaneContext } from "../components/page/openPage";
 import { SceneGlass, useTilePane } from "../components/page/tileGlass";
 import { useBackPress } from "../hooks/useBackPress";
 import { typingLine, useRoomTypers } from "../libs/community-typing";
 import CommunityFeedRoute from "../components/Communities/CommunityFeedRoute";
 import CommunityShareMenu from '../components/Communities/CommunityShareMenu';
+import { setPostingCommunity } from '../libs/posting-community';
 import AddExistingPost from '../components/Communities/AddExistingPost';
 import Icon from "../components/ui/Icon";
 import { theme } from "../theme";
@@ -123,6 +124,7 @@ const startsOnPosts = (c: Community) => communityKindOf(c) === "community" || is
 
 const CommunityDetailScreen: React.FC = () => {
   const { flat } = useKitColors();
+  const sideGap = useSideGap();
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t, i18n } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
@@ -483,6 +485,9 @@ const CommunityDetailScreen: React.FC = () => {
   // so an elapsed timed ban reads as active here too — the server already lets
   // that member post again, and the row is reused rather than re-inserted.
   const isMember = isEffectivelyActive(membership);
+  // Every way to start a post from this page files it here.
+  const postsInto = isMember ? community?.slug : undefined;
+  useFocusEffect(useCallback(() => (postsInto ? setPostingCommunity(postsInto) : undefined), [postsInto]));
   const isPending = !!membership && membership.status === "pending";
   const isBanned = isActivelyBanned(membership);
   const isOwner = abilities.isOwner;
@@ -941,6 +946,11 @@ const CommunityDetailScreen: React.FC = () => {
       <EarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} style={styles.earnStrip} />
       {TabBar}
       </ScenePane>
+      {tab === "posts" && walletAddress && isMember && (
+        <View style={{ marginTop: flat ? 12 : 0, marginBottom: flat ? 0 : 10, paddingHorizontal: sideGap }}>
+          <KitButton label={t("shareIn.newPost")} icon={<Icon name="SquarePen" size={16} />} onPress={() => navigation.navigate(ScreenNames.Upload, { tab: "feed", community: community.slug })} />
+        </View>
+      )}
       {tab==='posts' && walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
         <AddExistingPost communityId={community.id} wallet={walletAddress} />
       )}
