@@ -222,7 +222,7 @@ export default function PillHeader({
   }));
 
   // On the open page the title keeps its own line and the tabs sit under it.
-  const tabsBelow = (page || (!!tabsUnderTitle && !media)) && !pillLine && !!tabs;
+  const tabsBelow = (page || (!!tabsUnderTitle && !scroller)) && !pillLine && !!tabs;
 
   return (
     <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, open && styles.openWrap, page && styles.pageWrap, pageFill, pillStyle]}>

@@ -50,7 +50,7 @@ export default function LiveCaptionsPaySheet({ visible, streamId, price, onClose
       <GlassModal visible={visible && !topUp.showing} onClose={() => { if (!busy) onClose(); }} presentation="bottom" dragFromContent dismissible={!busy}>
         <View style={s.body}>
           <Text style={s.title}>{t("liveCaptions.title", { minutes: price.minutes })}</Text>
-          <TokenPayRows balance={tokenPay.balance} note={t(tokenPay.short ? "appTokens.errorInsufficient" : "liveCaptions.note")} />
+          <TokenPayRows cost={tokenPay.short ? price.tokens : undefined} balance={tokenPay.balance} note={t(tokenPay.short ? "appTokens.errorInsufficient" : "liveCaptions.note")} />
           <KitButton
             label={tokenPay.short ? t("badgeShowcase.buyTokens") : t("agents.fee.payTokens", { amount: price.tokens.toLocaleString() })}
             icon={busy ? <ButtonLoader /> : undefined}

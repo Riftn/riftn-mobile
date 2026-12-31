@@ -6,6 +6,7 @@ import { AppState, AppStateStatus, DeviceEventEmitter, Linking, Platform } from 
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { useUser, useAuthState, useAuthActions } from '../../context/AuthContext';
 import { usePublicChatAlerts } from '../../hooks/usePublicChatAlerts';
+import { usePublicChatAlertsSync } from '../../hooks/usePublicChatAlertsSync';
 import { useAccountSync } from '../../hooks/useAccountSync';
 import { usePublicChatReadSync } from '../../hooks/usePublicChatReadSync';
 import { fractionOfferTarget } from '../../libs/fraction-offer-target';
@@ -244,6 +245,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   // Public chat is opt-in and paced by the reader — see the hook. It lives
   // here rather than on the chat screen because the whole point is being told
   // while you are somewhere else.
+  usePublicChatAlertsSync();
   usePublicChatAlerts();
   usePublicChatReadSync();
   useAccountSync();

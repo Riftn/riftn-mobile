@@ -21,3 +21,15 @@ export function uniqueCommunityPosts<T>(posts: T[], idOf: (post: T) => string): 
     return true;
   });
 }
+
+export const postTime = (value: unknown): number => {
+  const at = typeof value === 'string' || value instanceof Date ? new Date(value).getTime() : NaN;
+  return Number.isFinite(at) ? at : 0;
+};
+
+/** Newest first; posts of the same moment keep their order. */
+export function newestFirst<T>(posts: T[], whenOf: (post: T) => unknown): T[] {
+  return posts.map((post, index) => ({ post, index, at: postTime(whenOf(post)) }))
+    .sort((a, b) => b.at - a.at || a.index - b.index)
+    .map(row => row.post);
+}
