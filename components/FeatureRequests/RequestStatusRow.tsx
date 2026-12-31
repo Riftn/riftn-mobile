@@ -52,6 +52,7 @@ export default function RequestStatusRow({
   shippedModel,
   awaitingPick = false,
   onPick,
+  onOpenCombined,
 }: {
   status: FeatureStatus;
   note: string;
@@ -64,11 +65,13 @@ export default function RequestStatusRow({
   /** One of the options in the replies still has to be chosen. */
   awaitingPick?: boolean;
   onPick?: () => void;
+  /** Set when this request was combined into another: opens that one. */
+  onOpenCombined?: () => void;
 }) {
   const { t } = useTranslation();
   const { skin, accent } = useAppTheme();
   const earlyHours = status === "shipped" || status === "completed" ? earlyAccessHoursLeft(earlyAccessUntil) : null;
-  const tracked = TRACKED.includes(status);
+  const tracked = !onOpenCombined && TRACKED.includes(status);
   const liveNote = status !== "declined" ? note : "";
   const model = status === "shipped" || status === "completed" ? shippedModel?.trim() || "" : "";
   const modelTint = skin ? lift(accent as unknown as number[], 0.45) : INK;
@@ -87,6 +90,14 @@ export default function RequestStatusRow({
             <View style={s.pick}>
               <View style={[s.dot, { backgroundColor: modelTint }]} />
               <Text style={s.flatText}>{isPoster ? t("features.waitingForPick") : t("features.pickAnOption")}</Text>
+            </View>
+          </Pressable>
+        )}
+        {onOpenCombined && (
+          <Pressable onPress={onOpenCombined} hitSlop={10} accessibilityRole="link" testID="request-combined">
+            <View style={s.pick}>
+              <View style={[s.dot, { backgroundColor: modelTint }]} />
+              <Text style={s.flatText}>{t("features.combined")}</Text>
             </View>
           </Pressable>
         )}

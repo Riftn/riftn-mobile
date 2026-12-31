@@ -4778,6 +4778,7 @@
     "global": "Global"
   },
   "features": {
+    "combined": "Combined. See the main request",
     "tipsProgress": "{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.",
     "pickAnOption": "Pick an option",
     "options": "Options",
@@ -4895,6 +4896,7 @@
     "attachmentTooLarge": "Each file must be under 200MB",
     "requestOptions": "Request options",
     "topBuilders": {
+      "fairRule": "One idea is one request, even when it covers many sections, languages or devices. Repeats are combined and earn once. Upvotes on your own requests and emoji-only comments earn nothing.",
       "splitBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments ({{cp}}) · {{replies}} Build replies ({{rp}})",
       "showEveryone_other": "Show all {{count}} builders",
       "showEveryone_one": "Show {{count}} builder",

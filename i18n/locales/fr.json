@@ -4569,6 +4569,7 @@
     "global": "Mondial"
   },
   "features": {
+    "combined": "Regroupée. Voir la proposition principale",
     "tipsProgress": "{{shipped}} builds livrés sur {{needed}}. Les pourboires s'ouvrent pour vous à {{needed}}.",
     "pickAnOption": "Choisir une option",
     "options": "Options",
@@ -4657,6 +4658,7 @@
     "attachmentTooLarge": "Chaque fichier doit faire moins de 200 Mo",
     "requestOptions": "Options de la demande",
     "topBuilders": {
+      "fairRule": "Une idée, c’est une seule proposition, même pour plusieurs sections, langues ou appareils. Les doublons sont regroupés et comptent une fois. Les votes sur vos propres propositions et les commentaires avec seulement des emojis ne rapportent rien.",
       "splitBreakdown": "{{shipped}} publiées ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires ({{cp}}) · {{replies}} réponses Build ({{rp}})",
       "showEveryone_other": "Afficher tous les constructeurs {{count}}",
       "showEveryone_one": "Afficher le constructeur {{count}}",

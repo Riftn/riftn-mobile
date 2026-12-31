@@ -107,6 +107,7 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
             </View>
           ))}
           <Text style={styles.infoCap}>{t("features.topBuilders.commentCap", "Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.", { n: COMMENT_CAP * COMMENT_POINTS, r: REPLY_CAP * REPLY_POINTS })}</Text>
+          <Text style={styles.infoCap}>{t("features.topBuilders.fairRule")}</Text>
         </DraggableSheet>
         </GestureHandlerRootView>
       </Modal>
@@ -141,6 +142,7 @@ function useTopBuilderRows(since: number) {
         readAllRows((from, to) => supabase
           .from("feature_request_comments")
           .select("wallet_address,feature_request_id,created_at")
+          .eq("earns", true)
           .order("id")
           .range(from, to), ROWS_PER_READ),
       ]);

@@ -5424,6 +5424,7 @@
     "global": "Küresel"
   },
   "features": {
+    "combined": "Birleştirildi. Ana öneriyi gör",
     "tipsProgress": "{{needed}} yayınlanan istekten {{shipped}} tamam. Bahşişler {{needed}} olunca senin için açılır.",
     "pickAnOption": "Bir seçenek seç",
     "options": "Seçenekler",
@@ -5512,6 +5513,7 @@
     "attachmentTooLarge": "Her dosya 200MB’den küçük olmalı",
     "requestOptions": "İstek seçenekleri",
     "topBuilders": {
+      "fairRule": "Birçok bölümü, dili veya cihazı kapsasa bile bir fikir tek öneridir. Tekrarlar birleştirilir ve bir kez puan kazandırır. Kendi önerilerine verdiğin oylar ve yalnızca emoji içeren yorumlar puan kazandırmaz.",
       "splitBreakdown": "{{shipped}} yayınlandı ({{sp}}) · {{votes}} beğeni ({{vp}}) · {{comments}} yorum ({{cp}}) · {{replies}} Build yanıtı ({{rp}})",
       "showEveryone_other": "{{count}} geliştiriciyi göster",
       "showEveryone_one": "{{count}} geliştiriciyi göster",
