@@ -19,6 +19,7 @@ import {
 import type { ThemeSkin } from "../../theme/skins";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind } from "./MenuFrost";
+import { registerNavigationOverlay } from "../../libs/clear-for-navigation";
 import { holdThemeBackdrop } from "../../libs/themeBackdrop";
 import GlassModal from "../ui/GlassModal";
 import { glowLine } from "../ui/glow";
@@ -958,6 +959,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     });
     return () => sub.remove();
   }, [visible, onClose]);
+
+  // A tapped notification or link closes the menu before its page opens.
+  useEffect(() => (visible ? registerNavigationOverlay(onClose) : undefined), [visible, onClose]);
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: progress.value,

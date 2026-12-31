@@ -4,6 +4,7 @@ import { ReminderNote } from "../components/Notifications/NotificationKeepOption
 import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from "../hooks/useNotificationKeeps";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import PrimaryButton from "../components/ui/PrimaryButton";
+import { endMenuTrip } from "../libs/returnTrip";
 import { createSteadyTap } from "../libs/steady-tap";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import { deleteNotificationIds } from "../libs/delete-notifications";
@@ -1699,6 +1700,7 @@ const NotificationScreen = () => {
   const leaveDrawerOnIOS = useCallback(() => {
     if (Platform.OS !== 'ios' || leftDrawerRef.current || !navigation.canGoBack()) return;
     leftDrawerRef.current = true;
+    endMenuTrip();
     navigation.goBack();
   }, [navigation]);
   // The drawer can come back without remounting this screen; without this
