@@ -473,7 +473,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
           shadowRadius: active ? 12 : 8,
           shadowOffset: { width: 0, height: active ? 0 : 4 },
         } : null,
-        line && [styles.tileLine, big && styles.tileLineBig, !active && !lifted && styles.tileLineIdle],
+        line && [styles.tileLine, big ? styles.tileLineBig : styles.tileLineSmall, !active && !lifted && styles.tileLineIdle],
       ]}
     >
       {cfTile ? (
@@ -2693,7 +2693,8 @@ const styles = StyleSheet.create({
   tileLine: { borderWidth: 0, borderRadius: 0, shadowOpacity: 0, elevation: 0 },
   tileLineIdle: { backgroundColor: "transparent" },
   // The icon and a one-line name sit in the middle; a second line uses the room below.
-  tileLineBig: { gap: 10, paddingTop: 25, paddingBottom: 6 },
+  tileLineBig: { gap: 10, paddingTop: 23, paddingBottom: 6 },
+  tileLineSmall: { paddingTop: 18, paddingBottom: 2 },
   tileIconLine: { width: 28, height: 28 },
   tileIconBig: {
     width: BIG_ICON_SIZE,

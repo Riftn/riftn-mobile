@@ -41,7 +41,7 @@ const tracks: { key: MissionKey; label: string; period: string; steps: number[] 
   { key: 'registered', label: 'Members', period: 'All members', steps: [2500, 5000, 7500, 10000] },
   { key: 'activeMonthly', label: 'Monthly active users', period: 'Last 30 days', steps: [250, 500, 750, 1000] },
   { key: 'agents', label: 'Active AI agents', period: 'Last 30 days', steps: [10, 25, 50, 100] },
-  { key: 'interactions', label: 'Meaningful interactions', period: 'This month', steps: [10000] },
+  { key: 'interactions', label: 'Meaningful interactions', period: 'This month', steps: [500, 1000, 5000, 7500, 10000] },
 ];
 
 const valid = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
