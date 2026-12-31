@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -73,10 +73,10 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   const glass = useTileGlass(24);
   const onScene = useOnScene();
   const maxInputHeight = useWindowDimensions().height * 0.3;
-  // Grow with the text, as web's auto-expanding textarea does. A single-line
-  // input made every multi-paragraph prompt — which is most image prompts —
-  // impossible to read back before sending.
-  const [height, setHeight] = useState(21);
+  // Two lines at rest, then the field grows with the text by itself, like the
+  // chat composer. A height set from the measured content stayed one line tall
+  // on iPhone when the text arrived in one go, and hid the rest of it.
+  const inputSize = { minHeight: 42, maxHeight: maxInputHeight };
   // The Assistant screen owns the text and re-renders whole on every key; the
   // box paints each key at once and lets the screen follow (see the hook).
   const field = useDeferredTextField(value, onChangeText, onSend);
@@ -96,13 +96,12 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
           {controls}
           <View style={[s.inputRow, s.stackedInput, !onScene && fieldFill]}>
             <TextInput
-              style={[s.input, { marginBottom: 0, height: Math.min(Math.max(42, height), maxInputHeight) }]}
+              style={[s.input, inputSize, { marginBottom: 0 }]}
               placeholder={placeholder}
               placeholderTextColor="#8B8D90"
               value={field.text}
               onChangeText={field.onChangeText}
               onSelectionChange={onSelectionChange}
-              onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
               multiline
               editable={!readOnly && !disabled && !loading}
             />
@@ -140,13 +139,12 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
       <View style={[s.inputRow, fieldFill, glass.pane]}>
         {glass.frost}
         <TextInput
-          style={[s.input, { height: Math.min(Math.max(21, height), maxInputHeight) }]}
+          style={[s.input, inputSize]}
           placeholder={placeholder ?? (attachedImage ? _copy("copy.413880aa438d", { defaultValue: "Describe your edits" }) : _copy("copy.ff918d248470", { defaultValue: "Ask me anything…" }))}
           placeholderTextColor="#8B8D90"
           value={field.text}
           onChangeText={field.onChangeText}
           onSelectionChange={onSelectionChange}
-          onContentSizeChange={(e) => setHeight(e.nativeEvent.contentSize.height)}
           multiline
           editable={!readOnly && !disabled && !loading}
         />
