@@ -10,6 +10,10 @@ jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate:
 jest.mock('../../components/NftMarket/CollectedGrid', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../theme/sceneText', () => ({ useSceneText: () => undefined }));
+jest.mock('../../components/Wallet/CoinCard', () => ({ __esModule: true, default: ({ name, amount, ...props }: any) => {
+  const h = require('react').createElement;
+  return h('Pressable', props, h('Text', null, name), typeof amount === 'string' ? h('Text', null, amount) : amount);
+} }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/ChromeSurface', () => 'ChromeSurface');
 jest.mock('../../components/Feed/SkeletonBlock', () => 'SkeletonBlock');
@@ -165,7 +169,7 @@ it('draws a placeholder, never the old holdings or a zero, until the balance is 
   const numbers = () => tree.root.findAll(node => node.type === 'Text' && /^[\d,.]+$/.test(String(node.props.children)));
   expect(numbers()).toHaveLength(0);
   expect(tree.root.findAllByType('SkeletonBlock' as any).length).toBeGreaterThan(0);
-  mockAppTokens.settling = false;
+  mockAppTokens.settling = false; mockAppTokens.enabled = true;
   act(() => { tree.update(<WalletOverview onBuy={jest.fn()} onStake={() => undefined} />); });
   expect(numbers().length).toBeGreaterThan(0);
   act(() => tree.unmount());

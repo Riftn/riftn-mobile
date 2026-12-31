@@ -4,7 +4,6 @@ import { AppState, Linking, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { CommandSections } from '../../screens/CommandCentreScreen';
 import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
 import { useTranslation } from 'react-i18next';
-import { useSceneText } from "../../theme/sceneText";
 import { useNavigation } from '@react-navigation/native';
 import { ethers } from 'ethers';
 import Svg, { Path } from 'react-native-svg';
@@ -15,7 +14,6 @@ import ChromeSurface from '../ui/ChromeSurface';
 import Icon, { type IconName } from '../ui/Icon';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import { KitButton, PageSection, PageTabs, ScenePane, useFlatPage, usePageTop, useSideGap, useTileGlass } from '../page/PageKit';
-import { SceneLine } from '../page/tileGlass';
 import { DeHubRefreshControl } from '../Feed/DeHubRefreshControl';
 import { useAuthActions, useProvider, useUser } from '../../context/AuthContext';
 import { useBannedAccount } from '../../hooks/useBannedAccount';
@@ -25,7 +23,7 @@ import { HIDDEN_BALANCE, setBalanceHidden, useBalanceHidden } from '../../libs/b
 import { useWalletTokens } from '../../hooks/useWalletTokens';
 import { useSubscriptionCredits } from '../../hooks/useSubscriptionCredits';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import { dhbPosition, dhbBreakdown } from '../../libs/dhb-position';
+import { dhbBreakdown } from '../../libs/dhb-position';
 import { groupWalletTokens, readWalletTokenMetadata, saveWalletToken, WALLET_CHAINS, type WalletGroup, type WalletToken, type TokenMetadata } from '../../libs/wallet-tokens';
 import { copyToClipboard } from '../../libs/clipboard.utils';
 import { toastError, toastInfo, toastSuccess } from '../../libs/toast';
@@ -34,6 +32,7 @@ import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from '../../conf
 import { openWebPurchase } from '../common/WebPurchaseLink';
 import { FIELD_TEXT } from '../../theme/inputs';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
+import CoinCard from './CoinCard';
 import TradeSheet from './TradeSheet';
 import { COIN_ICONS, SendCoinPicker, SendCoinSheet } from './SendCoinSheets';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
@@ -43,12 +42,14 @@ import BuyTokensSheet from './BuyTokensSheet';
 import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled, useAppTokensSettling, useAppTokensUnknown } from '../../hooks/useAppTokens';
+import { formatCount } from '../../libs/format-count';
 import { tokenLabel, tokenName, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
-import PageContentSkeleton from '../common/PageContentSkeleton';
 
 const plainDollars = (value: number) => value > 0 && value < 0.01 ? '<$0.01' : `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const plainAmount = (value: number) => value > 0 && value < 0.01 ? '<0.01' : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+/** Under one coin keeps three figures: 0.021 ETH is not 0.02. */
+const cardAmount = (value: number) => value >= 0.0001 && value < 1 ? String(Number(value.toPrecision(3))) : plainAmount(value);
 const networkName = (chainId: number) => WALLET_CHAINS.find(chain => chain.id === chainId)?.name || String(chainId);
 
 function Action({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
@@ -89,7 +90,6 @@ const BASE_USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 
 export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; onStake: () => void }) {
   const [riftCreditsOpen, setRiftCreditsOpen] = useState(false);
-  const onScene = useSceneText();
   const { pane: tile, frost: tileFrost } = useTileGlass();
   const side = useSideGap();
   const pageTop = usePageTop();
@@ -147,14 +147,16 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const groups = useMemo(() => groupWalletTokens(wallet.tokens), [wallet.tokens]);
   const query = search.trim().toLowerCase();
   const visible = groups.filter(item => !(appTokensOn && item.symbol === 'DHB') && `${item.symbol} ${item.name} ${tokenLabel(item.symbol)}`.toLowerCase().includes(query) && (item.amount > 0 || item.unknown || item.tokens.some(token => token.isCustom)));
-  const legacyDhb = dhbPosition(user, groups.find(item => item.symbol === 'DHB')?.amount || 0);
-  const position = appTokensOn ? appPosition : legacyDhb;
   const rows = dhbBreakdown(user).rows;
   const staked = rows.reduce((sum, row) => sum + row.staked, 0);
   const usd = wallet.tokens.reduce(
     (sum, token) => (appTokensOn && token.symbol === 'DHB' ? sum : sum + Number(token.balance || 0) * (wallet.prices[token.symbol] || 0)),
     (appTokensOn ? appPosition : staked) * (wallet.prices.DHB || 0),
   );
+  const total = settling || unknown || wallet.loading || !wallet.tokens.length || !Object.keys(wallet.prices).length || (wallet.failedChains.length && usd === 0)
+    ? '—' : amountsHidden ? HIDDEN_BALANCE : `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const [tab, setTab] = useState<'tokens' | 'nfts' | 'activity'>('tokens');
+  const tokensTab = appTokenLabel.charAt(0).toUpperCase() + appTokenLabel.slice(1);
   const receiveAddress = receiveNetwork === 'solana' && wallet.solanaAddress ? wallet.solanaAddress : wallet.address;
   // Everything held on a network. Our own coin moves as in-app Tokens instead.
   const worth = (token: WalletToken) => Number(token.balance) * (wallet.prices[token.symbol] || 0);
@@ -180,25 +182,23 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
       {isBanned && <BannedAccountNotice held={appTokens?.held} />}
       <PageSection>
         <View style={s.balanceRow}>
-          <TokenIcon symbol="DHB" />
           {settling
             ? <View style={s.totalRoom}><SkeletonBlock style={s.totalBar} /></View>
-            : <Text numberOfLines={1} adjustsFontSizeToFit style={s.total}>{unknown ? '—' : format(position)}</Text>}
+            : <Text accessibilityLabel={`${t('wallet.totalWalletValue')} ${total}`} numberOfLines={1} adjustsFontSizeToFit style={s.total}>{total}</Text>}
           <Pressable accessibilityRole="button" accessibilityLabel={amountsHidden ? t('wallet.showBalance') : t('wallet.hideBalance')} accessibilityState={{ selected: amountsHidden }} onPress={() => setBalanceHidden(!amountsHidden)} hitSlop={13}><Icon name={amountsHidden ? 'EyeOff' : 'Eye'} size={18} color="#aaa" /></Pressable>
           {!settling && !unknown && !appTokensOn && <Pressable accessibilityRole="button" accessibilityLabel={t('common.moreInfo')} onPress={() => setBreakdown(!breakdown)} hitSlop={10}><Icon name="Info" size={18} color="#aaa" /></Pressable>}
           <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10} style={s.copyAddress}>
-            <Text style={[s.muted, { flexShrink: 1 }]}>{t('dpay.walletAddress')}</Text>
             <Icon name="Copy" size={18} color="#aaa" />
           </Pressable>
         </View>
-        <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!settling && !unknown && !wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? amountsHidden ? HIDDEN_BALANCE : `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
         {breakdown && !appTokensOn && <View style={s.sectionGap}>
           <Text style={s.muted}>{t('assets.dhbPositionNote')}</Text>
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}
         </View>}
       </PageSection>
       {/* On the plain themes a line ends the balance above: the buttons stand clear of it. */}
-      <View style={[s.inset, { paddingHorizontal: side }, flat ? { paddingTop: 16 } : { gap: 10 }]}>
+      <View style={[s.inset, flat ? { paddingTop: 16 } : { gap: 10 }]}>
+        <View style={{ paddingHorizontal: side, gap: 10 }}>
         <View style={s.actions}>
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
           <Action label={t('wallet.send')} icon="Send" onPress={() => openSend(sendable, appTokensOn)} />
@@ -222,61 +222,77 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>
-        {peerAddress && <View>
-          <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={() => setPeerOwner(peerAddress)} />
-        </View>}
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && riftCredits.balance > 0 && (
           <View style={s.sectionGap}>
             <Text style={s.label}>{tokensWord()}</Text>
             <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} tokens available', amount: format(riftCredits.balance) })}</Text>
           </View>
         )}
-        <View style={[s.search, tile]}>
+        </View>
+        <PageTabs style={{ paddingHorizontal: side }} value={tab} onChange={setTab} tabs={[
+          { id: 'tokens', label: tokensTab },
+          ...(walletAddress ? [{ id: 'nfts' as const, label: t('collected.walletTitle', { defaultValue: 'NFTs' }) }] : []),
+          ...(!isBanned && walletAddress ? [{ id: 'activity' as const, label: t('nav.activity', { defaultValue: 'Activity' }) }] : []),
+        ]} />
+        <View style={[s.inset, { paddingHorizontal: side }]}>
+        {tab === 'tokens' && <>
+        {(groups.length > 6 || !!query) && <View style={[s.search, tile]}>
           {tileFrost}
           <Icon name="Search" size={18} color="#999" />
           <TextInput accessibilityLabel={t('wallet.searchTokens')} placeholder={t('wallet.searchTokens')} placeholderTextColor="#999" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} style={[s.searchInput, FIELD_TEXT]} />
-        </View>
-        <ScenePane gutter={side}>
+        </View>}
         {wallet.failedChains.length > 0 && <View style={s.notice}>
           <Text style={s.muted}>{t('common.failedToLoad')}: {wallet.failedChains.map(chain => chain.name).join(', ')}</Text>
           <KitButton label={t('common.retry')} variant="quiet" onPress={() => { void wallet.refresh(); }} />
         </View>}
-        {showAppTokens && !query && <StorageBillRow address={wallet.address} />}
-        {(showAppTokens || settling) && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <Pressable accessibilityRole="button" accessibilityLabel={appTokens ? `${appTokenLabel}, ${format(appDhb)}` : appTokenLabel} onPress={() => setAppHistory(true)} style={s.tokenRow}>
-          <TokenIcon symbol="DHB" />
-          <View style={s.tokenName}><Text style={[s.label, { textTransform: 'capitalize' }]}>{appTokenLabel}</Text><Text numberOfLines={1} style={s.muted}>{t('appTokens.rowHint')}</Text></View>
-          <View style={s.tokenValue}>{settling ? <SkeletonBlock style={s.valueBar} /> : <Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{appTokens ? format(appDhb) : '—'}</Text>}<Text style={s.muted}>{appTokens && wallet.prices.DHB ? dollars(appDhb * wallet.prices.DHB) : '—'}</Text></View>
-          <Icon name="ChevronRight" size={16} color="#999" />
-        </Pressable>}
-        {/* Where the coins will land, so nothing above moves when they come. */}
-        {wallet.loading && wallet.tokens.length === 0 ? <PageContentSkeleton section count={4} style={s.loading} /> : null}
-        {visible.map(item => <Pressable key={item.symbol} accessibilityRole="button" accessibilityLabel={`${tokenLabel(item.symbol)}, ${item.unknown ? t('common.failedToLoad') : format(item.amount)}`} onPress={() => setGroup(item)} style={s.tokenRow}>
-          <TokenIcon symbol={item.symbol} />
-          <View style={s.tokenName}><Text style={s.label}>{tokenName(item.symbol)}</Text><Text numberOfLines={1} style={s.muted}>{[...new Set(item.tokens.filter(token => Number(token.balance) > 0 || token.isCustom).map(token => networkName(token.chainId)))].join(' · ') || item.name}</Text></View>
-          <View style={s.tokenValue}><Text numberOfLines={1} adjustsFontSizeToFit style={s.label}>{item.unknown ? (item.amount > 0 ? `${amountsHidden ? '' : '≈ '}${format(item.amount)}` : '—') : format(item.amount)}</Text><Text style={s.muted}>{!item.unknown && wallet.prices[item.symbol] ? dollars(item.amount * wallet.prices[item.symbol]) : '—'}</Text></View>
-          <Icon name="ChevronRight" size={16} color="#999" />
-        </Pressable>)}
+        <View style={s.cards}>
+          {(showAppTokens || settling) && (!query || `dhb dehub rift riftn tokens ${appTokenLabel}`.toLowerCase().includes(query)) && <CoinCard
+            symbol="DHB" icon={COIN_ICONS.DHB} name={appTokenLabel}
+            accessibilityLabel={appTokens ? `${appTokenLabel}, ${format(appDhb)}` : appTokenLabel}
+            amount={settling ? <SkeletonBlock style={s.valueBar} /> : appTokens ? format(appDhb) : '—'}
+            worth={!appTokens || amountsHidden ? undefined : [
+              wallet.prices.DHB ? dollars(appDhb * wallet.prices.DHB) : '',
+              Number(appTokens.staked) > 0 ? t('appTokens.stakedBalance', { amount: formatCount(Number(appTokens.staked)), defaultValue: '{{amount}} staked' }) : '',
+            ].filter(Boolean).join(' · ')}
+            onPress={() => setAppHistory(true)}
+          />}
+          {/* Where the coins will land, so nothing moves when they come. */}
+          {wallet.loading && wallet.tokens.length === 0
+            ? [0, 1, 2].map(i => <View key={i} style={s.cardRoom}><SkeletonBlock style={s.cardBar} /></View>)
+            : visible.map(item => <CoinCard
+              key={item.symbol} symbol={item.symbol} icon={COIN_ICONS[item.symbol]} name={tokenName(item.symbol)}
+              accessibilityLabel={`${tokenLabel(item.symbol)}, ${item.unknown ? t('common.failedToLoad') : format(item.amount)}`}
+              amount={item.unknown && !(item.amount > 0) ? '—' : `${item.unknown && !amountsHidden ? '≈ ' : ''}${amountsHidden ? HIDDEN_BALANCE : cardAmount(item.amount)}`}
+              worth={!item.unknown && wallet.prices[item.symbol] && item.amount > 0 ? dollars(item.amount * wallet.prices[item.symbol]) : undefined}
+              onPress={() => setGroup(item)}
+            />)}
+        </View>
         {!wallet.loading && !visible.length && !wallet.failedChains.length && !showAppTokens && !settling && <Text style={s.empty}>{t(query ? 'common.noResults' : 'wallet.zeroBalance')}</Text>}
-        {!!credits?.tokens && (!query || t('credits.subscriptionTokens').toLowerCase().includes(query)) && <Pressable style={s.tokenRow} onPress={() => toastInfo(t('credits.untradableTokens'))}>
+        {(!query && (showAppTokens || !!credits?.tokens || !!peerAddress)) && <ScenePane gutter={side}>
+        {showAppTokens && <StorageBillRow address={wallet.address} />}
+        {!!credits?.tokens && <Pressable style={s.tokenRow} onPress={() => toastInfo(t('credits.untradableTokens'))}>
           <TokenIcon symbol="DHB" /><View style={s.tokenName}><Text style={s.label}>{t('credits.subscriptionTokens')}</Text><Text style={s.muted}>{t('credits.subscriptionTokensOnly')}</Text></View><Text style={s.label}>{format(credits.tokens)}</Text>
         </Pressable>}
-        </ScenePane>
+        {peerAddress && <Pressable accessibilityRole="button" style={s.tokenRow} onPress={() => setPeerOwner(peerAddress)}>
+          <View style={s.rowIcon}><Icon name="Globe" size={18} color="#fff" /></View>
+          <Text style={[s.label, { flex: 1 }]}>{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'}</Text>
+        </Pressable>}
+        </ScenePane>}
         <KitButton style={flat ? undefined : s.underPane} label={t('wallet.importCustomToken')} variant="quiet" icon={<Icon name="Plus" size={18} color="#fff" />} onPress={() => setImporting(true)} />
-        {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
-        {!!walletAddress && <View style={s.sectionGap}>
-          <SceneLine><Text style={[s.nftTitle, onScene]}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text></SceneLine>
-          <CollectedGrid
-            address={walletAddress}
-            own
-            showSwitch={!isBanned}
-            quickRemove={!isBanned}
-            horizontalInset={side}
-          />
-        </View>}
         {isBanned && authMethod === 'local' && <WalletBackup />}
+        </>}
+        {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
+        {tab === 'nfts' && !!walletAddress && <CollectedGrid
+          address={walletAddress}
+          own
+          showSwitch={!isBanned}
+          quickRemove={!isBanned}
+          horizontalInset={side}
+        />}
+        </View>
       </View>
       {/* Sections bring their own side space: inside the inset above they sat in twice as far. */}
-      {!isBanned && !!walletAddress && <View style={flat ? s.sectionsOpen : s.sections}><CommandSections parts={["activity", "subscriptions"]} /></View>}
+      {tab === 'activity' && !isBanned && !!walletAddress && <View style={flat ? undefined : s.sections}><CommandSections parts={["activity", "subscriptions"]} /></View>}
     </ScrollView>
 
     {peerAddress && <GlassModal visible={peerOpen} onClose={() => setPeerOwner(null)} presentation="bottom" scrollable>
@@ -409,16 +425,17 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 
 const s = StyleSheet.create({
   screen: { flex: 1 }, logOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8 }, logOutLabel: { color: '#fff', fontSize: 13, fontWeight: '600' }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { gap: 16 }, /** The pane above brings the gap itself. */ underPane: { marginTop: -10 },
-  copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%', marginLeft: 'auto' },
-  eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
+  copyAddress: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto' },
+  eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   total: { flexShrink: 1, color: '#fff', fontSize: 30, lineHeight: 41, height: 41, fontWeight: '700' }, totalRoom: { flexShrink: 1, height: 41, justifyContent: 'center' }, totalBar: { width: 132, height: 26, borderRadius: 6 }, valueBar: { width: 56, height: 15, marginVertical: 3 }, title: { color: '#fff', fontSize: 18, lineHeight: 24, fontWeight: '700' },
   actions: { flexDirection: 'row', gap: 6 }, action: { flex: 1, minWidth: 0, minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, nftTitle: { color: '#fff', fontSize: 15, fontWeight: '600' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
+  actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   searchInput: { flex: 1, color: '#fff', minHeight: 44, fontSize: 14, paddingVertical: 8 },
   tokenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 }, tokenIcon: { width: 32, height: 32, borderRadius: 16 }, unknownIcon: { backgroundColor: '#303034', alignItems: 'center', justifyContent: 'center' },
   tokenName: { flex: 1, gap: 3 }, tokenValue: { alignItems: 'flex-end', maxWidth: '40%', gap: 3 }, empty: { color: '#aaa', textAlign: 'center', paddingVertical: 30 },
-  loading: { maxWidth: undefined, paddingHorizontal: 0, paddingVertical: 12, gap: 24 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sections: { marginTop: 12 }, sectionsOpen: { marginTop: 20, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
+  loading: { maxWidth: undefined, paddingHorizontal: 0, paddingVertical: 12, gap: 24 }, notice: { gap: 10, paddingVertical: 8 }, sheet: { padding: 20, gap: 18 }, sections: { marginTop: 12 }, sectionGap: { marginTop: 16, gap: 10 }, listRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, paddingVertical: 8 },
   input: { minHeight: 48, color: '#fff', fontSize: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 12, paddingHorizontal: 14 },
+  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, cardRoom: { flexBasis: '47%', flexGrow: 1, maxWidth: '50%' }, cardBar: { height: 116, borderRadius: 12 }, rowIcon: { width: 32, alignItems: 'center' },
   address: { color: '#fff', textAlign: 'center', fontSize: 13, lineHeight: 20 }, qr: { alignSelf: 'center', backgroundColor: LIGHT_PAGE_FILL, padding: 8, borderRadius: 12 }, error: { color: '#fca5a5', fontSize: 13 },
 });
