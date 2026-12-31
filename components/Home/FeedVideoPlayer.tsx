@@ -1571,21 +1571,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // mute in the top corner, with subtitles, speed, loop and picture in picture
   // beside fullscreen on the bottom play/countdown row.
   // The post page uses the same phone controls; tablets keep the glass row.
-  // Anchor mute to the media corner unless card chrome reserves a top inset.
-  const bareTop = bleed?.controlsTop ?? (bleed?.bottomInset ? bleed.topInset : 6);
-  // Tell a card with chrome along the bottom when the player bar is up, so
-  // that chrome lifts above it only then.
-  const setBarUp = bleed?.setBarUp;
-  const barUp = !hideControls && (splitControls || showControls);
-  useEffect(() => {
-    setBarUp?.(barUp);
-  }, [setBarUp, barUp]);
-  useEffect(() => {
-    if (!setBarUp) return;
-    return () => setBarUp(false);
-  }, [setBarUp]);
-  // That chrome takes the bottom-right corner the duration badge sat in.
-  const chromeAtBottom = !!bleed?.bottomInset;
+  const bareTop = 6;
   const [captionControls, setCaptionControls] = useState<CaptionControls | null>(null);
 
 
@@ -2037,7 +2023,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           title={soundtrackTitle}
           creator={soundtrackCreator}
           onPress={onSoundtrackPress}
-          style={{ position: "absolute", left: 8, bottom: (splitControls ? stripHeight + 8 : 8) + (bleed?.bottomInset ?? 0), zIndex: 10 }}
+          style={{ position: "absolute", left: 8, bottom: (splitControls ? stripHeight + 8 : 8), zIndex: 10 }}
         />
       )}
 
@@ -2049,7 +2035,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           positionMs={captionPosMs}
           controlsVisible={splitControls || showControls}
           bottomOffset={Math.max(
-            (splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0),
+            (splitControls ? stripHeight + 16 : showControls ? 56 : 16),
             // A letterboxed picture: on its own lower edge, not in the bars.
             videoFit === "contain" && measuredAspect && measuredAspect > 0
               ? (splitControls ? stripHeight : 0) + Math.max(0, (pictureHeight - Math.min(pictureHeight, frameWidth / measuredAspect)) / 2) + 12
@@ -2171,13 +2157,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
       {/* The length before playback, in the feed and on the post page; once
           the video plays the control strip shows the time left. */}
-      {!bareControls && !hideControls && !chromeAtBottom && !isContentGated && duration && !isPlaying && (
+      {!bareControls && !hideControls && !isContentGated && duration && !isPlaying && (
         <View style={[styles.durationBadge, edgeToEdge && { right: MINIMAL_EDGE }]}>
           <Text style={styles.durationText}>{duration}</Text>
         </View>
       )}
 
-      {!hideControls && !chromeAtBottom && isContentGated && duration && (
+      {!hideControls && isContentGated && duration && (
         <View style={[styles.durationBadge, edgeToEdge && { right: MINIMAL_EDGE }]}>
           <Text style={styles.durationText}>{duration}</Text>
         </View>
@@ -2631,7 +2617,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
             player mounts too, so it never pops in once autoplay starts. */}
         {!active && feedPreview && !hideControls && onUnmute && (
           <Pressable onPress={onUnmute} hitSlop={8}
-            style={[styles.previewMute, { top: bleed?.controlsTop ?? (bleed?.bottomInset ? bleed.topInset : 6) }]}
+            style={[styles.previewMute, { top: 6 }]}
             accessibilityRole="button" accessibilityLabel={t(feedSound ? 'common.mute' : 'common.unmute')}>
             <BareIcon name={feedSound ? "Volume2" : "VolumeX"} plain />
           </Pressable>

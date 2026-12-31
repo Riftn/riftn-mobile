@@ -90,7 +90,7 @@ const WILLOW = 1;
 const RING = 2;
 const LIFE = 2.2;
 
-type Burst = { x: number; y: number; radius: number; seed: number; kind: number; scale: number };
+type Burst = { x: number; y: number; radius: number; seed: number; kind: number; scale: number; };
 
 function burst(c: SkCanvas, kit: Kit, b: Burst, u: number) {
   'worklet';
@@ -103,7 +103,7 @@ function burst(c: SkCanvas, kit: Kit, b: Burst, u: number) {
   const count = b.kind === RING ? 32 : b.kind === WILLOW ? 40 : 52;
   const drop = (b.kind === WILLOW ? 22 : 13) * b.scale;
   const before = Math.max(0, u - (b.kind === WILLOW ? 0.44 : 0.34));
-  glow(c, kit, colour, b.x, b.y, b.radius * 1.5, (light ? 0.1 : 0.28) * swell * (1 - ease(0.1, 1.3, u)));
+  glow(c, kit, colour, b.x, b.y, b.radius * 1.1, (light ? 0.1 : 0.28) * swell * (1 - ease(0.1, 1.3, u)));
   // Four groups twinkle on their own; the last one has the second colour.
   for (let i = 0; i < 4; i++) { paths[i].reset(); tails[i].reset(); }
   for (let i = 0; i < count; i++) {
@@ -133,8 +133,8 @@ function burst(c: SkCanvas, kit: Kit, b: Burst, u: number) {
 
 const RISE = 1.15;
 
-/** The sky at `t` seconds: one rocket every `gap` seconds, placed by its number. */
-export function skyPicture(kit: Kit, w: number, h: number, t: number, gap: number): SkPicture {
+/** The sky at `t` seconds: one rocket every `gap` seconds, placed by its number. All of it bursts below `top`, where the bars end. */
+export function skyPicture(kit: Kit, w: number, h: number, t: number, gap: number, top: number): SkPicture {
   'worklet';
   const recorder = Skia.PictureRecorder();
   const c = recorder.beginRecording(Skia.XYWHRect(0, 0, w, h));
@@ -143,7 +143,8 @@ export function skyPicture(kit: Kit, w: number, h: number, t: number, gap: numbe
     // Every other one goes up around the stories, where no post or glass covers
     // it; the rest keep to the sides.
     const x = w * (n % 2 === 0 ? 0.12 + 0.76 * rand(n + 5) : n % 4 === 1 ? 0.76 + 0.18 * rand(n) : 0.06 + 0.18 * rand(n));
-    const y = h * (n % 2 === 0 ? 0.1 + 0.12 * rand(n + 60) : 0.08 + 0.62 * rand(n + 60));
+    const radius = (n % 2 ? 130 : 90) * (0.8 + 0.5 * rand(n + 3));
+    const y = Math.max(top + radius * 1.1, h * (n % 2 === 0 ? 0.1 + 0.12 * rand(n + 60) : 0.08 + 0.62 * rand(n + 60)));
     const seed = n % 997;
     if (u < RISE) {
       const p = 1 - Math.pow(1 - u / RISE, 2.2);
@@ -154,7 +155,7 @@ export function skyPicture(kit: Kit, w: number, h: number, t: number, gap: numbe
       kit.line.setStrokeWidth(1.6);
       c.drawLine(x, head + 46 * (1 - u / RISE) + 8, x, head, kit.line);
     }
-    burst(c, kit, { x, y, radius: 130 * (0.8 + 0.5 * rand(n + 3)), seed, kind: [PEONY, WILLOW, RING][n % 3], scale: 1 }, u - RISE + 0.06);
+    burst(c, kit, { x, y, radius, seed, kind: [PEONY, WILLOW, RING][n % 3], scale: 1 }, u - RISE + 0.06);
   }
   return recorder.finishRecordingAsPicture();
 }
@@ -182,8 +183,8 @@ let word: LogoArt | undefined;
 export const markArt = () => (mark ??= makeArt(DEHUB_MARK_PATH.split(/(?=M)/), 2));
 export const wordArt = () => (word ??= makeArt(WORDMARK_PARTS, WORDMARK_ROCKET, { x: 0, y: 0, width: 720, height: 213 }));
 
-/** The logo at `u` seconds: its bar (or the I) lifts off, bursts, and sparks build it again. */
-export function logoPicture(kit: Kit, art: LogoArt, at: Box, ink: Float32Array, u: number, size: { width: number; height: number }): SkPicture {
+/** The logo at `u` seconds: its bar (or the I) lifts off, bursts, and sparks build it again. `roof` is the room above it. */
+export function logoPicture(kit: Kit, art: LogoArt, at: Box, ink: Float32Array, u: number, size: { width: number; height: number }, roof: number): SkPicture {
   'worklet';
   const recorder = Skia.PictureRecorder();
   const c = recorder.beginRecording(Skia.XYWHRect(0, 0, size.width, size.height));
@@ -213,7 +214,8 @@ export function logoPicture(kit: Kit, art: LogoArt, at: Box, ink: Float32Array, 
   for (let i = 0; i < art.parts.length; i++) if (i !== art.rocket) part(i, blend(ink, colour, lit * 0.75), 0, 0);
 
   const lift = u < LIFT ? 0 : Math.pow(Math.min(1, (u - LIFT) / (POP - LIFT)), 2);
-  const dy = -lift * bar.h * 0.6;
+  const ceiling = at.y - roof;
+  const dy = -lift * Math.min(bar.h * 0.6, bar.y - ceiling);
   const gone = ease(POP - 0.12, POP + 0.06, u);
   if (gone < 1) {
     const shake = u > 0.4 && u < LIFT ? Math.sin(u * 60) * 0.35 * scale * ease(0.4, 0.9, u) : 0;
@@ -251,6 +253,9 @@ export function logoPicture(kit: Kit, art: LogoArt, at: Box, ink: Float32Array, 
       c.drawCircle(bar.x + Math.cos(angle) * d, bar.y + bar.h * (1 - built) + Math.sin(angle) * d, 0.7 * scale, fill);
     }
   }
-  burst(c, kit, { x: bar.x, y: bar.y + dy + bar.h * 0.45, radius: 30 * scale, seed: 0, kind: PEONY, scale: 0.62 * scale }, u - POP + 0.04);
+  // Under a low ceiling it opens further down and smaller, so no spark is cut.
+  const reach = 30 * scale;
+  const y = Math.max(bar.y + dy + bar.h * 0.45, Math.min(at.y + at.height / 2, ceiling + reach));
+  burst(c, kit, { x: bar.x, y, radius: Math.min(reach, y - ceiling), seed: 0, kind: PEONY, scale: 0.62 * scale }, u - POP + 0.04);
   return recorder.finishRecordingAsPicture();
 }

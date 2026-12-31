@@ -70,7 +70,7 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
         const picture = drawn && <View style={{ marginHorizontal: edge || isMinimal ? -inset : 0, marginBottom: 12 }}>{drawn}</View>;
         return (
           <FrostCard key={idx} style={edge || isMinimal ? {
-            paddingTop: firstMedia ? 0 : isMinimal ? 22 : 20,
+            paddingTop: firstMedia ? topChromeInset : isMinimal ? 22 : 20,
             paddingHorizontal: inset,
             paddingBottom: isMinimal ? 18 : 20,
             marginHorizontal: -edgeInset,
@@ -82,7 +82,8 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
             backgroundColor: "transparent",
             borderRadius: FEED_BENTO_RADIUS,
           }, { padding: 12, marginVertical: 6 }]}>
-            {firstMedia ? <>{picture}{header}</> : <>{header}{picture}</>}
+            {header}
+            {picture}
             <View style={{ gap: 8, marginBottom: 12 }}>
               <SkeletonBlock style={{ width: "85%", height: 14 }} />
               <SkeletonBlock style={{ width: "60%", height: 12 }} />

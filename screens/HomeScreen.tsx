@@ -1795,11 +1795,14 @@ function StandardHomeScreen() {
             pullMotion={homePull.motion}
           />
         ) : (
-          <HomeHeader
-            pullDistance={pullDistance}
-            onLogoPress={handleLogoPress}
-            onMenuPress={openDrawer}
-          />
+          // Over the feed tabs, so the logo's New Year sparks fall in front of them.
+          <View pointerEvents="box-none" style={newYear ? { zIndex: 1 } : undefined}>
+            <HomeHeader
+              pullDistance={pullDistance}
+              onLogoPress={handleLogoPress}
+              onMenuPress={openDrawer}
+            />
+          </View>
         )}
 
 

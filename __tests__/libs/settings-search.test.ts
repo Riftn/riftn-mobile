@@ -160,7 +160,7 @@ describe('rows that only exist part of the year', () => {
 
   it('finds only decorations in December and hides them after the season', () => {
     expect(christmas(new Date(2026, 11, 21))).toEqual(['christmas-decor']);
-    expect(christmas(new Date(2027, 0, 3))).toEqual(['christmas-decor']);
+    expect(christmas(new Date(2026, 11, 31))).toEqual([]);
     expect(christmas(new Date(2027, 1, 1))).toEqual([]);
   });
 });

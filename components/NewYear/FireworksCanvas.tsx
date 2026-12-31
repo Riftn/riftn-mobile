@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { Canvas, Picture, Skia, type SkPicture } from '@shopify/react-native-skia';
 import { Easing, useDerivedValue, useFrameCallback, useSharedValue, withTiming } from 'react-native-reanimated';
 import { logoPicture, LOGO_SECONDS, makeKit, markArt, skyPicture, wordArt } from './fireworks';
 
 type Look = { choice: string; theme: string; light: boolean };
 const FRAME = 1 / 31;
+const NOTCH = initialWindowMetrics?.insets.top ?? 0;
+/** Where Home's top bars end: bursts stay whole below them. */
+const BARS_END = NOTCH + 100;
 /** Room around the logo for its sparks. */
 const PAD = 48;
 
@@ -40,7 +44,7 @@ export function Sky({ choice, theme, light, running, gap }: Look & { running: bo
     const t = time.value;
     return safely(() => {
       'worklet';
-      return skyPicture(kit, width, height, t, gap);
+      return skyPicture(kit, width, height, t, gap, BARS_END);
     });
   }, [kit, width, height, gap]);
   return <View style={StyleSheet.absoluteFill} onLayout={({ nativeEvent: { layout } }) => {
@@ -70,7 +74,7 @@ export function LogoShow({ choice, theme, light, width, height, wide, tight, tin
     const now = u.value;
     return safely(() => {
       'worklet';
-      return logoPicture(kit, art, at, ink, now, size);
+      return logoPicture(kit, art, at, ink, now, size, NOTCH + at.y - PAD);
     });
   });
   return <Canvas pointerEvents="none" style={{ position: 'absolute', left: -PAD, top: -PAD, ...size }}><Picture picture={picture} /></Canvas>;
