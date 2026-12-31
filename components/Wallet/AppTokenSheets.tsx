@@ -281,6 +281,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
       : entry.purpose?.endsWith("_refund") ? t("appTokens.kindRefund") : t("appTokens.kindReceived", { name: who }),
     spend: entry.purpose === "mint_storage" ? t("mintStorage.year")
       : entry.purpose === "live_captions" ? t("stages.subtitles")
+      : entry.purpose === "square_tip" ? t("square.tipRow", "Tip in Town Hall Square")
       : entry.purpose === "platform_fee" ? t("appTokens.kindFee", { defaultValue: "Riftn fee" }) : t("appTokens.kindSpent"),
     refund: t("appTokens.kindRefund"),
     deposit: t("appTokens.kindDeposit"),

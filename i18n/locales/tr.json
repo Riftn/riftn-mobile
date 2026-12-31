@@ -23753,6 +23753,7 @@
     "siteDisconnected": "Sitenin bağlantısı kesildi"
   },
   "square": {
+    "tipRow": "Halk Meydanı’nda bahşiş",
     "title": "Halk Meydanı",
     "enter": "İçeri gir",
     "entryHint": "Dinlemek ya da sunmak için canlı bir 3B mekân.",
