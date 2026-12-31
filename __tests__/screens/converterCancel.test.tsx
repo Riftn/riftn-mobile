@@ -44,6 +44,7 @@ jest.mock('../../components/ui/StatusNote', () => 'StatusNote');
 jest.mock('../../components/ui/GlassModal', () => () => null);
 jest.mock('../../components/auth/SignInGate', () => ({ SignInPrompt: 'Prompt' }));
 jest.mock('../../components/common/MintChainSheet', () => () => null);
+jest.mock('../../components/Collect/EditionOptions', () => () => null);
 jest.mock('../../hooks/useConverterMint', () => ({ canMint: () => true,
   markForMint: jest.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null }),
 }));

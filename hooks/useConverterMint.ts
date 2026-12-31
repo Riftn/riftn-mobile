@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getMintFee, getMintStorage, getNFT } from "../services/nft.service";
+import { getMintFee, getMintStorage, getNFT, type EditionChoice } from "../services/nft.service";
 import { getPostQuota } from "../services/post-quota.service";
 import type { ConverterImport } from "../services/converter.service";
 import { mintTakesCoins } from "../libs/own-gas";
@@ -11,14 +11,19 @@ import { useMintExistingPost } from "./useMintExistingPost";
 
 /** Imports whose creator switched Mint on, by job id, on this device. */
 const KEY = "dehub:converter:mint";
+/** Full or fractions and the royalty picked for those imports, by job id. */
+const EDITIONS = "dehub:converter:editions";
 
 let marked: string[] = [];
+let editions: Record<string, EditionChoice> = {};
 let loading: Promise<void> | null = null;
 
 /** The saved list, read once; the copy in memory is the truth after that. */
 function load(): Promise<void> {
-  loading ??= AsyncStorage.getItem(KEY)
-    .then((raw) => {
+  loading ??= Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(EDITIONS)])
+    .then(([raw, picked]) => {
+      const kept = picked ? JSON.parse(picked) : null;
+      if (kept && typeof kept === "object" && !Array.isArray(kept)) editions = { ...kept, ...editions };
       const saved = raw ? JSON.parse(raw) : [];
       if (Array.isArray(saved)) marked = [...new Set([...saved.map(String), ...marked])];
     })
@@ -33,8 +38,15 @@ function save(ids: string[]) {
 
 export const wantsMint = (jobId: string | number) => marked.includes(String(jobId));
 
-export async function markForMint(jobIds: (string | number)[]): Promise<void> {
+export async function markForMint(jobIds: (string | number)[], edition?: EditionChoice): Promise<void> {
   await load();
+  if (edition) {
+    editions = Object.fromEntries([
+      ...Object.entries(editions).filter(([id]) => wantsMint(id)),
+      ...jobIds.map((id) => [String(id), edition] as const),
+    ]);
+    void AsyncStorage.setItem(EDITIONS, JSON.stringify(editions)).catch(() => undefined);
+  }
   save([...new Set([...marked, ...jobIds.map(String)])]);
 }
 
@@ -63,7 +75,7 @@ export function canMint(job: ConverterImport): boolean {
     && !mintedHere.has(String(tokenId)) && !wantsMint(job.jobId);
 }
 
-export interface MintAsk { tokenId: number; postType: string }
+export interface MintAsk { tokenId: number; postType: string; edition?: EditionChoice }
 
 /**
  * Mints finished imports whose Mint switch was on, one at a time. A free mint
@@ -111,8 +123,8 @@ export function useConverterMint(imports: ConverterImport[], paused = false) {
         // Left the screen meanwhile: it is picked up on the next visit.
         if (!alive.current) return;
         done();
-        if (free) await mint(tokenId, chainId, chainId);
-        else setAsk({ tokenId, postType });
+        if (free) await mint(tokenId, chainId, chainId, editions[id]);
+        else setAsk({ tokenId, postType, edition: editions[id] });
       } finally {
         busy.current = false;
         if (alive.current) setTurn((n) => n + 1);

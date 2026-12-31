@@ -21567,6 +21567,7 @@
     }
   },
   "collect": {
+    "fullNft": "NFT completo",
     "editionSummary": "{{copies}} copias · {{royalty}} en reventas",
     "removeFileAsk": "¿Quitar este archivo?",
     "editionTitle": "Copias y regalías",

@@ -21612,6 +21612,7 @@
     }
   },
   "collect": {
+    "fullNft": "Hele NFT",
     "editionSummary": "{{copies}} exemplaren · {{royalty}} bij doorverkoop",
     "removeFileAsk": "Dit bestand verwijderen?",
     "editionTitle": "Exemplaren en royalty’s",
