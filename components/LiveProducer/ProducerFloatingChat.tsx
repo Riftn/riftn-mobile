@@ -20,6 +20,7 @@ import {
   StyleSheet,
 } from "react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
+import LiveTypingLine from "../LiveViewer/LiveTypingLine";
 import { LinearGradient } from "expo-linear-gradient";
 import ArrowUpCircle from "lucide-react-native/dist/esm/icons/circle-arrow-up";
 import { StreamActivityType } from "../../services/enums/livestream.enum";
@@ -65,6 +66,9 @@ interface ProducerFloatingChatProps {
   canSend: boolean;
   draftScope: string | null;
   onSendMessage: (content: string) => Promise<boolean>;
+  onTyping?: (typing: boolean) => void;
+  /** Who else is writing right now. */
+  typers?: React.ComponentProps<typeof LiveTypingLine>["typers"];
   /** Hold a line: reactions, who reacted, Copy, Moderate, Delete. */
   onHold?: (activity: ProducerChatActivity, layout: ChatHoldLayout | null) => void;
   /** Tap a reaction: who left it. */
@@ -158,6 +162,8 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   canSend,
   draftScope,
   onSendMessage,
+  onTyping,
+  typers,
   onHold,
   onShowReactors,
   me,
@@ -214,6 +220,9 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
     }
     return keys;
   }, [filteredActivities]);
+
+  const writing = !!message.trim();
+  useEffect(() => { if (!writing) onTyping?.(false); }, [writing, onTyping]);
 
   const handleSend = useCallback(async () => {
     const content = message.trim();
@@ -286,6 +295,7 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           />
         </View>
       ) : null}
+      {typers && canSend && isLive ? <LiveTypingLine typers={typers} /> : null}
       <View
         ref={composerKeyboard.ref}
         collapsable={false}
@@ -303,7 +313,10 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
           onFocus={() => setTyping(true)}
           onBlur={() => setTyping(false)}
           value={message}
-          onChangeText={mentions.handleChangeText}
+          onChangeText={(next) => {
+            mentions.handleChangeText(next);
+            if (next.trim()) onTyping?.(true);
+          }}
           onSelectionChange={mentions.handleSelectionChange}
           placeholder={
             isLive && canSend ? t("live.saySomething") : t("live.chatUnavailable")

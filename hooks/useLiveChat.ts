@@ -207,6 +207,7 @@ export const useLiveChat = (
   const signInTriedRef = useRef<string | null>(null);
   const joinedRef = useRef(false);
   const pingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const typingSentAt = useRef(0);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const myAddressRef = useRef<string>("");
 
@@ -781,13 +782,23 @@ export const useLiveChat = (
   }, [reactLocally]);
 
   const setTyping = useCallback((isTyping: boolean) => {
-    socketRef.current?.emit(EVENTS.TYPING, { isTyping });
-    if (isTyping) {
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-      typingTimeoutRef.current = setTimeout(() => {
-        socketRef.current?.emit(EVENTS.TYPING, { isTyping: false });
-      }, 3000);
+    // Said once every two seconds while the keys go, not on every key.
+    const now = Date.now();
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = null;
+    if (!isTyping) {
+      if (typingSentAt.current) socketRef.current?.emit(EVENTS.TYPING, { isTyping: false });
+      typingSentAt.current = 0;
+      return;
     }
+    if (now - typingSentAt.current >= 2000) {
+      typingSentAt.current = now;
+      socketRef.current?.emit(EVENTS.TYPING, { isTyping: true });
+    }
+    typingTimeoutRef.current = setTimeout(() => {
+      typingSentAt.current = 0;
+      socketRef.current?.emit(EVENTS.TYPING, { isTyping: false });
+    }, 3000);
   }, []);
 
   const messagesRef = useRef<LiveChatMessageData[]>([]);

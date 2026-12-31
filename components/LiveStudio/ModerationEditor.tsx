@@ -28,6 +28,9 @@ import {
   type StreamModerationPerson,
   type StreamModerationSettings,
 } from "../../services/livechat.service";
+import MentionSuggestions from "../common/MentionSuggestions";
+import { useMentions } from "../../hooks/useMentions";
+import type { MentionUser } from "../../services/mention.service";
 import { Chips, FIELD, Label } from "./WidgetSettingsForm";
 import { personName, someone } from "../../libs/person-name";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -103,7 +106,8 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
   });
 
   const addMod = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (picked?: string) => {
+      if (picked) return addStreamModerator(picked);
       const res: any = await getAccount(newModerator.trim().replace(/^@/, ""));
       const account = res?.result ?? res?.data ?? res;
       const address = account?.address;
@@ -117,6 +121,14 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
     },
     onError: () => toastError(t("liveStudio.moderation.moderatorNotFound")),
   });
+
+  // The people list opens on the first letter, with or without the @.
+  const names = useMentions(newModerator, setNewModerator, undefined, false);
+  const typeModerator = (typed: string) => names.handleChangeText(typed && !typed.includes("@") ? `@${typed}` : typed);
+  const pickModerator = (person: MentionUser) => {
+    names.selectMention(person);
+    addMod.mutate(person.address || undefined);
+  };
 
   const removeMod = useMutation({
     mutationFn: (address: string) => removeStreamModerator(address),
@@ -201,17 +213,20 @@ export const ModerationEditor = React.memo(function ModerationEditor() {
             placeholder={t("liveStudio.moderation.usernamePlaceholder")}
             placeholderTextColor="#71717a"
             value={newModerator}
-            onChangeText={setNewModerator}
-            onSubmitEditing={() => newModerator.trim() && addMod.mutate()}
+            autoCorrect={false}
+            onChangeText={typeModerator}
+            onSelectionChange={names.handleSelectionChange}
+            onSubmitEditing={() => newModerator.trim() && addMod.mutate(undefined)}
           />
           <TouchableOpacity
             disabled={!newModerator.trim() || addMod.isPending}
-            onPress={() => addMod.mutate()}
+            onPress={() => addMod.mutate(undefined)}
             className={`px-3 h-10 rounded-[10px] bg-theme-neutrals-700/60 items-center justify-center ${!newModerator.trim() ? "opacity-40" : ""}`}
           >
             <Text className="text-white text-xs font-medium">{t("liveStudio.moderation.addModerator")}</Text>
           </TouchableOpacity>
         </View>
+        <MentionSuggestions visible={names.showSuggestions} suggestions={names.suggestions} onSelect={pickModerator} loading={names.loading} />
         <People people={data.moderators} empty={t("liveStudio.moderation.noModerators")} actionLabel={t("liveStudio.moderation.removeModerator")} onAction={(a) => removeMod.mutate(a)} />
       </View>
 

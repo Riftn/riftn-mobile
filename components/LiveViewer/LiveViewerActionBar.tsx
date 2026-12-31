@@ -97,6 +97,8 @@ interface Props {
   draftScope: string | null;
   onSendMessage: (content: string) => Promise<boolean>;
   onSendGif: (url: string) => void;
+  /** Tells the room somebody is writing, or has stopped. */
+  onTyping?: (typing: boolean) => void;
   /** The chat line a held Reply answers, shown over the box until sent or cleared. */
   replyingTo?: { id: string; name: string; content: string } | null;
   onCancelReply?: () => void;
@@ -137,6 +139,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   draftScope,
   onSendMessage,
   onSendGif,
+  onTyping,
   replyingTo,
   onCancelReply,
   editing = null,
@@ -224,6 +227,9 @@ const LiveViewerActionBar: React.FC<Props> = ({
               : !canSend
                 ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" })
                 : t("liveViewer.saySomething", { defaultValue: "Say something…" });
+
+  const writing = !editing && !!message.trim();
+  useEffect(() => { if (!writing) onTyping?.(false); }, [writing, onTyping]);
 
   const handleSend = useCallback(async () => {
     if (gifUrl && !editing) {
@@ -465,6 +471,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
                   const gif = editing ? null : pastedGif(message, next);
                   if (gif) setGifUrl(gif);
                   else mentions.handleChangeText(next);
+                  if (!editing && !gif && next.trim()) onTyping?.(true);
                 }}
                 onSelectionChange={mentions.handleSelectionChange}
                 placeholder={placeholderText}

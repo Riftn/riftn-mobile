@@ -35,7 +35,7 @@ import { UnreadJumpButton } from "../DM/UnreadJump";
 import { chatListWindow } from "../../libs/chatListWindow";
 import NameBadge from "../common/NameBadge";
 import { WhaleBeat, WhaleLight } from "../common/WhaleLight";
-import { isWhale } from "../../libs/whale";
+import { greetedArrivals, isWhale } from "../../libs/whale";
 import { wallRows } from "../common/RowWall";
 
 /**
@@ -576,10 +576,12 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, onR
   // the viewer and the producer screen feed this list.
   const filteredActivities = useMemo(() => {
     const arrivals = new Set<string>();
+    const greeted = greetedArrivals(activities);
     return activities.filter((a) => {
       if (a.status === StreamActivityType.JOINED) {
         const who = (a.address || a.user?.address || a.user?.username || a.meta?.username || "").toLowerCase();
         if (!who) return true;
+        if (greeted.has(who)) return greeted.get(who) === a;
         if (arrivals.has(who)) return false;
         arrivals.add(who);
         return true;
