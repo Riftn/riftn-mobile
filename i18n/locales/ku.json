@@ -2689,7 +2689,7 @@
     "bdf55b6dc188": "Daxwaza API bi ser neket",
     "be4ee906d3ef": "Japonî",
     "beb497b64cad": "Civakî û herik",
-    "bf206a215a1f": "Rakirina reaksiyonê bi ser neket",
+    "bf206a215a1f": "Rakirina bertekê bi ser neket",
     "bf38732f4aad": "Ew girêdana vexwendinê tune ye",
     "bf3ca3756a7d": "sê prîzmayên piçûk ên camê li ser kaxezeke spî",
     "bf784eb444ab": "Dema tomarkirina lîsteyê qediya. Ji kerema xwe dîsa biceribîne.",
@@ -4122,7 +4122,7 @@
     "newFollowers": "Şopînerên nû",
     "chatMessages": "Peyamên sohbetê",
     "chatters": "Kesên ku sohbet kirin",
-    "reactions": "Reaksiyon",
+    "reactions": "Bertek",
     "shares": "Kesên ku parve kirin",
     "topSupporters": "Piştgirên herî jor",
     "polls": "Rapirsî",
@@ -4442,8 +4442,8 @@
     "whoCanCall": "Kî dikare ji min re telefon bike?",
     "autoChapters": "Beşên Otomatîk li ser Vîdeoyên Min",
     "groupStreaming": "Weşana zindî",
-    "doubleTapReactionDesc": "Du caran li postekê bixe da ku vê bişînî. Bigire da ku reaksiyoneke din hilbijêrî.",
-    "doubleTapReaction": "Reaksiyona du caran lêxistin",
+    "doubleTapReactionDesc": "Du caran li postekê bixe da ku vê bişînî. Bigire da ku bertekeke din hilbijêrî.",
+    "doubleTapReaction": "Berteka du caran lêxistin",
     "glass": "Camî",
     "shortsEnabled": "Kurte vîdyo",
     "shortsEnabledDesc": "Taba herika kurte vîdyoyan û karûselên kurte vîdyoyan li Destpêkê nîşan bide.",
@@ -5133,8 +5133,8 @@
       "3d": "3D",
       "flat": "Saf"
     },
-    "chatReactionStyle": "Reaksiyonên di sohbetê de",
-    "chatReactionStyleDesc": "Dema ku reaksiyonek li ser peyamekê dikeve sohbetê, ya te an ya kesekî din, çawa hereket dike.",
+    "chatReactionStyle": "Bertekên di sohbetê de",
+    "chatReactionStyleDesc": "Dema ku bertekek li ser peyamekê dikeve sohbetê, ya te an ya kesekî din, çawa hereket dike.",
     "chatReactionFly": "Bi firîn bikeve",
     "chatReactionFlyDesc": "Emojî difire û dikeve ser peyamê",
     "chatReactionPop": "Bipequme",
@@ -5146,7 +5146,7 @@
     "chatOwnBubble": "Qutiyên peyamên min ên di Sohbeta Giştî de",
     "chatOwnBubbleDesc": "Peyamên xwe bi qutiyekê ve girêdayî ne, wek di sohbetên taybet de",
     "postHeart": "Bişkoka dilê li ser postan",
-    "postHeartDesc": "Bikirtîne da ku li ser post û Shortsê Love bişînî. Girtî bigire da ku reaksiyoneke din hilbijêrî.",
+    "postHeartDesc": "Bikirtîne da ku li ser post û Shortsê Love bişînî. Girtî bigire da ku bertekeke din hilbijêrî.",
     "christmasIntro": "Destpêka Sersalê",
     "christmasIntroDesc": "Dema ku di Kanûnê de sepanê vedikî, destpêkeke kurt a bi berfê",
     "christmasIntroCountdown": "Sersal tê…",
@@ -5243,7 +5243,11 @@
       "phoneAdded": "Niha tu dikarî bi vê hejmarê têkevî",
       "telegramAdded": "Niha tu dikarî bi Telegramê têkevî",
       "telegramRemoved": "Êdî bi Telegramê têketin nabe"
-    }
+    },
+    "listMessages": "Peyamên ji lîsteyekê re hatine şandin",
+    "showVisits": "Dema ku ez profîlekê ziyaret dikim, navê min nîşan bide",
+    "tvTips": "Rasterast ji TV-ya min bahşîş bide",
+    "tvRequests": "Bahşîşên TV-yê pejirîne"
   },
   "common": {
     "all": "Hemû",
@@ -5968,7 +5972,7 @@
     "badgeGenericTier": "nîşan",
     "oneOther": "1 yê din",
     "nOthers": "{{count}} yên din",
-    "reactions": "Reaksiyon",
+    "reactions": "Bertek",
     "payments": "Dravdan",
     "claimBounty": "Xelata xwe bistîne",
     "noneForFilter": "Hîn agahdariyên {{filter}} tune ne.",
@@ -6010,7 +6014,7 @@
     "mutedAccountsEmpty": "Kesek bêdeng nekiriye.",
     "unmute": "Bêdengiyê rake",
     "muteType": {
-      "likes": "reaksiyon",
+      "likes": "bertek",
       "comments": "şîrove",
       "commentReplies": "bersiv",
       "mentions": "behskirin",
@@ -8072,7 +8076,7 @@
       "mutedUntil": "Tu heta {{date}} hatî bêdengkirin",
       "slowMode": "Moda hêdî: her {{interval}} yek peyam",
       "joined": "{{name}} tevlî bû",
-      "reactions": "Reaksiyon",
+      "reactions": "Bertek",
       "photoTooLarge": "Divê wêne ji 10MB kêmtir be",
       "aiAdminFailed": "Rêvebera AI bersiv neda",
       "addToMessages": "Li Peyaman zêde bike",
@@ -9645,7 +9649,7 @@
       "sad": "Xemgîn",
       "poo": "Gû"
     },
-    "title": "Reaksiyon",
+    "title": "Bertek",
     "privateTitle": "Bertek taybet in",
     "empty": "Hîn bertek tune ne",
     "anonymous": "{{count}} ecibandin ji xwediyên nîşanan ên bênav",
@@ -11568,7 +11572,7 @@
     "coStreamCancel": "Daxwazê betal bike",
     "coStreamRequested": "Daxwaz hat şandin. Li benda mêvandar e.",
     "backToLive": "Vegere weşana zindî",
-    "likeHint": "Ji bo reaksiyonên zêdetir bigire",
+    "likeHint": "Ji bo bertekên zêdetir bigire",
     "minimise": "Biçûk bike",
     "soundOnly": "Tenê deng",
     "showPicture": "Wêneyê nîşan bide",
@@ -11601,7 +11605,7 @@
     "removeFromHistory": "\"{{query}}\" ji dîrokê rake",
     "open": "Çalak kirin",
     "close": "Lêgerînê bigire",
-    "trendReactions": "Reaksiyon",
+    "trendReactions": "Bertek",
     "trendPpv": "PPV",
     "trendTips": "Bahşîş",
     "earnedTipped": "tîp kir",
@@ -16281,7 +16285,7 @@
       "generic": "Tiştek çewt çû. Dîsa biceribîne."
     },
     "names": {
-      "riftn-reactions": "Reaksiyonên Riftn",
+      "riftn-reactions": "Bertekên Riftn",
       "riftn-moves": "Tevgerên Riftn",
       "love-and-magic": "Evîn û Sêhr",
       "snack-bar": "Bufeya Xwarinê",
@@ -16300,7 +16304,7 @@
       "game-day": "Roja Lîstikê",
       "space-trip": "Gera Fezayê",
       "pet-parade": "Defîleya Heywanên Malê",
-      "big-reactions": "Reaksiyonên Mezin"
+      "big-reactions": "Bertekên Mezin"
     }
   },
   "multiPost": {
@@ -16944,7 +16948,7 @@
       "text": "Nivîs",
       "frame": "Çarçove",
       "stream_timer": "Demjimêra weşanê",
-      "reaction_counter": "Hejmarkera reaksiyonan",
+      "reaction_counter": "Hejmarkera bertekan",
       "event_feed": "Çalakiyên dawî",
       "chat_box": "Qutiya sohbetê",
       "rule_alert": "Hişyariyên qaîdeyan",
@@ -17027,6 +17031,7 @@
       "name": "Nav",
       "when": "Kengî",
       "then": "Hingê",
+      "maxAmount": "Bexşîşa herî mezin (token), 0 bê sînor",
       "minAmount": "Bexşîşa herî biçûk (token)",
       "command": "Ferman",
       "keyword": "Peyv an jî hevok",
@@ -17070,9 +17075,11 @@
         "sound": "Dengekî lê bide"
       },
       "summary": {
+        "tipRange": "Bexşîşa ji {{min}} heta {{max}} token",
         "tip": "Bexşîşa {{amount}} token an zêdetir"
       },
       "presets": {
+        "tipReply": "Li gorî mîqdarê bersiva bexşîşan bide",
         "blank": "Qaîdeya vala",
         "readChat": "Sohbetê bi dengekî bilind bixwîne",
         "bigTip": "Qorna hewayî ji bo bexşîşên mezin",
@@ -17080,6 +17087,7 @@
         "command": "Fermana sohbetê"
       },
       "presetHints": {
+        "tipReply": "Ji bo bexşîşên di navberekê de peyama te di sohbetê de diweşîne",
         "blank": "Ji sifirê dest pê bike",
         "readChat": "Peyamên şopînerên te bi dengekî bilind dixwîne, ji her temaşevanî yek peyam her 30 çirkeyan carekê",
         "bigTip": "Qorna hewayî lê dide û ji bo bexşîşên 100,000 token an zêdetir hişyariyekê nîşan dide",
@@ -17087,6 +17095,7 @@
         "command": "Di sohbeta te de bersiva !fermanekê dide"
       },
       "presetText": {
+        "tipReply": "Spas ji bo {amount} token, {name}!",
         "readChat": "{name} dibêje {message}",
         "bigTip": "{name} {amount} token şand!",
         "thankFollowers": "Spas ji bo şopandinê, {name}!",
@@ -18018,7 +18027,7 @@
     "postedOn": "Di {{date}} de hate weşandin",
     "totalViews": "Nêrînên tevahî",
     "uniqueReach": "Gihîştina kesên yekta",
-    "peopleReacted": "Kesên ku reaksiyon dan",
+    "peopleReacted": "Kesên ku bertek dan",
     "weightedLikes": "{{n}} hezkirinên giranîkirî",
     "engagementRate": "Rêjeya tevlêbûnê",
     "engagementRateSub": "hezkirin, şîrove, tomarkirin, ji nû ve weşandin, parvekirin ÷ gihîştin",
@@ -18093,7 +18102,7 @@
       "nobody": "Tu kes",
       "default": "Xwerûya hesabê ({{value}})"
     },
-    "heading": "Reaksiyon",
+    "heading": "Bertek",
     "more": "Zêdetir nîşan bide",
     "liveNow": "Zindî",
     "untitled": "Bertek",
@@ -18894,6 +18903,8 @@
     "undo": "Vegerîne"
   },
   "chatBackground": {
+    "lines": "Xêzên zirav",
+    "landscapes": "Dîmenên xwezayê",
     "menu": "Paşxane",
     "title": "Paşxaneya sohbetê",
     "onlyYou": "Tenê tu wê dibînî. Her sohbet paşxaneya xwe heye.",
@@ -19409,7 +19420,7 @@
     "confirmStop": "Rawestîne",
     "skipsAlready": "{{count}} yên ku te berê bersiv lê daye derbas bike",
     "allowChatsWhy": "Tenê tu dibînî ew çi dixwîne. Tenê chatên rasterast; yên bi şîfrekirina ji dawî heta dawî jî nepenî dimînin. Her dem jê bixwaze ku rawestîne.",
-    "pickReaction": "Bersivek hilbijêre",
+    "pickReaction": "Bertekekê hilbijêre",
     "progress": "{{done}} ji {{total}}",
     "doneReact": "Li {{count}} postan bersiv da",
     "doneAllow": "Destûr hat dayîn. Dîsa pirsê xwe bipirse.",
@@ -20362,7 +20373,7 @@
       "approve": "Pêşnivîsan bipejirîne",
       "edit": "Nivîsandinan sererast bike",
       "delete": "Nivîsandinan jê bibe",
-      "engage": "Bersiv bide û reaksiyon nîşan bide",
+      "engage": "Bersiv bide û bertek nîşan bide",
       "dms": "Peyam",
       "live": "Biweşîne",
       "profile": "Profîlê sererast bike",
@@ -20799,5 +20810,11 @@
     "cover": "Bergekê çêke",
     "failed": "Ev çîrok nehat nivîsandin. Peyvên din biceribîne.",
     "unfinished": "Çîrok zû rawestiya. Xwe temam bike an ji nû ve binivîse."
+  },
+  "ringtone": {
+    "title": "Dengê zengila telefonê",
+    "phone": "Dengê zengila telefona min",
+    "make": "Dengekî zengilê çêbike",
+    "use": "Wekî dengê zengila min bi kar bîne"
   }
 }

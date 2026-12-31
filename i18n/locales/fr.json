@@ -1011,6 +1011,8 @@
     "undo": "Annuler"
   },
   "chatBackground": {
+    "lines": "Lignes fines",
+    "landscapes": "Paysages",
     "menu": "Fond",
     "title": "Fond de la discussion",
     "onlyYou": "Vous seul le voyez. Chaque discussion garde le sien.",
@@ -7690,6 +7692,12 @@
     "coopInviteText": "Bats-toi à mes côtés dans {{title}} sur Riftn"
   },
   "arcade": {
+    "topOnline": "Meilleurs joueurs en ligne",
+    "bestScore": "Meilleurs scores",
+    "mostWins": "Plus de victoires",
+    "mostTime": "Plus de temps joué",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Connectez-vous pour enregistrer votre score",
     "lobbyLabel": "Salon",
     "leaveTitle": "Quitter {{title}} ?",
     "manageGames": "Gérer mes jeux",
@@ -10865,6 +10873,17 @@
     "discordOptional": "Discord (facultatif)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migrer depuis DeSo",
+      "web": "Ouvre l’importateur web sécurisé.",
+      "error": "Impossible d’ouvrir l’importateur DeSo.",
+      "hosted": "Hébergé sur DeSo",
+      "original": "Publication DeSo d’origine",
+      "showMedia": "Afficher les médias d’origine",
+      "fallback": "Si le média ne se lit pas ici, ouvrez la publication d’origine.",
+      "linkOnly": "Certains médias sont uniquement disponibles sur la publication d’origine.",
+      "playSource": "Lire sur l’hôte d’origine"
+    },
     "flatIntro": "Chaque vidéo coûte le même prix, quel que soit le nombre importé.",
     "flatIntroShort": "Chaque vidéo coûte le même prix, quel que soit le nombre importé. Vous voyez le prix exact avant de payer.",
     "flatNote": "Payé une fois en tokens avant le début. Si une vidéo ne peut pas être importée, sa part vous est rendue en crédit.",
@@ -19025,6 +19044,7 @@
       "name": "Nom",
       "when": "Quand",
       "then": "Alors",
+      "maxAmount": "Pourboire maximum (tokens), 0 sans limite",
       "minAmount": "Pourboire minimum (tokens)",
       "command": "Commande",
       "keyword": "Mot ou phrase",
@@ -19068,9 +19088,11 @@
         "webhook": "Envoyer à un webhook"
       },
       "summary": {
+        "tipRange": "Pourboire de {{min}} à {{max}} tokens",
         "tip": "Pourboire de {{amount}} tokens ou plus"
       },
       "presets": {
+        "tipReply": "Répondre aux pourboires selon le montant",
         "blank": "Règle vide",
         "readChat": "Lire le chat à haute voix",
         "bigTip": "Corne de brume pour les gros pourboires",
@@ -19078,6 +19100,7 @@
         "command": "Commande de chat"
       },
       "presetHints": {
+        "tipReply": "Publie votre propre message dans le chat pour les pourboires d'une fourchette",
         "blank": "Partir de rien",
         "readChat": "Lit les messages de vos abonnés à haute voix, un par téléspectateur toutes les 30 secondes",
         "bigTip": "Joue un klaxon pneumatique et affiche une alerte pour des pourboires de 100 000 tokens ou plus",
@@ -19085,6 +19108,7 @@
         "command": "Répond à une !commande dans votre chat"
       },
       "presetText": {
+        "tipReply": "Merci pour les {amount} tokens, {name} !",
         "readChat": "{name} dit {message}",
         "bigTip": "{name} sent {amount} tokens !",
         "thankFollowers": "Merci de nous avoir suivis, {name} !",
@@ -20292,6 +20316,16 @@
     "viewMoment": "Voir la story"
   },
   "linkedWallets": {
+    "sharedDesc": "Partagez un seul solde de Tokens avec vos autres portefeuilles.",
+    "sharedRow": "{{amount}} Tokens, partagés par vos portefeuilles liés",
+    "sharedTotal": "Tokens, un seul solde pour chaque portefeuille lié",
+    "holds": "Détient le solde",
+    "shares": "Partage ce solde",
+    "sharedRules": "Dépensez depuis n’importe lequel, c’est déduit de ce solde. Jusqu’à {{limit}} portefeuilles, chacun sur un seul profil.",
+    "sharedIntro": "Signez un message gratuit pour montrer que le portefeuille est à vous. Ses Tokens rejoignent le solde de ce compte, et les deux peuvent les dépenser.",
+    "sharedAdded": "Portefeuille lié. Il partage maintenant votre solde",
+    "sharedUnlink": "Il cesse de partager tout de suite, et les Tokens restent sur ce compte. Pour l’utiliser sur un autre profil, vous attendrez {{days}} jours.",
+    "movedIn": "Portefeuille lié",
     "title": "Portefeuilles liés",
     "rowDesc": "Comptez les tokens gardés dans d’autres portefeuilles pour votre rang au classement et votre badge.",
     "rowTotal": "{{amount}} tokens pour votre rang et votre badge",

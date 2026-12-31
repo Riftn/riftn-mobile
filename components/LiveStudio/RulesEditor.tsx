@@ -74,7 +74,7 @@ export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: {
       name: t(`liveStudio.rules.presets.${preset}`),
       say: t("liveStudio.rules.presetText.readChat"),
       alert: t("liveStudio.rules.presetText.bigTip"),
-      chat: preset === "command" ? t("liveStudio.rules.presetText.command") : t("liveStudio.rules.presetText.thankFollowers"),
+      chat: t(`liveStudio.rules.presetText.${preset === "command" || preset === "tipReply" ? preset : "thankFollowers"}`),
     });
     edit([...rules, rule]);
     setOpenId(rule.id);
@@ -211,6 +211,18 @@ function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Parti
             max={1e12}
             value={trig.minAmount ?? 0}
             onValue={(minAmount) => onChange({ trigger: { ...trig, minAmount } })}
+          />
+        </View>
+      ) : null}
+      {trig.type === "tip" ? (
+        <View>
+          <Label>{t("liveStudio.rules.maxAmount")}</Label>
+          <NumberInput
+            className={FIELD}
+            min={0}
+            max={1e12}
+            value={trig.maxAmount ?? 0}
+            onValue={(maxAmount) => onChange({ trigger: { ...trig, maxAmount: maxAmount || undefined } })}
           />
         </View>
       ) : null}

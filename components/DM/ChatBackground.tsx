@@ -1,7 +1,7 @@
 /**
- * Chat background photo
- * =====================
- * Each person can put their own photo behind any DM or group chat. Only they
+ * Chat background
+ * ===============
+ * Each person can put a ready-made picture or their own photo behind any DM or group chat. Only they
  * see it, and every chat keeps its own (saved in chat settings on the server,
  * so it follows them to the website). "Reset to theme" takes it away.
  *
@@ -25,6 +25,7 @@ import { runWithPermissions } from "../../libs/permissions.util";
 import { uploadLiveChatImage } from "../../services/livechat.service";
 import type { ChatBackground } from "../../services/dm/dm.api";
 import { clampBackground, MAX_BACKGROUND_SCALE } from "../../libs/chat-background";
+import { BACKGROUND_GROUPS, isPreset, presetThumb, presetUrl } from "../../libs/chat-background-presets";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -57,7 +58,7 @@ function Photo({ uri, bg }: { uri: string; bg: Pick<ChatBackground, "scale" | "x
           style={[StyleSheet.absoluteFill, { transform: photoTransform(bg, size) }]}
         />
       )}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: SHADE }]} />
+      {isPreset(uri) ? null : <View style={[StyleSheet.absoluteFill, { backgroundColor: SHADE }]} />}
     </View>
   );
 }
@@ -89,7 +90,8 @@ interface EditorProps {
 }
 
 /**
- * Chat menu > Background: pick a photo, pinch or drag it into place, Save.
+ * Chat menu > Background: pick a ready-made one, or a photo to pinch or drag
+ * into place, then Save.
  * "Reset to theme" goes back to no photo.
  */
 export function ChatBackgroundEditor({ visible, onClose, current, walletAddress, onSave }: EditorProps) {
@@ -107,6 +109,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
   }, [visible, current]);
 
   const shownUrl = picked?.uri ?? draft?.url ?? null;
+  const preset = !picked && isPreset(draft?.url);
   const move = useCallback((next: Partial<ChatBackground>) => setDraft((d) => (d ? clampBackground({ ...d, ...next }) : d)), []);
 
   const pick = () => runWithPermissions(["photos"], async () => {
@@ -135,6 +138,8 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
   const start = useRef<ChatBackground | null>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
+  const fixedRef = useRef(preset);
+  fixedRef.current = preset;
   const frameRef = useRef(frame);
   frameRef.current = frame;
   // Built once and read through refs. Every move of the finger saves a new
@@ -148,7 +153,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
       .onUpdate((e) => {
         const s = start.current;
         const box = frameRef.current;
-        if (!s || !box.w) return;
+        if (!s || !box.w || fixedRef.current) return;
         // translate runs inside the zoom, so a finger move of d px is d / scale.
         move({ x: s.x + (e.translationX / box.w) * 100 / s.scale, y: s.y + (e.translationY / box.h) * 100 / s.scale });
       });
@@ -157,7 +162,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
       .onStart(() => { start.current = draftRef.current; })
       .onUpdate((e) => {
         const s = start.current;
-        if (s) move({ scale: s.scale * e.scale });
+        if (s && !fixedRef.current) move({ scale: s.scale * e.scale });
       });
     return Gesture.Simultaneous(pan, pinch);
   }, [move]);
@@ -192,11 +197,11 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
   };
 
   const changed = !!picked || (draft && current
-    ? draft.scale !== current.scale || draft.x !== current.x || draft.y !== current.y
-    : false);
+    ? draft.url !== current.url || draft.scale !== current.scale || draft.x !== current.x || draft.y !== current.y
+    : preset);
 
   return (
-    <GlassModal visible={visible} onClose={() => { if (!saving) onClose(); }} presentation="bottom" dismissible={!saving}>
+    <GlassModal visible={visible} onClose={() => { if (!saving) onClose(); }} presentation="bottom" scrollable maxHeight="90%" dismissible={!saving}>
       <View testID="chat-background-editor" style={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 4 }}>
         <Text style={{ color: colors.foreground, fontSize: 18, fontWeight: "600" }}>
           {t("chatBackground.title", { defaultValue: "Chat background" })}
@@ -205,7 +210,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
           {t("chatBackground.onlyYou", { defaultValue: "Only you see it. Each chat keeps its own." })}
         </Text>
 
-        <View style={{ alignSelf: "center", width: "62%", maxWidth: 260 }}>
+        <View style={{ alignSelf: "center", width: "48%", maxWidth: 190 }}>
           <GestureDetector gesture={gestures}>
             <View
               onLayout={(e) => setFrame({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
@@ -237,7 +242,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
             </View>
           </GestureDetector>
 
-          {shownUrl && draft && (
+          {shownUrl && draft && !preset && (
             <>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 10 }}>
                 <Pressable
@@ -270,12 +275,40 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
                   <Icon name="Plus" size={16} color={colors.foreground} />
                 </Pressable>
               </View>
-              <Text style={{ color: colors.mutedForeground, fontSize: 12, textAlign: "center" }}>
-                {t("chatBackground.hint", { defaultValue: "Pinch or drag to fit" })}
-              </Text>
             </>
           )}
         </View>
+
+        {BACKGROUND_GROUPS.map(({ key, names }) => {
+          const title = key === "lines"
+            ? t("chatBackground.lines", { defaultValue: "Fine lines" })
+            : t("chatBackground.landscapes", { defaultValue: "Landscapes" });
+          return (
+            <View key={key} style={{ marginTop: 14, gap: 8 }}>
+              <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>{title}</Text>
+              <View style={{ flexDirection: "row", gap: 6 }}>
+                {names.map((name, i) => {
+                  const on = preset && draft?.url === presetUrl(name);
+                  return (
+                    <Pressable
+                      key={name}
+                      onPress={() => { setPicked(null); setDraft({ url: presetUrl(name), scale: 1, x: 0, y: 0 }); }}
+                      disabled={saving}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${title} ${i + 1}`}
+                      accessibilityState={{ selected: on }}
+                      style={{ flex: 1 }}
+                    >
+                      <View style={{ aspectRatio: 1, borderRadius: 12, borderWidth: 2, padding: 2, borderColor: on ? colors.foreground : "transparent" }}>
+                        <Image source={{ uri: presetThumb(name) }} contentFit="cover" cachePolicy="memory-disk" style={{ flex: 1, borderRadius: 8 }} />
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        })}
 
         <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
           <KitButton
@@ -283,7 +316,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
             style={{ flex: 1 }}
             disabled={saving}
             onPress={() => { void pick(); }}
-            label={shownUrl
+            label={shownUrl && !preset
               ? t("chatBackground.change", { defaultValue: "Change photo" })
               : t("chatBackground.pick", { defaultValue: "Choose a photo" })}
           />

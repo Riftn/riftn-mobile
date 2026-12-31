@@ -70,6 +70,9 @@ import {
   type WorkProfile,
 } from "../hooks/useWorkProfiles";
 import { someone } from "../libs/person-name";
+import { fetchChessLadder, type ChessLadderRow } from "../libs/chess-ladder";
+import { KeepDarkScope } from "../libs/jsx/tone";
+import EndBoard from "../components/games/EndBoard";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useRouteBusy } from "../context/RouteBusyContext";
 import SheetEmpty from "../components/ui/SheetEmpty";
@@ -189,27 +192,6 @@ async function readMatch(id: string): Promise<ChessMatch | null> {
 function otherPlayer(match: ChessMatch, me: string | null): string | null {
   if (!me) return null;
   return match.created_by === me ? match.opponent : match.created_by;
-}
-
-/** One rung of the `chess_ladder()` Elo ladder, the same read web's board makes. */
-interface ChessLadderRow {
-  wallet: string;
-  rating: number;
-  played: number;
-  wins: number;
-  losses: number;
-  draws: number;
-}
-
-async function fetchChessLadder(limit: number): Promise<ChessLadderRow[]> {
-  // Not in the generated types (managed by migration), hence the loose handle.
-  const { data, error } = await (
-    supabase as unknown as {
-      rpc: (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
-    }
-  ).rpc("chess_ladder", { p_limit: limit });
-  if (error) throw error;
-  return Array.isArray(data) ? (data as ChessLadderRow[]) : [];
 }
 
 // ---------------------------------------------------------------- the lobby
@@ -776,6 +758,7 @@ const ArcadeChessOnlineScreen = () => {
         ) : null}
         {finished ? (
           <View style={styles.bottomBar} pointerEvents="box-none">
+            <KeepDarkScope><EndBoard game="kings-gambit" match={match.id} style={styles.endBoard} /></KeepDarkScope>
             <KitButton label={t("arcade.chessOnline.backToLobby")} onPress={() => setMatch(null)} />
           </View>
         ) : null}
@@ -926,6 +909,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   bottomBar: { position: "absolute", left: 0, right: 0, bottom: 28, alignItems: "center" },
+  endBoard: { padding: 12, width: "92%", maxWidth: 400, marginBottom: 12, borderRadius: 12, backgroundColor: "rgba(24,24,27,0.95)" },
   waitingPill: {
     flexDirection: "row",
     alignItems: "center",

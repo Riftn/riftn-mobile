@@ -54,6 +54,22 @@ describe('hooks/useMentions', () => {
     expect(result.current.showSuggestions).toBe(true);
   });
 
+  it('leaves every row where it is until another letter is typed', async () => {
+    const { result } = setup();
+    search.mockResolvedValue([{ username: 'mia', address: '1' }, { username: 'max', address: '2' }]);
+    await edit(result, '@m');
+    let land: (rows: unknown) => void = () => undefined;
+    search.mockReturnValue(new Promise((resolve) => { land = resolve; }));
+    links.communityMentionSearch.mockResolvedValueOnce([{ username: 'makers', address: 'c1', kind: 'community' }]);
+    await edit(result, '@ma');
+    expect(result.current.suggestions.map((u) => u.username)).toEqual(['max']);
+    await act(async () => {
+      land([{ username: 'mal', address: '3' }, { username: 'max', address: '2' }]);
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    });
+    expect(result.current.suggestions.map((u) => u.username)).toEqual(['max', 'mal', 'makers']);
+  });
+
   it('stays shut while an email address is typed', async () => {
     const { result } = setup();
     for (const next of ['name@', 'name@e', 'name@ex', 'name@example.com']) {
@@ -132,10 +148,10 @@ describe('hooks/useMentions', () => {
     expect(result.current.showSuggestions).toBe(true);
     expect(result.current.suggestions.map((u) => u.username)).toEqual(['alice', 'albert']);
 
-    // Then the server's own list takes over.
+    // Then the server's own list joins it; the rows on screen stay put.
     await edit(result, 'hi @al');
     expect(search).toHaveBeenCalledWith('al');
-    expect(result.current.suggestions.map((u) => u.username)).toEqual(['albert']);
+    expect(result.current.suggestions.map((u) => u.username)).toEqual(['alice', 'albert']);
     expect(result.current.loading).toBe(false);
   });
 

@@ -3570,27 +3570,29 @@ export default function UploadScreen() {
     </View>
   ) : <View style={{ height: 172 }} />;
 
+  const MODE_ON = "text-white text-[13px] font-semibold";
+  const MODE_OFF = "text-white/80 text-[13px] font-medium";
   const modeTabs = (
     <>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !isLiveMode && !isStageMode && !articleMode }}
         onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setArticleMode(false); if (!comicMode) setShowTitle(false); }}>
-        <Text className={!isLiveMode && !isStageMode && !articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("screens.post")}</Text>
+        <Text className={!isLiveMode && !isStageMode && !articleMode ? MODE_ON : MODE_OFF}>{t("screens.post")}</Text>
       </TouchableOpacity>
-      <Text className="text-white/25 text-xs">|</Text>
+      <Text className="text-white/40 text-xs">|</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isLiveMode }}
         onPress={() => { setIsStageMode(false); setArticleMode(false); setComicMode(false); if (!isLiveMode) handleToggleLiveMode(); }}>
-        <Text className={isLiveMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.livestream")}</Text>
+        <Text className={isLiveMode ? MODE_ON : MODE_OFF}>{t("articles.livestream")}</Text>
       </TouchableOpacity>
       {!isQuoteMode && <>
-        <Text className="text-white/25 text-xs">|</Text>
+        <Text className="text-white/40 text-xs">|</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isStageMode }} onPress={() => { if (isLiveMode) handleToggleLiveMode(); setArticleMode(false); setComicMode(false); setIsStageMode(true); setPollEnabled(false); }}>
-          <Text className={isStageMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("nav.stages")}</Text>
+          <Text className={isStageMode ? MODE_ON : MODE_OFF}>{t("nav.stages")}</Text>
         </TouchableOpacity>
       </>}
-      <Text className="text-white/25 text-xs">|</Text>
+      <Text className="text-white/40 text-xs">|</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: articleMode }}
         onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setComicMode(false); setArticleMode(true); setShowTitle(true); setMonetization(emptyMonetization()); }}>
-        <Text className={articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.label")}</Text>
+        <Text className={articleMode ? MODE_ON : MODE_OFF}>{t("articles.label")}</Text>
       </TouchableOpacity>
     </>
   );
@@ -3621,7 +3623,7 @@ export default function UploadScreen() {
         ) : (
           // Post / Livestream / Stages / Article share the top bar with the
           // avatar and the X, so the text box starts right under it.
-          <View className="flex-1 mx-2 flex-row items-center justify-center flex-wrap" style={{ columnGap: 8, rowGap: 4 }}>{modeTabs}</View>
+          <View className="flex-1 mx-1 flex-row items-center justify-center flex-wrap" style={{ columnGap: 7, rowGap: 4 }}>{modeTabs}</View>
         )}
 
         <View className="flex-row items-center">

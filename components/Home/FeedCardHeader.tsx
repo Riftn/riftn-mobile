@@ -67,7 +67,12 @@ export interface FeedCardHeaderProps {
   onFollowChange?: (following: boolean, pending?: boolean) => void;
   /** People who made the post with its creator and said yes to it. */
   coAuthors?: CoAuthorUser[];
+  /** Inside a quote: the live or Moment ring lines up with the picture below it instead of the face. */
+  ringInset?: boolean;
 }
+
+/** How far a live ring stands outside the face. */
+const RING_OUTSET = 3;
 
 // Written as hsla() so the readability and System Light colour passes leave
 // the lit bolt at full white / near-black.
@@ -133,6 +138,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   isHidden,
   onFollowChange,
   coAuthors,
+  ringInset = false,
 }) => {
   usePerfProbe("CardHeader");
   const { t } = useTranslation();
@@ -147,6 +153,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   // A Moment uses the avatar ring. Live and co-author badges take precedence.
   const moment = useFaceMoment(postPage || coAuthors?.length ? null : address);
   const openMoments = useOpenMoments(address);
+  const inset = ringInset && (live || moment) ? RING_OUTSET : 0;
   const avatarCorner = avatarRadius(avatarSize);
   const avatarUrl = useSocialAvatar(address, feedAvatarUrl);
   // Start fetching the profile as the finger lands, so it is usually in hand
@@ -158,7 +165,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
     [username, address, displayName, avatarUrl, badgeImage],
   );
   return (
-    <View className="flex-row items-start pb-2" style={{ minHeight: Math.max(avatarSize, username ? 36 : 20) + 8 }}>
+    <View className="flex-row items-start pb-2" style={{ minHeight: Math.max(avatarSize, username ? 36 : 20) + 8 + inset, paddingLeft: inset, paddingTop: inset }}>
       <Pressable
         onPress={liveTarget ? () => openLiveTarget(liveTarget) : moment ? () => void openMoments() : onUserPress}
         onPressIn={liveTarget || moment || !onUserPress ? undefined : warmProfile}

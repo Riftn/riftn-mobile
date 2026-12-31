@@ -10,6 +10,7 @@ import {
   fetchPeople,
   guessCommunities,
   guessPeople,
+  keepStill,
   rememberMentionPick,
   settledCommunities,
   settledPeople,
@@ -167,18 +168,27 @@ export function useMentions(
         // pages follow, which type their riftn.com link instead of an @.
         const seen = new Set(local.map((u) => u.username.toLowerCase()));
         const pages = withLinks && needle ? pageMentionSearch(q) : [];
+        const needPeople = !!needle && !settledPeople(needle);
+        const needCommunities = withLinks && !!needle && !settledCommunities(needle);
+        let peoplePending = needPeople;
+        let communitiesPending = needCommunities;
+        // Each group waits for the one above it to be complete, and a row on
+        // screen keeps its place until another letter is typed, so nothing
+        // slides away from under the finger.
         const compose = () => {
           const people = needle ? settledPeople(needle) ?? guessPeople(needle) : guessPeople("");
-          const communities = withLinks && needle ? settledCommunities(needle) ?? guessCommunities(needle) : [];
+          const communities = withLinks && needle && !peoplePending ? settledCommunities(needle) ?? guessCommunities(needle) : [];
           return [
             ...local,
             ...people.filter((u) => !seen.has(u.username.toLowerCase())),
             ...communities,
-            ...pages,
+            ...(peoplePending || communitiesPending ? [] : pages),
           ];
         };
+        let shown: MentionUser[] = [];
         const show = (pending: boolean) => {
-          const next = compose();
+          const next = keepStill(shown, compose());
+          shown = next;
           setSuggestions((current) => (sameList(current, next) ? current : next));
           // While an answer is still due the list stays up, so it does not
           // blink shut and open again between two letters.
@@ -190,14 +200,11 @@ export function useMentions(
           show(false);
           return;
         }
-        const needPeople = !settledPeople(needle);
-        const needCommunities = withLinks && !settledCommunities(needle);
         show(needPeople);
         if (!needPeople && !needCommunities) return;
 
         timerRef.current = setTimeout(() => {
           if (queryRef.current !== q) return;
-          let peoplePending = needPeople;
           // Each shows as it lands: the community lookup is the slower of the
           // two and no longer holds the people back.
           if (needPeople) {
@@ -209,6 +216,7 @@ export function useMentions(
           }
           if (needCommunities) {
             const landed = () => {
+              communitiesPending = false;
               if (queryRef.current === q) show(peoplePending);
             };
             fetchCommunities(needle).then(landed, landed);

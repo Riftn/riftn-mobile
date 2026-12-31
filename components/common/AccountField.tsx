@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { TextInput, View } from "react-native";
-import { useQuery } from "@tanstack/react-query";
 import MentionSuggestions from "./MentionSuggestions";
-import { mentionSearch, mentionSeed } from "../../services/mention.service";
+import { mentionSeed, type MentionUser } from "../../services/mention.service";
+import { fetchPeople, guessPeople, keepStill, settledPeople, warmMentionPeople } from "../../libs/mentionPeople";
 
 interface AccountFieldProps {
   value: string;
@@ -19,19 +19,30 @@ export function AccountField({ value, onChange, placeholder, editable = true, on
   const [open, setOpen] = useState(false);
   const query = value.trim().replace(/^@/, "").toLowerCase();
   const isAddress = /^0(x|$)/.test(query);
-  const [asked, setAsked] = useState(query);
+  const [people, setPeople] = useState<MentionUser[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setAsked(query), ASK_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [query]);
-  const { data, isLoading } = useQuery({
-    queryKey: ["account-field", asked],
-    queryFn: () => (asked ? mentionSearch(asked) : mentionSeed()),
-    enabled: open && !isAddress,
-    placeholderData: (previous) => previous,
-    staleTime: 60_000,
-  });
-  const people = data ?? [];
+    if (!open || isAddress) return;
+    let current = true;
+    const known = query ? settledPeople(query) : null;
+    setPeople(known ?? guessPeople(query));
+    setIsLoading(!known);
+    if (known) return;
+    const timer = setTimeout(() => {
+      (query ? fetchPeople(query) : mentionSeed())
+        .then((found) => {
+          if (current) setPeople((shown) => keepStill(shown, found));
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (current) setIsLoading(false);
+        });
+    }, ASK_AFTER_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [open, query, isAddress]);
 
   return (
     <View className="gap-1.5">
@@ -47,7 +58,10 @@ export function AccountField({ value, onChange, placeholder, editable = true, on
       />
       <TextInput
         value={value}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          warmMentionPeople();
+          setOpen(true);
+        }}
         onChangeText={(typed) => {
           onChange(typed);
           setOpen(true);

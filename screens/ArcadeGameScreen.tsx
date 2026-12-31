@@ -60,6 +60,12 @@ const WEBSITE_LINK = "https://dehub.io";
 const GAME_ORIGINS = [WEBSITE_LINK, "https://riftn.com", "https://www.riftn.com"];
 import { colors } from "../theme/colors";
 import { useAuth } from "../context/AuthContext";
+import { afterRun } from '../services/games.service';
+import { endBoard, ONLINE_GAMES } from '../libs/end-board';
+import { premiumMarkUrl } from '../libs/premiumTick';
+import { getPremiumAmong } from '../services/premium.service';
+import { getAvatarUrl, getBadgeName } from '../libs/misc';
+import { personName } from '../libs/person-name';
 import { useArcadeTime } from "../hooks/useArcadeTime";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import { getAuthToken } from "../libs/auth.utils";
@@ -442,12 +448,40 @@ const ArcadeGameScreen = () => {
    * page can never break this screen.
    */
   const arenaFromGame = arena.fromGame;
+
+  // A run ended, or the page handed over a best score it had kept. The game
+  // draws the board itself (riftn.com/arcade/after-run.js); this saves the
+  // score and sends the rows. `lastRun` goes again if its player signs in.
+  const wallet = isSignedIn ? (user?.walletAddress || user?.address)?.toLowerCase() ?? null : null;
+  const lastRun = useRef<number[] | null>(null);
+  const showEndBoard = useCallback(async (scores: number[]) => {
+    if (!slug) return;
+    lastRun.current = scores;
+    const board = await endBoard(t, slug, wallet, scores).catch(() => null);
+    const premium = await getPremiumAmong((board?.rows ?? []).map(row => row.player.address)).catch(() => null);
+    const keeps = !ONLINE_GAMES.includes(slug);
+    if (lastRun.current !== scores || (!board && (wallet || !keeps))) return;
+    const message = {
+      source: 'arcade-board', title: board?.title ?? t('arcade.bestScore'), signIn: wallet || !keeps ? undefined : t('arcade.signInForBoard'),
+      rows: (board?.rows ?? []).map(({ player, ...row }) => {
+        const avatar = getAvatarUrl(player.avatarImageUrl, 28);
+        const badge = getBadgeName(player.badgeBalance ?? 0, { username: player.username ?? undefined, lock: player.badgeLock });
+        const look = premium?.get(player.address.toLowerCase());
+        return {
+          ...row, name: personName(player), avatar: avatar.startsWith('http') ? avatar : undefined,
+          badge: look ? premiumMarkUrl(look) : badge && `https://riftn.com/brand/share-badges/${badge.toLowerCase().replace(/ /g, '-')}.png`,
+        };
+      }),
+    };
+    webRef.current?.injectJavaScript(`window.postMessage(${JSON.stringify(message)}, '*'); true;`);
+  }, [slug, wallet, t]);
+  useEffect(() => { if (wallet && lastRun.current) void showEndBoard(lastRun.current); }, [wallet, showEndBoard]);
   const onFrameMessage = useCallback(
     async (e: WebViewMessageEvent) => {
       try {
         const d = JSON.parse(e.nativeEvent.data) as {
           source?: string; type?: string; text?: string; latitude?: number; longitude?: number;
-          key?: string; body?: Record<string, unknown>; requestId?: string; ev?: string; data?: unknown;
+          scores?: unknown; key?: string; body?: Record<string, unknown>; requestId?: string; ev?: string; data?: unknown;
         };
         if (slug === 'kings-gambit' && d.source === 'chess-game' && d.type === 'online') {
           const page = new URL(e.nativeEvent.url);
@@ -553,6 +587,15 @@ const ArcadeGameScreen = () => {
           arenaFromGame(d as { source?: string; type?: string; ev?: unknown; data?: unknown });
           return;
         }
+        if (d.type === 'over' || d.type === 'best' || d.type === 'sign-in') {
+          // Only the game's own page may report a score.
+          if (![...GAME_ORIGINS, game?.site].includes(new URL(e.nativeEvent.url).origin) || !slug) return;
+          const scores = Array.isArray(d.scores) ? d.scores.filter((score): score is number => Number.isFinite(score)) : [];
+          if (d.type === 'over') void showEndBoard(scores);
+          else if (d.type === 'sign-in') requireAuth(() => undefined);
+          else if (wallet && !ONLINE_GAMES.includes(slug)) void afterRun(slug, scores).catch(() => undefined);
+          return;
+        }
         if (d.source !== game?.readySource) return;
         if (d.type === 'ready') setReady(true);
         else if (d.type === 'error') setFault(d.text || 'unknown');
@@ -560,7 +603,7 @@ const ArcadeGameScreen = () => {
         // Not our JSON. A page is free to post whatever it likes at itself.
       }
     },
-    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, link, user, slug, t, navigation],
+    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, link, user, slug, t, navigation, wallet, showEndBoard, game?.site, requireAuth],
   );
 
   /**
