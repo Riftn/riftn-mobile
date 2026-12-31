@@ -22889,6 +22889,7 @@
     "siteDisconnected": "Votre site est déconnecté"
   },
   "square": {
+    "tipRow": "Pourboire à la Place des assemblées",
     "title": "Place des assemblées",
     "enter": "Entrer",
     "entryHint": "Un lieu 3D en direct pour écouter ou animer.",

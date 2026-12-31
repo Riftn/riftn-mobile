@@ -22888,6 +22888,7 @@
     "siteDisconnected": "Your site is disconnected"
   },
   "square": {
+    "tipRow": "Tip in Town Hall Square",
     "title": "Town Hall Square",
     "enter": "Walk in",
     "entryHint": "A live 3D place to listen in or host.",
