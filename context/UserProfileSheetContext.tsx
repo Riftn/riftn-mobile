@@ -89,7 +89,7 @@ const HANDOFF_RELEASE_MS = 3_500;
 const IOS_RETURN_AFTER_MEDIA_MS = 420;
 const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.ImageFeed, ScreenNames.ImageViewer];
 /** The same, with lives. A live never turns a profile's window down for good. */
-const VIEWER_ROUTES: readonly string[] = [...MEDIA_ROUTES, ScreenNames.LiveViewer];
+const VIEWER_ROUTES: readonly string[] = [...MEDIA_ROUTES, ScreenNames.LiveViewer, ScreenNames.StoryViewer];
 
 /** Android: what the profile is wiped off from the bottom up; it fades off everything else. */
 const WIPED_ENTRANCES: readonly string[] = [ScreenNames.LiveViewer, ScreenNames.ShortsViewer];

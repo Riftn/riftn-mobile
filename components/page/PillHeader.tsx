@@ -111,6 +111,8 @@ export interface PillHeaderProps {
   titleBadge?: React.ReactNode;
   rightContent?: React.ReactNode;
   tabs?: React.ReactNode;
+  /** Give the title its own line and put the tabs under it, inside the pill. */
+  tabsUnderTitle?: boolean;
   /** The pill's one line, in place of the tabs or title (Explore's search). */
   pillLine?: React.ReactNode;
   /** The page opens and shuts the drawer itself; no search button is added. */
@@ -148,6 +150,7 @@ export default function PillHeader({
   titleBadge,
   rightContent,
   tabs,
+  tabsUnderTitle,
   pillLine,
   drawerOpen: drawerOpenProp,
   onRestHeight,
@@ -219,7 +222,7 @@ export default function PillHeader({
   }));
 
   // On the open page the title keeps its own line and the tabs sit under it.
-  const tabsBelow = page && !pillLine && !!tabs;
+  const tabsBelow = (page || (!!tabsUnderTitle && !media)) && !pillLine && !!tabs;
 
   return (
     <Reanimated.View ref={ref as any} style={[styles.wrap, scroller && styles.scrollerWrap, open && styles.openWrap, page && styles.pageWrap, pageFill, pillStyle]}>
@@ -331,7 +334,7 @@ export default function PillHeader({
           </Reanimated.View>
           {stacked && tabs ? <Reanimated.View style={[styles.scrollerTabs, contentStyle]}>{tabs}</Reanimated.View> : null}
           {tabsBelow ? (
-            <Reanimated.View style={[styles.pageTabs, contentStyle]} accessibilityLabel={title}>
+            <Reanimated.View style={[styles.pageTabs, !page && styles.pillTabs, contentStyle]} accessibilityLabel={title}>
               {tabs}
             </Reanimated.View>
           ) : null}
@@ -396,6 +399,7 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 24, lineHeight: 30 },
   // A tab's own 10 of room: this puts its first word under the title.
   pageTabs: { height: PILL_ROW_HEIGHT, marginStart: -2 },
+  pillTabs: { marginHorizontal: 4, marginStart: 4, marginBottom: 4 },
   lead: { width: LEAD_SLOT_WIDTH, height: PILL_ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
   leadGap: { width: 12 },
   icon: { width: PILL_LEAD_ICON, height: PILL_LEAD_ICON },
