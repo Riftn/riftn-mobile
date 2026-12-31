@@ -115,7 +115,7 @@ const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockCollected.mockReset();
-  mockEditions.mockReset();
+  mockEditions.mockReset().mockResolvedValue({ items: {} });
   mockDeletedPosts.mockReset().mockResolvedValue({ items: [] });
   mockBinder.mockReset().mockRejectedValue(new Error("offline"));
   mockFetch.mockReset();
@@ -199,6 +199,13 @@ describe("useFractionPortfolio", () => {
     mockTables.trades = ok([row(7)]);
     mockBalanceOf.mockResolvedValue(bn(16));
     expect(await queryOptions(mockViewer, true, true).queryFn()).toMatchObject([{ tokenId: "7", balance: 16 }]);
+  });
+
+  it("leaves a gifted NFT copy to your NFTs", async () => {
+    mockTables.trades = ok([row(7), row(8)]);
+    mockEditions.mockResolvedValue({ items: { 7: { ...edition, supply: 111, creationKind: "nft" }, 8: edition } });
+    mockBalanceOf.mockResolvedValue(bn(1));
+    expect(await runQuery()).toMatchObject([{ tokenId: "8" }]);
   });
 
   it("isolates Mine from other accounts and ignores hidden inventory", async () => {

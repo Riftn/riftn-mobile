@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { STREAM_COLLECTION_CONTRACT_ADDRESSES } from "../../config/web3.constants";
 import { useUser } from "../../context/AuthContext";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
+import { formatCount } from "../../libs/format-count";
 import { priceNow } from "../../libs/market/seaport";
 import { ppvTokenLabel } from "../../libs/token-label";
 import { holding, isBuyable, nftMarket, offerCurrency, type MarketOrder, type NftTarget } from "../../services/nft-market.service";
@@ -21,10 +22,12 @@ interface Props {
   chainId: number;
   name?: string | null;
   image?: string | null;
+  /** How many copies there are. */
+  supply?: number;
 }
 
-/** Post info of an NFT: its price, the offers on it, and the way to buy, offer or list. */
-export default function PostNftOffers({ tokenId, chainId, name, image }: Props) {
+/** Post info of an NFT: what is for sale, the offers on it, and the way to buy, offer or list. */
+export default function PostNftOffers({ tokenId, chainId, name, image, supply }: Props) {
   const { t } = useTranslation();
   const user = useUser();
   const openSignIn = useOpenSignIn();
@@ -52,54 +55,53 @@ export default function PostNftOffers({ tokenId, chainId, name, image }: Props) 
   }
   if (detail.isLoadingError) return <LoadErrorState compact onRetry={detail.refetch} />;
 
-  const listing = detail.data?.listings.find((o) => isBuyable(o));
-  const mine = !!listing && listing.maker.toLowerCase() === me;
+  const listings = detail.data?.listings.filter((o) => isBuyable(o)) ?? [];
+  const mine = !!me && listings.some((o) => o.maker.toLowerCase() === me);
   const offers = detail.data?.offers.filter((o) => isBuyable(o)) ?? [];
+  const holds = (held.data ?? 0n) > 0n;
   // Offers pay in a chain's wrapped coin; one chain has none.
   const canOffer = !!offerCurrency(config.data?.chains.find((c) => c.chainId === chainId)?.currencies ?? []);
   const open = (start?: NftTarget["start"]) => (me ? setTarget({ ...nft, start }) : openSignIn());
-  const price = (o: MarketOrder, wei = o.price) => (
-    <Text style={styles.price}>{formatPrice(wei, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</Text>
+  const row = (o: MarketOrder, wei = o.price) => (
+    <Pressable key={o.orderHash} style={[styles.row, styles.offer]} onPress={() => open()} accessibilityRole="button">
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.name} numberOfLines={1}><PersonName address={o.maker} person={o.makerProfile} /></Text>
+        {Number(o.amount) > 1 ? <Text style={styles.none}>{t("collect.copiesPill", { copies: formatCount(Number(o.amount)), defaultValue: "{{copies}} copies" })}</Text> : null}
+      </View>
+      <Text style={styles.price}>{formatPrice(wei, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</Text>
+    </Pressable>
   );
 
   return (
     <View style={styles.root} testID="post-nft-offers">
-      {listing ? (
-        <View style={styles.row}>
-          <Text style={styles.title}>{t("nftMarket.price", { defaultValue: "Price" })}</Text>
-          {price(listing, priceNow(listing))}
-        </View>
-      ) : null}
-      {!listing || offers.length ? <Text style={styles.title}>{t("nftMarket.offers", { defaultValue: "Offers" })}</Text> : null}
-      {offers.slice(0, 5).map((o) => (
-        <Pressable key={o.orderHash} style={[styles.row, styles.offer]} onPress={() => open()} accessibilityRole="button">
-          <Text style={styles.name} numberOfLines={1}><PersonName address={o.maker} person={o.makerProfile} /></Text>
-          {price(o)}
-        </Pressable>
-      ))}
-      {!listing && !offers.length ? <Text style={styles.none}>{t("nftPro.noOffers", { defaultValue: "No offers yet." })}</Text> : null}
+      <Text style={styles.title}>{t("postInfo.forSale")}</Text>
+      {listings.length ? listings.map((o) => row(o, priceNow(o))) : <Text style={styles.none}>{t("nftMarket.noneForSale")}</Text>}
+      {offers.length ? <Text style={styles.title}>{t("nftMarket.offers", { defaultValue: "Offers" })}</Text> : null}
+      {offers.map((o) => row(o))}
       <View style={styles.buttons}>
-        {(held.data ?? 0n) > 0n ? (
+        {holds ? (
           <>
-          <KitButton
-            label={mine ? t("nftMarket.cancelListing", { defaultValue: "Cancel listing" }) : t("nftMarket.listForSale", { defaultValue: "List for sale" })}
-            variant={mine ? "quiet" : "primary"}
-            onPress={() => open(mine ? undefined : "list")}
-          />
-          {/* One on sale has to come off sale first. */}
-          {mine ? null : (
             <KitButton
-              label={t("commandCentre.transfer", "Transfer")}
+              style={styles.button}
+              label={mine ? t("nftMarket.cancelListing", { defaultValue: "Cancel listing" }) : t("nftMarket.listForSale", { defaultValue: "List for sale" })}
               variant="quiet"
-              onPress={() => setSending({ tokenId, chainId, post: { title: name ?? undefined, imageUrl: image ?? undefined } })}
+              onPress={() => open(mine ? undefined : "list")}
             />
-          )}
+            {/* One on sale has to come off sale first. */}
+            {mine ? null : (
+              <KitButton
+                style={styles.button}
+                label={t("commandCentre.transfer", "Transfer")}
+                variant="quiet"
+                onPress={() => setSending({ tokenId, chainId, copies: supply ?? 1, post: { title: name ?? undefined, imageUrl: image ?? undefined } })}
+              />
+            )}
           </>
         ) : (
           <>
-            {listing ? <KitButton label={t("nftMarket.buyNow", { defaultValue: "Buy now" })} onPress={() => open()} /> : null}
+            {listings.length ? <KitButton style={styles.button} label={t("nftMarket.buyNow", { defaultValue: "Buy now" })} onPress={() => open()} /> : null}
             {canOffer ? (
-              <KitButton label={t("nftMarket.makeOffer", { defaultValue: "Make an offer" })} variant={listing ? "quiet" : "primary"} onPress={() => open("offer")} />
+              <KitButton style={styles.button} label={t("nftMarket.makeOffer", { defaultValue: "Make an offer" })} variant="quiet" onPress={() => open("offer")} />
             ) : null}
           </>
         )}
@@ -114,9 +116,10 @@ const styles = StyleSheet.create({
   root: { gap: 12 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   offer: { minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)" },
-  title: { color: "#A1A1AA", fontSize: 14, fontWeight: "500" },
+  title: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600" },
   name: { color: "#FFFFFF", fontSize: 14, flexShrink: 1 },
   price: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   none: { color: "#A1A1AA", fontSize: 14 },
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  buttons: { gap: 8 },
+  button: { alignSelf: "stretch" },
 });

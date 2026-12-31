@@ -1,3 +1,4 @@
+import { BACKDROPS } from '../../libs/arcade-loader';
 import { ARCADE_GAMES } from "../../config/arcade-games";
 import { ANY, findGames, GAME_FACTS, type Findable } from "../../config/arcade-finder";
 
@@ -12,7 +13,7 @@ it("knows the kind of every game in the Arcade", () => {
 it("leaves Home for Christmas loading to the same snowflake bar as the website", () => {
   expect(ARCADE_GAMES.find(one => one.slug === "home-for-christmas")).toMatchObject({
     url: "https://riftn.com/home-for-christmas-game/index.html?app=1",
-    bootTauMs: null,
+    ownScreen: true,
   });
 });
 
@@ -32,4 +33,8 @@ it("finds, filters and orders", () => {
   expect(ids({ creator: "Jesse" })).toEqual(["faultline"]);
   expect(ids({ sort: "name" })).toEqual(["faultline", "okey", "tide-crown"]);
   expect(ids({ sort: "newest" })).toEqual(["tide-crown", "faultline", "okey"]);
+});
+
+it("leaves only the games with a loading screen of their own to that", () => {
+  expect(ARCADE_GAMES.filter(one => one.ownScreen).map(one => one.slug)).toEqual(ARCADE_GAMES.filter(one => BACKDROPS[one.slug]).map(one => one.slug));
 });

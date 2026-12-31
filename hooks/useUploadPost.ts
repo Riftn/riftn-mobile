@@ -409,6 +409,18 @@ export function useUploadPost() {
         forKids: p.forKids,
         shopLinks: p.shopLinks,
         shopListingIds: p.shopListingIds,
+        shareGroups: subscriberPlanIds && p.monetization.shareGroups?.length && !p.scheduledAt && user
+          ? {
+              ids: p.monetization.shareGroups,
+              me: {
+                userId: String((user as any)._id ?? (user as any).id ?? ""),
+                address: user.walletAddress || user.address || "",
+                username: user.username,
+                displayName: user.displayName,
+                avatarUrl: (user as any).avatarImageUrl ?? (user as any).avatarUrl,
+              },
+            }
+          : undefined,
         playlistId: audio && !p.visibility ? p.playlistId : undefined,
         lyrics: (audio || video) && p.lyrics?.trim() ? p.lyrics : undefined,
         crossPostAccountIds: p.crossPostAccountIds,
@@ -483,7 +495,7 @@ export function useUploadPost() {
 
       return job;
     },
-    [buildStreamInfo, user?.walletAddress, user?.address, activeChainId, myPlanIds, plansReady, appTokensOn, _copy],
+    [buildStreamInfo, user, activeChainId, myPlanIds, plansReady, appTokensOn, _copy],
   );
 
   const enqueueJobs = useCallback((payloads: readonly UploadPayload[]): boolean => {

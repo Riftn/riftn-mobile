@@ -44,7 +44,7 @@ export function useListReach(audience: ListAudience, groups: FollowGroup[], me?:
   return t("network.peopleCount", { count: n, n: formatCount(n) });
 }
 
-function Chip({ label, on = false, icon, onPress, a11y }: { label: string; on?: boolean; icon?: "X" | "Plus"; onPress: () => void; a11y?: string }) {
+export function Chip({ label, on = false, icon, onPress, a11y }: { label: string; on?: boolean; icon?: "X" | "Plus"; onPress: () => void; a11y?: string }) {
   return (
     <TouchableOpacity
       onPress={onPress}

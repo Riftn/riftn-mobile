@@ -21,6 +21,7 @@ import { getMintFee, keepPostOffChain } from "../services/nft.service";
 import { broadcastSolanaMint } from "../services/solana.service";
 import { supportedTokens } from "../config/constants";
 import { toastError, toastSuccess } from "../libs/toast";
+import { sendToMany } from "./dm/bulk-reply";
 import { attachShopListings } from "../libs/attach-shop-listings";
 import { parseTxError } from "../libs/web3.util";
 import { queryClient } from "../config/queryClient";
@@ -621,6 +622,15 @@ async function processJob(job: UploadJob): Promise<void> {
       void startPostTest(mintParams.createdTokenId, job.payload.coverTest).catch(() => {
         toastError(_translateCopy("postTest.notStarted", { defaultValue: "Your post is up, but the cover and title test did not start." }));
       });
+    }
+
+    const shareGroups = job.payload.shareGroups;
+    if (shareGroups && !result?.duplicate && Number.isFinite(mintParams.createdTokenId)) {
+      const link = `https://riftn.com/app/post/${mintParams.createdTokenId}`;
+      const missed = () => toastError(_translateCopy("subscriptions.groupsMissed", { defaultValue: "Not sent to every group. Share it from the post." }));
+      // Spaced out by the server: the link would open nothing yet.
+      if (mintParams.scheduled) missed();
+      else void sendToMany([], shareGroups.ids, shareGroups.me, link).then(({ ok, total }) => { if (ok < total) missed(); }, missed);
     }
 
     const listingIds = job.payload.shopListingIds;

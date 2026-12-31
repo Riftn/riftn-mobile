@@ -2075,6 +2075,7 @@ export default function UploadScreen() {
           mediaCaptions: undefined,
           comicBorder: undefined,
           shouldMint: false,
+          monetization: { ...payload.monetization, shareGroups: undefined },
           pollData: i === 0 ? payload.pollData : undefined,
           scheduledAt: isLater(at) ? at : undefined,
           spacing: "skip" as const,
@@ -3437,6 +3438,7 @@ export default function UploadScreen() {
           )}
           postChainId={effectivePostChainId}
           onCreatePlan={() => setShowPlanForm(true)}
+          canShareToGroups={!isLiveMode && !isStageMode && !scheduledDate && !dripActive}
         />
       )}
 

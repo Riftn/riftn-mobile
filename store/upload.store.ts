@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { proxy, subscribe } from "valtio";
 import type { CoverTest } from "../libs/cover-test";
+import type { BulkSender } from "../services/dm/bulk-reply";
 
 export type UploadJobStatus =
   | "queued"
@@ -90,6 +91,8 @@ export interface SerializedUploadPayload {
    * the job so a board survives a queue that resumes after the app was killed.
    */
   shopListingIds?: string[];
+  /** Subscriber group chats that get the post's link once it is up, sent as this person. */
+  shareGroups?: { ids: string[]; me: BulkSender };
   playlistId?: string;
   /** The song's own words, saved once the post is up. */
   lyrics?: string;
