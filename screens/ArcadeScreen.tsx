@@ -22,7 +22,7 @@ import ArcadeStreet from "../components/Arcade/ArcadeStreet";
 import ArcadeFilterSheet, { badgeUser, Ways, type ArcadeMaker } from "../components/Arcade/ArcadeFilterSheet";
 import NameBadge from "../components/common/NameBadge";
 import StreetWait from "../components/Arcade/StreetWait";
-import OriginalsLogo from "../components/games/OriginalsLogo";
+import OriginalsLogo, { ORIGINALS_NAME, OriginalsLine } from "../components/games/OriginalsLogo";
 import { SquareWorld } from "../components/Stages/SquareDoor";
 import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageEmpty, PageSection, SceneGlass } from "../components/page/PageKit";
@@ -183,7 +183,7 @@ const HqCard = ({ onPress }: { onPress: () => void }) => {
   const { t } = useTranslation();
   return (
     <GameCard
-      game={{ slug: HQ.slug, title: "Riftn HQ", description: t("arcade.hqLine"), action: t("hq.enter"), art: "https://riftn.com/arcade/hq.webp", artAlt: "" }}
+      game={{ ...HQ, title: "Riftn HQ", description: t("arcade.hqLine"), action: t("hq.enter"), art: "https://riftn.com/arcade/hq-2.webp", artTitled: true, artAlt: "" }}
       onPress={onPress}
     />
   );
@@ -200,7 +200,7 @@ const SquareCard = ({ open, onPress }: { open: boolean; onPress: () => void }) =
         hall && `${hall.name}: ${hall.title}`,
       ].filter(Boolean).join(" · ") : undefined}
       game={{
-        slug: SQUARE.slug,
+        ...SQUARE,
         title: t("square.title"),
         description: t("square.entryHint"),
         action: t("square.enter"),
@@ -300,7 +300,8 @@ const ArcadeScreen = () => {
 /** Every game as a plain list, by maker. */
 const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpen: boolean; onSquare: () => void; onStreet: () => void; onBoards: () => void }) => {
   const onScene = useSceneText();
-  const scroller = useAppTheme().theme === 'scroller';
+  const { theme, isLight } = useAppTheme();
+  const scroller = theme === 'scroller';
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -470,7 +471,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
           </Pressable>
         )}
         <View style={styles.cardWays}><Ways id={about({ game, by }).id} words={wayWords} ink={onScene} /></View>
-        {named && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={1}>{`${t("arcade.createdBy")} ${by}`}</Text>}
+        {named && game.creator !== "riftn" && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={1}>{`${t("arcade.createdBy")} ${by}`}</Text>}
         {price && <Text className="text-theme-neutrals-100" style={[styles.price, onScene]} numberOfLines={2}>{price}</Text>}
         {canEdit && slug && <ArcadePricing slug={slug} />}
         {canEdit && (
@@ -589,7 +590,11 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
           return (
             <View key={group.id} style={styles.creatorShelf}>
               <View style={styles.creatorHeader}>
-                {openProfile ? (
+                {group.id === "riftn" ? (
+                  <View accessible accessibilityRole="header" accessibilityLabel={ORIGINALS_NAME}>
+                    <OriginalsLine color={onScene ? "#FFFFFF" : isLight ? "#0B0B0D" : "#FFFFFF"} width={150} />
+                  </View>
+                ) : openProfile ? (
                   <Pressable
                     accessibilityRole="link"
                     accessibilityLabel={`${t("arcade.createdBy")} ${name}`}
