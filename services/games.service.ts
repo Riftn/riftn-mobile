@@ -52,6 +52,8 @@ export const getArcadeListings = (signedIn: boolean) =>
 export const setArcadeListing = (slug: string, hidden: boolean) =>
   post<{ slug: string; hidden: boolean }>(`/games/arcade-listings/${encodeURIComponent(slug)}`, { hidden });
 
+export const stillPlaying = (game: string) => post<{ counted: number }>('/games/arcade-time', { game });
+
 const SPEND_API = '/games/spend';
 const spendApiPath = (id: string) => SPEND_API + '/' + encodeURIComponent(id);
 export const spendList = () => get<SpendLobby>(SPEND_API);

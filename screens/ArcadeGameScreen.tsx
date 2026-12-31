@@ -60,6 +60,7 @@ const WEBSITE_LINK = "https://dehub.io";
 const GAME_ORIGINS = [WEBSITE_LINK, "https://riftn.com", "https://www.riftn.com"];
 import { colors } from "../theme/colors";
 import { useAuth } from "../context/AuthContext";
+import { useArcadeTime } from "../hooks/useArcadeTime";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import { getAuthToken } from "../libs/auth.utils";
 import { parsePresenceRequest } from "../libs/map-presence";
@@ -296,6 +297,8 @@ const ArcadeGameScreen = () => {
   // cached process. There is no pause API, so unmount it while backgrounded
   // and let it reload on return.
   const [suspended, setSuspended] = useState(false);
+
+  useArcadeTime(slug, isSignedIn && !inLobby && !failed && !suspended);
 
   // Voice: Riftoff and Street Slayer get it over this screen's socket
   // (libs/arena-session); Chartopia's page hands it over (onFrameMessage).
