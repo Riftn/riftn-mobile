@@ -39,6 +39,22 @@ export function isTokenUnlocked(tokenId: string | number | null | undefined): bo
   return tokenId != null && unlocked.has(String(tokenId));
 }
 
+type PlanRef = { id?: string | number; _id?: string };
+const planKeys = (plan: PlanRef) => [plan.id, plan._id].filter((id) => id != null && id !== "").map((id) => `plan:${id}`);
+
+/** A plan paid for this session opens the posts it covers at once, before any feed is read again. */
+export function markPlanUnlocked(plan: PlanRef): void {
+  planKeys(plan).forEach((key) => unlocked.add(key));
+  emit();
+}
+
+export function isPlanUnlocked(plans: PlanRef[] | undefined | null): boolean {
+  return !!plans?.some((plan) => planKeys(plan).some((key) => unlocked.has(key)));
+}
+
+/** True while anything is unlocked this session; false once sign-out has cleared it. */
+export const hasUnlocks = (): boolean => unlocked.size > 0;
+
 export function clearUnlockedTokens(): void {
   unlocked.clear();
   emit();
@@ -47,5 +63,11 @@ export function clearUnlockedTokens(): void {
 /** Whether this post is unlocked this session; re-renders when that changes. */
 export function useTokenUnlocked(tokenId: string | number | null | undefined): boolean {
   const get = useCallback(() => isTokenUnlocked(tokenId), [tokenId]);
+  return useSyncExternalStore(subscribeUnlocked, get, get);
+}
+
+/** Whether one of these plans was paid for this session; re-renders when that changes. */
+export function usePlanUnlocked(plans: PlanRef[] | undefined | null): boolean {
+  const get = useCallback(() => isPlanUnlocked(plans), [plans]);
   return useSyncExternalStore(subscribeUnlocked, get, get);
 }

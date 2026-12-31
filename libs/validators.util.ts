@@ -20,6 +20,7 @@ import {
 import type { User } from "../context/AuthContext";
 import { streamInfoKeys } from "../config/constants";
 import { isHoldGated, isSubscriberGated } from "./content-gate";
+import { usePlanUnlocked } from "./unlocked-tokens";
 import { isDhbHoldingsGate, ownedDhbHoldings } from "./holdings-gate";
 import { useAppTokens } from "../hooks/useAppTokens";
 import { translateCopy as _translateCopy } from "../i18n/copy";
@@ -252,6 +253,7 @@ export const useStreamAccessInfo = (
   const user = useUser();
   const { chainId } = useProvider();
   const nftGateVersion = useNftGateVersion();
+  const planUnlocked = usePlanUnlocked((nftMetadata as any)?.plansDetails);
   // Asked for only when the post in hand is locked on Tokens held; every card shares one answer.
   const { data: appTokenAccount } = useAppTokens(isTokenHoldGate(nftMetadata));
   const appTokens = heldAppTokens(appTokenAccount);
@@ -286,7 +288,8 @@ export const useStreamAccessInfo = (
     const activeChainId = chainId || DEFAULT_CHAIN_ID;
     return computeStreamAccessInfo(nftMetadata, userInfo, activeChainId);
   // nftGateVersion: a Verify & Unlock on an NFT lock re-reads the gate.
-  }, [nftMetadata, user, chainId, nftGateVersion, appTokens]);
+  // planUnlocked: a plan bought a moment ago opens its posts.
+  }, [nftMetadata, user, chainId, nftGateVersion, appTokens, planUnlocked]);
 };
 
 // Backwards compatible export name (components now treat it as a hook)

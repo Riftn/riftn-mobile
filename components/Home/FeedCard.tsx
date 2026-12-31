@@ -203,6 +203,7 @@ import {
 } from "../../libs/engagementCache";
 import { markMatureOpened } from "../../libs/openedPosts";
 import { markTokenUnlocked, useTokenUnlocked } from "../../libs/unlocked-tokens";
+import { useUnlockedItem } from "../../libs/unlocked-item";
 import { secondsToHMMSS } from "../../libs/date.util";
 import { useStreamAccessInfo } from "../../libs/validators.util";
 import { getPpvSalesCount, getNFT } from "../../services/nft.service";
@@ -4045,7 +4046,7 @@ function VideoSetFeedCard(props: FeedCardProps) {
 }
 
 const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
-  const item = props.item as any;
+  const item = useUnlockedItem(props.item as any);
   // Someone the viewer blocked: gone at once, and back if they unblock.
   const authorBlocked = useIsAuthorBlocked(item?.minterUser?.address || item?.minter || item?.owner);
   // Marked "Not interested" from its menu: gone at once.
@@ -4060,7 +4061,7 @@ const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
       >
         {/* What sits in the post is on its glass already. */}
         <OnPaneContext.Provider value>
-          {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} /> : <FeedCardComponent {...props} />}
+          {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} item={item} /> : <FeedCardComponent {...props} item={item} />}
         </OnPaneContext.Provider>
       </KeywordFilterGate>
     </RowWall>

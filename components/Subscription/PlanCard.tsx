@@ -47,6 +47,7 @@ import {
   useWeb3Provider,
 } from "../../hooks/use-web3";
 import { writeContractAA } from "../../libs/aa.write";
+import { markPlanUnlocked } from "../../libs/unlocked-tokens";
 import { parseTxError } from "../../libs/web3.util";
 import { ethers } from "ethers";
 import { toastSuccess, toastError } from "../../libs/toast";
@@ -227,6 +228,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
         setStage(t("subscriptions.finishing"));
         await payPlanWithTokens(String(intent.id), months > 0 && autoRenew);
         for (const key of ["cc-creator-plans", "cc-my-subscriptions"]) void queryClient.invalidateQueries({ queryKey: [key] });
+        markPlanUnlocked(plan);
         toastSuccess(t("filters.subscribed"));
         setConfirmVisible(false);
         return;
@@ -278,6 +280,8 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
       });
       await confirmSubscriptionPurchase(String(intent.id), tx.hash, paymentChainId);
       await clearPendingSubscriptionPayment(String(intent.id));
+      for (const key of ["cc-creator-plans", "cc-my-subscriptions"]) void queryClient.invalidateQueries({ queryKey: [key] });
+      markPlanUnlocked(plan);
 
       toastSuccess(t("filters.subscribed"));
       setConfirmVisible(false);
