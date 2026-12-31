@@ -604,13 +604,13 @@ export default function PostInfoScreen() {
         {onTab("ownership") && isMinted && tokenId && collectible && DIGITAL_PURCHASES_ENABLED ? (
           <Panel>
             <PostNftOffers tokenId={String(tokenId)} chainId={chainId} name={post.name || post.title}
-              image={post.imageUrl ? getImageUrl(post.imageUrl) : fractionImageFor(post, 400)} />
+              supply={edition?.supply} image={post.imageUrl ? getImageUrl(post.imageUrl) : fractionImageFor(post, 400)} />
           </Panel>
         ) : null}
         {onTab("ownership") && isMinted && tokenId && collectible ? (
           <>
-            <View style={{ marginHorizontal: 8 }}><CollectorPanel tokenId={tokenId} /></View>
-            <OwnersSection tokenId={tokenId} wrap={(owners) => <Panel>{owners}</Panel>} />
+            <CollectorPanel tokenId={tokenId} wrap={(facts) => <Panel>{facts}</Panel>} />
+            <OwnersSection page tokenId={tokenId} wrap={(owners) => <Panel>{owners}</Panel>} />
           </>
         ) : null}
 

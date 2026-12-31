@@ -309,6 +309,20 @@ async function addWalletFractions(wallet: string, candidates: Map<string, Candid
   }
 }
 
+// Copies of an NFT are not fractions of a post: they live with your NFTs.
+async function dropCopies(candidates: Map<string, Candidate>) {
+  const ids = [...new Set([...candidates.values()].map((c) => c.tokenId))];
+  const pages = await Promise.all(
+    Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) =>
+      collect.editions(ids.slice(i * 100, (i + 1) * 100)).catch(() => null)),
+  );
+  const editions = Object.assign({}, ...pages.map((page) => page?.items ?? {}));
+  for (const [id, c] of candidates) {
+    const edition = editions[c.tokenId];
+    if (edition && ownershipKind(null, edition) === "nft") candidates.delete(id);
+  }
+}
+
 // Fractions outlive the post they came from. Your own deleted posts come from
 // the server with the title and picture they had.
 async function addDeletedPosts(candidates: Map<string, Candidate>) {
@@ -428,6 +442,7 @@ export function useFractionPortfolio(
         });
       }
 
+      await dropCopies(candidates);
       const knownCount = candidates.size;
       if (includeWallet) {
         await addWalletFractions(key, candidates);

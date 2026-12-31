@@ -7820,6 +7820,8 @@
     "viewOnExplorer": "Li {{explorer}} binêre",
     "creator": "Afirîner",
     "visibility": "Dîtbarî",
+    "postOwnership": "Xwedîtiya postê",
+    "copiesOf": "{{n}} ji {{supply}} kopiyan ({{percent}}%)",
     "fractionOwnership": "Xwedîtiya perçeyan",
     "total": "Bi tevahî {{count}}",
     "distribution": "Belavkirin",
@@ -11018,6 +11020,8 @@
     "makeGroupChat": "Çatekoma komê çêbike",
     "openGroupChat": "Veke çata komê",
     "groupChatBenefit": "Çata komê bi endamên din re",
+    "alsoSendTo": "Her wiha bişîne",
+    "groupsMissed": "Ji hemû koman re nehat şandin. Ji postê parve bike.",
     "groupChatDescription": "Ji bo {{plan}} endaman",
     "groupChatMade": "Çata komê hate çêkirin. Di nav deqeyekê de endam tên zêdekirin.",
     "groupChatFailed": "Çata komê nehat çêkirin. Dîsa biceribîne."
@@ -21031,6 +21035,7 @@
     "showAgain": "Dîsa nîşan bide"
   },
   "fractionHistory": {
+    "untrackedCopies": "Li derveyî Riftn hatine veguhestin: {{formatted}}",
     "creator": "Afirîner"
   },
   "downloads": {

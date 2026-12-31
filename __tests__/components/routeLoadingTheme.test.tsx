@@ -47,10 +47,18 @@ it("uses the active page background in light and dark mode", () => {
   act(() => tree.unmount());
 });
 
-it("opens a game on black with the ring, in light mode too", () => {
+it("opens a game on the dark of its own loading screen, in light mode too", () => {
   mockIsLight = true;
   let tree!: ReturnType<typeof create>;
   act(() => { tree = create(<RouteLoadingShell route={{ name: "ArcadeGame" }} />); });
+  expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#05070c");
+  expect(tree.root.findAllByType("ButtonLoader" as never)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it("opens the year's review on black with the ring", () => {
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<RouteLoadingShell route={{ name: "WrapUp" }} />); });
   expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#000");
   expect(tree.root.findAllByType("ButtonLoader" as never)).toHaveLength(1);
   act(() => tree.unmount());

@@ -37,9 +37,7 @@
 import { saveGameFrame } from '../libs/arcade-live';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, AppState, Alert } from "react-native";
-import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
-import { Image } from "expo-image";
 import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Trans, useTranslation } from "react-i18next";
@@ -49,6 +47,7 @@ import { TrenchstarIcon } from "../components/trenchstar/TrenchstarIcon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getArcadeGame } from "../config/arcade-games";
 import { ArenaLobby } from "../components/games/ArenaLobby";
+import GameLoader, { LOADER_BG } from "../components/games/GameLoader";
 import { GameVoiceBar } from "../components/games/GameVoiceBar";
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from "../libs/game-voice";
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from "../libs/arena-session";
@@ -77,24 +76,10 @@ const MAP_PRESENCE_ENDPOINT = `${env.SUPABASE_URL}/functions/v1/map-presence`;
 /** One decimal place of a degree, about 10 km. */
 const roundCoord = (value: unknown) => Math.round(Number(value) * 10) / 10;
 
-/** Nothing below this is reported: an opening 0% reads as "did not start". */
-const FLOOR = 2;
-/** The curve's ceiling. Only the load event gets past it. */
-const CEILING = 99;
-/** Refresh interval. Fast enough to look live, cheap enough to ignore. */
-const STEP_MS = 120;
-/** How long 100% stays up once ready, so the fill visibly lands. */
-const SETTLE_MS = 320;
-/**
- * Hard ceiling on the boot readout, in ms.
- *
- * The panel is retired by `onLoadEnd` for a game with no readiness bridge, and
- * by the bridge itself for the two that have one. Neither is guaranteed: a
- * request can stall behind a captive portal, and a bridge can go stale on a
- * re-vendor — and a progress bar with no way to end is worse than no bar. Well
- * past the slowest boot measured, which is Riftoff's procedural bake.
- */
+/** A game that never says it is ready is shown anyway, well past the slowest start measured. */
 const BOOT_CAP_MS = 180000;
+/** Shorter than this and a loading screen is only a flicker. */
+const LEAST_MS = 900;
 
 /**
  * Injected into every game, and the reason the boot readout can be honest.
@@ -164,54 +149,6 @@ const PRESENCE_BRIDGE = `
 true;
 `;
 
-/**
- * A percentage readout for the game's boot.
- *
- * The number is MODELLED, not measured: an exponential approach that is fastest
- * at the start, always moving, and clamped below 100 so it can never claim to
- * be finished over a game that has not started. `bootTauMs` is the curve's time
- * constant — progress passes 63% at tau, 86% at 2x.
- *
- * King's Gambit has a real loading screen of its own that counts figures as
- * they land, which is better than anything modelled from out here. So this only
- * has to cover the gap before the WebView's first paint, and it is retired at
- * `onLoadEnd` rather than left to run behind a game already showing its own
- * progress. Kept deliberately short (tau 6s in the registry) for that reason.
- */
-function useBootProgress(ready: boolean, tauMs: number | null) {
-  const [pct, setPct] = useState(FLOOR);
-  const [showBoot, setShowBoot] = useState(true);
-  // One start stamp for the life of the overlay. Deriving it from state would
-  // restart the curve on every re-render.
-  const startedRef = useRef(0);
-  if (startedRef.current === 0) startedRef.current = Date.now();
-
-  useEffect(() => {
-    if (ready || tauMs === null) return;
-    const id = setInterval(() => {
-      const t = Date.now() - startedRef.current;
-      const eased = 1 - Math.exp(-t / tauMs);
-      const next = Math.min(CEILING, Math.max(FLOOR, Math.round(eased * 100)));
-      // Guarded rather than assigned: a backgrounded app must never walk the
-      // number backwards when it wakes.
-      setPct((prev) => (next > prev ? next : prev));
-    }, STEP_MS);
-    return () => clearInterval(id);
-  }, [ready, tauMs]);
-
-  useEffect(() => {
-    if (!ready || tauMs === null) return;
-    setPct(100);
-    // The fill is mid-transition when this fires, so the panel stays put long
-    // enough for it to arrive. Without the hold the readout vanishes at 90-odd
-    // percent and the load looks abandoned rather than finished.
-    const id = setTimeout(() => setShowBoot(false), SETTLE_MS);
-    return () => clearTimeout(id);
-  }, [ready, tauMs]);
-
-  return { pct, showBoot: tauMs !== null && showBoot, dismiss: useCallback(() => setShowBoot(false), []) };
-}
-
 const NotInTheArcade = ({ slug, onBack }: { slug?: string; onBack: () => void }) => {
   const { t } = useTranslation();
   return (
@@ -233,7 +170,6 @@ const ArcadeGameScreen = () => {
   const route = useRoute<any>();
   const slug: string | undefined = route.params?.slug;
   const game = getArcadeGame(slug);
-  const riftoff = game?.slug === 'claude-of-duty';
   const webRef = useRef<WebView>(null);
   const { user, isSignedIn, requireAuth } = useAuth();
 
@@ -296,7 +232,19 @@ const ArcadeGameScreen = () => {
     setFault("");
     setAttempt((n) => n + 1);
   }, []);
-  const { pct, showBoot, dismiss } = useBootProgress(ready || failed || inLobby, game?.bootTauMs ?? null);
+  // The loading screen stands before the game starts, which can keep every web
+  // view busy, and stays until the game is there.
+  const [drawn, setDrawn] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const shownAt = useRef(0);
+  const [gone, setGone] = useState(false);
+  const loading = Boolean(game) && !inLobby && !failed && !gone;
+  useEffect(() => { if (!ready) { shownAt.current = Date.now(); setSettled(false); setGone(false); } }, [ready, inLobby, attempt]);
+  useEffect(() => {
+    if (!ready) return;
+    const id = setTimeout(() => setSettled(true), Math.max(0, LEAST_MS - (Date.now() - shownAt.current)));
+    return () => clearTimeout(id);
+  }, [ready]);
 
   // react-native-webview never pauses the Android WebView on host pause, so a
   // backgrounded game kept its own loop, WebAudio and GL burning CPU in a
@@ -635,10 +583,25 @@ const ArcadeGameScreen = () => {
     );
   }
 
+  const loader = loading ? (
+    <GameLoader
+      key={attempt}
+      slug={game.slug}
+      title={game.title}
+      tauMs={game.bootTauMs}
+      fault={fault}
+      open={ready && settled}
+      onGone={() => setGone(true)}
+      onDrawn={() => setDrawn(true)}
+      onDismiss={() => setReady(true)}
+    />
+  ) : null;
+
   return (
     <View className="dark-surface" style={styles.screen}>
       <StatusBar hidden barStyle="light-content" />
 
+      {game.ownScreen ? loader : null}
       {failed ? (
         <View style={styles.panel}>
           <Text style={styles.panelKicker}>{t("arcade.couldNotReach")}</Text>
@@ -668,16 +631,16 @@ const ArcadeGameScreen = () => {
           onEnter={() => setEntered(true)}
           onSignIn={() => requireAuth(() => undefined)}
         />
-      ) : suspended ? (
+      ) : suspended || !drawn ? (
         <View style={styles.web} />
       ) : (
         <WebView
           key={attempt}
           ref={webRef}
           source={{ uri: gameUrl || game.url }}
+          // See-through until the page paints: a white default flashes on every
+          // open, and a game's own loading screen takes over from the one under it.
           style={styles.web}
-          // The game is the only thing on screen and it paints black before it
-          // paints anything else; a white default flashes on every open.
           containerStyle={styles.web}
           // Scrolling belongs to the game: the board is orbited by dragging, and
           // a scroll view under it would steal those gestures and rubber-band
@@ -713,9 +676,8 @@ const ArcadeGameScreen = () => {
           injectedJavaScript={`${READY_BRIDGE}\n${game.socialPresence ? PRESENCE_BRIDGE : ''}`}
           onMessage={onFrameMessage}
           // For a game with NO readiness bridge, the document's load event is
-          // the hand-off: King's Gambit has a real loading screen of its own,
-          // driven by real download counts, and that beats anything this side
-          // can model. Retiring here for a game that HAS one would be actively
+          // the hand-off: its menu, or a loading screen of its own, is up by
+          // then. Retiring here for a game that HAS one would be actively
           // wrong — for the other two, `onLoadEnd` is the moment a 25-60s bake
           // BEGINS, and they render black throughout it.
           onLoadEnd={() => {
@@ -748,6 +710,23 @@ const ArcadeGameScreen = () => {
         <GameVoiceBar style={styles.voice} onSignIn={() => requireAuth(() => undefined)} />
       ) : null}
 
+      {/* Stream this game, next to the exit so it stays out of the game's own
+          HUD. Opened from a live already on air, it is the way back to it. */}
+      <Pressable
+        onPress={onAir ? goBack : goLive}
+        accessibilityRole="button"
+        accessibilityLabel={onAir ? t("arcade.goLive.showStream", { defaultValue: "Show stream" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
+        hitSlop={8}
+        style={({ pressed }) => [styles.goLive, game.exitPlacement === "center" ? styles.goLiveCenter : styles.goLiveLeft, pressed && { opacity: 0.85 }]}
+      >
+        {onAir ? <View style={styles.liveDot} /> : <Icon name="Radio" size={16} color="#FFFFFF" />}
+        <Text style={[styles.goLiveLabel, onAir && styles.goLiveLabelOn]} numberOfLines={1}>
+          {onAir ? t("arcade.goLive.live", { defaultValue: "LIVE" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
+        </Text>
+      </Pressable>
+
+      {game.ownScreen ? null : loader}
+
       {/* The way out. Always visible: an edge-swipe belongs to the board and on
           iOS there is no hardware back, so this is the only exit and must not
           be something the player has to discover.
@@ -769,74 +748,13 @@ const ArcadeGameScreen = () => {
       >
         {game.slug === "trenchstar" ? <TrenchstarIcon name="exit" size={26} /> : <Icon name="ChevronLeft" size={20} color="#FFFFFF" />}
       </Pressable>
-
-      {/* Stream this game, next to the exit so it stays out of the game's own
-          HUD. Opened from a live already on air, it is the way back to it. */}
-      <Pressable
-        onPress={onAir ? goBack : goLive}
-        accessibilityRole="button"
-        accessibilityLabel={onAir ? t("arcade.goLive.showStream", { defaultValue: "Show stream" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
-        hitSlop={8}
-        style={({ pressed }) => [styles.goLive, game.exitPlacement === "center" ? styles.goLiveCenter : styles.goLiveLeft, pressed && { opacity: 0.85 }]}
-      >
-        {onAir ? <View style={styles.liveDot} /> : <Icon name="Radio" size={16} color="#FFFFFF" />}
-        <Text style={[styles.goLiveLabel, onAir && styles.goLiveLabelOn]} numberOfLines={1}>
-          {onAir ? t("arcade.goLive.live", { defaultValue: "LIVE" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
-        </Text>
-      </Pressable>
-
-      {/* Boot readout. A percentage and a bar, nothing else: the only question
-          somebody staring at a black screen has is "is this doing anything". */}
-      {!failed && showBoot ? (
-        <Animated.View exiting={FadeOut.duration(200)} style={[styles.boot, riftoff && styles.riftBoot]} pointerEvents="box-none">
-          {riftoff ? (
-            <>
-              <Image source={{ uri: game.art }} style={styles.riftScene} contentFit="cover" contentPosition="top" accessible={false} />
-              <Text style={styles.riftTitle}>{game.title}</Text>
-            </>
-          ) : game.brand ? (
-            <Image source={game.brand} style={styles.bootBrand} contentFit="contain" accessibilityLabel={game.title} />
-          ) : (
-            <Text style={styles.bootTitle}>{game.title}</Text>
-          )}
-          <View
-            accessibilityRole="progressbar"
-            accessibilityLabel={t("arcade.loadingGame", { title: game.title })}
-            accessibilityValue={{ min: 0, max: 100, now: pct }}
-            style={styles.bootTrack}
-          >
-            <View style={[styles.bootFill, riftoff && styles.riftFill, { width: `${pct}%` }]} />
-          </View>
-          {/* Hidden from the accessibility tree: the progressbar above already
-              carries the number, and announcing a value that moves every 120ms
-              would have a screen reader read the panel over and over. */}
-          <Text style={[styles.bootPct, riftoff && styles.riftText]} accessibilityElementsHidden importantForAccessibility="no">
-            {pct}%
-          </Text>
-          {fault ? <Text style={styles.bootFault}>{fault}</Text> : null}
-          <Pressable onPress={dismiss} hitSlop={10}>
-            <Text style={[styles.bootHide, riftoff && styles.riftText]}>{t("arcade.hideThis")}</Text>
-          </Pressable>
-        </Animated.View>
-      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  riftBoot: { backgroundColor: "#080e14", overflow: "hidden" },
-  // Keep the cover's baked-in lettering below the viewport.
-  riftScene: { position: "absolute", top: 0, width: "100%", height: "135%", opacity: 0.46 },
-  riftTitle: {
-    color: "#fff", fontSize: 38, fontWeight: "900", textTransform: "uppercase",
-    letterSpacing: 6, textShadowColor: "#000", textShadowRadius: 12,
-    textShadowOffset: { width: 0, height: 2 },
-  },
-  riftFill: { backgroundColor: "#ffbf32" },
-  riftText: { color: "#fff", fontSize: 14, fontWeight: "600" },
-  bootBrand: { width: "80%", maxWidth: 320, aspectRatio: 1.5 },
-  screen: { flex: 1, backgroundColor: "#000" },
-  web: { flex: 1, backgroundColor: "#000" },
+  screen: { flex: 1, backgroundColor: LOADER_BG },
+  web: { flex: 1, backgroundColor: "transparent" },
   privacyWarning: {
     position: "absolute",
     right: 12,
@@ -895,32 +813,6 @@ const styles = StyleSheet.create({
   // `left: 50%` on a 36-wide control, pulled back by half its width. RN has
   // no `translateX(-50%)`, so the width is fixed above and halved here.
   exitCenter: { left: "50%", marginLeft: -18 },
-  boot: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14,
-    backgroundColor: "#000000",
-  },
-  bootTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  bootTrack: {
-    height: 4,
-    width: 224,
-    borderRadius: 2,
-    overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.1)",
-  },
-  bootFill: { height: "100%", borderRadius: 2, backgroundColor: "#FFFFFF" },
-  bootPct: { color: "#808089", fontSize: 12, fontVariant: ["tabular-nums"] },
-  bootHide: { color: "#808089", fontSize: 11, textDecorationLine: "underline" },
-  bootFault: {
-    color: "#D4D4D8",
-    fontSize: 11,
-    lineHeight: 16,
-    textAlign: "center",
-    maxWidth: 320,
-    paddingHorizontal: 24,
-  },
   panel: {
     flex: 1,
     alignItems: "center",

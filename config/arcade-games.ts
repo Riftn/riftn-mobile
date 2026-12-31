@@ -91,16 +91,21 @@ export interface ArcadeGame {
   artTitled?: boolean;
   /** Alt text for the art. */
   artAlt: string;
-  /** Bundled logo and wordmark for the arcade card and loading screen. */
+  /** Bundled logo and wordmark for the arcade card. */
   brand?: number;
   credit: ArcadeGameCredit;
   /** Absolute URL the WebView loads. */
   url: string;
   /**
-   * Time constant for the modelled progress bar, in ms. Progress passes 63% at
-   * tau and 86% at 2x tau. Use null when the game draws its own progress.
+   * How fast the loading screen's bar fills, in ms: it is 63% full after this
+   * long, and 86% after twice as long.
    */
-  bootTauMs: number | null;
+  bootTauMs: number;
+  /**
+   * The page paints a loading screen of its own at once. Ours then only shows
+   * the first picture of that same screen, underneath it.
+   */
+  ownScreen?: boolean;
   /**
    * The game can be played against other signed-in people. The player then
    * sees a lobby first and the screen carries the room's messages to the page:
@@ -116,7 +121,7 @@ export interface ArcadeGame {
    * `postMessage({ source })` value the game's own page uses to announce that
    * its engine is up, for the games whose boot is long enough to need one.
    *
-   * Without this the readout would retire at `onLoadEnd` — the moment the
+   * Without this the loading screen would go at `onLoadEnd` — the moment the
    * DOCUMENT finished loading, which for these two is the moment a bake of
    * 25-60 seconds BEGINS, and it renders black throughout. That is
    * indistinguishable from a crash, and is exactly how the web embed was first
@@ -180,8 +185,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     art: 'https://riftn.com/arcade/smashed-race.webp',
     artAlt: 'A red coupe and a yellow muscle car race around a mountain bend with a blue bus close behind',
     credit: { name: 'Smashed', author: 'Riftn', url: 'https://riftn.com/arcade/smashed', licence: 'Proprietary', licenceFile: 'LICENSE-Smashed' },
-    // It draws its own loading bar, so this one only covers the first paint.
     bootTauMs: 1500,
+    ownScreen: true,
     // `app` keeps the game's top row below this screen's own buttons.
     url: 'https://smashed-game.pages.dev/?app=1',
     site: 'https://smashed-game.pages.dev',
@@ -197,7 +202,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     art: 'https://riftn.com/arcade/home-for-christmas.webp',
     artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
     credit: { name: 'Home for Christmas', author: 'Riftn', url: 'https://riftn.com/arcade/home-for-christmas', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
-    bootTauMs: null,
+    bootTauMs: 6000,
+    ownScreen: true,
     // `app` keeps the game's top row below this screen's own buttons.
     url: 'https://riftn.com/home-for-christmas-game/index.html?app=1',
   },
@@ -212,7 +218,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     art: 'https://riftn.com/og/arcade-faultline.jpg',
     artAlt: 'Coloured crystal pairs on the Faultline playing field',
     credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://git.riftn.com/RiftnApps/web', licence: 'MIT', licenceFile: 'LICENSE' },
-    bootTauMs: 200,
+    bootTauMs: 900,
     url: 'https://riftn.com/faultline-game/index.html',
   },
   {
@@ -225,7 +231,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     art: 'https://riftn.com/arcade/tide-crown-2.jpg',
     artAlt: 'A castle and a knight on the Tide Crown isles, with a river running past to the sea',
     credit: { name: 'Tide Crown', author: 'arnoud', url: 'https://riftn.com/arcade/tide-crown', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
-    bootTauMs: 200,
+    bootTauMs: 900,
     url: 'https://riftn.com/tide-crown-game/index.html',
     manual: true,
   },
@@ -245,6 +251,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     },
     url: `${WEBSITE_LINK}/gods-eye-game/index.html?v=yPIb7IAb`,
     bootTauMs: 8000,
+    ownScreen: true,
     socialPresence: true,
   },
   {
@@ -365,11 +372,12 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     url: `${WEBSITE_LINK}/trenchstar-game/index.html?q=phone&v=20261213-atelier`,
     exitPlacement: 'center',
     // It draws its own boot readout — engine, markets, world, paint — with a
-    // real percentage, so the modelled bar only has to cover the gap before
-    // the WebView's first paint and retires at `onLoadEnd`. No readySource:
+    // real percentage, so this screen only shows its first picture until
+    // then, up to `onLoadEnd`. No readySource:
     // the room never announces readiness to anyone — its own boot screen is
     // the readout — so there is nothing for a bridge to forward.
     bootTauMs: 6000,
+    ownScreen: true,
   },
   {
     slug: 'street-slayer',
@@ -394,8 +402,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
      * The only 2D game here: dehubweb's own engine on the commissioned art and
      * sound (packages/street-slayer there). It draws its own touch stick and
      * buttons, reads `mp` and `seed` once this screen holds a co-op seat, and
-     * paints its own loading bar, so this bar only covers the gap before the
-     * WebView's first paint.
+     * paints its own loading bar.
      *
      * The layout is a fixed landscape shape, so the screen is locked to
      * landscape for the visit (see `landscape` on the interface), and the exit
@@ -405,7 +412,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     url: `${WEBSITE_LINK}/street-slayer-game/play.html`,
     online: true,
     onlineKind: 'coop',
-    bootTauMs: 6000,
+    bootTauMs: 3000,
+    ownScreen: true,
     landscape: true,
     exitPlacement: 'center',
   },

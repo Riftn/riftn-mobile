@@ -24,6 +24,8 @@ import { TOTAL_FRACTIONS, useFractionListings, useFractionWallet } from "../../h
 import SheetEmpty from "../ui/SheetEmpty";
 
 export interface SendTarget {
+  /** Set for an NFT: how many copies there are. */
+  copies?: number;
   tokenId: string;
   chainId: number;
   post: PostSnapshot;
@@ -147,7 +149,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
           <QuantityPicker
             allowEmpty
             label={t("fractions.giftHowMany", "How many")}
-            hint={t("fractions.giftYouOwn", { count: held, total: formatCount(TOTAL_FRACTIONS), defaultValue: "You own {{count}} of {{total}}" })}
+            hint={t("fractions.giftYouOwn", { count: held, total: formatCount(target?.copies ?? TOTAL_FRACTIONS), defaultValue: "You own {{count}} of {{total}}" })}
             value={quantity}
             max={sendable}
             onChange={setQuantity}
@@ -174,8 +176,10 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
     }
   }
 
+  const heading = target.copies ? t("commandCentre.transfer", "Transfer") : t("fractions.giftTitle", "Send fractions");
+
   return (
-    <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={t("fractions.giftTitle", "Send fractions")}>
+    <FractionSheet visible={!!target} onClose={onClose} busy={busy} title={heading}>
       <FractionPostName title={target.post.title} tokenId={target.tokenId} />
       <Text style={styles.hint}>{t("fractions.giftHint", "They go straight from your wallet to theirs.")}</Text>
 
@@ -225,7 +229,7 @@ const SendFractionsSheet: React.FC<Props> = ({ target, onClose }) => {
             ? t("fractions.giftSending", "Sending…")
             : to && quantity > 0
               ? t("fractions.giftButton", { count: quantity, name: coAuthorName(to), defaultValue: "Send {{count}} to {{name}}" })
-              : t("fractions.giftTitle", "Send fractions")
+              : heading
         }
         onPress={send}
         loading={busy}

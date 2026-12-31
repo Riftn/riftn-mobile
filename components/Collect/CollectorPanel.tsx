@@ -30,7 +30,11 @@ export function useEditionSupply(tokenId: number | string | undefined) {
   });
 }
 
-export default function CollectorPanel({ tokenId }: { tokenId: number | string }) {
+export default function CollectorPanel({ tokenId, wrap = (panel) => panel }: {
+  tokenId: number | string;
+  /** On a page: the box the page puts its sections in. */
+  wrap?: (panel: React.ReactElement) => React.ReactElement;
+}) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const edition = useEditionSupply(tokenId);
@@ -79,7 +83,7 @@ export default function CollectorPanel({ tokenId }: { tokenId: number | string }
     royaltyBps > 0 ? t("collect.royaltyPill", { pct: bpsLabel(royaltyBps), defaultValue: "{{pct}} to the creator on resales" }) : null,
   ].filter(Boolean).join(" · ");
 
-  return (
+  return wrap(
     <View style={styles.section} testID="collector-panel">
       {facts ? <Text style={styles.muted}>{facts}</Text> : null}
 
@@ -169,7 +173,7 @@ export default function CollectorPanel({ tokenId }: { tokenId: number | string }
           ) : null}
         </View>
       ) : null}
-    </View>
+    </View>,
   );
 }
 

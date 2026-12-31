@@ -9,6 +9,9 @@ import { useAppTheme } from '../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../theme/colors';
 import { ButtonLoader } from '../components/DeHubLoader';
 
+/** The dark a game's loading screen starts from (components/games/GameLoader). */
+const LOADER_BG = '#05070c';
+
 /** Required here so the other pages' shells do not load the profile's modules. */
 function ProfileOpening({ who }: { who?: string | null }) {
   const Skeleton = require('../components/UserProfile/UserProfileSkeleton').default as typeof import('../components/UserProfile/UserProfileSkeleton').default;
@@ -88,10 +91,12 @@ export default function RouteLoadingShell({ onBack, profile: asProfile = false, 
   }
   if (route?.name === 'ArcadeGame' || route?.name === 'WrapUp') {
     // Black on every theme: bare scenery (or a white page) first looked like nothing had opened.
+    // A game goes straight on to its own loading screen, so nothing else comes before it.
+    const game = route.name === 'ArcadeGame';
     return (
-      <View testID="route-loading-shell" className="dark-surface" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' }}>
+      <View testID="route-loading-shell" className="dark-surface" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: game ? LOADER_BG : '#000' }}>
         <StatusBar barStyle="light-content" />
-        <View accessibilityRole="progressbar"><ButtonLoader size={36} /></View>
+        {game ? null : <View accessibilityRole="progressbar"><ButtonLoader size={36} /></View>}
         <Pressable accessibilityRole="button" accessibilityLabel={t('common.goBack')} onPress={onBack ?? (() => navigation.goBack())}
           style={{ position: 'absolute', top: 0, left: 8, width: 48, height: insets.top + 56 }} />
       </View>
