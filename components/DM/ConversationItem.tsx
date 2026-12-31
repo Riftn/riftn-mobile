@@ -298,7 +298,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
           <View className="flex-row items-center gap-1.5">
             <View className="flex-1 min-w-0 flex-row items-center gap-1.5">
               {/* Name and badge share one gap-free row so the badge sits on the
-                  name's baseline at the feed's spacing; the online dot follows. */}
+                  name's baseline at the feed's spacing; the online dot ends the line. */}
               <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1, minWidth: 0 }}>
                 <Text
                   className="text-[16px] font-bold text-white"
@@ -309,7 +309,6 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
                 </Text>
                 <NameBadge address={other?.address} badge={badgeImg} size={16} lineHeight={21} />
               </View>
-              <OnlineDot address={other?.address} />
               <NewMemberChip address={other?.address} />
               {username && (
                 <Text
@@ -320,6 +319,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
                   @{username}
                 </Text>
               )}
+              <OnlineDot address={other?.address} />
             </View>
             {/* Something new: the time takes the theme colour. */}
             <Text

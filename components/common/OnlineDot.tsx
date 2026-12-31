@@ -45,7 +45,7 @@ function LitDot({ pulsing }: { pulsing: boolean }) {
   }, [pulsing, pulse]);
 
   const halo = useAnimatedStyle(() => ({
-    opacity: 0.6 * (1 - pulse.value),
+    opacity: 0.48 * (1 - pulse.value),
     transform: [{ scale: 1 + pulse.value * 1.2 }],
   }));
 
@@ -64,7 +64,7 @@ function LitDot({ pulsing }: { pulsing: boolean }) {
           height: 8,
           borderRadius: 4,
           backgroundColor: GREEN,
-          boxShadow: `0px 0px 4px ${GREEN}`,
+          boxShadow: "0px 0px 4px rgba(52, 211, 153, 0.8)",
         }}
       />
     </View>
