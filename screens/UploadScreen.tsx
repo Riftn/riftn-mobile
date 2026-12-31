@@ -1196,6 +1196,19 @@ export default function UploadScreen() {
     );
   }, [incomingImages, sharedPhotoId]);
 
+  // Started from a community: filed there, whatever topics an unfinished post left behind.
+  const incomingCommunity = route.params?.community;
+  const nothingWritten = useRef(true);
+  nothingWritten.current = !bodyText.trim() && !titleText.trim() && !articleBody.trim() && mediaMode === "none";
+  useEffect(() => {
+    if (!incomingCommunity) return;
+    setCategories((prev) => [incomingCommunity, ...prev.filter((c) => c !== incomingCommunity)].slice(0, CATEGORIES_MAX));
+    // Closed with nothing written: the next post from elsewhere starts without the community.
+    return () => {
+      if (nothingWritten.current) setCategories((prev) => prev.filter((c) => c !== incomingCommunity));
+    };
+  }, [incomingCommunity, setCategories]);
+
   // "Post to list" on a saved list.
   const incomingList = route.params?.list;
   useEffect(() => {
