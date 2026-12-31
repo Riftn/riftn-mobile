@@ -3,10 +3,10 @@ import { BackHandler, StatusBar, StyleSheet, View } from "react-native";
 import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 import { useIsFocused } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { WITHHELD_GAMES } from "../../config/arcade-games";
-import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import StreetWait, { STREET_NIGHT } from "./StreetWait";
 
 const ORIGIN = "https://riftn.com";
@@ -35,13 +35,13 @@ interface Props {
 
 /** The Arcade as a street at night: riftn.com's own page, with games and people opened on this app's screens. */
 export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome, onBuild, onSubmit, onList, onFailed, onGame, onPerson }: Props) {
-  const { i18n } = useTranslation(), focused = useIsFocused();
+  const { i18n } = useTranslation(), focused = useIsFocused(), insets = useSafeAreaInsets();
   const page = useRef<WebView>(null);
   const [ready, setReady] = useState(false), [lit, setLit] = useState(false), [attempt, setAttempt] = useState(0);
   const without = [...WITHHELD_GAMES, ...(kids ? ["square", "hq"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
-  // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
+  // This screen already starts under the clock. Its controls stand just above the phone's own buttons or home line.
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${insets.bottom}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
   const [reading, setReading] = useState(false);
   const failed = useRef(onFailed);
   failed.current = onFailed;

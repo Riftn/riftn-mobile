@@ -106,9 +106,9 @@ it('opens the games and people the street names on the app\'s own screens', asyn
   expect(mockBack).toHaveBeenCalled();
 });
 
-it('waits with a way back, and keeps its buttons off the bottom bar', async () => {
+it('waits with a way back, and keeps its buttons just above the home line', async () => {
   await open();
-  expect(all('WebView')[0].props.source.uri).toContain('?top=0&bottom=80&');
+  expect(all('WebView')[0].props.source.uri).toContain('?top=0&bottom=34&');
   expect(all('ButtonLoader')).toHaveLength(0);
   expect(all('Svg')).toHaveLength(1);
   act(() => { all('Pressable').find((node) => node.props.accessibilityLabel === 'common.goBack')!.props.onPress(); });

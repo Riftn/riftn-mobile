@@ -30,7 +30,7 @@ import { useBackPress } from "../hooks/useBackPress";
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
+import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
@@ -71,6 +71,7 @@ import LoadErrorState from "../components/ui/LoadErrorState";
 import SwipeableRow from "../components/common/SwipeableRow";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useCollapsibleHeader } from "../hooks/useCollapsibleHeader";
+import { useTabBarHide } from "../context/TabBarHideContext";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../libs/feedVisibility";
 import { toastError, toastInfo } from "../libs/toast";
@@ -101,7 +102,7 @@ import {
 import { growingPage, MOST_TILES, PAGE_LEAD } from "../libs/pageLead";
 import { newRows } from "../libs/feed-pages";
 import { useAskAhead } from "../hooks/useAskAhead";
-import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { TAB_BAR_CONTENT_INSET, TAB_BAR_HIDDEN } from "../navigation/tabBarLayout";
 
 /** The filter panel draws its own translated "All" pill, so the list never carries one. */
 const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !== "all");
@@ -344,7 +345,15 @@ const SearchScreen: React.FC = () => {
     headerRef,
     scrollHandler,
     showHeader,
+    visible: chromeVisible,
   } = useCollapsibleHeader();
+  // The search box stays, the bottom bar goes on a scroll down as on Home.
+  // Told by shown or hidden: this header is too short for its travel to count.
+  const tabBarHide = useTabBarHide();
+  useAnimatedReaction(
+    () => chromeVisible.value === 1,
+    (shown, before) => { if (tabBarHide && shown !== before) tabBarHide.value = shown ? 0 : TAB_BAR_HIDDEN; },
+  );
   // The app drawer's menu search hands off here when what was typed is not a
   // page — see AppDrawer's runFullSearch.
   const route = useRoute<{ key: string; name: string; params?: { q?: string; section?: "newMembers" } }>();

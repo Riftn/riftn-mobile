@@ -48,6 +48,8 @@ export const NO_TAB_BAR = new Set<string>([
   ScreenNames.StageRecording,
   // Its comment box is docked at the bottom, where the bar would lie on it.
   ScreenNames.GovernanceProposal,
+  // The street has its own Back, and its controls stand where the bar was.
+  ScreenNames.Arcade,
   ScreenNames.ArcadeGame,
   ScreenNames.Chestard,
   ScreenNames.ArcadeChessOnline,
@@ -66,9 +68,10 @@ export const NO_TAB_BAR = new Set<string>([
 /**
  * Pages with the bar run on behind the phone's own buttons, as Home does: cut
  * off above them, every panel ended in a hard line over a strip of scenery.
+ * The Arcade does too, without the bar: its street fills the screen.
  * Wrap-up is black between the bars; its buttons sit on that edge.
  */
-export const runsBehindButtons = (name: string): boolean => !NO_TAB_BAR.has(name) && name !== ScreenNames.WrapUp;
+export const runsBehindButtons = (name: string): boolean => name === ScreenNames.Arcade || (!NO_TAB_BAR.has(name) && name !== ScreenNames.WrapUp);
 
 /** The tabs, which draw the real bar themselves. */
 export const TAB_PAGES = new Set<string>([
