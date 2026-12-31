@@ -36,6 +36,7 @@ interface MenuAccountSwitcherProps {
   /** The sheet colour behind the pill, so overlapping faces read as separate. */
   ringColor: string;
   square?: boolean;
+  line?: boolean;
   /** Close the menu once an account is picked. */
   onPicked: () => void;
 }
@@ -46,6 +47,7 @@ export default function MenuAccountSwitcher({
   activeAddress,
   ringColor,
   square,
+  line,
   onPicked,
 }: MenuAccountSwitcherProps) {
   const { t } = useTranslation();
@@ -148,8 +150,9 @@ export default function MenuAccountSwitcher({
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
         hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-        style={[styles.pill, others.length === 0 && styles.pillIcon, square && styles.square]}
+        style={[styles.pill, others.length === 0 && styles.pillIcon, square && styles.square, line && styles.pillClear]}
       >
+        {line && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillFill]} />}
         {others.length === 0 ? (
           <Icon name="SwitchAccounts" size={18} color="#E4E4E7" />
         ) : (
@@ -284,6 +287,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.16)',
   },
+  // Minimal: the fill sits inside, so the button matches the tabs bar below it.
+  pillClear: { backgroundColor: 'transparent', borderWidth: 0 },
+  pillFill: { backgroundColor: 'rgba(255, 255, 255, 0.06)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.10)' },
   pillIcon: {
     paddingLeft: 10,
   },
