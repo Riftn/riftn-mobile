@@ -1,4 +1,5 @@
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import { profileGem } from "../../libs/post-gifts";
 import { likesReceivedOf } from "../Profile/useProfileDislikesCount";
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import type { useProfileCollapse } from '../Profile/useProfileCollapse';
@@ -779,6 +780,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
             recipientName={profileData?.displayName}
             recipientAvatar={getAvatarUrl(profileData?.avatarImageUrl)}
             tipContext="user"
+            gemSpot={profileData?.address ? profileGem(profileData.address) : undefined}
           />
         )}
       </WhenOpened>

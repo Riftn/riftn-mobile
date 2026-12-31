@@ -1,4 +1,5 @@
 import { profileAvatarRadius } from "../../libs/avatar-shape";
+import { measureGem, openPostGem, profileGem } from "../../libs/post-gifts";
 import ProfileBellButton from "./ProfileBellButton";
 import { PROFILE_AVATAR_SIZE, PROFILE_COVER_HEIGHT, profileCoverCorners, useProfileIdentityLayout } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -353,6 +354,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
   // Hold the picture or banner to copy it.
   const imageMenu = useProfileImageMenu(faceRadius);
+  // A gift tipped from here flies into the picture.
+  const { avatarRef } = imageMenu;
+  useEffect(() => {
+    if (!address || isOwnProfile) return;
+    return openPostGem(profileGem(address), { light: false, measure: measureGem(() => avatarRef.current) });
+  }, [address, isOwnProfile, avatarRef]);
 
   // A ring round the photo touches it, so the photo drops its own edge.
   const ringed = colourful || live || !!lobby.open || !!moment;

@@ -19,12 +19,15 @@ import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Re
 import { useAppTheme } from "../../context/ThemeContext";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { christmasDecorShown } from "../../libs/christmasDecor";
+import { useNewYear } from "../NewYear/useNewYear";
 import { snowShape } from "../../libs/snowShape";
 import { snowDots } from "../../theme/winterSky";
 
 /** Whether to draw the decorations now: switched on, and before 7 January. */
 export function useChristmasDecor(): boolean {
-  return christmasDecorShown(useAppPrefs().christmasDecor);
+  const on = christmasDecorShown(useAppPrefs().christmasDecor);
+  // The fireworks take its place.
+  return !useNewYear() && on;
 }
 
 /** Themes whose posts and Moments carry snow. The others have drawn frames or stay plain. */
