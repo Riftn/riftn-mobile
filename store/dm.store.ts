@@ -483,6 +483,13 @@ export const dmActions = {
     }
   },
 
+  /** The chat was read on another device: its unread number goes, loaded here or not. */
+  clearUnread(conversationId: ID): void {
+    dmActions.markAllRead(conversationId);
+    const contact = dmState.contactsById[conversationId];
+    if (contact?.unreadCount) dmState.contactsById[conversationId] = { ...contact, unreadCount: 0 };
+  },
+
   /** Mark all non-mine messages read. */
   markAllRead(conversationId: ID, currentUserId?: ID): void {
     const list = dmState.messagesByConversation[conversationId];

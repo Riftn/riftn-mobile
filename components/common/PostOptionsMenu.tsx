@@ -151,7 +151,7 @@ export interface PostOptionsMenuProps {
   /** Who may reply to the post, for the edit sheet. */
   currentReplyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** Who may see the post; the edit sheet can open a narrower one up to everyone. */
-  currentVisibility?: "public" | "followers" | "direct" | "self" | null;
+  currentVisibility?: "public" | "followers" | "direct" | "self" | "lists" | null;
   /** Photo posts: 'comic' when it shows as collector cards. Drives the comic/carousel switch. */
   currentLayout?: "comic" | null;
   /** How many photos the post has; the switch shows for 2+ or for a comic. */

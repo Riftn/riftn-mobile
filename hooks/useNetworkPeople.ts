@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useInfiniteQuery, useQuery, type InfiniteData, type QueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueries, useQuery, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { storage } from "../libs/storage";
 import { growingPage, MOST_TILES } from "../libs/pageLead";
@@ -218,6 +218,30 @@ export function useListMembers(viewer: string, list: { id: string; members: stri
     isLoading: on && !query.isLoadingError && (!data || (!items.length && query.isFetching && !coversAll(data, members))),
     failed: on && query.isLoadingError,
     refetch,
+  };
+}
+
+/** The rows of several lists together, each person once. Someone you no longer follow has none. */
+export function useListPeople(viewer: string, lists: { id: string; members: string[] }[]) {
+  const queries = useQueries({
+    queries: lists.map((list) => ({ ...membersQuery(viewer, list.id, list.members), enabled: !!viewer && list.members.length > 0 })),
+  });
+  const people = new Map<string, FollowListItem>();
+  queries.forEach((query, i) => {
+    const on = new Set(lists[i].members);
+    query.data?.items.forEach((item) => {
+      const address = lower(item.user.address);
+      if (on.has(address)) people.set(address, item);
+    });
+  });
+  people.delete(lower(viewer));
+  return {
+    items: [...people.values()],
+    /** Every list has answered for everyone on it. */
+    complete: queries.every((query, i) => !lists[i].members.length || coversAll(query.data, lists[i].members)),
+    isLoading: queries.some((query) => query.isLoading),
+    failed: queries.some((query) => query.isLoadingError),
+    retry: () => queries.forEach((query) => { if (query.isLoadingError) void query.refetch(); }),
   };
 }
 

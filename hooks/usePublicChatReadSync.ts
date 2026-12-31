@@ -4,7 +4,8 @@ import { getChatReadPosition, type ChatReadPosition } from '../services/dm/dm.ap
 import { publicChatUnread, usePublicChatAccount } from './usePublicChatUnread';
 
 /** Same chat id as the room's own read spot. */
-const PUBLIC_CHAT_ID = 'live:global';
+export const PUBLIC_CHAT_ID = 'live:global';
+export const publicChatReadKey = (account: string) => ['public-chat-badge-read-position', account.toLowerCase()];
 
 /**
  * Mounted once (next to the Public Chat alerts). The room opens on the spot
@@ -15,7 +16,7 @@ export function usePublicChatReadSync() {
   const account = usePublicChatAccount();
   const startedAt = useMemo(() => Date.now(), [account]);
   const { data, isSuccess, isError } = useQuery({
-    queryKey: ['public-chat-badge-read-position', account.toLowerCase()],
+    queryKey: publicChatReadKey(account),
     queryFn: () => getChatReadPosition(PUBLIC_CHAT_ID),
     enabled: !!account,
     staleTime: 30_000,

@@ -6,6 +6,8 @@ import { tokenLabel } from '../../../libs/token-label';
  */
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../../navigation/ScreenNames";
 import PageContentSkeleton from "../../common/PageContentSkeleton";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
@@ -267,6 +269,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   range?: StatsRange;
 }) {
   const { t, i18n } = useTranslation();
+  const navigation = useNavigation<any>();
   const { data, isLoading } = usePostStats(tokenId);
   // One custom range for Overview and Reach, so switching tabs keeps it.
   const [pickedDays, setPickedDays] = useState<DayWindow | null>(null);
@@ -303,6 +306,15 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
 
   return (
     <View style={{ gap: 16 }} testID="post-stats-section">
+      {part === "overview" && data.tested ? (
+        <Pressable onPress={() => navigation.navigate(ScreenNames.PostTest, { tokenId: String(tokenId) })} accessibilityRole="button">
+          <View style={[s.card, { flexDirection: "row", alignItems: "center", paddingVertical: 13 }]}>
+            <Icon name="FlaskConical" size={18} color="#FFFFFF" />
+            <Text style={{ flex: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "500" }}>{t("postTest.results")}</Text>
+            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.6)" />
+          </View>
+        </Pressable>
+      ) : null}
       {part === "overview" ? <AtAGlance data={data} views={views} post={post} /> : null}
 
       {part === "earnings" && data.earnings ? (

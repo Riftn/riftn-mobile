@@ -45,6 +45,7 @@ export enum ScreenNames {
   // /app/post/:id/duets and /app/post/:id/reactions each need their own path.
   RemixList = 'RemixList',
   RemixReactions = 'RemixReactions',
+  PostTest = 'PostTest',
   PrivacySettings = 'PrivacySettings',
   Drafts = 'Drafts',
   MyLibrary = 'MyLibrary',
@@ -92,6 +93,7 @@ export enum ScreenNames {
   Communities = 'Communities',
   CommunityDetail = 'CommunityDetail',
   CommunityInvite = 'CommunityInvite',
+  ListInvite = 'ListInvite',
   Converter = 'Converter',
   Migrate = 'Migrate',
   Glossary = 'Glossary',

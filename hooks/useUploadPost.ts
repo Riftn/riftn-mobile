@@ -24,6 +24,7 @@ import { paysOwnGas } from "../libs/own-gas";
 import { isSolanaChain } from "../config/solana.constants";
 import type { MonetizationState } from "../components/Upload/MonetizationPanel";
 import type { AttachedSound } from "./usePostSound";
+import type { CoverTest } from "../libs/cover-test";
 import {
   uploadActions,
   type UploadJob,
@@ -79,6 +80,8 @@ export type UploadPayload = {
   videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; crop?: { x: number; y: number; w: number; h: number }; keep?: Array<[number, number]> } | null;
   /** A see-through PNG of the creator's words, laid over the whole video. */
   videoOverlayUri?: string | null;
+  /** Other covers and titles to try once the video is posted. */
+  coverTest?: CoverTest;
   /** Seconds until the post deletes itself. */
   destruct?: number | null;
   pickedAudio: PickedAudio | null;
@@ -147,7 +150,9 @@ export type UploadPayload = {
    * is only sent when making a post: the server keeps it as a direct post
    * that names nobody, so it reads back as "direct".
    */
-  visibility?: "followers" | "direct" | "self";
+  visibility?: "followers" | "direct" | "self" | "lists";
+  /** With "lists": the wallets it is for. */
+  audience?: string[];
   /** Connected external accounts to cross-post to once the post is up. */
   crossPostAccountIds?: string[];
 };
@@ -382,6 +387,7 @@ export function useUploadPost() {
         videoTrim: video && p.videoTrim ? p.videoTrim : undefined,
         videoEdits: video && p.videoEdits ? p.videoEdits : undefined,
         videoOverlayUri: video && p.videoOverlayUri ? p.videoOverlayUri : undefined,
+        coverTest: video ? p.coverTest : undefined,
         extraVideos: video && p.extraVideos?.length
           ? p.extraVideos.slice(0, MAX_VIDEO_SET_EXTRAS).map((c) => ({ uri: c.uri, name: c.name, mimeType: c.mimeType, thumbnailUri: c.thumbnailUri ?? null }))
           : undefined,
@@ -418,6 +424,7 @@ export function useUploadPost() {
         license: p.license,
         postFile: p.postFile,
         visibility: p.visibility,
+        audience: p.audience,
       };
 
       const isBounty = p.monetization.bountyEnabled;

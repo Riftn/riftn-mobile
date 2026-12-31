@@ -21,6 +21,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { useUser } from "../context/AuthContext";
+import { useListInvites } from "../hooks/useListInvites";
+import { closeListInvite } from "../services/list-invites.service";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import {
   getFollowList,
@@ -564,8 +566,11 @@ const FollowListScreen: React.FC = () => {
   const [menuPerson, setMenuPerson] = useState<FollowListItem | null>(null);
   const [reportTarget, setReportTarget] = useState<{ address: string; name: string } | null>(null);
   const [openList, setOpenList] = useState<FollowGroup | null>(null);
-  const { groups, ready: groupsReady, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } =
+  const { groups, looks, ready: groupsReady, synced, editGroups, createGroup, renameGroup, deleteGroup, duplicateGroup, mergeGroups, setLook, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } =
     useFollowGroups(isOwner ? viewerAddress : null);
+  const invites = useListInvites((isOwner && viewerAddress) || "", synced, editGroups).data?.links;
+  /** A link to a list that is gone would let people join nothing. */
+  const closeInvites = (ids: string[]) => invites?.filter((l) => ids.includes(l.listId)).forEach((l) => { closeListInvite(l.listId).catch(() => {}); });
   const [showSortPicker, setShowSortPicker] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
@@ -1456,8 +1461,12 @@ const FollowListScreen: React.FC = () => {
                   sort={sortOption}
                   onCreate={(name) => { if (createGroup(name)) haptic.success(); }}
                   onRename={renameGroup}
-                  onDelete={deleteGroup}
+                  onDelete={(id) => { deleteGroup(id); closeInvites([id]); }}
                   onMove={moveGroup}
+                  looks={looks}
+                  onLook={setLook}
+                  onDuplicate={duplicateGroup}
+                  onMerge={(id, others, removeOthers) => { mergeGroups(id, others, removeOthers); if (removeOthers) closeInvites(others); }}
                   onOpenList={setOpenList}
                   renderPerson={renderListPerson}
                   ItemSeparatorComponent={RowLine}

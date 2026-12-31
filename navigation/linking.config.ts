@@ -284,6 +284,7 @@ export const DeepLinkPaths = {
   // Duets and reactions of one video — web's DuetsPage and PostReactionsPage.
   POST_DUETS: 'app/post/:tokenId/duets',
   POST_REACTIONS: 'app/post/:tokenId/reactions',
+  POST_TEST: 'app/post/:tokenId/test',
 
   // An off-chain post's own slug — dehub.io/newpost/:newPostId. Top-level,
   // like the canonical share form web hands out. PostResolverScreen resolves
@@ -320,6 +321,7 @@ export const DeepLinkPaths = {
 
   // Communities — the invite path has to be declared before the slug one, or
   // ':slug' swallows 'join' and the code is lost.
+  LIST_INVITE: 'app/lists/join/:token',
   COMMUNITY_INVITE: 'app/communities/join/:code',
   COMMUNITY: 'app/communities/:slug',
 
@@ -538,6 +540,12 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
               tokenId: (tokenId: string) => tokenId,
             },
           },
+          [ScreenNames.PostTest]: {
+            path: DeepLinkPaths.POST_TEST,
+            parse: {
+              tokenId: (tokenId: string) => tokenId,
+            },
+          },
 
           // URL: dehub.io/clip/:clipId — a live clip, opened as its Short.
           [ScreenNames.PostResolverClip]: {
@@ -597,6 +605,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
             path: DeepLinkPaths.COMMUNITY_INVITE,
             parse: { code: (code: string) => code },
           },
+
+          [ScreenNames.ListInvite]: DeepLinkPaths.LIST_INVITE,
 
           [ScreenNames.Communities]: 'app/communities',
 
@@ -1369,6 +1379,8 @@ export const ShareLinks = {
   job: (slug: string, job: string) => `${SHARE_BASE}/careers/${encodeURIComponent(slug)}/${encodeURIComponent(job)}`,
   /** Community — dehub.io/app/communities/:slug */
   community: (slug: string) => `${SHARE_BASE}/app/communities/${encodeURIComponent(slug)}`,
+  /** Invite to a Friends list. */
+  listInvite: (token: string) => `${SHARE_BASE}/app/lists/join/${encodeURIComponent(token)}`,
   /** Community invite — dehub.io/app/communities/join/:code */
   communityInvite: (code: string) => `${SHARE_BASE}/app/communities/join/${encodeURIComponent(code)}`,
   /** Share the public store URL used by the sitemap and Android app links. */

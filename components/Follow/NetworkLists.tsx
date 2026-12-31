@@ -5,7 +5,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, FlatList, Keyboard, type TextInputProps } from "react-native";
+import { Image } from "expo-image";
 import Icon, { type IconName } from "../ui/Icon";
+import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
@@ -20,8 +22,12 @@ import { FAVORITES_GROUP_ID, MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from
 import Avatar from "../common/Avatar";
 import { getAvatarUrl } from "../../libs/misc";
 import { KitButton, PageEmpty, PaneRow, ScenePane, useKitColors } from "../page/PageKit";
-import ListBroadcastSheet from "./ListBroadcastSheet";
-import type { BroadcastKind } from "../../libs/list-broadcast";
+import ListBroadcastSheet, { WaitingBroadcasts } from "./ListBroadcastSheet";
+import ListInviteView from "./ListInviteView";
+import { ListLookView, ListPeopleSheet, ListTile, MergeListsView, Tick } from "./ListManageViews";
+import type { ListLook, ListLooks } from "../../libs/follow-group-looks";
+import { storageImageSource } from "../../libs/cdnImage";
+import { ScreenNames } from "../../navigation/ScreenNames";
 import NameBadge from "../common/NameBadge";
 
 const MUTED = "#A1A1AA";
@@ -61,6 +67,10 @@ interface Props {
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
   onMove: (id: string, step: -1 | 1) => void;
+  looks: ListLooks;
+  onLook: (id: string, patch: ListLook) => void;
+  onDuplicate: (id: string, name: string) => void;
+  onMerge: (id: string, others: string[], removeOthers: boolean) => void;
   /** Open list, so the row menu can offer "Remove from <list>". */
   onOpenList: (group: FollowGroup | null) => void;
   renderPerson: (item: FollowListItem) => React.ReactElement;
@@ -81,6 +91,10 @@ function NetworkLists({
   onRename,
   onDelete,
   onMove,
+  looks,
+  onLook,
+  onDuplicate,
+  onMerge,
   onOpenList,
   renderPerson,
   ItemSeparatorComponent,
@@ -92,13 +106,18 @@ function NetworkLists({
   const kit = useKitColors();
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const [broadcast, setBroadcast] = useState<{ kind: BroadcastKind; recipients: string[]; audience: string } | null>(null);
+  const navigation = useNavigation<any>();
+  const [sending, setSending] = useState(false);
+  /** Who "Send to each" goes to; kept while the sheet slides away. */
+  const [sendTo, setSendTo] = useState<string[]>([]);
+  const openSend = (recipients: string[]) => { setSendTo(recipients); setSending(true); };
   const [addOpen, setAddOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [search, setSearch] = useState("");
   const [optionsFor, setOptionsFor] = useState<FollowGroup | null>(null);
-  const [optionsView, setOptionsView] = useState<"menu" | "delete">("menu");
+  const [optionsView, setOptionsView] = useState<"menu" | "delete" | "look" | "merge" | "invite">("menu");
+  const [peopleOpen, setPeopleOpen] = useState(false);
   const [rename, setRename] = useState("");
 
   const open = groups.find((g) => g.id === openId) || null;
@@ -151,6 +170,11 @@ function NetworkLists({
   };
 
   const closeOptions = () => setOptionsFor(null);
+  const duplicate = (group: FollowGroup) => {
+    const copied = (name: string) => t("network.copyName", { name });
+    // The word for "copy" stays readable on a list with a long name.
+    onDuplicate(group.id, copied(labelOf(group).slice(0, MAX_GROUP_NAME - copied("").length)));
+  };
   const optionsIndex = optionsFor ? groups.findIndex((g) => g.id === optionsFor.id) : -1;
 
   const toggleSelected = useCallback((address: string) => {
@@ -173,9 +197,7 @@ function NetworkLists({
         className="flex-row items-center px-4 py-2.5"
         style={{ gap: 12, backgroundColor: on ? "rgba(255,255,255,0.07)" : undefined }}
       >
-        <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1, alignItems: "center", justifyContent: "center", borderColor: on ? kit.activeBg : "rgba(255,255,255,0.3)", backgroundColor: on ? kit.activeBg : "transparent" }}>
-          {on ? <Icon name="Check" size={14} color={kit.activeInk} /> : null}
-        </View>
+        <Tick on={on} />
         <Avatar uri={getAvatarUrl(item.user.avatarImageUrl)} size={40} name={name} />
         <View className="flex-1">
           <View className="flex-row items-center">
@@ -186,19 +208,19 @@ function NetworkLists({
         </View>
       </TouchableOpacity>
     );
-  }, [renderPerson, selectMode, selected, shown.length, toggleSelected, kit.activeBg, kit.activeInk]);
+  }, [renderPerson, selectMode, selected, shown.length, toggleSelected]);
 
-  const actionChip = (key: string, icon: IconName, label: string, onPress: () => void, active?: boolean) => (
+  const actionChip = (key: string, icon: IconName, label: string, onPress: () => void, active?: boolean, iconOnly?: boolean) => (
     <TouchableOpacity accessibilityState={{ selected: active }}
       key={key}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="flex-1 flex-row items-center justify-center rounded-[10px]"
-      style={{ height: 36, gap: 6, backgroundColor: active ? "rgba(255,255,255,0.14)" : kit.chipBg, borderWidth: 1, borderColor: kit.hairline }}
+      className={`${iconOnly ? "" : "flex-1 "}flex-row items-center justify-center rounded-[10px]`}
+      style={{ height: 36, width: iconOnly ? 44 : undefined, gap: 6, backgroundColor: active ? "rgba(255,255,255,0.14)" : kit.chipBg, borderWidth: 1, borderColor: kit.hairline }}
     >
       <Icon name={icon} size={16} color="#fff" />
-      <Text className="text-white text-[13px] font-semibold" numberOfLines={1}>{label}</Text>
+      {iconOnly ? null : <Text className="text-white text-[13px] font-semibold flex-shrink" numberOfLines={1}>{label}</Text>}
     </TouchableOpacity>
   );
 
@@ -217,7 +239,11 @@ function NetworkLists({
               <Icon name="ChevronLeft" size={18} color={MUTED} />
               <Text className="text-theme-neutrals-400 text-[13px] font-medium ml-1">{t("network.allLists")}</Text>
             </TouchableOpacity>
-            <View className="flex-row items-center">
+            {looks[open.id]?.cover ? (
+              <Image source={storageImageSource(looks[open.id].cover, 400)} style={{ width: "100%", height: 96, borderRadius: 16 }} contentFit="cover" />
+            ) : null}
+            <View className="flex-row items-center" style={{ gap: 12 }}>
+              {looks[open.id] && !looks[open.id].cover ? <ListTile id={open.id} look={looks[open.id]} /> : null}
               <View className="flex-1">
                 <Text className="text-white text-[18px] font-semibold" numberOfLines={1}>{labelOf(open)}</Text>
                 {open.members.length > 0 ? (
@@ -226,6 +252,14 @@ function NetworkLists({
                   </Text>
                 ) : null}
               </View>
+              <TouchableOpacity
+                onPress={() => setPeopleOpen(true)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 6 }}
+                accessibilityRole="button"
+                accessibilityLabel={t("network.editPeople")}
+              >
+                <Icon name="UserPlus" size={20} color="#fff" />
+              </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => openOptions(open)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -238,9 +272,9 @@ function NetworkLists({
             {open.members.length > 0 ? (
               <>
                 <View className="flex-row" style={{ gap: 8 }} accessibilityRole="toolbar">
-                  {actionChip("message", "MessageCircle", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: open.members, audience: labelOf(open) }))}
-                  {actionChip("share", "Share", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: open.members, audience: labelOf(open) }))}
-                  {actionChip("select", "CheckCheck", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode)}
+                  {actionChip("message", "MessageCircle", t("network.sendToEach"), () => openSend(open.members))}
+                  {actionChip("post", "SquarePen", t("network.postToList"), () => navigation.navigate(ScreenNames.Upload, { list: open.id }))}
+                  {actionChip("select", selectMode ? "X" : "CheckCheck", selectMode ? t("common.cancel") : t("network.listSelect"), () => { setSelectMode((v) => !v); setSelected([]); }, selectMode, true)}
                 </View>
                 <Field icon value={search} onChangeText={setSearch} placeholder={t("network.searchList")} autoCorrect={false} autoCapitalize="none" />
               </>
@@ -260,7 +294,7 @@ function NetworkLists({
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ flexGrow: 1 }}
               ListEmptyComponent={
-                <PageEmpty icon="accounts" title={search ? t("network.noFiltered") : t("network.listEmpty")} body={search ? undefined : t("network.listEmptyDesc")} />
+                <PageEmpty icon="accounts" title={search ? t("network.noFiltered") : t("network.listEmpty")} body={search ? undefined : t("network.listEmptyAdd")} action={search ? undefined : <KitButton label={t("network.editPeople")} onPress={() => setPeopleOpen(true)} />} />
               }
             />
           )}
@@ -278,8 +312,7 @@ function NetworkLists({
               </TouchableOpacity>
               <View className="flex-1" />
               {([
-                ["message", "MessageCircle", t("network.listMessage"), () => setBroadcast({ kind: "message", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
-                ["share", "Share", t("network.listShare"), () => setBroadcast({ kind: "share", recipients: selected, audience: t("network.selectedPeople", { count: selected.length }) })],
+                ["message", "MessageCircle", t("network.sendToEach"), () => openSend(selected)],
                 ["add", "Bookmark", t("network.addToList"), () => setAddOpen(true)],
                 ["remove", "CircleMinus", t("network.removeSelected"), () => {
                   const picked = [...selected];
@@ -334,7 +367,7 @@ function NetworkLists({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1 }}
           ItemSeparatorComponent={ItemSeparatorComponent}
-          ListHeaderComponent={
+          ListHeaderComponent={<>
             <Head gap={8}>
               {groups.length < MAX_GROUPS ? (
                 <View className="flex-row items-center" style={{ gap: 8 }}>
@@ -351,7 +384,8 @@ function NetworkLists({
               ) : null}
               <Text className="text-theme-neutrals-400 text-[13px] leading-[18px]">{t("network.listsHint")}</Text>
             </Head>
-          }
+            <WaitingBroadcasts active={active} />
+          </>}
           renderItem={({ item: group, index }) => (
             <PaneRow first={index === 0} last={index === groups.length - 1}><TouchableOpacity
               onPress={() => setOpenId(group.id)}
@@ -360,7 +394,7 @@ function NetworkLists({
               style={{ minHeight: 56 }}
               accessibilityRole="button"
             >
-              <Icon name={group.id === FAVORITES_GROUP_ID ? "Heart" : "List"} size={20} color="#fff" fill={group.id === FAVORITES_GROUP_ID ? "#fff" : "none"} />
+              <ListTile id={group.id} look={looks[group.id]} />
               <View className="flex-1 ml-3">
                 <Text className="text-white text-[15px] font-semibold" numberOfLines={1}>{labelOf(group)}</Text>
                 {group.members.length > 0 ? (
@@ -389,7 +423,7 @@ function NetworkLists({
       <GlassModal visible={!!optionsFor} onClose={closeOptions} onBack={optionsView !== "menu" ? () => setOptionsView("menu") : undefined} presentation="bottom" maxHeight="70%" scrollable>
         {optionsFor ? (
           <View className="pb-4">
-            <Text className="text-white text-lg font-bold px-4 pt-2 pb-3" numberOfLines={1}>{labelOf(optionsFor)}</Text>
+            <Text className="text-white text-lg font-bold px-4 pt-2 pb-3" numberOfLines={1}>{optionsView === "merge" ? t("network.mergeTitle", { name: labelOf(optionsFor) }) : optionsView === "invite" ? t("network.invite.title", { name: labelOf(optionsFor) }) : labelOf(optionsFor)}</Text>
             {optionsView === "menu" ? (
               <>
                 {optionsFor.id !== FAVORITES_GROUP_ID ? (
@@ -402,6 +436,14 @@ function NetworkLists({
                     />
                   </View>
                 ) : null}
+                <OptionRow icon="Link" label={t("network.invite.menu")} onPress={() => setOptionsView("invite")} />
+                <OptionRow icon="Moon" label={t("network.listLook")} onPress={() => setOptionsView("look")} />
+                {groups.length < MAX_GROUPS ? (
+                  <OptionRow icon="Copy" label={t("network.duplicateList")} onPress={() => { duplicate(optionsFor); closeOptions(); }} />
+                ) : null}
+                {groups.length > 1 ? (
+                  <OptionRow icon="FolderInput" label={t("network.mergeLists")} onPress={() => setOptionsView("merge")} />
+                ) : null}
                 {optionsIndex > 0 ? (
                   <OptionRow icon="ArrowUp" label={t("network.moveUp")} onPress={() => onMove(optionsFor.id, -1)} />
                 ) : null}
@@ -410,6 +452,21 @@ function NetworkLists({
                 ) : null}
                 <OptionRow icon="Trash2" label={t("network.deleteList")} danger onPress={() => setOptionsView("delete")} />
               </>
+            ) : optionsView === "look" ? (
+              <ListLookView group={optionsFor} look={looks[optionsFor.id]} onChange={(patch) => onLook(optionsFor.id, patch)} />
+            ) : optionsView === "invite" ? (
+              <ListInviteView group={optionsFor} name={labelOf(optionsFor)} me={viewerAddress} look={looks[optionsFor.id]} />
+            ) : optionsView === "merge" ? (
+              <MergeListsView
+                group={optionsFor}
+                groups={groups}
+                nameOf={labelOf}
+                onMerge={(others, removeOthers) => {
+                  onMerge(optionsFor.id, others, removeOthers);
+                  closeOptions();
+                  onToast?.(t("network.mergedInto", { count: others.length, list: labelOf(optionsFor) }));
+                }}
+              />
             ) : (
               <View className="px-4">
                 <Text className="text-white text-[16px] font-semibold mb-1">{t("network.deleteListTitle", { name: labelOf(optionsFor) })}</Text>
@@ -436,12 +493,25 @@ function NetworkLists({
           </View>
         ) : null}
       </GlassModal>
+      {open ? (
+        <ListPeopleSheet
+          visible={peopleOpen}
+          group={open}
+          name={labelOf(open)}
+          me={viewerAddress}
+          onSave={(add, remove) => {
+            if (add.length) onAddMembers(open.id, add);
+            if (remove.length) onRemoveMembers(open.id, remove);
+          }}
+          onClose={() => setPeopleOpen(false)}
+        />
+      ) : null}
       <ListBroadcastSheet
-        kind={broadcast?.kind ?? null}
-        audience={broadcast?.audience ?? ""}
-        recipients={broadcast?.recipients ?? []}
+        visible={sending}
+        recipients={sendTo}
+        people={members}
         me={viewerAddress}
-        onClose={() => setBroadcast(null)}
+        onClose={() => setSending(false)}
       />
     </View>
   );

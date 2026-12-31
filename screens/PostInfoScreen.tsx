@@ -1,3 +1,4 @@
+import { shownVisibility } from "../libs/post-visibility";
 import { tokenLabel } from '../libs/token-label';
 import { stripSoundtrackTag } from '../libs/parseSoundtrack';
 /**
@@ -867,7 +868,7 @@ export default function PostInfoScreen() {
           initialQuotePolicy={post.quotePolicy}
           initialLicense={(post as { license?: string }).license}
           initialReplyPolicy={post.replyPolicy}
-          initialVisibility={(post as any).justMe ? "self" : (post as any).visibility}
+          initialVisibility={shownVisibility(post as any)}
           initialShopLinks={post.shopLinks}
           canReplaceVideo={post.postType === "video" || (post.postType as string) === "short"}
           alwaysShowTitle={post.postType === "feed-audio"}

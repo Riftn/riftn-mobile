@@ -1,31 +1,56 @@
 /**
- * Private broadcasts from a Friends list (same as riftn-web lib/list-broadcast):
- * one message sent as separate 1:1 chats, so nobody sees who else got it and
- * replies stay private. The server holds the limits (50 people a send, 3 sends
- * and 150 people a day, the same message once a day) and skips blocked people,
- * closed DMs, paid DMs and anyone who opted out. This file asks it, then sends
- * one at a time.
+ * One message, voice note or video to everyone on a Friends list, each in
+ * their own private chat, now or later (same as web lib/list-broadcast). The
+ * server does the sending, holds the limits and leaves out people who blocked
+ * you, don't take these messages or have no tie to you. This file only asks it.
  */
-import * as Crypto from "expo-crypto";
 import { apiClient } from "./api.client";
 import { prepareOutgoing } from "./dm-e2ee/keys";
-import { confirmDmSend } from "./dm-send-confirmation";
-import type { WebSocketApi } from "../context/WebSocketContext";
+import { xhrUploadFormData } from "./xhr-upload";
 
-export type BroadcastKind = "message" | "share";
-export type BroadcastSkip = "invalid" | "self" | "blocked" | "closed" | "paid" | "opted_out";
+export type BroadcastKind = "message" | "share" | "voice" | "video";
+export type BroadcastSkip = "invalid" | "self" | "blocked" | "closed" | "paid" | "opted_out" | "stranger" | "encrypted";
 export const LIST_MESSAGE_MAX = 1000;
-export const LIST_PER_SEND = 50;
+export const LIST_PER_SEND = 250;
+/** Furthest ahead a list message can wait. */
+export const LIST_MAX_DAYS = 30;
 
 export interface BroadcastPlan {
   id: string | null;
   allowed: string[];
   skipped: { address: string; reason: BroadcastSkip }[];
-  perBroadcast: number;
-  perDay: number;
-  recipientsPerDay: number;
+  /** Chats you encrypted: these want the words sealed. */
+  encrypted: string[];
+  sendAt: string;
   broadcastsLeft: number;
   recipientsLeft: number;
+}
+
+/** A list message of yours, waiting or sent in the last week. */
+export interface SentBroadcast {
+  _id: string;
+  kind: BroadcastKind;
+  text: string;
+  people: number;
+  sendAt: string;
+  waiting: number;
+  sent: number;
+  failed: number;
+}
+
+export interface BroadcastDraft {
+  kind: BroadcastKind;
+  text: string;
+  recipients: string[];
+  sendAt?: Date | null;
+}
+
+export interface BroadcastMedia {
+  kind: "voice" | "video";
+  uri: string;
+  name: string;
+  mimeType: string;
+  seconds?: number;
 }
 
 export class BroadcastRefused extends Error {
@@ -39,71 +64,63 @@ export function broadcastText(kind: BroadcastKind, text: string, link?: string) 
   return note;
 }
 
-/** The same text in any case or spacing counts as the same message. */
-export function normaliseForHash(kind: BroadcastKind, message: string) {
-  return `${kind}:${message.replace(/\s+/g, " ").trim().toLowerCase()}`;
-}
-
-export const broadcastHash = (kind: BroadcastKind, message: string) =>
-  Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, normaliseForHash(kind, message));
-
 /** People counted once, lower case, the sender left out. */
 export function uniqueRecipients(addresses: string[], me?: string | null) {
   const self = (me || "").toLowerCase();
   return [...new Set(addresses.map((a) => a.toLowerCase()))].filter((a) => /^0x[0-9a-f]{40}$/.test(a) && a !== self);
 }
 
-async function reserve(kind: BroadcastKind, message: string, recipients: string[], dryRun: boolean): Promise<BroadcastPlan> {
+/** The server's "no" keeps its reason; anything else is a passing failure. */
+async function asked<T>(run: () => Promise<T>): Promise<T> {
   try {
-    const res: any = await apiClient.post(
-      "/dm/broadcast/reserve",
-      { kind, contentHash: await broadcastHash(kind, message), recipients, dryRun },
-      { isAuthRequired: true },
-    );
-    const plan = res?.result ?? res?.data?.result ?? res?.data ?? res;
-    if (!plan || !Array.isArray(plan.allowed)) throw new Error("Unexpected answer");
-    return plan as BroadcastPlan;
+    return await run();
   } catch (error: any) {
-    if (error?.status === 429 || error?.status === 400) throw new BroadcastRefused(error.message, error.code || "refused");
+    const status = error?.status ?? 0;
+    if (status >= 400 && status < 500 && status !== 401) throw new BroadcastRefused(error.message, error.code ?? "refused");
     throw error;
   }
 }
 
-/** Who would get it and what is left today. Records nothing. */
-export const previewBroadcast = (kind: BroadcastKind, message: string, recipients: string[]) =>
-  reserve(kind, message, recipients, true);
+const post = (body: Record<string, unknown>) => asked(async () => {
+  const res = await apiClient.post<{ result: BroadcastPlan }>("/dm/broadcast/send", body, { isAuthRequired: true });
+  if (!Array.isArray(res?.result?.allowed)) throw new Error("Unexpected answer");
+  return res.result;
+});
 
-export type SendOutcome = "sent" | "failed";
+const when = (sendAt?: Date | null) => (sendAt
+  ? { sendAt: sendAt.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+  : {});
 
-/** Reserve, then send each private message in turn. Stops when `shouldContinue` says so. */
-export async function sendBroadcast(
-  kind: BroadcastKind,
-  message: string,
-  recipients: string[],
-  ws: WebSocketApi,
-  shouldContinue: () => boolean,
-  onProgress?: (address: string, outcome: SendOutcome) => void,
-) {
-  const plan = await reserve(kind, message, recipients, false);
-  const results: Record<string, SendOutcome> = {};
-  for (const address of plan.allowed) {
-    if (!shouldContinue()) break;
-    try {
-      const created: any = await apiClient.post("/dm/create", { recipientAddress: address }, { isAuthRequired: true });
-      const id = created?.data?._id ?? created?.result?.data?._id ?? created?._id;
-      if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id)) throw new Error("Conversation unavailable");
-      const wire = await prepareOutgoing(address, message);
-      const payload = { dmId: id, content: wire.content, type: "msg" };
-      await ws.whenDmReady("");
-      await confirmDmSend({
-        on: (event: string, handler: any) => (event === "disconnected" ? () => {} : ws.on(event as any, handler)),
-        emit: () => ws.emitAuthed("sendMessage" as any, payload),
-      } as any, payload as any);
-      results[address] = "sent";
-    } catch {
-      results[address] = "failed";
-    }
-    onProgress?.(address, results[address]);
+/** Who would get it and what is left that day. Sends nothing. */
+export const planBroadcast = (draft: Omit<BroadcastDraft, "text">) =>
+  post({ kind: draft.kind, recipients: draft.recipients, ...when(draft.sendAt), dryRun: true });
+
+/** Hand it to the server, which sends it even if the app is closed. */
+export async function sendBroadcast(draft: BroadcastDraft, plan: BroadcastPlan, media?: BroadcastMedia | null, onProgress?: (percent: number) => void) {
+  let mediaId: string | undefined;
+  if (media) {
+    const form = new FormData();
+    form.append("file", { uri: media.uri, name: media.name, type: media.mimeType } as unknown as Blob);
+    if (media.seconds) form.append("voiceDuration", String(media.seconds));
+    if (draft.sendAt) form.append("later", "true");
+    mediaId = (await asked(() => xhrUploadFormData<{ mediaId: string }>({
+      endpoint: "/dm/broadcast/media", formData: form, onProgress: (part) => onProgress?.(Math.round(part * 100)),
+    }))).mediaId;
   }
-  return { plan, results };
+  const sealed: Record<string, string> = {};
+  for (const address of plan.encrypted ?? []) {
+    const wire = await prepareOutgoing(address, draft.text);
+    if (wire.encrypted) sealed[address] = wire.content;
+  }
+  return post({ kind: draft.kind, text: draft.text, recipients: draft.recipients, sealed, ...(mediaId ? { mediaId } : {}), ...when(draft.sendAt) });
+}
+
+export async function listBroadcasts(): Promise<SentBroadcast[]> {
+  const res = await apiClient.get<{ result: SentBroadcast[] }>("/dm/broadcast/sent", { isAuthRequired: true });
+  return res?.result ?? [];
+}
+
+/** Stop the ones that haven't gone out yet. */
+export async function stopBroadcast(id: string): Promise<void> {
+  await asked(() => apiClient.delete(`/dm/broadcast/sent/${encodeURIComponent(id)}`, { isAuthRequired: true }));
 }

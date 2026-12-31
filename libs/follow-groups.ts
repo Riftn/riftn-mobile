@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { saveAccountPrefs } from "./feed-interests";
+import { LIST_LOOKS_PREF, sanitiseListLooks, type ListLook, type ListLooks } from "./follow-group-looks";
 
 export interface FollowGroup {
   id: string;
@@ -25,6 +26,7 @@ export const MAX_GROUP_NAME = 24;
 export const FAVORITES_GROUP_ID = "favorites";
 
 const storageKey = (wallet: string) => `riftn.followGroups.v1:${wallet}`;
+const looksKey = (wallet: string) => `riftn.followGroupLooks.v1:${wallet}`;
 
 export function sanitiseGroups(value: unknown): FollowGroup[] {
   if (!Array.isArray(value)) return [];
@@ -53,8 +55,11 @@ export function newGroupId(): string {
 
 let currentWallet = "";
 let current: FollowGroup[] = [];
+let looks: ListLooks = {};
 /** Whether `current` is known yet, or only still empty. */
 let known = false;
+/** Whether the account's own copy was read, not only this phone's. */
+let synced = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
@@ -63,7 +68,9 @@ async function load(wallet: string): Promise<void> {
   if (currentWallet !== wallet) {
     currentWallet = wallet;
     current = [];
+    looks = {};
     known = false;
+    synced = false;
     emit();
   }
   // The same lists read again are no news: nothing is drawn twice.
@@ -73,10 +80,16 @@ async function load(wallet: string): Promise<void> {
     known = true;
     emit();
   };
+  const takeLooks = (next: ListLooks) => {
+    if (JSON.stringify(next) === JSON.stringify(looks)) return;
+    looks = next;
+    emit();
+  };
   try {
-    const raw = await AsyncStorage.getItem(storageKey(wallet));
-    if (raw && currentWallet === wallet) {
-      take(sanitiseGroups(JSON.parse(raw)));
+    const [raw, rawLooks] = await Promise.all([AsyncStorage.getItem(storageKey(wallet)), AsyncStorage.getItem(looksKey(wallet))]);
+    if (currentWallet === wallet) {
+      if (rawLooks) takeLooks(sanitiseListLooks(JSON.parse(rawLooks)));
+      if (raw) take(sanitiseGroups(JSON.parse(raw)));
     }
   } catch { /* no device copy */ }
   try {
@@ -90,7 +103,11 @@ async function load(wallet: string): Promise<void> {
     );
     if (currentWallet !== wallet) return;
     if (error) { take(current); return; }
-    const value = ((data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {})[FOLLOW_GROUPS_PREF];
+    if (!synced) { synced = true; emit(); }
+    const saved = (data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {};
+    takeLooks(sanitiseListLooks(saved[LIST_LOOKS_PREF]));
+    AsyncStorage.setItem(looksKey(wallet), JSON.stringify(looks)).catch(() => {});
+    const value = saved[FOLLOW_GROUPS_PREF];
     if (!Array.isArray(value)) { take(current); return; }
     take(sanitiseGroups(value));
     AsyncStorage.setItem(storageKey(wallet), JSON.stringify(current)).catch(() => {});
@@ -100,28 +117,39 @@ async function load(wallet: string): Promise<void> {
   }
 }
 
-function commit(wallet: string, next: FollowGroup[]) {
+/** Lists, and their looks when those changed with them, saved in one go. */
+function commit(wallet: string, next: FollowGroup[], nextLooks: ListLooks = looks): Promise<void> {
+  const newLooks = nextLooks !== looks;
+  const newLists = next !== current;
   current = next;
+  looks = nextLooks;
   known = true;
   emit();
-  AsyncStorage.setItem(storageKey(wallet), JSON.stringify(next)).catch(() => {});
-  saveAccountPrefs(wallet, { [FOLLOW_GROUPS_PREF]: next }).catch((error) => {
+  if (newLists) AsyncStorage.setItem(storageKey(wallet), JSON.stringify(next)).catch(() => {});
+  if (newLooks) AsyncStorage.setItem(looksKey(wallet), JSON.stringify(nextLooks)).catch(() => {});
+  const saving = saveAccountPrefs(wallet, {
+    ...(newLists ? { [FOLLOW_GROUPS_PREF]: next } : {}),
+    ...(newLooks ? { [LIST_LOOKS_PREF]: nextLooks } : {}),
+  });
+  saving.catch((error) => {
     console.warn("[follow-groups] save failed:", error);
   });
+  return saving;
 }
 
-const NOTHING_YET: { groups: FollowGroup[]; ready: boolean } = { groups: [], ready: false };
+const NOTHING_YET: { groups: FollowGroup[]; looks: ListLooks; ready: boolean; synced: boolean } = { groups: [], looks: {}, ready: false, synced: false };
+const snapshot = (wallet: string) => (currentWallet === wallet ? { groups: current, looks, ready: known, synced } : NOTHING_YET);
 
 /** Lists for the signed-in wallet, with every edit the Lists tab needs. */
 export function useFollowGroups(walletAddress?: string | null) {
   const wallet = (walletAddress || "").toLowerCase();
-  const [{ groups, ready }, setLists] = useState(() => (currentWallet === wallet ? { groups: current, ready: known } : NOTHING_YET));
+  const [{ groups, looks: listLooks, ready, synced: fromAccount }, setLists] = useState(() => snapshot(wallet));
 
   useEffect(() => {
     if (!wallet) return;
     const update = () => setLists((was) => {
-      const now = currentWallet === wallet ? { groups: current, ready: known } : NOTHING_YET;
-      return was.groups === now.groups && was.ready === now.ready ? was : now;
+      const now = snapshot(wallet);
+      return was.groups === now.groups && was.looks === now.looks && was.ready === now.ready && was.synced === now.synced ? was : now;
     });
     listeners.add(update);
     update();
@@ -130,6 +158,14 @@ export function useFollowGroups(walletAddress?: string | null) {
   }, [wallet]);
 
   const read = useCallback(() => (currentWallet === wallet ? current : []), [wallet]);
+
+  /** Change the lists and wait until the account has them. */
+  const editGroups = useCallback(async (edit: (groups: FollowGroup[]) => FollowGroup[]) => {
+    if (!wallet) return;
+    const before = read();
+    const next = edit(before);
+    if (next.some((group, i) => group !== before[i])) await commit(wallet, next);
+  }, [read, wallet]);
 
   const createGroup = useCallback((name: string, firstMember?: string) => {
     const clean = name.trim().slice(0, MAX_GROUP_NAME);
@@ -153,8 +189,42 @@ export function useFollowGroups(walletAddress?: string | null) {
 
   const deleteGroup = useCallback((id: string) => {
     if (!wallet) return;
-    commit(wallet, read().filter((g) => g.id !== id));
+    const { [id]: look, ...others } = looks;
+    commit(wallet, read().filter((g) => g.id !== id), look ? others : looks);
   }, [read, wallet]);
+
+  /** A second list with the same people and look, right under the first. Null when full. */
+  const duplicateGroup = useCallback((id: string, name: string) => {
+    const list = read();
+    const from = list.findIndex((g) => g.id === id);
+    if (!wallet || from < 0 || list.length >= MAX_GROUPS) return null;
+    const copy: FollowGroup = { id: newGroupId(), name: name.trim().slice(0, MAX_GROUP_NAME), members: [...list[from].members] };
+    commit(wallet, [...list.slice(0, from + 1), copy, ...list.slice(from + 1)], looks[id] ? { ...looks, [copy.id]: looks[id] } : looks);
+    return copy;
+  }, [read, wallet]);
+
+  /** Put everyone from other lists on this one, each person once. The others stay unless `removeOthers`. */
+  const mergeGroups = useCallback((id: string, others: string[], removeOthers: boolean) => {
+    if (!wallet) return;
+    const list = read();
+    const from = new Set(others.filter((other) => other !== id));
+    const people = list.filter((g) => from.has(g.id)).flatMap((g) => g.members);
+    commit(
+      wallet,
+      list
+        .map((g) => (g.id === id ? { ...g, members: Array.from(new Set([...g.members, ...people])) } : g))
+        .filter((g) => !removeOthers || !from.has(g.id)),
+      removeOthers ? Object.fromEntries(Object.entries(looks).filter(([key]) => !from.has(key))) : looks,
+    );
+  }, [read, wallet]);
+
+  /** Colour, icon and cover of one list. `undefined` takes that part off. */
+  const setLook = useCallback((id: string, patch: ListLook) => {
+    if (!wallet) return;
+    const { [id]: was, ...others } = looks;
+    const look = Object.fromEntries(Object.entries({ ...was, ...patch }).filter(([, value]) => value)) as ListLook;
+    commit(wallet, current, Object.keys(look).length ? { ...others, [id]: look } : others);
+  }, [wallet]);
 
   const toggleMember = useCallback((id: string, address: string) => {
     if (!wallet) return;
@@ -209,5 +279,5 @@ export function useFollowGroups(walletAddress?: string | null) {
     commit(wallet, list);
   }, [read, wallet]);
 
-  return { groups, ready, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup };
+  return { groups, looks: listLooks, ready, synced: fromAccount, editGroups, createGroup, renameGroup, deleteGroup, duplicateGroup, mergeGroups, setLook, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup };
 }

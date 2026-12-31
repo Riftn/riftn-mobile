@@ -62,6 +62,7 @@ import {
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
 import { SettingsLinkRow, SettingsOptionModal, SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
+import { EventRemindersRow } from '../components/Settings/EventRemindersRow';
 import { headingClass, onwardChevron, useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('NotificationSettings');
@@ -619,6 +620,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     />
                   </SettingsAnchor>
                 )}
+                {category.key === 'engagement' && !!userAddress && <EventRemindersRow address={userAddress} />}
                 {category.key === 'social' && (
                   <SettingsAnchor id="private-message-push-only">
                     <SettingsToggleRow
