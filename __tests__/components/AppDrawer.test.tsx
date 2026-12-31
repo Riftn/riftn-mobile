@@ -133,7 +133,7 @@ const destinations = [
   ['nav.governance', 'Governance'], ['nav.dao', 'Dao'], ['screens.work', 'Work'],
   ['nav.affiliate', 'Affiliate'], ['nav.careers', 'Careers'], ['screens.stores', 'Stores'], ['nav.nfts', 'Fractions', false, { tab: 'nfts' }],
   ['nav.agents', 'Agents'], ['nav.ads', 'Ads'], ['nav.tv', 'TV'], ['nav.arcade', 'Arcade'],
-  ['nav.converter', 'Converter'], ['nav.migrate', 'Migrate'], ['nav.guide', 'Guide'],
+  ['converter.import', 'Converter'], ['nav.guide', 'Guide'],
   ['nav.connectAi', 'Connect'],
 ] as const;
 
@@ -190,7 +190,7 @@ it('keeps the Feed Builder out of the menu for now', () => {
   expect(view.queryByLabelText('nav.feedBuilder')).toBeNull();
 });
 
-it.each(['nav.governance', 'nav.tv', 'nav.converter'])('leaves %s out of the App Store build', (label) => {
+it.each(['nav.governance', 'nav.tv', 'converter.import'])('leaves %s out of the App Store build', (label) => {
   mockDigitalPurchasesEnabled = false;
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
   expect(view.queryByLabelText(label)).toBeNull();

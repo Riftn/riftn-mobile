@@ -37,7 +37,7 @@ const SHARED_IDS: Record<string, string> = {
   "nav.tv": "nav.liveTv",
   "nav.market": "fractions.title", // The Fractions row, called Market since 2026-12-08: same saved spot.
   "nav.nfts": "nftMarket.title",
-  "nav.migrate": "migrate.title",
+  "converter.import": "nav.converter", // Import, once Converter.
   "nav.superpowers": "superpowers.title",
   "comparison.title": "Compare Riftn", // Keep existing drawer, bar and shortcut positions.
 };
@@ -56,6 +56,8 @@ export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
   // which opens the same screen.
   "nav.market": navOrderId("nav.nfts"),
   [navOrderId("nav.market")]: navOrderId("nav.nfts"),
+  // Migrate all is the Full migration tab of the same page.
+  "migrate.title": "nav.converter",
 };
 
 /** The id to keep for a saved id: its new home if the row was retired. */
