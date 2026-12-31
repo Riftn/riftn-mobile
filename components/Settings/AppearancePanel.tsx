@@ -336,7 +336,7 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
-        {/* Christmas snow, lights and icons; off by default, gone after 6 January (libs/christmasDecor). */}
+        {/* Christmas snow, lights and icons; off by default, gone after 30 December (libs/christmasDecor). */}
         {isChristmasDecorSeason(new Date()) ? (
           <>
             <SettingsAnchor id="christmas-decor">

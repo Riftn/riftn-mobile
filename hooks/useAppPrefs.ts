@@ -104,7 +104,7 @@ const KEYS = {
   navCentre: 'riftn.nav.centre',
   // Groups switch at the top of Messages, web's key (lib/messages-groups).
   messagesGroups: 'riftn.messages.groups',
-  // Christmas decorations until 6 January (libs/christmasDecor), web's key.
+  // Christmas decorations until 30 December (libs/christmasDecor), web's key.
   christmasDecor: 'riftn.christmasDecor',
   // Menu drawer grouping (libs/menuLayout), web's key.
   menuLayout: 'menu-layout',

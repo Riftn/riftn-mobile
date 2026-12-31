@@ -2,16 +2,15 @@ import { christmasDecorShown, isChristmasDecorSeason } from '../../libs/christma
 import { snowShape } from '../../libs/snowShape';
 
 describe('Christmas decorations end date', () => {
-  it('shows through the last minute of 6 January, local time', () => {
+  it('shows through the last minute of 30 December, local time', () => {
     expect(isChristmasDecorSeason(new Date(2026, 11, 17, 12))).toBe(true);
-    expect(isChristmasDecorSeason(new Date(2027, 0, 1))).toBe(true);
-    expect(isChristmasDecorSeason(new Date(2027, 0, 6, 23, 59, 30))).toBe(true);
+    expect(isChristmasDecorSeason(new Date(2026, 11, 30, 23, 59, 30))).toBe(true);
   });
 
-  it('switches itself off from 7 January, with no setting change', () => {
-    expect(isChristmasDecorSeason(new Date(2027, 0, 7, 0, 0, 0))).toBe(false);
+  it('switches itself off from 31 December, with no setting change', () => {
+    expect(isChristmasDecorSeason(new Date(2026, 11, 31, 0, 0, 0))).toBe(false);
     expect(isChristmasDecorSeason(new Date(2027, 11, 20))).toBe(false);
-    expect(christmasDecorShown(true, new Date(2027, 0, 7))).toBe(false);
+    expect(christmasDecorShown(true, new Date(2026, 11, 31))).toBe(false);
   });
 
   it('needs the switch on, even in season', () => {
