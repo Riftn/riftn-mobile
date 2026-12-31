@@ -7,6 +7,7 @@ import { getArcadeGame } from '../../config/arcade-games';
 
 const mockInject = jest.fn();
 const mockNavigate = jest.fn(), mockBack = jest.fn(), mockProfile = jest.fn(), mockOptions = jest.fn();
+const mockOwnEdge = jest.fn();
 let mockKids = false;
 let mockHardwareBack: (() => boolean) | undefined;
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -45,6 +46,7 @@ jest.mock('../../components/common/NameBadge', () => 'NameBadge');
 jest.mock('../../hooks/useSearchFieldMaterial', () => ({ useSearchFieldMaterial: () => ({}), SEARCH_INPUT_CLEAR: {} }));
 jest.mock('../../screens/ArcadePricing', () => ({ ArcadePricing: 'ArcadePricing' }));
 jest.mock('../../context/UserProfileSheetContext', () => ({ useUserProfileSheet: () => ({ showUserProfile: mockProfile }) }));
+jest.mock('../../hooks/useSwipeBack', () => ({ useOwnEdgeSwipe: () => mockOwnEdge() }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => null }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system' }) }));
 jest.mock('../../context/RouteBusyContext', () => ({ useRouteBusy: () => undefined }));
@@ -210,12 +212,12 @@ it('lets the board consume Back only while open on the trusted street', async ()
   await open();
   say('arcade:ready');
   say('arcade:boards:open', 'https://example.com');
-  expect(mockHardwareBack).toBeUndefined();
+  expect(mockHardwareBack?.()).toBeFalsy();
   say('arcade:boards:open');
   expect(mockHardwareBack?.()).toBe(true);
   expect(mockInject).toHaveBeenLastCalledWith(expect.stringContaining('arcade:boards-back'));
   say('arcade:boards:closed');
-  expect(mockHardwareBack).toBeUndefined();
+  expect(mockHardwareBack?.()).toBeFalsy();
   expect(mockBack).not.toHaveBeenCalled();
 });
 
@@ -244,4 +246,21 @@ it('tells the street which newer games it can open, and only names ones it has',
   const opens = new URL(all('WebView')[0].props.source.uri).searchParams.get('opens')!.split(',');
   expect(opens).toEqual(['smashed']);
   opens.forEach((slug) => expect(getArcadeGame(slug)).toBeTruthy());
+});
+
+it('stays in the street when a swipe looks round, and leaves with the back button', async () => {
+  await open();
+  say('arcade:ready');
+  expect(mockOwnEdge).toHaveBeenCalled();
+  expect(mockOptions).toHaveBeenCalledWith({ gestureEnabled: false });
+  const surface = tree.root.findAll((node) => (node.type as unknown) === 'View' && node.props.onTouchCancel)[0];
+  act(() => { surface.props.onTouchStart(); surface.props.onTouchCancel(); });
+  expect(mockHardwareBack!()).toBe(true);
+  expect(mockBack).not.toHaveBeenCalled();
+  act(() => { jest.advanceTimersByTime(4000); });
+  expect(mockHardwareBack!()).toBe(false);
+  act(() => { surface.props.onTouchCancel(); surface.props.onTouchStart(); });
+  expect(mockHardwareBack!()).toBe(false);
+  say('arcade:list');
+  expect(mockOptions).toHaveBeenLastCalledWith({ gestureEnabled: true });
 });

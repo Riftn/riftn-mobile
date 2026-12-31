@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { BackHandler, StatusBar, StyleSheet, View } from "react-native";
 import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { WITHHELD_GAMES } from "../../config/arcade-games";
+import { useOwnEdgeSwipe } from "../../hooks/useSwipeBack";
 import StreetWait, { STREET_NIGHT } from "./StreetWait";
 
 const ORIGIN = "https://riftn.com";
@@ -15,6 +16,8 @@ const PAGE = `${ORIGIN}/arcade/street`;
 const fromStreet = (url: string) => url === ORIGIN || url === ORIGIN + "/" || url === PAGE || url.startsWith(PAGE + "?");
 /** A connection too slow for the street gets the list instead. */
 const PATIENCE_MS = 20_000;
+/** How long after Android takes a finger off the street its back swipe can still arrive. */
+const TAKEN_MS = 3000;
 
 interface Props {
   kids: boolean;
@@ -46,6 +49,16 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   const failed = useRef(onFailed);
   failed.current = onFailed;
 
+  // A swipe looks round here, so it never leaves the page. The Back button and the portal do.
+  const navigation = useNavigation<any>();
+  useOwnEdgeSwipe();
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [navigation]);
+  // Android's own edge swipe takes the finger away first, then says "back". The back button touches nothing here.
+  const taken = useRef(0);
+
   useEffect(() => {
     // A real progress event gives the renderer one fresh deadline. Repeated
     // messages cannot keep a stalled page alive. Pause while off screen.
@@ -57,10 +70,11 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   // Leaving a game puts you back outside its building.
   const showing = focused && !covered;
   useEffect(() => {
-    if (!showing || (!reading && !boardsOnly)) return;
+    if (!showing) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (reading) page.current?.injectJavaScript("window.dispatchEvent(new Event('arcade:boards-back'));true;");
-      else onBack();
+      else if (boardsOnly) onBack();
+      else return Date.now() - taken.current < TAKEN_MS;
       return true;
     });
     return () => sub.remove();
@@ -94,7 +108,7 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   };
 
   return (
-    <View style={styles.page}>
+    <View style={styles.page} onTouchStart={() => { taken.current = 0; }} onTouchCancel={() => { taken.current = Date.now(); }}>
       {focused && <StatusBar barStyle="light-content" />}
       <WebView
         key={attempt}
