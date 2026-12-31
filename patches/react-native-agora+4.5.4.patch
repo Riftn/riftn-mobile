@@ -1,0 +1,36 @@
+diff --git a/node_modules/react-native-agora/ios/AgoraRtcNg.mm b/node_modules/react-native-agora/ios/AgoraRtcNg.mm
+--- a/node_modules/react-native-agora/ios/AgoraRtcNg.mm
++++ b/node_modules/react-native-agora/ios/AgoraRtcNg.mm
+@@ -77,17 +77,27 @@ RCT_EXPORT_MODULE()
+   if (self = [super init]) {
+     self.irisApiEngine = nullptr;
+     self.eventHandler = new agora::iris::EventHandler((__bridge void *)self);
+-    self.pipController = [[AgoraPIPController alloc]
+-        initWith:(id<AgoraPIPStateChangedDelegate>)self];
++    // Created on first use instead: setting up picture in picture switches
++    // the iPhone audio session to non-mixing playback and activates it, and
++    // React Native creates this module as the app opens, so other apps'
++    // music stopped on every launch.
+     instance = self;
+   }
+   return instance;
+ }
+ 
++- (AgoraPIPController *)pipController {
++  if (!_pipController) {
++    _pipController = [[AgoraPIPController alloc]
++        initWith:(id<AgoraPIPStateChangedDelegate>)self];
++  }
++  return _pipController;
++}
++
+ - (void)dealloc {
+-  if (self.pipController) {
+-    [self.pipController dispose];
+-    self.pipController = nil;
++  if (_pipController) {
++    [_pipController dispose];
++    _pipController = nil;
+   }
+   if (self.irisApiEngine) {
+     delete self.irisApiEngine;
