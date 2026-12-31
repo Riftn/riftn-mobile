@@ -985,6 +985,11 @@
     "arcadeHint": "Herkes oynayabilir. Bu, onu herkese açık yapar.",
     "shelfTitle": "Topluluk oyunları"
   },
+  "newYearMotion": {
+    "still": "Cihazında hareket kapalı",
+    "start": "Havai fişekleri başlat",
+    "setting": "Hareketli havai fişekler"
+  },
   "autoTranslate": {
     "chatHeld": "Mesajları orijinal dilinde kalacak. Geri dönmek için iki mesajda Çevir'e dokun.",
     "chatReleased": "Mesajları yeniden çevriliyor.",

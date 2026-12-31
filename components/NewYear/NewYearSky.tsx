@@ -1,9 +1,9 @@
 import React, { memo, useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useAppTheme } from '../../context/ThemeContext';
 import { isLowEndDevice } from '../../libs/deviceTier';
 import { newYearFinale } from '../../libs/newYear';
+import { useNewYearMotion } from '../../libs/newYearMotion';
 import { isAmbientHeld, isAnyListScrolling, subscribeAmbientHold, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
 import { optionalSkia } from '../../libs/skia';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
@@ -18,15 +18,15 @@ const FINALE_GAP = 0.4;
 
 /** Running only while the sky can be seen and nothing scrolls over it. */
 function useRunning() {
-  const reduced = useReducedMotion();
+  const { still } = useNewYearMotion();
   const [running, setRunning] = useState(false);
   useEffect(() => {
-    const sync = () => setRunning(!reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !held());
+    const sync = () => setRunning(!still && visualActivity.isVisualActive() && isThemeBackdropVisible() && !held());
     sync();
     const motion = Platform.OS === 'android' ? [subscribeAmbientHold(sync)] : [subscribeListsMoving(sync), subscribeListsIdle(sync)];
     const subscriptions = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), ...motion];
     return () => subscriptions.forEach(unsubscribe => unsubscribe());
-  }, [reduced]);
+  }, [still]);
   return running;
 }
 

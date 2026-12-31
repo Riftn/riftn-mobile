@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { Canvas, Picture, Skia, type SkPicture } from '@shopify/react-native-skia';
-import { Easing, useDerivedValue, useFrameCallback, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, ReduceMotion, useDerivedValue, useFrameCallback, useSharedValue, withTiming } from 'react-native-reanimated';
 import { logoPicture, LOGO_SECONDS, makeKit, markArt, skyPicture, wordArt } from './fireworks';
 
 type Look = { choice: string; theme: string; light: boolean };
@@ -68,7 +68,8 @@ export function LogoShow({ choice, theme, light, width, height, wide, tight, tin
   }, [width, height, wide, tight]);
   const u = useSharedValue(0);
   useEffect(() => {
-    u.value = withTiming(LOGO_SECONDS, { duration: LOGO_SECONDS * 1000, easing: Easing.linear });
+    // Only shown where the fireworks may move (libs/newYearMotion).
+    u.value = withTiming(LOGO_SECONDS, { duration: LOGO_SECONDS * 1000, easing: Easing.linear, reduceMotion: ReduceMotion.Never });
   }, [u]);
   const picture = useDerivedValue(() => {
     const now = u.value;

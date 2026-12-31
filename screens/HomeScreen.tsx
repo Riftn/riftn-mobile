@@ -41,6 +41,7 @@ import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinema
 import HomeHeader from "../components/HomeHeader";
 import ScreenHeader from "../components/ScreenHeader";
 import { useChristmasDecor } from "../components/Christmas/XmasDecor";
+import NewYearMotionToast from '../components/NewYear/NewYearMotionToast';
 import NewYearSky from "../components/NewYear/NewYearSky";
 import { useNewYear } from "../components/NewYear/useNewYear";
 import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
@@ -1956,6 +1957,8 @@ function StandardHomeScreen() {
       <ReviewPromptCard />
       {/* "Update available" when the store has a newer build; the review card waits until it is gone. */}
       <StoreUpdateToast />
+      {/* New Year only: the phone asks for less motion, offer the moving fireworks once. */}
+      <NewYearMotionToast />
     </View>
   );
 }
