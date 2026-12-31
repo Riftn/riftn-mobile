@@ -1,4 +1,4 @@
-import { armReturnTrip, mayPutPageBack, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled,
+import { armReturnTrip, endMenuTrip, mayPutPageBack, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled,
   notePageBackHalf, notePageLeaving, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, subscribePageEvents, takeMenuRestore, takePeekCancel, type PageEvent } from "../../libs/returnTrip";
 
 const tabs = (index: number) => ({
@@ -21,6 +21,16 @@ describe("returnTrip", () => {
     expect(onNavigationState(app([root(0), { key: "packs", name: "Packs" }]) as any, 10)).toBeNull();
     noteNavigationAction("POP");
     expect(onNavigationState(app([root(0)]) as any, 20)).toEqual({ kind: "menu" });
+  });
+
+  it("keeps the menu away when a tapped notification closes the page it opened", () => {
+    armReturnTrip({ kind: "menu" }, undefined, 0);
+    noteNavigationAction("NAVIGATE");
+    onNavigationState(app([root(0), { key: "bell", name: "Notifications" }]) as any, 10);
+    endMenuTrip();
+    noteNavigationAction("POP");
+    expect(onNavigationState(app([root(0)]) as any, 20)).toBeNull();
+    expect(menuRestoreComing()).toBe(false);
   });
 
   it("marks a Back to the menu as a restore, read once", () => {

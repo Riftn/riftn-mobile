@@ -15,6 +15,7 @@
 import { StackActions } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { closeProfileSheetForLink } from "./deeplink.events";
+import { endMenuTrip } from "./returnTrip";
 
 /** Routes presented over the page that a tap may close. */
 export const VIEWER_ROUTES: ReadonlySet<string> = new Set<string>([
@@ -103,6 +104,9 @@ export function clearForNavigationThen(
   try {
     const top = viewersOnTop(ref?.getRootState?.());
     if (top && ref?.dispatch) {
+      // Notifications opened from the menu: closing them brought the menu up
+      // again, over the page the tap opened.
+      endMenuTrip();
       ref.dispatch({ ...StackActions.pop(top.count), target: top.key });
       cleared = true;
     }
