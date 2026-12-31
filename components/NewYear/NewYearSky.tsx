@@ -2,7 +2,7 @@ import React, { memo, useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
 import { isLowEndDevice } from '../../libs/deviceTier';
-import { newYearFinale } from '../../libs/newYear';
+import { newYearNight } from '../../libs/newYear';
 import { useNewYearMotion } from '../../libs/newYearMotion';
 import { isAmbientHeld, isAnyListScrolling, subscribeAmbientHold, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
 import { optionalSkia } from '../../libs/skia';
@@ -14,7 +14,7 @@ import { useNewYear } from './useNewYear';
 const Fireworks = isLowEndDevice() ? null : optionalSkia(() => require('./FireworksCanvas') as typeof import('./FireworksCanvas'));
 const held = Platform.OS === 'android' ? isAmbientHeld : isAnyListScrolling;
 const GAP = 1.4;
-const FINALE_GAP = 0.4;
+const NIGHT_GAP = 0.5;
 
 /** Running only while the sky can be seen and nothing scrolls over it. */
 function useRunning() {
@@ -30,11 +30,11 @@ function useRunning() {
   return running;
 }
 
-/** True for the first half minute of the year. */
-function useFinale() {
+/** True from midnight to sunrise on 1 January. */
+function useNight() {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const { startsIn, endsIn } = newYearFinale();
+    const { startsIn, endsIn } = newYearNight();
     if (endsIn <= 0) return;
     const start = setTimeout(() => setOn(true), Math.max(0, startsIn));
     const end = setTimeout(() => setOn(false), endsIn);
@@ -46,7 +46,7 @@ function useFinale() {
 function Sky() {
   const { theme, themeChoice, isLight } = useAppTheme();
   const running = useRunning();
-  const gap = useFinale() ? FINALE_GAP : GAP;
+  const gap = useNight() ? NIGHT_GAP : GAP;
   if (!Fireworks) return null;
   return <View testID="new-year-sky" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
     <Fireworks.Sky choice={themeChoice} theme={theme} light={isLight} running={running} gap={gap} />
