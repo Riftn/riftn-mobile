@@ -985,6 +985,11 @@
     "arcadeHint": "Cualquiera podrá usarla. Esto la hace pública.",
     "shelfTitle": "Juegos de la comunidad"
   },
+  "newYearMotion": {
+    "still": "El movimiento está desactivado en tu dispositivo",
+    "start": "Iniciar los fuegos",
+    "setting": "Fuegos artificiales en movimiento"
+  },
   "autoTranslate": {
     "chatHeld": "Dejamos sus mensajes en el idioma original. Toca Traducir en dos para volver.",
     "chatReleased": "Volvemos a traducir sus mensajes.",

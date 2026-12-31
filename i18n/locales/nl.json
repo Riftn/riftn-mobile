@@ -985,6 +985,11 @@
     "arcadeHint": "Iedereen kan het spelen. Hiermee wordt het openbaar.",
     "shelfTitle": "Games van de community"
   },
+  "newYearMotion": {
+    "still": "Beweging staat uit op je apparaat",
+    "start": "Vuurwerk starten",
+    "setting": "Bewegend vuurwerk"
+  },
   "autoTranslate": {
     "chatHeld": "Deze berichten blijven in de originele taal. Tik bij twee op Vertalen om terug te gaan.",
     "chatReleased": "Deze berichten worden weer vertaald.",
