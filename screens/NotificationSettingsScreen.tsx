@@ -56,11 +56,11 @@ import { theme } from '../theme';
 import { useAppPrefs, setAppPref } from '../hooks/useAppPrefs';
 import {
   PUBLIC_CHAT_MAX_PER_HOUR,
-  setPublicChatAlertsEnabled,
-  setPublicChatAlertsPerHour,
   usePublicChatAlertsEnabled,
   usePublicChatAlertsPerHour,
 } from '../libs/public-chat-alerts';
+import { savePublicChatAlerts } from '../hooks/usePublicChatAlertsSync';
+import { usePublicChatAccount } from '../hooks/usePublicChatUnread';
 import { SettingsLinkRow, SettingsOptionModal, SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import { EventRemindersRow } from '../components/Settings/EventRemindersRow';
 import { headingClass, onwardChevron, useRtlRows } from '../libs/rtl-rows';
@@ -254,6 +254,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   // clients finally name the same preference the same way.
   // Public chat alerts: opt-in, with a ceiling on how often the room may
   // interrupt. Device-local on both clients, under web's key names.
+  const chatAccount = usePublicChatAccount();
   const publicChatAlerts = usePublicChatAlertsEnabled();
   const publicChatPerHour = usePublicChatAlertsPerHour();
   /** Whether the cards-per-hour picker is open. */
@@ -649,7 +650,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 icon="MessagesSquare"
                 label={t('settings.publicChatAlerts')}
                 value={publicChatAlerts}
-                onValueChange={setPublicChatAlertsEnabled}
+                onValueChange={(enabled) => savePublicChatAlerts(chatAccount, { enabled })}
               />
               {publicChatAlerts && (
                 <SettingsLinkRow
@@ -807,7 +808,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           value: String(n),
           label: t('settings.publicChatAlertsRateOption', { count: n }),
         }))}
-        onSelect={(value) => setPublicChatAlertsPerHour(Number(value))}
+        onSelect={(value) => savePublicChatAlerts(chatAccount, { perHour: Number(value) })}
       />
 
       <SettingsOptionModal

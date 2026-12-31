@@ -82,7 +82,12 @@ export function publicChatAlertsPerHour(): number {
   }
 }
 
-export function setPublicChatAlertsEnabled(value: boolean) {
+let changedAt = 0;
+/** When the reader last changed a setting on this phone, this session. */
+export const publicChatAlertsChangedAt = () => changedAt;
+
+export function setPublicChatAlertsEnabled(value: boolean, byReader = false) {
+  if (byReader) changedAt = Date.now();
   try {
     storage.set(ENABLED_KEY, String(value));
   } catch {
@@ -91,7 +96,8 @@ export function setPublicChatAlertsEnabled(value: boolean) {
   emit();
 }
 
-export function setPublicChatAlertsPerHour(value: number) {
+export function setPublicChatAlertsPerHour(value: number, byReader = false) {
+  if (byReader) changedAt = Date.now();
   try {
     storage.set(RATE_KEY, String(normalisePerHour(value)));
   } catch {

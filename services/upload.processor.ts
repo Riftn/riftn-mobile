@@ -786,6 +786,7 @@ async function processJob(job: UploadJob): Promise<void> {
   uploadActions.updateProgress(job.id, 1);
   uploadActions.updateStage(job.id, "done");
   void notePostPublished();
+  void queryClient.invalidateQueries({ queryKey: ["infinite-feed", "community-feed"] });
   const receipt = Object.fromEntries(Object.entries(job.draftReceipt ?? {}).filter(([key]) => pollPublished || !/:poll/.test(key)));
   const consumed = completeDraftReceipt(receipt);
   if (consumed && pollPublished && job.sourceDraftId) await consumePublishedDraft(job.sourceDraftId, job.walletAddress);

@@ -1535,10 +1535,10 @@ const NotificationScreen = () => {
   const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
   const scroller = themeName === 'scroller';
   const openPage = useOpenPage();
-  // Legacy keeps the title, the tools and the worded tabs in light mode too:
-  // squeezed into one line of icons, nobody could tell the tabs apart.
-  const legacy = themeName === 'system';
-  const toolsBesideTitle = scroller || openPage || legacy;
+  // Legacy and Immersive keep the title, the tools and the worded tabs in light
+  // mode too: squeezed into one line of icons, nobody could tell the tabs apart.
+  const wordedTabs = themeName === 'system' || themeName === 'immersive';
+  const toolsBesideTitle = scroller || openPage || wordedTabs;
   const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
@@ -3156,7 +3156,7 @@ const NotificationScreen = () => {
               closeLabel={t("notifications.searchClose", "Close search")}
             />
           ) : undefined}
-          tabsUnderTitle={legacy && !selection}
+          tabsUnderTitle={wordedTabs && !selection}
           tabs={selection ? (
             // One line that fits the 36pt pill row. It used to wrap onto a
             // second line on a 390pt iPhone and the pill clipped both
@@ -3181,7 +3181,7 @@ const NotificationScreen = () => {
               onSelect={handleFilterChange}
               counts={tabCounts}
               activityCounts={tabCounts}
-              words={legacy}
+              words={wordedTabs}
               actions={
                 toolsBesideTitle ? null : toolbar
               }
