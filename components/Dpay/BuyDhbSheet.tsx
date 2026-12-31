@@ -10,6 +10,7 @@ import { DHB_SALES_PAUSED } from "../../libs/dhb-sales";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { useQuickClose } from "../../hooks/useQuickClose";
 import BuyTokensSheet from "../Wallet/BuyTokensSheet";
 import { BuyTokensHeader } from "../Wallet/BuyTokensDial";
 import PeerEstimate from "./PeerEstimate";
@@ -27,28 +28,27 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
   const { t: _copy } = _useCopy();
   const [method, setMethod] = useState<"card" | "crypto">(initialMethod);
   const { t } = useTranslation();
-  const delivered = () => { onDelivered?.(); onClose(); };
+  const { shown, close } = useQuickClose(visible, onClose);
+  const delivered = () => { onDelivered?.(); close(); };
   const appTokens = useAppTokensEnabled();
   const rootStyle = useThemeRootStyle();
   if (DHB_SALES_PAUSED && appTokens && !DIGITAL_PURCHASES_ENABLED) {
-    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={delivered} atLeast={atLeast} />;
+    return <BuyTokensSheet open={visible} onClose={onClose} onCredited={() => { onDelivered?.(); onClose(); }} atLeast={atLeast} />;
   }
   if (DHB_SALES_PAUSED) {
     return (
-      <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" scrollable>
+      <GlassModal visible={shown} onClose={close} presentation="bottom" maxHeight="90%" scrollable dragFromContent
+        header={appTokens ? <View className="px-4 pb-1 pt-4"><BuyTokensHeader onClose={close} /></View> : undefined}>
         <View className="pb-6" style={rootStyle}>
           {appTokens ? (
-            <>
-              <View className="px-4 pb-1 pt-4"><BuyTokensHeader onClose={onClose} /></View>
-              {visible && <PeerEstimate appTokens onCredited={delivered} atLeast={atLeast} />}
-            </>
+            visible && <PeerEstimate appTokens onCredited={delivered} atLeast={atLeast} />
           ) : <TokenLaunchNotify inSheet />}
         </View>
       </GlassModal>
     );
   }
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" scrollable>
+    <GlassModal visible={shown} onClose={close} presentation="bottom" maxHeight="90%" scrollable dragFromContent>
       <View className="p-5">
         <Text className="text-2xl font-bold mb-1" style={{ color: '#fff' }}>{t("superpowers.getDhb")}</Text>
         <Text className="text-white/60 text-xs mb-4">{t("superpowers.holdToUnlock")}</Text>
@@ -62,7 +62,7 @@ export default function BuyDhbSheet({ visible, onClose, onDelivered, initialMeth
         </View>
         {method === "card" ? <DpayTopUpForm embedded onDelivered={delivered} /> :
           <NearIntentBuy active initialDhbAmount={1} onDelivered={delivered} />}
-        <TouchableOpacity onPress={onClose} className="h-11 mt-4 rounded-xl bg-white/10 items-center justify-center">
+        <TouchableOpacity onPress={close} className="h-11 mt-4 rounded-xl bg-white/10 items-center justify-center">
           <Text className="font-semibold" style={{ color: '#fff' }}>{t("profile.back")}</Text>
         </TouchableOpacity>
       </View>

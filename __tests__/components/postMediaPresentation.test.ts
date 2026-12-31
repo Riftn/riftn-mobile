@@ -33,8 +33,8 @@ describe('post media presentation', () => {
     const video = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
     expect(video).toContain('const inlineWidth = props.inlinePostCard ? cardWidth : props.inlineWidth');
     expect(video.match(/inlineWidth=\{inlineWidth\}/g)).toHaveLength(2);
-    expect(video).toContain('splitControls ? stripHeight : 0, !inlinePostCard || active');
-    expect(video).toContain('splitControls ? stripHeight : 0, !inlinePostCard || (!isProcessing && !isFailed)');
+    expect(video).toContain('splitControls ? stripHeight : thinLine ? FEED_LINE_HEIGHT : 0, !inlinePostCard || active');
+    expect(video).toContain('splitControls ? stripHeight : thinLine ? FEED_LINE_HEIGHT : 0, !inlinePostCard || (!isProcessing && !isFailed)');
   });
 
   it('keeps image drawer backing out of static theme styles and hides the covered grid', () => {

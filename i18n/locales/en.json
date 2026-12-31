@@ -11810,6 +11810,7 @@
       "earth": "Earth",
       "planet": "Planets",
       "applause": "Applause",
+      "clover": "Clovers",
       "posy": "Butterfly",
       "rocket": "Rockets",
       "heart": "Love Heart",
@@ -11830,6 +11831,7 @@
     },
     "tierDesc": {
       "small": "Flies up from the heart button.",
+      "applause": "A crowd puts its hands up along the bottom and claps.",
       "heart": "Hearts drift up the corner of the stream.",
       "chocolate": "A box of chocolates tumbles up the screen.",
       "bouquet": "A bouquet bursts open across the corner.",

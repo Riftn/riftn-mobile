@@ -68,6 +68,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { patchPostStage } from "../../libs/postStage";
 import { tagVideoTime } from "../../libs/videoTimeTag";
 import { useFeedBleed } from "./feedBleed";
+import FeedVideoLine, { FEED_LINE_HEIGHT, type FeedVideoLineHandle } from "./FeedVideoLine";
 import type { CaptionControls } from "../VideoPlayerCore/CaptionOverlay";
 import { usePlaybackWait } from "../../hooks/usePlaybackWait";
 import Spinner from "../common/Spinner";
@@ -744,6 +745,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const feedPreview = !postPage && !!onOpenViewer && !isContentGated;
   const bareControls = !feedPreview;
   const splitControls = !hideControls && !isContentGated && !feedPreview;
+  // How far the clip is shows in a thin line under the picture.
+  const thinLine = feedPreview && !hideControls;
+  const thinLineRef = useRef<FeedVideoLineHandle>(null);
   const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
   const stripHeight = controlStripHeight(frameWidth);
   // The seek-preview sheet, fetched once this card has played: prefetching it
@@ -755,7 +759,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const compactStrip = splitControls && frameWidth < 320;
   const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
     frameWidth, mediaAspect, inlineWidth && !inlinePostCard ? null : postPageMaxHeightFor(windowSize.height),
-    splitControls ? stripHeight : 0, !inlinePostCard || (!isProcessing && !isFailed),
+    splitControls ? stripHeight : thinLine ? FEED_LINE_HEIGHT : 0, !inlinePostCard || (!isProcessing && !isFailed),
   );
   const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
   const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight, inlinePostCard);
@@ -1073,6 +1077,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             if (showControlsRef.current) setCurrentTime(ct ?? 0);
           }
           endCover.tick(ct);
+          if (ct != null && player.duration > 0) thinLineRef.current?.tick(ct / player.duration);
           if (ct != null && captionsShownRef.current && getSubtitlesEnabled()) setCaptionPosMs(ct * 1000);
           if (ct != null && postPageRef.current && player.duration > 0) {
             patchPostStage(tokenIdRef.current, { progress: Math.min(1, Math.max(0, ct / player.duration)) });
@@ -1837,6 +1842,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         </View>
       )}
 
+      {thinLine && <FeedVideoLine width={frameWidth} lineRef={thinLineRef} />}
+
       {isContentGated && renderGatedOverlay()}
       {onPpvPreviewPress && <PpvPreviewButton onPress={onPpvPreviewPress} />}
 
@@ -2557,12 +2564,13 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     const windowSize = useUprightWindow();
     const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
     const splitControls = !hideControls && !feedPreview;
+    const thinLine = feedPreview && !hideControls;
     const feedSound = useFeedSound();
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
     const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
       frameWidth, mediaAspect, inlineWidth && !inlinePostCard ? null : postPageMaxHeightFor(windowSize.height),
-      splitControls ? stripHeight : 0, !inlinePostCard || active,
+      splitControls ? stripHeight : thinLine ? FEED_LINE_HEIGHT : 0, !inlinePostCard || active,
     );
     const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
     const mediaTap = useTapOnlyPress(() => onPress());
@@ -2605,6 +2613,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
             <Icon name="VideoOff" size={40} color="#666" />
           </View>
         )}
+        {thinLine && !active && <FeedVideoLine width={frameWidth} />}
         {children}
         {!active && !hideControls && (feedPreview && onTapReaction ? (
           <PostTapSurface resetKey={String(tokenId ?? thumbnail)} immediatePress style={[styles.playOverlay, BARE_LAYER]}

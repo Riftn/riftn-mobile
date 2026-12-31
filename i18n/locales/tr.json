@@ -11986,6 +11986,7 @@
       "earth": "Dünya",
       "planet": "Gezegenler",
       "applause": "Alkış",
+      "clover": "Yoncalar",
       "posy": "Kelebek",
       "rocket": "Roketler",
       "heart": "Sevgi Kalbi",
@@ -12006,6 +12007,7 @@
     },
     "tierDesc": {
       "small": "Kalp düğmesinden yukarı uçar.",
+      "applause": "Alttaki seyirciler ellerini kaldırıp alkışlar.",
       "heart": "Kalpler yayının köşesinden yukarı doğru süzülür.",
       "chocolate": "Bir kutu çikolata ekranın yukarısından yuvarlanır.",
       "bouquet": "Bir buket yayının köşesinde patlar.",

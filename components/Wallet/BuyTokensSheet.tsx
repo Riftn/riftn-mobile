@@ -6,6 +6,7 @@ import GlassModal from "../ui/GlassModal";
 import { KitButton } from "../page/PageKit";
 import { formatCount } from "../../libs/format-count";
 import { toastSuccess } from "../../libs/toast";
+import { useQuickClose } from "../../hooks/useQuickClose";
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { BuyTokensDial, BuyTokensHeader } from "./BuyTokensDial";
 import { TOKEN_PACKS_QUERY } from "./TokenPurchaseRecovery";
@@ -81,6 +82,7 @@ export function useTokenStorePurchase(open: boolean, onCredited?: () => void) {
  */
 export default function BuyTokensSheet({ open, onClose, onCredited, atLeast }: { open: boolean; onClose: () => void; onCredited?: () => void; atLeast?: number }) {
   const { t } = useTranslation();
+  const { shown, close } = useQuickClose(open, onClose);
   const balance = useAppTokens(open);
   const { catalogue, forSale, prices, loading, busy, message, buy } = useTokenStorePurchase(open, onCredited);
   const [picked, setPicked] = useState<number | null>(null);
@@ -89,9 +91,9 @@ export default function BuyTokensSheet({ open, onClose, onCredited, atLeast }: {
   const covers = atLeast ? packs.find(pack => Number(pack.tokens) >= atLeast) ?? packs[packs.length - 1] : undefined;
   const selected = packs.find(pack => Number(pack.tokens) === picked) ?? covers ?? packs.find(pack => Number(pack.tokens) === 10000) ?? packs[0];
   return (
-    <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
-      <View className="gap-1 p-5">
-        <BuyTokensHeader onClose={onClose} />
+    <GlassModal visible={shown} onClose={close} presentation="bottom" scrollable dragFromContent
+      header={<View className="px-5 pb-1 pt-5"><BuyTokensHeader onClose={close} /></View>}>
+      <View className="gap-1 px-5 pb-5">
         {loading && <ActivityIndicator color="#fff" style={{ paddingVertical: 24 }} />}
         {!loading && selected && (
           <BuyTokensDial packs={packs.map(pack => Number(pack.tokens))} value={Number(selected.tokens)} onChange={setPicked}

@@ -11129,6 +11129,7 @@
       "earth": "La Tierra",
       "planet": "Planetas",
       "applause": "Aplausos",
+      "clover": "Tréboles",
       "posy": "Mariposa",
       "rocket": "Cohetes",
       "heart": "Corazón de Amor",
@@ -11149,6 +11150,7 @@
     },
     "tierDesc": {
       "small": "Sube volando desde el botón del corazón.",
+      "applause": "Un público levanta las manos abajo y aplaude.",
       "heart": "Los corazones flotan hacia la esquina del stream.",
       "chocolate": "Una caja de chocolates cae por la pantalla.",
       "bouquet": "Un ramo de flores estalla en la esquina.",
