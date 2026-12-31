@@ -441,6 +441,7 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
   const myWallet: string = (user?.walletAddress || user?.address || "").toLowerCase();
   const isAuthor = !!myWallet && myWallet === feature.author_wallet_address.toLowerCase();
   // Choices from @assistant nobody has answered yet: the poster gets a nudge.
+  const cardNavigation = useNavigation<any>();
   const { data: optionRows } = useOptionFeatures();
   const awaitingPick = (offerPick || isAuthor) && !!optionRows?.some((row) => row.id === feature.id);
   // The board's owners can move anyone's request to Queued or Shipped.
@@ -846,6 +847,9 @@ const FeatureCardView: React.FC<FeatureCardProps> = ({ feature, authorDisplayNam
             shippedModel={feature.shipped_model}
             awaitingPick={awaitingPick}
             onPick={() => setShowComments(true)}
+            onOpenCombined={feature.combined_into
+              ? () => cardNavigation.navigate(ScreenNames.FeatureRequests, { requestId: feature.combined_into, commentId: undefined })
+              : undefined}
             categoryChip={
               <StatusWord>{categoryLabel(t, feature.category)}</StatusWord>
             }

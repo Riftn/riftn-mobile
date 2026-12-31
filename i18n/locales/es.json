@@ -4569,6 +4569,7 @@
     "global": "Global"
   },
   "features": {
+    "combined": "Combinada. Ver la propuesta principal",
     "tipsProgress": "{{shipped}} de {{needed}} builds publicados. Las propinas se abren para ti al llegar a {{needed}}.",
     "pickAnOption": "Elige una opción",
     "options": "Opciones",
@@ -4657,6 +4658,7 @@
     "attachmentTooLarge": "Cada archivo debe pesar menos de 200 MB",
     "requestOptions": "Opciones de solicitud",
     "topBuilders": {
+      "fairRule": "Una idea es una sola propuesta, aunque abarque varias secciones, idiomas o dispositivos. Las repetidas se combinan y puntúan una vez. Los votos a tus propias propuestas y los comentarios solo con emojis no dan puntos.",
       "splitBreakdown": "{{shipped}} publicadas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios ({{cp}}) · {{replies}} respuestas en Build ({{rp}})",
       "showEveryone_other": "Mostrar todos los constructores {{count}}",
       "showEveryone_one": "Mostrar {{count}} creador",

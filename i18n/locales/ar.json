@@ -4573,6 +4573,7 @@
     "global": "عالمي"
   },
   "features": {
+    "combined": "تم الدمج. اعرض الطلب الرئيسي",
     "tipsProgress": "{{shipped}} من {{needed}} طلبًا تم إطلاقه. تُفتح لك الإكراميات عند {{needed}}.",
     "pickAnOption": "اختر أحد الخيارات",
     "options": "خيارات",
@@ -4661,6 +4662,7 @@
     "attachmentTooLarge": "يجب أن يكون كل ملف أقل من 200 ميغابايت",
     "requestOptions": "خيارات الطلب",
     "topBuilders": {
+      "fairRule": "كل فكرة طلب واحد، حتى لو شملت أقسامًا أو لغات أو أجهزة كثيرة. تُدمج الطلبات المكررة وتكسب مرة واحدة. لا نقاط على تصويتك لطلباتك ولا على التعليقات المكونة من رموز تعبيرية فقط.",
       "splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})",
       "showEveryone_other": "أظهر جميع البناة {{count}}",
       "showEveryone_one": "أظهر {{count}} أداة البناء",

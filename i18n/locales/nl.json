@@ -4569,6 +4569,7 @@
     "global": "Wereldwijd"
   },
   "features": {
+    "combined": "Samengevoegd. Bekijk het hoofdvoorstel",
     "tipsProgress": "{{shipped}} van {{needed}} builds live. Fooien gaan voor je open bij {{needed}}.",
     "pickAnOption": "Kies een optie",
     "options": "Opties",
@@ -4657,6 +4658,7 @@
     "attachmentTooLarge": "Elk bestand moet kleiner zijn dan 200 MB",
     "requestOptions": "Aanvraagopties",
     "topBuilders": {
+      "fairRule": "Eén idee is één voorstel, ook als het over meerdere onderdelen, talen of apparaten gaat. Dubbele voorstellen worden samengevoegd en tellen één keer. Stemmen op je eigen voorstellen en reacties met alleen emoji's leveren niets op.",
       "splitBreakdown": "{{shipped}} gepubliceerd ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} reacties ({{cp}}) · {{replies}} Build-antwoorden ({{rp}})",
       "showEveryone_other": "Toon alle {{count}} bouwers",
       "showEveryone_one": "Toon {{count}} builder",
