@@ -71,6 +71,7 @@ import ImageTranslationSheet from "../common/ImageTranslationSheet";
 import QuotedPostEmbed from "../common/QuotedPostEmbed";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
 import LinkPreviewCard from "../common/LinkPreviewCard";
+import { DesoArchiveCard } from "./DesoArchiveCard";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCard";
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
@@ -281,6 +282,7 @@ type PostEdits = {
   hideAssetCards?: boolean;
   /** Links whose preview card the poster closed. */
   hiddenLinkPreviews?: string[];
+  desoArchive?: import('../../libs/deso-archive').DesoArchiveSource;
   quotePolicy?: "public" | "followers" | "nobody";
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** License id, changed from the edit sheet. */
@@ -3141,7 +3143,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
               {lyricSongs}
               {remixCredits}
-              <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+              {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
               <AssetRefCards refs={assetRefs} />
               {ownLyrics}
               {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
@@ -3264,7 +3266,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
             {lyricSongs}
             {remixCredits}
-            <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+            {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
             <AssetRefCards refs={assetRefs} />
           </>
         )}
@@ -3369,7 +3371,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         )}
         <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
         {remixCredits}
-        <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+        {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
         <AssetRefCards refs={assetRefs} />
       </>
     );
@@ -3910,7 +3912,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {/* OG-style preview for the first outside link, when the caption didn't
           already earn one of the entity cards above. */}
-      <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+      {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
 
       {/* Market cards — a contract address somebody pasted, or a $TICKER */}
       <AssetRefCards refs={assetRefs} />

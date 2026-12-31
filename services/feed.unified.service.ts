@@ -115,6 +115,7 @@ export interface UnifiedFeedItem {
   hideAssetCards?: boolean;
   /** Links whose preview card the poster closed, so no surface draws one. */
   hiddenLinkPreviews?: string[];
+  desoArchive?: import('../libs/deso-archive').DesoArchiveSource;
   /** Who may quote it; absent means anyone. */
   quotePolicy?: "public" | "followers" | "nobody";
   /** Creative Commons license id (libs/post-license); absent means all rights reserved. */

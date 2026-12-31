@@ -10865,6 +10865,17 @@
     "discordOptional": "Discord (facultatif)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migrer depuis DeSo",
+      "web": "Ouvre l’importateur web sécurisé.",
+      "error": "Impossible d’ouvrir l’importateur DeSo.",
+      "hosted": "Hébergé sur DeSo",
+      "original": "Publication DeSo d’origine",
+      "showMedia": "Afficher les médias d’origine",
+      "fallback": "Si le média ne se lit pas ici, ouvrez la publication d’origine.",
+      "linkOnly": "Certains médias sont uniquement disponibles sur la publication d’origine.",
+      "playSource": "Lire sur l’hôte d’origine"
+    },
     "flatIntro": "Chaque vidéo coûte le même prix, quel que soit le nombre importé.",
     "flatIntroShort": "Chaque vidéo coûte le même prix, quel que soit le nombre importé. Vous voyez le prix exact avant de payer.",
     "flatNote": "Payé une fois en tokens avant le début. Si une vidéo ne peut pas être importée, sa part vous est rendue en crédit.",

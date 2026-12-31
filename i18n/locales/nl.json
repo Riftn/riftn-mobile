@@ -10816,6 +10816,17 @@
     "discordOptional": "Discord (optioneel)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migreren vanuit DeSo",
+      "web": "Opent de beveiligde webimporteur.",
+      "error": "De DeSo-importeur kon niet worden geopend.",
+      "hosted": "Gehost op DeSo",
+      "original": "Oorspronkelijk DeSo-bericht",
+      "showMedia": "Oorspronkelijke media tonen",
+      "fallback": "Als de media hier niet afspelen, open dan het oorspronkelijke bericht.",
+      "linkOnly": "Sommige media zijn alleen beschikbaar in het oorspronkelijke bericht.",
+      "playSource": "Afspelen bij oorspronkelijke host"
+    },
     "flatIntro": "Elke video kost evenveel, hoeveel je er ook meebrengt.",
     "flatIntroShort": "Elke video kost evenveel, hoeveel je er ook meebrengt. Je ziet de exacte prijs voordat je betaalt.",
     "flatNote": "Je betaalt één keer in tokens voordat het begint. Kan een video niet worden geïmporteerd, dan krijg je dat deel terug als tegoed.",

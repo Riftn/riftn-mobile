@@ -11722,6 +11722,17 @@
     "discordOptional": "Discord (isteğe bağlı)"
   },
   "migrate": {
+    "deso": {
+      "title": "DeSo’dan taşı",
+      "web": "Güvenli web aktarıcısını açar.",
+      "error": "DeSo aktarıcısı açılamadı.",
+      "hosted": "DeSo’da barındırılıyor",
+      "original": "Orijinal DeSo gönderisi",
+      "showMedia": "Orijinal medyayı göster",
+      "fallback": "Medya burada oynatılamazsa orijinal gönderiyi açın.",
+      "linkOnly": "Bazı medya yalnızca kaynak gönderide kullanılabilir.",
+      "playSource": "Orijinal sunucuda oynat"
+    },
     "flatIntro": "Kaç video getirirsen getir, her video aynı fiyat.",
     "flatIntroShort": "Kaç video getirirsen getir, her video aynı fiyat. Ödemeden önce kesin fiyatı görürsün.",
     "flatNote": "Başlamadan önce tokenlarla bir kez ödenir. Bir video içe aktarılamazsa payı sana kredi olarak geri döner.",
