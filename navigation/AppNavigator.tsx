@@ -371,11 +371,11 @@ function AppNavigatorContent() {
         />
         <Stack.Screen
           name={ScreenNames.Converter}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/ConverterScreen#default', () => require("../screens/ConverterScreen").default), "/converter")}
+          getComponent={() => storefrontRoute(deferredScreen('../screens/BringContentScreen#QuickImport', () => require("../screens/BringContentScreen").QuickImport), "/converter")}
         />
         <Stack.Screen
           name={ScreenNames.Migrate}
-          getComponent={() => tokenRoute(deferredScreen('../screens/MigrateScreen#default', () => require("../screens/MigrateScreen").default), "/migrate-youtube")}
+          getComponent={() => tokenRoute(deferredScreen('../screens/BringContentScreen#FullMigration', () => require("../screens/BringContentScreen").FullMigration), "/migrate-youtube")}
         />
         <Stack.Screen
           name={ScreenNames.Glossary}

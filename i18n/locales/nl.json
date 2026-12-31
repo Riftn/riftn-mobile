@@ -7283,7 +7283,6 @@
     "bannerTaken": "@{{handle}} hoort bij iemand die hem niet te koop heeft gezet.",
     "bannerReserved": "@{{handle}} is een Riftn-route, dus niemand kan hem bezitten of verkopen.",
     "noSearchResults": "Geen handles te koop die daarop matchen",
-    "examplesHeading": "Alleen voorbeelden",
     "noListings": "Er staan nog geen handles te koop",
     "askingPrice": "Vraagprijs",
     "priceHint": "≈ ${{usd}} · gaat rechtstreeks naar de verkoper, Riftn houdt niets in",
@@ -8618,6 +8617,11 @@
     "lyricsNotAdded": "Je post staat online, maar de songtekst is niet opgeslagen. Voeg hem toe via Post bewerken."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "Neem je content mee",
+    "quick": "Snel importeren",
+    "all": "Alles overzetten"
   },
   "converter": {
     "musicVideo": "Muziekvideo",
@@ -10564,7 +10568,7 @@
     "removeSaveFailed": "Opgeslagen bericht kon niet worden verwijderd",
     "saveFailed": "Dit bericht kon niet worden opgeslagen",
     "savedMessages": "Opgeslagen berichten",
-    "screenshotDisclosure": "Screenshots kunnen de andere persoon in deze chat een melding geven.",
+    "screenshotSent": "De ander krijgt een melding van je screenshot.",
     "screenshotReceived": "Het andere apparaat meldde een screenshot in deze chat."
   },
   "editPost": {
@@ -10849,7 +10853,6 @@
     "howNote": "Video’s worden gewone posts en worden niet gemint.",
     "howTitle": "Hoe het werkt",
     "importedBadge": "Geïmporteerd",
-    "justOne": "Slechts één video?",
     "noUploadsTitle": "Geen uploads gevonden",
     "ownership": "Dit is mijn kanaal, of ik heb de toestemming van de rechthebbende om de video's op Riftn te publiceren.",
     "paste": "Plak",

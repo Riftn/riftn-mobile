@@ -58,6 +58,8 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppTheme } from "../../context/ThemeContext";
 import { personName } from "../../libs/person-name";
 import NameBadge from "../common/NameBadge";
+import { WhaleLight } from "../common/WhaleLight";
+import { isWhale } from "../../libs/whale";
 
 /** The name it was sent under, without the stamp storage puts in front. */
 const attachmentName = (path: string) => (path.split("/").pop() ?? "").replace(/^\d+-[a-z0-9]+-/, "");
@@ -392,6 +394,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             >
               {displayName}
             </Text>
+            {!isAssistant && isWhale(sender) ? <WhaleLight name={displayName} className="font-bold" style={{ fontSize: nameSize, lineHeight: nameLine, includeFontPadding: false }} /> : null}
             <NameBadge address={message.senderAddress} badge={badgeImg} size={nameSize} lineHeight={nameLine} gap={5} />
             {!isAssistant ? <ChatPetBadge address={message.senderAddress} fontSize={nameSize} lineHeight={nameLine} /> : null}
           </View>

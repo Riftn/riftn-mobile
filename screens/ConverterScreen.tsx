@@ -36,7 +36,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageSection, PageTabs, ScenePane } from '../components/page/PageKit';
+import { PageSection, ScenePane } from '../components/page/PageKit';
+import { BringTabs, type BringPart } from '../components/Converter/BringTabs';
 import Icon from '../components/ui/Icon';
 import { SignInPrompt } from '../components/auth/SignInGate';
 import { useAuthState, useUser } from '../context/AuthContext';
@@ -109,15 +110,18 @@ function sourceLabelFor(job: ConverterImport): string | null {
 /** White on the thumbnail in every theme: light mode turns a plain white around. */
 const ON_IMAGE = { color: 'hsla(0, 0%, 100%, 1)' };
 
-export default function ConverterScreen() {
+type Props = { part?: BringPart; onPart?: (part: BringPart) => void };
+const stay = () => undefined;
+
+export default function ConverterScreen({ part = 'link', onPart = stay }: Props) {
   const { isSignedIn } = useAuthState();
   const user = useUser();
   const account = user?.address || user?.walletAddress || user?.id;
   // Keep history and retry relationships local to this signed-in session.
-  return <ConverterSession key={isSignedIn ? account ?? 'signed-in' : 'guest'} />;
+  return <ConverterSession key={isSignedIn ? account ?? 'signed-in' : 'guest'} intake={part} onPart={onPart} />;
 }
 
-function ConverterSession() {
+function ConverterSession({ intake, onPart }: { intake: BringPart; onPart: (part: BringPart) => void }) {
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -132,8 +136,6 @@ function ConverterSession() {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
 
-  /** Which intake is showing: a link from another platform, or a podcast feed. */
-  const [intake, setIntake] = useState<'link' | 'podcast'>('link');
   const [url, setUrl] = useSurfaceDraft("screens/ConverterScreen.tsx:url", '');
   /** What the creator picked, or null while they have not. Null means "follow
    * the link" — a SoundCloud paste should not need a tap to say audio, and a
@@ -615,15 +617,7 @@ function ConverterSession() {
 
   const header = (
     <View className="gap-4 pb-4">
-      <PageTabs
-        value={intake}
-        onChange={setIntake}
-        tabs={[
-          { id: 'link', label: t('converter.kindVideo') },
-          { id: 'podcast', label: t('converter.podcast.tab') },
-        ]}
-        style={{ paddingHorizontal: 16, paddingVertical: 0 }}
-      />
+      <BringTabs value={intake} onChange={onPart} />
 
       {intake === 'podcast' ? (
         <PodcastImportSection onQueued={refresh} />
@@ -756,7 +750,8 @@ function ConverterSession() {
     return (
       <View className="flex-1">
         {/* No artwork here: __tests__/screens/guestMigrateConverter pins this exact header line. */}
-        <ScreenHeader title={t('converter.title')} />
+        <ScreenHeader title={t('bringContent.title', { defaultValue: 'Bring your content' })} />
+        <BringTabs value={intake} onChange={onPart} />
         <SignInPrompt />
       </View>
     );
@@ -887,7 +882,7 @@ function ConverterSession() {
         }}
       />
 
-      <ScreenHeader title={t('converter.title')} icon="videos" />
+      <ScreenHeader title={t('bringContent.title', { defaultValue: 'Bring your content' })} icon="videos" />
       <FlatList
         data={visible}
         keyExtractor={job => String(job.jobId)}

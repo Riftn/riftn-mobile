@@ -171,12 +171,12 @@ import { languageName, peerLanguage, translateOutgoing } from "../libs/dm-transl
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 import { getUserLanguage } from "../services/translation.service";
 import { getAccount, isFollowing as checkIsFollowing } from "../services/user.service";
-import { localTimeLine, useProfileLocalTime } from "../hooks/useProfileLocalTime";
+import { useProfileLocalTime } from "../hooks/useProfileLocalTime";
 import { blockUser, unblockUser } from "../services/block.service";
 import { restoreReply } from "../libs/notification-reply-draft";
 import { dmDraftKey } from "../libs/draft-cache";
 import { getAvatarUrl, getBadgeUrlFor } from "../libs/misc";
-import { listenForScreenshot, supportsScreenshotEvents } from "../hooks/useSecureScreen";
+import { listenForScreenshot } from "../hooks/useSecureScreen";
 import { toast } from "sonner-native";
 import { scheduleDelete, undoDelete, UNDO_WINDOW_MS } from "../libs/undoable-delete";
 import { toastError, toastInfo, toastSuccess, toastWarning } from "../libs/toast";
@@ -569,6 +569,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   const peerLocalTime = useProfileLocalTime(
     target?.address?.toLowerCase() === peer.address?.toLowerCase() ? target?.customs?.publicTimeZone : undefined,
+    true,
   );
   // "Last seen 5 min ago", only for someone who opted in (libs/last-seen),
   // and not while their online dot is showing.
@@ -596,7 +597,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const peerSubtitle = [
     peer.username ? `@${peer.username}` : "",
     peerLastSeen,
-    localTimeLine(t as never, peerLocalTime, target?.customs?.publicTimeZone),
+    peerLocalTime ? t("profile.localTime", { defaultValue: "Local time {{time}}", time: peerLocalTime }) : "",
   ].filter(Boolean).join(" · ");
   const peerLabel = useMemo(
     () => personName(peer, t("copy.04f8996da763", { defaultValue: "user" })),
@@ -2436,7 +2437,9 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       toastInfo(t("dm.screenshotReceived", { defaultValue: "The other device reported a screenshot in this chat." }));
     });
     const stop = listenForScreenshot(() => {
-      if (active()) ws.emitAuthed(DMSocketEvent.Screenshot, { dmId: screenshotChatId });
+      if (!active()) return;
+      ws.emitAuthed(DMSocketEvent.Screenshot, { dmId: screenshotChatId });
+      toastInfo(t("dm.screenshotSent", { defaultValue: "The other person gets a notice about your screenshot." }));
     });
     return () => {
       stop();
@@ -2890,11 +2893,6 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         )}
 
         <DmSafetyBanner peer={peer} />
-        {screenshotChatId && supportsScreenshotEvents && (
-          <Text className="text-center text-xs text-theme-neutrals-300 px-3 py-1">
-            {t("dm.screenshotDisclosure", { defaultValue: "Screenshots can notify the other person in this chat." })}
-          </Text>
-        )}
 
         {isRequestChat && !dmDisabled && (
           <MessageRequestBar

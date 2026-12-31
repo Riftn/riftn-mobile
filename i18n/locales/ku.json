@@ -9690,6 +9690,11 @@
     "previous": "Paş"
   },
   "transfer": {},
+  "bringContent": {
+    "title": "Naveroka xwe bîne",
+    "quick": "Anîna bilez",
+    "all": "Veguhastina tevahî"
+  },
   "converter": {
     "musicVideo": "Vîdyoya muzîkê",
     "previousAttempt": "Hewla berê",
@@ -11408,7 +11413,7 @@
     "noSavedMessages": "Hîn peyamên tomarkirî tune ne",
     "removeSaveFailed": "Peyama tomarkirî nehat jêbirin",
     "saveFailed": "Ev peyam nehat tomarkirin",
-    "screenshotDisclosure": "Dibe ku girtina wêneyê ekranê kesê din di vê axaftinê de agahdar bike.",
+    "screenshotSent": "Kesê din li ser wêneyê ekrana te tê agahdarkirin.",
     "screenshotReceived": "Amûra din ragihand ku wêneyek ji ekranê di vê axaftinê de hatiye girtin."
   },
   "editPost": {
@@ -11640,7 +11645,6 @@
     "howNote": "Vîdyo bêyî mintkirinê wekî şandiyên asayî tên weşandin, ji ber ku kom nikare raweste û ji berîka te bixwaze ku her yekê îmze bike.",
     "howTitle": "Çawa dixebite",
     "importedBadge": "Hat têxistin",
-    "justOne": "Tenê yek vîdyo?",
     "noUploadsTitle": "Barkirin nehat dîtin",
     "ownership": "Ev kanala min e, an jî destûra xwediyê mafan min heye ku vîdyoyên wê li ser Riftn biweşînim.",
     "paste": "Bizeliqîne",

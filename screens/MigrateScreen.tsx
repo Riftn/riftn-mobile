@@ -50,6 +50,7 @@ import Icon from '../components/ui/Icon';
 import { Tick } from '../components/ui/TickRow';
 import GlassModal from '../components/ui/GlassModal';
 import SheetTitle from '../components/ui/SheetTitle';
+import { BringTabs, type BringPart } from '../components/Converter/BringTabs';
 import { useAuthState, useUser } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs';
 import { ScreenNames } from '../navigation/ScreenNames';
@@ -111,7 +112,7 @@ function thumbnailFor(key: string, thumbnailUrl?: string): string | null {
   return null;
 }
 
-export default function MigrateScreen() {
+export default function MigrateScreen({ onPart }: { onPart?: (part: BringPart) => void }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
@@ -619,11 +620,9 @@ export default function MigrateScreen() {
   const resultData = showProgress ? charge!.results : [];
 
   const header = (
+    <View className="gap-4">
+    {onPart ? <BringTabs value="all" onChange={onPart} /> : null}
     <ScenePane edge><View className="gap-3 px-4 pb-1">
-      <Pressable onPress={() => navigation.navigate(ScreenNames.Converter)} hitSlop={6} className="self-start">
-        <Text className="text-theme-neutrals-300 text-xs underline">{t('migrate.justOne')}</Text>
-      </Pressable>
-
       {(stage === 'idle' || stage === 'fetching') && pasteSection}
       {quoteSection}
 
@@ -667,6 +666,7 @@ export default function MigrateScreen() {
         </View>
       )}
     </View></ScenePane>
+    </View>
   );
 
   const footer = (
@@ -753,7 +753,7 @@ export default function MigrateScreen() {
         </View>
       </GlassModal>
 
-      <ScreenHeader title={t('migrate.title')} />
+      <ScreenHeader title={t('bringContent.title', { defaultValue: 'Bring your content' })} icon="videos" />
       {stage === 'loading' ? (
         <PageContentSkeleton count={8} />
       ) : (
@@ -765,7 +765,8 @@ export default function MigrateScreen() {
           ListFooterComponent={footer}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
-            paddingTop: pageTop,
+            // Under the tabs: the same spot as on the other two.
+            paddingTop: onPart ? 4 : pageTop,
             paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET,
           }}
         />

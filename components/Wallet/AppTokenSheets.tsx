@@ -15,6 +15,7 @@ import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient, { useKeyInk } from "../ui/AccentButtonGradient";
 import { DhbCoin } from "../common/DhbCoin";
 import { sanitizeAmountInput } from "../../libs/amount-input";
+import { HIDDEN_BALANCE, useBalanceHidden } from "../../libs/balancePrivacy";
 import { getAvatarUrl } from "../../libs/misc";
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { useUser } from "../../context/AuthContext";
@@ -266,6 +267,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
 
 function EntryRow({ entry }: { entry: AppTokenEntry }) {
   const { t } = useTranslation();
+  const amountsHidden = useBalanceHidden();
   const who = personName(entry.counterparty);
   const receipt = entry.receipt;
   const url = receipt && /^0x[a-fA-F0-9]{40}$/.test(receipt.contract) && /^[1-9][0-9]{0,77}$/.test(receipt.id)
@@ -304,7 +306,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         )}
       </View>
       <Text className={`text-sm font-medium ${positive ? "text-emerald-400" : "text-white"}`}>
-        {positive ? "+" : "−"}{fmt(entry.amount.replace("-", ""))} <DhbCoin />
+        {amountsHidden ? HIDDEN_BALANCE : `${positive ? "+" : "−"}${fmt(entry.amount.replace("-", ""))}`} <DhbCoin />
       </Text>
     </View>
   );
@@ -341,6 +343,7 @@ function useOlderEntries(first: AppTokenEntry[] | undefined) {
 
 export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void; onSend?: () => void }> = ({ open, onClose, onSend }) => {
   const { t } = useTranslation();
+  const amountsHidden = useBalanceHidden();
   const { data, isLoading, refetch } = useAppTokens(open);
   const history = useOlderEntries(data?.entries);
   const user = useUser();
@@ -369,9 +372,9 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
       <View className="p-5 gap-4">
         <Text className="text-white font-bold text-lg">{tokensWord()}</Text>
         <View>
-          <Text className="text-2xl font-bold text-white">{data ? fmt(data.balance) : "—"} <TokenWord size={22} /></Text>
+          <Text className="text-2xl font-bold text-white">{amountsHidden ? HIDDEN_BALANCE : data ? fmt(data.balance) : "—"} <TokenWord size={22} /></Text>
           {Number(data?.staked) > 0 && (
-            <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>
+            <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: amountsHidden ? HIDDEN_BALANCE : fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>
           )}
         </View>
         {onSend && (

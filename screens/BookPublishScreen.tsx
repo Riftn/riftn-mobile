@@ -12,8 +12,8 @@
  * publishes it. When editing, a new file replaces the book's text and readers
  * keep purchases, places and highlights.
  */
-import React, { useEffect, useRef, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -149,6 +149,19 @@ export default function BookPublishScreen() {
   const [saving, setSaving] = useState(false);
   /** Draft made by an earlier try that didn't finish. */
   const made = useRef<string | null>(null);
+  const scroller = useRef<ScrollView>(null);
+  /** Room under the page while the keyboard is up, so its last fields can move above it. */
+  const [keyboardRoom, setKeyboardRoom] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", (e) => setKeyboardRoom(e.endCoordinates.height));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeyboardRoom(0));
+    return () => { shown.remove(); hidden.remove(); };
+  }, []);
+  const revealReaderSearch = useCallback((field: View) => {
+    // RN's types leave getInnerViewRef out (see useScrollFieldIntoView).
+    const inner = (scroller.current as unknown as { getInnerViewRef?: () => View | null } | null)?.getInnerViewRef?.();
+    if (inner) field.measureLayout(inner, (_x, y) => scroller.current?.scrollTo({ y: Math.max(0, y - 12), animated: true }), () => {});
+  }, []);
   /** Chapters the book being edited has now. */
   const [chaptersNow, setChaptersNow] = useState(0);
   const [editing, setEditing] = useState<Book | null>(null);
@@ -613,6 +626,7 @@ export default function BookPublishScreen() {
                 if (draft.freeReaders.length >= MAX_FREE_READERS) { toastError(tx("readersFull", { n: MAX_FREE_READERS })); return; }
                 set("freeReaders", [...draft.freeReaders, person]);
               }}
+              onReveal={revealReaderSearch}
             />
             {draft.freeReaders.length ? (
               <View style={[styles.wrap, { marginTop: 8 }]}>
@@ -681,8 +695,9 @@ export default function BookPublishScreen() {
         ) : undefined}
       />
       <ScrollView
+        ref={scroller}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: insets.bottom + TAB_BAR_CONTENT_INSET }}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: Math.max(keyboardRoom + 16, insets.bottom + TAB_BAR_CONTENT_INSET) }}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
