@@ -58,6 +58,9 @@ export const chatLineGem = (messageId: string): string => `chat:${messageId}`;
 /** A story's diamond, kept apart from the posts' the same way. */
 export const storyGem = (storyId: string): string => `story:${storyId}`;
 
+/** A person's picture on their profile, where a gift sent from the profile lands. */
+export const profileGem = (address: string): string => `profile:${address.toLowerCase()}`;
+
 /** A private tip's place, kept apart the same way. */
 export const dmTipGem = (messageId: string): string => `dm:${messageId}`;
 

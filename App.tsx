@@ -137,6 +137,7 @@ import HalloweenGhostHost from "./components/Halloween/HalloweenGhostHost";
 import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { watchTransformOrigin } from "./libs/cdnImage";
 import { SceneVeil } from "./components/theme/SceneVeil";
+import NewYearSky from "./components/NewYear/NewYearSky";
 import { WholeWindow } from "./components/common/WindowEdges";
 import { isEdgeToEdgeRoute, setEdgeToEdgeMedia as publishEdgeToEdgeMedia, setStackUnderClock, useEdgeToEdgeMedia, useStackUnderClock } from "./libs/edgeToEdgeMedia";
 import DarkRoomStrips from "./components/DarkRoomStrips";
@@ -378,7 +379,7 @@ export default function App() {
 }
 
 const FILL = { flex: 1 } as const;
-const SCENE = <><ThemeBackdrop /><SceneVeil /></>;
+const SCENE = <><ThemeBackdrop /><NewYearSky place="root" /><SceneVeil /></>;
 const LIGHT_FILL = { backgroundColor: LIGHT_PAGE_FILL } as const;
 
 /** The root view, carrying the active theme's CSS variables to everything below it. */
