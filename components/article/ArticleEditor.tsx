@@ -1,13 +1,16 @@
 import { CharCount } from "../ui/CharCount";
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import SmartImage from '../common/SmartImage';
 import ArticleMarkdown from './ArticleMarkdown';
 import Icon, { type IconName } from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
+import MakeCover from './MakeCover';
+import ShortStoryForm from './ShortStoryForm';
+import { NEW_STORY } from '../../services/shortStory.service';
 import {
   ARTICLE_BODY_MIN, ARTICLE_CAPTION_MAX, ARTICLE_IMAGE_MAX, articleImages, articleReadingMinutes,
   articleTextLength, articleWordCount, removeArticleImage, setArticleImageCaption, type ArticleLook,
@@ -32,6 +35,9 @@ interface ArticleEditorProps {
   onPickCover: () => void;
   onOpenFreeImages: () => void;
   onRemoveCover: () => void;
+  /** A cover drawn from the article's words. */
+  onCover: (uri: string) => void;
+  me: string;
   /** Opens the photo picker for pictures inside the article. */
   onAddImages: () => void;
   /** Pictures still uploading. */
@@ -69,6 +75,25 @@ export default function ArticleEditor(p: ArticleEditorProps) {
   const images = articleImages(p.body);
   const full = images.length + p.uploadingImages >= ARTICLE_IMAGE_MAX;
   const pill = { borderRadius: look.radius ? 999 : 0 };
+  // Short story: the form, its answers, and the text it last wrote (it only ever replaces that).
+  const [asking, setAsking] = useState(false);
+  const [ask, setAsk] = useState(NEW_STORY);
+  const [written, setWritten] = useState<string | null>(null);
+  const canRewrite = written !== null && p.body === written;
+
+  if (asking) {
+    return (
+      <ShortStoryForm look={look} ask={ask} onAsk={setAsk} onClose={() => setAsking(false)} onFocus={p.onFocus} onBlur={p.onBlur}
+        onStory={(title, text) => {
+          p.onSelectionChange({ start: 0, end: 0 });
+          p.onTitleChange(title.slice(0, p.titleMax));
+          p.onBodyChange(text);
+          setWritten(text);
+          setAsking(false);
+          if (p.preview) p.onTogglePreview();
+        }} />
+    );
+  }
 
   return (
     <View style={{ gap: 14 }}>
@@ -92,7 +117,13 @@ export default function ArticleEditor(p: ArticleEditorProps) {
           <Text style={{ color: look.ink3, fontSize: 12, textAlign: 'center' }}>{t('articles.coverHint')}</Text>
         </Pressable>
       )}
-      <PrimaryButton title={t('freeImages.title')} icon="Image" onPress={p.onOpenFreeImages} style={s.freeImages} hitSlop={2} />
+      <View style={s.starts}>
+        <PrimaryButton title={t('freeImages.title')} icon="Image" neutral onPress={p.onOpenFreeImages} hitSlop={2} />
+        {(!p.body.trim() || canRewrite) && (
+          <PrimaryButton title={t(canRewrite ? 'quiz.rewrite' : 'shortStory.title')} icon="BookOpen" neutral onPress={() => setAsking(true)} hitSlop={2} />
+        )}
+        {!p.coverUri && !!p.title.trim() && remaining <= 0 && <MakeCover title={p.title} body={p.body} me={p.me} onCover={p.onCover} />}
+      </View>
 
       <TextInput
         onFocus={p.onFocus}
@@ -240,7 +271,7 @@ const s = StyleSheet.create({
   darkPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: 'rgba(0,0,0,0.6)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' },
   darkPillText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   drop: { aspectRatio: 3, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 16 },
-  freeImages: { alignSelf: 'flex-start', maxWidth: '100%' },
+  starts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   title: { fontSize: 28, lineHeight: 34, fontWeight: '700', padding: 0 },
   toolbar: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, paddingHorizontal: 4, paddingVertical: 2 },
   tool: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },

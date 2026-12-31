@@ -66,6 +66,8 @@ export type AppStackParamList = {
     quotedPost?: Record<string, unknown>;
     /** Open with Mint on, e.g. Fractions > Create > Fraction. */
     mint?: boolean;
+    /** Open with "Who can see this" on one of your saved lists. */
+    list?: string;
     /** Body text to open the composer with, e.g. a scheduled stage announcement. */
     initialText?: string;
     /**
@@ -226,6 +228,7 @@ export type AppStackParamList = {
   [ScreenNames.RemixReactions]: {
     tokenId: string;
   };
+  [ScreenNames.PostTest]: { tokenId: string };
   [ScreenNames.RepostQuoteList]: {
     tokenId: number | string;
     initialTab?: 'reposts' | 'quotes';
@@ -290,6 +293,7 @@ export type AppStackParamList = {
   /** tab 'chat' opens straight on the chat, where a chat notification lands. */
   [ScreenNames.CommunityDetail]: { slug: string; tab?: 'chat' | 'posts'; manage?: 'members'; sharedIn?: string };
   [ScreenNames.CommunityInvite]: { code: string };
+  [ScreenNames.ListInvite]: { token: string };
   [ScreenNames.Converter]: undefined;
   [ScreenNames.Migrate]: undefined;
   [ScreenNames.Glossary]: undefined;

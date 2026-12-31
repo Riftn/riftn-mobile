@@ -7,6 +7,7 @@
  * error the person can see.
  */
 import { apiClient } from "../libs";
+import { shownTestVersion } from "../libs/post-test";
 
 export interface PostWatchSummary {
   plays: number;
@@ -88,6 +89,8 @@ export interface PostStats {
     downloads?: number[];
   };
   /** Impressions and where views came from, per date range, counted since `since`. Missing on older API builds. */
+  /** It has, or had, a cover and title test. Missing on older API builds. */
+  tested?: boolean;
   sources?: {
     since: string;
     ranges: Record<"24h" | "7" | "30" | "90" | "all", PostReachRange>;
@@ -213,12 +216,26 @@ export async function getMyAudience(timeZone: string, weeks = 12): Promise<Audie
 }
 
 /** Signed in or out: the token goes along when there is one. */
-function send(path: "watch-time" | "event", body: Record<string, unknown>): void {
-  apiClient.post(`/post-stats/${path}`, body, { quiet: true, timeoutMs: 10_000 }).catch(() => {});
+function send(path: "watch-time" | "event", body: Record<string, unknown>, headers?: Record<string, string>): void {
+  apiClient.post(`/post-stats/${path}`, body, { quiet: true, timeoutMs: 10_000, ...(headers ? { headers } : {}) }).catch(() => {});
+}
+
+async function viewerHeaders(): Promise<Record<string, string>> {
+  // Lazy, like the reach beacon: keeps the anon id module out of tests that never save.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { getAnonViewerId } = require("./anonView.service") as typeof import("./anonView.service");
+  const viewerId = await getAnonViewerId().catch(() => "");
+  return viewerId ? { "x-viewer-id": viewerId } : {};
 }
 
 export function sendWatchTime(body: { tokenId: number; sessionId: string; seconds: number; position: number; duration: number; kind?: "read" }): void {
-  send("watch-time", body);
+  const versions = shownTestVersion(body.tokenId);
+  if (versions.c === undefined && versions.n === undefined) {
+    send("watch-time", body);
+    return;
+  }
+  // A post trying several covers or titles counts people, so say which phone this is when signed out.
+  void viewerHeaders().then((headers) => send("watch-time", { ...body, ...versions }, headers));
 }
 
 export type PostEventType = "share" | "link" | "profile";

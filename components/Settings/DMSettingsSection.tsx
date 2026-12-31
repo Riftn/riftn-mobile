@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDmMute } from "../../libs/dmMute";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import Icon from "../ui/Icon";
@@ -8,7 +9,7 @@ import CallAccessSheet from "./CallAccessSheet";
 import RingtoneSheet, { useRingtoneName } from "./RingtoneSheet";
 import { SettingsButton, SettingsLinkRow, SettingsToggleRow } from "./SettingsPrimitives";
 import { useDmPreferences } from "../../hooks/useDmPreferences";
-import { updateWhoCanCall, type WhoCanCall } from "../../services/dm/dm.api";
+import { getDmUserStatus, updateListMessages, updateWhoCanCall, type WhoCanCall } from "../../services/dm/dm.api";
 import { toastError } from "../../libs";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { headingClass, useRtlRows } from '../../libs/rtl-rows';
@@ -46,6 +47,23 @@ const DMSettingsSection: React.FC = () => {
       setCallsSaving(false);
     }
   }, [user, callsFrom, callsSaving, patchUser, t]);
+
+  const me = (((user as any)?.walletAddress || (user as any)?.address || "") as string).toLowerCase();
+  const queryClient = useQueryClient();
+  const listKey = ["dm-list-messages", me];
+  const listMessages = useQuery({
+    queryKey: listKey,
+    queryFn: async () => {
+      const raw: any = await getDmUserStatus(me);
+      return (raw?.data ?? raw?.result ?? raw)?.listMessages !== false;
+    },
+    enabled: !!me,
+  });
+  const saveListMessages = useMutation({
+    mutationFn: (on: boolean) => updateListMessages(me, on),
+    onMutate: (on) => { queryClient.setQueryData(listKey, on); },
+    onError: (e, on) => { queryClient.setQueryData(listKey, !on); toastError(e, t("settings.failedUpdateDmPrefs")); },
+  });
 
   return (
     <>
@@ -98,6 +116,7 @@ const DMSettingsSection: React.FC = () => {
           value={ringtoneName}
           onPress={() => setSheet("ringtone")}
         />
+        <SettingsToggleRow icon="List" label={t("settings.listMessages")} value={listMessages.data !== false} onValueChange={(on) => saveListMessages.mutate(on)} disabled={listMessages.data === undefined || saveListMessages.isPending} />
         <SettingsToggleRow icon="BellOff" label={t('settings.doNotDisturb')} value={doNotDisturb} onValueChange={onToggleDnd} disabled={dndDisabled} />
       </View>
       <CallAccessSheet visible={sheet === "calls"} onClose={() => setSheet(null)} value={callsFrom} onPick={next => void pickCalls(next)} />

@@ -4,6 +4,7 @@
  * reads the caller from the token. Same query as the Planned screen, so a
  * change on either shows on both. Each one can be edited, moved or cancelled.
  */
+import { shownVisibility } from "../../libs/post-visibility";
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
 import React, { useCallback, useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -210,7 +211,7 @@ function ScheduledPostEditor({ post, onClose, onSaved }: { post: ScheduledPost; 
       initialQuotePolicy={nft.quotePolicy}
       initialLicense={nft.license}
       initialReplyPolicy={nft.replyPolicy}
-      initialVisibility={nft.justMe ? "self" : nft.visibility}
+      initialVisibility={shownVisibility(nft)}
       initialShopLinks={nft.shopLinks}
       canReplaceVideo={nft.postType === "video"}
       onSuccess={() => { onClose(); onSaved(); }}

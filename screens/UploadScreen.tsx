@@ -158,6 +158,9 @@ import PostFilePicker, { type PickedFile } from "../components/Upload/PostFilePi
 import type { PostFileDraft } from "../services/post-files.service";
 import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import { getDefaultVisibility, type PostVisibility } from "../libs/post-visibility";
+import { listReach, NO_LISTS, type ListAudience } from "../libs/post-lists";
+import { useFollowGroups } from "../libs/follow-groups";
+import ListAudiencePicker, { useListReach } from "../components/Upload/ListAudiencePicker";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import type { FilterSettings } from "../libs/imageFilters";
@@ -183,6 +186,8 @@ import QuotedPostEmbed from "../components/common/QuotedPostEmbed";
 import { enhanceText, suggestVideoMeta } from "../services/ai.service";
 import type { EnhanceMode, VideoSuggestions } from "../services/ai.service";
 import { frameDataUrls, suggestFrameTimes, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
+import { coverTestOf, type CoverTestDraft } from "../libs/cover-test";
+import CoverTitleTest from "../components/Upload/CoverTitleTest";
 import SuggestedCovers from "../components/Upload/SuggestedCovers";
 import PlanFormSheet from "../components/Subscription/PlanFormSheet";
 import { useQueryClient } from "@tanstack/react-query";
@@ -613,6 +618,10 @@ export default function UploadScreen() {
   // null follows the account's default (Settings > Privacy), like the license above.
   const [visibilityChoice, setVisibility] = useState<PostVisibility | null>(null);
   const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(authUser?.customs as Record<string, unknown> | undefined);
+  // With "lists": which ones, and who is left out.
+  const [listAudience, setListAudience] = useState<ListAudience>(NO_LISTS);
+  const { groups: savedLists, ready: listsReady } = useFollowGroups(visibility === "lists" ? authUser?.address : null);
+  const listReachText = useListReach(listAudience, savedLists, authUser?.address);
   // Hold menu on a photo tile (index), or null.
   const [showPreview, setShowPreview] = useState(false);
   const [photoMenu, setPhotoMenu] = useState<number | null>(null);
@@ -665,6 +674,9 @@ export default function UploadScreen() {
   // The video edit screen's choices while it is open (Cover and Trim).
   const [videoEditOpts, setVideoEditOpts] = useState<DmVideoOptions>({});
   const [videoCoverAt, setVideoCoverAt] = useState<number | undefined>(undefined);
+  /** Other covers and titles to try on this video once it is posted. */
+  const [coverTest, setCoverTest] = useState<CoverTestDraft | undefined>(undefined);
+  useEffect(() => setCoverTest(undefined), [pickedVideo?.uri]);
   // Mirror, turn and colour (baked by the server) and the post timer, kept on Confirm.
   const [videoEdits, setVideoEdits] = useState<PostVideoEdits | null>(null);
   const [videoDestruct, setVideoDestruct] = useState<number | null>(null);
@@ -1184,6 +1196,14 @@ export default function UploadScreen() {
     );
   }, [incomingImages, sharedPhotoId]);
 
+  // "Post to list" on a saved list.
+  const incomingList = route.params?.list;
+  useEffect(() => {
+    if (!incomingList) return;
+    setVisibility("lists");
+    setListAudience({ lists: [incomingList], except: [] });
+  }, [incomingList]);
+
   useEffect(() => {
     if (!incomingDraft) return;
     restoredDraftIdRef.current = incomingDraft.id;
@@ -1232,6 +1252,7 @@ export default function UploadScreen() {
       if (!Number.isNaN(when.getTime()) && when.getTime() > Date.now()) setScheduledDate(when);
     }
     if (incomingDraft.visibility) setVisibility(incomingDraft.visibility);
+    if (incomingDraft.listAudience) setListAudience(incomingDraft.listAudience);
     if (incomingDraft.contentWarning !== undefined) setContentWarning(incomingDraft.contentWarning);
     if (incomingDraft.quotePolicy) setQuotePolicy(incomingDraft.quotePolicy);
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
@@ -1727,6 +1748,7 @@ export default function UploadScreen() {
       videoTrim,
       videoEdits: videoEditsPayload(videoEdits),
       videoOverlayUri: videoEdits?.overlayUri ?? null,
+      coverTest: pickedVideo && !isQuoteMode && !isLiveMode ? coverTestOf(coverTest, name) : undefined,
       destruct: videoDestruct,
       pickedAudio,
       thumbnailUri: pickedAudio && !pickedVideo ? audioPoster : thumbnailUri,
@@ -1767,8 +1789,9 @@ export default function UploadScreen() {
       license: license !== "all-rights-reserved" && !isLiveMode ? license : undefined,
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
+      audience: visibility === "lists" && !isLiveMode ? listReach(listAudience, savedLists, authUser?.address) : undefined,
     };
-  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, lyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, extraVideos, postVideoUri, videoTrim, videoEdits, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, lyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, extraVideos, postVideoUri, videoTrim, videoEdits, coverTest, videoDestruct, pickedAudio, audioPoster, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, listAudience, savedLists, authUser?.address, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder, fileOn, postFile]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -1793,6 +1816,7 @@ export default function UploadScreen() {
         setReplyPolicy("public");
         setLicense(null);
         setVisibility(null);
+        setListAudience(NO_LISTS);
         setPickedAudio(null);
         setThumbnailUri(null);
         setCoverUri(null);
@@ -1920,6 +1944,10 @@ export default function UploadScreen() {
     // refuses one without (VISIBILITY_NEEDS_MENTION); say so before uploading.
     if (payload.visibility === "direct" && !/@[a-zA-Z0-9_]{1,30}\b/.test(payload.description || "")) {
       toastError(t("postVisibility.needsMention"));
+      return false;
+    }
+    if (payload.visibility === "lists" && !payload.audience?.length) {
+      toastError(t("postVisibility.needsPeople"));
       return false;
     }
 
@@ -2141,6 +2169,7 @@ export default function UploadScreen() {
         setReplyPolicy("public");
         setLicense(null);
         setVisibility(null);
+        setListAudience(NO_LISTS);
         setPickedVideo(null);
         setThumbnailUri(null);
         consumeRestoredDraft();
@@ -2234,6 +2263,7 @@ export default function UploadScreen() {
     // Who may see, quote and reply, the warning and the alt text — a draft that
     // dropped them reopened a followers-only post as a public one.
     visibility,
+    listAudience: visibility === "lists" ? listAudience : undefined,
     contentWarning,
     quotePolicy,
     replyPolicy,
@@ -2241,7 +2271,7 @@ export default function UploadScreen() {
     postFile,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, lyrics, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, postFile]);
+  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, lyrics, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, postVideoUri, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, listAudience, contentWarning, quotePolicy, replyPolicy, licenseChoice, postFile]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -2336,6 +2366,19 @@ export default function UploadScreen() {
 
   // A tap on one of the three suggested frames under the video: the same as
   // picking that frame in the editor and confirming.
+  /** A frame of the video with its crop, turn and colours on it, or the frame itself. */
+  const finishFrame = useCallback(async (frame: string): Promise<string> => {
+    const e = videoEdits && videoEditsPayload(videoEdits) ? videoEdits : null;
+    if (!e || !studioPaintLib) return frame;
+    const base = studioPaintLib.defaultEdits();
+    return studioPaintLib.bakeStudio(frame, {
+      ...base,
+      crop: { ...base.crop, quarter: (e.rotate ?? 0) / 90, flipX: !!e.mirror, ...(e.crop ? { ratio: "free" as const, rect: e.crop } : null) },
+      lookId: e.look ?? "normal",
+      strength: e.strength ?? 100,
+      adjust: e.adjust ?? base.adjust,
+    }, "image/jpeg").then((r) => r.uri).catch(() => frame);
+  }, [videoEdits]);
   const applySuggestedCover = useCallback((frame: string, at: number) => {
     const revision = ++coverRevision.current;
     rawThumbRef.current = frame;
@@ -2343,22 +2386,12 @@ export default function UploadScreen() {
     setCoverUri(null);
     setCoverPictureDraft(null);
     setThumbnailUri(frame);
-    const e = videoEdits && videoEditsPayload(videoEdits) ? videoEdits : null;
-    if (e && studioPaintLib) {
-      const base = studioPaintLib.defaultEdits();
-      void studioPaintLib.bakeStudio(frame, {
-        ...base,
-        crop: { ...base.crop, quarter: (e.rotate ?? 0) / 90, flipX: !!e.mirror, ...(e.crop ? { ratio: "free" as const, rect: e.crop } : null) },
-        lookId: e.look ?? "normal",
-        strength: e.strength ?? 100,
-        adjust: e.adjust ?? base.adjust,
-      }, "image/jpeg").then((r) => {
-        if (revision !== coverRevision.current) return;
-        bakedThumbs.current.add(r.uri);
-        setThumbnailUri(r.uri);
-      }).catch(() => undefined);
-    }
-  }, [videoEdits]);
+    void finishFrame(frame).then((uri) => {
+      if (uri === frame || revision !== coverRevision.current) return;
+      bakedThumbs.current.add(uri);
+      setThumbnailUri(uri);
+    });
+  }, [finishFrame]);
   const suggestedCoverAspect = useMemo(() => {
     const w = pickedVideo?.width || 9;
     const h = pickedVideo?.height || 16;
@@ -3452,10 +3485,16 @@ export default function UploadScreen() {
             { value: "direct", label: t("postVisibility.direct") },
             // Only the author can read it. Same words as the quote setting's "Only me".
             { value: "self", label: t("quotePolicy.nobody") },
+            { value: "lists", label: t("network.lists") },
           ]}
           onChange={setVisibility}
           hint={visibility === "direct" ? t("postVisibility.directHint") : undefined}
-        />
+          note={visibility === "lists" && listAudience.lists.length ? listReachText : undefined}
+        >
+          {visibility === "lists" ? (
+            <ListAudiencePicker value={listAudience} onChange={setListAudience} groups={savedLists} ready={listsReady} me={authUser?.address} />
+          ) : null}
+        </ChoiceRow>
       )}
 
       {canOfferLyrics && (
@@ -3841,6 +3880,8 @@ export default function UploadScreen() {
                 onPickCover={pickArticleImage}
                 onOpenFreeImages={() => setFreeImagesTarget("article-cover")}
                 onRemoveCover={() => setArticleCover(null)}
+                onCover={setArticleCover}
+                me={authUser?.walletAddress || authUser?.address || ""}
                 onAddImages={addArticleImages}
                 uploadingImages={articleUploads}
                 onFocus={startWriting}
@@ -4113,6 +4154,20 @@ export default function UploadScreen() {
                 aspect={suggestedCoverAspect}
                 coverAt={coverUri ? undefined : videoCoverAt}
                 onPick={applySuggestedCover}
+              />
+            )}
+
+            {!isLiveMode && !isQuoteMode && mediaMode === "video" && pickedVideo && (
+              <CoverTitleTest
+                uri={pickedVideo.uri}
+                duration={pickedVideo.duration ? pickedVideo.duration / 1000 : undefined}
+                trimStart={videoTrim?.start}
+                trimEnd={videoTrim?.end}
+                aspect={suggestedCoverAspect}
+                cover={coverUri || thumbnailUri}
+                draft={coverTest}
+                onChange={setCoverTest}
+                finish={finishFrame}
               />
             )}
 

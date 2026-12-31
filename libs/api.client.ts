@@ -1,4 +1,5 @@
 import { noteImageSizes } from './image-size-hints';
+import { showTestVersions } from './post-test';
 import { ACCOUNT_BANNED_CODE, noteAccountBanned } from './account-banned';
 import { ACCOUNT_DELETED_CODE, deletedAccountMessage } from './deleted-account';
 import { noteSignInWall } from './sign-in-wall';
@@ -335,6 +336,7 @@ export const apiClient = {
               if (retryContentType.includes('application/json')) {
                 const retried = await retryResponse.json() as T;
                 noteImageSizes(retried);
+                await showTestVersions(retried);
                 return retried;
               }
               const retryText = await retryResponse.text();
@@ -395,6 +397,8 @@ export const apiClient = {
       // production. Anything that needs this belongs behind `createLogger`,
       // which is gated on DEBUG.
       noteImageSizes(data);
+      const versions = showTestVersions(data);
+      if (versions) await versions;
       if (method === 'GET' && !sideRow) noteSignInWall(data);
       return data as T;
     } catch (error) {

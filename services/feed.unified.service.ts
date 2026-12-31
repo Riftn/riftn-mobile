@@ -129,6 +129,10 @@ export interface UnifiedFeedItem {
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** Who may see it; absent means everyone. */
   visibility?: "public" | "followers" | "direct";
+  /** A direct post only its author can read. */
+  justMe?: boolean;
+  /** A direct post for people on the author's lists. */
+  toLists?: boolean;
   thumbnailUrl?: string;
   videoUrl?: string;
   /** Adaptive HLS master playlist, a bucket key like videoUrl. Only on public

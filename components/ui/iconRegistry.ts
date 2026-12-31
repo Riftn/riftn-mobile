@@ -120,6 +120,7 @@ import FilmIcon from "lucide-react-native/dist/esm/icons/film";
 import FingerprintIcon from "lucide-react-native/dist/esm/icons/fingerprint";
 import FlagIcon from "lucide-react-native/dist/esm/icons/flag";
 import FlameIcon from "lucide-react-native/dist/esm/icons/flame";
+import FlaskConicalIcon from "lucide-react-native/dist/esm/icons/flask-conical";
 import FlipHorizontal2Icon from "lucide-react-native/dist/esm/icons/flip-horizontal-2";
 import FlipVertical2Icon from "lucide-react-native/dist/esm/icons/flip-vertical-2";
 import FlowerIcon from "lucide-react-native/dist/esm/icons/flower";
@@ -470,6 +471,7 @@ export const iconRegistry = {
   Fingerprint: FingerprintIcon,
   Flag: FlagIcon,
   Flame: FlameIcon,
+  FlaskConical: FlaskConicalIcon,
   FlipHorizontal2: FlipHorizontal2Icon,
   FlipVertical2: FlipVertical2Icon,
   Flower: FlowerIcon,

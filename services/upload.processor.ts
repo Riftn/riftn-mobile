@@ -25,6 +25,7 @@ import { attachShopListings } from "../libs/attach-shop-listings";
 import { parseTxError } from "../libs/web3.util";
 import { queryClient } from "../config/queryClient";
 import { fundBountyWithAppTokens } from "./app-tokens.service";
+import { startPostTest } from "./postTest.service";
 import { addItemToFolder } from "./bookmark.service";
 import { feedEvents } from "../libs/eventBus";
 import { markPublishedProfileStale } from "../libs/profilePublication";
@@ -383,6 +384,7 @@ function rebuildFormData(
   // Who may see it. Only sent when it is narrower than everyone.
   if (payload.visibility) {
     fd.append("visibility", payload.visibility);
+    if (payload.visibility === "lists") fd.append("audience", JSON.stringify(payload.audience ?? []));
   }
 
   // The Shop board. Only sent when there is one — an empty array is a valid
@@ -613,6 +615,12 @@ async function processJob(job: UploadJob): Promise<void> {
           ? _translateCopy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough tokens in your balance." })
           : _translateCopy("appTokens.bountyFailed", { defaultValue: "Posted, but the bounty could not be added." }));
       }
+    }
+
+    if (job.payload.coverTest && !result?.duplicate && Number.isFinite(mintParams.createdTokenId)) {
+      void startPostTest(mintParams.createdTokenId, job.payload.coverTest).catch(() => {
+        toastError(_translateCopy("postTest.notStarted", { defaultValue: "Your post is up, but the cover and title test did not start." }));
+      });
     }
 
     const listingIds = job.payload.shopListingIds;

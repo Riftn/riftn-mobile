@@ -760,6 +760,10 @@ function AppNavigatorContent() {
           getComponent={() => deferredScreen(...COMMUNITY_DETAIL)}
         />
         <Stack.Screen
+          name={ScreenNames.ListInvite}
+          getComponent={() => deferredScreen('../screens/ListInviteScreen#default', () => require("../screens/ListInviteScreen").default)}
+        />
+        <Stack.Screen
           name={ScreenNames.CommunityInvite}
           getComponent={() => deferredScreen('../screens/CommunityInviteScreen#default', () => require("../screens/CommunityInviteScreen").default)}
         />
@@ -894,6 +898,10 @@ function AppNavigatorContent() {
         <Stack.Screen
           name={ScreenNames.RemixReactions}
           getComponent={() => deferredScreen(...REMIX_LIST)}
+        />
+        <Stack.Screen
+          name={ScreenNames.PostTest}
+          getComponent={() => deferredScreen('../screens/PostTestScreen#default', () => require("../screens/PostTestScreen").default)}
         />
         <Stack.Screen
           name={ScreenNames.RepostQuoteList}

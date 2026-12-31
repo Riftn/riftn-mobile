@@ -18,7 +18,10 @@ import type { TipVoiceClip } from "../../libs/tipVoice";
 
 const BARS = 24;
 
-const clock = (seconds: number) => `0:${String(Math.max(0, Math.min(59, Math.round(seconds)))).padStart(2, "0")}`;
+const clock = (seconds: number) => {
+  const whole = Math.max(0, Math.round(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+};
 
 interface Props {
   clip: TipVoiceClip | null;
@@ -26,11 +29,14 @@ interface Props {
   /** Longest take, in seconds. It stops itself there. */
   maxSeconds: number;
   disabled?: boolean;
+  /** Words on the button that starts a take, and on the finished clip. */
+  label?: string;
+  clipLabel?: string;
   /** Told while a take is being made, so the sheet can hold its own buttons. */
   onRecording?: (recording: boolean) => void;
 }
 
-export default function TipVoiceNote({ clip, onClip, maxSeconds, disabled, onRecording }: Props) {
+export default function TipVoiceNote({ clip, onClip, maxSeconds, disabled, label, clipLabel, onRecording }: Props) {
   const { t } = useTranslation();
   const [playing, setPlaying] = useState(false);
   const preview = useRef<ReturnType<typeof createAudioPlayer> | null>(null);
@@ -127,7 +133,7 @@ export default function TipVoiceNote({ clip, onClip, maxSeconds, disabled, onRec
           <Icon name={playing ? "Square" : "Play"} size={12} color="#F9FBFF" />
         </TouchableOpacity>
         <Text style={styles.clipText} numberOfLines={1}>
-          {t("liveGift.voiceNote", "Your voice")}
+          {clipLabel ?? t("liveGift.voiceNote", "Your voice")}
           <Text style={styles.time}>{`  ${clock(clip.seconds)}`}</Text>
         </Text>
         <TouchableOpacity
@@ -158,7 +164,7 @@ export default function TipVoiceNote({ clip, onClip, maxSeconds, disabled, onRec
         style={styles.key}
       >
         <Icon name="Mic" size={14} color="#F9FBFF" />
-        <Text style={styles.keyText} numberOfLines={1}>{t("liveGift.voiceRecord", "Record your voice")}</Text>
+        <Text style={styles.keyText} numberOfLines={1}>{label ?? t("liveGift.voiceRecord", "Record your voice")}</Text>
       </TouchableOpacity>
     </View>
   );

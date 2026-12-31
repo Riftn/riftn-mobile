@@ -120,6 +120,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   Fingerprint: "\ue2cb",
   Flag: "\ue0d5",
   Flame: "\ue0d6",
+  FlaskConical: "\ue0d9",
   FlipHorizontal2: "\ue362",
   FlipVertical2: "\ue364",
   Flower: "\ue2d3",

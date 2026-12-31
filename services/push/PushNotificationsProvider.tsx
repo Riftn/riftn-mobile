@@ -6,6 +6,7 @@ import { AppState, AppStateStatus, DeviceEventEmitter, Linking, Platform } from 
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { useUser, useAuthState, useAuthActions } from '../../context/AuthContext';
 import { usePublicChatAlerts } from '../../hooks/usePublicChatAlerts';
+import { useAccountSync } from '../../hooks/useAccountSync';
 import { usePublicChatReadSync } from '../../hooks/usePublicChatReadSync';
 import { fractionOfferTarget } from '../../libs/fraction-offer-target';
 import { ScreenNames } from '../../navigation/ScreenNames';
@@ -245,6 +246,7 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   // while you are somewhere else.
   usePublicChatAlerts();
   usePublicChatReadSync();
+  useAccountSync();
   const navigation = useNavigation<NavigationProp<any>>();
   const user = useUser();
   const { isSignedIn, needsUsername, isBootLoading } = useAuthState();

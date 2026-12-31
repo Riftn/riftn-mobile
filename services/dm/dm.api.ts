@@ -313,6 +313,8 @@ export interface DmUserStatus {
   callsFrom?: WhoCanCall;
   /** Whether the signed-in reader may ring this person. */
   callsAllowed?: boolean;
+  /** Whether you take messages people send to a whole list. Told only to you. */
+  listMessages?: boolean;
 }
 
 /** Who may ring you for a one-to-one call. */
@@ -321,6 +323,11 @@ export type WhoCanCall = "everyone" | "following" | "chosen" | "nobody";
 /** Save only "who can call me"; the DM switches stay as they are. */
 export async function updateWhoCanCall(address: string, callsFrom: WhoCanCall): Promise<unknown> {
   return apiClient.post(`/dm/user-status/${(address || "").toLowerCase()}`, { callsFrom }, { isAuthRequired: true });
+}
+
+/** Save only "Messages sent to a list"; the DM switches stay as they are. */
+export async function updateListMessages(address: string, listMessages: boolean): Promise<unknown> {
+  return apiClient.post(`/dm/user-status/${(address || "").toLowerCase()}`, { listMessages }, { isAuthRequired: true });
 }
 
 export async function getDmUserStatus(
