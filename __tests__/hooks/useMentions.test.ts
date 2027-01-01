@@ -111,7 +111,21 @@ describe('hooks/useMentions', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it('lists communities and pages after people, and types their link', async () => {
+  it('offers Build before the matching handle and inserts its link', async () => {
+    search.mockResolvedValue([{ username: 'build', address: '1' }]);
+    links.pageMentionSearch.mockReturnValue([{ kind: 'page', username: '/build', address: 'page:/build', insertText: 'https://riftn.com/build' }]);
+    const { result } = setup();
+    await edit(result, '@build');
+    links.pageMentionSearch.mockReturnValue([]);
+    expect(result.current.suggestions.map((u) => u.username)).toEqual(['/build', 'build']);
+    act(() => {
+      result.current.handleSelectionChange({ nativeEvent: { selection: { start: 6, end: 6 } } } as any);
+      result.current.selectMention(result.current.suggestions[0]);
+    });
+    expect(result.current.text).toBe('https://riftn.com/build ');
+  });
+
+  it('keeps community links selectable after pages and people', async () => {
     links.communityMentionSearch.mockResolvedValueOnce([
       { kind: 'community', username: 'builders', displayName: 'Builders', avatarImageUrl: '', address: 'community:1', isFollowing: false, insertText: 'https://riftn.com/app/communities/builders' },
     ]);
@@ -120,10 +134,10 @@ describe('hooks/useMentions', () => {
     ]);
     const { result } = setup();
     await edit(result, 'see @b');
-    expect(result.current.suggestions.map((u) => u.kind ?? 'user')).toEqual(['user', 'community', 'page']);
+    expect(result.current.suggestions.map((u) => u.kind ?? 'user')).toEqual(['page', 'user', 'community']);
     act(() => {
       result.current.handleSelectionChange({ nativeEvent: { selection: { start: 6, end: 6 } } } as any);
-      result.current.selectMention(result.current.suggestions[1]);
+      result.current.selectMention(result.current.suggestions[2]);
     });
     expect(result.current.text).toBe('see https://riftn.com/app/communities/builders ');
   });
