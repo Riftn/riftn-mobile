@@ -60,6 +60,7 @@ let looks: ListLooks = {};
 let known = false;
 /** Whether the account's own copy was read, not only this phone's. */
 let synced = false;
+const pendingSaves = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
@@ -131,8 +132,11 @@ function commit(wallet: string, next: FollowGroup[], nextLooks: ListLooks = look
     ...(newLists ? { [FOLLOW_GROUPS_PREF]: next } : {}),
     ...(newLooks ? { [LIST_LOOKS_PREF]: nextLooks } : {}),
   });
+  pendingSaves.set(wallet, saving);
   saving.catch((error) => {
     console.warn("[follow-groups] save failed:", error);
+  }).finally(() => {
+    if (pendingSaves.get(wallet) === saving) pendingSaves.delete(wallet);
   });
   return saving;
 }
@@ -153,7 +157,9 @@ export function useFollowGroups(walletAddress?: string | null) {
     });
     listeners.add(update);
     update();
-    load(wallet);
+    // A newly mounted picker must not fetch the old account copy over an
+    // optimistic edit. Other wallets still need their own initial load.
+    if (currentWallet !== wallet || !pendingSaves.has(wallet)) load(wallet);
     return () => { listeners.delete(update); };
   }, [wallet]);
 
