@@ -25,6 +25,10 @@ const FILLER = new Set(['at', 'on', 'this', 'the', 'of', '@']);
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
+// Local midnight plus elapsed minutes drifts by an hour on clock-change days.
+const atMinutes = (day: Date, minutes: number) =>
+  new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minutes / 60), minutes % 60);
+
 export function parseWhen(input: string, now: Date = new Date()): ParsedWhen | null {
   const text = input.toLowerCase().replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!text) return null;
@@ -81,8 +85,8 @@ export function parseWhen(input: string, now: Date = new Date()): ParsedWhen | n
     const month = dm ? MONTHS[dm[2]] : md ? MONTHS[md[1]] : Number(slash![2]) - 1;
     if (month < 0 || month > 11 || date < 1 || date > 31) return null;
     let d = new Date(now.getFullYear(), month, date);
-    if (d.getMonth() !== month) return null;
     if (d < startOfDay(now)) d = new Date(now.getFullYear() + 1, month, date);
+    if (d.getMonth() !== month || d.getDate() !== date) return null;
     day = d;
   }
 
@@ -107,17 +111,17 @@ export function parseWhen(input: string, now: Date = new Date()): ParsedWhen | n
     // without am/pm takes whichever of the two comes first.
     const today = startOfDay(now);
     let m = minutes as number;
-    const at = (x: number) => new Date(today.getTime() + x * 60_000);
+    const at = (x: number) => atMinutes(today, x);
     if (!ampm && clock && m < 12 * 60 && at(m) <= now && at(m + 720) > now) m += 720;
     minutes = m;
     day = at(m) <= now ? addDays(today, 1) : today;
   } else if (wd && !wd[1] && minutes !== null && day.getTime() === startOfDay(now).getTime()) {
     // "fri 8pm" said on a Friday after 8pm means next Friday.
-    if (new Date(day.getTime() + minutes * 60_000) <= now) day = addDays(day, 7);
+    if (atMinutes(day, minutes) <= now) day = addDays(day, 7);
   }
   if (tonight && minutes !== null && minutes < 12 * 60) minutes += 720;
 
   if (minutes === null) return { at: day, hasTime: false };
-  const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minutes / 60), minutes % 60);
+  const at = atMinutes(day, minutes);
   return { at, hasTime: true };
 }
