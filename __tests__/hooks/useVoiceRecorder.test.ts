@@ -80,6 +80,22 @@ it('automatically ends live-chat and comment recordings before 30 seconds', asyn
   expect(result.current.isRecording).toBe(false);
 });
 
+it.each([true, false])('waits after release until confirmed or cancelled (send=%s)', async send => {
+  const { result, callbacks } = setup();
+  await act(async () => result.current.startRecording());
+  act(() => result.current.holdRecording());
+  await act(async () => { jest.advanceTimersByTime(60_000); });
+  expect(callbacks.onRecordingComplete).not.toHaveBeenCalled();
+  expect(result.current).toMatchObject({ isFull: true, elapsedMs: 1200 });
+  await act(async () => {
+    if (send) await result.current.stopRecording();
+    else await result.current.cancelRecording();
+  });
+  expect(mockRecorder.stop).toHaveBeenCalledTimes(1);
+  expect(callbacks.onRecordingComplete).toHaveBeenCalledTimes(send ? 1 : 0);
+  expect(callbacks.onCancel).toHaveBeenCalledTimes(send ? 0 : 1);
+});
+
 it('holds a take at the limit until it is sent, however long that takes', async () => {
   const callbacks = { onRecordingComplete: jest.fn(), onCancel: jest.fn(), holdAtLimit: true };
   const { result } = renderHook(() => useVoiceRecorder(callbacks));

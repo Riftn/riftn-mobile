@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Image, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
 /** Each gift cut out whole on nothing. Bump the number when a picture there changes, so no phone keeps the old one. */
 const GIFT_PICTURES = "https://riftn.com/gift-show/clear";
@@ -32,6 +33,12 @@ export default function GiftPicture({ tierKey, emoji, amount, coin, size, large 
           resizeMode="contain"
           onLoad={() => setReady(true)}
         />
+        {ready && tierKey === "ultimate" && (
+          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width={size} height={size} viewBox="0 0 360 360">
+            <Path d="M143 93L157 66L171 93Z" fill="#ffae41" />
+            <Path d="M157 66L163 68L176 92L170 93Z" fill="#bf630e" />
+          </Svg>
+        )}
       </View>
       <View style={[styles.cost, large && styles.costLarge]}>
         <Image source={coin} style={large ? styles.coinLarge : styles.coin} resizeMode="contain" />

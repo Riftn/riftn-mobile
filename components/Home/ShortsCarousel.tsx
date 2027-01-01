@@ -26,6 +26,7 @@ import { isShortsPhoto } from "../../libs/shortsPhotos";
 import { runWhenSettled } from "../../libs/run-when-settled";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { isPoliticsOrWar } from "../../libs/preview-filter";
 import type { OpenFrom } from "../../libs/videoOpening";
 import ShortsGridCard from "./ShortsGridCard";
 import SkeletonBlock from "../Feed/SkeletonBlock";
@@ -52,7 +53,7 @@ const historyStore: ShortsHistoryStore = {
 const REDRAW_AFTER_AWAY_MS = 10 * 60 * 1000;
 
 export function useHomeShortsCarousel(enabled: boolean, postCount: number, active: boolean, primaryFeedSettled: boolean) {
-  const { shorts: shortsEnabled, shortsPhotos: photosOn } = useAppPrefs();
+  const { shorts: shortsEnabled, shortsPhotos: photosOn, hidePolitics } = useAppPrefs();
   const user = useUser();
   const viewer = user?.walletAddress || user?.id || 'guest';
   const isFocused = useIsFocusedLazy();
@@ -128,9 +129,9 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
   const candidates = useMemo(() => [
     ...(videos.data?.pages.flatMap(page => page.result) ?? EMPTY_ITEMS).filter(item => !item.streamInfo?.isPayPerView),
     ...(photosOn ? photos.data?.pages.flatMap(page => page.result) ?? EMPTY_ITEMS : EMPTY_ITEMS).filter(photo => isShortsPhoto(photo)),
-  ].filter(publicPost), [videos.data, photos.data, photosOn, publicPost]);
+  ].filter(publicPost).filter(item => !hidePolitics || !isPoliticsOrWar(item)), [videos.data, photos.data, photosOn, publicPost, hidePolitics]);
   const count = enabled && shortsEnabled ? shortsBatchCount(postCount) : 0;
-  const rotation = useShortsRotation(candidates, count, `${viewer}:${visit}`, `home-shorts-recent:${viewer}`,
+  const rotation = useShortsRotation(candidates, count, `${viewer}:${visit}:${hidePolitics}`, `home-shorts-recent:${viewer}`,
     historyStore, queryEnabled && (!!videos.data || videos.isError) && (!photosOn || !!photos.data || photos.isError),
     (!videos.hasNextPage || videos.isError) && (!photosOn || !photos.hasNextPage || photos.isError));
   useEffect(() => {
