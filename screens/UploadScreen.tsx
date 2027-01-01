@@ -4437,12 +4437,15 @@ export default function UploadScreen() {
       </GestureDetector>
       {/* Character count sits under the scrolling editor, not inside it, so it
           stays in view however many lines the post runs to. */}
-      {(!isLiveMode || (translatedDraft && !postInFlight)) && <View className="flex-row items-center px-4 py-1">
-        <View className="flex-row items-center mr-auto">
+      {/* The former 2.5rem buttons and padding used 42 points on the 14-point root. */}
+      {(!isLiveMode || (translatedDraft && !postInFlight)) && <View
+        className={`flex-row items-center px-4 ${isLiveMode || isStageMode ? "py-1" : "-my-[1px]"}`}
+      >
+        <View className={`flex-row items-center mr-auto ${!isLiveMode && !isStageMode ? "-ml-[6px]" : ""}`}>
           {!isLiveMode && !isStageMode && !activeIsUploading && (
             <TouchableOpacity
               onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
-              className="w-10 h-10 items-center justify-center"
+              className="w-[44px] h-[44px] items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel={t("settings.drafts")}
             >
@@ -4452,7 +4455,7 @@ export default function UploadScreen() {
           {!isLiveMode && !isStageMode && (
             <TouchableOpacity
               onPress={() => setShowScheduleSheet(true)}
-              className="w-10 h-10 items-center justify-center"
+              className="w-[44px] h-[44px] items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
             >
