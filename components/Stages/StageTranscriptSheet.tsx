@@ -34,7 +34,7 @@ import { useThemeRootStyle } from "../../context/ThemeContext";
 import { ShareLinks } from "../../navigation/linking.config";
 import * as FileSystem from "expo-file-system/legacy";
 import { Alert, Platform } from "react-native";
-import { someone } from "../../libs/person-name";
+import { useNamedRows } from "../../hooks/usePersonName";
 import EmptyArt from "../ui/EmptyArt";
 import { KitButton } from "../page/PageKit";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -567,6 +567,12 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     return segments.filter((s) => s.text.toLowerCase().includes(q));
   }, [segments, searchQuery]);
 
+  // Keyed on the words: the rows redraw when a name arrives, not on every tick.
+  const speakers = useMemo(() => Object.values(transcript?.speaker_map ?? {})
+    .flatMap(entry => entry?.type === "user" && entry.wallet ? [{ address: entry.wallet }] : []), [transcript?.speaker_map]);
+  const named = JSON.stringify(useNamedRows(speakers).map(row => [row.address, row.name]));
+  const speakerNames = useMemo(() => new Map<string, string>(JSON.parse(named)), [named]);
+
   const getSpeakerLabel = useCallback(
     (speakerId: string): string => {
       const ov = overrides[speakerId];
@@ -574,12 +580,12 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
       const entry = transcript?.speaker_map?.[speakerId];
       if (entry?.type === "ai") return entry.label || t("stages.aiVoice");
       if (entry?.type === "user" && entry.wallet) {
-        return someone();
+        return speakerNames.get(entry.wallet) ?? "";
       }
       const idx = fallbackSpeakerMap.get(speakerId) ?? 0;
       return t("stages.speakerN", { n: idx + 1 });
     },
-    [overrides, transcript?.speaker_map, fallbackSpeakerMap, t]
+    [overrides, transcript?.speaker_map, fallbackSpeakerMap, speakerNames, t]
   );
 
   const activeSegmentIndex = useMemo(() => {

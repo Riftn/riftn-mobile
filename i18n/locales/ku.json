@@ -21338,5 +21338,13 @@
       "evening": "Ya din piştî şîvê biweşîne.",
       "night": "Ya din dereng biweşîne."
     }
+  },
+  "square": {
+    "barName": "Şaredarî",
+    "tipRow": "Bexşîş li Meydana Şaredariyê",
+    "title": "Meydana Şaredariyê",
+    "enter": "Têkeve",
+    "entryHint": "Cihekî 3D yê zindî ji bo guhdarîkirinê an pêşkêşkirinê.",
+    "here": "{{people}} kes li vir"
   }
 }

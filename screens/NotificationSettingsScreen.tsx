@@ -110,7 +110,9 @@ type TypeRowProps = {
 const switchColumn = { width: 62, alignItems: 'flex-end' } as const;
 const switchColumnRtl = { width: 62, alignItems: 'flex-start' } as const;
 /** A word over a switch: as wide as the switch, centred on it. */
-const switchWord = { width: 46, alignItems: 'center' } as const;
+// Wider than the switch and centred on it: long words wrap instead of shrinking.
+const switchHead = { width: 60, marginHorizontal: -7, alignItems: 'center' } as const;
+const switchHeadText = { fontSize: 11, lineHeight: 14, textAlign: 'center' } as const;
 
 const TypeRow: React.FC<TypeRowProps> = ({
   config, inAppValue, pushValue, onInAppToggle, onPushToggle, inAppDisabled, pushDisabled,
@@ -594,8 +596,8 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
               <View className={`${rtl ? 'flex-row-reverse' : 'flex-row'} items-center mb-2`}>
                 <Text className={`${headingClass(rtl)}`}>{category.label}</Text>
                 <View className="flex-1" />
-                <View style={rtl ? switchColumnRtl : switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View></View>
-                <View style={rtl ? switchColumnRtl : switchColumn}><View style={switchWord}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs text-theme-neutrals-400">{t('settings.notifPush')}</Text></View></View>
+                <View style={rtl ? switchColumnRtl : switchColumn}><View style={switchHead}><Text numberOfLines={2} style={switchHeadText} className="text-theme-neutrals-400">{t('settings.notifInApp')}</Text></View></View>
+                <View style={rtl ? switchColumnRtl : switchColumn}><View style={switchHead}><Text numberOfLines={2} style={switchHeadText} className="text-theme-neutrals-400">{t('settings.notifPush')}</Text></View></View>
               </View>
               <View className="-mx-4">
                 {typesByCategory[category.key]?.map(type => (

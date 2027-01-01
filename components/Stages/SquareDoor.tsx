@@ -26,7 +26,7 @@ const PATIENCE_MS = 12_000;
 
 /** The square itself: the web page in a full screen, over whichever screen opened it. */
 export function SquareWorld({ onLeave }: { onLeave: () => void }) {
-  const { t } = useTranslation(), insets = useSafeAreaInsets();
+  const { t, i18n } = useTranslation(), insets = useSafeAreaInsets();
   const { isSignedIn } = useAuthState(), signIn = useOpenSignIn();
   const [here, setHere] = useState(false), page = useRef<WebView>(null);
   const [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
@@ -54,6 +54,9 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
   // home line to it, so its top bar sat under the clock. Hand it the real sizes.
   const edges = `(function(){var s=document.getElementById('app-edges')||document.head.appendChild(document.createElement('style'));s.id='app-edges';s.textContent='.square{--top:${Math.max(12, Math.round(insets.top) + 4)}px!important;--base:${Math.max(16, Math.round(insets.bottom))}px!important}'})();true;`;
   useEffect(() => { page.current?.injectJavaScript(edges); }, [edges]);
+  // The page keeps its own language, and a phone's page reader often answers
+  // English. Hand it the one picked in the app before its first word.
+  const speak = `try{localStorage.setItem('user-preferred-language',${JSON.stringify(i18n.language)})}catch(e){}true;`;
   return (
     <DarkPageModal animationType="slide" onRequestClose={leave}>
       <View style={styles.page}>
@@ -63,6 +66,7 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
           source={{ uri: PAGE }}
           style={styles.page}
           containerStyle={styles.page}
+          injectedJavaScriptBeforeContentLoaded={speak}
           injectedJavaScript={edges}
           onError={lost}
           onHttpError={lost}
