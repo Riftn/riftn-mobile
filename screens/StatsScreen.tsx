@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useSceneText } from "../theme/sceneText";
 import {
   KeyboardAvoidingView,
+  useWindowDimensions,
   Alert,
   Pressable,
   ScrollView,
@@ -33,7 +34,7 @@ import { DayStepper } from "../components/Post/stats/ReachSources";
 import { TrendChart } from "../components/charts/TrendChart";
 import { shiftDay, type DayWindow } from "../libs/chart-compare";
 import { MissionCountdown, MissionFill } from "../components/Stats/MissionMotion";
-import { missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
+import { compactMissionStep, missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
 import { useAppTheme } from "../context/ThemeContext";
 import { glowLine } from "../components/ui/glow";
 
@@ -180,7 +181,7 @@ const MISSION_ICONS: Record<MissionKey, string> = {
 
 /**
  * One open mission: theme icon, title, the
- * percent, and the bar to the next rung. The whole ladder sits under it.
+ * percent, and the bar to the next rung. The ladder sits under it.
  * The figures always show their real value; only the bar moves.
  */
 function MissionCard({ mission, order }: { mission: Mission; order: number }) {
@@ -189,7 +190,9 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
   const formatDate = useMissionDate();
   const ink = { color: colors.foreground };
   const muted = { color: colors.mutedForeground };
-  const title = t("insights.goal", { target: formatCount(mission.target), label: t(MISSION_LABELS[mission.key]) });
+  const { width } = useWindowDimensions();
+  const title = t(MISSION_LABELS[mission.key]);
+  const goal = t("insights.goal", { target: formatCount(mission.target), label: title });
   const accentColor = `rgb(${accent[0]},${accent[1]},${accent[2]})`;
   const percent = Math.min(100, mission.percent ?? 0);
   // A mission with one goal has no ladder to show.
@@ -204,13 +207,13 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
           </View>
           <View style={styles.missionText}>
             {mission.key === "interactions" ? (
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => Alert.alert(
+              <Pressable accessibilityRole="button" accessibilityLabel={goal} hitSlop={8} onPress={() => Alert.alert(
                 t(MISSION_LABELS.interactions),
                 t("insights.countingRules", { defaultValue: "Each eligible comment or reply to someone else counts once, whether you agree or disagree.\n\nUse at least five different words. Links, mentions, tags, emoji and filler don’t count. Don’t repeat the original or words posted in the last 30 days.\n\nOnly visible, unflagged comments by people in good standing count. Daily limits per person are 10 per post and 50 overall.\n\n“I prefer the path along the river” counts if original.\n\n“Nice, nice!” has too few words." }),
               )}>
-                <Text style={[styles.missionTitle, ink, { textDecorationLine: "underline" }]}>{title}</Text>
+                <Text style={[styles.missionTitle, ink, { textDecorationLine: "underline", textDecorationStyle: "dotted" }]}>{title}</Text>
               </Pressable>
-            ) : <Text style={[styles.missionTitle, ink]}>{title}</Text>}
+            ) : <Text accessibilityLabel={goal} style={[styles.missionTitle, ink]}>{title}</Text>}
             <Text style={[styles.missionSub, muted]}>
               {[t(MISSION_PERIODS[mission.key]), stage].filter(Boolean).join(" · ")}
             </Text>
@@ -222,7 +225,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
         {mission.value == null ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.missing")}</Text> : (
           <>
             <View style={[styles.track, styles.missionTrack, { backgroundColor: isLight ? colors.muted : `rgba(${accent[0]},${accent[1]},${accent[2]},0.16)` }]}
-              accessibilityRole="progressbar" accessibilityLabel={title}
+              accessibilityRole="progressbar" accessibilityLabel={goal}
               accessibilityValue={{ min: 0, max: mission.target, now: Math.min(mission.target, mission.value) }}>
               <MissionFill percent={percent} order={order}
                 style={[styles.fill, styles.missionFill, isLight ? { backgroundColor: colors.foreground } : glowLine(accentColor, 8)]} />
@@ -249,6 +252,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
       ) : null}
       {ladder ? <View style={styles.ladder}>
         {mission.steps.map((step, index) => {
+          if (width <= 400 && !compactMissionStep(mission, step.target)) return null;
           const open = !mission.done && index === mission.stage - 1;
           return (
             <View key={step.target}
@@ -260,7 +264,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
                   ? { backgroundColor: colors.muted, borderColor: "transparent" }
                   : { borderColor: open ? colors.foreground : colors.border },
               ]}>
-              <Text style={[styles.rungLabel, step.reached || open ? ink : muted, open && styles.rungOpen]}>{formatCount(step.target)}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.rungLabel, step.reached || open ? ink : muted, open && styles.rungOpen]}>{formatCount(step.target)}</Text>
             </View>
           );
         })}

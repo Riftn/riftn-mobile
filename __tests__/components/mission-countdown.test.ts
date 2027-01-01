@@ -1,4 +1,4 @@
-import { missionDeadline, splitTimeLeft } from "../../components/Stats/growthReport";
+import { compactMissionStep, missionDeadline, splitTimeLeft } from "../../components/Stats/growthReport";
 
 describe("goal countdowns", () => {
   const now = Date.UTC(2026, 11, 24, 3, 39, 2);
@@ -19,4 +19,14 @@ describe("goal countdowns", () => {
     expect(splitTimeLeft(Date.UTC(2027, 0, 1), now)).toEqual({ days: 7, hours: 20, minutes: 20, seconds: 58 });
     expect(splitTimeLeft(now, now + 5000)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   });
+});
+
+it('keeps the active daily target and all non-daily steps on narrow screens', () => {
+  const steps = [100, 200, 250, 300, 500, 750, 1000];
+  for (const target of steps) {
+    const visible = steps.filter(n => compactMissionStep({ key: 'activeDaily', target }, n));
+    expect(visible).toContain(target);
+    expect(visible.filter(n => n !== target)).toEqual([100, 250, 500, 750, 1000].filter(n => n !== target));
+    expect(steps.every(n => compactMissionStep({ key: 'registered', target }, n))).toBe(true);
+  }
 });
