@@ -25,8 +25,8 @@ it("keeps earlier stars and pending removals on disk when startup finishes", asy
 
 it("retries a rejected read without writing a partial shelf", async () => {
   jest.resetModules();
-  const storage = (await import("@react-native-async-storage/async-storage")).default;
-  const tv = await import("../../libs/tvStarred");
+  const storage = jest.requireMock<{ default: typeof AsyncStorage }>("@react-native-async-storage/async-storage").default;
+  const tv = jest.requireActual<typeof import("../../libs/tvStarred")>("../../libs/tvStarred");
   const read = jest.spyOn(storage, "getItem").mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce('["old"]');
   const write = jest.spyOn(storage, "setItem").mockResolvedValue(undefined);
   try {
