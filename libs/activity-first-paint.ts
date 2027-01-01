@@ -13,6 +13,7 @@ import { storage } from "./storage";
 import type { LiveNowItem } from "../components/Home/LiveNowBar";
 import type { Extra } from "../components/Stories/activity";
 import type { GameLobby } from "../hooks/useGameLobbies";
+import type { SquareNow } from "../hooks/useSquareNow";
 import type { getStoryShelf } from "../services/stories.service";
 import type { ShelfTv } from "./shelf-tv";
 
@@ -24,6 +25,8 @@ export interface ActivityRow {
   rooms: GameLobby[];
   extras: Extra[];
   tv: ShelfTv | null;
+  /** Missing from a row kept by an older version. */
+  square?: SquareNow | null;
   storiesEnabled: boolean;
   data?: ShelfData;
 }

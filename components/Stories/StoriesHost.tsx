@@ -15,11 +15,17 @@ import Reanimated, { useAnimatedStyle, useSharedValue, withTiming } from "react-
 import DarkPageModal from "../ui/DarkPageModal";
 import { CommonActions, NavigationContainerRefContext, StackActions } from "@react-navigation/native";
 import { subscribe, useSnapshot } from "valtio";
-import { closeStoryCreator, closeStoryViewer, requestCloseStoryCreator, storiesState } from "../../store/stories.store";
+import { closeSquare, closeStoryCreator, closeStoryViewer, requestCloseStoryCreator, storiesState } from "../../store/stories.store";
 import type { MadeFilter } from "../../services/made-filters.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { closeProfileSheetForLink } from "../../libs/deeplink.events";
 import StoryCreator from "./StoryCreator";
+
+/** Town Hall Square, read when it is first entered: this host is there from launch. */
+function Square() {
+  const { SquareWorld } = require("../Stages/SquareDoor") as typeof import("../Stages/SquareDoor");
+  return <SquareWorld onLeave={closeSquare} />;
+}
 
 /** iPhone: how long the viewer's page takes to leave before another page or window can go up over the app. */
 const IOS_AFTER_VIEWER_MS = 450;
@@ -41,8 +47,32 @@ export function findStoryRoute(state: NavState | undefined): { stack: NavState; 
   return null;
 }
 
+/**
+ * iPhone turns a window down while the viewer's page is still leaving, so what
+ * a Moment opens (the creator for a remix or a filter, the square) waits for it.
+ */
+function useAfterViewer(wanted: unknown, nav: React.ContextType<typeof NavigationContainerRefContext>, viewerLeftAt: number) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!wanted) {
+      setShown(false);
+      return;
+    }
+    let open = false;
+    try { open = !!nav?.isReady() && !!findStoryRoute(nav.getRootState() as unknown as NavState); } catch {}
+    const wait = Platform.OS !== "ios" ? 0 : open ? IOS_AFTER_VIEWER_MS : Math.max(0, viewerLeftAt + IOS_AFTER_VIEWER_MS - Date.now());
+    if (!wait) {
+      setShown(true);
+      return;
+    }
+    const timer = setTimeout(() => setShown(true), wait);
+    return () => clearTimeout(timer);
+  }, [wanted, nav, viewerLeftAt]);
+  return shown;
+}
+
 export default function StoriesHost() {
-  const { creator } = useSnapshot(storiesState);
+  const { creator, square } = useSnapshot(storiesState);
   const nav = useContext(NavigationContainerRefContext);
   const [viewerLeftAt, setViewerLeftAt] = useState(0);
 
@@ -132,24 +162,8 @@ export default function StoriesHost() {
     };
   }, [nav]);
 
-  // iPhone turns a window down while the viewer's page is still leaving, so
-  // the creator (opened from a Moment: remix, a filter) waits for it.
-  const [creatorShown, setCreatorShown] = useState(false);
-  useEffect(() => {
-    if (!creator) {
-      setCreatorShown(false);
-      return;
-    }
-    let open = false;
-    try { open = !!nav?.isReady() && !!findStoryRoute(nav.getRootState() as unknown as NavState); } catch {}
-    const wait = Platform.OS !== "ios" ? 0 : open ? IOS_AFTER_VIEWER_MS : Math.max(0, viewerLeftAt + IOS_AFTER_VIEWER_MS - Date.now());
-    if (!wait) {
-      setCreatorShown(true);
-      return;
-    }
-    const timer = setTimeout(() => setCreatorShown(true), wait);
-    return () => clearTimeout(timer);
-  }, [creator, nav, viewerLeftAt]);
+  const creatorShown = useAfterViewer(creator, nav, viewerLeftAt);
+  const squareShown = useAfterViewer(square, nav, viewerLeftAt);
 
   // Closing emptied the page first, so a black sheet slid down over Home. The
   // story stays on it while it fades, and steps back a little as it goes.
@@ -163,6 +177,8 @@ export default function StoriesHost() {
   const backStyle = useAnimatedStyle(() => ({ transform: [{ scale: back.value }] }));
 
   return (
+    <>
+    {square && squareShown ? <Square /> : null}
     <DarkPageModal
       visible={!!creator && creatorShown}
       animationType={creator && !creator.remixSource && creator.postTokenId == null ? "slide" : "fade"}
@@ -176,5 +192,6 @@ export default function StoriesHost() {
         </Reanimated.View>
       ) : null}
     </DarkPageModal>
+    </>
   );
 }

@@ -8,7 +8,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useSnapshot } from "valtio";
 
 import { useStoriesEnabled } from "../../hooks/useStoriesEnabled";
-import { roomPlace, useGameLobbies, useGameLobbiesLoading } from "../../hooks/useGameLobbies";
+import { roomPlace, useGameLobbies, useGameLobbiesLoading, type PlaceFace } from "../../hooks/useGameLobbies";
+import { useSquareCrowd } from "../../hooks/useSquareNow";
+import { gatherRooms, PLACE_FACES, SQUARE_KEY, squarePicture } from "../../libs/activity-places";
 import { useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -19,9 +21,9 @@ import { useHomeMatureAllowed } from "../../hooks/useHomePostFilter";
 import { useLiveNowItems, LiveFace, type LiveNowItem } from "../Home/LiveNowBar";
 import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow, type RowLook, type ShelfData } from "../../libs/activity-first-paint";
 import { useFacesReady, warmPictures } from "./useFacesReady";
-import { EmptyLines, EmptySeat, PaintedCutout, PlusCutout, PaintedFace, PaintedRing, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, useIsPainting, useRowPaint } from "./rowPaint";
+import { CrowdCutout, EmptyLines, EmptySeat, PaintedCutout, PlusCutout, PaintedFace, PaintedLongRing, PaintedRing, PaintedTag, PaintedTiles, PaintedWords, RowPaintProvider, TAG_MIDDLE, useIsPainting, useRowPaint } from "./rowPaint";
 import { getStoryShelf, type ShelfEntry, type StoryAuthor, type StoryItem } from "../../services/stories.service";
-import { closeStoryViewer, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
+import { closeStoryViewer, openSquare, openStoryCreator, openStoryViewer, storiesState, type PendingMoment } from "../../store/stories.store";
 import { XmasSnowCap, useXmasPageSnow } from "../Christmas/XmasDecor";
 import { avatarOf, nameOf, playable, startIndex } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
@@ -35,7 +37,7 @@ import { markActivityViewed, useViewedActivity } from "../../libs/activity-viewe
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { personHandle, personName } from "../../libs/person-name";
-import { byLatest, activityLabel, colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from "./activity";
+import { byLatest, activityLabel, colors, detailOf, elapsed, isSoftTag, shortTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from "./activity";
 import { activityItem, groupFor, type ActivityPlay } from "./activity-play";
 import { useExtraActivity } from "./useExtraActivity";
 import { useShelfTv } from "./useShelfTv";
@@ -104,7 +106,9 @@ function useShelfState() {
   const roomsLoading = useGameLobbiesLoading();
   const { rows: extras, loading: extrasLoading } = useExtraActivity(me, !hidden);
   const { tv, openTv } = useShelfTv(!hidden);
-  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(",");
+  const { square, loading: squareLoading } = useSquareCrowd(!hidden);
+  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase()), extras.map(row => row.wallet.toLowerCase()),
+    [...(square?.faces ?? []), ...rooms.flatMap(room => room.faces ?? [])].map(face => face.address.toLowerCase())))].slice(0, 100).sort().join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const shelfEnabled = storiesEnabled || !!liveHosts;
   const { data, isPending, isFetching, isError } = useStoryShelf(me, liveHosts, canSeeMature, shelfEnabled);
@@ -114,8 +118,8 @@ function useShelfState() {
   // The shelf checks the hosts of everything else once they are all in, so
   // the row is complete when that check is back.
   const vetting = !!data && !isError && (data.askedHosts ?? "") !== liveHosts;
-  const ready = !waiting && !isFetching && !vetting && !liveLoading && !roomsLoading && !extrasLoading;
-  const now: ActivityRow = useMemo(() => ({ live, rooms, extras, tv, storiesEnabled, data }), [live, rooms, extras, tv, storiesEnabled, data]);
+  const ready = !waiting && !isFetching && !vetting && !liveLoading && !roomsLoading && !extrasLoading && !squareLoading;
+  const now: ActivityRow = useMemo(() => ({ live, rooms, extras, tv, square, storiesEnabled, data }), [live, rooms, extras, tv, square, storiesEnabled, data]);
   return { user, me, now, ready, openTv, openLive, canSeeMature };
 }
 
@@ -176,14 +180,18 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   const steadyFaces = useSteadyLook(owner);
   const holding = !row;
   const paint = useRowPaint(holding);
-  const { live, rooms, extras: rows, tv: tvUp, storiesEnabled, data } = row ?? EMPTY_ROW;
+  const { live, rooms, extras: rows, tv: tvUp, square: squareUp, storiesEnabled, data } = row ?? EMPTY_ROW;
   // A row from last time can't carry its links, so a tap uses today's.
   const extras = rows.map(one => typeof one.open === "function" ? one : { ...one, open: () => {
     const same = latest.current.extras.find(({ kind, id }) => kind === one.kind && id === one.id);
     if (same) same.open(); else if (one.path) void Linking.openURL("https://riftn.com" + one.path).catch(() => {});
   } });
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
-  const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const mayShow = (address: string) => !!data?.liveHosts?.includes(address.toLowerCase());
+  const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && !dismissed.includes("lobby:" + room.hqFloor) && mayShow(room.hostAddress));
+  const { places, alone } = gatherRooms(lobbies, mayShow);
+  const square = squareUp && !dismissed.includes(SQUARE_KEY) ? squareUp : null;
+  const squareFaces = (square?.faces ?? []).filter(face => mayShow(face.address));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const tv = tvUp && !dismissed.includes(tvKey(tvUp.id)) ? tvUp : null;
   const { select, join, details } = useLobbyDetails(lobbies);
@@ -231,11 +239,11 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
     open: () => openEntry(entry), add: entry.own ? add : undefined, creator: entry.own ? undefined : entry.author.address,
   } });
 
-  const hidden = (!storiesEnabled || (!me && others.length === 0)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv;
+  const hidden = (!storiesEnabled || (!me && others.length === 0)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv && !square;
   // Signed in and nobody has a Moment up (yours included): the ask bar takes
   // the row's place instead of a lone "Your day" tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
-  const bare = storiesEnabled && !!me && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv;
+  const bare = storiesEnabled && !!me && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv && !square;
   const seat: ShelfSeat = hidden ? "none" : bare ? "ask" : "row";
   // Until every list is in, keep the shape already on screen (or Home's last
   // one): row of loading tiles, ask bar, or nothing, so the feed never moves.
@@ -248,7 +256,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   const look = useRef<RowLook | null>(null);
   const keep = useRef<ActivityRow | null>(null);
   keep.current = complete && row ? { ...row, live: eligibleLive, rooms: lobbies, extras: more.slice(0, 40) } : null;
-  const contents = [complete, owner, seat, storiesEnabled, data?.shelf.length, tv?.id, ...eligibleLive.map(liveKey), ...lobbies.map(room => room.code), ...more.map(one => one.id)].join();
+  const contents = [complete, owner, seat, storiesEnabled, data?.shelf.length, tv?.id, square?.people, ...eligibleLive.map(liveKey), ...lobbies.map(room => room.code), ...more.map(one => one.id)].join();
   useEffect(() => {
     if (!complete) return;
     const id = setTimeout(() => {
@@ -280,7 +288,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   // Yours leads, where your own tile sits.
   const isMine = (item: LiveNowItem) => !!me && (item.wallet || "").toLowerCase() === me;
   const liveOne = [...eligibleLive.filter(isMine), ...eligibleLive.filter(item => !isMine(item))].filter(item => firstFor(item.wallet));
-  const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
+  const lobbyOne = alone.filter(room => firstFor(room.hostAddress));
   const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
   const moreOne = more.filter(row => firstFor(row.wallet));
   const rest = [
@@ -293,7 +301,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   const isWatched = ({ entry }: (typeof rest)[number]) => !!entry && storiesSeen(entry);
   const beforeTv = rest.filter(one => !isReplay(one) && !isWatched(one));
   const afterTv = [...rest.filter(isReplay), ...rest.filter(isWatched)];
-  const upCount = (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
+  const upCount = (showMe ? 1 : 0) + liveOne.length + (square ? 1 : 0) + places.length + lobbyOne.length + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
   const single = upCount === 1;
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
   // thing, one person after another in row order, and a button to go further.
@@ -354,6 +362,29 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
       main: { label: t("stories.activity.watch", { defaultValue: "Watch" }), icon: "play", run: openTv },
     })] };
   };
+  // Places with many people in them: the square, a floor of HQ, a game room.
+  const squareName = t("square.barName", { defaultValue: "Town Hall" });
+  const squareLine = t("liveViewer.hereCount", { formatted: formatCount(square?.people ?? 0), defaultValue: "{{formatted}} here" });
+  const houseEntry = (key: string, name: string, play: Omit<ActivityPlay, "hideIds" | "when">): ShelfEntry => {
+    const author: StoryAuthor = { address: key, username: null, displayName: name, avatarImageUrl: null };
+    return { author, own: false, following: false, seen: false, latestAt: null, items: [activityItem(author, key, null, null, { ...play, hideIds: [key], when: onNow })] };
+  };
+  const squareEntry = (now: NonNullable<typeof square>): ShelfEntry => {
+    const enter = t("square.enter", { defaultValue: "Walk in" });
+    return houseEntry(SQUARE_KEY, squareName, {
+      kind: "square", title: now.halls[0]?.title || null, detail: squareLine, share: "/square", house: { face: squarePicture() },
+      show: { type: "lobby", game: t("square.title", { defaultValue: "Town Hall Square" }), players: now.people, max: Infinity, cover: squarePicture(true), faces: facesOf(squareFaces), enter, seat: openSquare },
+      main: { label: enter, icon: "go", run: openSquare },
+    });
+  };
+  const placeEntry = ({ key, name, people: inside, max, faces, room }: (typeof places)[number]): ShelfEntry => {
+    const { cover, path } = roomPlace(room), enter = room.hqFloor ? t("hq.enter", "Enter HQ") : undefined;
+    return houseEntry(key, name, {
+      kind: "lobby", title: room.hqFloor ? null : room.name || null, detail: inside + "/" + max, share: path, house: { face: cover },
+      show: { type: "lobby", game: name, players: inside, max, cover, faces: facesOf(faces), enter, seat: () => { closeStoryViewer(); join(room); } },
+      main: { label: enter ?? t("stories.play.joinGame", { defaultValue: "Join game" }), icon: "game", run: () => { closeStoryViewer(); select(room.code); } },
+    });
+  };
   const people = new Map<string, { author: StoryAuthor; stories: StoryItem[]; activity: StoryItem[]; base?: ShelfEntry }>();
   const person = (author: StoryAuthor) => {
     const key = author.address.toLowerCase();
@@ -367,7 +398,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
     const author = authorOf(item.wallet, item.displayName || item.username, item.avatar, item.username);
     person(author).activity.push(activityItem(author, liveKey(item), null, item.cover, livePlay(item)));
   }
-  for (const room of lobbies) {
+  for (const room of alone) {
     const author = authorOf(room.hostAddress, room.host.replace(/^@/, ""), room.hostAvatar);
     const place = roomPlace(room), enter = room.hqFloor ? t("hq.enter", "Enter HQ") : undefined;
     person(author).activity.push(activityItem(author, "lobby:" + room.code, null, null, {
@@ -386,6 +417,8 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   const rowOrder = [
     ...(showMe && me ? [{ address: me, lead: "moment" }] : []),
     ...liveOne.map(item => ({ address: item.wallet, lead: liveKey(item) })),
+    ...(square ? [{ address: SQUARE_KEY, lead: SQUARE_KEY }] : []),
+    ...places.map(({ key }) => ({ address: key, lead: key })),
     ...lobbyOne.map(room => ({ address: room.hostAddress, lead: "lobby:" + room.code })),
     ...beforeTv.map(leadOf),
     ...(tv ? [{ address: tvId, lead: tvId }] : []),
@@ -393,11 +426,14 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   ];
   const playlist = rowOrder.flatMap(({ address, lead }) => {
     if (tv && address === tvId) return [tvEntry(tv)];
+    if (square && lead === SQUARE_KEY) return [squareEntry(square)];
+    const place = places.find(({ key }) => key === lead);
+    if (place) return [placeEntry(place)];
     const p = people.get(address.toLowerCase());
     return p ? [groupFor(p.author, p.stories, p.activity, p.base, lead)] : [];
   }).filter(entry => entry.items.length > 0);
   const openPlaylist = (address: string | null | undefined, fallback: () => void) => {
-    const index = playlist.findIndex(entry => entry.author.address === (address || "").toLowerCase());
+    const index = playlist.findIndex(entry => entry.author.address.toLowerCase() === (address || "").toLowerCase());
     if (index < 0) return fallback();
     openStoryViewer(playlist, index);
   };
@@ -445,6 +481,16 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
         {liveOne.map((item, index) => (
           <LiveTile key={liveKey(item)} item={item} plus={oneCircle && !holding && !showMe && index === 0} seen={item.kind === "stage" && viewed.has(liveKey(item))} single={single} onOpen={() => openPlaylist(item.wallet, viewing(liveKey(item), () => openLive(item)))}
             onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: viewing(liveKey(item), () => openLive(item)) } })} />
+        ))}
+        {square ? (
+          <PlaceTile kind="square" name={squareName} line={squareLine} faces={squareFaces} people={square.people} cover={squarePicture()} single={single}
+            onOpen={() => openPlaylist(SQUARE_KEY, openSquare)}
+            onMenu={() => setMenu({ target: { kind: "activity", ids: [SQUARE_KEY], open: viewing(SQUARE_KEY, openSquare) } })} />
+        ) : null}
+        {places.map(({ key, name, people: inside, max, faces, room }) => (
+          <PlaceTile key={key} kind="lobby" name={name} line={inside + "/" + max} faces={faces} people={inside} seen={viewed.has(key)} single={single}
+            onOpen={() => openPlaylist(key, viewing(key, () => select(room.code)))}
+            onMenu={() => setMenu({ target: { kind: "activity", ids: [key], open: viewing(key, () => select(room.code)) } })} />
         ))}
         {lobbyOne.map(room => (
           <Pill key={room.code} single={single} label={`${room.host}, ${roomPlace(room).name}, ${room.players}/${room.max}`}
@@ -513,9 +559,9 @@ function ShelfScroll({ single, createIndex, showCreate, ownFace, paused, childre
       bounces={false}
       overScrollMode="never"
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={[styles.row, single && styles.singleRow, snow && styles.snowRow]}
-      style={[styles.wrap, busy && styles.busyWrap, thinLine && styles.thinLineGap, snow && styles.snowWrap,
-        immersive && { marginTop: 6, marginBottom: IMMERSIVE_GAP_BELOW[viewMode] }]}
+      contentContainerStyle={[styles.row, single && styles.singleRow, snow && styles.snowRow, busy && styles.busyRow]}
+      style={[styles.wrap, busy && styles.busyWrap, thinLine && { marginBottom: busy ? -BUSY_FOOT : 0 }, snow && styles.snowWrap,
+        immersive && { marginTop: 6, marginBottom: IMMERSIVE_GAP_BELOW[viewMode] - (busy ? BUSY_FOOT : 0) }]}
     >
       {showCreate ? ownFace ?? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
       <PaintedTiles>{children}</PaintedTiles>
@@ -573,11 +619,13 @@ function OwnFace({ uri, name }: { uri: string | null; name: string }) {
   );
 }
 
-function Pill({ label, onPress, onMenu, children }: {
+function Pill({ label, onPress, onMenu, wide, children }: {
   label: string;
   onPress: () => void;
   onMenu: () => void;
   single?: boolean;
+  /** As wide as what is in it, for a place with many faces. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const c = usePillColors();
@@ -588,7 +636,7 @@ function Pill({ label, onPress, onMenu, children }: {
     <TouchableOpacity
       // The fill sits on an inner View: theme button material repaints a filled
       // pressable with its own corners, and these pills stay fully round.
-      style={avatarsOnly ? styles.avatarButton : styles.pillPress}
+      style={[avatarsOnly ? styles.avatarButton : styles.pillPress, wide && styles.wide]}
       activeOpacity={0.85}
       onPress={onPress}
       onLongPress={onMenu}
@@ -597,7 +645,7 @@ function Pill({ label, onPress, onMenu, children }: {
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      {avatarsOnly ? children : <View style={[styles.pill, { borderColor: c.line, backgroundColor: c.fill }]}>{children}</View>}
+      {avatarsOnly ? children : <View style={[styles.pill, wide && styles.widePill, { borderColor: c.line, backgroundColor: c.fill }]}>{children}</View>}
       {snow && !avatarsOnly ? <XmasSnowCap radius={PILL_RADIUS} /> : null}
     </TouchableOpacity>
   );
@@ -626,6 +674,60 @@ function PillFace({ children, seen: viewed, own, closeFriends, kind, plus }: { c
   );
   if (busy && kind && !tagsHidden) return <TaggedFace kind={kind} plus={plus}>{ringed}</TaggedFace>;
   return plus ? <MaskedView style={styles.tagged} maskElement={<PlusCutout size={PILL_H} />}>{ringed}</MaskedView> : ringed;
+}
+
+const faceUri = (face: PlaceFace) => (face.avatar ? getAvatarUrl(face.avatar, 96) ?? null : null);
+const facesOf = (faces: PlaceFace[]) => faces.map(face => faceUri(face) ?? "");
+/** How far apart the faces of a place are, for their size. */
+const APART = 0.64;
+
+/** One place with many people in it: up to three faces in one ring, then how many more. */
+function PlaceTile({ kind, name, line, faces, people, cover, seen, single, onOpen, onMenu }: {
+  kind: "square" | "lobby"; name: string; line: string; faces: PlaceFace[]; people: number;
+  /** Stands in when nobody inside can be shown. */
+  cover?: string;
+  seen?: boolean; single: boolean; onOpen: () => void; onMenu: () => void;
+}) {
+  const { t } = useTranslation();
+  const c = usePillColors();
+  const tag = useTagColors(kind);
+  const busy = React.useContext(AvatarsOnly);
+  const { tagsHidden } = useActivityShelfPreferences();
+  const painting = useIsPainting();
+  const up = faces.slice(0, PLACE_FACES);
+  const rest = Math.max(0, people - up.length);
+  const more = (up.length ? "+" : "") + formatCount(rest);
+  const count = Math.max(1, up.length) + (rest ? 1 : 0);
+  const size = busy ? BUSY_FACE : FACE_SIZE;
+  const outer = size + (busy ? 8 : 7);
+  const step = Math.round(size * APART);
+  const wide = outer + (count - 1) * step;
+  const face = { size, radius: size / 2 };
+  const ring = seen ? c.ringSeen : tag.fill;
+  const circles = (
+    <View style={styles.crowd}>
+      {up.length ? up.map((one, i) => <View key={one.address} style={i ? { marginStart: step - size } : undefined}><Avatar uri={faceUri(one)} {...face} name={one.name} /></View>)
+        : <Avatar uri={cover} {...face} name={name} />}
+      {rest > 0 ? (
+        <View style={[styles.more, { width: size, height: size, borderRadius: size / 2, marginStart: step - size, backgroundColor: tag.fill }]}>
+          <Text style={[styles.moreText, !busy && more.length > 4 && styles.moreLong, { color: tag.ink }]} numberOfLines={1} maxFontSizeMultiplier={1}>{"\u200E" + more}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+  const ringed = (
+    <View collapsable={false} style={[styles.ring, { width: wide, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, painting && styles.noRing]} pointerEvents="none">
+      {painting ? <EmptySeat size={outer} color={c.ink} light={c.light} /> : null}
+      <PaintedFace>{count > 1 ? <MaskedView style={{ width: wide - outer + size, height: size }} maskElement={<CrowdCutout count={count} size={size} step={step} gap={TAG_GAP} />}>{circles}</MaskedView> : circles}</PaintedFace>
+      {painting ? <PaintedLongRing size={outer} wide={wide} width={busy ? 2 : 1.5} color={ring} /> : null}
+    </View>
+  );
+  return (
+    <Pill wide single={single} label={`${name}, ${tagWord(kind, t)}, ${line}`} onPress={onOpen} onMenu={onMenu}>
+      {busy && !tagsHidden ? <TaggedFace kind={kind} wide={wide}>{ringed}</TaggedFace> : ringed}
+      <PillText kind={kind} wide name={<Text style={[styles.name, { color: c.ink }]} numberOfLines={1}>{name}</Text>} line={line} />
+    </Pill>
+  );
 }
 
 /** Time left until `at`. Ticks each second only in the last minute or two. */
@@ -657,7 +759,7 @@ const softFills = {
   event: ["hsl(28,63%,18%)", "hsl(24,60%,92%)"], replay: ["hsl(223,4%,25%)", "hsl(220,6%,91%)"],
 };
 
-function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode; line?: string; kind: ActivityKind; busy?: boolean; startsAt?: string }) {
+function PillText({ name, line, kind, busy, startsAt, wide }: { wide?: boolean; name: React.ReactNode; line?: string; kind: ActivityKind; busy?: boolean; startsAt?: string }) {
   const c = usePillColors();
   const { t } = useTranslation();
   const tag = useTagColors(kind);
@@ -667,7 +769,7 @@ function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode;
   if (avatarsOnly) return null;
   const detail = left ? t("stories.activity.inTime", { time: left, defaultValue: "in {{time}}" }) : line;
   return (
-    <View style={styles.text} pointerEvents="none">
+    <View style={[styles.text, wide && styles.wideText]} pointerEvents="none">
       {painting ? <EmptyLines color={c.ink} light={c.light} style={styles.wordsSeat} /> : null}
       <PaintedWords style={styles.nameRow}>
         {name}
@@ -687,22 +789,22 @@ function PillText({ name, line, kind, busy, startsAt }: { name: React.ReactNode;
 /** Tag widths by word, so a face is cut to the right size from its first frame. */
 const tagWidths = new Map<string, number>();
 const TAG_GAP = 2;
-/** Faces only: the same word on the face, scheduled or not. The face and its
+/** Faces only: a short word for it on the face, scheduled or not. The face and its
     ring are cut out around the tag, so the theme shows between them. */
-function TaggedFace({ kind, plus, children }: { kind: ActivityKind; plus?: boolean; children: React.ReactElement }) {
-  const { t } = useTranslation();
+function TaggedFace({ kind, plus, wide = PILL_H, children }: { kind: ActivityKind; wide?: number; plus?: boolean; children: React.ReactElement }) {
+  const { i18n } = useTranslation();
   const tag = useTagColors(kind);
-  const word = tagWord(kind, t);
+  const word = shortTag(kind, i18n?.language);
   const [, redraw] = useState(0);
   const width = tagWidths.get(word) ?? 10 + word.length * 6;
   return (
-    <View style={styles.tagged} pointerEvents="none">
-      <MaskedView style={styles.tagged} maskElement={<PaintedCutout size={PILL_H} tagWidth={width} tagHeight={15} gap={TAG_GAP} plus={plus} />}>
+    <View style={[styles.tagged, { width: wide }]} pointerEvents="none">
+      <MaskedView style={[styles.tagged, { width: wide }]} maskElement={<PaintedCutout size={PILL_H} wide={wide} tagWidth={width} tagHeight={15} gap={TAG_GAP} plus={plus} />}>
         {children}
       </MaskedView>
       <PaintedTag style={styles.faceTagSeat}>
         <View
-          style={[styles.tag, { backgroundColor: tag.fill }]}
+          style={[styles.tag, styles.faceTag, { backgroundColor: tag.fill }]}
           onLayout={event => {
             const measured = event.nativeEvent.layout.width;
             if (Math.abs((tagWidths.get(word) ?? 0) - measured) < 0.5) return;
@@ -855,9 +957,11 @@ function PersonTile({ entry, seen, single, onOpen, onMenu }: { entry: ShelfEntry
 // 20pt of its own space, a list row with 4pt and a grid row with none.
 const IMMERSIVE_GAP_BELOW: Record<FeedViewMode, number> = { posts: -8, list: 8, grid: 12 };
 
+/** Room inside the row for the tags that hang under the faces. Taken off the gap below, so the feed stays put. */
+const BUSY_FOOT = 4;
+
 const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
-  thinLineGap: { marginBottom: 0 },
   createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   // The row scrolls sideways, so it clips: leave the snow on the pills its room,
@@ -867,8 +971,17 @@ const styles = StyleSheet.create({
   singleRow: { width: "100%" },
   avatarButton: { width: 52, height: PILL_H, alignItems: "center", justifyContent: "center" },
   // Bigger faces fill the row, so the space above and below is set evenly here.
-  busyWrap: { marginTop: 9, marginBottom: 9 },
+  busyWrap: { marginTop: 9, marginBottom: 9 - BUSY_FOOT },
+  busyRow: { paddingBottom: 2 + BUSY_FOOT },
   pillPress: { flexGrow: 0, width: 176, height: PILL_H, borderRadius: PILL_RADIUS },
+  // As wide as the faces and words in it.
+  wide: { width: "auto" },
+  widePill: { width: "auto", paddingEnd: 14 },
+  wideText: { flexGrow: 0, flexShrink: 1, flexBasis: "auto", maxWidth: 132 },
+  crowd: { flexDirection: "row" },
+  more: { alignItems: "center", justifyContent: "center" },
+  moreText: { fontSize: 12, lineHeight: 15, fontWeight: "800", fontVariant: ["tabular-nums"], includeFontPadding: false },
+  moreLong: { fontSize: 10 },
   pill: {
     flexGrow: 0,
     width: 176,
@@ -889,8 +1002,10 @@ const styles = StyleSheet.create({
   lineRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   tag: { flexShrink: 0, height: 15, paddingHorizontal: 5, borderRadius: 7.5, justifyContent: "center" },
   tagText: { fontSize: 10, lineHeight: 13, fontWeight: "800", includeFontPadding: false },
-  // Inside the row's height, so the scroll view never clips it.
-  faceTagSeat: { position: "absolute", left: -6, right: -6, bottom: 0, alignItems: "center" },
+  // Off the foot of the ring, in the room busyRow leaves, so the scroll view never clips it.
+  faceTagSeat: { position: "absolute", left: -6, right: -6, bottom: TAG_MIDDLE - 7.5, alignItems: "center" },
+  // The words all fit. Should a font draw one wider, it still never meets the next.
+  faceTag: { maxWidth: 56 },
   tagged: { width: PILL_H, height: PILL_H, alignItems: "center", justifyContent: "center" },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },
   name: { flexShrink: 1, fontSize: 13.5, fontWeight: "700" },

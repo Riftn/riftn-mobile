@@ -1,6 +1,7 @@
-import { hqRooms, publicLobbies, roomPlace } from '../../hooks/useGameLobbies';
+import { hqRooms, publicLobbies, roomPlace, shownFaces } from '../../hooks/useGameLobbies';
 
-jest.mock('../../libs/blocked-authors', () => ({}));
+jest.mock('../../libs/blocked-authors', () => ({ isAuthorBlocked: (address: string) => address === 'rude' }));
+jest.mock('../../libs/muted-authors', () => ({ isAuthorMuted: (address: string) => address === 'loud' }));
 jest.mock('../../hooks/useKidsModeLock', () => ({}));
 jest.mock('../../config/arcade-games', () => ({}));
 
@@ -18,4 +19,10 @@ it('lists each person in HQ as their own way in, all to the same floor', () => {
   const rooms = hqRooms({ lobbies: [room, { ...room, host: '@mira', hostAddress: '0xMira' }] });
   expect(rooms.map(({ code, hqFloor }) => [code, hqFloor])).toEqual([['ABCDEF-0xkai', 'ABCDEF'], ['ABCDEF-0xmira', 'ABCDEF']]);
   expect(rooms.concat(room).map(entry => roomPlace(entry).name)).toEqual(['Riftn HQ', 'Riftn HQ', 'Chartopia']);
+});
+
+it('leaves blocked and muted people out of the faces', () => {
+  const faces = ['kai', 'rude', 'loud', 'mira'].map(address => ({ address, name: address, avatar: null }));
+  expect(shownFaces(faces).map(face => face.address)).toEqual(['kai', 'mira']);
+  expect(shownFaces()).toEqual([]);
 });

@@ -4,10 +4,18 @@ const shape = require("../../libs/jsx/shape") as { isSquaring: () => boolean };
 export const isSquaring = () => shape.isSquaring();
 
 /** A square frame drawn from the middle of its top edge, clockwise. */
-export function squareFrame(size: number, width: number) {
+export function squareFrame(size: number, width: number, wide = size) {
   const near = width / 2;
   const far = size - near;
-  return `M${size / 2} ${near}H${far}V${far}H${near}V${near}H${size / 2}`;
+  return `M${wide / 2} ${near}H${wide - near}V${far}H${near}V${near}H${wide / 2}`;
+}
+
+/** The same round many faces: straight along the top and the foot, round at both ends. */
+export function longFrame(size: number, width: number, wide: number) {
+  const near = width / 2;
+  const far = size - near;
+  const r = (size - width) / 2;
+  return `M${wide / 2} ${near}H${wide - size / 2}A${r} ${r} 0 0 1 ${wide - size / 2} ${far}H${size / 2}A${r} ${r} 0 0 1 ${size / 2} ${near}H${wide / 2}`;
 }
 
 /** Where a brush is after going `done` (0 to 1) of the way round that frame, from its start. */

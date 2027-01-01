@@ -3,7 +3,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { Platform } from "react-native";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import StoriesHost from "../../components/Stories/StoriesHost";
-import { closeStoryViewer, openStoryViewer } from "../../store/stories.store";
+import { closeSquare, closeStoryViewer, openSquare, openStoryViewer } from "../../store/stories.store";
 import { setProfileSheetCloser } from "../../libs/deeplink.events";
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
@@ -21,6 +21,8 @@ jest.mock("@react-navigation/native", () => ({
   StackActions: { pop: () => ({ type: "POP" }) },
 }));
 jest.mock("../../components/ui/DarkPageModal", () => () => null);
+const mockSquare = jest.fn(() => null);
+jest.mock("../../components/Stages/SquareDoor", () => ({ SquareWorld: () => mockSquare() }));
 jest.mock("../../components/Stories/StoryCreator", () => () => null);
 
 const entry = (id: string) => [{ author: { address: id }, items: [{ id }] }] as any;
@@ -92,5 +94,24 @@ it("closes a profile sheet before the viewer opens, so the story is not behind i
   await act(async () => { await jest.advanceTimersByTimeAsync(0); });
   expect(order).toEqual(["sheet", "viewer"]);
   setProfileSheetCloser(null);
+  act(() => tree.unmount());
+});
+
+it("opens the square once the Moments it was entered from have left", async () => {
+  Platform.OS = "ios";
+  const nav = makeNav();
+  let tree!: ReactTestRenderer;
+  const settle = (ms = 0) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+  act(() => { tree = create(<NavigationContainerRefContext.Provider value={nav as any}><StoriesHost /></NavigationContainerRefContext.Provider>); });
+  openStoryViewer(entry("square"), 0);
+  await settle();
+  openSquare();
+  await settle(100);
+  expect(nav.dispatch).toHaveBeenCalledTimes(1);
+  expect(mockSquare).not.toHaveBeenCalled();
+  await settle(600);
+  expect(mockSquare).toHaveBeenCalled();
+  closeSquare();
+  await settle();
   act(() => tree.unmount());
 });

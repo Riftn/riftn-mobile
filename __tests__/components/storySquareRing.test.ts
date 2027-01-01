@@ -1,4 +1,4 @@
-import { alongSquare, isSquaring, squareFrame } from "../../components/Stories/squareFrame";
+import { alongSquare, isSquaring, longFrame, squareFrame } from "../../components/Stories/squareFrame";
 
 const { setThemePass } = require("../../libs/jsx/shape");
 
@@ -13,6 +13,11 @@ describe("the stories ring on square themes", () => {
 
   it("starts in the middle of the top edge and closes there", () => {
     expect(squareFrame(48, 2)).toBe("M24 1H47V47H1V1H24");
+  });
+
+  it("goes round many faces, square or with round ends", () => {
+    expect(squareFrame(48, 2, 100)).toBe("M50 1H99V47H1V1H50");
+    expect(longFrame(48, 2, 100)).toBe("M50 1H76A23 23 0 0 1 76 47H24A23 23 0 0 1 24 1H50");
   });
 
   it("walks the brush clockwise round the frame and back to its start", () => {

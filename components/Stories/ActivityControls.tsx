@@ -341,13 +341,14 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
   const seats = Math.min(MAX_SEATS, Math.max(1, show.max));
   const taken = Math.min(seats, show.players);
   const full = show.players >= show.max;
+  const seated = (i: number) => show.faces ? show.faces[i] : i === 0 && face ? face : undefined;
   return (
     <>
-      <View style={[footStyles.bar, !full && styles.seats]} accessible accessibilityLabel={t("stories.do.seats", { n: show.players, max: show.max, defaultValue: "{{n}} of {{max}}" })}>
+      <View style={[footStyles.bar, !full && styles.seats]} accessible accessibilityLabel={Number.isFinite(show.max) ? t("stories.do.seats", { n: show.players, max: show.max, defaultValue: "{{n}} of {{max}}" }) : play.detail ?? undefined}>
         <BarGlass />
         {full ? <Text style={footStyles.barText} numberOfLines={1}>{t("stories.do.lobbyFull", { defaultValue: "Lobby full" })}</Text> : Array.from({ length: seats }, (_, i) => (
           <View key={i} style={[styles.seat, i < taken && styles.seatTaken]}>
-            {i === 0 && taken > 0 && face ? <Image source={{ uri: face }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            {i < taken && seated(i) ? <Image source={{ uri: seated(i) }} style={StyleSheet.absoluteFill} contentFit="cover" />
               : i < taken ? <Icon name="User" size={18} color={WHITE} /> : null}
           </View>
         ))}

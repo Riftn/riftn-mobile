@@ -2,10 +2,10 @@
     round each ring, the face comes up inside it, the word tag lands last.
     Same timing as web (stories.css). */
 import React, { createContext, useContext, useEffect, useId, useState } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { I18nManager, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { cancelAnimation, Easing, ReduceMotion, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
-import { alongSquare, isSquaring, squareFrame } from "./squareFrame";
+import { alongSquare, isSquaring, longFrame, squareFrame } from "./squareFrame";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -178,6 +178,49 @@ export function PaintedRing({ size, width, color }: { size: number; width: numbe
   );
 }
 
+/** The ring of a place, drawn round all of its faces, without the brush tip. */
+export function PaintedLongRing({ size, wide, width, color }: { size: number; wide: number; width: number; color: string }) {
+  const { clock, at } = useTile();
+  const squared = isSquaring();
+  const length = 2 * (wide - size) + (squared ? 4 : Math.PI) * (size - width);
+  const line = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - travel(part(clock.value, at, 0, 640))) }));
+  return (
+    <View style={[styles.ring, { left: 0, top: 0, width: wide, height: size }]} pointerEvents="none">
+      <Svg width={wide} height={size}>
+        <AnimatedPath d={squared ? squareFrame(size, width, wide) : longFrame(size, width, wide)} fill="none" stroke={color} strokeWidth={width} strokeDasharray={[length, length]} animatedProps={line} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Each face of a place is cut out around the next one, so the theme shows between them. `step` is how far apart
+    they are, `mirror` starts from the right. */
+export function crowdCutout(count: number, size: number, step: number, gap: number, squared: boolean, mirror = false) {
+  const wide = size + (count - 1) * step;
+  const middle = size / 2;
+  const r = middle + gap;
+  const at = (x: number) => (mirror ? wide - x : x);
+  const [back, round] = mirror ? [1, 0] : [0, 1];
+  let shape = `M0 ${-gap}H${wide}V${size + gap}H0Z`;
+  for (let next = 1; next < count; next += 1) {
+    const left = next * step;
+    const x = left + middle;
+    shape += squared
+      ? `M${at(left - gap)} ${-gap}H${at(left)}V${size + gap}H${at(left - gap)}Z`
+      : `M${at(x)} ${middle - r}A${r} ${r} 0 0 ${back} ${at(x)} ${middle + r}V${size}A${middle} ${middle} 0 0 ${round} ${at(x)} 0Z`;
+  }
+  return shape;
+}
+
+export function CrowdCutout({ count, size, step, gap }: { count: number; size: number; step: number; gap: number }) {
+  const wide = size + (count - 1) * step;
+  return (
+    <Svg width={wide} height={size}>
+      <Path d={crowdCutout(count, size, step, gap, isSquaring(), I18nManager.isRTL)} fill="#000" fillRule="evenodd" />
+    </Svg>
+  );
+}
+
 /** The word tag lands on the face. */
 export function PaintedTag({ children, style }: React.PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   const { clock, at } = useTile();
@@ -188,15 +231,17 @@ export function PaintedTag({ children, style }: React.PropsWithChildren<{ style?
   return <Animated.View style={[style, landing]}>{children}</Animated.View>;
 }
 
+/** Every tag hangs the same 4pt under its ring: its middle, up from the ring's foot. */
+export const TAG_MIDDLE = 4;
 /** The tile's square with a rounded slot for the tag taken out of its bottom
     edge. The slot opens as the tag lands. */
-export function PaintedCutout({ size, tagWidth, tagHeight, gap, plus = false }: { size: number; tagWidth: number; tagHeight: number; gap: number; plus?: boolean }) {
+export function PaintedCutout({ size, wide = size, tagWidth, tagHeight, gap, plus = false }: { size: number; /** Longer than it is high, for a place with many faces. */ wide?: number; tagWidth: number; tagHeight: number; gap: number; plus?: boolean }) {
   const { clock, at } = useTile();
   const hole = plus ? plusHole(size, PLUS / 2) : "";
-  const shape = useAnimatedProps(() => ({ d: tagCutout(size, tagWidth, tagHeight, gap, arrive(part(clock.value, at, 470, 280))) + hole }));
+  const shape = useAnimatedProps(() => ({ d: tagCutout(size, wide, tagWidth, tagHeight, gap, arrive(part(clock.value, at, 470, 280))) + hole }));
   return (
-    <Svg width={size} height={size}>
-      <AnimatedPath d={tagCutout(size, tagWidth, tagHeight, gap, 1) + hole} fill="#000" fillRule="evenodd" animatedProps={shape} />
+    <Svg width={wide} height={size}>
+      <AnimatedPath d={tagCutout(size, wide, tagWidth, tagHeight, gap, 1) + hole} fill="#000" fillRule="evenodd" animatedProps={shape} />
     </Svg>
   );
 }
@@ -219,15 +264,15 @@ export function PlusCutout({ size, bottom }: { size: number; bottom?: boolean })
   );
 }
 
-function tagCutout(size: number, tagWidth: number, tagHeight: number, gap: number, open: number) {
+function tagCutout(size: number, wide: number, tagWidth: number, tagHeight: number, gap: number, open: number) {
   "worklet";
-  const square = `M0 0H${size}V${size}H0Z`;
+  const square = `M0 0H${wide}V${size}H0Z`;
   if (open <= 0) return square;
   const r = (tagHeight / 2 + gap) * open;
-  const middle = size - tagHeight / 2;
+  const middle = size - TAG_MIDDLE;
   const half = (tagWidth / 2 + gap) * open;
-  const left = size / 2 - half + r;
-  const right = size / 2 + half - r;
+  const left = wide / 2 - half + r;
+  const right = wide / 2 + half - r;
   return `${square}M${left} ${middle - r}H${right}A${r} ${r} 0 0 1 ${right} ${middle + r}H${left}A${r} ${r} 0 0 1 ${left} ${middle - r}Z`;
 }
 

@@ -1,9 +1,13 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Socket } from 'socket.io-client';
 import { isAuthorBlocked, useBlockedAuthorsVersion } from '../libs/blocked-authors';
+import { isAuthorMuted } from '../libs/muted-authors';
 import { AppState } from 'react-native';
 import { getArcadeGame } from '../config/arcade-games';
 import { useKidsModeLock } from './useKidsModeLock';
+
+/** Someone who may be shown, with their picture. */
+export type PlaceFace = { address: string; name: string; avatar: string | null };
 
 export type GameLobby = {
   code: string;
@@ -13,6 +17,8 @@ export type GameLobby = {
   hostAvatar: string | null;
   players: number;
   max: number;
+  /** Who is in, the host first. Missing from an older server. */
+  faces?: PlaceFace[];
   /** Set when the room is a floor of Riftn HQ: the floor to walk into. */
   hqFloor?: string;
 };
@@ -124,11 +130,16 @@ export function useGameLobbiesLoading() {
   return useSyncExternalStore(show ? subscribe : disabled, show ? getLoading : never, never);
 }
 
+/** Everyone but the people the reader blocked or muted. */
+export const shownFaces = (faces?: PlaceFace[]) => (Array.isArray(faces) ? faces : [])
+  .filter(face => typeof face?.address === 'string' && !!face.address && !isAuthorBlocked(face.address) && !isAuthorMuted(face.address));
+
 export function useGameLobbies(enabled = true) {
   const kidsMode = useKidsModeLock();
   const show = enabled && !kidsMode && !!getArcadeGame('trenchstar');
   const blocked = useBlockedAuthorsVersion();
   const rooms = useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `blocked` changes when the block list does
-  return useMemo(() => rooms.filter(room => !isAuthorBlocked(room.hostAddress)), [rooms, blocked]);
+  return useMemo(() => rooms.filter(room => !isAuthorBlocked(room.hostAddress))
+    .map(room => room.faces ? { ...room, faces: shownFaces(room.faces) } : room), [rooms, blocked]);
 }

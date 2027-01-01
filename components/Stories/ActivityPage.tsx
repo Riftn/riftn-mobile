@@ -199,7 +199,9 @@ function StageSlide({ spaceId, play, face, onReady }: { spaceId: string; play: A
 
 function LobbySlide({ show, play, onReady }: { show: Extract<ActivityShow, { type: "lobby" }>; play: ActivityPlay; onReady: () => void }) {
   const { t } = useTranslation();
-  const inside = t("stories.do.inside", { n: formatCount(show.players), max: show.max, defaultValue: "{{n}} of {{max}} inside" });
+  const inside = Number.isFinite(show.max)
+    ? t("stories.do.inside", { n: formatCount(show.players), max: show.max, defaultValue: "{{n}} of {{max}} inside" })
+    : t("liveViewer.hereCount", { formatted: formatCount(show.players), defaultValue: "{{formatted}} here" });
   return (
     <>
       <Image source={{ uri: show.cover }} style={StyleSheet.absoluteFill} contentFit="cover" onLoad={onReady} onError={onReady} />
