@@ -82,7 +82,7 @@ const OPAQUE_BLACK = Float32Array.of(0, 0, 0, 1);
 
 /* ─── Gradients ────────────────────────────────────────────────────────── */
 
-class SkGrad implements Grad {
+export class SkGrad implements Grad {
   private stops: [number, string][] = [];
   // Built on the first fill and kept until the stops change: one gradient is
   // often used for many fills in a frame.
@@ -91,6 +91,10 @@ class SkGrad implements Grad {
   addColorStop(offset: number, color: string) {
     this.stops.push([offset, color]);
     this.built = null;
+  }
+  /** The first stop's colour. */
+  first(): string {
+    return this.stops[0]?.[1] ?? "rgba(0,0,0,0)";
   }
   shader(): SkShader {
     if (this.built) return this.built;
@@ -115,9 +119,9 @@ interface DrawState {
 }
 
 export class SkiaCtx2D implements Ctx2D {
-  private path: SkPath = Skia.Path.Make();
-  private open = false;
-  private st: DrawState = {
+  protected path: SkPath = Skia.Path.Make();
+  protected open = false;
+  protected st: DrawState = {
     fillStyle: "#000",
     strokeStyle: "#000",
     lineWidth: 1,
@@ -125,10 +129,10 @@ export class SkiaCtx2D implements Ctx2D {
     globalAlpha: 1,
     globalCompositeOperation: "source-over",
   };
-  private stack: DrawState[] = [];
-  private paint: SkPaint = Skia.Paint();
+  protected stack: DrawState[] = [];
+  protected paint: SkPaint = Skia.Paint();
 
-  constructor(private canvas: SkCanvas) {}
+  constructor(protected canvas: SkCanvas) {}
 
   get fillStyle() { return this.st.fillStyle; }
   set fillStyle(v: unknown) { this.st.fillStyle = v; }
@@ -214,7 +218,7 @@ export class SkiaCtx2D implements Ctx2D {
     this.open = true;
   }
 
-  private setup(style: unknown, stroke: boolean): SkPaint {
+  protected setup(style: unknown, stroke: boolean): SkPaint {
     const p = this.paint;
     p.setAntiAlias(true);
     p.setShader(null);

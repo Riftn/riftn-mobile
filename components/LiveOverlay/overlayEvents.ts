@@ -28,7 +28,10 @@ export type LiveRoomEvent =
     }
   | { type: "follow" | "share" | "join"; user: RoomUser }
   | { type: "subscribe"; user: RoomUser; planName?: string }
+  | { type: "giftSub"; user: RoomUser; count: number; recipients: RoomUser[]; planName?: string }
   | { type: "viewers"; count: number }
+  /** Who just came in, for entrances. Only people who switched being announced on, and never an amount. */
+  | { type: "arrivals"; people: Array<{ user: RoomUser; subscriber: boolean; supporter: boolean; level: number }>; more: number }
   | { type: "reaction"; reactionType: string; user: RoomUser };
 
 /**

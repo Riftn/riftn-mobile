@@ -85,10 +85,28 @@ export function bindRoomEvents(on: On, streamId: string, publish: (event: LiveRo
   bind(LivestreamEvents.Subscribe, (payload) => {
     if (mine(payload)) publish({ type: "subscribe", user: roomUser(payload?.user), planName: payload?.planName || undefined });
   });
+  bind(LivestreamEvents.GiftSub, (payload) => {
+    if (!mine(payload)) return;
+    publish({
+      type: "giftSub",
+      user: roomUser(payload?.user),
+      count: Math.max(1, Math.floor(Number(payload?.count) || 1)),
+      recipients: Array.isArray(payload?.recipients) ? payload.recipients.slice(0, 10).map(roomUser) : [],
+      planName: payload?.planName || undefined,
+    });
+  });
   bind(LivestreamEvents.JoinStream, (payload) => {
     if (!mine(payload)) return;
     if (payload?.user?.address) publish({ type: "join", user: roomUser(payload.user) });
     if (typeof payload?.viewerCount === "number") publish({ type: "viewers", count: payload.viewerCount });
+  });
+  bind(LivestreamEvents.Arrivals, (payload) => {
+    if (!mine(payload) || !Array.isArray(payload?.people)) return;
+    const people = payload.people
+      .slice(0, 40)
+      .filter((p: any) => p?.user?.address)
+      .map((p: any) => ({ user: roomUser(p.user), subscriber: p.subscriber === true, supporter: p.supporter === true, level: Math.max(0, Math.floor(Number(p.level) || 0)) }));
+    if (people.length) publish({ type: "arrivals", people, more: Math.max(0, Math.floor(Number(payload.more) || 0)) });
   });
   const onCount = (payload: any) => {
     if (mine(payload) && typeof payload?.viewerCount === "number") publish({ type: "viewers", count: payload.viewerCount });

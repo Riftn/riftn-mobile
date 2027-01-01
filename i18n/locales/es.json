@@ -18819,6 +18819,72 @@
     "lighter": "Vídeo más ligero (ahorra datos)"
   },
   "liveOverlay": {
+    "fx": {
+      "streamEffects": "Efectos del directo",
+      "gift": "Regalo",
+      "andMore_one": "{{name}} y {{n}} más",
+      "andMore_other": "{{name}} y {{n}} más",
+      "viewer": "Un espectador",
+      "firstSpot": "El primer puesto está libre",
+      "waiting": "Esperando al primero",
+      "hype": "Tren del hype",
+      "votes_one": "{{n}} voto",
+      "votes_other": "{{n}} votos",
+      "closed": "Cerrada",
+      "did": {
+        "tip": "envió {{amount}} {{tokens}}",
+        "follow": "empezó a seguir",
+        "share": "compartió el directo",
+        "subscribe": "se suscribió",
+        "giftSub_one": "regaló {{n}} suscripción",
+        "giftSub_other": "regaló {{n}} suscripciones"
+      },
+      "goal": {
+        "tips": "Meta de regalos",
+        "followers": "Meta de seguidores"
+      },
+      "tier": {
+        "subscriber": "Llegó un suscriptor",
+        "supporter": "Volvió un seguidor fiel",
+        "vip": "Llegó un VIP",
+        "level": "Llegó un espectador fiel"
+      },
+      "game": {
+        "vote": "Vota ya",
+        "hitsLeft_one": "Queda {{n}} golpe",
+        "hitsLeft_other": "Quedan {{n}} golpes",
+        "bossDown": "Jefe derrotado",
+        "bossAway": "El jefe escapó",
+        "locked": "Predicciones cerradas",
+        "right_one": "{{n}} acertó",
+        "right_other": "{{n}} acertaron",
+        "dropping": "Cayendo",
+        "noVotes": "Sin votos esta vez",
+        "draw": "Empate",
+        "wins": "Gana {{name}}",
+        "king": "Rey del directo",
+        "behind_one": "{{name}} está a {{n}} punto",
+        "behind_other": "{{name}} está a {{n}} puntos"
+      },
+      "scene": {
+        "starting": "Empezamos pronto",
+        "anyMoment": "En cualquier momento",
+        "here": "Ya están aquí",
+        "chat": "Chat",
+        "sayHi": "Saluda en el chat",
+        "gameplay": "Jugando ahora",
+        "interview": "En conversación",
+        "intermission": "Intermedio",
+        "soon": "Pronto",
+        "brb": "Vuelvo enseguida",
+        "away": "Ausente desde hace {{time}}",
+        "ending": "Gracias por ver",
+        "liveFor": "En directo {{time}}",
+        "thanks": "Gracias"
+      },
+      "announceMe": "Anunciarme cuando entro en un directo",
+      "announceMeInfo": "Un directo puede saludarte por tu nombre y mostrar si estás suscrito, si lo apoyaste antes o si eres fiel. Nunca se muestran cantidades."
+    },
     "eyebrow": {
       "follow": "Nuevo seguidor",
       "subscribe": "Nuevo suscriptor",
@@ -18863,6 +18929,369 @@
     "tipJar": "Tarro de regalo"
   },
   "liveStudio": {
+    "fx": {
+      "whichEffect": "Efecto",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "safeAreas": "Zonas seguras",
+      "covered": "Los botones del reproductor pueden tapar este widget.",
+      "newer": "Tus packs y escenas se hicieron en un Riftn más nuevo. Actualiza la app para editarlos.",
+      "forward": "Traer adelante",
+      "back": "Enviar atrás",
+      "tryIt": "Vista previa",
+      "stopPreview": "Cerrar vista previa",
+      "notKept": "Se guardó el diseño, pero no los packs ni los efectos. Quédate en esta pantalla e inténtalo de nuevo.",
+      "whichRule": "Regla",
+      "anyRule": "Cualquier regla",
+      "min": {
+        "tip": "Propina mínima (tokens)",
+        "goal": "Meta alcanzada (%)",
+        "hype": "Nivel del tren del hype"
+      },
+      "moments": {
+        "tip": "Llega una propina",
+        "follow": "Alguien te sigue",
+        "subscribe": "Alguien se suscribe",
+        "giftSub": "Alguien regala suscripciones",
+        "share": "Alguien comparte el directo",
+        "goal": "Se alcanza una meta",
+        "hype": "El tren del hype sube de nivel",
+        "rule": "Se activa una regla"
+      },
+      "sample": {
+        "a": "Mira Okafor",
+        "b": "Sam",
+        "c": "Theo Lindqvist-Marchetti"
+      },
+      "packs": {
+        "title": "Packs",
+        "one": "Pack",
+        "forAll": "Elige uno para todos los widgets o selecciona antes un widget.",
+        "forOne": "Para {{widget}}",
+        "none": "Quitar el pack",
+        "mine": "Tus packs",
+        "name": "Nombre del pack",
+        "save": "Guardar como pack",
+        "import": "Añadir un archivo de pack",
+        "export": "Descargar",
+        "limit": "Puedes guardar {{count}} packs. Borra uno antes.",
+        "problems": {
+          "size": "Ese archivo es demasiado grande para un pack.",
+          "format": "Eso no es un pack de Riftn.",
+          "newer": "Ese pack necesita un Riftn más nuevo. Actualiza la app e inténtalo de nuevo."
+        },
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Tuyos",
+          "community": "Comunidad"
+        },
+        "noneYet": "Pon un pack en un widget, cámbialo y guárdalo aquí.",
+        "keep": "Guardar cambios en {{name}}",
+        "all": "Ver todos los packs",
+        "fewer": "Ver menos",
+        "sendFile": "Enviar como archivo"
+      },
+      "look": {
+        "title": "Movimiento y aspecto",
+        "play": "Reproducir",
+        "enter": "Entrada",
+        "enterMs": "Duración de la entrada",
+        "exit": "Salida",
+        "exitMs": "Duración de la salida",
+        "ease": "Aceleración",
+        "power": "Fuerza",
+        "particles": "Partículas",
+        "density": "Cantidad",
+        "font": "Tipografía",
+        "plate": "Fondo",
+        "opacity": "Opacidad",
+        "scale": "Tamaño",
+        "shiftX": "Mover en horizontal",
+        "shiftY": "Mover en vertical",
+        "volume": "Volumen",
+        "noSound": "Sin sonido",
+        "picture": "Tu imagen",
+        "seconds": "{{n}} s",
+        "reset": "Volver al aspecto del pack",
+        "clipNote": "Este clip no se verá en la app del móvil. Añádelo de nuevo para arreglarlo."
+      },
+      "moves": {
+        "fade": "Fundido",
+        "rise": "Subir",
+        "slide": "Deslizar",
+        "drop": "Caer",
+        "zoom": "Zoom",
+        "shutter": "Persiana",
+        "unfold": "Desplegar",
+        "brush": "Pincelada",
+        "slice": "Cortes",
+        "swing": "Balanceo",
+        "steps": "Pasos",
+        "pulse": "Pulso"
+      },
+      "eases": {
+        "smooth": "Suave",
+        "soft": "Delicada",
+        "snap": "Rápida",
+        "spring": "Elástica",
+        "steady": "Constante",
+        "stepped": "Escalonada"
+      },
+      "particles": {
+        "none": "Ninguna",
+        "dust": "Polvo",
+        "pixels": "Píxeles",
+        "sparks": "Chispas",
+        "snow": "Nieve",
+        "petals": "Pétalos",
+        "streaks": "Estelas",
+        "ink": "Tinta",
+        "bubbles": "Burbujas",
+        "confetti": "Confeti"
+      },
+      "upload": {
+        "picture": "Añade un PNG, WebP, GIF o WebM",
+        "sound": "Añade tu propio sonido",
+        "ownSound": "Tu sonido",
+        "swap": "Elegir otro archivo",
+        "busy": "Subiendo",
+        "remove": "Quitar el archivo",
+        "type": "Los overlays no admiten ese tipo de archivo.",
+        "kind": "Ese archivo no va aquí. Elige una imagen para imágenes y un sonido para sonidos.",
+        "size": "Ese archivo es demasiado grande. Prueba con uno más pequeño.",
+        "dimensions": "Esa imagen es demasiado grande. Mantén cada lado por debajo de 1920 píxeles.",
+        "frames": "Esa animación tiene demasiados fotogramas.",
+        "length": "Ese archivo dura demasiado.",
+        "damaged": "Ese archivo no se puede abrir. Prueba con otro.",
+        "failed": "La subida se detuvo. Inténtalo de nuevo."
+      },
+      "show": {
+        "title": "El show",
+        "scenes": "Escenas",
+        "effects": "Efectos",
+        "entrances": "Entradas",
+        "sequences": "Secuencias"
+      },
+      "scenes": {
+        "starting": "Empezamos pronto",
+        "chat": "Chat",
+        "gameplay": "Juego",
+        "interview": "Entrevista",
+        "intermission": "Intermedio",
+        "brb": "Vuelvo enseguida",
+        "ending": "Final",
+        "onAir": "En tu directo",
+        "putOn": "Mostrar en mi directo",
+        "takeOff": "Quitar de mi directo",
+        "minutes": "Cuenta atrás (minutos)",
+        "move": "Transición",
+        "guests": "Nombres, uno por línea",
+        "schedule": "Lo que viene, uno por línea"
+      },
+      "sceneMoves": {
+        "fade": "Fundido",
+        "wipe": "Barrido",
+        "iris": "Iris",
+        "blinds": "Persianas"
+      },
+      "effects": {
+        "freeze": "Congelar",
+        "shatter": "Romper",
+        "lightning": "Relámpago",
+        "distortion": "Distorsión",
+        "snow": "Nieve",
+        "fireworks": "Fuegos artificiales",
+        "emotes": "Lluvia de emotes",
+        "spotlight": "Foco",
+        "shake": "Sacudida",
+        "stars": "Estrellas fugaces",
+        "on": "Efectos activados",
+        "protect": "Dejar una zona sin efectos",
+        "play": "Reproducir",
+        "fire": "Lanzar {{name}} en mi directo",
+        "add": "Añadir un efecto automático",
+        "remove": "Quitar este efecto"
+      },
+      "arrivals": {
+        "on": "Recibir con una entrada",
+        "subscriber": "Suscriptores",
+        "supporter": "Seguidores que vuelven",
+        "vip": "VIP",
+        "level": "Espectadores fieles",
+        "vips": "Usuarios VIP, uno por línea",
+        "minPoints": "Puntos de fidelidad necesarios",
+        "cooldown": "Espera por persona (minutos)",
+        "group": "Agrupar llegadas en (segundos)",
+        "consent": "Solo se recibe como suscriptor, seguidor o fiel a quien eligió ser anunciado. A los VIP, siempre."
+      },
+      "sequences": {
+        "add": "Añadir una secuencia",
+        "on": "Secuencia activada",
+        "remove": "Borrar esta secuencia",
+        "step": "Paso {{n}}",
+        "addStep": "Añadir un paso",
+        "removeStep": "Quitar el paso {{n}}",
+        "wait": "Esperar antes (segundos)"
+      },
+      "steps": {
+        "title": "Mostrar un título",
+        "effect": "Lanzar un efecto",
+        "sound": "Reproducir un sonido",
+        "spotlight": "Iluminar un widget"
+      },
+      "presets": {
+        "title": "Diseños guardados",
+        "name": "Nombre del diseño",
+        "save": "Guardar este diseño",
+        "use": "Usar",
+        "tooMany": "Un diseño guardado admite {{count}} widgets."
+      },
+      "games": {
+        "title": "Juegos",
+        "teams": "Guerra de equipos",
+        "discs": "Caída del disco",
+        "king": "Rey del directo",
+        "predict": "Predicciones",
+        "boss": "Pelea contra el jefe",
+        "territory": "Territorio",
+        "race": "Carrera del chat",
+        "how": {
+          "teams": "Cada voto acerca la barra a un equipo.",
+          "discs": "Los votos ensanchan un hueco. Al cerrar la votación, cae el disco.",
+          "king": "Tu espectador más fiel lleva la corona hasta que alguien lo supere.",
+          "predict": "El público predice el resultado. Tú eliges qué pasó al cerrar la votación.",
+          "boss": "Cada voto es un golpe. Venced juntos al jefe antes de que acabe el tiempo.",
+          "territory": "Los votos ganan terreno en el mapa.",
+          "race": "Cada voto hace avanzar a un corredor."
+        },
+        "ask": {
+          "teams": "¿De qué equipo eres?",
+          "discs": "¿Dónde caerá el disco?",
+          "predict": "¿Qué va a pasar?",
+          "boss": "¿Cómo atacas?",
+          "territory": "¿Quién conquista el mapa?",
+          "race": "¿Quién cruza la meta primero?"
+        },
+        "answers": {
+          "teams": {
+            "0": "Rojo",
+            "1": "Azul"
+          },
+          "discs": {
+            "0": "Baile",
+            "1": "Saludo",
+            "2": "Premio gordo",
+            "3": "Canción",
+            "4": "Reto"
+          },
+          "predict": {
+            "0": "Sí",
+            "1": "No"
+          },
+          "boss": {
+            "0": "Espada",
+            "1": "Magia",
+            "2": "Flechas"
+          },
+          "territory": {
+            "0": "Norte",
+            "1": "Sur",
+            "2": "Este"
+          },
+          "race": {
+            "0": "Zorro",
+            "1": "Liebre",
+            "2": "Lobo",
+            "3": "Tortuga"
+          }
+        },
+        "hits": "Golpes para vencer al jefe",
+        "start": "Empezar el juego",
+        "clear": "Quitar el juego",
+        "whatHappened": "¿Qué pasó?",
+        "startFailed": "El juego no empezó. Inténtalo de nuevo.",
+        "plainPoll": "La votación está abierta, pero el público ve una encuesta normal en vez del juego."
+      },
+      "gallery": {
+        "new": "Nuevos",
+        "top": "Más añadidos",
+        "search": "Buscar packs",
+        "empty": "Nadie ha compartido un pack todavía.",
+        "none": "Ningún pack se llama así.",
+        "soon": "Los packs compartidos llegan muy pronto.",
+        "added_one": "Añadido {{n}} vez",
+        "added_other": "Añadido {{n}} veces",
+        "add": "Añadir",
+        "have": "Añadido",
+        "taken": "{{name}} ya está en tus packs",
+        "update": "Actualizar",
+        "updated": "{{name}} está al día",
+        "share": "Compartir",
+        "reshare": "Compartir cambios",
+        "stop": "Dejar de compartir",
+        "shared": "Otros creadores ya pueden añadirlo",
+        "report": "Denunciar",
+        "reported": "Gracias, lo revisará un moderador",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Ofensivo",
+          "stolen": "Copiado de alguien",
+          "other": "Otra cosa"
+        },
+        "review": "Packs denunciados",
+        "keep": "Mantener",
+        "takeDown": "Retirar",
+        "gone": "Ese pack ya no se comparte.",
+        "failed": "No se ha podido hacer. Inténtalo de nuevo.",
+        "is": {
+          "held": "Esperando a un moderador",
+          "removed": "Retirado por un moderador"
+        },
+        "refused": {
+          "held": "Este pack fue denunciado y espera a un moderador.",
+          "removed": "Un moderador retiró este pack.",
+          "copy": "Alguien ya comparte este mismo diseño. Cámbialo antes.",
+          "other": "No se ha podido compartir este pack. Usa solo imágenes, sonidos y letras que puedas compartir, y otro nombre."
+        }
+      },
+      "font": {
+        "add": "Añadir tu propia letra",
+        "license": "Licencia",
+        "licenses": {
+          "own": "La hice yo",
+          "open": "Es libre para usar y compartir",
+          "commercial": "Compré una licencia para usarla en línea"
+        },
+        "pick": "Elegir un archivo TTF, OTF o WOFF",
+        "limit": "Un overlay admite {{count}} letras tuyas. Deja de usar una antes.",
+        "inUse": "Un pack que compartes usa esta letra. Deja de compartirlo antes.",
+        "problems": {
+          "type": "Usa un archivo TTF, OTF o WOFF.",
+          "woff2": "Usa el archivo TTF u OTF de esta letra.",
+          "collection": "Ese archivo tiene varias letras. Guarda por separado la que quieras.",
+          "size": "Una letra puede ocupar hasta 2 MB.",
+          "damaged": "Ese archivo de letra está dañado.",
+          "restricted": "Quien hizo esta letra no permite usarla en línea.",
+          "failed": "No se ha añadido la letra. Inténtalo de nuevo."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} tiene demasiado texto. Acórtalo y guarda.",
+        "widgets_one": "Sin guardar: sobra {{count}} widget. Quítalo o reduce {{what}}.",
+        "widgets_other": "Sin guardar: sobran {{count}} widgets. Quítalos o reduce {{what}}.",
+        "total": "Sin guardar: pasa un {{percent}} % de lo que cabe. Lo que más ocupa: {{what}}.",
+        "parts": {
+          "presets": "los diseños guardados",
+          "sequences": "las secuencias",
+          "packs": "los packs",
+          "scenes": "los textos de las escenas",
+          "arrivals": "la lista VIP",
+          "widgets": "los widgets"
+        }
+      },
+      "damaged": "Tus packs y escenas no se cargaron enteros, así que se guardan tal como están. Cierra esta pantalla y ábrela de nuevo primero.",
+      "startAgain": "Empezar de nuevo sin ellos"
+    },
     "groups": {
       "stream": "En directo",
       "overlay": "Overlay",
@@ -18965,6 +19394,8 @@
       "join": "Unirse"
     },
     "kinds": {
+      "media": "Tu imagen o clip",
+      "hype_train": "Hype train",
       "spin_wheel": "Rueda giratoria",
       "tip_alert": "Aviso de propina",
       "follow_alert": "Aviso de seguimiento",

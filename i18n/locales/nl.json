@@ -18864,6 +18864,72 @@
     "lighter": "Lichtere video (bespaart data)"
   },
   "liveOverlay": {
+    "fx": {
+      "streamEffects": "Streameffecten",
+      "gift": "Cadeau",
+      "andMore_one": "{{name}} en nog {{n}}",
+      "andMore_other": "{{name}} en nog {{n}}",
+      "viewer": "Een kijker",
+      "firstSpot": "De eerste plek is vrij",
+      "waiting": "Wachten op de eerste",
+      "hype": "Hypetrein",
+      "votes_one": "{{n}} stem",
+      "votes_other": "{{n}} stemmen",
+      "closed": "Gesloten",
+      "did": {
+        "tip": "stuurde {{amount}} {{tokens}}",
+        "follow": "volgt nu",
+        "share": "deelde de stream",
+        "subscribe": "abonneerde zich",
+        "giftSub_one": "gaf {{n}} abonnement",
+        "giftSub_other": "gaf {{n}} abonnementen"
+      },
+      "goal": {
+        "tips": "Cadeaudoel",
+        "followers": "Volgersdoel"
+      },
+      "tier": {
+        "subscriber": "Abonnee is er",
+        "supporter": "Supporter is terug",
+        "vip": "VIP is er",
+        "level": "Trouwe kijker is er"
+      },
+      "game": {
+        "vote": "Stem nu",
+        "hitsLeft_one": "Nog {{n}} klap",
+        "hitsLeft_other": "Nog {{n}} klappen",
+        "bossDown": "Baas verslagen",
+        "bossAway": "De baas ontkwam",
+        "locked": "Voorspellingen gesloten",
+        "right_one": "{{n}} had het goed",
+        "right_other": "{{n}} hadden het goed",
+        "dropping": "Hij valt",
+        "noVotes": "Deze keer geen stemmen",
+        "draw": "Gelijkspel",
+        "wins": "{{name}} wint",
+        "king": "Koning van de stream",
+        "behind_one": "{{name}} staat {{n}} punt achter",
+        "behind_other": "{{name}} staat {{n}} punten achter"
+      },
+      "scene": {
+        "starting": "We beginnen zo",
+        "anyMoment": "Elk moment nu",
+        "here": "Al aanwezig",
+        "chat": "Chat",
+        "sayHi": "Zeg hallo in de chat",
+        "gameplay": "Nu aan het spelen",
+        "interview": "In gesprek",
+        "intermission": "Pauze",
+        "soon": "Zo terug",
+        "brb": "Zo terug",
+        "away": "{{time}} weg",
+        "ending": "Bedankt voor het kijken",
+        "liveFor": "{{time}} live",
+        "thanks": "Dank je wel"
+      },
+      "announceMe": "Kondig mij aan als ik bij een live kom",
+      "announceMeInfo": "Een live kan je bij naam begroeten en tonen of je abonnee bent, eerder steunde of een trouwe kijker bent. Bedragen worden nooit getoond."
+    },
     "eyebrow": {
       "follow": "Nieuwe volger",
       "subscribe": "Nieuwe abonnee",
@@ -18908,6 +18974,369 @@
     "tipJar": "Geschenkpot"
   },
   "liveStudio": {
+    "fx": {
+      "whichEffect": "Effect",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "safeAreas": "Veilige zones",
+      "covered": "De knoppen van de speler kunnen deze widget bedekken.",
+      "newer": "Je packs en scènes zijn in een nieuwere Riftn gemaakt. Werk de app bij om ze te bewerken.",
+      "forward": "Naar voren",
+      "back": "Naar achteren",
+      "tryIt": "Voorbeeld",
+      "stopPreview": "Voorbeeld stoppen",
+      "notKept": "Je indeling is bewaard, maar je packs en effecten niet. Blijf op dit scherm en probeer het opnieuw.",
+      "whichRule": "Regel",
+      "anyRule": "Elke regel",
+      "min": {
+        "tip": "Kleinste fooi (tokens)",
+        "goal": "Doel bereikt (%)",
+        "hype": "Niveau van de hypetrein"
+      },
+      "moments": {
+        "tip": "Er komt een fooi binnen",
+        "follow": "Iemand volgt",
+        "subscribe": "Iemand abonneert zich",
+        "giftSub": "Iemand geeft abonnementen",
+        "share": "Iemand deelt de stream",
+        "goal": "Een doel is bereikt",
+        "hype": "De hypetrein stijgt een niveau",
+        "rule": "Een regel gaat af"
+      },
+      "sample": {
+        "a": "Mira Okafor",
+        "b": "Sam",
+        "c": "Theo Lindqvist-Marchetti"
+      },
+      "packs": {
+        "title": "Packs",
+        "one": "Pack",
+        "forAll": "Kies er een voor alle widgets, of selecteer eerst een widget.",
+        "forOne": "Voor {{widget}}",
+        "none": "Pack verwijderen",
+        "mine": "Jouw packs",
+        "name": "Naam van het pack",
+        "save": "Bewaren als pack",
+        "import": "Packbestand toevoegen",
+        "export": "Downloaden",
+        "limit": "Je kunt {{count}} packs bewaren. Verwijder er eerst een.",
+        "problems": {
+          "size": "Dat bestand is te groot voor een pack.",
+          "format": "Dat is geen Riftn-pack.",
+          "newer": "Dat pack heeft een nieuwere Riftn nodig. Werk de app bij en probeer het opnieuw."
+        },
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Van jou",
+          "community": "Community"
+        },
+        "noneYet": "Zet een pack op een widget, pas het aan en bewaar het hier.",
+        "keep": "Wijzigingen opslaan in {{name}}",
+        "all": "Alle packs tonen",
+        "fewer": "Minder tonen",
+        "sendFile": "Als bestand sturen"
+      },
+      "look": {
+        "title": "Beweging en stijl",
+        "play": "Afspelen",
+        "enter": "Binnenkomst",
+        "enterMs": "Duur van binnenkomst",
+        "exit": "Vertrek",
+        "exitMs": "Duur van vertrek",
+        "ease": "Versnelling",
+        "power": "Sterkte",
+        "particles": "Deeltjes",
+        "density": "Hoeveel",
+        "font": "Lettertype",
+        "plate": "Achtergrond",
+        "opacity": "Dekking",
+        "scale": "Grootte",
+        "shiftX": "Horizontaal schuiven",
+        "shiftY": "Verticaal schuiven",
+        "volume": "Volume",
+        "noSound": "Geen geluid",
+        "picture": "Jouw afbeelding",
+        "seconds": "{{n}} s",
+        "reset": "Terug naar de stijl van het pack",
+        "clipNote": "Deze clip is niet te zien in de telefoonapp. Voeg hem opnieuw toe om dat op te lossen."
+      },
+      "moves": {
+        "fade": "Vervagen",
+        "rise": "Stijgen",
+        "slide": "Schuiven",
+        "drop": "Vallen",
+        "zoom": "Zoomen",
+        "shutter": "Sluiter",
+        "unfold": "Uitvouwen",
+        "brush": "Penseel",
+        "slice": "Plakken",
+        "swing": "Zwaaien",
+        "steps": "Stappen",
+        "pulse": "Puls"
+      },
+      "eases": {
+        "smooth": "Vloeiend",
+        "soft": "Zacht",
+        "snap": "Snel",
+        "spring": "Verend",
+        "steady": "Gelijkmatig",
+        "stepped": "Stapsgewijs"
+      },
+      "particles": {
+        "none": "Geen",
+        "dust": "Stof",
+        "pixels": "Pixels",
+        "sparks": "Vonken",
+        "snow": "Sneeuw",
+        "petals": "Bloemblaadjes",
+        "streaks": "Strepen",
+        "ink": "Inkt",
+        "bubbles": "Bubbels",
+        "confetti": "Confetti"
+      },
+      "upload": {
+        "picture": "Voeg een PNG, WebP, GIF of WebM toe",
+        "sound": "Voeg je eigen geluid toe",
+        "ownSound": "Jouw geluid",
+        "swap": "Kies een ander bestand",
+        "busy": "Uploaden",
+        "remove": "Bestand verwijderen",
+        "type": "Overlays kunnen dat soort bestand niet gebruiken.",
+        "kind": "Dat bestand past hier niet. Kies een afbeelding voor beeld en een geluid voor geluid.",
+        "size": "Dat bestand is te groot. Probeer een kleiner bestand.",
+        "dimensions": "Die afbeelding is te groot. Houd elke kant onder 1920 pixels.",
+        "frames": "Die animatie heeft te veel beelden.",
+        "length": "Dat bestand duurt te lang.",
+        "damaged": "Dat bestand kan niet worden geopend. Probeer een ander.",
+        "failed": "Het uploaden stopte. Probeer het opnieuw."
+      },
+      "show": {
+        "title": "De show",
+        "scenes": "Scènes",
+        "effects": "Effecten",
+        "entrances": "Binnenkomst",
+        "sequences": "Reeksen"
+      },
+      "scenes": {
+        "starting": "Begint zo",
+        "chat": "Chat",
+        "gameplay": "Gameplay",
+        "interview": "Interview",
+        "intermission": "Pauze",
+        "brb": "Zo terug",
+        "ending": "Einde",
+        "onAir": "Op je stream",
+        "putOn": "Toon op mijn stream",
+        "takeOff": "Haal van mijn stream",
+        "minutes": "Aftellen (minuten)",
+        "move": "Overgang",
+        "guests": "Namen, één per regel",
+        "schedule": "Wat er komt, één per regel"
+      },
+      "sceneMoves": {
+        "fade": "Vervagen",
+        "wipe": "Vegen",
+        "iris": "Iris",
+        "blinds": "Lamellen"
+      },
+      "effects": {
+        "freeze": "Bevriezen",
+        "shatter": "Versplinteren",
+        "lightning": "Bliksem",
+        "distortion": "Vervorming",
+        "snow": "Sneeuw",
+        "fireworks": "Vuurwerk",
+        "emotes": "Emote-regen",
+        "spotlight": "Spotlight",
+        "shake": "Schudden",
+        "stars": "Vallende sterren",
+        "on": "Effecten aan",
+        "protect": "Eén gebied zonder effecten",
+        "play": "Afspelen",
+        "fire": "Speel {{name}} op mijn stream",
+        "add": "Automatisch effect toevoegen",
+        "remove": "Dit effect verwijderen"
+      },
+      "arrivals": {
+        "on": "Verwelkom mensen met een entree",
+        "subscriber": "Abonnees",
+        "supporter": "Terugkerende supporters",
+        "vip": "VIP's",
+        "level": "Trouwe kijkers",
+        "vips": "VIP-namen, één per regel",
+        "minPoints": "Benodigde trouwpunten",
+        "cooldown": "Wachttijd per persoon (minuten)",
+        "group": "Groepeer aankomsten binnen (seconden)",
+        "consent": "Alleen wie aangekondigd wil worden, krijgt een entree op basis van wat die voor je is. VIP's altijd."
+      },
+      "sequences": {
+        "add": "Reeks toevoegen",
+        "on": "Reeks aan",
+        "remove": "Deze reeks verwijderen",
+        "step": "Stap {{n}}",
+        "addStep": "Stap toevoegen",
+        "removeStep": "Stap {{n}} verwijderen",
+        "wait": "Eerst wachten (seconden)"
+      },
+      "steps": {
+        "title": "Toon een titel",
+        "effect": "Speel een effect",
+        "sound": "Speel een geluid",
+        "spotlight": "Zet een widget in het licht"
+      },
+      "presets": {
+        "title": "Bewaarde indelingen",
+        "name": "Naam van de indeling",
+        "save": "Bewaar deze indeling",
+        "use": "Gebruiken",
+        "tooMany": "Een bewaarde indeling kan {{count}} widgets bevatten."
+      },
+      "games": {
+        "title": "Spellen",
+        "teams": "Teamstrijd",
+        "discs": "Schijfval",
+        "king": "Koning van de stream",
+        "predict": "Voorspellingen",
+        "boss": "Baasgevecht",
+        "territory": "Gebied",
+        "race": "Chatrace",
+        "how": {
+          "teams": "Elke stem trekt de balk naar een team.",
+          "discs": "Stemmen maken een vak breder. Na het stemmen valt de schijf.",
+          "king": "Je trouwste kijker draagt de kroon tot iemand die inhaalt.",
+          "predict": "Kijkers voorspellen de uitkomst. Jij kiest na het stemmen wat er gebeurde.",
+          "boss": "Elke stem is een klap. Versla samen de baas voordat de tijd om is.",
+          "territory": "Stemmen veroveren stukken van de kaart.",
+          "race": "Elke stem brengt een renner vooruit."
+        },
+        "ask": {
+          "teams": "Bij welk team hoor jij?",
+          "discs": "Waar landt de schijf?",
+          "predict": "Wat gaat er gebeuren?",
+          "boss": "Hoe val je aan?",
+          "territory": "Wie verovert de kaart?",
+          "race": "Wie komt als eerste over de streep?"
+        },
+        "answers": {
+          "teams": {
+            "0": "Rood",
+            "1": "Blauw"
+          },
+          "discs": {
+            "0": "Dansen",
+            "1": "Shout-out",
+            "2": "Hoofdprijs",
+            "3": "Liedje",
+            "4": "Uitdaging"
+          },
+          "predict": {
+            "0": "Ja",
+            "1": "Nee"
+          },
+          "boss": {
+            "0": "Zwaard",
+            "1": "Magie",
+            "2": "Pijlen"
+          },
+          "territory": {
+            "0": "Noord",
+            "1": "Zuid",
+            "2": "Oost"
+          },
+          "race": {
+            "0": "Vos",
+            "1": "Haas",
+            "2": "Wolf",
+            "3": "Schildpad"
+          }
+        },
+        "hits": "Klappen om de baas te verslaan",
+        "start": "Start het spel",
+        "clear": "Spel weghalen",
+        "whatHappened": "Wat gebeurde er?",
+        "startFailed": "Het spel startte niet. Probeer het opnieuw.",
+        "plainPoll": "Er kan gestemd worden, maar kijkers zien een gewone poll in plaats van het spel."
+      },
+      "gallery": {
+        "new": "Nieuw",
+        "top": "Meest toegevoegd",
+        "search": "Packs zoeken",
+        "empty": "Nog niemand heeft een pack gedeeld.",
+        "none": "Geen pack heet zo.",
+        "soon": "Gedeelde packs komen er binnenkort aan.",
+        "added_one": "{{n}} keer toegevoegd",
+        "added_other": "{{n}} keer toegevoegd",
+        "add": "Toevoegen",
+        "have": "Toegevoegd",
+        "taken": "{{name}} staat bij jouw packs",
+        "update": "Bijwerken",
+        "updated": "{{name}} is bijgewerkt",
+        "share": "Delen",
+        "reshare": "Wijzigingen delen",
+        "stop": "Niet meer delen",
+        "shared": "Andere makers kunnen het nu toevoegen",
+        "report": "Melden",
+        "reported": "Bedankt, een moderator kijkt ernaar",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Kwetsend",
+          "stolen": "Gekopieerd van iemand",
+          "other": "Iets anders"
+        },
+        "review": "Gemelde packs",
+        "keep": "Houden",
+        "takeDown": "Weghalen",
+        "gone": "Dat pack wordt niet meer gedeeld.",
+        "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+        "is": {
+          "held": "Wacht op een moderator",
+          "removed": "Weggehaald door een moderator"
+        },
+        "refused": {
+          "held": "Dit pack is gemeld en wacht op een moderator.",
+          "removed": "Een moderator heeft dit pack weggehaald.",
+          "copy": "Iemand deelt precies deze stijl al. Pas hem eerst aan.",
+          "other": "Dit pack kon niet worden gedeeld. Gebruik alleen beelden, geluiden en lettertypen die je mag delen, en een andere naam."
+        }
+      },
+      "font": {
+        "add": "Eigen lettertype toevoegen",
+        "license": "Licentie",
+        "licenses": {
+          "own": "Ik heb het gemaakt",
+          "open": "Het is vrij te gebruiken en te delen",
+          "commercial": "Ik kocht een licentie voor online gebruik"
+        },
+        "pick": "Kies een TTF-, OTF- of WOFF-bestand",
+        "limit": "Een overlay kan {{count}} eigen lettertypen bevatten. Stop eerst met er een te gebruiken.",
+        "inUse": "Een pack dat je deelt gebruikt dit lettertype. Stop eerst met delen.",
+        "problems": {
+          "type": "Gebruik een TTF-, OTF- of WOFF-bestand.",
+          "woff2": "Gebruik liever het TTF- of OTF-bestand van dit lettertype.",
+          "collection": "Dat bestand bevat meerdere lettertypen. Sla het gewenste apart op.",
+          "size": "Een lettertype mag tot 2 MB zijn.",
+          "damaged": "Dat lettertypebestand is beschadigd.",
+          "restricted": "De maker van dit lettertype staat online gebruik niet toe.",
+          "failed": "Het lettertype is niet toegevoegd. Probeer het opnieuw."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} bevat te veel tekst. Kort het in en sla dan op.",
+        "widgets_one": "Niet opgeslagen: {{count}} widget te veel. Verwijder hem of beperk {{what}}.",
+        "widgets_other": "Niet opgeslagen: {{count}} widgets te veel. Verwijder ze of beperk {{what}}.",
+        "total": "Niet opgeslagen: {{percent}}% meer dan er past. Het meeste is {{what}}.",
+        "parts": {
+          "presets": "opgeslagen indelingen",
+          "sequences": "reeksen",
+          "packs": "packs",
+          "scenes": "scèneteksten",
+          "arrivals": "VIP-lijst",
+          "widgets": "widgets"
+        }
+      },
+      "damaged": "Je packs en scènes zijn niet volledig geladen, dus ze blijven zoals ze zijn. Sluit dit scherm eerst en open het opnieuw.",
+      "startAgain": "Opnieuw beginnen zonder"
+    },
     "groups": {
       "stream": "Live gaan",
       "overlay": "Overlay",
@@ -19010,6 +19439,8 @@
       "join": "Meedoen"
     },
     "kinds": {
+      "media": "Je eigen afbeelding of clip",
+      "hype_train": "Hype train",
       "subathon_timer": "Subathon-timer",
       "spin_wheel": "Draaischijf",
       "poll": "Poll",
