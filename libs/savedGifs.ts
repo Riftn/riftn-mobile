@@ -34,7 +34,7 @@ export function getSavedGifs(wallet?: string | null): readonly string[] {
   try {
     const raw = storage.getString(key);
     if (raw) list = sanitiseSavedGifs(JSON.parse(raw));
-  } catch { /* unreadable copy: the account's list replaces it */ }
+  } catch { return EMPTY; } // A failed read must not cache an empty account.
   lists.set(key, list);
   return list;
 }
@@ -52,7 +52,14 @@ export function writeSavedGifs(value: unknown, wallet: string): readonly string[
   return list;
 }
 
+const revisions = new Map<string, number>();
+
+export function savedGifRevision(wallet: string): number {
+  return revisions.get(storageKey(wallet)) ?? 0;
+}
+
 export function saveSavedGifs(value: readonly string[], wallet: string): void {
+  revisions.set(storageKey(wallet), savedGifRevision(wallet) + 1);
   const list = writeSavedGifs(value, wallet);
   saveAccountPrefs(wallet.toLowerCase(), { [SAVED_GIFS_PREF_KEY]: [...list] }).catch(() => { /* the device copy stands */ });
 }
