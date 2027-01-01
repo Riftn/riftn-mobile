@@ -339,6 +339,7 @@ const MAX_SEATS = 6;
 function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type: "lobby" }>; play: ActivityPlay; face: string | null }) {
   const { t } = useTranslation();
   const seats = Math.min(MAX_SEATS, Math.max(1, show.max));
+  if (play.kind === "square") return <WhiteKey wide word={play.main.label} onPress={show.seat ?? play.main.run} />;
   const taken = Math.min(seats, show.players);
   const full = show.players >= show.max;
   const seated = (i: number) => show.faces ? show.faces[i] : i === 0 && face ? face : undefined;
