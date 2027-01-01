@@ -13,3 +13,9 @@ export function ownMediaPath(url: string | null | undefined): string | undefined
   const base = url && [RIFTN_MEDIA_BASE, SPACES_MEDIA_BASE].find((b) => url.startsWith(b));
   return base ? url.slice(base.length) : undefined;
 }
+
+/** Leave signatures and other host-specific parameters intact. */
+export function copiedDmVideoUrl(url: string): string {
+  const path = ownMediaPath(url);
+  return path && /^dm-videos\/[\w.-]+\.mp4$/i.test(path) ? RIFTN_MEDIA_BASE + path : url;
+}
