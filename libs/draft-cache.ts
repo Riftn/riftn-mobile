@@ -204,15 +204,10 @@ export function hasDraft(key: string): boolean {
  */
 export function writeDraft(key: string, text: string): void {
   if (!key) return;
+  if (!text.length) return clearDraft(key);
   const current = load();
-  if (!text.length) {
-    if (!(key in current)) return;
-    if (readFailed) clearedWhileUnreadable.add(key);
-    delete current[key];
-  } else {
-    if (current[key]?.t === text) return;
-    current[key] = { t: text, u: stamp() };
-  }
+  if (current[key]?.t === text) return;
+  current[key] = { t: text, u: stamp() };
   emit();
   persist();
 }

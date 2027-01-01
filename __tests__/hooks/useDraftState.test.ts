@@ -10,7 +10,8 @@ let mockDraftUser: { address: string } | null = { address: 'alice' };
 jest.mock('../../context/AuthContext', () => ({ useUser: () => mockDraftUser }));
 
 import { useAccountDraftKey, useDraftState, useStoredDraftState, accountDraftKey } from '../../hooks/useDraftState';
-import { __resetDraftCacheForTests, readDraft } from '../../libs/draft-cache';
+import { useDraft, useDraftText } from '../../hooks/useDraft';
+import { __resetDraftCacheForTests, dmDraftKey, readDraft } from '../../libs/draft-cache';
 
 beforeEach(() => { mockDraftUser = { address: 'alice' }; for (const key of Object.keys(mockDisk)) delete mockDisk[key]; __resetDraftCacheForTests(); });
 it('restores guest fields after restart and keeps signed-in drafts separate', () => {
@@ -86,3 +87,22 @@ it.each(['dm:peer', 'public:composer', 'comment:post:reply', 'post:new:article',
     expect(JSON.parse(readDraft(accountDraftKey('bob', scope)!)).value).toBe('another account');
   },
 );
+
+it('mirrors the DM composer only for the current viewer and clears after send', () => {
+  const key = dmDraftKey('Alice', 'Bob');
+  const composer = renderHook(() => useDraft(key));
+  const preview = renderHook(() => useDraftText(key));
+  act(() => composer.result.current[1]('unfinished'));
+  expect(preview.result.current).toBe('unfinished');
+  mockDraftUser = { address: 'carol' };
+  preview.rerender(undefined);
+  expect(preview.result.current).toBe('');
+  mockDraftUser = null;
+  preview.rerender(undefined);
+  expect(preview.result.current).toBe('');
+  mockDraftUser = { address: 'ALICE' };
+  preview.rerender(undefined);
+  expect(preview.result.current).toBe('unfinished');
+  act(() => { composer.result.current[1].complete('unfinished', ''); });
+  expect(preview.result.current).toBe('');
+});
