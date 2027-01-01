@@ -1,7 +1,8 @@
 import { expectAt } from '../../__mocks__/overlayTestPen';
 import type { OverlayWidget } from '../../libs/live-overlay/types';
-import { MAX, emptyFx, exportPack, fxFits, importPack, isCreatorMedia, lookOf, packFx, readFx, styleOf, survived, unpackFx, withLive, withLook, withPack, type Arrivals, type Sequence, type Step, type StudioFx } from '../../libs/live-overlay/fx/config';
-import { ArrivalDesk, tierOf } from '../../libs/live-overlay/fx/arrivals';
+import { LIMIT, MAX, levelStep, byteLength, checkSave, emptyFx, exportPack, importPack, isCreatorMedia, isOverlayFont, isSheet, lookOf, packFx, readFx, styleOf, survived, unpackFx, widgetRoom, withLive, withLook, withPack, type Arrivals, type Sequence, type Step, type StudioFx } from '../../libs/live-overlay/fx/config';
+import { hash } from '../../libs/live-overlay/fx/pen';
+import { ArrivalDesk, levelFloor, tierOf } from '../../libs/live-overlay/fx/arrivals';
 import { History, inSafeZone, reorder, resizeFrom, safeZones, snapMove } from '../../libs/live-overlay/fx/canvas';
 import { DISC_ROWS, MAP_COLS, MAP_ROWS, discPath, discSlot, gameOf, territory, winners, type PollLike } from '../../libs/live-overlay/fx/games';
 import { isDressed, usesFx } from '../../libs/live-overlay/fx/kinds';
@@ -33,11 +34,82 @@ describe('saving and loading', () => {
     const back = JSON.parse(JSON.stringify(list)) as OverlayWidget[];
     expect(unpackFx(back)).toEqual({ fx, state: 'ok' });
     expect(survived(list, back)).toBe(true);
-    // Whatever stores it sees only short plain strings and numbers.
-    const carrier = back.find((w) => w.kind === 'studio_fx')!;
-    for (const v of Object.values(carrier.settings)) {
-      expect(['string', 'number']).toContain(typeof v);
-      if (typeof v === 'string') expect(v).toMatch(/^[ -~]{1,400}$/);
+    // Whatever stores it sees only short strings and numbers.
+    for (const carrier of back.filter((w) => w.kind === 'studio_fx')) {
+      for (const v of Object.values(carrier.settings)) {
+        expect(['string', 'number']).toContain(typeof v);
+        if (typeof v === 'string') expect(v.length).toBeLessThanOrEqual(400);
+      }
+    }
+  });
+
+  it('still opens what the first form saved', () => {
+    const { fonts: _, ...fx } = rich();
+    const data = JSON.stringify(fx).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    const settings: Record<string, unknown> = { v: 1, n: Math.ceil(data.length / 400), sum: hash(data) };
+    for (let i = 0; i * 400 < data.length; i++) settings[`d${i}`] = data.slice(i * 400, (i + 1) * 400);
+    expect(unpackFx([widget('a'), widget('studio_fx-1', { kind: 'studio_fx', settings })])).toEqual({ fx: rich(), state: 'ok' });
+  });
+
+  /** Everything filled to its limit, in letters that cost the most. */
+  const fullest = (letter: string): { widgets: OverlayWidget[]; fx: StudioFx } => {
+    const long = (n: number) => letter.repeat(Math.ceil(n / letter.length)).slice(0, n);
+    const look = { enter: 'swing', exit: 'fade', ease: 'spring', font: 'OverlayAnton', accent: '#ff00aa', enterMs: 900, exitMs: 300, holdMs: 5000, density: 0.4, plate: 0.33, opacity: 0.9, scale: 1.2, shiftX: 0.11, shiftY: 0.12, power: 1.1, volume: 0.5, sound: MEDIA.replace('.png', '.mp3'), image: MEDIA };
+    const settings = withLook({ fxPack: 'gold', title: long(60), text: long(200) }, look as never);
+    const widgets = Array.from({ length: MAX.presetWidgets }, (_, i) => widget(`w${i}`, { settings }));
+    const fx = readFx({
+      packs: Array.from({ length: MAX.packs }, (_, i) => ({ id: `p${i}`, name: long(40), base: 'gold', look })),
+      effects: { triggers: Array.from({ length: MAX.triggers }, (_, i) => ({ id: `t${i}`, on: 'rule', min: 5, rule: 'r'.repeat(24), effect: 'fireworks' })) },
+      arrivals: { on: true, vips: Array.from({ length: MAX.vips }, (_, i) => `viewer_number_${i}`) },
+      sequences: Array.from({ length: MAX.sequences }, (_, i) => ({ id: `s${i}`, on: 'tip', steps: Array.from({ length: MAX.steps }, () => ({ kind: 'title', delayMs: 500, value: long(80) })) })),
+      scenes: { active: 'brb', setups: Object.fromEntries(['starting', 'chat', 'gameplay', 'interview', 'intermission', 'brb', 'ending'].map((id) => [id, { title: long(60), subtitle: long(120), names: [long(40), long(40), long(40), long(40)], minutes: 5, move: 'iris' }])) },
+      presets: [{ id: 'l0', name: 'One', widgets }],
+    });
+    return { widgets, fx };
+  };
+  const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
+
+  it.each(['a', 'é', 'ع', '漢', '🌙', '"', '\\', "'", '\n"'])('everything at its limit still saves, written in %j', (letter) => {
+    const { widgets, fx } = fullest(letter);
+    const sent = packFx(widgets, fx);
+    expect(checkSave(sent, fx)).toBeNull();
+    for (const w of sent) expect(bytes(w.settings)).toBeLessThanOrEqual(LIMIT.widget);
+    expect(bytes(sent)).toBeLessThanOrEqual(LIMIT.overlay);
+    expect(sent.length).toBeLessThanOrEqual(LIMIT.widgets);
+    expect(unpackFx(JSON.parse(JSON.stringify(sent)))).toEqual({ fx, state: 'ok' });
+    expect(new Set(sent.map((w) => w.id)).size).toBe(sent.length);
+  });
+
+  it('counts bytes the way the server does', () => {
+    for (const text of ['', 'abc', 'é', 'ع漢', '🌙🌙', 'a🌙é漢"\\']) expect(byteLength(text)).toBe(new TextEncoder().encode(text).length);
+  });
+
+  it('says what to remove before anything is sent', () => {
+    const { widgets, fx } = fullest('a');
+    const many = [...widgets, ...widgets.map((w) => ({ ...w, id: `x${w.id}` }))];
+    expect(widgetRoom(fx)).toBe(LIMIT.widgets - (packFx(widgets, fx).length - widgets.length));
+    expect(checkSave(packFx(many, fx), fx)).toMatchObject({ why: 'widgets', heavy: 'presets' });
+    const heavy = { ...fx, presets: [1, 2, 3, 4].map((n) => ({ id: `l${n}`, name: 'x', widgets: widgets.map((w) => ({ ...w, settings: { ...w.settings, text: '漢'.repeat(500) } })) })) };
+    expect(checkSave(packFx(widgets, heavy), heavy)).toMatchObject({ why: 'total', heavy: 'presets' });
+    expect(checkSave([widget('a', { settings: { text: 'x'.repeat(8200) } })], emptyFx())).toEqual({ why: 'widget', id: 'a', kind: 'goal_bar' });
+  });
+
+  it('keeps saved layouts off every screen but the studio', () => {
+    const sent = packFx([widget('a')], rich());
+    const viewers = sent.filter((w) => w.enabled);
+    expect(JSON.stringify(viewers)).not.toContain('Friday');
+    expect(unpackFx(viewers)).toEqual({ fx: { ...rich(), presets: [] }, state: 'ok' });
+  });
+
+  it('a part that went missing is noticed', () => {
+    const { widgets, fx } = fullest('漢');
+    const sent = packFx(widgets, fx);
+    const shown = sent.filter((w) => w.kind === 'studio_fx' && w.enabled);
+    expect(shown.length).toBeGreaterThan(1);
+    for (const lost of shown) {
+      const back = sent.filter((w) => w !== lost);
+      expect(unpackFx(back).state).toBe('damaged');
+      expect(survived(sent, back)).toBe(false);
     }
   });
 
@@ -63,7 +135,7 @@ describe('saving and loading', () => {
   });
 
   it('leaves a newer version alone instead of guessing', () => {
-    const list = packFx([], rich()).map((w) => ({ ...w, settings: { ...w.settings, v: 2 } }));
+    const list = packFx([], rich()).map((w) => ({ ...w, settings: { ...w.settings, v: 99 } }));
     expect(unpackFx(list)).toEqual({ fx: emptyFx(), state: 'newer' });
   });
 
@@ -76,7 +148,7 @@ describe('saving and loading', () => {
     expect(fx.sequences).toHaveLength(MAX.sequences);
     expect(fx.sequences[0].steps).toHaveLength(MAX.steps);
     expect(fx.sequences[0].steps[0]).toEqual({ kind: 'title', delayMs: 60_000, value: 'y'.repeat(80) });
-    expect(fxFits(fx)).toBe(true);
+    expect(checkSave(packFx([], fx), fx)).toBeNull();
   });
 
   it('saving a layout keeps the scene, effect and game the stream has now', () => {
@@ -113,6 +185,20 @@ describe('pack files', () => {
 });
 
 describe('creator files', () => {
+  it('takes fonts and sheets only from the overlay service\'s own folder', () => {
+    const base = 'https://media.riftn.com/overlay-files/';
+    const id = 'ab'.repeat(16);
+    expect(isOverlayFont(`${base}${id}.ttf`)).toBe(true);
+    expect(isSheet(`${base}${id}-320x180-6-30-66.webp`)).toBe(true);
+    for (const bad of [`${base}${id}.woff2`, `${base}${id}.ttf?x`, `https://media.riftn.com.evil.example/overlay-files/${id}.ttf`, `https://media.riftn.com/images/${id}.ttf`, `${base}${id}-0x0-0-0-0.webp`, `${base}../${id}.ttf`]) {
+      expectAt(isOverlayFont(bad), bad).toBe(false);
+      expectAt(isSheet(bad), bad).toBe(false);
+    }
+    const look = lookOf({ fxFont: `own:${'a'.repeat(24)}`, fxSheet: `${base}${id}-320x180-6-30-66.webp` });
+    expect(look).toEqual({ font: `own:${'a'.repeat(24)}` });
+    expect(styleOf({ fxPack: 'gold', fxFont: look.font })?.skin.display).toBe(`own:${'a'.repeat(24)}/OverlayCinzel`);
+  });
+
   it('only loads from the approved public folders', () => {
     expect(isCreatorMedia(MEDIA)).toBe(true);
     for (const bad of [MEDIA.replace('https', 'http'), `${MEDIA}?x=1`, MEDIA.replace('.png', '.svg'), MEDIA.replace('community-media', 'private'), MEDIA.replace('0x1', '..'), 'https://evil.example/a.png', `https://evil.example/${MEDIA}`, 'data:image/png;base64,AA']) expectAt(isCreatorMedia(bad), bad).toBe(false);
@@ -240,11 +326,32 @@ describe('entrances', () => {
     const desk = new ArrivalDesk();
     expect(desk.join(user(3), rules, known, 0)).toBe(true);
     expect(desk.join(user(1, 'mira'), rules, known, 1000)).toBe(true);
-    expect(desk.join(user(3), rules, known, 1500)).toBe(false);
+    expect(desk.join(user(3), rules, known, 1500)).toBe(true);
     expect(desk.take(rules, 3999)).toBeNull();
     expect(desk.take(rules, 4000)).toMatchObject({ count: 2, tier: 'vip' });
     expect(desk.join(user(3), rules, known, 9 * 60_000)).toBe(false);
     expect(desk.join(user(3), rules, known, 10 * 60_000)).toBe(true);
+  });
+});
+
+describe('what the server says about who came in', () => {
+  const rules: Arrivals = { ...emptyFx().arrivals, on: true, cooldownMin: 0, groupSec: 4, minPoints: 500, tiers: { subscriber: true, supporter: true, vip: true, level: true } };
+  const known = (over: object) => ({ subscribers: new Set<string>(), supporters: new Set<string>(), points: new Map<string, number>(), ...over });
+  const user = { address: '0x9', username: 'nine' };
+
+  it('levels are steps, and never an easier one than the creator asked for', () => {
+    expect([0, 1, 3, 10, 99].map(levelFloor)).toEqual([0, 100, 500, 100_000, 100_000]);
+    expect([1, 100, 501, 9e9].map(levelStep)).toEqual([100, 100, 1000, 100_000]);
+  });
+
+  it('the second word about somebody raises the entrance, and a reconnect never repeats it', () => {
+    const desk = new ArrivalDesk();
+    expect(desk.join(user, rules, known({ points: new Map([['0x9', 500]]) }), 0)).toBe(true);
+    expect(desk.join(user, rules, known({ subscribers: new Set(['0x9']) }), 1500)).toBe(true);
+    desk.more(7);
+    expect(desk.take(rules, 4000)).toMatchObject({ count: 8, tier: 'subscriber', users: [user] });
+    expect(desk.join(user, rules, known({ subscribers: new Set(['0x9']) }), 30_000)).toBe(false);
+    expect(desk.join(user, rules, known({ subscribers: new Set(['0x9']) }), 61_000)).toBe(true);
   });
 });
 

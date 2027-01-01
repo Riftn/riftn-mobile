@@ -91,6 +91,17 @@ export function useStreamPoll(streamId: string | null | undefined, canVote: bool
     };
   }, [on, streamId, take]);
 
+  // The final count comes a moment after the clock runs out. A connection that
+  // was down just then never hears it, so it is asked for.
+  useEffect(() => {
+    if (!streamId || !poll || poll.closed) return;
+    const wait = Date.parse(poll.endsAt) - Date.now() + 1300;
+    if (!(wait > 0)) return;
+    const id = setTimeout(() => void getStreamPoll(streamId).then((p) => p?.id === pollRef.current?.id && take(p)).catch(() => undefined), wait);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streamId, poll?.id, poll?.endsAt, poll?.closed, take]);
+
   const vote = useCallback(
     (option: number) => {
       const current = pollRef.current;

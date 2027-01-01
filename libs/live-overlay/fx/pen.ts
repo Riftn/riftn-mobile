@@ -52,11 +52,16 @@ export interface Picture {
   source: unknown;
   width: number;
   height: number;
+  /** Set when `source` is a sheet of frames: which one is up. `width` and `height` are one frame's. */
+  sheet?: { columns: number; rows: number; frame: number };
 }
 
-/** Pictures by address. Null while one is loading, or when it could not be loaded. */
+/**
+ * Pictures by address. Null while one is loading, or when it could not be loaded.
+ * `sheet` holds a moving picture's frames side by side, for a screen that cannot play the original.
+ */
 export interface Pictures {
-  get(url: string): Picture | null;
+  get(url: string, sheet?: string): Picture | null;
 }
 
 export interface Box {
@@ -186,17 +191,47 @@ export function noGlow(p: Pen) {
 /** Draw a picture inside a box without stretching it. */
 export function contain(p: Pen, pic: Picture, b: Box) {
   const k = Math.min(b.w / pic.width, b.h / pic.height);
-  const w = pic.width * k;
-  const h = pic.height * k;
-  p.drawImage(pic.source, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
+  place(p, pic, b, k);
 }
 
 /** Fill the current box with a picture, cropping the overflow. The caller clips. */
 export function cover(p: Pen, pic: Picture, b: Box) {
-  const k = Math.max(b.w / pic.width, b.h / pic.height);
+  place(p, pic, b, Math.max(b.w / pic.width, b.h / pic.height));
+}
+
+function place(p: Pen, pic: Picture, b: Box, k: number) {
   const w = pic.width * k;
   const h = pic.height * k;
-  p.drawImage(pic.source, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
+  const x = b.x + (b.w - w) / 2;
+  const y = b.y + (b.h - h) / 2;
+  if (!pic.sheet) return p.drawImage(pic.source, x, y, w, h);
+  const { columns, rows, frame } = pic.sheet;
+  // The whole sheet is moved until the frame sits in the box. Half a pixel is
+  // cut all round, or the frame beside it would show along the edge.
+  const edge = k / 2;
+  p.save();
+  p.beginPath();
+  p.rect(x + edge, y + edge, w - edge * 2, h - edge * 2);
+  p.clip();
+  p.drawImage(pic.source, x - (frame % columns) * w, y - Math.floor(frame / columns) * h, w * columns, h * rows);
+  p.restore();
+}
+
+/** What a sheet's own name says about it: `…-320x180-6-30-66.webp` is 30 frames in 6 columns, 66 ms each. */
+export interface SheetFacts {
+  width: number;
+  height: number;
+  columns: number;
+  rows: number;
+  frames: number;
+  frameMs: number;
+}
+export function sheetFacts(url: string): SheetFacts | null {
+  const m = /-(\d{1,4})x(\d{1,4})-(\d{1,2})-(\d{1,2})-(\d{1,5})\.webp$/.exec(url);
+  if (!m) return null;
+  const [width, height, columns, frames, frameMs] = m.slice(1).map(Number);
+  if (!width || !height || !columns || !frames || !frameMs) return null;
+  return { width, height, columns, rows: Math.ceil(frames / columns), frames, frameMs };
 }
 
 // ─── Type ────────────────────────────────────────────────────────────────────
@@ -234,8 +269,38 @@ export const FONT_NAMES: Record<FontId, string> = {
   OverlayPressStart: 'Press Start 2P',
 };
 
+/** A typeface the creator brought, and the one that stands in until it is here: `own:<id>/OverlayAnton`. */
+export type OwnFace = `own:${string}/${FontId}`;
+export type FaceId = FontId | OwnFace;
+const ownCaps = new Map<string, number>();
+
+/** What a creator's typeface is called where text is drawn. */
+export const ownFamily = (id: string) => `Own${id}`;
+
+/** A creator's typeface can be written with from now on. `cap` is how tall its capitals are, in ems. */
+export function ownFaceReady(id: string, cap: number) {
+  ownCaps.set(id, cap > 0.3 && cap < 1.4 ? cap : 0.7);
+  forgetWidths();
+}
+
+interface Face {
+  family: string;
+  weight: number;
+  cap: number;
+  /** A creator's typeface is sized until its capitals are as tall as the stand-in's. */
+  fit: number;
+}
+function faceOf(font: FaceId): Face {
+  const cut = font.indexOf('/');
+  if (cut < 0) return { family: font, ...FONTS[font as FontId], fit: 1 };
+  const spare = font.slice(cut + 1) as FontId;
+  const cap = ownCaps.get(font.slice(4, cut));
+  if (!cap) return { family: spare, ...FONTS[spare], fit: 1 };
+  return { family: ownFamily(font.slice(4, cut)), weight: 400, cap: FONTS[spare].cap, fit: FONTS[spare].cap / cap };
+}
+
 export interface TextStyle {
-  font: FontId;
+  font: FaceId;
   px: number;
   color: unknown;
   weight?: number;
@@ -246,8 +311,9 @@ export interface TextStyle {
   shrink?: number;
 }
 
-const setFont = (p: Pen, font: FontId, px: number, weight?: number) => {
-  p.font = `${weight ?? FONTS[font].weight} ${Math.round(px * 100) / 100}px "${font}", Manrope, sans-serif`;
+const setFont = (p: Pen, font: FaceId, px: number, weight?: number) => {
+  const f = faceOf(font);
+  p.font = `${weight ?? f.weight} ${Math.round(px * f.fit * 100) / 100}px "${f.family}", Manrope, sans-serif`;
 };
 
 const widths = new Map<string, number>();
@@ -299,7 +365,7 @@ export function drawText(p: Pen, text: string, x: number, cy: number, maxW: numb
   const left = s.align === 'center' ? x - f.width / 2 : s.align === 'right' ? x - f.width : x;
   setFont(p, s.font, f.px, s.weight);
   p.fillStyle = s.color;
-  const base = cy + (FONTS[s.font].cap * f.px) / 2;
+  const base = cy + (faceOf(s.font).cap * f.px) / 2;
   if (s.track && !JOINED.test(f.text)) {
     let at = left;
     for (const ch of Array.from(f.text)) {
@@ -341,7 +407,7 @@ export function drawFigure(p: Pen, value: string, x: number, cy: number, maxW: n
   const slot = digitSlot(p, at);
   const total = Math.min(natural, maxW);
   let left = s.align === 'center' ? x - total / 2 : s.align === 'right' ? x - total : x;
-  const cap = FONTS[s.font].cap * px;
+  const cap = faceOf(s.font).cap * px;
   const base = cy + cap / 2;
   const chars = Array.from(value);
   const rolling = roll < 1;

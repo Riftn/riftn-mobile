@@ -23,6 +23,7 @@ import {
   tint,
   vertical,
   type Box,
+  type FaceId,
   type FontId,
   type Pen,
 } from './pen';
@@ -50,7 +51,7 @@ export type Arrangement = 'poster' | 'lens' | 'sign' | 'score' | 'plaque' | 'con
 export interface Skin {
   id: PackId;
   /** Names, amounts and titles. */
-  display: FontId;
+  display: FaceId;
   /** Small labels and messages. */
   body: FontId;
   bodyWeight: number;

@@ -20,6 +20,8 @@ export interface Host {
   avatarUrl: (user: RoomUser | undefined) => string | null;
   pictures: Pictures;
   reduced: () => boolean;
+  /** Hold what never stops moving (sheens, tickers, sweeping hands) but let things arrive and land. */
+  still?: () => boolean;
   /** Play a built-in sound by name, or one of the creator's own by address. */
   play?: (sound: string, volume: number) => void;
 }
@@ -29,8 +31,14 @@ export class Kit {
   now = 0;
   wall = 0;
   reduced = false;
+  still = false;
 
   constructor(readonly host: Host) {}
+
+  /** Seconds, for what moves all the time. Stands at nought when that is not wanted. */
+  get drift(): number {
+    return this.still ? 0 : this.now / 1000;
+  }
 
   t = (key: string, options?: Record<string, unknown>) => this.host.t(key, options);
   count = (n: number) => this.host.count(n);
@@ -47,8 +55,8 @@ export class Kit {
     return url ? this.host.pictures.get(url) : null;
   }
 
-  media(url: string): Picture | null {
-    return this.host.pictures.get(url);
+  media(url: string, sheet?: string): Picture | null {
+    return this.host.pictures.get(url, sheet);
   }
 
   /** The pack's particles, once, as something lands. */

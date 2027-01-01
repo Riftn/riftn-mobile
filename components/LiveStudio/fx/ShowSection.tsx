@@ -11,9 +11,10 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { KitButton, PageTabs } from "../../page/PageKit";
 import Icon from "../../ui/Icon";
+import { formatCount } from "../../../libs/format-count";
 import type { LiveRule } from "../../../libs/live-overlay/rules";
 import {
-  EFFECTS, MAX, MOMENTS, SCENE_IDS, SCENE_MOVES, STEPS, TIERS, defaultSetup,
+  EFFECTS, LEVEL_STEPS, MAX, MOMENTS, SCENE_IDS, SCENE_MOVES, STEPS, TIERS, defaultSetup,
   type EffectId, type EffectTrigger, type Moment, type SceneId, type SceneSetup, type Sequence, type Step, type StepKind, type StudioFx,
 } from "../../../libs/live-overlay/fx/config";
 import { PACK_IDS, PACK_NAMES } from "../../../libs/live-overlay/fx/packs";
@@ -189,11 +190,12 @@ function Entrances({ fx, onFx, onTryArrival }: ShowProps) {
       <Toggle label={t("liveStudio.fx.arrivals.on")} value={a.on} onChange={(on) => set({ on })} />
       {a.on ? (
         <>
+          <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.fx.arrivals.consent")}</Text>
           {TIERS.map((tier) => (
-            <Toggle key={tier} label={t(`liveStudio.fx.arrivals.${tier}`)} hint={tier === "subscriber" ? t("liveStudio.fx.arrivals.subscriberHint") : undefined} value={a.tiers[tier]} onChange={(v) => set({ tiers: { ...a.tiers, [tier]: v } })} />
+            <Toggle key={tier} label={t(`liveStudio.fx.arrivals.${tier}`)} value={a.tiers[tier]} onChange={(v) => set({ tiers: { ...a.tiers, [tier]: v } })} />
           ))}
           {a.tiers.vip ? <Lines label={t("liveStudio.fx.arrivals.vips")} value={a.vips} max={MAX.vips} length={40} onChange={(vips) => set({ vips })} /> : null}
-          {a.tiers.level ? <NumberField label={t("liveStudio.fx.arrivals.minPoints")} min={1} max={1_000_000_000} value={a.minPoints} onValue={(minPoints) => set({ minPoints })} /> : null}
+          {a.tiers.level ? <Pick label={t("liveStudio.fx.arrivals.minPoints")} value={String(a.minPoints)} options={LEVEL_STEPS.map((n) => [String(n), formatCount(n)] as const)} onChange={(n) => set({ minPoints: Number(n) })} /> : null}
           <NumberField label={t("liveStudio.fx.arrivals.cooldown")} min={0} max={1440} value={a.cooldownMin} onValue={(cooldownMin) => set({ cooldownMin })} />
           <NumberField label={t("liveStudio.fx.arrivals.group")} min={1} max={20} value={a.groupSec} onValue={(groupSec) => set({ groupSec })} />
           <Pick label={t("liveStudio.fx.packs.one")} value={a.pack} options={packs} onChange={(pack) => set({ pack })} />

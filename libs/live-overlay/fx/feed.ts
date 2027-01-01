@@ -25,6 +25,9 @@ export interface RoomEvent {
   text?: string;
   taps?: number;
   test?: boolean;
+  /** People who came in and agreed to be announced, and how many more came with them. */
+  people?: unknown;
+  more?: number;
 }
 
 export interface FiredRule {

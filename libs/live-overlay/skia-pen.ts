@@ -21,15 +21,16 @@ import {
   type SkTypefaceFontProvider,
 } from "@shopify/react-native-skia";
 import { SkGrad, SkiaCtx2D, parseColour } from "../../components/Home/skia-ctx2d";
-import { FONTS, forgetWidths, type FontId, type Pen } from "./fx/pen";
+import { FONTS, forgetWidths, ownFaceReady, ownFamily, type FontId, type Pen } from "./fx/pen";
 
 // ─── Typefaces ────────────────────────────────────────────────────────────────
 
-const faces = new Map<FontId, SkTypeface>();
+/** By family: one of ours, or `Own…` for a typeface the creator brought. */
+const faces = new Map<string, SkTypeface>();
 let provider: SkTypefaceFontProvider | null = null;
 
 /** Give the engine a typeface it asked for. False when the file is not one. */
-export function addTypeface(id: FontId, bytes: Uint8Array | ReturnType<typeof Skia.Data.fromBytes>): boolean {
+export function addTypeface(id: string, bytes: Uint8Array | ReturnType<typeof Skia.Data.fromBytes>): boolean {
   const data = bytes instanceof Uint8Array ? Skia.Data.fromBytes(bytes) : bytes;
   const face = Skia.Typeface.MakeFreeTypeFaceFromData(data);
   if (!face) return false;
@@ -42,11 +43,20 @@ export function addTypeface(id: FontId, bytes: Uint8Array | ReturnType<typeof Sk
   return true;
 }
 
-export const hasTypeface = (id: FontId) => faces.has(id);
+export const hasTypeface = (id: string) => faces.has(id);
+
+/** The same, for a typeface the creator brought. Its capitals are measured, so it sits where the look's own would. */
+export function addOwnTypeface(id: string, bytes: ReturnType<typeof Skia.Data.fromBytes>): boolean {
+  const family = ownFamily(id);
+  if (!addTypeface(family, bytes)) return false;
+  const font = Skia.Font(faces.get(family)!, 200);
+  ownFaceReady(id, Math.abs(font.measureText("H").y) / 200);
+  return true;
+}
 
 const fonts = new Map<string, SkFont>();
 
-function fontOf(id: FontId, px: number): SkFont | null {
+function fontOf(id: string, px: number): SkFont | null {
   const face = faces.get(id) ?? faces.get("Manrope");
   if (!face) return null;
   const key = `${faces.has(id) ? id : "Manrope"}|${px}`;
@@ -62,14 +72,14 @@ function fontOf(id: FontId, px: number): SkFont | null {
 }
 
 const FONT = /([\d.]+)px "?([^",]+)/;
-const readFonts = new Map<string, { id: FontId; px: number }>();
+const readFonts = new Map<string, { id: string; px: number }>();
 
-function readFont(css: string): { id: FontId; px: number } {
+function readFont(css: string): { id: string; px: number } {
   let hit = readFonts.get(css);
   if (!hit) {
     const m = FONT.exec(css);
-    const id = (m?.[2] ?? "Manrope") as FontId;
-    hit = { id: id in FONTS ? id : "Manrope", px: Math.max(1, Number(m?.[1]) || 10) };
+    const id = m?.[2] ?? "Manrope";
+    hit = { id: id in FONTS || id.startsWith("Own") ? id : "Manrope", px: Math.max(1, Number(m?.[1]) || 10) };
     if (readFonts.size > 400) readFonts.clear();
     readFonts.set(css, hit);
   }
@@ -81,7 +91,7 @@ const SHAPED = /[\u0590-\u08ff\u0900-\u0dff\u0e00-\u0fff\ufb1d-\ufefc]/;
 const glyphs = new Map<string, number[] | null>();
 
 /** The line's glyphs when this typeface has every one, else null. */
-function glyphsOf(font: SkFont, id: FontId, text: string): number[] | null {
+function glyphsOf(font: SkFont, id: string, text: string): number[] | null {
   const key = `${faces.has(id) ? id : "Manrope"}|${text}`;
   let out = glyphs.get(key);
   if (out === undefined) {
@@ -99,7 +109,7 @@ const lines = new Map<string, SkParagraph>();
  * Text the pack's typeface cannot write by itself: Arabic, Japanese, emoji.
  * The paragraph engine shapes it and borrows what is missing from the phone.
  */
-function lineOf(text: string, id: FontId, px: number, color: string, alpha: number, glow: { color: string; blur: number } | null): SkParagraph {
+function lineOf(text: string, id: string, px: number, color: string, alpha: number, glow: { color: string; blur: number } | null): SkParagraph {
   const key = `${id}|${px}|${color}|${alpha}|${glow ? `${glow.color},${glow.blur}` : ""}|${text}`;
   let line = lines.get(key);
   if (!line) {
@@ -110,7 +120,7 @@ function lineOf(text: string, id: FontId, px: number, color: string, alpha: numb
       color: Float32Array.of(c[0], c[1], c[2], c[3] * alpha),
       fontSize: px,
       fontFamilies: [id, "Manrope", "sans-serif"],
-      fontStyle: { weight: FONTS[id].weight >= 700 ? FontWeight.ExtraBold : FontWeight.Normal },
+      fontStyle: { weight: (FONTS[id as FontId]?.weight ?? 400) >= 700 ? FontWeight.ExtraBold : FontWeight.Normal },
       ...(g ? { shadows: [{ color: Float32Array.of(g[0], g[1], g[2], g[3] * alpha), blurRadius: glow!.blur / 2, offset: { x: 0, y: 0 } }] } : null),
     });
     builder.addText(text);

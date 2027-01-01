@@ -4,18 +4,19 @@ import { Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { KitButton } from "../../page/PageKit";
 import { toastError } from "../../../libs";
-import { MAX, fxFits, type LayoutPreset, type StudioFx } from "../../../libs/live-overlay/fx/config";
+import { MAX, type LayoutPreset, type StudioFx } from "../../../libs/live-overlay/fx/config";
 import type { OverlayWidget } from "../../../libs/live-overlay/types";
 import { FIELD } from "../WidgetSettingsForm";
 import { RemoveButton, TextButton, newId } from "./controls";
 
-export function PresetSection({ fx, widgets, onFx, onUse }: { fx: StudioFx; widgets: OverlayWidget[]; onFx: (fx: StudioFx) => void; onUse: (p: LayoutPreset) => void }) {
+export function PresetSection({ fx, widgets, problem, onFx, onUse }: { fx: StudioFx; widgets: OverlayWidget[]; problem: (fx: StudioFx) => string | null; onFx: (fx: StudioFx) => void; onUse: (p: LayoutPreset) => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const save = () => {
     if (widgets.length > MAX.presetWidgets) return toastError(t("liveStudio.fx.presets.tooMany", { count: MAX.presetWidgets }));
     const next = { ...fx, presets: [...fx.presets, { id: newId(), name: name.trim(), widgets }] };
-    if (!fxFits(next)) return toastError(t("liveStudio.fx.tooMuch"));
+    const full = problem(next);
+    if (full) return toastError(full);
     onFx(next);
     setName("");
   };

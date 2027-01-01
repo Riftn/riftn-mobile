@@ -15,7 +15,7 @@ import type { Animated } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useLiveAudience } from "../../../hooks/useLiveAudience";
-import { getPointsBoard, getStreamerProgress } from "../../../services/live.service";
+import { getPointsBoard, getStreamPoll, getStreamerProgress } from "../../../services/live.service";
 import type { HypeTrain } from "../../../services/live-hype.service";
 import { drawOrder, type PictureRect } from "../../../libs/live-overlay/layout";
 import type { LivePoll } from "../../../libs/live-overlay/polls";
@@ -111,9 +111,15 @@ export default function FxLayer(props: FxLayerProps) {
   useEffect(() => {
     if (!stage) return;
     stage.setOverlay(overlay);
-    loadOverlayFonts(stage.fonts);
+    loadOverlayFonts(stage.fonts, stage.ownFonts);
   }, [stage, overlay]);
   useEffect(() => stage?.setPoll(poll, myVote), [stage, poll, myVote]);
+  // Someone who comes in while a prediction waits for its answer has never heard of its poll.
+  const missing = (!replay && !samples && stage?.missingPoll) || null;
+  useEffect(() => {
+    if (!stage || !missing || !streamId) return;
+    getStreamPoll(streamId, true).then((p) => stage.recall(p)).catch(() => undefined);
+  }, [stage, missing, streamId]);
   useEffect(() => stage?.setSubathon(subathon), [stage, subathon]);
   useEffect(() => stage?.setHype(hype), [stage, hype]);
   useEffect(() => stage?.setViewerCount(viewers), [stage, viewers]);
@@ -172,7 +178,7 @@ export default function FxLayer(props: FxLayerProps) {
       }
       if (now - looked < 120) return;
       looked = now;
-      const sig = [stage.activeScene ?? "", stage.livePoll?.id ?? "", stage.needsKing, stage.config.game?.id ?? "", full && stage.frontBusy(now), full && stage.backBusy(now), overlay.widgets.map((w) => (stage.draws(w) ? 1 : 0)).join("")].join("|");
+      const sig = [stage.activeScene ?? "", stage.livePoll?.id ?? "", stage.needsKing, stage.config.game?.id ?? "", stage.missingPoll ?? "", full && stage.frontBusy(now), full && stage.backBusy(now), overlay.widgets.map((w) => (stage.draws(w) ? 1 : 0)).join("")].join("|");
       if (sig === last) return;
       last = sig;
       redraw(sig);

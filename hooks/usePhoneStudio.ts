@@ -13,6 +13,7 @@ import type { OverlayChatLine } from "../components/LiveOverlay/overlayEvents";
 import { usesFx } from "../libs/live-overlay/fx/kinds";
 import { parseRuleFired } from "../libs/live-overlay/rules";
 import type { FxPicture, PhoneStage } from "../libs/phone-studio/fx";
+import { keepOverlay, type Look } from "../libs/phone-studio/pace";
 import { optionalSkia } from "../libs/skia";
 import { storage } from "../libs/storage";
 import { toastError } from "../libs/toast";
@@ -56,8 +57,6 @@ let engine: Engine | null | undefined;
 const STORAGE_KEY = "phone-studio:v1";
 const MY_OVERLAY_KEY = ["my-overlay"] as const;
 
-/** The painted overlay is re-sent at most this often, and only when it changed. */
-const OVERLAY_INTERVAL_MS = 250;
 /** How often the camera's frame size is re-read while the studio is in use (a flip can change it). */
 const FRAME_POLL_MS = 3000;
 
@@ -483,13 +482,13 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
 
   // ── Overlay: the placed image and the widgets, painted together ──
 
-  const overlayState = useRef({ key: "", busy: false, shown: false });
+  const overlayShown = useRef(false);
   useEffect(() => {
     if (!supported || !painter) return;
     const paint = painter;
     if (!overlayOn) {
-      if (overlayState.current.shown) {
-        overlayState.current = { key: "", busy: false, shown: false };
+      if (overlayShown.current) {
+        overlayShown.current = false;
         void nativeSetOverlay(null).catch(() => undefined);
       }
       return;
@@ -497,46 +496,39 @@ export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicM
     let cancelled = false;
     const portrait = frame.height > frame.width;
     const rect = image ? placeSource(image.position, image.size, image.aspect, frame.width / frame.height) : null;
+    const placed = imageOn && image && rect ? `${image.uri}|${JSON.stringify(rect)}` : "";
 
-    const tick = async () => {
-      const state = overlayState.current;
-      if (state.busy || cancelled) return;
-      const now = Date.now();
-      const drawings = widgetsInVideo ? board.frame(now, portrait, fx?.takes) : [];
+    const look = async (moves: boolean): Promise<Look> => {
+      // Ready before the clock starts: the first picture waits for it, no later one does.
+      const img = imageOn && image && rect ? await paint.loadImage(image.uri) : null;
+      if (fx) await paint.loadOverlayArt().catch(() => undefined);
+      const drawings = widgetsInVideo ? board.frame(Date.now(), portrait, fx?.takes) : [];
       let drawn: FxPicture | null = null;
-      if (fx) {
-        state.busy = true;
-        await paint.loadOverlayArt().catch(() => undefined);
-        state.busy = false;
-        if (cancelled) return;
+      if (fx && !cancelled) {
+        fx.moves = moves;
         drawn = fx.draw(drawings, paint.paintPlaced, frame.width, frame.height);
       }
-      const key = `${frame.width}x${frame.height}|${imageOn && image ? `${image.uri}|${JSON.stringify(rect)}` : ""}|${drawingsKey(drawings)}|${drawn?.key ?? ""}`;
-      if (key === state.key) return;
-      state.busy = true;
-      try {
-        const img = imageOn && image && rect ? await paint.loadImage(image.uri) : null;
-        const path = await paint.renderOverlay({ image: img && rect ? { image: img, rect } : null, drawings, picture: drawn?.picture }, frame);
-        if (cancelled) {
-          void paint.deleteStudioFile(path);
-          return;
-        }
-        await nativeSetOverlay(path);
-        void paint.deleteStudioFile(path);
-        state.key = key;
-        state.shown = path != null;
-      } catch {
-        // Try again on the next tick.
-      } finally {
-        state.busy = false;
-      }
+      return {
+        key: `${placed}|${drawingsKey(drawings)}|${drawn?.key ?? ""}`,
+        drop: () => drawn?.picture.dispose(),
+        send: async (scale) => {
+          const { path, workMs } = await paint.renderOverlay({ image: img && rect ? { image: img, rect } : null, drawings, picture: drawn?.picture }, frame, scale);
+          try {
+            if (cancelled) return null;
+            await nativeSetOverlay(path);
+            overlayShown.current = path != null;
+            return workMs;
+          } finally {
+            void paint.deleteStudioFile(path);
+          }
+        },
+      };
     };
-    void tick();
-    const id = setInterval(() => void tick(), OVERLAY_INTERVAL_MS);
+    const stop = keepOverlay(look);
     return () => {
       cancelled = true;
-      clearInterval(id);
-      overlayState.current.key = "";
+      stop();
+      paint.releaseOverlay();
     };
   }, [supported, overlayOn, frame, image, imageOn, widgetsInVideo, board, fx]);
 

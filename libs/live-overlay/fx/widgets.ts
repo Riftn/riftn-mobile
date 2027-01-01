@@ -29,9 +29,8 @@ import {
   type Box,
 } from './pen';
 
-const secs = (k: Kit) => (k.reduced ? 0 : k.now / 1000);
 const plated = (k: Kit, s: Style, b: Box): Box => {
-  plate(k.p, s.skin, b, { solid: s.plate, t: secs(k) });
+  plate(k.p, s.skin, b, { solid: s.plate, t: k.drift });
   return content(s.skin.id, b);
 };
 const caps = (s: Style, v: string) => (s.skin.upper ? v.toLocaleUpperCase() : v);
@@ -73,7 +72,7 @@ export function paintGoal(k: Kit, s: Style, b: Box, g: GoalFacts) {
   drawText(p, caps(s, g.title), c.x, textY, c.w - goalW - figW - px * 0.5, { font: skin.display, px: px * 0.86, color: skin.ink, track: skin.track });
   noGlow(p);
   const track = { x: c.x, y: c.y + c.h - barH, w: c.w, h: barH };
-  bar(p, skin, track, share, { solid: s.plate, t: secs(k) }, [0.25, 0.5, 0.75], skin.accent);
+  bar(p, skin, track, share, { solid: s.plate, t: k.drift }, [0.25, 0.5, 0.75], skin.accent);
   if (g.reachedAge >= 0 && g.reachedAge < 2400 && !k.reduced) {
     const at = g.reachedAge / 2400;
     const x = c.x + c.w * at * 1.2;
@@ -350,7 +349,7 @@ export function paintClock(k: Kit, s: Style, b: Box, f: ClockFacts) {
   const cx = c.x + r;
   const cy = c.y + c.h / 2;
   const turn = ((Math.floor(f.ms / 1000) % 60) / 60) * TAU;
-  const part = k.reduced ? 0 : ((f.ms % 1000) / 1000) * (TAU / 60);
+  const part = k.still ? 0 : ((f.ms % 1000) / 1000) * (TAU / 60);
   // The ring sweeps once a minute.
   p.save();
   p.lineWidth = Math.max(1, r * 0.16);
@@ -526,7 +525,7 @@ export function paintFrame(k: Kit, s: Style, b: Box, thickness: number) {
   const w = clamp(u * thickness * 0.0016, 1, u * 0.05);
   const arm = u * 0.16;
   const m = w * 1.4;
-  const t = secs(k);
+  const t = k.drift;
   p.save();
   for (const [sx, sy, turn] of [[0, 0, 0], [1, 0, 1], [1, 1, 2], [0, 1, 3]] as const) {
     p.save();
@@ -611,7 +610,7 @@ export function paintFrame(k: Kit, s: Style, b: Box, thickness: number) {
       case 'nightclub':
         for (let i = 0; i < 4; i++) {
           p.beginPath();
-          p.arc(0, 0, arm * (0.35 + i * 0.2) + (k.reduced ? 0 : Math.sin(t * 2 + i) * w), 0, Math.PI / 2);
+          p.arc(0, 0, arm * (0.35 + i * 0.2) + (k.still ? 0 : Math.sin(t * 2 + i) * w), 0, Math.PI / 2);
           p.strokeStyle = tint(mix(skin.accent, skin.accent2, i / 3), 0.95 - i * 0.18);
           p.stroke();
         }
@@ -641,6 +640,19 @@ export function paintFrame(k: Kit, s: Style, b: Box, thickness: number) {
   p.restore();
 }
 
+const PAGE_MS = 6000;
+
+/** A long line in as few parts as fit, broken between words. */
+export function pagesOf(text: string, fits: (line: string) => boolean): string[] {
+  const out: string[] = [];
+  for (const word of text.trim().split(/\s+/)) {
+    const longer = out.length ? `${out[out.length - 1]} ${word}` : word;
+    if (out.length && fits(longer)) out[out.length - 1] = longer;
+    else out.push(word);
+  }
+  return out;
+}
+
 export function paintTicker(k: Kit, s: Style, b: Box, text: string, speed: number) {
   const { p } = k;
   const { skin } = s;
@@ -655,8 +667,10 @@ export function paintTicker(k: Kit, s: Style, b: Box, text: string, speed: numbe
   p.beginPath();
   p.rect(c.x, b.y, c.w, b.h);
   p.clip();
-  if (k.reduced) {
-    drawText(p, caps(s, text), c.x, cy, c.w, { ...st, shrink: 0.6 });
+  if (k.still) {
+    // Held still, it turns its pages instead, so nothing written on it is lost.
+    const pages = pagesOf(caps(s, text), (line) => textWidth(p, line, st) <= c.w);
+    drawText(p, pages[Math.floor(k.wall / PAGE_MS) % pages.length], c.x, cy, c.w, { ...st, shrink: 0.6 });
   } else {
     const at = ((k.wall / 1000) * speed * b.h) % w;
     overPicture(k, s, b.h);
@@ -728,7 +742,7 @@ export function paintPoll(k: Kit, s: Style, b: Box, f: PollFacts) {
     drawText(p, o.text, r.x + (mark ? mark + px * 0.35 : 0), ty, r.w - pw - px * 0.6 - mark, { font: skin.body, px, weight: 800, color: skin.ink, shrink: 0.75 });
     drawFigure(p, pct, r.x + r.w, ty, pw, st);
     noGlow(p);
-    bar(p, skin, { x: r.x, y: r.y + r.h - barH, w: r.w, h: barH }, o.share, { solid: s.plate, t: secs(k) }, [], lead ? skin.accent : mix(skin.accent, skin.base, f.closed ? 0.6 : 0.42));
+    bar(p, skin, { x: r.x, y: r.y + r.h - barH, w: r.w, h: barH }, o.share, { solid: s.plate, t: k.drift }, [], lead ? skin.accent : mix(skin.accent, skin.base, f.closed ? 0.6 : 0.42));
   });
   drawText(p, f.foot, at.foot.x, at.foot.y + at.foot.h * 0.6, at.foot.w, { font: skin.body, px: Math.min(at.foot.h * 0.66, b.w * 0.045), weight: skin.bodyWeight, color: skin.soft });
 }
@@ -871,7 +885,7 @@ export function paintJar(k: Kit, s: Style, b: Box, title: string, value: number,
   const top = j.y + j.h - inner * share * 0.96;
   const recent = drops.reduce((m, d) => Math.max(m, 1 - clamp01((d.age - 620) / 1500)), 0);
   const amp = k.reduced ? 0 : j.w * (0.012 + recent * 0.03);
-  const t = secs(k);
+  const t = k.drift;
   p.save();
   outline();
   p.fillStyle = tint(skin.id === 'editorial' || skin.id === 'ink' ? '#ffffff' : skin.base, 0.42);
@@ -984,8 +998,8 @@ export function paintHype(k: Kit, s: Style, b: Box, f: HypeFacts) {
   drawText(p, caps(s, f.title), x, ty, w - vw - lw - px * 0.9, { font: skin.display, px: px * 0.92, color: skin.ink, track: skin.track });
   noGlow(p);
   const track = { x, y: c.y + c.h - barH, w, h: barH };
-  bar(p, skin, track, f.share, { solid: s.plate, t: secs(k) });
-  if (!k.reduced && f.share > 0) {
+  bar(p, skin, track, f.share, { solid: s.plate, t: k.drift });
+  if (!k.still && f.share > 0) {
     // Lights run along the filled part, faster the fuller it is.
     p.save();
     p.beginPath();
@@ -1006,8 +1020,8 @@ export function paintHype(k: Kit, s: Style, b: Box, f: HypeFacts) {
 
 // ─── The creator's own picture ───────────────────────────────────────────────
 
-export function paintMedia(k: Kit, s: Style | null, b: Box, url: string) {
-  const pic = k.media(url);
+export function paintMedia(k: Kit, s: Style | null, b: Box, url: string, sheet?: string) {
+  const pic = k.media(url, sheet);
   if (!pic) return;
   k.p.save();
   k.p.globalAlpha *= s?.opacity ?? 1;

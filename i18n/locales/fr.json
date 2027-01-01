@@ -18878,7 +18878,9 @@
         "ending": "Merci d'avoir regardé",
         "liveFor": "En live pendant {{time}}",
         "thanks": "Merci"
-      }
+      },
+      "announceMe": "M'annoncer quand je rejoins un live",
+      "announceMeInfo": "Un live peut vous saluer par votre nom et montrer si vous êtes abonné, si vous l'avez déjà soutenu ou si vous êtes fidèle. Aucun montant n'est montré."
     },
     "eyebrow": {
       "follow": "Nouvel abonné",
@@ -18936,7 +18938,6 @@
       "tryIt": "Aperçu",
       "stopPreview": "Fermer l'aperçu",
       "notKept": "La mise en page est enregistrée, mais pas les packs ni les effets. Restez sur cet écran et réessayez.",
-      "tooMuch": "C'est plus qu'un overlay peut contenir. Retirez une mise en page ou un widget.",
       "whichRule": "Règle",
       "anyRule": "N'importe quelle règle",
       "min": {
@@ -18976,9 +18977,16 @@
           "format": "Ce n'est pas un pack Riftn.",
           "newer": "Ce pack demande une version plus récente de Riftn. Mettez l'app à jour et réessayez."
         },
-        "share": "Partager",
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Les vôtres",
+          "community": "Communauté"
+        },
+        "noneYet": "Mettez un pack sur un widget, modifiez-le et enregistrez-le ici.",
+        "keep": "Enregistrer les changements dans {{name}}",
         "all": "Voir tous les packs",
-        "fewer": "Voir moins"
+        "fewer": "Voir moins",
+        "sendFile": "Envoyer en fichier"
       },
       "look": {
         "title": "Mouvement et style",
@@ -19002,7 +19010,7 @@
         "picture": "Votre image",
         "seconds": "{{n}} s",
         "reset": "Revenir au style du pack",
-        "clipNote": "L'app mobile n'affiche pas les clips WebM. Le WebP animé s'affiche partout."
+        "clipNote": "Ce clip ne s'affichera pas dans l'app mobile. Ajoutez-le à nouveau pour corriger cela."
       },
       "moves": {
         "fade": "Fondu",
@@ -19052,8 +19060,7 @@
         "frames": "Cette animation a trop d'images.",
         "length": "Ce fichier dure trop longtemps.",
         "damaged": "Ce fichier ne s'ouvre pas. Essayez-en un autre.",
-        "failed": "L'envoi s'est arrêté. Réessayez.",
-        "picturePhone": "Ajouter un PNG, WebP ou GIF"
+        "failed": "L'envoi s'est arrêté. Réessayez."
       },
       "show": {
         "title": "Le spectacle",
@@ -19105,14 +19112,14 @@
       "arrivals": {
         "on": "Accueillir avec une entrée",
         "subscriber": "Abonnés payants",
-        "subscriberHint": "Ceux qui s'abonnent ou offrent des abonnements pendant votre live.",
         "supporter": "Soutiens de retour",
         "vip": "VIP",
         "level": "Spectateurs fidèles",
         "vips": "Pseudos VIP, un par ligne",
         "minPoints": "Points de fidélité requis",
         "cooldown": "Attente par personne (minutes)",
-        "group": "Regrouper les arrivées sur (secondes)"
+        "group": "Regrouper les arrivées sur (secondes)",
+        "consent": "Seuls ceux qui ont choisi d'être annoncés sont accueillis selon ce qu'ils sont pour vous. Les VIP le sont toujours."
       },
       "sequences": {
         "add": "Ajouter une séquence",
@@ -19201,7 +19208,86 @@
         "whatHappened": "Que s'est-il passé ?",
         "startFailed": "Le jeu n'a pas démarré. Réessayez.",
         "plainPoll": "Le vote est ouvert, mais le public voit un simple sondage au lieu du jeu."
-      }
+      },
+      "gallery": {
+        "new": "Nouveaux",
+        "top": "Les plus ajoutés",
+        "search": "Chercher un pack",
+        "empty": "Personne n'a encore partagé de pack.",
+        "none": "Aucun pack ne porte ce nom.",
+        "soon": "Les packs partagés arrivent bientôt.",
+        "added_one": "Ajouté {{n}} fois",
+        "added_other": "Ajouté {{n}} fois",
+        "add": "Ajouter",
+        "have": "Ajouté",
+        "taken": "{{name}} est dans vos packs",
+        "update": "Mettre à jour",
+        "updated": "{{name}} est à jour",
+        "share": "Partager",
+        "reshare": "Partager les changements",
+        "stop": "Ne plus partager",
+        "shared": "Les autres créateurs peuvent maintenant l'ajouter",
+        "report": "Signaler",
+        "reported": "Merci, un modérateur va regarder",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Offensant",
+          "stolen": "Copié sur quelqu'un",
+          "other": "Autre chose"
+        },
+        "review": "Packs signalés",
+        "keep": "Garder",
+        "takeDown": "Retirer",
+        "gone": "Ce pack n'est plus partagé.",
+        "failed": "Cela n'a pas fonctionné. Réessayez.",
+        "is": {
+          "held": "En attente d'un modérateur",
+          "removed": "Retiré par un modérateur"
+        },
+        "refused": {
+          "held": "Ce pack a été signalé et attend un modérateur.",
+          "removed": "Un modérateur a retiré ce pack.",
+          "copy": "Quelqu'un partage déjà ce même style. Modifiez-le d'abord.",
+          "other": "Ce pack n'a pas pu être partagé. Utilisez seulement des images, sons et polices que vous pouvez partager, et un autre nom."
+        }
+      },
+      "font": {
+        "add": "Ajouter votre police",
+        "license": "Licence",
+        "licenses": {
+          "own": "Je l'ai créée",
+          "open": "Elle est libre d'usage et de partage",
+          "commercial": "J'ai acheté une licence pour le web"
+        },
+        "pick": "Choisir un fichier TTF, OTF ou WOFF",
+        "limit": "Un overlay peut porter {{count}} de vos polices. Cessez d'en utiliser une d'abord.",
+        "inUse": "Un pack que vous partagez utilise cette police. Cessez de le partager d'abord.",
+        "problems": {
+          "type": "Utilisez un fichier TTF, OTF ou WOFF.",
+          "woff2": "Utilisez plutôt le fichier TTF ou OTF de cette police.",
+          "collection": "Ce fichier contient plusieurs polices. Enregistrez à part celle que vous voulez.",
+          "size": "Une police peut peser jusqu'à 2 Mo.",
+          "damaged": "Ce fichier de police est abîmé.",
+          "restricted": "Le créateur de cette police ne l'autorise pas en ligne.",
+          "failed": "La police n'a pas été ajoutée. Réessayez."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} contient trop de texte. Raccourcissez-le, puis enregistrez.",
+        "widgets_one": "Non enregistré : {{count}} widget de trop. Retirez-le ou réduisez {{what}}.",
+        "widgets_other": "Non enregistré : {{count}} widgets de trop. Retirez-les ou réduisez {{what}}.",
+        "total": "Non enregistré : {{percent}} % de plus que la limite. Le plus lourd : {{what}}.",
+        "parts": {
+          "presets": "les mises en page enregistrées",
+          "sequences": "les séquences",
+          "packs": "les packs",
+          "scenes": "les textes des scènes",
+          "arrivals": "la liste VIP",
+          "widgets": "les widgets"
+        }
+      },
+      "damaged": "Vos packs et scènes ne se sont pas chargés en entier, ils restent donc tels quels. Fermez d'abord cet écran et rouvrez-le.",
+      "startAgain": "Recommencer sans eux"
     },
     "groups": {
       "stream": "Direct",

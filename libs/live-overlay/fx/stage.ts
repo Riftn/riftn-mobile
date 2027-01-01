@@ -12,8 +12,8 @@
  */
 import { WHEEL_HOLD_MS, isAlert } from './kinds';
 import { applyPose, paintNotice } from './alerts';
-import { ArrivalDesk } from './arrivals';
-import { FX_KIND, emptyFx, resolve, styleOf, unpackFx, type EffectId, type Moment, type SceneId, type Sequence, type StudioFx, type Style, type Tier } from './config';
+import { ArrivalDesk, levelFloor, type Shown } from './arrivals';
+import { FX_KIND, baseFace, emptyFx, ownFace, resolve, styleOf, unpackFx, type EffectId, type Moment, type OwnFont, type SceneId, type Sequence, type StudioFx, type Style, type Tier } from './config';
 import { BRIGHT, EFFECT_MS, jolt, paintEffect } from './effects';
 import { MAX_FACES, NoticeQueue, userKey, type FiredRule, type Notice, type RoomEvent, type RoomUser } from './feed';
 import { gameLayout, gameOf, isOver, paintGame, paintKing, type PollLike } from './games';
@@ -72,6 +72,8 @@ const CHAT_LIFE_MS = 45_000;
 export const POLL_HOLD_MS = 10_000;
 const GAME_HOLD_MS = 16_000;
 const ANSWER_WAIT_MS = 30 * 60_000;
+/** How long the final count is waited for once a poll's time is up. */
+const FINAL_WAIT_MS = 2500;
 
 interface Row {
   key: string;
@@ -111,6 +113,9 @@ export interface Hit {
 }
 
 const MAX_EFFECTS = 2;
+/** How long a plain join waits to hear whether it is an entrance. */
+const KNOWN_WAIT_MS = 2200;
+const MAX_KNOWN = 2000;
 const BRIGHT_GAP_MS = 1300;
 
 export class Stage {
@@ -133,6 +138,8 @@ export class Stage {
   private pollTotal = new Glide(0);
   private hitAt = -1e9;
   private gamePoll: PollLike | null = null;
+  /** When the final count of the poll was in, by this screen's own clock. 0 until it is. */
+  private finalAt = 0;
   private answeredAt = 0;
   private subathon: { running: boolean; endsAt: string | null; lastAdd: { seconds: number; at: number } | null } | null = null;
   private train: Train | null = null;
@@ -148,6 +155,7 @@ export class Stage {
   private streaks = new Map<string, number>();
   private subscribers = new Set<string>();
   private gifters = new Set<string>();
+  private levels = new Map<string, number>();
   private desk = new ArrivalDesk();
   private arrivals = new NoticeQueue();
   private titles = new NoticeQueue();
@@ -186,6 +194,7 @@ export class Stage {
 
   setOverlay(overlay: StageOverlay | null) {
     const now = this.clock();
+    const first = this.fired === undefined;
     this.overlay = overlay;
     this.fx = unpackFx(overlay?.widgets).fx;
     if (this.replay) {
@@ -219,6 +228,7 @@ export class Stage {
       this.desk.clear();
       this.arrivals.clear();
       this.wanted = [];
+      this.later = [];
     }
     const fire = this.fx.effects.fire;
     if (overlay) {
@@ -231,7 +241,9 @@ export class Stage {
     else if (this.scene.id !== next) this.scene = { id: next, before: this.scene.id, at: now };
     const answer = this.fx.game?.answer ?? -1;
     if (answer < 0) this.answeredAt = 0;
-    else if (!this.answeredAt) this.answeredAt = this.wall();
+    // An answer that was there before this page opened is old news.
+    else if (!this.answeredAt) this.answeredAt = first ? 1 : this.wall();
+    if (gameOf(this.fx.game, this.poll)) this.gamePoll = this.poll;
   }
 
   private styleFor(w: OverlayWidget): Style | null {
@@ -267,10 +279,16 @@ export class Stage {
 
   /** The typefaces what is on it needs. */
   get fonts(): Set<FontId> {
-    const out = new Set<FontId>([...this.styles.values()].map((s) => s.skin.display));
-    if (this.fx.scenes.active || this.fx.game || this.fx.sequences.length) out.add(PACKS[this.fx.scenes.pack].display);
-    if (this.fx.arrivals.on) out.add(PACKS[this.fx.arrivals.pack].display);
+    const out = new Set<FontId>([...this.styles.values()].map((s) => baseFace(s.skin.display)));
+    if (this.fx.scenes.active || this.fx.game || this.fx.sequences.length) out.add(baseFace(PACKS[this.fx.scenes.pack].display));
+    if (this.fx.arrivals.on) out.add(baseFace(PACKS[this.fx.arrivals.pack].display));
     return out;
+  }
+
+  /** The creator's own typefaces that something on it is written in. */
+  get ownFonts(): OwnFont[] {
+    const used = new Set([...this.styles.values()].map((s) => ownFace(s.skin.display)));
+    return this.fx.fonts.filter((f) => used.has(f.id));
   }
 
   get activeScene(): SceneId | null {
@@ -397,15 +415,34 @@ export class Stage {
           this.people.push(user);
           if (this.people.length > 12) this.people.shift();
         }
-        if (!this.paused && this.desk.join(user, this.fx.arrivals, this.known(), now)) return;
-        this.alert('join', e, now);
+        if (this.paused) return;
+        if (this.desk.join(user, this.fx.arrivals, this.known(), now)) return;
+        // The server's word on who they are follows a moment later: an entrance then stands in for the plain alert.
+        if (this.fx.arrivals.on) this.later.push({ at: now + KNOWN_WAIT_MS, run: () => void (this.desk.has(user, this.clock()) || this.alert('join', e, this.clock())) });
+        else this.alert('join', e, now);
+        return;
+      }
+      case 'arrivals': {
+        let named = 0;
+        for (const raw of Array.isArray(e.people) ? e.people.slice(0, 40) : []) {
+          const shown = (raw ?? {}) as Shown;
+          const key = userKey(shown.user);
+          if (!key) continue;
+          if (shown.subscriber) this.subscribers.add(key);
+          if (shown.supporter) this.gifters.add(key);
+          const floor = levelFloor(shown.level);
+          if (floor) this.levels.set(key, floor);
+          if (!this.paused && this.desk.join(shown.user!, this.fx.arrivals, this.known(), now)) named += 1;
+        }
+        if (named) this.desk.more(Number(e.more) || 0);
+        for (const kept of [this.subscribers, this.gifters, this.levels]) while (kept.size > MAX_KNOWN) kept.delete(kept.keys().next().value as string);
         return;
       }
     }
   }
 
   private known() {
-    return { subscribers: this.subscribers, supporters: this.gifters, points: new Map(this.points.map((r) => [r.key, r.value])) };
+    return { subscribers: this.subscribers, supporters: this.gifters, points: new Map([...this.levels, ...this.points.map((r) => [r.key, r.value] as const)]) };
   }
 
   private remember(tx: string, user: RoomUser) {
@@ -525,6 +562,11 @@ export class Stage {
 
   setPoll(poll: PollLike | null, mine: number | null = null) {
     const now = this.clock();
+    if (poll && (poll.id !== this.poll?.id || !this.finalAt)) {
+      const ends = Date.parse(poll.endsAt);
+      // One that was over before it was seen ended when it says. Otherwise this is the moment the last votes came in.
+      this.finalAt = !poll.closed ? 0 : poll.id === this.poll?.id ? Math.min(this.wall(), ends + FINAL_WAIT_MS) : Math.min(this.wall(), ends);
+    }
     if (poll?.id !== this.poll?.id) {
       this.pollGlides = poll?.options.map((o) => new Glide(poll.total ? o.votes / poll.total : 0)) ?? [];
       this.pollTotal = new Glide(poll?.total ?? 0);
@@ -538,19 +580,42 @@ export class Stage {
     if (gameOf(this.fx.game, poll)) this.gamePoll = poll;
   }
 
+  /** A prediction waiting for its answer whose votes this screen never saw: the poll to ask for. */
+  get missingPoll(): string | null {
+    const g = this.fx.game;
+    return g?.id === 'predict' && g.answer < 0 && g.poll && this.poll?.id !== g.poll && this.gamePoll?.id !== g.poll ? g.poll : null;
+  }
+
+  recall(poll: PollLike | null) {
+    if (poll && gameOf(this.fx.game, poll)) this.gamePoll = poll;
+  }
+
+  /** How long a poll has been over. A screen whose clock runs behind goes by when it heard. */
+  private overFor(poll: PollLike): number {
+    const wall = this.wall();
+    return Math.max(0, wall - Date.parse(poll.endsAt), poll === this.poll && this.finalAt ? wall - this.finalAt : 0);
+  }
+
+  private finalFor(poll: PollLike): number {
+    if (poll === this.poll && this.finalAt) return Math.max(0, this.wall() - this.finalAt);
+    return poll.closed ? this.overFor(poll) : Math.max(-1, this.overFor(poll) - FINAL_WAIT_MS);
+  }
+
   /** The poll that should be on screen: open, just finished, or waiting for the creator's answer. */
   get livePoll(): PollLike | null {
     const poll = this.poll ?? (this.fx.game?.id === 'predict' && this.gamePoll?.id === this.fx.game.poll ? this.gamePoll : null);
     if (!poll) return null;
+    return this.pollStays(poll) > 0 ? poll : null;
+  }
+
+  /** How much longer a poll is on screen, in ms. */
+  private pollStays(poll: PollLike): number {
     const wall = this.wall();
-    if (!isOver(poll, wall)) return poll;
+    if (!isOver(poll, wall)) return Infinity;
     const game = gameOf(this.fx.game, poll);
-    const age = wall - Date.parse(poll.endsAt);
-    if (game?.id === 'predict') {
-      if (game.answer < 0) return age < ANSWER_WAIT_MS ? poll : null;
-      return wall - this.answeredAt < GAME_HOLD_MS ? poll : null;
-    }
-    return age < (game ? GAME_HOLD_MS : POLL_HOLD_MS) ? poll : null;
+    const age = this.overFor(poll);
+    if (game?.id !== 'predict') return (game ? GAME_HOLD_MS : POLL_HOLD_MS) - age;
+    return game.answer < 0 ? ANSWER_WAIT_MS - age : GAME_HOLD_MS - (wall - this.answeredAt);
   }
 
   private game() {
@@ -676,6 +741,7 @@ export class Stage {
     k.now = now;
     k.wall = this.wall();
     k.reduced = k.host.reduced();
+    k.still = k.reduced || !!k.host.still?.();
     return k;
   }
 
@@ -776,6 +842,8 @@ export class Stage {
       // It comes in the first time it is drawn, and stays.
       const t = clamp01((now - st.shownAt) / s.enterMs);
       if (applyPose(p, b, s, t, false, k.reduced)) shown = this.paintKind(w, k, s, b, st, now);
+      // Nothing to show yet: it comes in when there is.
+      if (!shown) st.shownAt = now;
     }
     p.restore();
     return shown;
@@ -879,7 +947,7 @@ export class Stage {
       case 'media': {
         const url = s.image ?? text(v, 'fxImage');
         if (!url) return false;
-        W.paintMedia(k, s, b, url);
+        W.paintMedia(k, s, b, url, s.sheet);
         return true;
       }
       default:
@@ -918,12 +986,13 @@ export class Stage {
     const poll = this.livePoll;
     if (!poll) return false;
     const over = isOver(poll, k.wall);
+    k.p.globalAlpha *= clamp01(this.pollStays(poll) / Math.max(1, s.exitMs));
     const ends = Date.parse(poll.endsAt);
     const left = over ? '' : W.clockText(ends - k.wall + 999);
     const shares = poll.options.map((o, i) => (this.poll ? this.pollGlides[i]?.get(now) ?? 0 : poll.total ? o.votes / poll.total : 0));
     const game = this.game();
     if (game) {
-      paintGame(k, s, b, game, { poll, shares, total: this.poll ? this.pollTotal.get(now) : poll.total, overAge: over ? k.wall - ends : -1, hitAge: now - this.hitAt, mine: this.mine, left });
+      paintGame(k, s, b, game, { poll, shares, total: this.poll ? this.pollTotal.get(now) : poll.total, overAge: over ? this.overFor(poll) : -1, finalAge: over ? this.finalFor(poll) : -1, hitAge: now - this.hitAt, mine: this.mine, left });
       return true;
     }
     const top = Math.max(0, ...poll.options.map((o) => o.votes));

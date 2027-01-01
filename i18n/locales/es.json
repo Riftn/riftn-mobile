@@ -18878,7 +18878,9 @@
         "ending": "Gracias por ver",
         "liveFor": "En directo {{time}}",
         "thanks": "Gracias"
-      }
+      },
+      "announceMe": "Anunciarme cuando entro en un directo",
+      "announceMeInfo": "Un directo puede saludarte por tu nombre y mostrar si estás suscrito, si lo apoyaste antes o si eres fiel. Nunca se muestran cantidades."
     },
     "eyebrow": {
       "follow": "Nuevo seguidor",
@@ -18936,7 +18938,6 @@
       "tryIt": "Vista previa",
       "stopPreview": "Cerrar vista previa",
       "notKept": "Se guardó el diseño, pero no los packs ni los efectos. Quédate en esta pantalla e inténtalo de nuevo.",
-      "tooMuch": "Es más de lo que cabe en un overlay. Quita un diseño guardado o un widget.",
       "whichRule": "Regla",
       "anyRule": "Cualquier regla",
       "min": {
@@ -18976,9 +18977,16 @@
           "format": "Eso no es un pack de Riftn.",
           "newer": "Ese pack necesita un Riftn más nuevo. Actualiza la app e inténtalo de nuevo."
         },
-        "share": "Compartir",
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Tuyos",
+          "community": "Comunidad"
+        },
+        "noneYet": "Pon un pack en un widget, cámbialo y guárdalo aquí.",
+        "keep": "Guardar cambios en {{name}}",
         "all": "Ver todos los packs",
-        "fewer": "Ver menos"
+        "fewer": "Ver menos",
+        "sendFile": "Enviar como archivo"
       },
       "look": {
         "title": "Movimiento y aspecto",
@@ -19002,7 +19010,7 @@
         "picture": "Tu imagen",
         "seconds": "{{n}} s",
         "reset": "Volver al aspecto del pack",
-        "clipNote": "La app del teléfono no muestra clips WebM. El WebP animado se ve en todas partes."
+        "clipNote": "Este clip no se verá en la app del móvil. Añádelo de nuevo para arreglarlo."
       },
       "moves": {
         "fade": "Fundido",
@@ -19052,8 +19060,7 @@
         "frames": "Esa animación tiene demasiados fotogramas.",
         "length": "Ese archivo dura demasiado.",
         "damaged": "Ese archivo no se puede abrir. Prueba con otro.",
-        "failed": "La subida se detuvo. Inténtalo de nuevo.",
-        "picturePhone": "Añadir PNG, WebP o GIF"
+        "failed": "La subida se detuvo. Inténtalo de nuevo."
       },
       "show": {
         "title": "El show",
@@ -19105,14 +19112,14 @@
       "arrivals": {
         "on": "Recibir con una entrada",
         "subscriber": "Suscriptores",
-        "subscriberHint": "Quienes se suscriben o regalan suscripciones durante tu directo.",
         "supporter": "Seguidores que vuelven",
         "vip": "VIP",
         "level": "Espectadores fieles",
         "vips": "Usuarios VIP, uno por línea",
         "minPoints": "Puntos de fidelidad necesarios",
         "cooldown": "Espera por persona (minutos)",
-        "group": "Agrupar llegadas en (segundos)"
+        "group": "Agrupar llegadas en (segundos)",
+        "consent": "Solo se recibe como suscriptor, seguidor o fiel a quien eligió ser anunciado. A los VIP, siempre."
       },
       "sequences": {
         "add": "Añadir una secuencia",
@@ -19201,7 +19208,86 @@
         "whatHappened": "¿Qué pasó?",
         "startFailed": "El juego no empezó. Inténtalo de nuevo.",
         "plainPoll": "La votación está abierta, pero el público ve una encuesta normal en vez del juego."
-      }
+      },
+      "gallery": {
+        "new": "Nuevos",
+        "top": "Más añadidos",
+        "search": "Buscar packs",
+        "empty": "Nadie ha compartido un pack todavía.",
+        "none": "Ningún pack se llama así.",
+        "soon": "Los packs compartidos llegan muy pronto.",
+        "added_one": "Añadido {{n}} vez",
+        "added_other": "Añadido {{n}} veces",
+        "add": "Añadir",
+        "have": "Añadido",
+        "taken": "{{name}} ya está en tus packs",
+        "update": "Actualizar",
+        "updated": "{{name}} está al día",
+        "share": "Compartir",
+        "reshare": "Compartir cambios",
+        "stop": "Dejar de compartir",
+        "shared": "Otros creadores ya pueden añadirlo",
+        "report": "Denunciar",
+        "reported": "Gracias, lo revisará un moderador",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Ofensivo",
+          "stolen": "Copiado de alguien",
+          "other": "Otra cosa"
+        },
+        "review": "Packs denunciados",
+        "keep": "Mantener",
+        "takeDown": "Retirar",
+        "gone": "Ese pack ya no se comparte.",
+        "failed": "No se ha podido hacer. Inténtalo de nuevo.",
+        "is": {
+          "held": "Esperando a un moderador",
+          "removed": "Retirado por un moderador"
+        },
+        "refused": {
+          "held": "Este pack fue denunciado y espera a un moderador.",
+          "removed": "Un moderador retiró este pack.",
+          "copy": "Alguien ya comparte este mismo diseño. Cámbialo antes.",
+          "other": "No se ha podido compartir este pack. Usa solo imágenes, sonidos y letras que puedas compartir, y otro nombre."
+        }
+      },
+      "font": {
+        "add": "Añadir tu propia letra",
+        "license": "Licencia",
+        "licenses": {
+          "own": "La hice yo",
+          "open": "Es libre para usar y compartir",
+          "commercial": "Compré una licencia para usarla en línea"
+        },
+        "pick": "Elegir un archivo TTF, OTF o WOFF",
+        "limit": "Un overlay admite {{count}} letras tuyas. Deja de usar una antes.",
+        "inUse": "Un pack que compartes usa esta letra. Deja de compartirlo antes.",
+        "problems": {
+          "type": "Usa un archivo TTF, OTF o WOFF.",
+          "woff2": "Usa el archivo TTF u OTF de esta letra.",
+          "collection": "Ese archivo tiene varias letras. Guarda por separado la que quieras.",
+          "size": "Una letra puede ocupar hasta 2 MB.",
+          "damaged": "Ese archivo de letra está dañado.",
+          "restricted": "Quien hizo esta letra no permite usarla en línea.",
+          "failed": "No se ha añadido la letra. Inténtalo de nuevo."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} tiene demasiado texto. Acórtalo y guarda.",
+        "widgets_one": "Sin guardar: sobra {{count}} widget. Quítalo o reduce {{what}}.",
+        "widgets_other": "Sin guardar: sobran {{count}} widgets. Quítalos o reduce {{what}}.",
+        "total": "Sin guardar: pasa un {{percent}} % de lo que cabe. Lo que más ocupa: {{what}}.",
+        "parts": {
+          "presets": "los diseños guardados",
+          "sequences": "las secuencias",
+          "packs": "los packs",
+          "scenes": "los textos de las escenas",
+          "arrivals": "la lista VIP",
+          "widgets": "los widgets"
+        }
+      },
+      "damaged": "Tus packs y escenas no se cargaron enteros, así que se guardan tal como están. Cierra esta pantalla y ábrela de nuevo primero.",
+      "startAgain": "Empezar de nuevo sin ellos"
     },
     "groups": {
       "stream": "En directo",

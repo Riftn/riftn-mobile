@@ -5,6 +5,8 @@ import { CONTROLS, EFFECT_MS, around, jolt } from '../../libs/live-overlay/fx/ef
 import { PACKS, PACK_IDS, type PackId } from '../../libs/live-overlay/fx/packs';
 import { Stage } from '../../libs/live-overlay/fx/stage';
 import { contrast } from '../../libs/live-overlay/fx/pen';
+import { pagesOf } from '../../libs/live-overlay/fx/widgets';
+import { discSlot } from '../../libs/live-overlay/fx/games';
 import { OVERLAY_KINDS } from '../../libs/live-overlay/registry';
 import { noteHost, notePen } from '../../__mocks__/overlayTestPen';
 
@@ -294,6 +296,133 @@ describe('scenes and games', () => {
         }
       }
     }
+  });
+});
+
+describe('games that many screens follow', () => {
+  const poll = (votes: number[], over = {}) => ({ id: 'p1', question: 'q', options: votes.map((v, i) => ({ text: `Side ${i}`, votes: v })), total: votes.reduce((a, b) => a + b, 0), endsAt: new Date(WALL + 5000).toISOString(), closed: false, ...over });
+  const play = (id: 'discs' | 'predict', answer = -1) => {
+    const fx = emptyFx();
+    fx.game = { id, poll: 'p1', answer, hits: 100 };
+    return fx;
+  };
+  const words = (stage: Stage, w: OverlayWidget, now: number) => {
+    const { pen, notes } = notePen();
+    return stage.paintWidget(w, pen, { x: 0, y: 0, w: 420, h: 240 }, now) ? notes.texts.map((t) => t.text).join('|') : null;
+  };
+
+  it('the disc falls by the last votes, not by what was heard before them', () => {
+    const { stage, time, overlay } = scene([widget('poll', 'arena')], play('discs'));
+    const early = poll([900, 0, 0]);
+    const last = poll([0, 0, 900], { closed: true });
+    expect(discSlot(early)).not.toBe(discSlot(last));
+    stage.setPoll(early);
+    time.now = 5400;
+    expect(words(stage, overlay.widgets[0], time.now)).toContain('dropping');
+    stage.setPoll(last);
+    time.now = 5400 + 3600;
+    expect(words(stage, overlay.widgets[0], time.now)).toContain('dropping');
+    time.now = 5400 + 3900;
+    expect(words(stage, overlay.widgets[0], time.now)).toContain('wins Side 2');
+  });
+
+  it('a screen whose clock runs behind still sees it land', () => {
+    const { stage, time, overlay } = scene([widget('poll', 'arena')], play('discs'));
+    const ends = { endsAt: new Date(WALL + 300_000).toISOString() };
+    stage.setPoll(poll([5, 0, 0], ends));
+    stage.setPoll(poll([5, 0, 0], { ...ends, closed: true }));
+    time.now += 4000;
+    expect(words(stage, overlay.widgets[0], time.now)).toContain('wins Side 0');
+    time.now += 20_000;
+    expect(words(stage, overlay.widgets[0], time.now)).toBeNull();
+  });
+
+  it('someone who comes in while a prediction is locked is shown it, and later its answer', () => {
+    const { stage, time, overlay } = scene([widget('poll', 'arena')], play('predict'));
+    expect(stage.missingPoll).toBe('p1');
+    stage.recall(poll([4, 2], { closed: true, endsAt: new Date(WALL - 600_000).toISOString() }));
+    stage.setPoll(null);
+    expect(stage.missingPoll).toBeNull();
+    time.now += 3000;
+    expect(words(stage, overlay.widgets[0], time.now)).toContain('locked');
+    stage.setOverlay({ ...overlay, widgets: packFx([widget('poll', 'arena')], play('predict', 1)) });
+    time.now += 1000;
+    expect(words(stage, overlay.widgets[0], time.now)).toContain('right');
+  });
+
+  it('does not play an answer that was given before the page opened', () => {
+    const { stage, time, overlay } = scene([widget('poll', 'arena')], play('predict', 1));
+    expect(stage.missingPoll).toBeNull();
+    stage.setPoll(poll([4, 2], { closed: true, endsAt: new Date(WALL - 600_000).toISOString() }));
+    time.now += 3000;
+    expect(words(stage, overlay.widgets[0], time.now)).toBeNull();
+  });
+});
+
+describe('a poll in a widget that was already there', () => {
+  it('comes in when it opens and fades out when its time is up', () => {
+    const { stage, time, overlay } = scene([widget('poll', 'minimal')]);
+    const look = () => {
+      const { pen, notes } = notePen();
+      stage.paintWidget(overlay.widgets[0], pen, { x: 0, y: 0, w: 420, h: 240 }, time.now);
+      return notes.texts.length ? Math.max(...notes.alphas) : 0;
+    };
+    for (let i = 0; i < 20; i++) {
+      time.now += 1000;
+      expect(look()).toBe(0);
+    }
+    stage.setPoll({ id: 'p', question: 'q', options: [{ text: 'a', votes: 1 }, { text: 'b', votes: 0 }], total: 1, endsAt: new Date(WALL + time.now + 5000).toISOString(), closed: false });
+    time.now += 40;
+    expect(look()).toBeLessThan(0.7);
+    time.now += 2000;
+    expect(look()).toBe(1);
+    time.now += 5000 - 2040 + 9960;
+    expect(look()).toBeLessThan(0.5);
+    time.now += 50;
+    expect(look()).toBe(0);
+  });
+});
+
+describe('an outgoing picture that holds still', () => {
+  const still = (host = {}) => noteHost({ still: () => true, ...host });
+  const frame = (stage: Stage, w: OverlayWidget, now: number) => {
+    const { pen, notes } = notePen();
+    stage.paintWidget(w, pen, { x: 0, y: 0, w: 300, h: 60 }, now);
+    return JSON.stringify(notes.texts.map((t) => [t.text, Math.round(t.x), Math.round(t.y)]));
+  };
+
+  it('looks the same from one picture to the next when nothing happened', () => {
+    for (const pack of PACK_IDS) {
+      const { stage, time, overlay } = scene([widget('ticker', pack, { text: 'Back at nine' }), widget('viewer_count', pack, {}, 'w2')], emptyFx(), still());
+      time.now = 12_000;
+      const before = overlay.widgets.slice(0, 2).map((w) => frame(stage, w, time.now));
+      time.now += 400;
+      expectAt(overlay.widgets.slice(0, 2).map((w) => frame(stage, w, time.now)), pack).toEqual(before);
+    }
+  });
+
+  it('a long ticker turns its pages, and every word gets its turn', () => {
+    const said = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen';
+    const { stage, time, overlay } = scene([widget('ticker', 'minimal', { text: said })], emptyFx(), still());
+    const seen = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      time.now += 6000;
+      const { pen, notes } = notePen();
+      stage.paintWidget(overlay.widgets[0], pen, { x: 0, y: 0, w: 300, h: 60 }, time.now);
+      for (const t of notes.texts) t.text.toLowerCase().split(' ').forEach((w) => seen.add(w));
+    }
+    expect(said.split(' ').filter((w) => !seen.has(w))).toEqual([]);
+    expect(pagesOf('a bb ccc', (line) => line.length <= 4)).toEqual(['a bb', 'ccc']);
+    expect(pagesOf('unbreakable', () => false)).toEqual(['unbreakable']);
+  });
+
+  it('still plays what happens', () => {
+    const { stage, time, overlay } = scene([widget('follow_alert', 'arena')], emptyFx(), still());
+    stage.publish({ type: 'follow', user: people[0] });
+    time.now += 50;
+    const a = frame(stage, overlay.widgets[0], time.now);
+    time.now += 2000;
+    expect(frame(stage, overlay.widgets[0], time.now)).not.toBe(a);
   });
 });
 

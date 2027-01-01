@@ -224,7 +224,7 @@ function wording(k: Kit, n: Notice): { eyebrow: string; title: string; detail: s
 function body(k: Kit, s: Style, b: Box, n: Notice, age: number) {
   const { p } = k;
   const { skin } = s;
-  plate(p, skin, b, { solid: s.plate, t: k.reduced ? 0 : k.now / 1000 });
+  plate(p, skin, b, { solid: s.plate, t: k.drift });
   const c = content(skin.id, b);
   const u = unitOf(b);
   const words = wording(k, n);
@@ -235,7 +235,7 @@ function body(k: Kit, s: Style, b: Box, n: Notice, age: number) {
 
   // ── The person ──
   const size = tall ? Math.min(c.h * 0.42, c.w * 0.5) : Math.min(c.h * layout.face, c.w * 0.3);
-  const art = s.image ? k.media(s.image) : null;
+  const art = s.image ? k.media(s.image, s.sheet) : null;
   const max = tall ? 3 : clamp(Math.floor((c.w * 0.4) / (size * 0.62)), 1, 5);
   const faces = Math.min(n.users.length, max);
   let faceW = n.moment === 'rule' && !art ? 0 : grouped && !art ? size + size * 0.62 * (faces - 1) : size;

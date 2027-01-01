@@ -9,8 +9,8 @@ import { SettingsOptionModal } from "../../Settings/SettingsPrimitives";
 import Icon from "../../ui/Icon";
 import { toastError } from "../../../libs";
 import { RULE_SOUNDS } from "../../../libs/live-overlay/rules";
-import { isCreatorMedia } from "../../../libs/live-overlay/fx/config";
-import { OverlayUploadError, pickOverlayPicture, pickOverlaySound } from "../../../libs/live-overlay/fx-upload";
+import { isCreatorMedia, isMovingMedia } from "../../../libs/live-overlay/fx/config";
+import { OverlayUploadError, pickOverlayPicture, pickOverlaySound, type Uploaded } from "../../../libs/live-overlay/fx-upload";
 import { FIELD, Label } from "../WidgetSettingsForm";
 
 export function Pick<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: ReadonlyArray<readonly [T, string]>; onChange: (v: T) => void }) {
@@ -85,9 +85,9 @@ export function RemoveButton({ label, onPress }: { label: string; onPress: () =>
   );
 }
 
-export function TextButton({ children, onPress, disabled, label }: { children: string; onPress: () => void; disabled?: boolean; label?: string }) {
+export function TextButton({ children, onPress, disabled, label, expanded }: { children: string; onPress: () => void; disabled?: boolean; label?: string; expanded?: boolean }) {
   return (
-    <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} className={`self-start justify-center pr-3 ${disabled ? "opacity-45" : ""}`} style={{ minHeight: 44 }}>
+    <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, expanded }} className={`self-start justify-center pr-3 ${disabled ? "opacity-45" : ""}`} style={{ minHeight: 44 }}>
       <Text className="text-white text-sm font-medium">{children}</Text>
     </TouchableOpacity>
   );
@@ -125,20 +125,20 @@ export function Lines({ label, value, max, length, onChange }: { label: string; 
   );
 }
 
-function useUpload(pick: () => Promise<string | null>, onUrl: (url: string) => void) {
+function useUpload(pick: () => Promise<Uploaded | null>, onDone: (file: Uploaded) => void) {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: pick,
-    onSuccess: (url) => {
-      if (url) onUrl(url);
+    onSuccess: (file) => {
+      if (file) onDone(file);
     },
     onError: (err) => toastError(t(`liveStudio.fx.upload.${err instanceof OverlayUploadError ? err.problem : "failed"}`)),
   });
 }
 
-export function PictureField({ value, label, onChange }: { value?: string; label: string; onChange: (url: string | undefined) => void }) {
+export function PictureField({ value, sheet, label, onChange }: { value?: string; sheet?: string; label: string; onChange: (image: string | undefined, sheet: string | undefined) => void }) {
   const { t } = useTranslation();
-  const upload = useUpload(pickOverlayPicture, onChange);
+  const upload = useUpload(pickOverlayPicture, (file) => onChange(file.url, file.sheet));
   return (
     <View className="gap-2">
       <Text className="text-white text-sm font-medium">{label}</Text>
@@ -146,17 +146,18 @@ export function PictureField({ value, label, onChange }: { value?: string; label
         variant="quiet"
         fit
         disabled={upload.isPending}
-        label={t(upload.isPending ? "liveStudio.fx.upload.busy" : value ? "liveStudio.fx.upload.swap" : "liveStudio.fx.upload.picturePhone")}
+        label={t(upload.isPending ? "liveStudio.fx.upload.busy" : value ? "liveStudio.fx.upload.swap" : "liveStudio.fx.upload.picture")}
         onPress={() => upload.mutate()}
       />
-      {value ? <TextButton onPress={() => onChange(undefined)}>{t("liveStudio.fx.upload.remove")}</TextButton> : null}
+      {value && !sheet && isMovingMedia(value) ? <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.fx.look.clipNote")}</Text> : null}
+      {value ? <TextButton onPress={() => onChange(undefined, undefined)}>{t("liveStudio.fx.upload.remove")}</TextButton> : null}
     </View>
   );
 }
 
 export function SoundField({ value, onChange }: { value?: string; onChange: (sound: string | undefined) => void }) {
   const { t } = useTranslation();
-  const upload = useUpload(pickOverlaySound, onChange);
+  const upload = useUpload(pickOverlaySound, (file) => onChange(file.url));
   const own = !!value && isCreatorMedia(value);
   return (
     <View className="gap-2">

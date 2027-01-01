@@ -52,7 +52,7 @@ import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } 
 import type { OverlayRect, OverlayWidget } from "../libs/live-overlay/types";
 import { drawOrder } from "../libs/live-overlay/layout";
 import { History, inSafeZone, reorder } from "../libs/live-overlay/fx/canvas";
-import { FX_KIND, emptyFx, fxFits, packFx, survived, unpackFx, withLive, type LayoutPreset, type SceneId, type StudioFx } from "../libs/live-overlay/fx/config";
+import { FX_KIND, MAX, checkSave, emptyFx, packFx, survived, unpackFx, withFont, withLive, type LayoutPreset, type SceneId, type StudioFx } from "../libs/live-overlay/fx/config";
 import type { Stage } from "../libs/live-overlay/fx/stage";
 import type { FxSamples } from "../components/LiveOverlay/fx/FxLayer";
 import { HypeContext } from "../components/LiveOverlay/hypeTrain";
@@ -63,6 +63,7 @@ import { LookEditor } from "../components/LiveStudio/fx/LookEditor";
 import { ShowSection } from "../components/LiveStudio/fx/ShowSection";
 import { GameSection } from "../components/LiveStudio/fx/GameSection";
 import { PresetSection } from "../components/LiveStudio/fx/PresetSection";
+import { TextButton } from "../components/LiveStudio/fx/controls";
 import { playSample } from "../components/LiveStudio/fx/play-sample";
 import { pollLoaded } from "../libs/poll-loaded";
 import {
@@ -82,6 +83,9 @@ import {
 const MY_OVERLAY_KEY = ["my-overlay"] as const;
 const TESTS: OverlayTestKind[] = ["tip", "follow", "subscribe", "share", "join"];
 const PREVIEW_STATS = { totalTips: 0, followers: 0 };
+
+/** More than one overlay holds. The message says what to take out. */
+class NoRoom extends Error {}
 
 // One column in five groups; the tabs in the header jump to a group and follow
 // the scroll. The same groups as the web Live Studio.
@@ -120,8 +124,8 @@ export default function LiveStudioScreen() {
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
   const [fx, setFx] = useState<StudioFx>(emptyFx);
-  // Extras saved by a newer Riftn than this one. They are kept as they are, and not edited here.
-  const [ahead, setAhead] = useState<OverlayWidget | null>(null);
+  // Extras this app cannot read: saved by a newer Riftn, or not whole. They are saved back exactly as they came.
+  const [held, setHeld] = useState<{ why: "newer" | "damaged"; carriers: OverlayWidget[] } | null>(null);
   const [renderIn, setRenderIn] = useState<"app" | "video">("app");
   const [dirty, setDirty] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -173,7 +177,7 @@ export default function LiveStudioScreen() {
     const read = unpackFx(data.widgets);
     setWidgets(data.widgets.filter((w) => w.kind !== FX_KIND));
     setFx(read.fx);
-    setAhead(read.state === "newer" ? data.widgets.find((w) => w.kind === FX_KIND) ?? null : null);
+    setHeld(read.state === "newer" || read.state === "damaged" ? { why: read.state, carriers: data.widgets.filter((w) => w.kind === FX_KIND) } : null);
     setRenderIn(data.renderIn);
   }, [data, dirty]);
 
@@ -202,7 +206,16 @@ export default function LiveStudioScreen() {
     edit(draft.current.widgets.map((w) => (w.id === id ? { ...w, ...patch } : w)), tag);
   const move = (id: string, rect: OverlayRect) => update(id, portrait ? { portrait: rect } : { landscape: rect }, `move:${id}`);
   /** What a save sends: the widgets, with the extras riding along. */
-  const sending = (list: OverlayWidget[], extras = fx) => (ahead ? [...list, ahead] : packFx(list, extras));
+  const sending = (list: OverlayWidget[], extras = fx) => (held ? [...list, ...held.carriers] : packFx(list, extras));
+  /** Why this cannot be saved, and what to take out. Null when it can. */
+  const problem = (list: OverlayWidget[], extras: StudioFx): string | null => {
+    const full = checkSave(list, extras);
+    if (!full) return null;
+    if (full.why === "widget") return t("liveStudio.fx.full.widget", { widget: isKnownKind(full.kind) ? t(`liveStudio.kinds.${full.kind}`) : full.kind });
+    const what = t(`liveStudio.fx.full.parts.${full.heavy}`);
+    if (full.why === "widgets") return t("liveStudio.fx.full.widgets", { count: full.over, what });
+    return t("liveStudio.fx.full.total", { percent: Math.max(1, Math.ceil(full.share * 100)), what });
+  };
   const selected = widgets.find((w) => w.id === selectedId) ?? null;
 
   const add = (kind: OverlayKind) => {
@@ -223,9 +236,11 @@ export default function LiveStudioScreen() {
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!fxFits(fx)) throw new Error("too much");
       const now = unpackFx(queryClient.getQueryData<CreatorOverlay>(MY_OVERLAY_KEY)?.widgets);
       const sent = sending(widgets, now.state === "ok" ? withLive(fx, now.fx) : fx);
+      // The server takes all of it or none, so what will not fit is never sent.
+      const full = problem(sent, fx);
+      if (full) throw new NoRoom(full);
       return { sent, saved: await saveMyOverlay({ renderIn, widgets: sent }) };
     },
     onSuccess: ({ sent, saved }) => {
@@ -235,7 +250,7 @@ export default function LiveStudioScreen() {
       if (survived(sent, saved.widgets)) toastSuccess(t("liveStudio.saved"));
       else toastError(t("liveStudio.fx.notKept"));
     },
-    onError: (err: any) => toastError(t(err?.message === "too much" ? "liveStudio.fx.tooMuch" : "liveStudio.saveFailed")),
+    onError: (err: any) => toastError(err instanceof NoRoom ? err.message : t("liveStudio.saveFailed")),
   });
 
   // Switching a scene, firing an effect or starting a game happens now, on top
@@ -244,10 +259,11 @@ export default function LiveStudioScreen() {
     mutationFn: async (alter: (fx: StudioFx) => StudioFx) => {
       const base = await getMyOverlay();
       const read = unpackFx(base.widgets);
-      if (read.state === "newer") throw new Error("newer");
+      if (read.state === "newer" || read.state === "damaged") throw new Error(read.state);
       const next = alter(read.fx);
       const sent = packFx(base.widgets, next);
-      if (sent.length > MAX_WIDGETS || !fxFits(next)) throw new Error("too much");
+      const full = problem(sent, next);
+      if (full) throw new NoRoom(full);
       const saved = await saveMyOverlay({ renderIn: base.renderIn, widgets: sent });
       if (!survived(sent, saved.widgets)) throw new Error("not kept");
       return { saved, next };
@@ -258,7 +274,10 @@ export default function LiveStudioScreen() {
       // With nothing unsaved the draft is simply what was saved.
       setFx((mine) => (dirty ? withLive(mine, next) : next));
     },
-    onError: (err: any) => toastError(t(err?.message === "not kept" ? "liveStudio.fx.notKept" : err?.message === "too much" ? "liveStudio.fx.tooMuch" : "liveStudio.saveFailed")),
+    onError: (err: any) => {
+      const why = err?.message;
+      toastError(err instanceof NoRoom ? err.message : t(why === "not kept" ? "liveStudio.fx.notKept" : why === "newer" || why === "damaged" ? `liveStudio.fx.${why}` : "liveStudio.saveFailed"));
+    },
   });
   const liveNow = useMemo(() => unpackFx(data?.widgets).fx, [data]);
   const goLive = (alter: (fx: StudioFx) => StudioFx) => onAir.mutateAsync(alter).then(() => true, () => false);
@@ -406,7 +425,7 @@ export default function LiveStudioScreen() {
   const layers = drawOrder(widgets).slice().reverse();
   const covered = !!selected?.enabled && inSafeZone(portrait ? selected.portrait : selected.landscape, portrait);
   // Packs, scenes and games are drawn by the graphics engine; a phone without it has nothing to show for them.
-  const canDress = HAS_SKIA && !ahead;
+  const canDress = HAS_SKIA && !held;
   const link = `${OVERLAY_LINK_BASE}${data.token}`;
   const groupTabs = groups.map((id) => ({ id, label: t(id === "replays" ? "liveStudio.groups.replaysTab" : `liveStudio.groups.${id}`) }));
 
@@ -577,7 +596,17 @@ export default function LiveStudioScreen() {
               </TouchableOpacity>
             </View>
             {covered ? <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.fx.covered")}</Text> : null}
-            {ahead ? <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.fx.newer")}</Text> : null}
+            {held ? <Text className="text-theme-neutrals-400 text-sm">{t(`liveStudio.fx.${held.why}`)}</Text> : null}
+            {held?.why === "damaged" ? (
+              <TextButton
+                onPress={() => {
+                  setHeld(null);
+                  setDirty(true);
+                }}
+              >
+                {t("liveStudio.fx.startAgain")}
+              </TextButton>
+            ) : null}
           </Section>
 
           <Section
@@ -603,14 +632,14 @@ export default function LiveStudioScreen() {
                     ? ([1, -1] as const).map((by) => {
                         const off = by === 1 ? i === 0 : i === layers.length - 1;
                         return (
-                          <TouchableOpacity key={by} disabled={off} onPress={() => edit(reorder(widgets, w.id, by))} accessibilityRole="button" accessibilityLabel={t(by === 1 ? "liveStudio.fx.forward" : "liveStudio.fx.back")} className={`items-center justify-center ${off ? "opacity-45" : ""}`} style={{ width: 36, height: 44 }}>
+                          <TouchableOpacity key={by} disabled={off} onPress={() => edit(reorder(widgets, w.id, by))} accessibilityRole="button" accessibilityLabel={t(by === 1 ? "liveStudio.fx.forward" : "liveStudio.fx.back")} className={`items-center justify-center ${off ? "opacity-45" : ""}`} style={{ width: 44, height: 44 }}>
                             <Icon name={by === 1 ? "ChevronUp" : "ChevronDown"} size={18} color="#fff" />
                           </TouchableOpacity>
                         );
                       })
                     : null}
                   <CustomSwitch value={w.enabled} onValueChange={(v) => update(w.id, { enabled: v })} accessibilityLabel={t("liveStudio.visible")} />
-                  <TouchableOpacity onPress={() => remove(w.id)} accessibilityLabel={t("liveStudio.remove")} accessibilityRole="button" className="items-center justify-center" style={{ width: 40, height: 44 }}>
+                  <TouchableOpacity onPress={() => remove(w.id)} accessibilityLabel={t("liveStudio.remove")} accessibilityRole="button" className="items-center justify-center" style={{ width: 44, height: 44 }}>
                     <Icon name="Trash2" size={16} color="#a1a1aa" />
                   </TouchableOpacity>
                 </View>
@@ -630,6 +659,12 @@ export default function LiveStudioScreen() {
                     key={selected.id}
                     widget={selected}
                     packs={fx.packs}
+                    fonts={fx.fonts}
+                    onFont={(font, settings) => {
+                      const next = withFont(draft.current.fx, draft.current.widgets, font);
+                      if (!next) return toastError(t("liveStudio.fx.font.limit", { count: MAX.fonts }));
+                      change({ fx: next, widgets: draft.current.widgets.map((w) => (w.id === selected.id ? { ...w, settings } : w)) });
+                    }}
                     onChange={(settings) => update(selected.id, { settings }, `look:${selected.id}`)}
                     onPlay={() => playSample(selected, { bus, ruleBus, stage: stage.current, t })}
                   />
@@ -641,14 +676,7 @@ export default function LiveStudioScreen() {
           {canDress ? (
             <>
               <Section title={t("liveStudio.fx.packs.title")}>
-                <PackSection
-                  widgets={widgets}
-                  fx={fx}
-                  selected={selected}
-                  onWidgets={(next) => change({ widgets: next })}
-                  onFx={(next) => change({ fx: next })}
-                  onBoth={(nextWidgets, nextFx) => change({ widgets: nextWidgets, fx: nextFx })}
-                />
+                <PackSection widgets={widgets} fx={fx} selected={selected} wallet={myAddress} onChange={(next) => change(next)} />
               </Section>
               <Section title={t("liveStudio.fx.show.title")}>
                 <ShowSection
@@ -667,7 +695,7 @@ export default function LiveStudioScreen() {
                 />
               </Section>
               <Section title={t("liveStudio.fx.presets.title")}>
-                <PresetSection fx={fx} widgets={widgets} onFx={(next) => change({ fx: next })} onUse={applyLayout} />
+                <PresetSection fx={fx} widgets={widgets} problem={(next) => problem(packFx(widgets, next), next)} onFx={(next) => change({ fx: next })} onUse={applyLayout} />
               </Section>
             </>
           ) : null}

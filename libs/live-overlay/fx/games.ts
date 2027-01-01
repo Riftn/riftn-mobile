@@ -173,6 +173,8 @@ export interface GameFacts {
   total: number;
   /** Milliseconds since voting stopped, or -1. */
   overAge: number;
+  /** Milliseconds since the last vote was in the count, or -1. The server's final word comes a moment after the clock runs out. */
+  finalAge: number;
   /** Milliseconds since the last vote came in, or -1. */
   hitAge: number;
   mine: number | null;
@@ -182,7 +184,7 @@ export interface GameFacts {
 export function paintGame(k: Kit, s: Style, b: Box, g: Game, f: GameFacts) {
   const { p } = k;
   const { skin } = s;
-  plate(p, skin, b, { solid: Math.max(s.plate, skin.id === 'minimal' ? 0.72 : 0.8), t: k.reduced ? 0 : k.now / 1000 });
+  plate(p, skin, b, { solid: Math.max(s.plate, skin.id === 'minimal' ? 0.72 : 0.8), t: k.drift });
   const at = gameLayout(skin.id, b, f.poll.options.length);
   const u = unitOf(b);
   const colors = sides(s);
@@ -195,7 +197,7 @@ export function paintGame(k: Kit, s: Style, b: Box, g: Game, f: GameFacts) {
   FIELD[g.id as Exclude<GameId, 'king'>](k, s, at.field, g, f, colors);
   p.restore();
 
-  const won = new Set(winners(g, f.poll, f.overAge));
+  const won = new Set(winners(g, f.poll, g.id === 'discs' ? f.finalAge : f.overAge));
   f.poll.options.forEach((o, i) => {
     const c = at.choices[i];
     const lit = won.has(i);
@@ -225,7 +227,7 @@ export function paintGame(k: Kit, s: Style, b: Box, g: Game, f: GameFacts) {
 
 const square = (id: string) => id === 'blackout' || id === 'editorial' || id === 'arcade' || id === 'cyberpunk' || id === 'sports';
 
-/** The winning answer or answers, once there are any. */
+/** The winning answer or answers, once there are any. A disc is timed from the final count, which it falls by. */
 export function winners(g: Game, poll: PollLike, overAge: number): number[] {
   if (g.id === 'boss') return [];
   if (overAge < 0) return [];
@@ -264,7 +266,7 @@ const FIELD: Record<Exclude<GameId, 'king'>, Field> = {
     const { skin } = s;
     const pull = f.total > 0 ? f.shares[0] - f.shares[1] : 0;
     const cy = b.y + b.h * 0.5;
-    const sway = k.reduced || f.overAge >= 0 ? 0 : Math.sin(k.now / 260) * b.w * 0.006;
+    const sway = k.still || f.overAge >= 0 ? 0 : Math.sin(k.now / 260) * b.w * 0.006;
     const x = b.x + b.w * (0.5 - pull * 0.34) + sway;
     const half = b.h * 0.3;
     p.fillStyle = tint(colors[0], 0.9);
@@ -307,17 +309,17 @@ const FIELD: Record<Exclude<GameId, 'king'>, Field> = {
     const slot = discSlot(f.poll);
     for (let i = 0; i < n; i++) {
       const x = x0 + (w * i) / n;
-      const hit = f.overAge >= DROP_MS && i === slot;
+      const hit = f.finalAge >= DROP_MS && i === slot;
       p.fillStyle = hit ? colors[i] : tint(colors[i], 0.55);
       p.fillRect(x + w * 0.004, b.y + b.h - slotH, w / n - w * 0.008, slotH);
     }
-    if (f.overAge < 0) {
-      const bob = k.reduced ? 0 : Math.sin(k.now / 500) * w * 0.03;
+    if (f.finalAge < 0) {
+      const bob = k.still ? 0 : Math.sin(k.now / 500) * w * 0.03;
       token(k, s, x0 + w / 2 + bob, top + r, r);
       return;
     }
     const path = discPath(f.poll);
-    const t = k.reduced ? DISC_ROWS : clamp01(f.overAge / DROP_MS) * DISC_ROWS;
+    const t = k.reduced ? DISC_ROWS : clamp01(f.finalAge / DROP_MS) * DISC_ROWS;
     const i = Math.min(DISC_ROWS - 1, Math.floor(t));
     const q = clamp01(t - i);
     const x = x0 + w * lerp(path[i], path[i + 1], ease('smooth', q));
@@ -362,14 +364,14 @@ const FIELD: Record<Exclude<GameId, 'king'>, Field> = {
     const hit = f.hitAge >= 0 && f.hitAge < 420 && !k.reduced ? Math.sin((f.hitAge / 420) * Math.PI) : 0;
     const h = b.h - barH * 1.7;
     const size = Math.min(h, b.w * 0.6);
-    const float = k.reduced || beaten ? 0 : Math.sin(k.now / 700) * size * 0.025;
+    const float = k.still || beaten ? 0 : Math.sin(k.now / 700) * size * 0.025;
     p.save();
     p.translate(b.x + b.w / 2 + hit * size * 0.05, b.y + barH * 1.7 + h / 2 + float + (beaten ? size * 0.16 : 0));
     if (beaten) p.rotate(0.16);
     p.scale(1 + hit * 0.05, 1 - hit * 0.07);
     monster(k, s, size * 0.92, health, beaten, hit, colors);
     p.restore();
-    bar(p, skin, { x: b.x, y: b.y + barH * 0.2, w: b.w, h: barH }, health, { solid: s.plate, t: k.now / 1000 }, [0.25, 0.5, 0.75], figureColor(s));
+    bar(p, skin, { x: b.x, y: b.y + barH * 0.2, w: b.w, h: barH }, health, { solid: s.plate, t: k.drift }, [0.25, 0.5, 0.75], figureColor(s));
   },
 
   territory(k, s, b, _g, f, colors) {
@@ -564,7 +566,7 @@ export interface KingFacts {
 export function paintKing(k: Kit, s: Style, b: Box, f: KingFacts) {
   const { p } = k;
   const { skin } = s;
-  plate(p, skin, b, { solid: s.plate, t: k.reduced ? 0 : k.now / 1000 });
+  plate(p, skin, b, { solid: s.plate, t: k.drift });
   const c = content(skin.id, b);
   const u = unitOf(b);
   const up = (v: string) => (skin.upper ? v.toLocaleUpperCase() : v);

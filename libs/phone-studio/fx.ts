@@ -2,15 +2,16 @@
  * Dressed widgets, scenes and effects in the video a phone sends out: the same
  * engine viewers' players and OBS use, painted onto the studio's overlay.
  *
- * The overlay reaches the encoder as a picture, a few times a second at most
- * (hooks/usePhoneStudio.ts), so this asks the engine for its calm version:
- * things fade rather than fly, and nothing shakes. Each picture is described
+ * The overlay reaches the encoder as a picture, as often as the phone can
+ * afford (./pace.ts). What never stops moving is held still here, so an overlay
+ * nothing is happening on costs nothing; alerts, scenes and effects move when
+ * the phone keeps up, and fade in when it does not. Each picture is described
  * by a key as it is drawn, so one that has not changed is never sent again.
  *
  * Only load this through `optionalSkia` (libs/skia).
  */
 import { ClipOp, Skia, type SkCanvas, type SkPicture } from "@shopify/react-native-skia";
-import { PictureStore, loadOverlayFonts, phoneHost } from "../../components/LiveOverlay/fx/host";
+import { PictureStore, loadOverlayFonts, phoneHost, prefersReduced } from "../../components/LiveOverlay/fx/host";
 import { placeWidget, rectFor } from "../live-overlay/layout";
 import { newWidget } from "../live-overlay/registry";
 import { FX_KIND } from "../live-overlay/fx/kinds";
@@ -68,17 +69,19 @@ export interface FxPicture {
 
 export class PhoneStage {
   readonly stage: Stage;
-  private pictures = new PictureStore();
+  /** Whether things may move. Off until the phone has shown it can keep up. */
+  moves = false;
+  private pictures = new PictureStore(() => !this.moves || prefersReduced());
   private widgets: OverlayWidget[] = [];
 
   constructor(t: Translate) {
-    this.stage = new Stage(phoneHost({ t, pictures: this.pictures, reduced: () => true }));
+    this.stage = new Stage(phoneHost({ t, pictures: this.pictures, reduced: () => !this.moves || prefersReduced(), still: () => true }));
   }
 
   setOverlay(overlay: StageOverlay) {
     this.widgets = drawOrder(overlay.widgets.filter((w) => w.enabled && w.kind !== FX_KIND));
     this.stage.setOverlay(overlay);
-    loadOverlayFonts(this.stage.fonts);
+    loadOverlayFonts(this.stage.fonts, this.stage.ownFonts);
   }
 
   /** The poll is every viewer's own to touch, and their players draw the chat box. */

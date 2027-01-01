@@ -11417,7 +11417,6 @@
       "tryIt": "Preview",
       "stopPreview": "Stop preview",
       "notKept": "Your layout was saved, but your packs and effects were not. Stay on this screen and try again.",
-      "tooMuch": "That is more than one overlay can hold. Remove a saved layout or a widget.",
       "whichRule": "Rule",
       "anyRule": "Any rule",
       "min": {
@@ -11457,9 +11456,16 @@
           "format": "That is not a Riftn pack.",
           "newer": "That pack needs a newer Riftn. Update the app and try again."
         },
-        "share": "Share",
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Yours",
+          "community": "Community"
+        },
+        "noneYet": "Put a pack on a widget, change it, and save it here.",
+        "keep": "Save changes to {{name}}",
         "all": "Show all packs",
-        "fewer": "Show fewer"
+        "fewer": "Show fewer",
+        "sendFile": "Send as a file"
       },
       "look": {
         "title": "Motion and look",
@@ -11483,7 +11489,7 @@
         "picture": "Your picture",
         "seconds": "{{n}} s",
         "reset": "Back to the pack's own look",
-        "clipNote": "The phone app doesn't show WebM clips. Animated WebP shows everywhere."
+        "clipNote": "This clip will not show in the phone app. Add it again to fix that."
       },
       "moves": {
         "fade": "Fade",
@@ -11533,8 +11539,7 @@
         "frames": "That animation has too many frames.",
         "length": "That file runs too long.",
         "damaged": "That file can't be opened. Try another one.",
-        "failed": "The upload stopped. Try again.",
-        "picturePhone": "Add a PNG, WebP or GIF"
+        "failed": "The upload stopped. Try again."
       },
       "show": {
         "title": "The show",
@@ -11586,14 +11591,14 @@
       "arrivals": {
         "on": "Welcome people with an entrance",
         "subscriber": "Subscribers",
-        "subscriberHint": "People who subscribe or gift subs while you are live.",
         "supporter": "Returning supporters",
         "vip": "VIPs",
         "level": "Loyal viewers",
         "vips": "VIP handles, one per line",
         "minPoints": "Loyalty points needed",
         "cooldown": "Wait per person (minutes)",
-        "group": "Group arrivals within (seconds)"
+        "group": "Group arrivals within (seconds)",
+        "consent": "Only people who chose to be announced are greeted by what they are to you. VIPs always are."
       },
       "sequences": {
         "add": "Add a sequence",
@@ -11682,7 +11687,86 @@
         "whatHappened": "What happened?",
         "startFailed": "The game did not start. Try again.",
         "plainPoll": "Voting is open, but viewers see a plain poll instead of the game."
-      }
+      },
+      "gallery": {
+        "new": "New",
+        "top": "Most added",
+        "search": "Search packs",
+        "empty": "Nobody has shared a pack yet.",
+        "none": "No pack has that name.",
+        "soon": "Shared packs are coming shortly.",
+        "added_one": "Added {{n}} time",
+        "added_other": "Added {{n}} times",
+        "add": "Add",
+        "have": "Added",
+        "taken": "{{name}} is in your packs",
+        "update": "Update",
+        "updated": "{{name}} is up to date",
+        "share": "Share",
+        "reshare": "Share changes",
+        "stop": "Stop sharing",
+        "shared": "Other creators can add it now",
+        "report": "Report",
+        "reported": "Thanks, a moderator will look at it",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Offensive",
+          "stolen": "Copied from someone",
+          "other": "Something else"
+        },
+        "review": "Reported packs",
+        "keep": "Keep",
+        "takeDown": "Take down",
+        "gone": "That pack is no longer shared.",
+        "failed": "That did not go through. Try again.",
+        "is": {
+          "held": "Waiting for a moderator",
+          "removed": "Taken down by a moderator"
+        },
+        "refused": {
+          "held": "This pack was reported and is waiting for a moderator.",
+          "removed": "A moderator took this pack down.",
+          "copy": "Someone already shares this exact look. Change it first.",
+          "other": "This pack could not be shared. Use only pictures, sounds and typefaces you may share, and another name."
+        }
+      },
+      "font": {
+        "add": "Add your own typeface",
+        "license": "Licence",
+        "licenses": {
+          "own": "I made it",
+          "open": "It is free to use and share",
+          "commercial": "I bought a licence for online use"
+        },
+        "pick": "Choose a TTF, OTF or WOFF file",
+        "limit": "An overlay can carry {{count}} typefaces of your own. Stop using one first.",
+        "inUse": "A pack you share uses this typeface. Stop sharing it first.",
+        "problems": {
+          "type": "Use a TTF, OTF or WOFF file.",
+          "woff2": "Use the TTF or OTF file of this typeface instead.",
+          "collection": "That file holds several typefaces. Save the one you want on its own.",
+          "size": "A typeface can be up to 2 MB.",
+          "damaged": "That typeface file is damaged.",
+          "restricted": "The maker of this typeface does not allow it online.",
+          "failed": "The typeface was not added. Try again."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} has too much text in it. Shorten it, then save.",
+        "widgets_one": "Not saved: {{count}} widget too many. Remove it, or make your {{what}} smaller.",
+        "widgets_other": "Not saved: {{count}} widgets too many. Remove them, or make your {{what}} smaller.",
+        "total": "Not saved: {{percent}}% over what an overlay holds. Most of it is {{what}}.",
+        "parts": {
+          "presets": "saved layouts",
+          "sequences": "sequences",
+          "packs": "packs",
+          "scenes": "scene texts",
+          "arrivals": "VIP list",
+          "widgets": "widgets"
+        }
+      },
+      "damaged": "Your packs and scenes did not load whole, so they are kept as they are. Close this screen and open it again first.",
+      "startAgain": "Start again without them"
     },
     "groups": {
       "stream": "Go live",
@@ -12133,7 +12217,9 @@
         "ending": "Thanks for watching",
         "liveFor": "Live for {{time}}",
         "thanks": "Thank you"
-      }
+      },
+      "announceMe": "Announce me when I join a live",
+      "announceMeInfo": "A stream can greet you by name, and show if you subscribe, have supported it before, or are a loyal viewer. Amounts are never shown."
     },
     "eyebrow": {
       "follow": "New follower",

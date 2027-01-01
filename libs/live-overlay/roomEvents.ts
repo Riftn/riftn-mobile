@@ -100,6 +100,14 @@ export function bindRoomEvents(on: On, streamId: string, publish: (event: LiveRo
     if (payload?.user?.address) publish({ type: "join", user: roomUser(payload.user) });
     if (typeof payload?.viewerCount === "number") publish({ type: "viewers", count: payload.viewerCount });
   });
+  bind(LivestreamEvents.Arrivals, (payload) => {
+    if (!mine(payload) || !Array.isArray(payload?.people)) return;
+    const people = payload.people
+      .slice(0, 40)
+      .filter((p: any) => p?.user?.address)
+      .map((p: any) => ({ user: roomUser(p.user), subscriber: p.subscriber === true, supporter: p.supporter === true, level: Math.max(0, Math.floor(Number(p.level) || 0)) }));
+    if (people.length) publish({ type: "arrivals", people, more: Math.max(0, Math.floor(Number(payload.more) || 0)) });
+  });
   const onCount = (payload: any) => {
     if (mine(payload) && typeof payload?.viewerCount === "number") publish({ type: "viewers", count: payload.viewerCount });
   };

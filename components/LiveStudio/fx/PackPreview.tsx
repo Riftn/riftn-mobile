@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FrameClock, PictureStore, loadOverlayFonts, phoneHost } from "../../LiveOverlay/fx/host";
 import { Surface } from "../../LiveOverlay/fx/Surface";
 import { paintNotice } from "../../../libs/live-overlay/fx/alerts";
-import { resolve, type CreatorPack } from "../../../libs/live-overlay/fx/config";
+import { baseFace, resolve, type CreatorPack, type OwnFont } from "../../../libs/live-overlay/fx/config";
 import { Kit } from "../../../libs/live-overlay/fx/kit";
 import { PACKS, PACK_IDS } from "../../../libs/live-overlay/fx/packs";
 import { paintGoal } from "../../../libs/live-overlay/fx/widgets";
@@ -24,7 +24,7 @@ function borrow(t: (key: string, o?: any) => string) {
   return shared;
 }
 
-export default function PackPreview({ pack, own }: { pack: CreatorPack["base"]; own?: CreatorPack }) {
+export default function PackPreview({ pack, own, fonts }: { pack: CreatorPack["base"]; own?: CreatorPack; fonts?: readonly OwnFont[] }) {
   const { t } = useTranslation();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [engine] = useState(() => borrow(t));
@@ -39,7 +39,10 @@ export default function PackPreview({ pack, own }: { pack: CreatorPack["base"]; 
     };
   }, [engine]);
   const style = useMemo(() => resolve(PACKS[pack], own?.look ?? {}), [pack, own]);
-  useEffect(() => loadOverlayFonts([style.skin.display]), [style]);
+  useEffect(() => {
+    const worn = own?.look.font;
+    loadOverlayFonts([baseFace(style.skin.display)], fonts?.filter((f) => worn === `own:${f.id}`));
+  }, [style, own, fonts]);
   const start = useRef(performance.now() - PACK_IDS.indexOf(pack) * 170);
   return (
     <View
@@ -63,7 +66,7 @@ export default function PackPreview({ pack, own }: { pack: CreatorPack["base"]; 
             kit.p = p;
             kit.now = now;
             kit.wall = Date.now();
-            kit.reduced = kit.host.reduced();
+            kit.reduced = kit.still = kit.host.reduced();
             const round = kit.reduced ? HOLD_MS * 0.6 : (now - start.current) % LOOP_MS;
             const leaving = round > HOLD_MS;
             const at = leaving ? 1 - clamp01((round - HOLD_MS) / style.exitMs) : clamp01(round / style.enterMs);

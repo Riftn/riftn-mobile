@@ -7,9 +7,10 @@
  *   - a widget's look sits in that widget's own `settings`, as plain values
  *     beside the ones it always had. A client that predates packs ignores them
  *     and draws the widget as it always did.
- *   - everything about the whole overlay sits in one extra widget of kind
- *     `studio_fx`. Clients skip kinds they do not know, so an older one shows
- *     the creator's ordinary layout.
+ *   - everything about the whole overlay sits in extra widgets of kind
+ *     `studio_fx`, as many as it takes to stay under what one widget may hold.
+ *     Clients skip kinds they do not know, so an older one shows the creator's
+ *     ordinary layout.
  *
  * Nothing read here is trusted. Every value is clamped or dropped, a newer
  * version than this client knows is left alone rather than half-understood,
@@ -19,12 +20,15 @@ import type { OverlayRect, OverlayWidget } from '../types';
 import { FX_KIND } from './kinds';
 import { EASES, MOVES, PARTICLES, type EaseId, type MoveId, type ParticleId } from './motion';
 import { PACKS, isPack, type PackId, type Skin } from './packs';
-import { FONT_IDS, clamp, contrast, hash, mix, type FontId } from './pen';
+import { FONT_IDS, clamp, contrast, hash, mix, sheetFacts, type FaceId, type FontId } from './pen';
 
 export { FX_KIND };
-export const FX_VERSION = 1;
-const CHUNK = 400;
-const MAX_CHUNKS = 60;
+/** Raise this when something is added that an older client would drop by saving. */
+export const FX_VERSION = 2;
+/** The form a pack file is in. */
+const PACK_FILE_VERSION = 1;
+/** What the overlay service takes: bytes of one widget's settings, bytes of them all, and how many. */
+export const LIMIT = { widget: 8192, overlay: 128 * 1024, widgets: 40 } as const;
 
 // ─── Reading values nobody vouched for ───────────────────────────────────────
 
@@ -45,7 +49,18 @@ export interface CreatorPack {
   name: string;
   base: PackId;
   look: Look;
+  /** The shared look this one was added from, and which version of it. */
+  from?: { id: string; v: number };
 }
+
+/** A typeface the creator uploaded. */
+export interface OwnFont {
+  id: string;
+  name: string;
+  url: string;
+}
+/** How a look names one of them. */
+export type OwnFontRef = `own:${string}`;
 
 /** Changes on top of a pack. Anything missing is the pack's own. */
 export interface Look {
@@ -59,7 +74,7 @@ export interface Look {
   particles?: ParticleId;
   /** How many particles, 0 to 1. */
   density?: number;
-  font?: FontId;
+  font?: FontId | OwnFontRef;
   accent?: string;
   /** The plate's opacity, 0 to 1. */
   plate?: number;
@@ -74,7 +89,12 @@ export interface Look {
   volume?: number;
   /** A picture of the creator's own, shown in place of the badge or plate art. */
   image?: string;
+  /** The same picture's frames side by side, for screens that cannot play the original. */
+  sheet?: string;
 }
+
+const OWN_FONT = /^own:[0-9a-f]{24}$/;
+export const isOwnFont = (v: unknown): v is OwnFontRef => typeof v === 'string' && OWN_FONT.test(v);
 
 export function readLook(raw: unknown): Look {
   const v = obj(raw);
@@ -87,7 +107,7 @@ export function readLook(raw: unknown): Look {
   put('exit', MOVES.includes(v.exit as MoveId) ? (v.exit as MoveId) : undefined);
   put('ease', EASES.includes(v.ease as EaseId) ? (v.ease as EaseId) : undefined);
   put('particles', PARTICLES.includes(v.particles as ParticleId) ? (v.particles as ParticleId) : undefined);
-  put('font', FONT_IDS.includes(v.font as FontId) ? (v.font as FontId) : undefined);
+  put('font', FONT_IDS.includes(v.font as FontId) || isOwnFont(v.font) ? (v.font as Look['font']) : undefined);
   put('accent', color(v.accent));
   put('enterMs', n('enterMs', 120, 3000));
   put('exitMs', n('exitMs', 100, 2000));
@@ -102,6 +122,7 @@ export function readLook(raw: unknown): Look {
   put('volume', n('volume', 0, 1));
   put('sound', typeof v.sound === 'string' && (isBuiltInSound(v.sound) || isCreatorMedia(v.sound)) ? v.sound : undefined);
   put('image', typeof v.image === 'string' && isCreatorMedia(v.image) ? v.image : undefined);
+  put('sheet', out.image && typeof v.sheet === 'string' && isSheet(v.sheet) ? v.sheet : undefined);
   return out;
 }
 
@@ -120,13 +141,18 @@ export function isCreatorMedia(url: string): boolean {
   );
 }
 
+/** Fonts and frame sheets are made by the overlay service itself, and only ever live in its own folder. */
+const OVERLAY_FILE = /^https:\/\/(media\.riftn\.com|dehubcdn\.ams3\.cdn\.digitaloceanspaces\.com)\/overlay-files\/[0-9a-f]{32}/;
+export const isOverlayFont = (url: string) => OVERLAY_FILE.test(url) && /\/[0-9a-f]{32}\.(ttf|otf)$/.test(url);
+export const isSheet = (url: string) => OVERLAY_FILE.test(url) && /\/[0-9a-f]{32}-[\dx-]+\.webp$/.test(url) && !!sheetFacts(url);
+
 export const isMovingMedia = (url: string) => /\.webm$/i.test(url);
 
 /** The names a look goes by inside a widget's settings. */
 const LOOK_KEYS: Array<[keyof Look, string]> = [
   ['enter', 'fxEnter'], ['exit', 'fxExit'], ['ease', 'fxEase'], ['enterMs', 'fxEnterMs'], ['exitMs', 'fxExitMs'], ['holdMs', 'fxHoldMs'],
   ['particles', 'fxParticles'], ['density', 'fxDensity'], ['font', 'fxFont'], ['accent', 'fxAccent'], ['plate', 'fxPlate'], ['opacity', 'fxOpacity'],
-  ['scale', 'fxScale'], ['shiftX', 'fxShiftX'], ['shiftY', 'fxShiftY'], ['power', 'fxPower'], ['sound', 'fxSound'], ['volume', 'fxVolume'], ['image', 'fxImage'],
+  ['scale', 'fxScale'], ['shiftX', 'fxShiftX'], ['shiftY', 'fxShiftY'], ['power', 'fxPower'], ['sound', 'fxSound'], ['volume', 'fxVolume'], ['image', 'fxImage'], ['sheet', 'fxSheet'],
 ];
 
 export function lookOf(settings: Record<string, unknown> | undefined): Look {
@@ -167,11 +193,12 @@ export function withPack(settings: Record<string, unknown>, pack: string | null)
 export const packOf = (settings: Record<string, unknown> | undefined): string | null => (typeof settings?.fxPack === 'string' ? settings.fxPack : null);
 
 /** Everything needed to draw one widget. */
-export interface Style extends Required<Omit<Look, 'sound' | 'image' | 'font' | 'accent' | 'holdMs'>> {
+export interface Style extends Required<Omit<Look, 'sound' | 'image' | 'sheet' | 'font' | 'accent' | 'holdMs'>> {
   skin: Skin;
   holdMs?: number;
   sound?: string;
   image?: string;
+  sheet?: string;
 }
 
 /** The finished style for a widget, or null when it wears no pack this client has. */
@@ -186,7 +213,8 @@ export function styleOf(settings: Record<string, unknown> | undefined, packs: re
 
 export function resolve(skin: Skin, look: Look): Style {
   let s = skin;
-  if (look.font && look.font !== skin.display) s = { ...s, display: look.font, size: FONT_SIZE[look.font] };
+  if (isOwnFont(look.font)) s = { ...s, display: `${look.font}/${baseFace(skin.display)}` };
+  else if (look.font && look.font !== skin.display) s = { ...s, display: look.font, size: FONT_SIZE[look.font] };
   if (look.accent) {
     // An accent that would vanish into the plate is moved until it can be seen.
     let accent = look.accent;
@@ -213,8 +241,14 @@ export function resolve(skin: Skin, look: Look): Style {
     volume: look.volume ?? 0.6,
     sound: look.sound,
     image: look.image,
+    sheet: look.sheet,
   };
 }
+
+/** The built-in typeface in a face: itself, or the one standing in for a creator's. */
+export const baseFace = (face: FaceId): FontId => face.slice(face.indexOf('/') + 1) as FontId;
+/** The id of the creator's typeface in a face, if it is one. */
+export const ownFace = (face: FaceId): string | null => (face.startsWith('own:') ? face.slice(4, face.indexOf('/')) : null);
 
 const FONT_SIZE = Object.fromEntries(
   FONT_IDS.map((f) => [f, Object.values(PACKS).find((x) => x.display === f)?.size ?? 1]),
@@ -246,13 +280,18 @@ export interface Arrivals {
   tiers: Record<Tier, boolean>;
   /** Handles, lower case, without the @. */
   vips: string[];
-  /** Loyalty points a viewer needs for a level entrance. */
+  /** Loyalty points a viewer needs for a level entrance: one of LEVEL_STEPS. */
   minPoints: number;
   cooldownMin: number;
   /** Arrivals this close together share one entrance. */
   groupSec: number;
   pack: PackId;
 }
+
+/** Points in steps. The room is told which step somebody is on, never their points. */
+export const LEVEL_STEPS = [100, 250, 500, 1000, 2500, 5000, 10_000, 25_000, 50_000, 100_000] as const;
+/** The step nearest what was asked for, never an easier one. */
+export const levelStep = (points: number): number => LEVEL_STEPS.find((step) => step >= points) ?? LEVEL_STEPS[LEVEL_STEPS.length - 1];
 
 export const STEPS = ['title', 'effect', 'sound', 'spotlight'] as const;
 export type StepKind = (typeof STEPS)[number];
@@ -327,11 +366,13 @@ export interface StudioFx {
   scenes: Scenes;
   game: Game | null;
   presets: LayoutPreset[];
+  /** Typefaces of the creator's own that looks in this overlay may use. */
+  fonts: OwnFont[];
   /** The part of the picture effects stay off: a face, a scoreboard. */
   protect: Protect;
 }
 
-export const MAX = { packs: 8, triggers: 10, sequences: 10, steps: 8, vips: 50, presets: 4, names: 4, presetWidgets: 20 } as const;
+export const MAX = { packs: 8, triggers: 10, sequences: 10, steps: 8, vips: 50, presets: 4, names: 4, presetWidgets: 20, fonts: 6 } as const;
 
 const DEFAULT_PROTECT: Protect = {
   on: false,
@@ -350,7 +391,21 @@ export function readCreatorPack(raw: unknown): CreatorPack | null {
   const p = obj(raw);
   const id = idOf(p.id);
   if (!id || !isPack(p.base)) return null;
-  return { id, name: str(p.name, 40).trim() || PACKS[p.base].id, base: p.base, look: readLook(p.look) };
+  const from = obj(p.from);
+  const shared = idOf(from.id);
+  return {
+    id,
+    name: str(p.name, 40).trim() || PACKS[p.base].id,
+    base: p.base,
+    look: readLook(p.look),
+    ...(shared && { from: { id: shared, v: Math.round(num(from.v, 1, 1e6, 1)) } }),
+  };
+}
+
+export function readOwnFont(raw: unknown): OwnFont | null {
+  const f = obj(raw);
+  if (!isOwnFont(`own:${f.id}`) || typeof f.url !== 'string' || !isOverlayFont(f.url)) return null;
+  return { id: f.id as string, name: str(f.name, 40).trim() || 'Font', url: f.url };
 }
 
 const readTrigger = (raw: unknown): EffectTrigger | null => {
@@ -393,7 +448,7 @@ const readWidget = (raw: unknown): OverlayWidget | null => {
   const full = { x: 0.1, y: 0.1, w: 0.3, h: 0.1 };
   const settings: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(obj(w.settings)).slice(0, 40)) {
-    if (/^\w{1,40}$/.test(k) && k !== '__proto__' && (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 600))) settings[k] = v;
+    if (/^\w{1,40}$/.test(k) && k !== '__proto__' && (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 2000))) settings[k] = v;
   }
   return { id, kind, enabled: w.enabled !== false, z: num(w.z, -1000, 10_000, 0), landscape: readRect(w.landscape, full), portrait: readRect(w.portrait, full), settings };
 };
@@ -456,6 +511,7 @@ export function readFx(raw: unknown): StudioFx {
       const id = idOf(p.id);
       return id ? { id, name: str(p.name, 40) || id, widgets: list(p.widgets, MAX.presetWidgets, readWidget) } : null;
     }),
+    fonts: list(r.fonts, MAX.fonts, readOwnFont),
     protect: {
       on: protect.on === true,
       landscape: readRect(protect.landscape, DEFAULT_PROTECT.landscape),
@@ -470,42 +526,171 @@ export const defaultSetup = (): SceneSetup => ({ title: '', subtitle: '', names:
 
 const round = (_: string, v: unknown) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 10_000) / 10_000 : v);
 
-/** Plain ASCII, so cutting it into pieces can never split a character. */
-const encode = (fx: StudioFx) => JSON.stringify(fx, round).replace(/[\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+/** How many bytes text takes up on its way to the server and in it. */
+export function byteLength(text: string): number {
+  let n = text.length;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80) continue;
+    // A pair is two of these, and four bytes together. Half a pair is written out as \udXXX, but never gets this far.
+    n += c < 0x800 || (c >= 0xd800 && c < 0xe000) ? 1 : 2;
+  }
+  return n;
+}
+const sizeOf = (value: unknown) => byteLength(JSON.stringify(value));
 
-function isBlank(fx: StudioFx): boolean {
-  return JSON.stringify(fx) === JSON.stringify(emptyFx());
+/**
+ * The text is JSON inside JSON, where every quote would cost a second byte.
+ * Swapping the two kinds of quote keeps it short, and swapping again undoes it.
+ */
+const swap = (text: string) => text.replace(/["']/g, (q) => (q === '"' ? "'" : '"'));
+/** Half a character on its own cannot be stored: it would come back as something else. */
+const whole = (text: string) => text.replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (c) => (c.length === 2 ? c : '\ufffd'));
+const encode = (value: unknown) => swap(whole(JSON.stringify(value, round)));
+
+/** Longest single piece of text in a carrier. */
+const PIECE = 400;
+const PLAIN = /^[ !#-[\]-~]$/;
+const KEPT = 'kept';
+const SHOW = 'show';
+type Group = typeof KEPT | typeof SHOW;
+const FULL_RECT: OverlayRect = { x: 0, y: 0, w: 1, h: 1 };
+
+/** Share text out over as many carriers as it takes, each measured exactly as the server measures it. */
+function carry(data: string, group: Group, first: number): OverlayWidget[] {
+  const sum = hash(data);
+  // Room for the two counts that are only known at the end.
+  const head = (part: number, parts: number, n: number) => ({ v: FX_VERSION, g: group, sum, part, parts, n });
+  const room = LIMIT.widget - sizeOf(head(99, 99, 999));
+  const loads: string[][] = [[]];
+  let used = 0;
+  let piece = '';
+  let pieceBytes = 0;
+  const close = () => {
+    if (piece) loads[loads.length - 1].push(piece);
+    piece = '';
+    pieceBytes = 0;
+  };
+  for (const ch of data) {
+    const bytes = PLAIN.test(ch) ? 1 : sizeOf(ch) - 2;
+    // `,"d123":""` around every piece.
+    if (piece.length + ch.length > PIECE) {
+      used += pieceBytes + 10;
+      close();
+    }
+    if (used + pieceBytes + bytes + 10 > room) {
+      close();
+      loads.push([]);
+      used = 0;
+    }
+    piece += ch;
+    pieceBytes += bytes;
+  }
+  close();
+  return loads.map((pieces, i) => ({
+    id: `${FX_KIND}-${first + i}`,
+    kind: FX_KIND,
+    // Viewers are only sent widgets that are switched on, so what the studio keeps for itself never reaches them.
+    enabled: group === SHOW,
+    z: 0,
+    landscape: { ...FULL_RECT },
+    portrait: { ...FULL_RECT },
+    settings: { ...head(i, loads.length, pieces.length), ...Object.fromEntries(pieces.map((d, j) => [`d${j}`, d])) },
+  }));
 }
 
-/** The widget list as it is saved: the creator's widgets, then the carrier when there is something in it. */
+const isBlank = (value: unknown, blank: unknown) => JSON.stringify(value) === JSON.stringify(blank);
+
+/** The widget list as it is saved: the creator's widgets, then the carriers when there is something in them. */
 export function packFx(widgets: readonly OverlayWidget[], fx: StudioFx): OverlayWidget[] {
-  const rest = widgets.filter((w) => w.kind !== FX_KIND);
-  const clean = readFx(fx);
-  if (isBlank(clean)) return rest;
-  const data = encode(clean);
-  const settings: Record<string, unknown> = { v: FX_VERSION, n: Math.ceil(data.length / CHUNK), sum: hash(data) };
-  for (let i = 0; i * CHUNK < data.length; i++) settings[`d${i}`] = data.slice(i * CHUNK, (i + 1) * CHUNK);
-  const rect = { x: 0, y: 0, w: 1, h: 1 };
-  return [...rest, { id: `${FX_KIND}-1`, kind: FX_KIND, enabled: true, z: 0, landscape: rect, portrait: { ...rect }, settings }];
+  const { presets, ...show } = readFx(fx);
+  const { presets: none, ...blank } = emptyFx();
+  const out = widgets.filter((w) => w.kind !== FX_KIND);
+  const carriers: OverlayWidget[] = [];
+  if (!isBlank(show, blank)) carriers.push(...carry(encode(show), SHOW, 1));
+  if (!isBlank(presets, none)) carriers.push(...carry(encode({ presets }), KEPT, carriers.length + 1));
+  return [...out, ...carriers];
 }
 
-/** False when a saved list would be longer than the overlay may be. */
-export const fxFits = (fx: StudioFx) => encode(readFx(fx)).length <= CHUNK * MAX_CHUNKS;
+/** Which part of the extras takes the most room, named as the studio names it. */
+export type Heavy = 'presets' | 'sequences' | 'packs' | 'scenes' | 'arrivals' | 'widgets';
+export type SaveProblem =
+  /** More widgets than an overlay can hold. `extras` of them are taken by what rides along. */
+  | { why: 'widgets'; over: number; extras: number; heavy: Heavy }
+  /** One widget has too much written in it. */
+  | { why: 'widget'; id: string; kind: string }
+  /** All of it together is too big. `share` is by how much, as a part of what fits. */
+  | { why: 'total'; share: number; heavy: Heavy };
+
+/**
+ * Whether a layout can be saved, worked out before anything is sent: the
+ * server takes all of it or none, and its answer does not say what to remove.
+ */
+export function checkSave(sending: readonly OverlayWidget[], fx: StudioFx): SaveProblem | null {
+  const own = sending.filter((w) => w.kind !== FX_KIND);
+  const big = own.find((w) => sizeOf(w.settings ?? {}) > LIMIT.widget);
+  if (big) return { why: 'widget', id: big.id, kind: big.kind };
+  const total = sizeOf(sending);
+  const parts: Array<[Heavy, number]> = [
+    ['widgets', sizeOf(own)], ['presets', sizeOf(fx.presets)], ['sequences', sizeOf(fx.sequences)], ['packs', sizeOf(fx.packs)], ['scenes', sizeOf(fx.scenes.setups)], ['arrivals', sizeOf(fx.arrivals.vips)],
+  ];
+  const heaviest = (all: typeof parts) => all.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  if (total > LIMIT.overlay) return { why: 'total', share: total / LIMIT.overlay - 1, heavy: heaviest(parts) };
+  if (sending.length > LIMIT.widgets) return { why: 'widgets', over: sending.length - LIMIT.widgets, extras: sending.length - own.length, heavy: heaviest(parts.slice(1)) };
+  return null;
+}
+
+/**
+ * The extras with a typeface added, making room by letting go of ones nothing
+ * wears any more. Null when every place is taken by one in use.
+ */
+export function withFont(fx: StudioFx, widgets: readonly OverlayWidget[], font: OwnFont): StudioFx | null {
+  const others = fx.fonts.filter((f) => f.id !== font.id);
+  if (others.length < MAX.fonts) return { ...fx, fonts: [...others, readOwnFont(font) ?? font] };
+  const text = JSON.stringify([widgets, fx.packs, fx.presets]);
+  const worn = others.filter((f) => text.includes(`own:${f.id}`));
+  return worn.length < MAX.fonts ? { ...fx, fonts: [...worn, readOwnFont(font) ?? font] } : null;
+}
+
+/** How many widgets of their own a creator can have beside these extras. */
+export const widgetRoom = (fx: StudioFx) => LIMIT.widgets - packFx([], fx).length;
 
 export type FxState = 'none' | 'ok' | 'newer' | 'damaged';
 
+/** One group's text, whole and unchanged. Null when a part is missing or was altered. */
+function collect(carriers: OverlayWidget[]): string | null {
+  const parts = carriers.map((w) => obj(w.settings)).sort((a, b) => num(a.part, 0, 99, 0) - num(b.part, 0, 99, 0));
+  const count = num(parts[0].parts, 1, LIMIT.widgets, 1);
+  if (parts.length !== count || parts.some((s, i) => num(s.part, 0, 99, 0) !== i || s.sum !== parts[0].sum)) return null;
+  let data = '';
+  for (const s of parts) for (let i = 0; i < num(s.n, 0, 999, 0); i++) data += typeof s[`d${i}`] === 'string' ? s[`d${i}`] : '';
+  return data && hash(data) === parts[0].sum ? data : null;
+}
+
 /** Read the extras back out of a saved list, and say what state they were in. */
 export function unpackFx(widgets: readonly OverlayWidget[] | undefined): { fx: StudioFx; state: FxState } {
-  const carrier = widgets?.find((w) => w.kind === FX_KIND);
-  if (!carrier) return { fx: emptyFx(), state: 'none' };
-  const s = obj(carrier.settings);
-  if (typeof s.v === 'number' && s.v > FX_VERSION) return { fx: emptyFx(), state: 'newer' };
-  const n = num(s.n, 0, MAX_CHUNKS, 0);
-  let data = '';
-  for (let i = 0; i < n; i++) data += typeof s[`d${i}`] === 'string' ? s[`d${i}`] : '';
-  if (!data || hash(data) !== s.sum) return { fx: emptyFx(), state: 'damaged' };
+  const carriers = (widgets ?? []).filter((w) => w.kind === FX_KIND);
+  if (!carriers.length) return { fx: emptyFx(), state: 'none' };
+  const version = (w: OverlayWidget) => num(obj(w.settings).v, 0, 1e6, 0);
+  if (carriers.some((w) => version(w) > FX_VERSION)) return { fx: emptyFx(), state: 'newer' };
+  const raw: Record<string, unknown> = {};
   try {
-    return { fx: readFx(JSON.parse(data)), state: 'ok' };
+    const first = carriers.filter((w) => version(w) < 2);
+    if (first.length) {
+      // The first form: one carrier, plain JSON.
+      const data = collect([first[0]]);
+      if (data === null) return { fx: emptyFx(), state: 'damaged' };
+      Object.assign(raw, obj(JSON.parse(data)));
+    } else {
+      for (const group of [SHOW, KEPT]) {
+        const mine = carriers.filter((w) => obj(w.settings).g === group);
+        if (!mine.length) continue;
+        const data = collect(mine);
+        if (data === null) return { fx: emptyFx(), state: 'damaged' };
+        Object.assign(raw, obj(JSON.parse(swap(data))));
+      }
+    }
+    return { fx: readFx(raw), state: 'ok' };
   } catch {
     return { fx: emptyFx(), state: 'damaged' };
   }
@@ -520,16 +705,23 @@ export function survived(sent: readonly OverlayWidget[], back: readonly OverlayW
   const byId = new Map(back.map((w) => [w.id, w]));
   return sent.every((w) => {
     const got = byId.get(w.id);
-    if (w.kind === FX_KIND) return !!got && obj(got.settings).sum === w.settings.sum && unpackFx(back).state === 'ok';
-    const keys = Object.keys(w.settings ?? {}).filter((k) => k.startsWith('fx'));
-    return keys.every((k) => obj(got?.settings)[k] === w.settings[k]);
+    if (!got || got.kind !== w.kind) return false;
+    const keys = Object.keys(w.settings ?? {}).filter((k) => w.kind === FX_KIND || k.startsWith('fx'));
+    return keys.every((k) => obj(got.settings)[k] === w.settings[k]);
   });
 }
 
 // ─── Sharing a pack as a file ────────────────────────────────────────────────
 
+/** A look as it travels in a file: a typeface of the creator's own stays behind, since a file cannot carry its licence. */
+function portable(look: Look): Look {
+  const out = readLook(look);
+  if (isOwnFont(out.font)) delete out.font;
+  return out;
+}
+
 export function exportPack(pack: CreatorPack): string {
-  return JSON.stringify({ format: 'riftn-overlay-pack', v: FX_VERSION, name: pack.name, base: pack.base, look: readLook(pack.look) }, null, 2);
+  return JSON.stringify({ format: 'riftn-overlay-pack', v: PACK_FILE_VERSION, name: pack.name, base: pack.base, look: portable(pack.look) }, null, 2);
 }
 
 /** A pack from a file someone picked, or why it cannot be used. */
@@ -542,8 +734,8 @@ export function importPack(text: string, id: string): CreatorPack | 'size' | 'fo
     return 'format';
   }
   if (raw.format !== 'riftn-overlay-pack') return 'format';
-  if (typeof raw.v !== 'number' || raw.v > FX_VERSION) return 'newer';
-  return readCreatorPack({ ...raw, id }) ?? 'format';
+  if (typeof raw.v !== 'number' || raw.v > PACK_FILE_VERSION) return 'newer';
+  return readCreatorPack({ ...raw, from: undefined, id }) ?? 'format';
 }
 
 /**

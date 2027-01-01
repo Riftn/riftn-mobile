@@ -14,10 +14,10 @@ import { getAvatarUrl } from "../../../libs/misc";
 import { personName } from "../../../libs/person-name";
 import { tokenLabel } from "../../../libs/token-label";
 import { RULE_SOUND_FILES } from "../../../libs/live-overlay/rules";
-import { isCreatorMedia, isMovingMedia } from "../../../libs/live-overlay/fx/config";
+import { isCreatorMedia, isOverlayFont, isSheet, type OwnFont } from "../../../libs/live-overlay/fx/config";
 import type { Host, Translate } from "../../../libs/live-overlay/fx/kit";
-import type { FontId, Picture, Pictures } from "../../../libs/live-overlay/fx/pen";
-import { addTypeface, hasTypeface } from "../../../libs/live-overlay/skia-pen";
+import { ownFamily, sheetFacts, type FontId, type Picture, type Pictures } from "../../../libs/live-overlay/fx/pen";
+import { addOwnTypeface, addTypeface, hasTypeface } from "../../../libs/live-overlay/skia-pen";
 import { playSound } from "../ruleBus";
 
 const FONT_FILES: Record<FontId, number> = {
@@ -35,10 +35,10 @@ const FONT_FILES: Record<FontId, number> = {
   OverlayDMSerifDisplay: require("../../../assets/fonts/overlay/OverlayDMSerifDisplay.ttf"),
   OverlayPressStart: require("../../../assets/fonts/PressStart2P-Regular.ttf"),
 };
-const asked = new Set<FontId>();
+const asked = new Set<string>();
 
 /** Load the typefaces an overlay uses, and only those. */
-export function loadOverlayFonts(ids: Iterable<FontId>) {
+export function loadOverlayFonts(ids: Iterable<FontId>, own: Iterable<OwnFont> = []) {
   for (const id of new Set<FontId>(["Manrope", ...ids])) {
     if (asked.has(id) || hasTypeface(id)) continue;
     asked.add(id);
@@ -51,9 +51,21 @@ export function loadOverlayFonts(ids: Iterable<FontId>) {
       // Tried again the next time it is asked for.
       .catch(() => asked.delete(id));
   }
+  for (const font of own) {
+    if (asked.has(font.url) || hasTypeface(ownFamily(font.id)) || !isOverlayFont(font.url)) continue;
+    asked.add(font.url);
+    // Until it is here, and if it never comes, the look's own typeface stands in.
+    Skia.Data.fromURI(font.url)
+      .then((data) => {
+        if (!addOwnTypeface(font.id, data)) asked.delete(font.url);
+      })
+      .catch(() => asked.delete(font.url));
+  }
 }
 
 const MAX_PICTURES = 32;
+/** A sheet is a large picture once it is opened, so only a few are held. */
+const MAX_SHEETS = 3;
 const RETRY_MS = 20_000;
 
 interface Entry {
@@ -64,13 +76,31 @@ interface Entry {
 
 const still = (image: SkImage): Picture => ({ source: image, width: image.width(), height: image.height() });
 
+/** What only a browser plays. GIF and WebP run here as they are. */
+const isClip = (url: string) => /\.webm$/i.test(url);
+
 /** Pictures by address, moving ones included. The oldest goes when there are too many. */
 export class PictureStore implements Pictures {
   private entries = new Map<string, Entry>();
   private closed = false;
 
-  get(url: string): Picture | null {
-    if (this.closed || isMovingMedia(url)) return null;
+  /** `holds`: keep moving pictures on their first frame, for someone who asked for less motion. */
+  constructor(private holds: () => boolean = () => reduced) {}
+
+  get(url: string, sheet?: string): Picture | null {
+    // A clip is shown from its sheet of frames. One saved without a sheet has nothing to show here.
+    if (!isClip(url)) return this.open(url);
+    if (!sheet || !isSheet(sheet)) return null;
+    if (!this.entries.has(sheet) && [...this.entries.keys()].filter(isSheet).length >= MAX_SHEETS) return null;
+    const facts = sheetFacts(sheet)!;
+    const whole = this.open(sheet);
+    if (!whole) return null;
+    const frame = this.holds() ? 0 : Math.floor(performance.now() / facts.frameMs) % facts.frames;
+    return { source: whole.source, width: facts.width, height: facts.height, sheet: { columns: facts.columns, rows: facts.rows, frame } };
+  }
+
+  private open(url: string): Picture | null {
+    if (this.closed) return null;
     const hit = this.entries.get(url);
     if (hit && !(hit.failedAt && Date.now() - hit.failedAt > RETRY_MS)) return hit.picture;
     if (!hit && this.entries.size >= MAX_PICTURES) {
@@ -98,6 +128,8 @@ export class PictureStore implements Pictures {
     if (film && film.getFrameCount() > 1) return this.roll(film, entry);
     const image = Skia.Image.MakeImageFromEncoded(data);
     if (!image) throw new Error("not a picture");
+    const facts = isSheet(url) ? sheetFacts(url) : null;
+    if (facts && (image.width() !== facts.width * facts.columns || image.height() !== facts.height * facts.rows)) throw new Error("not the sheet it says it is");
     entry.picture = still(image);
   }
 
@@ -105,15 +137,24 @@ export class PictureStore implements Pictures {
   private roll(film: SkAnimatedImage, entry: Entry) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let over = false;
+    let held: SkImage | null = null;
     entry.stop = () => {
       over = true;
       if (timer) clearTimeout(timer);
       entry.picture = null;
+      held?.dispose();
+      film.dispose();
     };
     const show = () => {
       if (over) return;
       const frame = film.getCurrentFrame();
-      if (frame) entry.picture = still(frame);
+      if (frame) {
+        entry.picture = still(frame);
+        // Given back at once: waiting for the collector would pile up whole frames.
+        held?.dispose();
+        held = frame;
+      }
+      if (this.holds()) return;
       const wait = Math.max(33, film.currentFrameDuration() || 100);
       timer = setTimeout(() => {
         film.decodeNextFrame();
@@ -138,6 +179,7 @@ export function playOverlaySound(name: string, volume: number) {
 
 // Asked once, then kept: the engine reads it on every frame.
 let reduced = false;
+export const prefersReduced = () => reduced;
 let listening = false;
 function followReduceMotion() {
   if (listening) return;
@@ -146,7 +188,7 @@ function followReduceMotion() {
   AccessibilityInfo.addEventListener("reduceMotionChanged", (on) => (reduced = on));
 }
 
-export function phoneHost(options: { t?: Translate; pictures: Pictures; reduced?: () => boolean; play?: Host["play"] }): Host {
+export function phoneHost(options: { t?: Translate; pictures: Pictures; reduced?: () => boolean; still?: () => boolean; play?: Host["play"] }): Host {
   followReduceMotion();
   return {
     t: options.t ?? ((key, o) => String(i18n.t(key, o as never))),
@@ -160,6 +202,7 @@ export function phoneHost(options: { t?: Translate; pictures: Pictures; reduced?
     },
     pictures: options.pictures,
     reduced: options.reduced ?? (() => reduced),
+    still: options.still,
     play: options.play,
   };
 }

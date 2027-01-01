@@ -18923,7 +18923,9 @@
         "ending": "Bedankt voor het kijken",
         "liveFor": "{{time}} live",
         "thanks": "Dank je wel"
-      }
+      },
+      "announceMe": "Kondig mij aan als ik bij een live kom",
+      "announceMeInfo": "Een live kan je bij naam begroeten en tonen of je abonnee bent, eerder steunde of een trouwe kijker bent. Bedragen worden nooit getoond."
     },
     "eyebrow": {
       "follow": "Nieuwe volger",
@@ -18981,7 +18983,6 @@
       "tryIt": "Voorbeeld",
       "stopPreview": "Voorbeeld stoppen",
       "notKept": "Je indeling is bewaard, maar je packs en effecten niet. Blijf op dit scherm en probeer het opnieuw.",
-      "tooMuch": "Dat is meer dan in één overlay past. Verwijder een bewaarde indeling of een widget.",
       "whichRule": "Regel",
       "anyRule": "Elke regel",
       "min": {
@@ -19021,9 +19022,16 @@
           "format": "Dat is geen Riftn-pack.",
           "newer": "Dat pack heeft een nieuwere Riftn nodig. Werk de app bij en probeer het opnieuw."
         },
-        "share": "Delen",
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Van jou",
+          "community": "Community"
+        },
+        "noneYet": "Zet een pack op een widget, pas het aan en bewaar het hier.",
+        "keep": "Wijzigingen opslaan in {{name}}",
         "all": "Alle packs tonen",
-        "fewer": "Minder tonen"
+        "fewer": "Minder tonen",
+        "sendFile": "Als bestand sturen"
       },
       "look": {
         "title": "Beweging en stijl",
@@ -19047,7 +19055,7 @@
         "picture": "Jouw afbeelding",
         "seconds": "{{n}} s",
         "reset": "Terug naar de stijl van het pack",
-        "clipNote": "De telefoonapp toont geen WebM-clips. Geanimeerde WebP werkt overal."
+        "clipNote": "Deze clip is niet te zien in de telefoonapp. Voeg hem opnieuw toe om dat op te lossen."
       },
       "moves": {
         "fade": "Vervagen",
@@ -19097,8 +19105,7 @@
         "frames": "Die animatie heeft te veel beelden.",
         "length": "Dat bestand duurt te lang.",
         "damaged": "Dat bestand kan niet worden geopend. Probeer een ander.",
-        "failed": "Het uploaden stopte. Probeer het opnieuw.",
-        "picturePhone": "PNG, WebP of GIF toevoegen"
+        "failed": "Het uploaden stopte. Probeer het opnieuw."
       },
       "show": {
         "title": "De show",
@@ -19150,14 +19157,14 @@
       "arrivals": {
         "on": "Verwelkom mensen met een entree",
         "subscriber": "Abonnees",
-        "subscriberHint": "Mensen die zich abonneren of abonnementen geven terwijl je live bent.",
         "supporter": "Terugkerende supporters",
         "vip": "VIP's",
         "level": "Trouwe kijkers",
         "vips": "VIP-namen, één per regel",
         "minPoints": "Benodigde trouwpunten",
         "cooldown": "Wachttijd per persoon (minuten)",
-        "group": "Groepeer aankomsten binnen (seconden)"
+        "group": "Groepeer aankomsten binnen (seconden)",
+        "consent": "Alleen wie aangekondigd wil worden, krijgt een entree op basis van wat die voor je is. VIP's altijd."
       },
       "sequences": {
         "add": "Reeks toevoegen",
@@ -19246,7 +19253,86 @@
         "whatHappened": "Wat gebeurde er?",
         "startFailed": "Het spel startte niet. Probeer het opnieuw.",
         "plainPoll": "Er kan gestemd worden, maar kijkers zien een gewone poll in plaats van het spel."
-      }
+      },
+      "gallery": {
+        "new": "Nieuw",
+        "top": "Meest toegevoegd",
+        "search": "Packs zoeken",
+        "empty": "Nog niemand heeft een pack gedeeld.",
+        "none": "Geen pack heet zo.",
+        "soon": "Gedeelde packs komen er binnenkort aan.",
+        "added_one": "{{n}} keer toegevoegd",
+        "added_other": "{{n}} keer toegevoegd",
+        "add": "Toevoegen",
+        "have": "Toegevoegd",
+        "taken": "{{name}} staat bij jouw packs",
+        "update": "Bijwerken",
+        "updated": "{{name}} is bijgewerkt",
+        "share": "Delen",
+        "reshare": "Wijzigingen delen",
+        "stop": "Niet meer delen",
+        "shared": "Andere makers kunnen het nu toevoegen",
+        "report": "Melden",
+        "reported": "Bedankt, een moderator kijkt ernaar",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Kwetsend",
+          "stolen": "Gekopieerd van iemand",
+          "other": "Iets anders"
+        },
+        "review": "Gemelde packs",
+        "keep": "Houden",
+        "takeDown": "Weghalen",
+        "gone": "Dat pack wordt niet meer gedeeld.",
+        "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+        "is": {
+          "held": "Wacht op een moderator",
+          "removed": "Weggehaald door een moderator"
+        },
+        "refused": {
+          "held": "Dit pack is gemeld en wacht op een moderator.",
+          "removed": "Een moderator heeft dit pack weggehaald.",
+          "copy": "Iemand deelt precies deze stijl al. Pas hem eerst aan.",
+          "other": "Dit pack kon niet worden gedeeld. Gebruik alleen beelden, geluiden en lettertypen die je mag delen, en een andere naam."
+        }
+      },
+      "font": {
+        "add": "Eigen lettertype toevoegen",
+        "license": "Licentie",
+        "licenses": {
+          "own": "Ik heb het gemaakt",
+          "open": "Het is vrij te gebruiken en te delen",
+          "commercial": "Ik kocht een licentie voor online gebruik"
+        },
+        "pick": "Kies een TTF-, OTF- of WOFF-bestand",
+        "limit": "Een overlay kan {{count}} eigen lettertypen bevatten. Stop eerst met er een te gebruiken.",
+        "inUse": "Een pack dat je deelt gebruikt dit lettertype. Stop eerst met delen.",
+        "problems": {
+          "type": "Gebruik een TTF-, OTF- of WOFF-bestand.",
+          "woff2": "Gebruik liever het TTF- of OTF-bestand van dit lettertype.",
+          "collection": "Dat bestand bevat meerdere lettertypen. Sla het gewenste apart op.",
+          "size": "Een lettertype mag tot 2 MB zijn.",
+          "damaged": "Dat lettertypebestand is beschadigd.",
+          "restricted": "De maker van dit lettertype staat online gebruik niet toe.",
+          "failed": "Het lettertype is niet toegevoegd. Probeer het opnieuw."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} bevat te veel tekst. Kort het in en sla dan op.",
+        "widgets_one": "Niet opgeslagen: {{count}} widget te veel. Verwijder hem of beperk {{what}}.",
+        "widgets_other": "Niet opgeslagen: {{count}} widgets te veel. Verwijder ze of beperk {{what}}.",
+        "total": "Niet opgeslagen: {{percent}}% meer dan er past. Het meeste is {{what}}.",
+        "parts": {
+          "presets": "opgeslagen indelingen",
+          "sequences": "reeksen",
+          "packs": "packs",
+          "scenes": "scèneteksten",
+          "arrivals": "VIP-lijst",
+          "widgets": "widgets"
+        }
+      },
+      "damaged": "Je packs en scènes zijn niet volledig geladen, dus ze blijven zoals ze zijn. Sluit dit scherm eerst en open het opnieuw.",
+      "startAgain": "Opnieuw beginnen zonder"
     },
     "groups": {
       "stream": "Live gaan",

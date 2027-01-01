@@ -103,7 +103,7 @@ export function outside(w: number, h: number, open: readonly Box[]): Box[] {
 function backdrop(k: Kit, s: Style, w: number, h: number, seed: number, quiet: boolean) {
   const { p } = k;
   const { skin } = s;
-  const t = k.reduced ? 0 : k.wall / 1000;
+  const t = k.still ? 0 : k.wall / 1000;
   const u = Math.min(w, h);
   const id: PackId = skin.id;
   p.fillStyle = skin.base;
@@ -335,7 +335,7 @@ const DRAW: Record<SceneId, Draw> = {
     const tw = time ? figureWidth(p, time, st) : 0;
     const inner = Math.min(w * 0.5, fitText(p, title, w * 0.36, { ...st, shrink: 0.6 }).width + tw + tabH * 2);
     const box = { x: (w - inner) / 2, y: m, w: inner, h: tabH };
-    plate(p, s.skin, box, { solid: Math.max(s.plate, 0.7), t: k.reduced ? 0 : k.now / 1000 });
+    plate(p, s.skin, box, { solid: Math.max(s.plate, 0.7), t: k.drift });
     const c = content(s.skin.id, box);
     drawText(p, s.skin.upper ? title.toLocaleUpperCase() : title, c.x, c.y + c.h / 2, c.w - tw - tabH * 0.3, { ...st, shrink: 0.5 });
     if (time) drawFigure(p, time, c.x + c.w, c.y + c.h / 2, tw, { ...st, color: figureColor(s), align: 'right' });
@@ -424,7 +424,7 @@ const DRAW: Record<SceneId, Draw> = {
     const title = setup.title || k.t('liveOverlay.fx.scene.brb');
     const band = u * (tall ? 0.52 : 0.42);
     const y = h / 2 - band / 2;
-    plate(p, s.skin, { x: -u * 0.1, y, w: w + u * 0.2, h: band }, { solid: 1, t: k.reduced ? 0 : k.now / 1000 });
+    plate(p, s.skin, { x: -u * 0.1, y, w: w + u * 0.2, h: band }, { solid: 1, t: k.drift });
     big(k, s, title, w / 2, h / 2 - (tall ? band * 0.14 : 0) - band * 0.08, w * 0.8, band * (tall ? 0.24 : 0.36), 'center', tall ? 2 : 1);
     small(k, s, `${setup.subtitle ? `${setup.subtitle}  ` : ''}${k.t('liveOverlay.fx.scene.away', { time: clockText(f.elapsed) })}`, w / 2, h / 2 + band * 0.28, w * 0.7, u * 0.036, 'center');
     if (f.feed.length) paintTimeline(k, { ...s, plate: Math.max(s.plate, 0.85) }, { x: w / 2 - Math.min(w * 0.4, u * 0.4), y: y + band + u * 0.05, w: Math.min(w * 0.8, u * 0.8), h: tall ? h - y - band - u * 0.1 : u * 0.17 }, '', f.feed, tall ? 3 : 1);

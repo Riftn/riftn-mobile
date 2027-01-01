@@ -19741,7 +19741,9 @@
         "ending": "İzlediğiniz için teşekkürler",
         "liveFor": "{{time}} canlı",
         "thanks": "Teşekkürler"
-      }
+      },
+      "announceMe": "Canlı yayına girince beni duyur",
+      "announceMeInfo": "Yayın seni adınla karşılayabilir; abone, eski destekçi veya sadık izleyici olduğunu gösterebilir. Tutarlar asla gösterilmez."
     },
     "eyebrow": {
       "follow": "Yeni takipçi",
@@ -19799,7 +19801,6 @@
       "tryIt": "Önizle",
       "stopPreview": "Önizlemeyi durdur",
       "notKept": "Düzenin kaydedildi ama paketlerin ve efektlerin kaydedilmedi. Bu ekranda kal ve tekrar dene.",
-      "tooMuch": "Bu, bir katmana sığandan fazla. Kayıtlı bir düzeni veya widget'ı kaldır.",
       "whichRule": "Kural",
       "anyRule": "Herhangi bir kural",
       "min": {
@@ -19839,9 +19840,16 @@
           "format": "Bu bir Riftn paketi değil.",
           "newer": "Bu paket daha yeni bir Riftn istiyor. Uygulamayı güncelle ve tekrar dene."
         },
-        "share": "Paylaş",
+        "tabs": {
+          "riftn": "Riftn",
+          "mine": "Seninkiler",
+          "community": "Topluluk"
+        },
+        "noneYet": "Bir widget'a paket koy, değiştir ve buraya kaydet.",
+        "keep": "Değişiklikleri {{name}} paketine kaydet",
         "all": "Tüm paketleri göster",
-        "fewer": "Daha az göster"
+        "fewer": "Daha az göster",
+        "sendFile": "Dosya olarak gönder"
       },
       "look": {
         "title": "Hareket ve görünüm",
@@ -19865,7 +19873,7 @@
         "picture": "Kendi görselin",
         "seconds": "{{n}} sn",
         "reset": "Paketin görünümüne dön",
-        "clipNote": "Telefon uygulaması WebM kliplerini göstermez. Hareketli WebP her yerde görünür."
+        "clipNote": "Bu klip telefon uygulamasında görünmez. Düzeltmek için yeniden ekle."
       },
       "moves": {
         "fade": "Solma",
@@ -19915,8 +19923,7 @@
         "frames": "Bu animasyonda çok fazla kare var.",
         "length": "Bu dosya çok uzun.",
         "damaged": "Bu dosya açılamıyor. Başka birini dene.",
-        "failed": "Yükleme durdu. Tekrar dene.",
-        "picturePhone": "PNG, WebP veya GIF ekle"
+        "failed": "Yükleme durdu. Tekrar dene."
       },
       "show": {
         "title": "Gösteri",
@@ -19968,14 +19975,14 @@
       "arrivals": {
         "on": "İnsanları girişle karşıla",
         "subscriber": "Aboneler",
-        "subscriberHint": "Sen yayındayken abone olan veya abonelik hediye edenler.",
         "supporter": "Geri dönen destekçiler",
         "vip": "VIP'ler",
         "level": "Sadık izleyiciler",
         "vips": "VIP kullanıcı adları, her satıra bir tane",
         "minPoints": "Gereken sadakat puanı",
         "cooldown": "Kişi başına bekleme (dakika)",
-        "group": "Gelişleri grupla (saniye)"
+        "group": "Gelişleri grupla (saniye)",
+        "consent": "Yalnızca duyurulmayı seçenler sana göre ne olduklarıyla karşılanır. VIP'ler her zaman."
       },
       "sequences": {
         "add": "Dizi ekle",
@@ -20064,7 +20071,86 @@
         "whatHappened": "Ne oldu?",
         "startFailed": "Oyun başlamadı. Tekrar dene.",
         "plainPoll": "Oylama açık ama izleyiciler oyun yerine düz bir anket görüyor."
-      }
+      },
+      "gallery": {
+        "new": "Yeni",
+        "top": "En çok eklenen",
+        "search": "Paket ara",
+        "empty": "Henüz kimse paket paylaşmadı.",
+        "none": "Bu isimde bir paket yok.",
+        "soon": "Paylaşılan paketler çok yakında.",
+        "added_one": "{{n}} kez eklendi",
+        "added_other": "{{n}} kez eklendi",
+        "add": "Ekle",
+        "have": "Eklendi",
+        "taken": "{{name}} paketlerine eklendi",
+        "update": "Güncelle",
+        "updated": "{{name}} güncel",
+        "share": "Paylaş",
+        "reshare": "Değişiklikleri paylaş",
+        "stop": "Paylaşmayı bırak",
+        "shared": "Diğer içerik üreticileri artık ekleyebilir",
+        "report": "Bildir",
+        "reported": "Teşekkürler, bir moderatör bakacak",
+        "reasons": {
+          "spam": "Spam",
+          "offensive": "Saldırgan",
+          "stolen": "Birinden kopyalanmış",
+          "other": "Başka bir şey"
+        },
+        "review": "Bildirilen paketler",
+        "keep": "Kalsın",
+        "takeDown": "Kaldır",
+        "gone": "Bu paket artık paylaşılmıyor.",
+        "failed": "Olmadı. Tekrar dene.",
+        "is": {
+          "held": "Moderatör bekleniyor",
+          "removed": "Bir moderatör kaldırdı"
+        },
+        "refused": {
+          "held": "Bu paket bildirildi ve moderatör bekliyor.",
+          "removed": "Bir moderatör bu paketi kaldırdı.",
+          "copy": "Biri zaten aynı görünümü paylaşıyor. Önce değiştir.",
+          "other": "Bu paket paylaşılamadı. Yalnızca paylaşabileceğin görsel, ses ve yazı tiplerini ve başka bir ad kullan."
+        }
+      },
+      "font": {
+        "add": "Kendi yazı tipini ekle",
+        "license": "Lisans",
+        "licenses": {
+          "own": "Ben yaptım",
+          "open": "Kullanması ve paylaşması serbest",
+          "commercial": "Çevrimiçi kullanım lisansı aldım"
+        },
+        "pick": "TTF, OTF veya WOFF dosyası seç",
+        "limit": "Bir overlay {{count}} kendi yazı tipini taşıyabilir. Önce birini bırak.",
+        "inUse": "Paylaştığın bir paket bu yazı tipini kullanıyor. Önce paylaşmayı bırak.",
+        "problems": {
+          "type": "TTF, OTF veya WOFF dosyası kullan.",
+          "woff2": "Bunun yerine yazı tipinin TTF veya OTF dosyasını kullan.",
+          "collection": "Bu dosyada birden çok yazı tipi var. İstediğini ayrı kaydet.",
+          "size": "Yazı tipi en fazla 2 MB olabilir.",
+          "damaged": "Bu yazı tipi dosyası bozuk.",
+          "restricted": "Bu yazı tipinin sahibi çevrimiçi kullanıma izin vermiyor.",
+          "failed": "Yazı tipi eklenmedi. Tekrar dene."
+        }
+      },
+      "full": {
+        "widget": "{{widget}} çok fazla metin içeriyor. Kısaltıp kaydet.",
+        "widgets_one": "Kaydedilmedi: {{count}} widget fazla. Kaldır ya da şunu azalt: {{what}}.",
+        "widgets_other": "Kaydedilmedi: {{count}} widget fazla. Kaldır ya da şunu azalt: {{what}}.",
+        "total": "Kaydedilmedi: sığandan %{{percent}} fazla. En çok yer tutan: {{what}}.",
+        "parts": {
+          "presets": "kayıtlı düzenler",
+          "sequences": "diziler",
+          "packs": "paketler",
+          "scenes": "sahne metinleri",
+          "arrivals": "VIP listesi",
+          "widgets": "widget'lar"
+        }
+      },
+      "damaged": "Paketlerin ve sahnelerin tam yüklenmedi, bu yüzden olduğu gibi duruyorlar. Önce bu ekranı kapatıp yeniden aç.",
+      "startAgain": "Onlarsız yeniden başla"
     },
     "groups": {
       "stream": "Canlı yayın",
