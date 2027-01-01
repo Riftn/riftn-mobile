@@ -1,4 +1,4 @@
-import { listReach, toggleList } from "../../libs/post-lists";
+import { draftListAudience, listReach, toggleList } from "../../libs/post-lists";
 import { shownVisibility } from "../../libs/post-visibility";
 
 const groups = [
@@ -7,6 +7,18 @@ const groups = [
 ];
 
 describe("posting to saved lists", () => {
+  it("uses only the current draft's lists and respects exclusions", () => {
+    const listAudience = { lists: ["a"], except: [{ address: "0X2", name: "Ann" }] };
+    const restored = draftListAudience({ visibility: "lists", listAudience });
+    expect(listReach(restored, groups, "0xme")).toEqual(["0x1"]);
+    for (const draft of [undefined, {}, { visibility: "lists" }, { visibility: "self", listAudience }]) {
+      expect(listReach(draftListAudience(draft), groups, "0xme")).toEqual([]);
+    }
+  });
+  it("never sends to a list when the saved exclusions are unreadable", () => {
+    const draft = JSON.parse('{"visibility":"lists","listAudience":{"lists":["a"],"except":[null]}}');
+    expect(listReach(draftListAudience(draft), groups, "0xme")).toEqual([]);
+  });
   it("counts someone on two lists once and never yourself", () => {
     expect(listReach({ lists: ["a", "b"], except: [] }, groups, "0xME")).toEqual(["0x1", "0x2", "0x3"]);
   });
