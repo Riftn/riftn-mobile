@@ -27,7 +27,7 @@ export function QualityRows({ player }: { player?: VideoPlayer | null }) {
       {expanded && <ScrollView nestedScrollEnabled style={{ maxHeight: 176 }}>
         {[0, ...choices].map(size => (
           <Pressable key={size} style={styles.row} accessibilityRole="button" accessibilityState={{ selected: selected === size }}
-            onPress={() => { selectVideoQuality(player, size); setExpanded(false); }}>
+            onPress={() => { void selectVideoQuality(player, size).then(() => setExpanded(false)).catch(() => setExpanded(false)); }}>
             <Text style={styles.text}>{label(size)}</Text>
             {selected === size && <Icon name="Check" size={16} color="white" />}
           </Pressable>

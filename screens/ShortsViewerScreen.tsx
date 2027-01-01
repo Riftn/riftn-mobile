@@ -45,7 +45,7 @@ import { noteShortClock, noteShortSeek } from "../libs/shortRestartWatch";
 import { noteShortsViewerOpened, useStuckShortReport } from "../hooks/useStuckShortReport";
 import { usePlaybackRecovery } from '../hooks/usePlaybackRecovery';
 import { markHlsFailed } from '../libs/hls-fallback';
-import { usePlaybackUrl } from '../hooks/usePlaybackUrl';
+import { useAuthorizedPlayback, usePlaybackUrl } from '../hooks/usePlaybackUrl';
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo, subscribePictureInPicture, getPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -821,11 +821,12 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const showLockCard = (subLocked || otherLocked) && !shortAccess.data?.url;
   // Otherwise the same string FeedCard plays, so a card opened into the
   // viewer keeps its player: the HLS ladder when the post has one, else the MP4.
+  const authorizedPlayback = useAuthorizedPlayback(shortAccess.data);
   const playbackUrl = usePlaybackUrl({ tokenId: (item as any).__playbackTokenId ?? tokenId, hlsUrl: item.hlsUrl });
   const photoSongUrl = photoMedia?.soundtrackUrl;
   // A photo short's song loads from its direct link (no redirect hops).
   const photoSongSrc = useDirectStream(photoSongUrl);
-  const videoUrl = reelStill ? undefined : photoMedia ? photoSongSrc : (signedShort ? shortAccess.data?.url : playbackUrl) || undefined;
+  const videoUrl = reelStill ? undefined : photoMedia ? photoSongSrc : (signedShort ? authorizedPlayback : playbackUrl) || undefined;
   const miniEntry = React.useSyncExternalStore(subscribeInAppVideoMini, getInAppVideoMini, getInAppVideoMini);
   // Home's Scroller feed follows Settings > "Post backgrounds in feeds"; a profile reel always shows them.
   const feedPostBg = React.useSyncExternalStore(subscribeFeedPostBg, feedPostBgEnabled, feedPostBgEnabled);

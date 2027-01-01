@@ -55,7 +55,7 @@ import Animated, {
 import VideoSoundButton from "../components/Upload/VideoSoundButton";
 import { canMuteCameraVideo, gameScreenShareSupported, muteCameraVideo } from "../modules/media-bridge";
 import * as ImagePicker from "expo-image-picker";
-import { pickPostVideo } from "../libs/post-video-pick";
+import { pickPostVideo as pickWithVideoExport } from "../libs/post-video-pick";
 import * as DocumentPicker from "expo-document-picker";
 import { useAudioRecorder, RecordingPresets, createAudioPlayer, type AudioRecorder, type AudioPlayer } from "expo-audio";
 import { configureForDuckedPlayback } from "../libs/audioSession";
@@ -2426,7 +2426,7 @@ export default function UploadScreen() {
   const handleChangeVideo = useCallback(async () => {
     try {
       await runWithPermissions(["photos"], async () => {
-        const result = await pickPostVideo((extra) => ImagePicker.launchImageLibraryAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["videos"],
           allowsMultipleSelection: false,
           quality: 0.8,
@@ -2702,7 +2702,7 @@ export default function UploadScreen() {
       await runWithPermissions(["photos"], async () => {
         const remaining = imageLimit - pickedImages.length;
         setPreparingPick(true);
-        const result = await pickPostVideo((extra) => ImagePicker.launchImageLibraryAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
           // A draft that already holds a clip is replacing it, so the picker
           // opens on videos alone rather than offering images it would have to
           // refuse.
@@ -2818,7 +2818,7 @@ export default function UploadScreen() {
         mediaTypes = [kind];
       }
       await runWithPermissions(["camera", "microphone"], async () => {
-        const result = await pickPostVideo((extra) => ImagePicker.launchCameraAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchCameraAsync({
           mediaTypes,
           quality: 1,
           ...extra,
@@ -2979,7 +2979,7 @@ export default function UploadScreen() {
     }
     try {
       await runWithPermissions(["photos"], async () => {
-        const result = await pickPostVideo((extra) => ImagePicker.launchImageLibraryAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["videos"],
           allowsMultipleSelection: room > 1,
           selectionLimit: room,

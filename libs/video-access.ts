@@ -11,6 +11,7 @@ import { apiClient } from './api.client';
 import { isHoldGated } from './content-gate';
 
 export interface VideoAccess {
+  hlsPath?: string;
   url: string;
   /** False when the post is open and `url` is the plain CDN file. */
   private: boolean;

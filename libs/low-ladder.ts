@@ -18,5 +18,5 @@ export function lowLadderUrl(hlsUrl: string | null | undefined): string | undefi
 }
 
 export function isLowLadder(url: string | null | undefined): boolean {
-  return !!url && LOW.test(url);
+  return !!url && (LOW.test(url) || /\/stream\/master\.m3u8\?grant=[a-f0-9]{64}&quality=low$/.test(url));
 }

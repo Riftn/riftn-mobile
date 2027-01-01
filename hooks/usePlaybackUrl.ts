@@ -1,4 +1,5 @@
-import { useHlsFallback } from '../libs/hls-fallback';
+import { accessMaster, qualityMaster } from '../libs/quality-master';
+import { hasHlsFailed, useHlsFallback } from '../libs/hls-fallback';
 import { lowLadderUrl } from '../libs/low-ladder';
 import { useAutoplayHeld } from './useDataSaver';
 import { getPlaybackUrl, getVideoUrl } from '../libs/misc';
@@ -24,4 +25,12 @@ export function steadyPlaybackUrl(post: PlayablePost, saveData = false): string 
 export function usePlaybackUrl(post: PlayablePost): string | undefined {
   const saveData = useAutoplayHeld();
   return useHlsFallback(() => steadyPlaybackUrl(post, saveData));
+}
+
+// Never consult a public fallback when the authorized master is unavailable.
+export function useAuthorizedPlayback(access?: { hlsPath?: string; url: string }) {
+  const saveData = useAutoplayHeld();
+  const master = accessMaster(access?.hlsPath);
+  const ladder = master && saveData ? qualityMaster(master, 'low') : master;
+  return useHlsFallback(() => ladder && !hasHlsFailed(ladder) ? ladder : access?.url);
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createVideoPlayer, type VideoPlayer } from 'expo-video';
 import { claimPostMedia, ownsPostMedia, postMediaSession } from '../libs/post-media-session';
+import { bindQualityMaster } from '../libs/video-quality';
 import { replaceVideoSource } from '../libs/video-source';
 import { shareAudioWhenSilent } from '../libs/videoAudioMixing';
 
@@ -15,6 +16,7 @@ export function usePostVideoPlayer(url: string | null | undefined, setup: (playe
     session.loadedSource = deferSource ? null : url || null;
     session.value = createVideoPlayer(session.loadedSource);
     shareAudioWhenSilent(session.value);
+    bindQualityMaster(session.value, url);
     setup(session.value);
   }
   const [, refresh] = useState(0);

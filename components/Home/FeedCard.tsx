@@ -171,7 +171,7 @@ import { removeMyPhotoTag, setPhotoTags, type PhotoTag } from "../../services/ph
 // Direct module imports, not the `libs` barrel — it `export *`s the axios
 // client and auth utils into every card module.
 import { getAvatarUrl, getBadgeUrlFor, getImageUrl, getImageUrlApiSimple, buildFeedImageUrls, getAudioUrl, getVideoUrl, getShortsThumbnailUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL } from "../../libs/misc";
-import { usePlaybackUrl } from "../../hooks/usePlaybackUrl";
+import { useAuthorizedPlayback, usePlaybackUrl } from "../../hooks/usePlaybackUrl";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { toastError, toastSuccess, toastWithAction } from "../../libs/toast";
 import { copyToClipboard } from "../../libs/clipboard.utils";
@@ -1038,7 +1038,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // HLS ladder when the post has one. postFileUrl is always a real file, for
   // the download and the rotation probe.
   const postFileUrl = requiresVideoAccess ? videoAccess.data?.url : getVideoUrl(tokenId);
-  const postVideoUrl = requiresVideoAccess ? videoAccess.data?.url : videoPlaybackUrl;
+  const authorizedPlayback = useAuthorizedPlayback(videoAccess.data);
+  const postVideoUrl = requiresVideoAccess ? authorizedPlayback : videoPlaybackUrl;
   const refetchVideoAccess = videoAccess.refetch;
   const onVideoPlaybackFailed = useCallback(() => {
     if (videoAccess.data?.private && isVideoAccessExpiring(videoAccess.data)) void refetchVideoAccess();
