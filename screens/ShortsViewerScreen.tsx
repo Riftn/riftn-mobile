@@ -4898,11 +4898,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   // Ask by position too, not only from onEndReached: that fires once per
   // content size, so a failed or empty page left the viewer stuck at the end.
   useEffect(() => {
-    if (endReachedRef.current || items.length === 0 || activeIndex < items.length - 4) return;
+    if (!openDone || endReachedRef.current || items.length === 0 || activeIndex < items.length - 4) return;
     const wait = loadFailedAt.current ? Math.max(0, 3000 - (Date.now() - loadFailedAt.current)) : 0;
     const timer = setTimeout(() => { loadMore(); }, wait);
     return () => clearTimeout(timer);
-  }, [activeIndex, items.length, loadMore, page, loadRetry]);
+  }, [openDone, activeIndex, items.length, loadMore, page, loadRetry]);
 
   // The brainrot feed opens empty: start dealing at once rather than waiting
   // for the list to measure itself and ask. Any other viewer opened with
@@ -5602,7 +5602,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           initialScrollIndex={initialIndex}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
-          onEndReached={loadMore}
+          // During the opening the list ends at the tapped clip, even when
+          // there are more clips in memory. Wait for the real end of the list.
+          onEndReached={openDone ? loadMore : undefined}
           onEndReachedThreshold={0.5}
           onMomentumScrollEnd={handleScrollEnd}
           onScrollBeginDrag={() => { cancelFooterReturn(); stopPeek(); pagerPhase.current = "drag"; beginPaging(); }}
@@ -5633,7 +5635,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
           windowSize={5}
           maxToRenderPerBatch={1}
           updateCellsBatchingPeriod={CELL_BATCH_MS}
-          initialNumToRender={3}
+          initialNumToRender={openFrom ? 1 : 3}
           getItemLayout={getItemLayout}
         />
       </GestureDetector>
