@@ -38,3 +38,13 @@ it("finds, filters and orders", () => {
 it("leaves only the games with a loading screen of their own to that", () => {
   expect(ARCADE_GAMES.filter(one => one.ownScreen).map(one => one.slug)).toEqual(ARCADE_GAMES.filter(one => BACKDROPS[one.slug]).map(one => one.slug));
 });
+
+it('finds a game however its name is typed', () => {
+  const named = [game('gods-eye', "God’s Eye", 'Riftn'), game('kings-gambit', 'Crownfall', 'Riftn'), game('last-chad-standing', 'Last Chad Standing', 'Riftn'), game('home-for-christmas', 'Home for Christmas', 'Riftn')];
+  const found = (query: string) => findGames(named, (one) => one, { ...ANY, query }).map(({ id }) => id);
+  for (const query of ['gods eye', "god's eye", 'God’s', 'godseye']) expect(found(query)).toEqual(['gods-eye']);
+  for (const query of ["king's gambit", 'kings gambit', 'crownfall']) expect(found(query)).toEqual(['kings-gambit']);
+  expect(found('lastchad')).toEqual(['last-chad-standing']);
+  expect(found('home-for')).toEqual(['home-for-christmas']);
+  expect(found('@riftn')).toHaveLength(4);
+});

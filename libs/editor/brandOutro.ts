@@ -12,6 +12,17 @@ export function outroUsername(value: unknown): string {
   return Array.from(value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim().replace(/^@+/, "")).slice(0, 40).join("");
 }
 
+/** Fades a circle's rim into the black background over a few pixels, so it stays round after video compression. */
+function softenEdge(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, r: number, unit: number): void {
+  ctx.strokeStyle = "rgba(0,0,0,0.3)";
+  for (let i = 1; i <= 3; i++) {
+    ctx.lineWidth = unit * 0.0016 * i;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
 /** Keep the mark as continuous outlines throughout the twist, including the edge-on frames. */
 export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number, time: number, username: string, logo: BrandOutroLogo, artwork?: BrandOutroArtwork): void {
   const t = Math.max(0, Math.min(BRAND_OUTRO_DURATION, time));
@@ -58,13 +69,13 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
     ctx.save();
     ctx.translate(width / 2, centre);
     ctx.globalAlpha = reveal;
+    ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.clip();
     ctx.drawImage(avatar, -r, -r, 2 * r, 2 * r);
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = unit * 0.004;
-    ctx.stroke();
+    ctx.restore();
+    softenEdge(ctx, r, unit);
     ctx.restore();
   }
 
@@ -78,6 +89,7 @@ export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRe
     ctx.arc(0, 0, unit * 0.046 * dock, 0, Math.PI * 2);
     ctx.fillStyle = "#000000";
     ctx.fill();
+    softenEdge(ctx, unit * 0.046 * dock, unit);
   }
   ctx.scale(scale, scale);
   ctx.rotate(Math.sin(angle) * wave * 0.13);
