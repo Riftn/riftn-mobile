@@ -221,3 +221,20 @@ describe("draft-cache", () => {
     });
   });
 });
+
+it("remembers an empty write while disk is unreadable without losing other drafts", () => {
+  __resetDraftCacheForTests();
+  writeDraft("first", "discard");
+  writeDraft("second", "keep");
+  __resetDraftCacheForTests();
+  const read = jest.spyOn(storage, "getString").mockImplementation(() => { throw new Error("offline"); });
+  try {
+    writeDraft("first", "");
+  } finally {
+    read.mockRestore();
+  }
+  flushDrafts();
+  __resetDraftCacheForTests();
+  expect(readDraft("first")).toBe("");
+  expect(readDraft("second")).toBe("keep");
+});

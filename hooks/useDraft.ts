@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushDrafts, readDraft, subscribeDrafts, writeDraft } from '../libs/draft-cache';
-import { useAccountDraftKey } from './useDraftState';
+import { useUser } from '../context/AuthContext';
 
 type Setter = ((next: string | ((previous: string) => string)) => void) & { complete: (submitted: string, replacement: string) => boolean };
 
@@ -76,7 +76,10 @@ export function useStoredTextDraft(key: string | null, fallback = ''): [string, 
 }
 
 export function useDraftText(scope: string | null | undefined): string {
-  const key = useAccountDraftKey(scope);
+  // The composer already uses dmDraftKey. Reject stale rows during a viewer switch.
+  const user = useUser();
+  const viewer = (user?.walletAddress || user?.address)?.toLowerCase();
+  const key = viewer && scope?.startsWith(`${viewer}|`) ? scope : null;
   const getSnapshot = useCallback(() => key ? readDraft(key) : '', [key]);
   return useSyncExternalStore(subscribeDrafts, getSnapshot, () => '');
 }
