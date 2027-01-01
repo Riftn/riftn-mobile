@@ -18,9 +18,13 @@ interface Props<T extends string> {
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   hint?: string;
+  /** What the pick comes to, before the switch: "247 people". */
+  note?: string;
+  /** More to pick, under the choices. */
+  children?: React.ReactNode;
 }
 
-export default function ChoiceRow<T extends string>({ icon, label, value, offValue, offLabel, options, onChange, hint }: Props<T>) {
+export default function ChoiceRow<T extends string>({ icon, label, value, offValue, offLabel, options, onChange, hint, note, children }: Props<T>) {
   const on = value !== offValue;
   // Once the switch is on, the open default is listed beside the narrower
   // choices. Without it a creator who flipped "Who can see this" on, reading
@@ -41,6 +45,7 @@ export default function ChoiceRow<T extends string>({ icon, label, value, offVal
             <Text className="text-theme-neutrals-500 text-xs ml-2 flex-1" numberOfLines={1}>({offLabel})</Text>
           ) : null}
         </View>
+        {note ? <Text className="text-theme-neutrals-400 text-xs mr-3">{note}</Text> : null}
         <CustomSwitch accessibilityLabel={label} value={on} onValueChange={(next: boolean) => onChange(next ? options[0].value : offValue)} />
       </TouchableOpacity>
       {on ? (
@@ -60,6 +65,7 @@ export default function ChoiceRow<T extends string>({ icon, label, value, offVal
         </View>
       ) : null}
       {on && hint ? <Text className="text-theme-neutrals-400 text-xs mt-1 ml-7">{hint}</Text> : null}
+      {on && children ? <View className="mt-1 ml-7">{children}</View> : null}
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import { acquireStreamViewer } from '../../libs/stream-presence';
+import { greetedArrivals } from '../../libs/whale';
 
 it('shares one viewer between a feed preview and the full player', () => {
   const emit = jest.fn();
@@ -27,4 +28,24 @@ it('does not queue a leave while disconnected', () => {
   const leave = acquireStreamViewer(emit, () => false, 1, 'live');
   leave();
   expect(emit).toHaveBeenCalledTimes(1);
+});
+
+it('tells the room when a live playing in the feed is opened, once', () => {
+  const emit = jest.fn();
+  acquireStreamViewer(emit, () => true, 1, 'live');
+  acquireStreamViewer(emit, () => true, 1, 'live', true);
+  acquireStreamViewer(emit, () => true, 1, 'live', true);
+  expect(emit.mock.calls).toEqual([
+    ['stream.join', { streamId: 'live' }],
+    ['stream.join', { streamId: 'live', opened: true }],
+  ]);
+});
+
+it('greets a whale on their newest opening, not on what was recorded before', () => {
+  const recorded = { status: 'JOINED', address: '0xA' };
+  const opened = { status: 'JOINED', address: '0xa', meta: { arrival: true } };
+  const other = { status: 'JOINED', address: '0xB' };
+  const greeted = greetedArrivals([recorded, opened, other]);
+  expect(greeted.get('0xa')).toBe(opened);
+  expect(greeted.size).toBe(1);
 });

@@ -37,12 +37,14 @@ jest.mock('../../components/common/SmartImage', () => 'SmartImage');
 jest.mock('../../components/ScreenHeader', () => 'Header');
 jest.mock('../../components/page/PageKit', () => ({ PageSection: 'Section', PageTabs: 'Tabs' }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/Converter/BringTabs', () => ({ BringTabs: 'Tabs' }));
 jest.mock('../../components/ui/SheetTitle', () => 'SheetTitle');
 jest.mock('../../components/Settings/SettingsPrimitives', () => ({ SettingsToggleRow: 'SettingsToggleRow' }));
 jest.mock('../../components/ui/StatusNote', () => 'StatusNote');
 jest.mock('../../components/ui/GlassModal', () => () => null);
 jest.mock('../../components/auth/SignInGate', () => ({ SignInPrompt: 'Prompt' }));
 jest.mock('../../components/common/MintChainSheet', () => () => null);
+jest.mock('../../components/Collect/EditionOptions', () => () => null);
 jest.mock('../../hooks/useConverterMint', () => ({ canMint: () => true,
   markForMint: jest.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null }),
 }));

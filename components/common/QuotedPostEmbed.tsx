@@ -318,16 +318,33 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
           {!!quotedPost.articleBody && <Text className="text-white/60 text-xs font-semibold mb-1">{t("articles.label")}</Text>}
           {/* Creator row: the same header a normal post uses (avatar, name,
               badge, handle on its own line), minus the post controls. */}
-          <FeedCardHeader
-            avatarUrl={avatarUrl}
-            displayName={displayName}
-            username={username}
-            address={minterUser?.address || quotedPost.minter}
-            badgeImage={badgeImage}
-            onUserPress={handlePress}
-          />
+          <View className="flex-row items-start">
+            <View className="flex-1 min-w-0">
+              <FeedCardHeader
+                avatarUrl={avatarUrl}
+                displayName={displayName}
+                username={username}
+                address={minterUser?.address || quotedPost.minter}
+                badgeImage={badgeImage}
+                onUserPress={handlePress}
+                ringInset
+              />
+            </View>
+            {isQuotedAuthor && (
+              <TouchableOpacity
+                onPress={handleRemove}
+                disabled={removing}
+                accessibilityRole="button"
+                hitSlop={8}
+                className="rounded-lg border border-white/15 px-3 py-1"
+                style={{ opacity: removing ? 0.5 : 1 }}
+              >
+                <Text className="text-theme-neutrals-300 text-xs">{t("quotePolicy.remove")}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-          <View className="flex-row" style={{ gap: 12 }}>
+          <View className="flex-row mt-1" style={{ gap: 12 }}>
             {tile}
             {text.length > 0 && (
               <Text className="flex-1 text-theme-neutrals-100" style={{ fontSize: 14, lineHeight: 21 }} numberOfLines={tile ? 4 : 6}>
@@ -344,17 +361,6 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
 
           {!gated && !isLivePost && !!(quotedPost.tokenId || quotedTokenId) && (
             <QuotedPoll tokenId={Number(quotedPost.tokenId || quotedTokenId)} />
-          )}
-          {isQuotedAuthor && (
-            <TouchableOpacity
-              onPress={handleRemove}
-              disabled={removing}
-              accessibilityRole="button"
-              className="self-start mt-2 rounded-lg border border-white/15 px-3 py-1"
-              style={{ opacity: removing ? 0.5 : 1 }}
-            >
-              <Text className="text-theme-neutrals-300 text-xs">{t("quotePolicy.remove")}</Text>
-            </TouchableOpacity>
           )}
         </View>
 

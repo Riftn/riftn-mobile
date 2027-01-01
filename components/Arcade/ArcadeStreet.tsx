@@ -2,11 +2,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { BackHandler, StatusBar, StyleSheet, View } from "react-native";
 import Animated, { FadeOut } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { WITHHELD_GAMES } from "../../config/arcade-games";
-import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
+import { useOwnEdgeSwipe } from "../../hooks/useSwipeBack";
 import StreetWait, { STREET_NIGHT } from "./StreetWait";
 
 const ORIGIN = "https://riftn.com";
@@ -15,6 +16,8 @@ const PAGE = `${ORIGIN}/arcade/street`;
 const fromStreet = (url: string) => url === ORIGIN || url === ORIGIN + "/" || url === PAGE || url.startsWith(PAGE + "?");
 /** A connection too slow for the street gets the list instead. */
 const PATIENCE_MS = 20_000;
+/** How long after Android takes a finger off the street its back swipe can still arrive. */
+const TAKEN_MS = 3000;
 
 interface Props {
   kids: boolean;
@@ -35,16 +38,26 @@ interface Props {
 
 /** The Arcade as a street at night: riftn.com's own page, with games and people opened on this app's screens. */
 export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome, onBuild, onSubmit, onList, onFailed, onGame, onPerson }: Props) {
-  const { i18n } = useTranslation(), focused = useIsFocused();
+  const { i18n } = useTranslation(), focused = useIsFocused(), insets = useSafeAreaInsets();
   const page = useRef<WebView>(null);
   const [ready, setReady] = useState(false), [lit, setLit] = useState(false), [attempt, setAttempt] = useState(0);
   const without = [...WITHHELD_GAMES, ...(kids ? ["square", "hq"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
-  // This screen already starts under the clock. Its buttons have to clear the bar at the bottom, and keep 16 of their own.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${TAB_BAR_PAGE_END - 16}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
+  // This screen already starts under the clock. Its controls stand just above the phone's own buttons or home line.
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${insets.bottom}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
   const [reading, setReading] = useState(false);
   const failed = useRef(onFailed);
   failed.current = onFailed;
+
+  // A swipe looks round here, so it never leaves the page. The Back button and the portal do.
+  const navigation = useNavigation<any>();
+  useOwnEdgeSwipe();
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [navigation]);
+  // Android's own edge swipe takes the finger away first, then says "back". The back button touches nothing here.
+  const taken = useRef(0);
 
   useEffect(() => {
     // A real progress event gives the renderer one fresh deadline. Repeated
@@ -57,14 +70,20 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   // Leaving a game puts you back outside its building.
   const showing = focused && !covered;
   useEffect(() => {
-    if (!showing || (!reading && !boardsOnly)) return;
+    if (!showing) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (reading) page.current?.injectJavaScript("window.dispatchEvent(new Event('arcade:boards-back'));true;");
-      else onBack();
+      else if (boardsOnly) onBack();
+      else return Date.now() - taken.current < TAKEN_MS;
       return true;
     });
     return () => sub.remove();
   }, [showing, reading, boardsOnly, onBack]);
+
+  // A phone short of memory may end the page behind a game. It opens again when somebody is back, not under the game.
+  const [dropped, setDropped] = useState(false);
+  const ended = () => { setReading(false); setReady(false); setLit(false); setAttempt((n) => n + 1); setDropped(!showing); };
+  useEffect(() => { if (showing) setDropped(false); }, [showing]);
 
   useEffect(() => {
     page.current?.injectJavaScript(showing
@@ -94,9 +113,9 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   };
 
   return (
-    <View style={styles.page}>
+    <View style={styles.page} onTouchStart={() => { taken.current = 0; }} onTouchCancel={() => { taken.current = Date.now(); }}>
       {focused && <StatusBar barStyle="light-content" />}
-      <WebView
+      {!dropped && <WebView
         key={attempt}
         ref={page}
         source={{ uri: address }}
@@ -106,8 +125,8 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
         domStorageEnabled
         onError={onFailed}
         onHttpError={onFailed}
-        onContentProcessDidTerminate={() => { setReading(false); setReady(false); setLit(false); page.current?.reload(); }}
-        onRenderProcessGone={() => { setReading(false); setReady(false); setLit(false); setAttempt((n) => n + 1); }}
+        onContentProcessDidTerminate={ended}
+        onRenderProcessGone={ended}
         originWhitelist={[ORIGIN]}
         onShouldStartLoadWithRequest={({ url }) => url === address || url === "about:blank"}
         contentInsetAdjustmentBehavior="never"
@@ -118,7 +137,7 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
         onMessage={({ nativeEvent: { url, data: message } }) => {
           if (typeof url === "string" && fromStreet(url) && typeof message === "string") said(message);
         }}
-      />
+      />}
       {!ready && (
         <Animated.View exiting={FadeOut.duration(220)} style={StyleSheet.absoluteFill}>
           <StreetWait moonlight onBack={onBack} lit={lit} />

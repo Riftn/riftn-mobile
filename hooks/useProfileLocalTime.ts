@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
+import { isArabic } from "../i18n/arabic-age";
+import { appLocale } from "../libs/date.util";
 
-function timeFormatter(timeZone: unknown) {
+function timeFormatter(timeZone: unknown, plain = false) {
   if (typeof timeZone !== "string" || !timeZone) return null;
   try {
+    // "PM GMT+1" lands in the middle of an Arabic line: write the clock in
+    // Arabic there and leave the zone out.
+    if (isArabic(appLocale())) {
+      return new Intl.DateTimeFormat("ar-u-nu-latn", { timeZone, hour: "numeric", minute: "2-digit" });
+    }
     return new Intl.DateTimeFormat(undefined, {
-      timeZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
+      timeZone, hour: "numeric", minute: "2-digit", ...(plain ? {} : { timeZoneName: "short" as const }),
     });
   } catch {
     return null;
@@ -15,8 +22,9 @@ export function readPublicTimeZone(value: unknown): string {
   return timeFormatter(value) ? String(value) : "";
 }
 
-export function useProfileLocalTime(timeZone: unknown): string {
-  const formatter = useMemo(() => timeFormatter(timeZone), [timeZone]);
+/** `plain` = the clock alone, no "GMT+1" (private chats). */
+export function useProfileLocalTime(timeZone: unknown, plain = false): string {
+  const formatter = useMemo(() => timeFormatter(timeZone, plain), [timeZone, plain]);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!formatter) return;
@@ -78,7 +86,7 @@ export function localTimeLine(copy: Copy, time: string, timeZone: unknown): stri
   if (!time) return "";
   const base = copy("profile.localTime", { defaultValue: "Local time {{time}}", time });
   const diff = hoursFromViewer(timeZone);
-  if (diff == null || diff === 0) return base;
+  if (diff == null || diff === 0 || isArabic(appLocale())) return base;
   const hours = Math.abs(diff);
   const gap = diff > 0
     ? copy("profile.localTimeAhead", { defaultValue: "{{hours}} hr ahead", hours })

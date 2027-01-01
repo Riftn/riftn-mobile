@@ -26,6 +26,10 @@ interface MentionSuggestionsProps {
 
 // Outside the component: an inline one is a new function on every letter,
 // which makes the list throw its rows away and draw them again.
+const ROW_HEIGHT = 56;
+/** The least the panel stands while an answer is due, so two or three more names show without a scroll. */
+const HELD_ROWS = 3;
+
 const rowKey = (item: MentionUser) => item.address || item.username;
 
 const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
@@ -188,13 +192,25 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
     [selectOnPress, selectOnTouchStart, t, _copy, suggestions, mixed],
   );
 
+  // The panel stands on the text field, so every row it gains would push the
+  // ones above it up. While the same people stay on top it keeps its height
+  // and the new rows are a scroll away; another letter sizes it again.
+  const heldRef = useRef<{ keys: string[]; height?: number }>({ keys: [] });
+  const keys = suggestions.map(rowKey);
+  const held = heldRef.current;
+  const grown = held.keys.length > 0 && keys.length >= held.keys.length && held.keys.every((key, i) => key === keys[i]);
+  if (!visible) heldRef.current = { keys: [] };
+  else if (!grown) heldRef.current = { keys, height: loading && keys.length > 0 ? Math.max(HELD_ROWS, Math.min(keys.length, 4)) * ROW_HEIGHT : undefined };
+  else heldRef.current = { keys, height: held.height };
+  const height = heldRef.current.height;
+
   if (!visible) return null;
 
   return (
     <View
       className="bg-theme-neutrals-800/95 border border-white/10 rounded-xl overflow-hidden mb-1"
       // Taller once communities and pages can follow the people.
-      style={{ maxHeight: mixed ? 260 : 200 }}
+      style={height ? { height } : { maxHeight: mixed ? 260 : 200 }}
     >
       {loading && suggestions.length === 0 ? (
         <PageContentSkeleton section round count={3} style={{ paddingVertical: 12 }} />

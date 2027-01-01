@@ -35,6 +35,9 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import { createEvent, updateEvent, type CommunityEvent } from "../../services/events.service";
 import { KitButton } from "../page/PageKit";
 import { ButtonLoader } from "../DeHubLoader";
+import { EventReminderFields } from "./EventReminderFields";
+import { eventRemindersKey, useEventReminders } from "../../hooks/useEventReminders";
+import { DEFAULT_REMINDERS, inTime, saveReminders, type ReminderAudience } from "../../libs/event-reminders";
 
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
@@ -87,6 +90,10 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   const [hasFee, setHasFee] = useState(false);
   const [fee, setFee] = useSurfaceDraft("components/Events/EventFormSheet.tsx:fee", "", scope);
   const [error, setError] = useState("");
+  const savedReminders = useEventReminders(event?.id, visible && editing);
+  // null = as saved, or the usual ones for a new event.
+  const [remind, setRemind] = useState<{ minutes: number[]; who: ReminderAudience } | null>(null);
+  const reminding = remind ?? (editing ? savedReminders.data ?? null : { minutes: DEFAULT_REMINDERS, who: "going" as ReminderAudience });
   const [uploading, setUploading] = useState(false);
 
   const lang = appLocale();
@@ -181,6 +188,14 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
       );
     },
     onSuccess: (saved) => {
+      const wanted = editing ? remind : reminding;
+      const minutes = wanted?.minutes.filter((m) => inTime(start, m)) ?? [];
+      if (wanted && wallet && saved?.id && (editing || minutes.length)) {
+        saveReminders(saved.id, wallet, minutes, wanted.who)
+          .then((next) => queryClient.setQueryData(eventRemindersKey(saved.id), next))
+          .catch(() => toastError(t("events.remindersNotSaved", { defaultValue: "The reminders were not saved. Set them again under Edit." })));
+      }
+      setRemind(null);
       queryClient.invalidateQueries({ queryKey: ["events"] });
       queryClient.invalidateQueries({ queryKey: ["community-events"] });
       toastSuccess(
@@ -403,6 +418,11 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
               maxLength={2000}
             />
           </View>
+
+          {!!reminding?.minutes && (
+            <EventReminderFields minutes={reminding.minutes} who={reminding.who} startsAt={start} hasCommunity={!!(event?.community_id ?? communityId)}
+              onMinutes={(minutes) => setRemind({ who: reminding.who, minutes })} onWho={(who) => setRemind({ minutes: reminding.minutes, who })} />
+          )}
 
           {!editing && (
             <>

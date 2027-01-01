@@ -1,3 +1,4 @@
+import { shownVisibility } from "../libs/post-visibility";
 import { tokenLabel } from '../libs/token-label';
 import { stripSoundtrackTag } from '../libs/parseSoundtrack';
 /**
@@ -30,6 +31,7 @@ import Avatar from "../components/common/Avatar";
 import EditPostModal from "../components/common/EditPostModal";
 import { PostStyledText } from "../components/common/PostTextFormatting";
 import BuyFractionSheet from "../components/Fractions/BuyFractionSheet";
+import SendFractionsSheet, { type SendTarget } from "../components/Fractions/SendFractionsSheet";
 import SellFractionsSheet, { type SellTarget } from "../components/Fractions/SellFractionsSheet";
 import WholeSaleBanner from "../components/Fractions/WholeSaleBanner";
 import MakeOfferSheet, { type OfferTarget } from "../components/Fractions/MakeOfferSheet";
@@ -71,6 +73,7 @@ import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
 import { fractionDistribution, fractionOwnership } from "../libs/fractionOwnership";
+import OwnersSection from "../components/Fractions/OwnersSection";
 import FractionHistorySheet from "../components/Fractions/FractionHistorySheet";
 import { getTokenHolders } from "../libs/token-holders";
 import PostNftOffers from "../components/NftMarket/PostNftOffers";
@@ -196,6 +199,7 @@ export default function PostInfoScreen() {
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
+  const [sending, setSending] = useState<SendTarget | null>(null);
   const [offering, setOffering] = useState<OfferTarget | null>(null);
 
   // Paint the post the tapped card already had (or the last copy on disk)
@@ -549,6 +553,12 @@ export default function PostInfoScreen() {
               <Icon name="Copy" size={18} color="rgba(255,255,255,0.6)" />
             </Pressable>
           </Pressable>
+          {/* A minted post says its date in the block above. */}
+          {isUnminted && created ? (
+            <Text style={[styles.muted, { marginTop: 12 }]}>
+              {t("postStats.postedOn", { date: formatPostDate(created, i18n.language, { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) })}
+            </Text>
+          ) : null}
         </Section>
         )}
 
@@ -594,10 +604,15 @@ export default function PostInfoScreen() {
         {onTab("ownership") && isMinted && tokenId && collectible && DIGITAL_PURCHASES_ENABLED ? (
           <Panel>
             <PostNftOffers tokenId={String(tokenId)} chainId={chainId} name={post.name || post.title}
-              image={post.imageUrl ? getImageUrl(post.imageUrl) : fractionImageFor(post, 400)} />
+              supply={edition?.supply} image={post.imageUrl ? getImageUrl(post.imageUrl) : fractionImageFor(post, 400)} />
           </Panel>
         ) : null}
-        {onTab("ownership") && isMinted && tokenId && collectible ? <CollectorPanel tokenId={tokenId} /> : null}
+        {onTab("ownership") && isMinted && tokenId && collectible ? (
+          <>
+            <CollectorPanel tokenId={tokenId} wrap={(facts) => <Panel>{facts}</Panel>} />
+            <OwnersSection page tokenId={tokenId} wrap={(owners) => <Panel>{owners}</Panel>} />
+          </>
+        ) : null}
 
         {onTab("ownership") && !DIGITAL_PURCHASES_ENABLED && (isMinted || (isUnminted && isOwner)) && (
           <WebPurchaseLink path={`/app/post/${tokenId}/info`} style={{ marginHorizontal: 16, marginTop: 12 }} />
@@ -626,12 +641,22 @@ export default function PostInfoScreen() {
                 <Text style={[styles.value, { flexShrink: 1 }]}>
                   {t("postInfo.yourFractions", { count: myBalance, total: editionSupply })}
                 </Text>
-                <Pressable
-                  style={styles.smallButton}
-                  onPress={() => setSelling({ tokenId, chainId, post: postSnapshot })}
-                >
-                  <Text style={styles.buttonText}>{t("fractions.sell")}</Text>
-                </Pressable>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  <Pressable
+                    style={styles.smallButton}
+                    onPress={() => setSending({ tokenId, chainId, post: postSnapshot })}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.buttonText}>{t("commandCentre.transfer", "Transfer")}</Text>
+                  </Pressable>
+                  <Pressable
+                    style={styles.smallButton}
+                    onPress={() => setSelling({ tokenId, chainId, post: postSnapshot })}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.buttonText}>{t("fractions.sell")}</Text>
+                  </Pressable>
+                </View>
               </View>
             )}
             {fromOffer && bids.isFetching && !verified && <ActivityIndicator color="#A1A1AA" size="small" />}
@@ -849,7 +874,7 @@ export default function PostInfoScreen() {
           initialQuotePolicy={post.quotePolicy}
           initialLicense={(post as { license?: string }).license}
           initialReplyPolicy={post.replyPolicy}
-          initialVisibility={(post as any).justMe ? "self" : (post as any).visibility}
+          initialVisibility={shownVisibility(post as any)}
           initialShopLinks={post.shopLinks}
           canReplaceVideo={post.postType === "video" || (post.postType as string) === "short"}
           alwaysShowTitle={post.postType === "feed-audio"}
@@ -889,6 +914,7 @@ export default function PostInfoScreen() {
         />
       )}
       <SellFractionsSheet target={selling} onClose={() => setSelling(null)} />
+      <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
     </View>
   );

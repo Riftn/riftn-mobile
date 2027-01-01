@@ -1,4 +1,5 @@
 import React from "react";
+import { headingClass, useRtlRows } from "../../libs/rtl-rows";
 import { Text, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -23,6 +24,7 @@ import LoadErrorState from "../ui/LoadErrorState";
  */
 export default function MutedNotificationAccounts() {
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const user = useUser();
   const me = user?.walletAddress || user?.address;
   const queryClient = useQueryClient();
@@ -47,7 +49,7 @@ export default function MutedNotificationAccounts() {
 
   return (
     <View className="mt-6">
-      <Text className="text-theme-neutrals-400 text-sm font-medium mb-1">{t("notifications.mutedAccounts", "Muted accounts")}</Text>
+      <Text className={`${headingClass(rtl)} mb-1`}>{t("notifications.mutedAccounts", "Muted accounts")}</Text>
       <Text className="text-theme-neutrals-500 text-xs mb-2">
         {t("notifications.mutedAccountsHint", "Their posts still show. Mute someone from the ⋯ on any notification.")}
       </Text>

@@ -136,6 +136,18 @@ export function armReturnTrip(origin: ReturnOrigin, currentLeaf?: string, now = 
   emit();
 }
 
+/**
+ * The app moves on to another page by itself (a tapped notification or link)
+ * after closing what was open. That is not a Back, so nothing comes up again.
+ */
+export function endMenuTrip(): void {
+  if (trip?.origin.kind !== "menu") return;
+  trip = null;
+  menuPeek = false;
+  menuRestorePending = false;
+  emit();
+}
+
 /** The menu trip's page, once it is open. */
 export function menuTripTarget(): string | undefined {
   return trip?.origin.kind === "menu" ? trip.target : undefined;

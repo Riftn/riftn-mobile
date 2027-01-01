@@ -115,6 +115,7 @@ export interface UnifiedFeedItem {
   hideAssetCards?: boolean;
   /** Links whose preview card the poster closed, so no surface draws one. */
   hiddenLinkPreviews?: string[];
+  desoArchive?: import('../libs/deso-archive').DesoArchiveSource;
   /** Who may quote it; absent means anyone. */
   quotePolicy?: "public" | "followers" | "nobody";
   /** Creative Commons license id (libs/post-license); absent means all rights reserved. */
@@ -129,6 +130,10 @@ export interface UnifiedFeedItem {
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** Who may see it; absent means everyone. */
   visibility?: "public" | "followers" | "direct";
+  /** A direct post only its author can read. */
+  justMe?: boolean;
+  /** A direct post for people on the author's lists. */
+  toLists?: boolean;
   thumbnailUrl?: string;
   videoUrl?: string;
   /** Adaptive HLS master playlist, a bucket key like videoUrl. Only on public

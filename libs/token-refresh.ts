@@ -307,6 +307,7 @@ export const tokenRefreshManager = {
         const storedRefreshToken = await getRefreshToken();
         if (!storedRefreshToken) {
           if (sameSessionOwner(ownerAtStart, await readSessionOwner())) {
+            if (accessTokenAtStart) void import('./errorReporter').then(({ reportError }) => reportError('AuthBoot', ['Session ended: no refresh token stored'])).catch(() => {});
             await invalidateSession(accessTokenAtStart);
           }
           processQueue(new Error('No refresh token'), null);
@@ -384,6 +385,8 @@ export const tokenRefreshManager = {
           error instanceof RefreshRejectedError &&
           (error.status === 401 || error.status === 403);
         if (isRejected) {
+          // Says why a person had to sign in again.
+          void import('./errorReporter').then(({ reportError }) => reportError('AuthBoot', [`Session ended: ${String((error as Error).message).slice(0, 120)}`])).catch(() => {});
           // Only wipe when the live keys still belong to whoever started this
           // refresh — a revoke landing after a profile switch must not take
           // the incoming account's fresh keys down with it.

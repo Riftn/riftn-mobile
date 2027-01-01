@@ -16,6 +16,7 @@ import { ethersService } from "../services/ethers.service";
 import { getMyPosts, getNotifications, type NotificationItem } from "../services/user.service";
 import { nftMarket, type CollectedPage } from "../services/nft-market.service";
 import { collect } from "../services/collect.service";
+import { cardsApi } from "../services/cards.service";
 import { ownershipKind } from "../libs/ownership-kind";
 import { getNFTs } from "../services/nft.service";
 import { fractionImageFor } from "../libs/fractionThumb";
@@ -55,7 +56,20 @@ type Candidate = Omit<PortfolioPosition, "balance" | "percentage">;
 
 // Keep balances intact even when the underlying post is gone. The same answer
 // fills in the post type where trades and gifts do not carry one.
-async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
+async function markDeletedPosts(all: PortfolioPosition[], address: string): Promise<void> {
+  // One read names and pictures every post you hold that still exists. Asking
+  // for each post apart ran into the request limit with a big collection, and
+  // the tiles stayed bare.
+  const binder = await cardsApi.binder(address).catch(() => null);
+  const cards = new Map((binder?.cards ?? []).map((c) => [positionKey(c.tokenId, c.chainId), c]));
+  const positions = all.filter((position) => {
+    const card = cards.get(positionKey(position.tokenId, position.chainId));
+    if (!card || position.postDeleted) return true;
+    position.title = position.title || card.title;
+    position.imageUrl = position.imageUrl || fractionImageFor(card as never, 400) || null;
+    position.postType = position.postType || card.postType;
+    return false;
+  });
   const base = env.API_URL || "https://api.dehub.io/api";
   const STEP = 8;
   for (let i = 0; i < positions.length; i += STEP) {
@@ -182,7 +196,7 @@ async function resolveBalances(candidates: Candidate[], address: string): Promis
   if (candidates.length > 0 && failed === candidates.length) {
     throw new Error("Fraction balance reads failed");
   }
-  await markDeletedPosts(positions);
+  await markDeletedPosts(positions, address);
   return positions.sort((a, b) => b.balance - a.balance);
 }
 
@@ -292,6 +306,20 @@ async function addWalletFractions(wallet: string, candidates: Map<string, Candid
         postType: null,
       });
     }
+  }
+}
+
+// Copies of an NFT are not fractions of a post: they live with your NFTs.
+async function dropCopies(candidates: Map<string, Candidate>) {
+  const ids = [...new Set([...candidates.values()].map((c) => c.tokenId))];
+  const pages = await Promise.all(
+    Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) =>
+      collect.editions(ids.slice(i * 100, (i + 1) * 100)).catch(() => null)),
+  );
+  const editions = Object.assign({}, ...pages.map((page) => page?.items ?? {}));
+  for (const [id, c] of candidates) {
+    const edition = editions[c.tokenId];
+    if (edition && ownershipKind(null, edition) === "nft") candidates.delete(id);
   }
 }
 
@@ -414,6 +442,7 @@ export function useFractionPortfolio(
         });
       }
 
+      await dropCopies(candidates);
       const knownCount = candidates.size;
       if (includeWallet) {
         await addWalletFractions(key, candidates);

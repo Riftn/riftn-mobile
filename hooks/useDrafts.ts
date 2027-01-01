@@ -83,7 +83,9 @@ export interface Draft {
    * Who may see, quote and reply, and the content warning. Absent on drafts
    * saved before these existed — a draft without them must not reopen public.
    */
-  visibility?: "public" | "followers" | "direct" | "self";
+  visibility?: "public" | "followers" | "direct" | "self" | "lists";
+  /** With "lists": which ones, and who is left out. */
+  listAudience?: import("../libs/post-lists").ListAudience;
   contentWarning?: string | null;
   quotePolicy?: "public" | "followers" | "nobody";
   /** The license picked for this post; absent follows the account default. */
@@ -188,6 +190,7 @@ const fromRow = (row: any): Draft => ({
   isMature: row.metadata?.payload?.isMature ?? false,
   isForKids: row.metadata?.payload?.isForKids ?? false,
   visibility: row.metadata?.payload?.visibility,
+  listAudience: row.metadata?.payload?.listAudience,
   contentWarning: row.metadata?.payload?.contentWarning,
   quotedTokenId: row.metadata?.payload?.quotedTokenId,
   quotePolicy: row.metadata?.payload?.quotePolicy,
@@ -260,6 +263,7 @@ const pushRemote = async (draft: Draft, address?: string): Promise<string | null
               isMature: draft.isMature ?? false,
               isForKids: draft.isForKids ?? false,
               visibility: draft.visibility ?? "public",
+              ...(draft.listAudience ? { listAudience: draft.listAudience } : {}),
               contentWarning: draft.contentWarning ?? null,
               ...(draft.quotedTokenId ? { quotedTokenId: draft.quotedTokenId } : {}),
               quotePolicy: draft.quotePolicy ?? "public",

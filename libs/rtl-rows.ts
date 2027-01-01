@@ -28,3 +28,7 @@ export const RTL_ALIGN = Object.freeze({ textAlign: "right" as const });
 
 /** The arrow that points onward: left in a right-to-left row. */
 export const onwardChevron = (rtl: boolean) => (rtl ? "ChevronLeft" : "ChevronRight") as "ChevronLeft" | "ChevronRight";
+
+/** A settings heading. Small grey Arabic letters read like the line under them, so there it is a real title. */
+export const headingClass = (rtl: boolean) =>
+  rtl ? "text-white text-base font-bold" : "text-theme-neutrals-400 text-sm font-medium";

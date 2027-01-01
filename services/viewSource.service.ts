@@ -15,6 +15,7 @@
  * Never changes a view count; a lost batch only loses a tally.
  */
 import { AppState, Linking } from "react-native";
+import { shownTestVersion } from "../libs/post-test";
 
 export type ViewSource =
   | "feed"
@@ -113,7 +114,8 @@ export function currentViewSource(): ViewSource {
 // ── Beacon ─────────────────────────────────────────────────────────────────
 
 type Kind = "imp" | "view";
-interface ReachEvent { t: number; k: Kind; s: ViewSource }
+/** `c` and `n`: the cover and title shown, on a post that is trying several. */
+interface ReachEvent { t: number; k: Kind; s: ViewSource; c?: number; n?: number }
 
 const FLUSH_MS = 5000;
 const MAX_EVENTS = 100;
@@ -162,7 +164,7 @@ export function queueReach(kind: Kind, tokenId: string | number, source: ViewSou
   const key = `${kind}:${t}`;
   if (queued.has(key)) return;
   queued.add(key);
-  queue.push({ t, k: kind, s: source });
+  queue.push({ t, k: kind, s: source, ...shownTestVersion(t) });
   listen();
   if (queue.length >= MAX_EVENTS) flushReach();
   else if (!timer) {

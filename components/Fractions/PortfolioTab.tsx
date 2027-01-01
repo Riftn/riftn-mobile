@@ -67,7 +67,7 @@ const OrderRow: React.FC<{
   price: number;
   /** Opens the post the offer is on. */
   onOpen?: () => void;
-  actions: { label: string; icon: IconName; onPress: () => void; pending?: boolean; primary?: boolean }[];
+  actions: { label: string; icon?: IconName; onPress: () => void; pending?: boolean; primary?: boolean }[];
 }> = ({ title, postNumber, quantity, price, onOpen, actions }) => {
   const { t } = useTranslation();
   return (
@@ -98,7 +98,7 @@ const OrderRow: React.FC<{
             <ActivityIndicator size="small" color={a.primary ? "#09090B" : "#FFFFFF"} />
           ) : (
             <>
-              <Icon name={a.icon} size={13} color={a.primary ? "#09090B" : "#D4D4D8"} />
+              {a.icon ? <Icon name={a.icon} size={13} color={a.primary ? "#09090B" : "#D4D4D8"} /> : null}
               <Text style={[styles.orderBtnText, a.primary && styles.orderBtnTextPrimary]}>{a.label}</Text>
             </>
           )}
@@ -216,7 +216,6 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
                 actions={[
                   {
                     label: t("fractions.reject"),
-                    icon: "X",
                     pending: reject.isPending && reject.variables?.offerId === o.id,
                     onPress: () => reject.mutate({ offerId: o.id, tokenId: o.token_id }),
                   },
@@ -276,7 +275,6 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
                 actions={[
                   {
                     label: t("fractions.cancel"),
-                    icon: "X",
                     pending: cancelListing.isPending && cancelListing.variables?.listingId === l.id,
                     onPress: () =>
                       cancelListing
@@ -303,7 +301,6 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, p
                 actions={[
                   {
                     label: t("fractions.withdraw"),
-                    icon: "X",
                     pending: cancelOffer.isPending && cancelOffer.variables?.offerId === o.id,
                     onPress: () =>
                       cancelOffer

@@ -336,6 +336,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     historyFailed,
     restoring,
     startNewConversation,
+    isStale,
     appendLocalMessage,
     loadConversation,
     saveMessage,
@@ -2053,6 +2054,14 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     setIsLoading(false);
     setMaking(null);
   }, [startNewConversation]);
+
+  // Back in the app after more than a day: the start page, unless it is busy.
+  useEffect(() => {
+    const back = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && !isLoading && isStale()) handleNewChat();
+    });
+    return () => back.remove();
+  }, [isLoading, isStale, handleNewChat]);
 
   // Ask AI from a profile's ⋮ menu: a fresh chat, the ask sent straight away,
   // so the Assistant's confirm cards are the first thing on screen.

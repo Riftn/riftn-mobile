@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Límite diario",
     "posts": "Publicaciones en Inicio",
+    "textPosts": "Publicaciones de texto en Inicio",
     "uploads": "Subidas y repeticiones",
     "left": "Quedan {{left}} de {{total}}",
     "homeUsed": "Hoy no te quedan publicaciones en Inicio. Esta irá a tu perfil y a tus seguidores.",
@@ -232,6 +233,7 @@
   "videoSet": {"max": "Hasta {{n}} vídeos en una publicación", "order": "La gente desliza tus vídeos en este orden", "addMore": "Añade hasta {{n}} vídeos más a esta publicación", "remove": "Quitar este vídeo", "earlier": "Mostrar antes", "later": "Mostrar después", "add": "Vídeo", "previous": "Vídeo anterior", "next": "Vídeo siguiente", "nOfTotal": "Vídeo {{n}} de {{total}}", "addOne": "Añadir un vídeo"},
   "postActivity": {"reposted": "republicó esto", "reported": "Alguien denunció esta publicación", "leftLikes": "dejó {{amount}} me gusta", "liked": "le gustó esto", "reactedWeighted": "reaccionó {{emoji}} x{{amount}}", "reacted": "reaccionó {{emoji}}"},
   "fractionHistory": {
+    "untrackedCopies": "Movidas fuera de Riftn: {{formatted}}",
     "button": "Historial",
     "title": "Historial de propiedad",
     "unavailable": "El historial no está disponible para esta publicación ahora mismo.",
@@ -469,6 +471,9 @@
     "title": "Color de burbuja"
   },
   "insights": {
+    "interactions": "Interacciones con contenido",
+    "thisMonth": "Este mes",
+    "peopleToday": "Personas que participan hoy: {{value}}",
     "boardTitle": "Misiones de la comunidad",
     "boardIntro": "Lo que buscamos juntos. Cuando se cumple una misión, se abre la siguiente.",
     "stage": "Objetivo {{n}} de {{total}}",
@@ -981,6 +986,11 @@
     "arcadeHint": "Cualquiera podrá usarla. Esto la hace pública.",
     "shelfTitle": "Juegos de la comunidad"
   },
+  "newYearMotion": {
+    "still": "El movimiento está desactivado en tu dispositivo",
+    "start": "Iniciar los fuegos",
+    "setting": "Fuegos artificiales en movimiento"
+  },
   "autoTranslate": {
     "chatHeld": "Dejamos sus mensajes en el idioma original. Toca Traducir en dos para volver.",
     "chatReleased": "Volvemos a traducir sus mensajes.",
@@ -1007,6 +1017,8 @@
     "undo": "Deshacer"
   },
   "chatBackground": {
+    "lines": "Líneas finas",
+    "landscapes": "Paisajes",
     "menu": "Fondo",
     "title": "Fondo del chat",
     "onlyYou": "Solo tú lo ves. Cada chat tiene el suyo.",
@@ -1716,6 +1728,7 @@
     "retry": "Reintentar"
   },
   "nftMarket": {
+    "pastOwners": "Dueños anteriores",
     "burnHint": "Se va para siempre, nadie puede recuperarlo.",
     "buy": "Comprar",
     "loadMore": "Cargar más",
@@ -2082,6 +2095,14 @@
     "failed": "No se guardó. Inténtalo de nuevo."
   },
   "postVisibility": {
+    "add": "Añadir",
+    "selected": "Solo personas elegidas",
+    "except": "Excepto",
+    "exceptTitle": "¿Quién no debería verlo?",
+    "letBackIn": "Dejar de excluir a {{name}}",
+    "noLists": "Aún no tienes listas",
+    "makeList": "Crear una lista",
+    "needsPeople": "Elige una lista con al menos una persona",
     "self": "Solo yo",
     "label": "Quién puede ver esto",
     "public": "Todos",
@@ -2487,6 +2508,7 @@
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "conocer, gente nueva, nuevos miembros, buscar gente, a quién seguir, deslizar",
       "botCheck": "bot, bots, me gusta falsos, seguidores falsos, me gusta comprados, interacción, twitter, auditar cuenta",
       "jackpot": "bote, navidad, sorteo, lotería, premio, ganar, jackpot",
       "books": "libros, ebook, leer, lectura, novela, por entregas, capítulos, biblioteca, clásicos, historias, publicar un libro",
@@ -2715,6 +2737,7 @@
     "postCount_other": "{{count}} publicaciones"
   },
   "settings": {
+    "eventReminders": "Recordatorios de eventos",
     "showVisits": "Mostrar mi nombre cuando visito un perfil",
     "showVisitsDesc": "Los miembros Premium ven tu nombre cuando abres su perfil. Desactivado: solo se te cuenta.",
     "groupOnProfile": "Visible en tu perfil",
@@ -2942,6 +2965,7 @@
     "messagesShowCount": "Mostrar el número en Mensajes",
     "messagesShowCountDesc": "Ver cuántos mensajes no has leído en lugar de solo el brillo",
     "chatSection": "Chat",
+    "listMessages": "Mensajes enviados a una lista",
     "doNotDisturb": "No molestar",
     "doNotDisturbDesc": "Silenciar las alertas de mensajes mientras la aplicación esté abierta",
     "postVisibilityNote": "Cambiar esto actualizará la visibilidad de todas tus publicaciones existentes y establecerá el valor predeterminado para nuevas publicaciones.",
@@ -4551,6 +4575,7 @@
     "global": "Global"
   },
   "features": {
+    "combined": "Combinada. Ver la propuesta principal",
     "tipsProgress": "{{shipped}} de {{needed}} builds publicados. Las propinas se abren para ti al llegar a {{needed}}.",
     "pickAnOption": "Elige una opción",
     "options": "Opciones",
@@ -4639,6 +4664,7 @@
     "attachmentTooLarge": "Cada archivo debe pesar menos de 200 MB",
     "requestOptions": "Opciones de solicitud",
     "topBuilders": {
+      "fairRule": "Una idea es una sola propuesta, aunque abarque varias secciones, idiomas o dispositivos. Las repetidas se combinan y puntúan una vez. Los votos a tus propias propuestas y los comentarios solo con emojis no dan puntos.",
       "splitBreakdown": "{{shipped}} publicadas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios ({{cp}}) · {{replies}} respuestas en Build ({{rp}})",
       "showEveryone_other": "Mostrar todos los constructores {{count}}",
       "showEveryone_one": "Mostrar {{count}} creador",
@@ -6275,6 +6301,8 @@
     "viewOnExplorer": "Ver en {{explorer}}",
     "creator": "Creador",
     "visibility": "Visibilidad",
+    "postOwnership": "Propiedad de la publicación",
+    "copiesOf": "{{n}} de {{supply}} copias ({{percent}} %)",
     "fractionOwnership": "Propiedad fraccional",
     "total": "{{count}} en total",
     "distribution": "Distribución",
@@ -7268,7 +7296,6 @@
     "bannerTaken": "@{{handle}} pertenece a alguien que no lo ha puesto en venta.",
     "bannerReserved": "@{{handle}} es una ruta de Riftn, así que nadie puede tenerlo ni venderlo.",
     "noSearchResults": "Ningún alias en venta coincide con eso",
-    "examplesHeading": "Solo ejemplos",
     "noListings": "Aún no hay alias en venta",
     "askingPrice": "Precio pedido",
     "priceHint": "≈ ${{usd}} · se paga directamente al vendedor, Riftn no se lleva comisión",
@@ -7675,6 +7702,12 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "topOnline": "Mejores jugadores en línea",
+    "bestScore": "Mejores puntuaciones",
+    "mostWins": "Más victorias",
+    "mostTime": "Más tiempo jugado",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Inicia sesión para guardar tu puntuación",
     "lobbyLabel": "Sala",
     "leaveTitle": "¿Salir de {{title}}?",
     "pricePerStart": "RIFT de la aplicación por partida",
@@ -8311,6 +8344,8 @@
     "holdToUnlock": "Compra tokens de Riftn para desbloquear una insignia y sus Superpoderes. Cualquier poseedor de insignia los obtiene; no se requiere staking."
   },
   "network": {
+    "sendToEach": "Enviar a cada uno",
+    "postToList": "Publicar en la lista",
     "listMessage": "Mensaje",
     "listShare": "Compartir",
     "listSelect": "Seleccionar",
@@ -8331,6 +8366,23 @@
     "broadcast": {
       "messageTitle": "Mensaje a {{name}}",
       "shareTitle": "Compartir con {{name}}",
+      "outStranger": "No te siguen",
+      "outClosed": "No aceptan estos mensajes",
+      "outPaid": "Solo mensajes de pago",
+      "outBlocked": "Bloqueados",
+      "outEncrypted": "Chats cifrados",
+      "leftOut_one": "{{count}} fuera",
+      "leftOut_other": "{{count}} fuera",
+      "scheduleTo_one": "Programar para {{count}} persona",
+      "scheduleTo_other": "Programar para {{count}} personas",
+      "booked_one": "Le llegará a {{count}} persona: {{when}}. Hasta entonces puedes detenerlo en Listas.",
+      "booked_other": "Les llegará a {{count}} personas: {{when}}. Hasta entonces puedes detenerlo en Listas.",
+      "onItsWay_one": "En camino a {{count}} persona. Puedes cerrar esto.",
+      "onItsWay_other": "En camino a {{count}} personas. Puedes cerrar esto.",
+      "tooFar": "Elige un momento dentro de {{count}} días",
+      "videoTooBig": "Aquí los vídeos pueden pesar hasta 50 MB",
+      "stopped": "Detenido. No se enviará.",
+      "waiting": "Pendientes de enviar",
       "privateNote": "Cada persona lo recibe en su propio chat privado. Nadie ve quién más lo recibió y las respuestas siguen siendo privadas.",
       "pasteLink": "Pega un enlace de Riftn",
       "yourPosts": "Tus últimas publicaciones",
@@ -8420,6 +8472,51 @@
     "listsHint": "Solo tú ves tus listas.",
     "noLists": "Aún no hay listas",
     "noListsDesc": "Crea una lista como Amigos cercanos o Artistas y añade personas desde el menú junto a su nombre.",
+    "editPeople": "Añadir o quitar personas",
+    "peopleOn": "Quién está en {{name}}",
+    "saveChanges_one": "Guardar {{count}} cambio",
+    "saveChanges_other": "Guardar {{count}} cambios",
+    "followNobody": "Aún no sigues a nadie",
+    "listEmptyAdd": "Elige a personas que sigues y aparecerán aquí.",
+    "listLook": "Color, icono y portada",
+    "listCover": "Portada",
+    "listColor": "Color",
+    "noColor": "Sin color",
+    "listIcon": "Icono",
+    "duplicateList": "Duplicar",
+    "copyName": "{{name}} copia",
+    "mergeLists": "Combinar con otras listas",
+    "mergeTitle": "Combinar en {{name}}",
+    "mergeHint": "Todas las personas de las listas que elijas pasan a {{name}}. Nadie se añade dos veces.",
+    "mergeRemove": "Eliminar después las listas elegidas",
+    "mergeButton_one": "Combinar {{count}} lista",
+    "mergeButton_other": "Combinar {{count}} listas",
+    "mergedInto_one": "{{count}} lista combinada en {{list}}",
+    "mergedInto_other": "{{count}} listas combinadas en {{list}}",
+    "invite": {
+      "menu": "Invitar con un enlace",
+      "title": "Invitar a {{name}}",
+      "hint": "Quien abre el enlace decide si se une. Después os seguís mutuamente.",
+      "nameLabel": "Nombre que ven los demás",
+      "nameHint": "Quién está en la lista sigue siendo privado.",
+      "create": "Crear enlace",
+      "close": "Cerrar este enlace",
+      "closed": "Enlace cerrado. Quienes se unieron siguen en la lista.",
+      "joined_one": "{{n}} persona se unió a tus listas",
+      "joined_other": "{{n}} personas se unieron a tus listas",
+      "pageTitle": "Invitación a una lista",
+      "asks": "{{name}} te invita a una lista",
+      "means1": "Tú y {{name}} os seguís mutuamente.",
+      "means2": "{{name}} puede publicar para esta lista y enviarle mensajes.",
+      "means3": "Solo {{name}} ve quién está. Con este enlace también puedes salir.",
+      "join": "Unirme a la lista",
+      "on": "Estás en esta lista",
+      "leave": "Salir",
+      "left": "Has salido de la lista",
+      "own": "Tus listas",
+      "gone": "Esta invitación está cerrada",
+      "goneHint": "Pide un enlace nuevo a quien te lo envió."
+    },
     "listEmpty": "Aún no hay nadie en esta lista",
     "listEmptyDesc": "Abre el menú junto a alguien que sigues y elige Añadir a una lista.",
     "listOptions": "Opciones de {{name}}",
@@ -8587,6 +8684,11 @@
     "lyricsNotAdded": "Tu publicación está lista, pero la letra no se guardó. Añádela desde Editar publicación."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "Trae tu contenido",
+    "quick": "Importación rápida",
+    "all": "Migración completa"
   },
   "converter": {
     "musicVideo": "Vídeo musical",
@@ -8952,6 +9054,24 @@
     "displayNameHint": "Tu nombre público en tu perfil. Opcional: déjalo en blanco para usar tu nombre de usuario."
   },
   "events": {
+    "remindBefore": "Avisar antes de que empiece",
+    "remindWho": "Quién lo recibe",
+    "goingAndMaybe": "Van e interesados",
+    "allMembers": "Todos los miembros",
+    "sendReminder": "Enviar un recordatorio",
+    "remindersNotSaved": "Los recordatorios no se guardaron. Ponlos otra vez en Editar.",
+    "sendToCount_one": "Enviar a {{count}} persona",
+    "sendToCount_other": "Enviar a {{count}} personas",
+    "sentToCount_one": "Enviado a {{count}} persona",
+    "sentToCount_other": "Enviado a {{count}} personas",
+    "beforeWeeks_one": "{{count}} semana",
+    "beforeWeeks_other": "{{count}} semanas",
+    "beforeDays_one": "{{count}} día",
+    "beforeDays_other": "{{count}} días",
+    "beforeHours_one": "{{count}} hora",
+    "beforeHours_other": "{{count}} horas",
+    "beforeMinutes_one": "{{count}} min",
+    "beforeMinutes_other": "{{count}} min",
     "today": "Hoy",
     "yesterday": "Ayer",
     "tomorrow": "Mañana",
@@ -9899,6 +10019,8 @@
     "makeGroupChat": "Crear un chat de grupo",
     "openGroupChat": "Abrir chat de grupo",
     "groupChatBenefit": "Chat de grupo con otros suscriptores",
+    "alsoSendTo": "Enviar también a",
+    "groupsMissed": "No se envió a todos los grupos. Compártela desde la publicación.",
     "groupChatDescription": "Para suscriptores de {{plan}}",
     "groupChatMade": "Chat de grupo creado. Los suscriptores se añaden en un minuto.",
     "groupChatFailed": "No se pudo crear el chat de grupo. Inténtalo de nuevo.",
@@ -10515,7 +10637,7 @@
     "removeSaveFailed": "No se pudo quitar el mensaje guardado",
     "saveFailed": "No se pudo guardar este mensaje",
     "savedMessages": "Mensajes guardados",
-    "screenshotDisclosure": "Las capturas de pantalla pueden avisar a la otra persona de este chat.",
+    "screenshotSent": "La otra persona recibe un aviso de tu captura.",
     "screenshotReceived": "El otro dispositivo informó de una captura de pantalla en este chat."
   },
   "editPost": {
@@ -10763,6 +10885,17 @@
     "discordOptional": "Discord (opcional)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migrar desde DeSo",
+      "web": "Abre el importador web seguro.",
+      "error": "No se pudo abrir el importador de DeSo.",
+      "hosted": "Alojado en DeSo",
+      "original": "Publicación original de DeSo",
+      "showMedia": "Ver archivos originales",
+      "fallback": "Si el archivo no se reproduce aquí, abre la publicación original.",
+      "linkOnly": "Algunos archivos solo están disponibles en la publicación original.",
+      "playSource": "Reproducir en el alojamiento original"
+    },
     "flatIntro": "Cada vídeo cuesta lo mismo, traigas los que traigas.",
     "flatIntroShort": "Cada vídeo cuesta lo mismo, traigas los que traigas. Ves el precio exacto antes de pagar.",
     "flatNote": "Se paga una vez en tokens antes de empezar. Si un vídeo no se puede importar, recuperas su parte como crédito.",
@@ -10800,7 +10933,6 @@
     "howNote": "Los vídeos se publican como publicaciones normales, sin acuñar.",
     "howTitle": "Cómo funciona",
     "importedBadge": "Importado",
-    "justOne": "¿Solo un vídeo?",
     "noUploadsTitle": "No carga fotos encontradas.",
     "ownership": "Este es mi canal, o tengo el permiso del titular de los derechos para publicar sus vídeos en Riftn.",
     "paste": "Pegar",
@@ -11028,6 +11160,7 @@
       "earth": "La Tierra",
       "planet": "Planetas",
       "applause": "Aplausos",
+      "clover": "Tréboles",
       "posy": "Mariposa",
       "rocket": "Cohetes",
       "heart": "Corazón de Amor",
@@ -11048,6 +11181,7 @@
     },
     "tierDesc": {
       "small": "Sube volando desde el botón del corazón.",
+      "applause": "Un público levanta las manos abajo y aplaude.",
       "heart": "Los corazones flotan hacia la esquina del stream.",
       "chocolate": "Una caja de chocolates cae por la pantalla.",
       "bouquet": "Un ramo de flores estalla en la esquina.",
@@ -14698,6 +14832,9 @@
     "modeFree": "Regalar",
     "freeListNote": "La gente toca Reclamar. Apruebas cada reclamo enviando las fracciones desde tu billetera, o lo rechazas.",
     "giveNFree": "Regalar {{count}}",
+    "maxPerPerson": "Máximo por persona",
+    "noMax": "Sin límite",
+    "upToPerPerson": "Hasta {{n}} por persona",
     "giveawayListed": "Regalando {{count}}",
     "freeShare": "Gratis · {{pct}}% de la publicación",
     "claim": "Reclamar",
@@ -19267,6 +19404,7 @@
       "name": "Nombre",
       "when": "Cuándo",
       "then": "Entonces",
+      "maxAmount": "Propina máxima (tokens), 0 sin límite",
       "minAmount": "Propina mínima (tokens)",
       "command": "Comando",
       "keyword": "Palabra o frase",
@@ -19310,9 +19448,11 @@
         "webhook": "Enviar a un webhook"
       },
       "summary": {
+        "tipRange": "Propina de {{min}} a {{max}} tokens",
         "tip": "Propina de {{amount}} tokens o más"
       },
       "presets": {
+        "tipReply": "Responder a propinas según el importe",
         "blank": "Regla en blanco",
         "readChat": "Leer el chat en voz alta",
         "bigTip": "Bocina para propinas grandes",
@@ -19320,6 +19460,7 @@
         "command": "Comando de chat"
       },
       "presetHints": {
+        "tipReply": "Publica tu propio mensaje en el chat para propinas dentro de un rango",
         "blank": "Empezar de la nada",
         "readChat": "Lee los mensajes de tus seguidores en voz alta, uno por espectador cada 30 segundos",
         "bigTip": "Toca una bocina de aire y muestra una alerta de propinas de 100.000 tokens o más",
@@ -19327,6 +19468,7 @@
         "command": "Responde a un !comando en tu chat"
       },
       "presetText": {
+        "tipReply": "¡Gracias por los {amount} tokens, {name}!",
         "readChat": "{name} dice {message}",
         "bigTip": "¡{name} ha enviado {amount} tokens!",
         "thankFollowers": "¡Gracias por seguirnos, {name}!",
@@ -20534,6 +20676,16 @@
     "viewMoment": "Ver historia"
   },
   "linkedWallets": {
+    "sharedDesc": "Comparte un solo saldo de Tokens con tus otras billeteras.",
+    "sharedRow": "{{amount}} Tokens, compartidos por tus billeteras vinculadas",
+    "sharedTotal": "Tokens, un solo saldo para cada billetera vinculada",
+    "holds": "Guarda el saldo",
+    "shares": "Comparte este saldo",
+    "sharedRules": "Gasta desde cualquiera y se descuenta de este saldo. Hasta {{limit}} billeteras, cada una en un solo perfil.",
+    "sharedIntro": "Firma un mensaje gratis para mostrar que la billetera es tuya. Sus Tokens se suman al saldo de esta cuenta y ambas pueden gastarlos.",
+    "sharedAdded": "Billetera vinculada. Ya comparte tu saldo",
+    "sharedUnlink": "Deja de compartir al momento y los Tokens se quedan en esta cuenta. Para usarla en otro perfil esperarás {{days}} días.",
+    "movedIn": "Billetera vinculada",
     "title": "Billeteras vinculadas",
     "rowDesc": "Cuenta los tokens que guardas en otras billeteras para tu puesto en la clasificación y tu insignia.",
     "rowTotal": "{{amount}} tokens para tu puesto e insignia",
@@ -21809,6 +21961,7 @@
     }
   },
   "collect": {
+    "fullNft": "NFT completo",
     "editionSummary": "{{copies}} copias · {{royalty}} en reventas",
     "removeFileAsk": "¿Quitar este archivo?",
     "editionTitle": "Copias y regalías",
@@ -23089,6 +23242,7 @@
     "siteDisconnected": "Tu web está desconectada"
   },
   "square": {
+    "tipRow": "Propina en la Plaza de asambleas",
     "title": "Plaza de asambleas",
     "enter": "Entrar",
     "entryHint": "Un lugar 3D en directo para escuchar o presentar.",
@@ -23144,5 +23298,67 @@
     "busy": "Los subtítulos están ocupados ahora. Inténtalo más tarde.",
     "over": "Se acabó tu tiempo de subtítulos.",
     "payFailed": "No se pudo cobrar. Inténtalo de nuevo."
+  },
+  "meetPeople": {
+    "title": "Conocer gente",
+    "seoTitle": "Conoce gente en Riftn",
+    "seoDescription": "Saluda a los nuevos miembros y encuentra gente con tus mismos gustos. Desliza a la derecha para seguir y a la izquierda para saltar.",
+    "joined": "Se unió {{when}}",
+    "sameTaste": "Le gustan las mismas publicaciones que a ti",
+    "follow": "Seguir",
+    "skip": "Saltar",
+    "done": "Ya has visto a todos por ahora",
+    "again": "Mostrar a quienes saltaste"
+  },
+  "postTest": {
+    "switch": "Probar portadas y títulos",
+    "cover": "Portada {{letter}}",
+    "addCover": "Añadir una portada",
+    "removeCover": "Quitar esta portada",
+    "otherTitle": "Otro título",
+    "takesOver": "La ganadora se queda después de",
+    "hours6": "6 horas",
+    "hours24": "24 horas",
+    "days": "3 días",
+    "notStarted": "Tu publicación ya está, pero la prueba de portada y título no empezó.",
+    "results": "Resultados de la prueba",
+    "covers": "Portadas",
+    "titles": "Títulos",
+    "firstSeconds": "Primeros segundos",
+    "time": "Hora",
+    "best": "Mejor",
+    "watched": "{{pct}} % lo vio",
+    "stillAt": "{{pct}} % a los {{time}}",
+    "noViews": "Aún sin vistas",
+    "sure": "Seguridad",
+    "fewViews": "Aún no hay suficientes vistas",
+    "takesOverIn": "La ganadora se queda en",
+    "waiting": "Empieza cuando salga tu publicación",
+    "everyoneSees": "Todos ven",
+    "titleName": "Título {{letter}}",
+    "useCover": "Usar la portada {{letter}} para todos",
+    "useTitle": "Usar el título {{letter}} para todos",
+    "night": "Noche",
+    "morning": "Mañana",
+    "afternoon": "Tarde",
+    "evening": "Atardecer",
+    "none": "Esta publicación no tiene prueba",
+    "notSaved": "No se pudo cambiar. Inténtalo de nuevo."
+  },
+  "shortStory": {
+    "title": "Cuento corto",
+    "about": "¿De qué trata tu cuento?",
+    "kind": "Tipo",
+    "length": "Duración",
+    "toldBy": "Lo cuenta",
+    "character": "Alguien del cuento",
+    "narrator": "Un narrador",
+    "bedtime": "Para dormir",
+    "write": "Escribir mi cuento",
+    "writing": "Escribiendo",
+    "writingPart": "Escribiendo {{part}} de {{total}}",
+    "cover": "Crear portada",
+    "failed": "No se pudo escribir ese cuento. Prueba con otras palabras.",
+    "unfinished": "El cuento se cortó antes de tiempo. Termínalo tú o escríbelo de nuevo."
   }
 }

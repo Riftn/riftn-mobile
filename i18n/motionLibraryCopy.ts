@@ -171,7 +171,7 @@ export const MOTION_LIBRARY_COPY = {
     "categorySports": "Werzîş",
     "categoryFashion": "Moda",
     "categoryTravel": "Rêwîtî",
-    "categoryReactions": "Reaksiyon",
+    "categoryReactions": "Bertek",
     "categoryOther": "Zêdetir"
   }
 } as const;

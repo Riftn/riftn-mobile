@@ -17,6 +17,7 @@ import { CHAIN_DOT } from "../../libs/market/chain-dot";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import Icon from "../ui/Icon";
 import AskTag from "./AskTag";
+import NftMotion from "./NftMotion";
 import { CHAIN_LABEL } from "../../services/nft-market.service";
 import { getNFT } from "../../services/nft.service";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -142,11 +143,15 @@ interface Props {
 const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, ask, compact, artWidth, selected, dimmed, onMore, onPress }) => {
   const { t } = useTranslation();
   const { pane, frost } = useTileGlass();
+  // A finger resting on the card plays it again.
+  const [again, setAgain] = useState(0);
   // A minted post without words goes by its number.
   const label = name.trim() || (postTokenId ? `#${postTokenId}` : "");
   return (
   <Pressable
     onPress={onPress}
+    onLongPress={postTokenId ? () => setAgain((n) => n + 1) : undefined}
+    delayLongPress={1500}
     style={({ pressed }) => [styles.tile, pane, selected && styles.tileSelected, dimmed && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
     accessibilityRole="button"
     accessibilityLabel={label || undefined}
@@ -157,6 +162,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
     <KeepDarkScope>
     <View style={styles.artWrap}>
       <NftArt uri={image} postTokenId={postTokenId} style={styles.art} width={artWidth} />
+      {postTokenId ? <NftMotion key={postTokenId} postTokenId={postTokenId} again={again} /> : null}
       {compact ? (
         <View style={[styles.dot, { backgroundColor: CHAIN_DOT[chainId] ?? "#FFFFFF" }]} accessibilityLabel={CHAIN_LABEL[chainId] ?? String(chainId)} />
       ) : null}

@@ -36,7 +36,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ScreenHeader from '../components/ScreenHeader';
-import { PageSection, PageTabs, ScenePane } from '../components/page/PageKit';
+import { PageSection, ScenePane } from '../components/page/PageKit';
+import { BringTabs, type BringPart } from '../components/Converter/BringTabs';
 import Icon from '../components/ui/Icon';
 import { SignInPrompt } from '../components/auth/SignInGate';
 import { useAuthState, useUser } from '../context/AuthContext';
@@ -62,6 +63,8 @@ import { SettingsToggleRow } from '../components/Settings/SettingsPrimitives';
 import GlassModal from '../components/ui/GlassModal';
 import SheetTitle from '../components/ui/SheetTitle';
 import MintChainSheet from '../components/common/MintChainSheet';
+import EditionOptions from '../components/Collect/EditionOptions';
+import type { EditionChoice } from '../services/nft.service';
 import { canMint, markForMint, useConverterMint, wantsMint } from '../hooks/useConverterMint';
 import { getDefaultChainId } from '../libs/defaultChain';
 import PodcastImportSection from '../components/Converter/PodcastImportSection';
@@ -109,15 +112,18 @@ function sourceLabelFor(job: ConverterImport): string | null {
 /** White on the thumbnail in every theme: light mode turns a plain white around. */
 const ON_IMAGE = { color: 'hsla(0, 0%, 100%, 1)' };
 
-export default function ConverterScreen() {
+type Props = { part?: BringPart; onPart?: (part: BringPart) => void };
+const stay = () => undefined;
+
+export default function ConverterScreen({ part = 'link', onPart = stay }: Props) {
   const { isSignedIn } = useAuthState();
   const user = useUser();
   const account = user?.address || user?.walletAddress || user?.id;
   // Keep history and retry relationships local to this signed-in session.
-  return <ConverterSession key={isSignedIn ? account ?? 'signed-in' : 'guest'} />;
+  return <ConverterSession key={isSignedIn ? account ?? 'signed-in' : 'guest'} intake={part} onPart={onPart} />;
 }
 
-function ConverterSession() {
+function ConverterSession({ intake, onPart }: { intake: BringPart; onPart: (part: BringPart) => void }) {
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -132,8 +138,6 @@ function ConverterSession() {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
 
-  /** Which intake is showing: a link from another platform, or a podcast feed. */
-  const [intake, setIntake] = useState<'link' | 'podcast'>('link');
   const [url, setUrl] = useSurfaceDraft("screens/ConverterScreen.tsx:url", '');
   /** What the creator picked, or null while they have not. Null means "follow
    * the link" — a SoundCloud paste should not need a tap to say audio, and a
@@ -149,6 +153,7 @@ function ConverterSession() {
   const [reviewMusic, setReviewMusic] = useState(false);
   /** Off for every import until turned on. */
   const [reviewMint, setReviewMint] = useState(false);
+  const [reviewEdition, setReviewEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const [reviewIsLive, setReviewIsLive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [imports, setImports] = useState<ConverterImport[]>([]);
@@ -341,7 +346,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean }, retryId?: string) => {
+    async (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean; edition?: EditionChoice }, retryId?: string) => {
       if (!mounted.current || submittingRef.current) return;
       submittingRef.current = true;
       setSubmitting(true);
@@ -360,7 +365,7 @@ function ConverterSession() {
           removeAudio: details?.removeAudio,
           category: details?.isMusic ? MUSIC_CATEGORY : undefined,
         });
-        if (details?.mint) await markForMint([jobId]);
+        if (details?.mint) await markForMint([jobId], details.edition);
         if (!mounted.current) return;
         if (retryId !== undefined && String(jobId) !== retryId) {
           setPrevious(current => new Set(current).add(retryId));
@@ -399,6 +404,7 @@ function ConverterSession() {
       setReviewMuted(false);
       setReviewMusic(isYouTubeMusicLink(rawUrl));
       setReviewMint(false);
+      setReviewEdition({ value: {}, valid: true });
       setReviewIsLive(false);
       setReviewLoading(true);
       previewConverterImport(rawUrl)
@@ -615,15 +621,7 @@ function ConverterSession() {
 
   const header = (
     <View className="gap-4 pb-4">
-      <PageTabs
-        value={intake}
-        onChange={setIntake}
-        tabs={[
-          { id: 'link', label: t('converter.kindVideo') },
-          { id: 'podcast', label: t('converter.podcast.tab') },
-        ]}
-        style={{ paddingHorizontal: 16, paddingVertical: 0 }}
-      />
+      <BringTabs value={intake} onChange={onPart} />
 
       {intake === 'podcast' ? (
         <PodcastImportSection onQueued={refresh} />
@@ -756,7 +754,8 @@ function ConverterSession() {
     return (
       <View className="flex-1">
         {/* No artwork here: __tests__/screens/guestMigrateConverter pins this exact header line. */}
-        <ScreenHeader title={t('converter.title')} />
+        <ScreenHeader title={t('bringContent.title', { defaultValue: 'Bring your content' })} />
+        <BringTabs value={intake} onChange={onPart} />
         <SignInPrompt />
       </View>
     );
@@ -770,8 +769,8 @@ function ConverterSession() {
       <GlassModal
         visible={reviewing !== null}
         onClose={() => setReviewing(null)}
-        presentation="bottom" dragFromContent
-        maxHeight="80%"
+        presentation="bottom" dragFromContent scrollable
+        maxHeight="85%"
       >
         {/* No flex-1 here: the drawer has only a maxHeight, no height, so a
             flex-1 child measured to zero and the whole review sheet folded
@@ -835,6 +834,9 @@ function ConverterSession() {
                 )}
               </View>
             )}
+            {DIGITAL_PURCHASES_ENABLED && reviewMint ? (
+              <EditionOptions value={reviewEdition.value} onChange={(value, valid) => setReviewEdition({ value, valid })} />
+            ) : null}
             {reviewIsLive && (
               <StatusNote>{t('converter.reviewLiveWarning')}</StatusNote>
             )}
@@ -861,11 +863,13 @@ function ConverterSession() {
                       removeAudio: mediaKind === 'video' && reviewMuted,
                       isMusic: mediaKind === 'video' && reviewMusic,
                       mint: DIGITAL_PURCHASES_ENABLED && reviewMint,
+                      edition: reviewEdition.value,
                     });
                   }
                 }}
+                disabled={reviewMint && !reviewEdition.valid}
                 className="flex-1 h-11 rounded-[10px] items-center justify-center"
-                style={{ backgroundColor: '#FFFFFF' }}
+                style={{ backgroundColor: '#FFFFFF', opacity: reviewMint && !reviewEdition.valid ? 0.5 : 1 }}
               >
                 <Text className="text-black text-sm font-semibold">
                   {t('converter.reviewConfirm')}
@@ -881,13 +885,14 @@ function ConverterSession() {
         onClose={lateMint.close}
         defaultChainId={getDefaultChainId()}
         postType={lateMint.ask?.postType}
+        initialEdition={lateMint.ask?.edition}
         isMinting={lateMint.isMinting}
         onConfirm={(chainId, edition) => {
           void lateMint.mint(lateMint.ask!.tokenId, chainId, chainId, edition).then(ok => { if (ok) lateMint.close(); });
         }}
       />
 
-      <ScreenHeader title={t('converter.title')} icon="videos" />
+      <ScreenHeader title={t('bringContent.title', { defaultValue: 'Bring your content' })} icon="videos" />
       <FlatList
         data={visible}
         keyExtractor={job => String(job.jobId)}

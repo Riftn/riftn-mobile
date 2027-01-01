@@ -14,6 +14,7 @@ import PersonAvatar from "../common/PersonAvatar";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { getAvatarUrl } from "../../libs/misc";
 import { personName } from "../../libs/person-name";
+import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { formatCount } from "../../libs/format-count";
 import { getFractionHistory, type FractionHistoryNode, type FractionMove } from "../../services/fraction-history.service";
 import PageContentSkeleton from "../common/PageContentSkeleton";
@@ -22,9 +23,9 @@ import { shortDay } from "../../libs/date.util";
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 const nameOf = (n: FractionHistoryNode) => personName(n, short(n.address));
 
-function moveLabel(m: FractionMove, t: TFunction): string {
+function moveLabel(m: FractionMove, t: TFunction, copies: boolean): string {
   const date = shortDay(m.at);
-  const amountText = t("fractionHistory.count", { count: m.quantity, formatted: formatCount(m.quantity) });
+  const amountText = copies ? formatCount(m.quantity) : t("fractionHistory.count", { count: m.quantity, formatted: formatCount(m.quantity) });
   const how =
     m.kind === "trade"
       ? m.pricePerFraction != null && m.pricePerFraction > 0
@@ -43,12 +44,14 @@ function Branch({ node, kids, supply, known, onLeave, isCreator }: {
   isCreator?: boolean;
 }) {
   const { t } = useTranslation();
+  // An NFT's copies: a plain number, without the word fractions.
+  const copies = supply !== TOTAL_FRACTIONS;
   const children = kids.get(node.address) ?? [];
   const former = known && node.balance <= 0;
   return (
     <View style={{ gap: 4 }}>
       {node.via ? (
-        <Text style={styles.line}>{moveLabel(node.via, t)}</Text>
+        <Text style={styles.line}>{moveLabel(node.via, t, copies)}</Text>
       ) : !isCreator ? (
         <Text style={styles.line}>{t("fractionHistory.noRecord")}</Text>
       ) : null}
@@ -68,7 +71,7 @@ function Branch({ node, kids, supply, known, onLeave, isCreator }: {
       </View>
       {node.received.slice(1).map((m, i) => (
         <Text key={i} style={[styles.line, { paddingLeft: 12 }]}>
-          {t("fractionHistory.alsoFrom", { line: moveLabel(m, t) })}
+          {t("fractionHistory.alsoFrom", { line: moveLabel(m, t, copies) })}
         </Text>
       ))}
       {children.length > 0 && (
@@ -120,7 +123,7 @@ export default function FractionHistorySheet({ tokenId, visible, onClose }: { to
           <>
             <Branch node={root} kids={kids} supply={data.supply} known={data.balancesKnown} onLeave={onClose} isCreator />
             {data.untracked > 0 && (
-              <Text style={styles.line}>{t("fractionHistory.untracked", { count: data.untracked, formatted: formatCount(data.untracked) })}</Text>
+              <Text style={styles.line}>{data.supply !== TOTAL_FRACTIONS ? t("fractionHistory.untrackedCopies", { formatted: formatCount(data.untracked), defaultValue: "Moved outside Riftn: {{formatted}}" }) : t("fractionHistory.untracked", { count: data.untracked, formatted: formatCount(data.untracked) })}</Text>
             )}
           </>
         )}

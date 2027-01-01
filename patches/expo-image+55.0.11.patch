@@ -52,3 +52,88 @@ index 224404e..fd916c7 100644
      private var requestManager: RequestManager? = null
      private var appContextRef: WeakReference<AppContext?> = WeakReference(null)
      private var activityRef: WeakReference<Activity?> = WeakReference(null)
+diff --git a/node_modules/expo-image/src/ExpoImage.tsx b/node_modules/expo-image/src/ExpoImage.tsx
+index 1111111..2222222 100644
+--- a/node_modules/expo-image/src/ExpoImage.tsx
++++ b/node_modules/expo-image/src/ExpoImage.tsx
+@@ -1,6 +1,6 @@
+ import { requireNativeViewManager } from 'expo-modules-core';
+ import React from 'react';
+-import { NativeSyntheticEvent, StyleSheet, Platform, processColor } from 'react-native';
++import { AppState, NativeSyntheticEvent, StyleSheet, Platform, processColor } from 'react-native';
+ 
+ import {
+   ImageErrorEventData,
+@@ -8,9 +8,27 @@
+   ImageNativeProps,
+   ImageProgressEventData,
+ } from './Image.types';
++import ImageModule from './ImageModule';
+ 
+ const NativeExpoImage = requireNativeViewManager('ExpoImage');
+ 
++// On Android nothing stops a GIF or a moving WebP once it plays: taken off the
++// screen, or with the app in the background, it is decoded frame by frame until
++// it drops out of the memory cache. Android then closes the app for using too
++// much power. So a moving picture is stopped when it leaves, and all of them
++// rest while the app is in the background.
++const movingPictures = new Set<ExpoImage>();
++let someLeft = false;
++if (Platform.OS === 'android') {
++  AppState.addEventListener('change', (state) => {
++    if (state === 'background') {
++      movingPictures.forEach((picture) => picture.rest());
++      if (someLeft) void ImageModule.clearMemoryCache().catch(() => {});
++      someLeft = false;
++    } else if (state === 'active') movingPictures.forEach((picture) => picture.play());
++  });
++}
++
+ function withDeprecatedNativeEvent<NativeEvent>(
+   event: NativeSyntheticEvent<NativeEvent>
+ ): NativeEvent {
+@@ -37,7 +55,44 @@
+     this.props.onLoadStart?.();
+   };
+ 
++  movingUrl: string | null = null;
++
++  rest() {
++    void Promise.resolve(this.props.nativeViewRef?.current?.stopAnimating()).catch(() => {});
++  }
++
++  play() {
++    if (this.props.autoplay === false) return;
++    void Promise.resolve(this.props.nativeViewRef?.current?.startAnimating()).catch(() => {});
++  }
++
++  // The same file shown twice is one player: it stops with the last one.
++  leave() {
++    if (!movingPictures.delete(this)) return;
++    const url = this.movingUrl;
++    this.movingUrl = null;
++    someLeft = true;
++    for (const other of movingPictures) if (other.movingUrl === url) return;
++    this.rest();
++  }
++
++  componentDidUpdate(before: ImageNativeProps) {
++    if (this.movingUrl === null || before.source === this.props.source) return;
++    if (JSON.stringify(before.source) !== JSON.stringify(this.props.source)) this.leave();
++  }
++
++  componentWillUnmount() {
++    this.leave();
++  }
++
+   onLoad = (event: NativeSyntheticEvent<ImageLoadEventData>) => {
++    if (Platform.OS === 'android') {
++      const { isAnimated, url } = event.nativeEvent.source ?? {};
++      this.movingUrl = isAnimated ? (url ?? '') : null;
++      if (isAnimated) movingPictures.add(this);
++      else movingPictures.delete(this);
++      if (isAnimated && AppState.currentState === 'background') this.rest();
++    }
+     this.props.onLoad?.(withDeprecatedNativeEvent(event));
+     this.onLoadEnd();
+   };

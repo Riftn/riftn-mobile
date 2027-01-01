@@ -339,6 +339,14 @@ export async function holding(owner: string, target: NftTarget): Promise<bigint>
   }
 }
 
+/** The one owner of an ERC-721; null for one with many copies, which no single read can list. */
+export async function singleOwner(target: NftTarget): Promise<string | null> {
+  if (target.standard === "erc1155") return null;
+  const nft = new ethers.Contract(target.contract, NFT_ABI, reader(target.chainId));
+  const who: string = await nft.ownerOf(target.tokenId).catch(() => "");
+  return !who || /^0x0*$/.test(who) ? null : who.toLowerCase();
+}
+
 export async function tokenBalance(token: string, owner: string, chainId: number): Promise<bigint> {
   const erc20 = new ethers.Contract(token, ERC20_ABI, reader(chainId));
   return BigInt((await erc20.balanceOf(owner)).toString());

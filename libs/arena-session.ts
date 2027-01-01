@@ -30,8 +30,10 @@ export type ArenaError = '' | 'full' | 'signin' | 'failed';
 
 export interface ArenaBoardRow {
   rank: number | null;
+  address?: string;
   username: string | null;
   name: string;
+  avatarImageUrl?: string | null;
   kills: number;
 }
 

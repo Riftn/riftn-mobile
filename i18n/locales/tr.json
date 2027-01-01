@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Günlük hak",
     "posts": "Ana sayfadaki gönderiler",
+    "textPosts": "Ana sayfadaki metin gönderileri",
     "uploads": "Yüklemeler ve tekrarlar",
     "left": "{{total}} içinden {{left}} kaldı",
     "homeUsed": "Bugün Ana Sayfa için gönderi hakkın kalmadı. Bu gönderi profiline ve takipçilerine gider.",
@@ -232,6 +233,7 @@
   "videoSet": {"max": "Bir gönderide en fazla {{n}} video", "order": "Videoların bu sırayla kaydırılır", "addMore": "Bu gönderiye {{n}} video daha ekleyebilirsin", "remove": "Bu videoyu kaldır", "earlier": "Daha önce göster", "later": "Daha sonra göster", "add": "Video", "previous": "Önceki video", "next": "Sonraki video", "nOfTotal": "Video {{n}}/{{total}}", "addOne": "Video ekle"},
   "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
+    "untrackedCopies": "Riftn dışına taşınan: {{formatted}}",
     "button": "Geçmiş",
     "title": "Sahiplik geçmişi",
     "unavailable": "Bu gönderinin geçmişi şu an gösterilemiyor.",
@@ -469,6 +471,9 @@
     "title": "Balon rengi"
   },
   "insights": {
+    "interactions": "Anlamlı etkileşimler",
+    "thisMonth": "Bu ay",
+    "peopleToday": "Bugün katılan kişi: {{value}}",
     "boardTitle": "Topluluk görevleri",
     "boardIntro": "Birlikte ulaşmaya çalıştıklarımız. Bir görev tamamlandığında sıradaki açılır.",
     "stage": "Hedef {{n}}/{{total}}",
@@ -981,6 +986,11 @@
     "arcadeHint": "Herkes oynayabilir. Bu, onu herkese açık yapar.",
     "shelfTitle": "Topluluk oyunları"
   },
+  "newYearMotion": {
+    "still": "Cihazında hareket kapalı",
+    "start": "Havai fişekleri başlat",
+    "setting": "Hareketli havai fişekler"
+  },
   "autoTranslate": {
     "chatHeld": "Mesajları orijinal dilinde kalacak. Geri dönmek için iki mesajda Çevir'e dokun.",
     "chatReleased": "Mesajları yeniden çevriliyor.",
@@ -1007,6 +1017,8 @@
     "undo": "Geri al"
   },
   "chatBackground": {
+    "lines": "İnce çizgiler",
+    "landscapes": "Manzaralar",
     "menu": "Arka plan",
     "title": "Sohbet arka planı",
     "onlyYou": "Sadece sen görürsün. Her sohbet kendi arka planını tutar.",
@@ -2571,6 +2583,7 @@
     "retry": "Tekrar dene"
   },
   "nftMarket": {
+    "pastOwners": "Eski sahipler",
     "burnHint": "Kalıcı olarak gider, kimse geri getiremez.",
     "buy": "Satın al",
     "loadMore": "Daha fazla yükle",
@@ -2937,6 +2950,14 @@
     "failed": "Kaydedilmedi. Tekrar dene."
   },
   "postVisibility": {
+    "add": "Ekle",
+    "selected": "Yalnızca seçilen kişiler",
+    "except": "Hariç",
+    "exceptTitle": "Kimler görmesin?",
+    "letBackIn": "{{name}} artık hariç tutulmasın",
+    "noLists": "Henüz listen yok",
+    "makeList": "Liste oluştur",
+    "needsPeople": "İçinde en az bir kişi olan bir liste seç",
     "self": "Yalnızca ben",
     "label": "Bunu kimler görebilir",
     "public": "Herkes",
@@ -3342,6 +3363,7 @@
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "tanış, yeni insanlar, yeni üyeler, insan bul, kimi takip etmeli, kaydır",
       "botCheck": "bot, botlar, sahte beğeni, sahte takipçi, satın alınan beğeni, etkileşim, twitter, hesap kontrolü",
       "jackpot": "ikramiye, noel, yılbaşı, çekiliş, piyango, ödül, kazan, havuz, jackpot",
       "books": "kitaplar, e-kitap, oku, okuma, roman, dizi roman, bölümler, kitaplık, klasikler, hikâyeler, kitap yayınla",
@@ -3570,6 +3592,7 @@
     "postCount_other": "{{count}} gönderi"
   },
   "settings": {
+    "eventReminders": "Etkinlik hatırlatmaları",
     "showVisits": "Bir profili ziyaret ettiğimde adımı göster",
     "showVisitsDesc": "Premium üyeler profillerini açtığında adını görür. Kapalıyken yalnızca sayılırsın.",
     "groupOnProfile": "Profilinde görünenler",
@@ -3799,6 +3822,7 @@
     "messagesShowCount": "Mesajlar'da sayıyı göster",
     "messagesShowCountDesc": "Yalnızca parıltı yerine kaç okunmamış mesaj olduğunu gör",
     "chatSection": "Sohbet",
+    "listMessages": "Listeye gönderilen mesajlar",
     "doNotDisturb": "Rahatsız etme",
     "doNotDisturbDesc": "Uygulama açıkken mesaj bildirimlerini sessize al",
     "postVisibilityNote": "Bunu değiştirmek tüm mevcut gönderilerinin görünürlüğünü güncelleyecek ve yeniler için varsayılanı ayarlayacaktır.",
@@ -5406,6 +5430,7 @@
     "global": "Küresel"
   },
   "features": {
+    "combined": "Birleştirildi. Ana öneriyi gör",
     "tipsProgress": "{{needed}} yayınlanan istekten {{shipped}} tamam. Bahşişler {{needed}} olunca senin için açılır.",
     "pickAnOption": "Bir seçenek seç",
     "options": "Seçenekler",
@@ -5494,6 +5519,7 @@
     "attachmentTooLarge": "Her dosya 200MB’den küçük olmalı",
     "requestOptions": "İstek seçenekleri",
     "topBuilders": {
+      "fairRule": "Birçok bölümü, dili veya cihazı kapsasa bile bir fikir tek öneridir. Tekrarlar birleştirilir ve bir kez puan kazandırır. Kendi önerilerine verdiğin oylar ve yalnızca emoji içeren yorumlar puan kazandırmaz.",
       "splitBreakdown": "{{shipped}} yayınlandı ({{sp}}) · {{votes}} beğeni ({{vp}}) · {{comments}} yorum ({{cp}}) · {{replies}} Build yanıtı ({{rp}})",
       "showEveryone_other": "{{count}} geliştiriciyi göster",
       "showEveryone_one": "{{count}} geliştiriciyi göster",
@@ -7133,6 +7159,8 @@
     "viewOnExplorer": "{{explorer}}'da görüntüle",
     "creator": "İçerik üretici",
     "visibility": "Görünürlük",
+    "postOwnership": "Gönderi sahipliği",
+    "copiesOf": "{{supply}} kopyadan {{n}} (%{{percent}})",
     "fractionOwnership": "Kesir sahipliği",
     "total": "toplam {{count}}",
     "distribution": "Dağılım",
@@ -8125,7 +8153,6 @@
     "bannerTaken": "@{{handle}} satışa çıkarmamış birine ait.",
     "bannerReserved": "@{{handle}} bir Riftn yolu, bu yüzden kimse onu tutamaz veya satamaz.",
     "noSearchResults": "Buna uyan satılık kullanıcı adı yok",
-    "examplesHeading": "Yalnızca örnek",
     "noListings": "Henüz satılık kullanıcı adı yok",
     "askingPrice": "İstenen fiyat",
     "priceHint": "≈ {{usd}} $ · doğrudan satıcıya ödenir, Riftn komisyon almaz",
@@ -8532,6 +8559,12 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "topOnline": "En iyi çevrimiçi oyuncular",
+    "bestScore": "En yüksek skorlar",
+    "mostWins": "En çok kazananlar",
+    "mostTime": "En çok oynayanlar",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Skorunu kaydetmek için giriş yap",
     "lobbyLabel": "Lobi",
     "leaveTitle": "{{title}} oyunundan çıkılsın mı?",
     "manageGames": "Oyunlarımı yönet",
@@ -9168,6 +9201,8 @@
     "holdToUnlock": "Bir rozeti ve Süper Güçlerini etkinleştirmek için Riftn tokeni satın al. Herhangi bir rozet sahibi bunları alır. Stake etmek gerekmez."
   },
   "network": {
+    "sendToEach": "Herkese ayrı gönder",
+    "postToList": "Listeye paylaş",
     "listMessage": "Mesaj",
     "listShare": "Paylaş",
     "listSelect": "Seç",
@@ -9188,6 +9223,23 @@
     "broadcast": {
       "messageTitle": "{{name}} listesine mesaj",
       "shareTitle": "{{name}} ile paylaş",
+      "outStranger": "Seni takip etmiyor",
+      "outClosed": "Bu mesajları kabul etmiyor",
+      "outPaid": "Yalnızca ücretli mesajlar",
+      "outBlocked": "Engellendi",
+      "outEncrypted": "Şifreli sohbetler",
+      "leftOut_one": "{{count}} kişi dışarıda",
+      "leftOut_other": "{{count}} kişi dışarıda",
+      "scheduleTo_one": "{{count}} kişi için planla",
+      "scheduleTo_other": "{{count}} kişi için planla",
+      "booked_one": "{{count}} kişiye gidecek: {{when}}. O zamana kadar Listeler'den durdurabilirsin.",
+      "booked_other": "{{count}} kişiye gidecek: {{when}}. O zamana kadar Listeler'den durdurabilirsin.",
+      "onItsWay_one": "{{count}} kişiye gidiyor. Bunu kapatabilirsin.",
+      "onItsWay_other": "{{count}} kişiye gidiyor. Bunu kapatabilirsin.",
+      "tooFar": "{{count}} gün içinde bir zaman seç",
+      "videoTooBig": "Buradaki videolar en fazla 50 MB olabilir",
+      "stopped": "Durduruldu. Gönderilmeyecek.",
+      "waiting": "Gönderilmeyi bekleyen",
       "privateNote": "Herkes kendi özel sohbetinde alır. Kimse başka kimin aldığını görmez, yanıtlar da özel kalır.",
       "pasteLink": "Bir Riftn bağlantısı yapıştır",
       "yourPosts": "Son gönderilerin",
@@ -9277,6 +9329,51 @@
     "listsHint": "Listelerini sadece sen görürsün.",
     "noLists": "Henüz liste yok",
     "noListsDesc": "Yakın arkadaşlar veya Sanatçılar gibi bir liste oluştur, sonra kişileri adlarının yanındaki menüden ekle.",
+    "editPeople": "Kişi ekle veya çıkar",
+    "peopleOn": "{{name}} listesindekiler",
+    "saveChanges_one": "{{count}} değişikliği kaydet",
+    "saveChanges_other": "{{count}} değişikliği kaydet",
+    "followNobody": "Henüz kimseyi takip etmiyorsun",
+    "listEmptyAdd": "Takip ettiğin kişileri seç, burada görünsünler.",
+    "listLook": "Renk, simge ve kapak",
+    "listCover": "Kapak",
+    "listColor": "Renk",
+    "noColor": "Renksiz",
+    "listIcon": "Simge",
+    "duplicateList": "Çoğalt",
+    "copyName": "{{name}} kopya",
+    "mergeLists": "Diğer listelerle birleştir",
+    "mergeTitle": "{{name}} içinde birleştir",
+    "mergeHint": "Seçtiğin listelerdeki herkes {{name}} listesine eklenir. Kimse iki kez eklenmez.",
+    "mergeRemove": "Sonra seçtiğin listeleri sil",
+    "mergeButton_one": "{{count}} listeyi birleştir",
+    "mergeButton_other": "{{count}} listeyi birleştir",
+    "mergedInto_one": "{{count}} liste {{list}} içinde birleştirildi",
+    "mergedInto_other": "{{count}} liste {{list}} içinde birleştirildi",
+    "invite": {
+      "menu": "Bağlantıyla davet et",
+      "title": "{{name}} listesine davet et",
+      "hint": "Kişiler bağlantıyı açar ve katılıp katılmayacağına karar verir. Sonra karşılıklı takip başlar.",
+      "nameLabel": "Kişilerin gördüğü ad",
+      "nameHint": "Listede kimlerin olduğu gizli kalır.",
+      "create": "Bağlantı oluştur",
+      "close": "Bu bağlantıyı kapat",
+      "closed": "Bağlantı kapatıldı. Katılanlar listede kalır.",
+      "joined_one": "{{n}} kişi listelerine katıldı",
+      "joined_other": "{{n}} kişi listelerine katıldı",
+      "pageTitle": "Liste daveti",
+      "asks": "{{name}} seni bir listeye davet ediyor",
+      "means1": "{{name}} ile karşılıklı takip başlar.",
+      "means2": "{{name}} bu listeye özel gönderi paylaşabilir ve mesaj gönderebilir.",
+      "means3": "Listede kimlerin olduğunu yalnızca {{name}} görür. Bu bağlantıyla listeden ayrılabilirsin.",
+      "join": "Listeye katıl",
+      "on": "Bu listedesin",
+      "leave": "Ayrıl",
+      "left": "Listeden ayrıldın",
+      "own": "Listelerin",
+      "gone": "Bu davet kapalı",
+      "goneHint": "Gönderen kişiden yeni bir bağlantı iste."
+    },
     "listEmpty": "Bu listede henüz kimse yok",
     "listEmptyDesc": "Takip ettiğin birinin yanındaki menüyü aç ve Listeye ekle'yi seç.",
     "listOptions": "{{name}} seçenekleri",
@@ -9444,6 +9541,11 @@
     "lyricsNotAdded": "Gönderin yayında ama şarkı sözleri kaydedilmedi. Gönderiyi düzenle bölümünden ekle."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "İçeriğini getir",
+    "quick": "Hızlı aktarım",
+    "all": "Tam taşıma"
   },
   "converter": {
     "musicVideo": "Müzik videosu",
@@ -9809,6 +9911,24 @@
     "displayNameHint": "Profilindeki herkese açık adın. İsteğe bağlı. Boş bırakırsan kullanıcı adın kullanılır."
   },
   "events": {
+    "remindBefore": "Başlamadan önce hatırlat",
+    "remindWho": "Kime gitsin",
+    "goingAndMaybe": "Katılanlar ve ilgilenenler",
+    "allMembers": "Tüm üyeler",
+    "sendReminder": "Hatırlatma gönder",
+    "remindersNotSaved": "Hatırlatmalar kaydedilmedi. Düzenle bölümünden tekrar ayarla.",
+    "sendToCount_one": "{{count}} kişiye gönder",
+    "sendToCount_other": "{{count}} kişiye gönder",
+    "sentToCount_one": "{{count}} kişiye gönderildi",
+    "sentToCount_other": "{{count}} kişiye gönderildi",
+    "beforeWeeks_one": "{{count}} hafta",
+    "beforeWeeks_other": "{{count}} hafta",
+    "beforeDays_one": "{{count}} gün",
+    "beforeDays_other": "{{count}} gün",
+    "beforeHours_one": "{{count}} saat",
+    "beforeHours_other": "{{count}} saat",
+    "beforeMinutes_one": "{{count}} dk",
+    "beforeMinutes_other": "{{count}} dk",
     "today": "Bugün",
     "yesterday": "Dün",
     "tomorrow": "Yarın",
@@ -10756,6 +10876,8 @@
     "makeGroupChat": "Grup sohbeti oluştur",
     "openGroupChat": "Grup sohbetini aç",
     "groupChatBenefit": "Diğer abonelerle grup sohbeti",
+    "alsoSendTo": "Şuraya da gönder",
+    "groupsMissed": "Her gruba gönderilemedi. Gönderiden paylaş.",
     "groupChatDescription": "{{plan}} aboneleri için",
     "groupChatMade": "Grup sohbeti oluşturuldu. Aboneler bir dakika içinde eklenir.",
     "groupChatFailed": "Grup sohbeti oluşturulamadı. Tekrar dene.",
@@ -11372,7 +11494,7 @@
     "removeSaveFailed": "Kayıtlı mesaj kaldırılamadı",
     "saveFailed": "Bu mesaj kaydedilemedi",
     "savedMessages": "Kaydedilen mesajlar",
-    "screenshotDisclosure": "Ekran görüntüleri bu sohbetteki diğer kişiye bildirilebilir.",
+    "screenshotSent": "Diğer kişiye ekran görüntün bildirilir.",
     "screenshotReceived": "Diğer cihaz bu sohbette ekran görüntüsü alındığını bildirdi."
   },
   "editPost": {
@@ -11620,6 +11742,17 @@
     "discordOptional": "Discord (isteğe bağlı)"
   },
   "migrate": {
+    "deso": {
+      "title": "DeSo’dan taşı",
+      "web": "Güvenli web aktarıcısını açar.",
+      "error": "DeSo aktarıcısı açılamadı.",
+      "hosted": "DeSo’da barındırılıyor",
+      "original": "Orijinal DeSo gönderisi",
+      "showMedia": "Orijinal medyayı göster",
+      "fallback": "Medya burada oynatılamazsa orijinal gönderiyi açın.",
+      "linkOnly": "Bazı medya yalnızca kaynak gönderide kullanılabilir.",
+      "playSource": "Orijinal sunucuda oynat"
+    },
     "flatIntro": "Kaç video getirirsen getir, her video aynı fiyat.",
     "flatIntroShort": "Kaç video getirirsen getir, her video aynı fiyat. Ödemeden önce kesin fiyatı görürsün.",
     "flatNote": "Başlamadan önce tokenlarla bir kez ödenir. Bir video içe aktarılamazsa payı sana kredi olarak geri döner.",
@@ -11657,7 +11790,6 @@
     "howNote": "Videolar normal gönderi olarak yayınlanır, mint edilmez.",
     "howTitle": "Nasıl çalışır",
     "importedBadge": "İçe aktarıldı",
-    "justOne": "Sadece bir video mi?",
     "noUploadsTitle": "Yükleme bulunamadı",
     "ownership": "Bu benim kanalım veya videolarını Riftn'da yayınlamak için hak sahibinden iznim var.",
     "paste": "Yapıştır",
@@ -11885,6 +12017,7 @@
       "earth": "Dünya",
       "planet": "Gezegenler",
       "applause": "Alkış",
+      "clover": "Yoncalar",
       "posy": "Kelebek",
       "rocket": "Roketler",
       "heart": "Sevgi Kalbi",
@@ -11905,6 +12038,7 @@
     },
     "tierDesc": {
       "small": "Kalp düğmesinden yukarı uçar.",
+      "applause": "Alttaki seyirciler ellerini kaldırıp alkışlar.",
       "heart": "Kalpler yayının köşesinden yukarı doğru süzülür.",
       "chocolate": "Bir kutu çikolata ekranın yukarısından yuvarlanır.",
       "bouquet": "Bir buket yayının köşesinde patlar.",
@@ -15561,6 +15695,9 @@
     "modeFree": "Ücretsiz dağıt",
     "freeListNote": "İnsanlar Talep Et'e dokunur. Her talebi kesirleri cüzdanından göndererek onaylarsın ya da reddedersin.",
     "giveNFree": "{{count}} adet ücretsiz dağıt",
+    "maxPerPerson": "Kişi başına en fazla",
+    "noMax": "Sınır yok",
+    "upToPerPerson": "Kişi başına en fazla {{n}}",
     "giveawayListed": "{{count}} adet ücretsiz dağıtılıyor",
     "freeShare": "Ücretsiz · gönderinin %{{pct}}'i",
     "claim": "Talep et",
@@ -20130,6 +20267,7 @@
       "name": "Adı",
       "when": "Ne zaman",
       "then": "Sonra",
+      "maxAmount": "En yüksek bahşiş (token), sınırsız için 0",
       "minAmount": "En düşük bahşiş (token)",
       "command": "Komut",
       "keyword": "Kelime veya ifade",
@@ -20173,9 +20311,11 @@
         "webhook": "Bir web kancasına gönder"
       },
       "summary": {
+        "tipRange": "{{min}} ile {{max}} token arası bahşiş",
         "tip": "{{amount}} token veya daha fazlasının bahşişi"
       },
       "presets": {
+        "tipReply": "Bahşişe miktarına göre yanıt ver",
         "blank": "Boş kural",
         "readChat": "Sohbeti yüksek sesle oku",
         "bigTip": "Büyük bahşişler için havalı korna",
@@ -20183,6 +20323,7 @@
         "command": "Sohbet komutu"
       },
       "presetHints": {
+        "tipReply": "Belirlediğin aralıktaki bahşişlerde sohbete kendi mesajını yazar",
         "blank": "Sıfırdan başla",
         "readChat": "Takipçilerinin mesajlarını yüksek sesle okur, her 30 saniyede bir izleyici başına bir tane",
         "bigTip": "100.000 token veya daha fazla bahşişte havalı korna çalar ve uyarı gösterir",
@@ -20190,6 +20331,7 @@
         "command": "Sohbetinde a !komutunu yanıtlar"
       },
       "presetText": {
+        "tipReply": "{amount} token için teşekkürler, {name}!",
         "readChat": "{name} diyor ki: {message}",
         "bigTip": "{name},{amount} token gönderdi!",
         "thankFollowers": "Takip için teşekkürler, {name}!",
@@ -21398,6 +21540,16 @@
     "viewMoment": "Hikayeyi görüntüle"
   },
   "linkedWallets": {
+    "sharedDesc": "Diğer cüzdanlarınla tek bir Token bakiyesi paylaş.",
+    "sharedRow": "{{amount}} Token, bağlı cüzdanların ortak bakiyesi",
+    "sharedTotal": "Token, bağlı her cüzdan için tek bakiye",
+    "holds": "Bakiyeyi tutar",
+    "shares": "Bu bakiyeyi paylaşır",
+    "sharedRules": "Herhangi birinden harca, bu bakiyeden düşer. En fazla {{limit}} cüzdan, her biri tek profilde.",
+    "sharedIntro": "Cüzdanın senin olduğunu göstermek için ücretsiz bir mesaj imzala. Tokenleri bu hesabın bakiyesine katılır ve ikisi de harcayabilir.",
+    "sharedAdded": "Cüzdan bağlandı. Artık bakiyeni paylaşıyor",
+    "sharedUnlink": "Paylaşım hemen durur, Tokenler bu hesapta kalır. Başka profilde kullanmak için {{days}} gün beklersin.",
+    "movedIn": "Bağlı cüzdan",
     "title": "Bağlı cüzdanlar",
     "rowDesc": "Diğer cüzdanlarındaki token’lar sıralaman ve rozetin için sayılsın.",
     "rowTotal": "Sıralaman ve rozetin için {{amount}} token",
@@ -22673,6 +22825,7 @@
     }
   },
   "collect": {
+    "fullNft": "Tam NFT",
     "editionSummary": "{{copies}} kopya · yeniden satışlarda {{royalty}}",
     "removeFileAsk": "Bu dosya kaldırılsın mı?",
     "editionTitle": "Kopyalar ve telif",
@@ -23953,6 +24106,7 @@
     "siteDisconnected": "Sitenin bağlantısı kesildi"
   },
   "square": {
+    "tipRow": "Halk Meydanı’nda bahşiş",
     "title": "Halk Meydanı",
     "enter": "İçeri gir",
     "entryHint": "Dinlemek ya da sunmak için canlı bir 3B mekân.",
@@ -24008,5 +24162,67 @@
     "busy": "Altyazılar şu an dolu. Daha sonra tekrar dene.",
     "over": "Altyazı süren bitti.",
     "payFailed": "Ödeme alınamadı. Tekrar dene."
+  },
+  "meetPeople": {
+    "title": "İnsanlarla tanış",
+    "seoTitle": "Riftn’de insanlarla tanış",
+    "seoDescription": "Yeni üyelere merhaba de ve seninle aynı şeyleri beğenen insanları bul. Takip etmek için sağa, geçmek için sola kaydır.",
+    "joined": "Katılım: {{when}}",
+    "sameTaste": "Seninle aynı gönderileri beğeniyor",
+    "follow": "Takip et",
+    "skip": "Geç",
+    "done": "Şimdilik herkesle tanıştın",
+    "again": "Geçtiklerimi göster"
+  },
+  "postTest": {
+    "switch": "Kapak ve başlıkları dene",
+    "cover": "Kapak {{letter}}",
+    "addCover": "Kapak ekle",
+    "removeCover": "Bu kapağı kaldır",
+    "otherTitle": "Başka bir başlık",
+    "takesOver": "Kazanan şu süreden sonra geçer",
+    "hours6": "6 saat",
+    "hours24": "24 saat",
+    "days": "3 gün",
+    "notStarted": "Gönderin yayında, ama kapak ve başlık denemesi başlamadı.",
+    "results": "Deneme sonuçları",
+    "covers": "Kapaklar",
+    "titles": "Başlıklar",
+    "firstSeconds": "İlk saniyeler",
+    "time": "Saat",
+    "best": "En iyi",
+    "watched": "%{{pct}} izledi",
+    "stillAt": "{{time}} sonra %{{pct}}",
+    "noViews": "Henüz izlenme yok",
+    "sure": "Kesinlik",
+    "fewViews": "Henüz yeterli izlenme yok",
+    "takesOverIn": "Kazananın geçmesine kalan",
+    "waiting": "Gönderin yayınlanınca başlar",
+    "everyoneSees": "Herkes şunu görüyor",
+    "titleName": "Başlık {{letter}}",
+    "useCover": "Kapak {{letter}} herkese gösterilsin",
+    "useTitle": "Başlık {{letter}} herkese gösterilsin",
+    "night": "Gece",
+    "morning": "Sabah",
+    "afternoon": "Öğleden sonra",
+    "evening": "Akşam",
+    "none": "Bu gönderide deneme yok",
+    "notSaved": "Değiştirilemedi. Tekrar dene."
+  },
+  "shortStory": {
+    "title": "Kısa hikâye",
+    "about": "Hikâyen ne hakkında?",
+    "kind": "Tür",
+    "length": "Uzunluk",
+    "toldBy": "Anlatan",
+    "character": "Hikâyeden biri",
+    "narrator": "Bir anlatıcı",
+    "bedtime": "Uyku öncesi",
+    "write": "Hikâyemi yaz",
+    "writing": "Yazılıyor",
+    "writingPart": "Yazılıyor: {{part}}/{{total}}",
+    "cover": "Kapak yap",
+    "failed": "Bu hikâye yazılamadı. Başka kelimeler dene.",
+    "unfinished": "Hikâye erken bitti. Kendin tamamla veya yeniden yazdır."
   }
 }

@@ -13,6 +13,7 @@
   "dailyAllowance": {
     "title": "Daily allowance",
     "posts": "Posts on Home",
+    "textPosts": "Text posts on Home",
     "uploads": "Uploads and replays",
     "left": "{{left}} of {{total}} left",
     "homeUsed": "No posts left on Home today. This one goes to your profile and followers.",
@@ -231,6 +232,7 @@
   "videoSet": {"max": "Up to {{n}} videos in one post", "order": "People swipe through your videos in this order", "addMore": "Add up to {{n}} more videos to this post", "remove": "Remove this video", "earlier": "Show earlier", "later": "Show later", "add": "Video", "previous": "Previous video", "next": "Next video", "nOfTotal": "Video {{n}} of {{total}}", "addOne": "Add a video"},
   "postActivity": {"reposted": "reposted this", "reported": "Someone reported this post", "leftLikes": "left {{amount}} likes", "liked": "liked this", "reactedWeighted": "reacted {{emoji}} x{{amount}}", "reacted": "reacted {{emoji}}"},
   "fractionHistory": {
+    "untrackedCopies": "Moved outside Riftn: {{formatted}}",
     "button": "History",
     "title": "Ownership history",
     "unavailable": "History isn't available for this post right now.",
@@ -360,6 +362,9 @@
     "title": "Bubble colour"
   },
   "insights": {
+    "interactions": "Meaningful interactions",
+    "thisMonth": "This month",
+    "peopleToday": "People taking part today: {{value}}",
     "boardTitle": "Community missions",
     "boardIntro": "What we are reaching for together. When a mission is reached, the next one opens.",
     "stage": "Goal {{n}} of {{total}}",
@@ -981,6 +986,11 @@
     "arcadeHint": "Anyone can play it. This makes it public.",
     "shelfTitle": "Community games"
   },
+  "newYearMotion": {
+    "still": "Motion is off on your device",
+    "start": "Start fireworks",
+    "setting": "Moving fireworks"
+  },
   "autoTranslate": {
     "chatHeld": "Keeping their messages in the original. Tap Translate on two to switch back.",
     "chatReleased": "Translating their messages again.",
@@ -1007,6 +1017,8 @@
     "undo": "Undo"
   },
   "chatBackground": {
+    "lines": "Fine lines",
+    "landscapes": "Landscapes",
     "menu": "Background",
     "title": "Chat background",
     "onlyYou": "Only you see it. Each chat keeps its own.",
@@ -1919,6 +1931,7 @@
     "retry": "Retry"
   },
   "nftMarket": {
+    "pastOwners": "Past owners",
     "burnHint": "Gone for good, nobody can bring it back.",
     "buy": "Buy",
     "loadMore": "Load more",
@@ -2291,6 +2304,14 @@
     "failed": "That didn't save. Try again."
   },
   "postVisibility": {
+    "add": "Add",
+    "selected": "Selected people only",
+    "except": "Except",
+    "exceptTitle": "Who should not see it?",
+    "letBackIn": "Stop leaving out {{name}}",
+    "noLists": "You have no lists yet",
+    "makeList": "Make a list",
+    "needsPeople": "Pick a list with someone on it",
     "self": "Only me",
     "label": "Who can see this",
     "public": "Everyone",
@@ -2694,6 +2715,7 @@
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "meet, new people, new members, find people, who to follow, swipe",
       "botCheck": "bot, bots, botted, fake likes, fake followers, bought likes, engagement checker, audit, twitter, x account",
       "books": "books, ebook, read, reading, novel, serial, chapters, library, classics, stories, publish a book",
       "riftnGit": "git, repositories, source code, contributors",
@@ -2924,6 +2946,7 @@
     "postCount_other": "{{count}} posts"
   },
   "settings": {
+    "eventReminders": "Event reminders",
     "showVisits": "Show my name when I visit a profile",
     "showVisitsDesc": "Premium members can see your name when you open their profile. Off: you are only counted.",
     "groupOnProfile": "Shown on your profile",
@@ -3215,6 +3238,7 @@
     "messagesShowCount": "Show the number on Messages",
     "messagesShowCountDesc": "See how many messages are unread instead of just the glow",
     "chatSection": "Chat",
+    "listMessages": "Messages sent to a list",
     "doNotDisturb": "Do not disturb",
     "doNotDisturbDesc": "Mute message alerts while the app is open",
     "postVisibilityNote": "Changing this will update the visibility of all your existing posts and set the default for new posts.",
@@ -4760,6 +4784,7 @@
     "global": "Global"
   },
   "features": {
+    "combined": "Combined. See the main request",
     "tipsProgress": "{{shipped}} of {{needed}} shipped builds. Tips open for you at {{needed}}.",
     "pickAnOption": "Pick an option",
     "options": "Options",
@@ -4877,6 +4902,7 @@
     "attachmentTooLarge": "Each file must be under 200MB",
     "requestOptions": "Request options",
     "topBuilders": {
+      "fairRule": "One idea is one request, even when it covers many sections, languages or devices. Repeats are combined and earn once. Upvotes on your own requests and emoji-only comments earn nothing.",
       "splitBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments ({{cp}}) · {{replies}} Build replies ({{rp}})",
       "showEveryone_other": "Show all {{count}} builders",
       "showEveryone_one": "Show {{count}} builder",
@@ -6517,6 +6543,8 @@
     "viewOnExplorer": "View on {{explorer}}",
     "creator": "Creator",
     "visibility": "Visibility",
+    "postOwnership": "Post ownership",
+    "copiesOf": "{{n}} of {{supply}} copies ({{percent}}%)",
     "fractionOwnership": "Fraction ownership",
     "total": "{{count}} total",
     "distribution": "Distribution",
@@ -7511,7 +7539,6 @@
     "bannerTaken": "@{{handle}} belongs to someone who has not listed it.",
     "bannerReserved": "@{{handle}} is a Riftn route, so nobody can hold it or sell it.",
     "noSearchResults": "No handles for sale match that",
-    "examplesHeading": "Examples only",
     "noListings": "No handles are for sale yet",
     "askingPrice": "Asking price",
     "priceHint": "≈ ${{usd}} · paid straight to the seller, Riftn takes no cut",
@@ -7918,6 +7945,12 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "topOnline": "Top online players",
+    "bestScore": "Highest scores",
+    "mostWins": "Most wins",
+    "mostTime": "Most time played",
+    "metres": "{{shown}} m",
+    "signInForBoard": "Sign in to save your score",
     "lobbyLabel": "Lobby",
     "leaveTitle": "Leave {{title}}?",
     "pricePerStart": "In-app RIFT per start",
@@ -8554,6 +8587,8 @@
     "spend": "Spend"
   },
   "network": {
+    "sendToEach": "Send to each",
+    "postToList": "Post to list",
     "listMessage": "Message",
     "listShare": "Share",
     "listSelect": "Select",
@@ -8574,6 +8609,23 @@
     "broadcast": {
       "messageTitle": "Message {{name}}",
       "shareTitle": "Share with {{name}}",
+      "outStranger": "Don't follow you",
+      "outClosed": "Not taking these messages",
+      "outPaid": "Paid messages only",
+      "outBlocked": "Blocked",
+      "outEncrypted": "Encrypted chats",
+      "leftOut_one": "{{count}} left out",
+      "leftOut_other": "{{count}} left out",
+      "scheduleTo_one": "Schedule for {{count}} person",
+      "scheduleTo_other": "Schedule for {{count}} people",
+      "booked_one": "Goes to {{count}} person: {{when}}. You can stop it under Lists until then.",
+      "booked_other": "Goes to {{count}} people: {{when}}. You can stop it under Lists until then.",
+      "onItsWay_one": "On its way to {{count}} person. You can close this.",
+      "onItsWay_other": "On its way to {{count}} people. You can close this.",
+      "tooFar": "Pick a time within {{count}} days",
+      "videoTooBig": "Videos here can be up to 50 MB",
+      "stopped": "Stopped. It won’t be sent.",
+      "waiting": "Waiting to send",
       "privateNote": "Each person gets it in their own private chat. Nobody sees who else got it, and replies stay private.",
       "pasteLink": "Paste a Riftn link",
       "yourPosts": "Your latest posts",
@@ -8663,6 +8715,51 @@
     "listsHint": "Only you can see your lists.",
     "noLists": "No lists yet",
     "noListsDesc": "Make a list like Close friends or Artists, then add people from the menu next to their name.",
+    "editPeople": "Add or remove people",
+    "peopleOn": "Who is on {{name}}",
+    "saveChanges_one": "Save {{count}} change",
+    "saveChanges_other": "Save {{count}} changes",
+    "followNobody": "You don’t follow anyone yet",
+    "listEmptyAdd": "Pick people you follow and they show up here.",
+    "listLook": "Colour, icon and cover",
+    "listCover": "Cover",
+    "listColor": "Colour",
+    "noColor": "No colour",
+    "listIcon": "Icon",
+    "duplicateList": "Duplicate",
+    "copyName": "{{name}} copy",
+    "mergeLists": "Merge with other lists",
+    "mergeTitle": "Merge into {{name}}",
+    "mergeHint": "Everyone on the lists you pick joins {{name}}. Nobody is added twice.",
+    "mergeRemove": "Delete the lists you picked afterwards",
+    "mergeButton_one": "Merge {{count}} list",
+    "mergeButton_other": "Merge {{count}} lists",
+    "mergedInto_one": "{{count}} list merged into {{list}}",
+    "mergedInto_other": "{{count}} lists merged into {{list}}",
+    "invite": {
+      "menu": "Invite with a link",
+      "title": "Invite to {{name}}",
+      "hint": "People open the link and decide if they join. You then follow each other.",
+      "nameLabel": "Name people see",
+      "nameHint": "Who is on the list stays private.",
+      "create": "Make link",
+      "close": "Close this link",
+      "closed": "Link closed. Everyone who joined stays on the list.",
+      "joined_one": "{{n}} person joined your lists",
+      "joined_other": "{{n}} people joined your lists",
+      "pageTitle": "List invite",
+      "asks": "{{name}} invites you to a list",
+      "means1": "You and {{name}} follow each other.",
+      "means2": "{{name}} can post to this list and send it messages.",
+      "means3": "Only {{name}} sees who is on it. This link also lets you leave.",
+      "join": "Join the list",
+      "on": "You’re on this list",
+      "leave": "Leave",
+      "left": "You left the list",
+      "own": "Your lists",
+      "gone": "This invite is closed",
+      "goneHint": "Ask the person who sent it for a new link."
+    },
     "listEmpty": "No one in this list yet",
     "listEmptyDesc": "Open the menu next to anyone you follow and pick Add to list.",
     "listOptions": "Options for {{name}}",
@@ -8830,6 +8927,11 @@
     "lyricsNotAdded": "Your post is up, but the lyrics were not saved. Add them from Edit post."
   },
   "transfer": {
+  },
+  "bringContent": {
+    "title": "Bring your content",
+    "quick": "Quick import",
+    "all": "Full migration"
   },
   "converter": {
     "musicVideo": "Music video",
@@ -9195,6 +9297,24 @@
     "displayNameHint": "Your public name on your profile. Optional. Leave it blank to use your username."
   },
   "events": {
+    "remindBefore": "Remind people before it starts",
+    "remindWho": "Who gets it",
+    "goingAndMaybe": "Going and interested",
+    "allMembers": "All members",
+    "sendReminder": "Send a reminder",
+    "remindersNotSaved": "The reminders were not saved. Set them again under Edit.",
+    "sendToCount_one": "Send to {{count}} person",
+    "sendToCount_other": "Send to {{count}} people",
+    "sentToCount_one": "Sent to {{count}} person",
+    "sentToCount_other": "Sent to {{count}} people",
+    "beforeWeeks_one": "{{count}} week",
+    "beforeWeeks_other": "{{count}} weeks",
+    "beforeDays_one": "{{count}} day",
+    "beforeDays_other": "{{count}} days",
+    "beforeHours_one": "{{count}} hour",
+    "beforeHours_other": "{{count}} hours",
+    "beforeMinutes_one": "{{count}} min",
+    "beforeMinutes_other": "{{count}} min",
     "today": "Today",
     "yesterday": "Yesterday",
     "tomorrow": "Tomorrow",
@@ -10142,6 +10262,8 @@
     "makeGroupChat": "Make a group chat",
     "openGroupChat": "Open group chat",
     "groupChatBenefit": "Group chat with other subscribers",
+    "alsoSendTo": "Also send to",
+    "groupsMissed": "Not sent to every group. Share it from the post.",
     "groupChatDescription": "For {{plan}} subscribers",
     "groupChatMade": "Group chat made. Subscribers are added within a minute.",
     "groupChatFailed": "Couldn't make the group chat. Try again.",
@@ -10758,7 +10880,7 @@
     "removeSaveFailed": "Could not remove saved message",
     "saveFailed": "Could not save this message",
     "savedMessages": "Saved messages",
-    "screenshotDisclosure": "Screenshots can notify the other person in this chat.",
+    "screenshotSent": "The other person gets a notice about your screenshot.",
     "screenshotReceived": "The other device reported a screenshot in this chat."
   },
   "editPost": {
@@ -11006,6 +11128,17 @@
     "discordOptional": "Discord (optional)"
   },
   "migrate": {
+    "deso": {
+      "title": "Migrate from DeSo",
+      "web": "Opens the secure web importer.",
+      "error": "Could not open the DeSo importer.",
+      "hosted": "Hosted on DeSo",
+      "original": "Original DeSo post",
+      "showMedia": "Show original media",
+      "fallback": "If the media cannot play here, open the original post.",
+      "linkOnly": "Some media is available only on the source post.",
+      "playSource": "Play on original host"
+    },
     "flatIntro": "Every video costs the same, however many you bring.",
     "flatIntroShort": "Every video costs the same, however many you bring. You see the exact price before you pay.",
     "flatNote": "Paid once in tokens before it starts. If a video can’t be imported, you get its share back as credit.",
@@ -11043,7 +11176,6 @@
     "howNote": "Videos are published as normal posts and aren’t minted.",
     "howTitle": "How it works",
     "importedBadge": "Imported",
-    "justOne": "Just one video?",
     "noUploadsTitle": "No uploads found",
     "ownership": "This is my channel, or I have the rights holder's permission to publish its videos on Riftn.",
     "paste": "Paste",
@@ -11772,6 +11904,7 @@
       "name": "Name",
       "when": "When",
       "then": "Then",
+      "maxAmount": "Largest tip (tokens), 0 for no limit",
       "minAmount": "Smallest tip (tokens)",
       "command": "Command",
       "keyword": "Word or phrase",
@@ -11818,9 +11951,11 @@
         "wheel": "Spin a wheel"
       },
       "summary": {
+        "tipRange": "Tip of {{min}} to {{max}} tokens",
         "tip": "Tip of {{amount}} tokens or more"
       },
       "presets": {
+        "tipReply": "Reply to tips by amount",
         "blank": "Blank rule",
         "readChat": "Read chat aloud",
         "bigTip": "Air horn for big tips",
@@ -11828,6 +11963,7 @@
         "command": "Chat command"
       },
       "presetHints": {
+        "tipReply": "Posts your own message in chat for tips in a range",
         "blank": "Start from nothing",
         "readChat": "Reads your followers' messages aloud, one per viewer every 30 seconds",
         "bigTip": "Plays an air horn and shows an alert for tips of 100,000 tokens or more",
@@ -11835,6 +11971,7 @@
         "command": "Answers a !command in your chat"
       },
       "presetText": {
+        "tipReply": "Thanks for the {amount} tokens, {name}!",
         "readChat": "{name} says {message}",
         "bigTip": "{name} sent {amount} tokens!",
         "thankFollowers": "Thanks for the follow, {name}!",
@@ -12054,6 +12191,7 @@
       "earth": "Earth",
       "planet": "Planets",
       "applause": "Applause",
+      "clover": "Clovers",
       "posy": "Butterfly",
       "rocket": "Rockets",
       "heart": "Love Heart",
@@ -12074,6 +12212,7 @@
     },
     "tierDesc": {
       "small": "Flies up from the heart button.",
+      "applause": "A crowd puts its hands up along the bottom and claps.",
       "heart": "Hearts drift up the corner of the stream.",
       "chocolate": "A box of chocolates tumbles up the screen.",
       "bouquet": "A bouquet bursts open across the corner.",
@@ -15565,6 +15704,9 @@
     "modeFree": "Give away free",
     "freeListNote": "People tap Claim. You approve each claim by sending the fractions from your wallet, or decline it.",
     "giveNFree": "Give {{count}} away free",
+    "maxPerPerson": "Most per person",
+    "noMax": "No limit",
+    "upToPerPerson": "Up to {{n}} per person",
     "giveawayListed": "Giving away {{count}} free",
     "freeShare": "Free · {{pct}}% of the post",
     "claim": "Claim",
@@ -20660,6 +20802,16 @@
     "viewMoment": "View story"
   },
   "linkedWallets": {
+    "sharedDesc": "Share one Token balance with your other wallets.",
+    "sharedRow": "{{amount}} Tokens, shared by your linked wallets",
+    "sharedTotal": "Tokens, one balance for every linked wallet",
+    "holds": "Holds the balance",
+    "shares": "Shares this balance",
+    "sharedRules": "Spend from any of them and it comes off this balance. Up to {{limit}} wallets, each on one profile.",
+    "sharedIntro": "Sign a free message to show the wallet is yours. Its Tokens join this account’s balance, and either can spend them.",
+    "sharedAdded": "Wallet linked. It shares your balance now",
+    "sharedUnlink": "It stops sharing right away, and the Tokens stay in this account. To use it on another profile you’ll wait {{days}} days.",
+    "movedIn": "Linked wallet",
     "title": "Linked wallets",
     "rowDesc": "Count tokens you keep in other wallets for your leaderboard rank and badge.",
     "rowTotal": "{{amount}} tokens for your rank and badge",
@@ -21808,6 +21960,7 @@
     }
   },
   "collect": {
+    "fullNft": "Full NFT",
     "editionSummary": "{{copies}} copies · {{royalty}} on resales",
     "removeFileAsk": "Remove this file?",
     "editionTitle": "Copies and royalties",
@@ -23088,6 +23241,7 @@
     "siteDisconnected": "Your site is disconnected"
   },
   "square": {
+    "tipRow": "Tip in Town Hall Square",
     "title": "Town Hall Square",
     "enter": "Walk in",
     "entryHint": "A live 3D place to listen in or host.",
@@ -23143,5 +23297,67 @@
     "busy": "Subtitles are busy right now. Try again later.",
     "over": "Your subtitle time is used up.",
     "payFailed": "Couldn't take the payment. Try again."
+  },
+  "meetPeople": {
+    "title": "Meet people",
+    "seoTitle": "Meet people on Riftn",
+    "seoDescription": "Say hello to new members and find people who like what you like. Swipe right to follow, left to skip.",
+    "joined": "Joined {{when}}",
+    "sameTaste": "Likes the same posts as you",
+    "follow": "Follow",
+    "skip": "Skip",
+    "done": "You have met everyone for now",
+    "again": "Show skipped people"
+  },
+  "postTest": {
+    "switch": "Test covers and titles",
+    "cover": "Cover {{letter}}",
+    "addCover": "Add a cover",
+    "removeCover": "Remove this cover",
+    "otherTitle": "Another title",
+    "takesOver": "Winner takes over after",
+    "hours6": "6 hours",
+    "hours24": "24 hours",
+    "days": "3 days",
+    "notStarted": "Your post is up, but the cover and title test did not start.",
+    "results": "Test results",
+    "covers": "Covers",
+    "titles": "Titles",
+    "firstSeconds": "First seconds",
+    "time": "Time",
+    "best": "Best",
+    "watched": "{{pct}}% watched",
+    "stillAt": "{{pct}}% at {{time}}",
+    "noViews": "No views yet",
+    "sure": "Sure of it",
+    "fewViews": "Not enough views yet",
+    "takesOverIn": "Winner takes over in",
+    "waiting": "Starts when your post is out",
+    "everyoneSees": "Everyone sees",
+    "titleName": "Title {{letter}}",
+    "useCover": "Use cover {{letter}} for everyone",
+    "useTitle": "Use title {{letter}} for everyone",
+    "night": "Night",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "none": "No test on this post",
+    "notSaved": "Couldn't change it. Try again."
+  },
+  "shortStory": {
+    "title": "Short story",
+    "about": "What is your story about?",
+    "kind": "Kind",
+    "length": "Length",
+    "toldBy": "Told by",
+    "character": "Someone in the story",
+    "narrator": "A narrator",
+    "bedtime": "Bedtime",
+    "write": "Write my story",
+    "writing": "Writing",
+    "writingPart": "Writing {{part}} of {{total}}",
+    "cover": "Make a cover",
+    "failed": "Could not write that story. Try other words.",
+    "unfinished": "The story stopped early. Finish it yourself or write it again."
   }
 }

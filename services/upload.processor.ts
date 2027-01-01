@@ -21,10 +21,12 @@ import { getMintFee, keepPostOffChain } from "../services/nft.service";
 import { broadcastSolanaMint } from "../services/solana.service";
 import { supportedTokens } from "../config/constants";
 import { toastError, toastSuccess } from "../libs/toast";
+import { sendToMany } from "./dm/bulk-reply";
 import { attachShopListings } from "../libs/attach-shop-listings";
 import { parseTxError } from "../libs/web3.util";
 import { queryClient } from "../config/queryClient";
 import { fundBountyWithAppTokens } from "./app-tokens.service";
+import { startPostTest } from "./postTest.service";
 import { addItemToFolder } from "./bookmark.service";
 import { feedEvents } from "../libs/eventBus";
 import { markPublishedProfileStale } from "../libs/profilePublication";
@@ -383,6 +385,7 @@ function rebuildFormData(
   // Who may see it. Only sent when it is narrower than everyone.
   if (payload.visibility) {
     fd.append("visibility", payload.visibility);
+    if (payload.visibility === "lists") fd.append("audience", JSON.stringify(payload.audience ?? []));
   }
 
   // The Shop board. Only sent when there is one — an empty array is a valid
@@ -615,6 +618,21 @@ async function processJob(job: UploadJob): Promise<void> {
       }
     }
 
+    if (job.payload.coverTest && !result?.duplicate && Number.isFinite(mintParams.createdTokenId)) {
+      void startPostTest(mintParams.createdTokenId, job.payload.coverTest).catch(() => {
+        toastError(_translateCopy("postTest.notStarted", { defaultValue: "Your post is up, but the cover and title test did not start." }));
+      });
+    }
+
+    const shareGroups = job.payload.shareGroups;
+    if (shareGroups && !result?.duplicate && Number.isFinite(mintParams.createdTokenId)) {
+      const link = `https://riftn.com/app/post/${mintParams.createdTokenId}`;
+      const missed = () => toastError(_translateCopy("subscriptions.groupsMissed", { defaultValue: "Not sent to every group. Share it from the post." }));
+      // Spaced out by the server: the link would open nothing yet.
+      if (mintParams.scheduled) missed();
+      else void sendToMany([], shareGroups.ids, shareGroups.me, link).then(({ ok, total }) => { if (ok < total) missed(); }, missed);
+    }
+
     const listingIds = job.payload.shopListingIds;
     if (listingIds?.length && !result?.duplicate) {
       void attachShopListings(mintParams.createdTokenId, listingIds, job.walletAddress ?? null).then(
@@ -778,6 +796,7 @@ async function processJob(job: UploadJob): Promise<void> {
   uploadActions.updateProgress(job.id, 1);
   uploadActions.updateStage(job.id, "done");
   void notePostPublished();
+  void queryClient.invalidateQueries({ queryKey: ["infinite-feed", "community-feed"] });
   const receipt = Object.fromEntries(Object.entries(job.draftReceipt ?? {}).filter(([key]) => pollPublished || !/:poll/.test(key)));
   const consumed = completeDraftReceipt(receipt);
   if (consumed && pollPublished && job.sourceDraftId) await consumePublishedDraft(job.sourceDraftId, job.walletAddress);

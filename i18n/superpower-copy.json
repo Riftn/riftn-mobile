@@ -452,7 +452,7 @@
     "precision_strike": {"summary": "Bereik de mensen die een account volgen dat jij kiest."},
     "harpoon": {"summary": "Meldt één post aan iedereen met de badgeniveaus die jij kiest."},
     "team_up": {"summary": "Voeg je wallet samen met die van maximaal zeven anderen. Iedereen krijgt de teambadge."},
-    "front_row": {"summary": "Je live audioruimte staat bovenaan zolang die open is."},
+    "front_row": {"summary": "Je live stage staat bovenaan zolang die open is."},
     "deep_current": {"summary": "Geef een van je boosts aan de post van iemand anders."}
   },
   "no": {

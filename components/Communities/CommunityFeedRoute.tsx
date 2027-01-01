@@ -1,10 +1,10 @@
 import { TAB_BAR_PAGE_END } from "../../navigation/tabBarPageEnd";
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useQueryClient } from '@tanstack/react-query';
 import { getNFT } from '../../services/nft.service';
 import { listCommunityPostShares, removeCommunityPost } from '../../services/community-posts.service';
-import { resolveCommunityPosts, uniqueCommunityPosts } from '../../libs/community-posts-core';
+import { newestFirst, postTime, resolveCommunityPosts } from '../../libs/community-posts-core';
 import { toastError } from '../../libs/toast';
 import InfiniteFeed, { type InfiniteFeedRenderItemInfo } from "../Feed/InfiniteFeed";
 import FeedCard from "../Home/FeedCard";
@@ -17,6 +17,9 @@ import { useTranslation } from "react-i18next";
 
 /** Posts keep a margin; the community's banner and tabs above them run edge to edge, as on every other tab. */
 const GUTTER = 16;
+
+/** The newest posts members added from elsewhere; each page of tagged posts takes the ones from its own days. */
+const ADDED_POSTS = 200;
 
 interface Props {
   communityId: string;
@@ -44,6 +47,8 @@ const CommunityFeedRoute: React.FC<Props> = ({
   const { isSignedIn } = useAuthState();
   const { t } = useTranslation();
   const qc = useQueryClient();
+  // Where each page of tagged posts ended, so an added post lands on the page its date belongs to.
+  const endedAt = useRef<Record<number, number>>({});
   const fetchPage = useCallback(
     async (page: number, unit: number): Promise<GetNFTsResponse> => {
       const [res,shares] = await Promise.all([getFeedNFTs({
@@ -51,17 +56,25 @@ const CommunityFeedRoute: React.FC<Props> = ({
         unit,
         page,
         sortMode: "new",
-      }),listCommunityPostShares(communityId,wallet,page,unit)]);
-      const originals = await resolveCommunityPosts(shares.map(row=>String(row.token_id)),async id=>(await getNFT(id,{allowAnonymous:!wallet})).result);
+      }),listCommunityPostShares(communityId,wallet,0,ADDED_POSTS)]);
+      const found = res.result || [];
+      const more = found.length===unit;
+      const start = page>0 ? endedAt.current[page-1] ?? 0 : Infinity;
+      const end = more ? postTime(found[unit-1].createdAt) : -1;
+      endedAt.current[page] = end;
+      const due = shares.filter(row=>postTime(row.created_at)<start && postTime(row.created_at)>=end);
+      const originals = await resolveCommunityPosts(due.map(row=>String(row.token_id)),async id=>(await getNFT(id,{allowAnonymous:!wallet})).result);
       const byId=new Map(shares.map(row=>[String(row.token_id),row]));
-      const filtered = (res.result || []).filter((item) => {
+      const filtered = found.filter((item) => {
+        if (byId.has(String(item.tokenId ?? item.id))) return false;
         const minter = (item.minter || (item as any).minterUser?.address || "").toLowerCase();
         return !minter || memberAddresses.has(minter);
       });
-      const result=uniqueCommunityPosts([...originals,...filtered],item=>String(item.tokenId??item.id)).map(item=>({
+      const addedAt=(item:GetNFTsResult)=>byId.get(String(item.tokenId??item.id))?.created_at;
+      const result=newestFirst([...(originals as GetNFTsResult[]),...filtered],item=>addedAt(item)??item.createdAt).map(item=>({
         ...item,communitySharedBy:byId.get(String(item.tokenId??item.id))?.shared_by,
       }));
-      return { result:result as GetNFTsResult[],hasMore:(res.result?.length??0)===unit || shares.length===unit };
+      return { result:result as GetNFTsResult[],hasMore:more };
     },
     [communityId,communitySlug, memberAddresses,wallet],
   );

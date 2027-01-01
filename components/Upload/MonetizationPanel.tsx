@@ -27,6 +27,7 @@ import SwitchLine from "../ui/SwitchLine";
 import { isSolanaChain, SOLANA_SPL_TOKENS } from "../../config/solana.constants";
 import { DIRECT_TIP_TOKENS } from "../../libs/direct-tip-tokens";
 import { supportedTokens, ChainId } from "../../config/constants";
+import SubscriberGroupPicker from "./SubscriberGroupPicker";
 import { useCreatorPlans } from "../../hooks/useCreatorPlans";
 import { useUser } from "../../context/AuthContext";
 import { parsePpvPreviewSeconds } from "../../libs/ppv-preview";
@@ -75,6 +76,8 @@ export type MonetizationState = {
    * ids in `plans`, never as a token lock — see useUploadPost.
    */
   subscribersEnabled: boolean;
+  /** Subscriber group chats the post is also sent to, ticked each time. */
+  shareGroups?: string[];
 };
 
 type MonetizationPanelProps = {
@@ -89,6 +92,8 @@ type MonetizationPanelProps = {
   onAutoExpandHandled?: () => void;
   /** Active post mint chain — enables SPL token selection on Solana (#41). */
   postChainId?: number;
+  /** Off for a live or a post that waits for its time. */
+  canShareToGroups?: boolean;
 };
 
 /** Inline SPL token chip selector (Solana monetization). */
@@ -169,6 +174,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   onAutoExpandHandled,
   postChainId,
   onCreatePlan,
+  canShareToGroups = false,
   canConfigurePpvPreview = false,
 }) => {
   const { t: _copy } = _useCopy();
@@ -477,6 +483,13 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <Text className="text-theme-neutrals-500 text-xs mt-1.5">
               {t("monetization.subscribersOnly")}
             </Text>
+          )}
+          {state.subscribersEnabled && hasPlans && canShareToGroups && (
+            <SubscriberGroupPicker
+              me={user?.address}
+              value={state.shareGroups ?? []}
+              onChange={(shareGroups) => onChange({ ...state, shareGroups })}
+            />
           )}
         </View>
       )}

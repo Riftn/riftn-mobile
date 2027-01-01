@@ -5,12 +5,13 @@
  * Off by default (Settings > Appearance, `christmasDecor` pref, web's key).
  * Web draws the same set (src/lib/christmas-decor.ts).
  *
- * It switches itself off after 6 January, local time: the switch and every
+ * It switches itself off after 30 December, when the New Year fireworks
+ * start, local time: the switch and every
  * decoration go away with no setting change needed.
  */
 
-/** Last moment the decorations show: 6 January 2027, 23:59 local time. */
-export const CHRISTMAS_DECOR_END = new Date(2027, 0, 6, 23, 59, 59, 999);
+/** Last moment the decorations show: 30 December 2026, 23:59 local time. */
+export const CHRISTMAS_DECOR_END = new Date(2026, 11, 30, 23, 59, 59, 999);
 
 /** Before the end date, in the phone's own time zone. */
 export function isChristmasDecorSeason(now: Date = new Date()): boolean {

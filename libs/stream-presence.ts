@@ -1,11 +1,15 @@
 import { LivestreamEvents } from '../services/enums/livestream.enum';
 
-type Emit = (event: string, payload: { streamId: string }) => void;
-type Viewer = { refs: number };
+type Emit = (event: string, payload: { streamId: string; opened?: true }) => void;
+type Viewer = { refs: number; opened?: boolean };
 const connections = new WeakMap<Emit, { epoch: number; viewers: Map<string, Viewer> }>();
 
-/** One viewer registration shared by the preview and the full player. */
-export function acquireStreamViewer(emit: Emit, isConnected: () => boolean, epoch: number, streamId: string) {
+/**
+ * One viewer registration shared by the preview and the full player. `opened`
+ * says the live itself is open: the seat is the same, and the room greets a
+ * whale only then, not while the live plays in their feed.
+ */
+export function acquireStreamViewer(emit: Emit, isConnected: () => boolean, epoch: number, streamId: string, opened = false) {
   let connection = connections.get(emit);
   if (!connection || connection.epoch !== epoch) {
     connection = { epoch, viewers: new Map() };
@@ -13,9 +17,12 @@ export function acquireStreamViewer(emit: Emit, isConnected: () => boolean, epoc
   }
   let viewer = connection.viewers.get(streamId);
   if (!viewer) {
-    viewer = { refs: 0 };
+    viewer = { refs: 0, opened };
     connection.viewers.set(streamId, viewer);
-    emit(LivestreamEvents.JoinStream, { streamId });
+    emit(LivestreamEvents.JoinStream, opened ? { streamId, opened: true } : { streamId });
+  } else if (opened && !viewer.opened) {
+    viewer.opened = true;
+    emit(LivestreamEvents.JoinStream, { streamId, opened: true });
   }
   viewer.refs += 1;
   let left = false;

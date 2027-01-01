@@ -38,7 +38,6 @@ type GiphyGif = {
   title?: string;
   images?: {
     fixed_width?: { url?: string; width?: string; height?: string };
-    fixed_width_small?: { url?: string };
     original?: { url?: string };
   };
 };
@@ -46,10 +45,6 @@ type GiphyGif = {
 /** The URL a picked GIF is posted with — `fixed_width` matches web. */
 const getGifUrl = (item: GiphyGif): string | null =>
   item.images?.fixed_width?.url || item.images?.original?.url || null;
-
-/** A lighter rendition for the grid tile; falls back to the posted URL. */
-const getThumbUrl = (item: GiphyGif): string | null =>
-  item.images?.fixed_width_small?.url || getGifUrl(item);
 
 const useDebouncedCallback = (fn: (q: string) => void, delay = 400) => {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -129,24 +124,23 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
 
   const renderItem = useCallback(({ item }: { item: GiphyGif }) => {
     const url = getGifUrl(item);
-    const thumb = getThumbUrl(item);
-    if (!url || !thumb) return null;
+    if (!url) return null;
     const onPress = () => onPick(url);
     return (
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.8}
-        className="w-1/3 p-1"
+        className="w-1/2 p-1"
         accessibilityRole="button"
         accessibilityLabel={item.title || undefined}
       >
         {/* The same wash the empty grid had, so a tile only changes once: into its picture. */}
-        <SkeletonBlock className="w-full aspect-square rounded-lg overflow-hidden items-center justify-center">
+        <SkeletonBlock className="w-full aspect-[4/3] rounded-lg overflow-hidden items-center justify-center">
           <SmartImage
-            source={{ uri: thumb }}
-            recyclingKey={thumb}
+            source={{ uri: url }}
+            recyclingKey={url}
             style={{ width: '100%', height: '100%' }}
-            contentFit="cover"
+            contentFit="contain"
           />
         </SkeletonBlock>
       </TouchableOpacity>
@@ -227,8 +221,8 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                   />
                   {loading ? (
                     <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-                      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                        <View key={i} className="w-1/3 p-1"><SkeletonBlock className="w-full aspect-square rounded-lg" /></View>
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <View key={i} className="w-1/2 p-1"><SkeletonBlock className="w-full aspect-[4/3] rounded-lg" /></View>
                       ))}
                     </View>
                   ) : failed ? (
@@ -237,7 +231,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
                     <FlatList
                       data={items}
                       keyExtractor={(it) => it.id}
-                      numColumns={3}
+                      numColumns={2}
                       renderItem={renderItem}
                       keyboardShouldPersistTaps="handled"
                       showsVerticalScrollIndicator={false}

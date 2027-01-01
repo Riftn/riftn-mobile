@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { NavigationContainerRefContext } from "@react-navigation/native";
 import StoriesHost from "../../components/Stories/StoriesHost";
 import { closeStoryViewer, openStoryViewer } from "../../store/stories.store";
+import { setProfileSheetCloser } from "../../libs/deeplink.events";
 
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ Platform: { OS: "ios" } }));
@@ -76,5 +77,20 @@ it("does not open Moments that were closed again while waiting", async () => {
   closeStoryViewer();
   await settle(1000);
   expect(nav.navigate).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it("closes a profile sheet before the viewer opens, so the story is not behind it", async () => {
+  Platform.OS = "ios";
+  const nav = makeNav();
+  const order: string[] = [];
+  setProfileSheetCloser(() => order.push("sheet"));
+  nav.navigate.mockImplementationOnce(() => { order.push("viewer"); });
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<NavigationContainerRefContext.Provider value={nav as any}><StoriesHost /></NavigationContainerRefContext.Provider>); });
+  openStoryViewer(entry("a"), 0, true);
+  await act(async () => { await jest.advanceTimersByTimeAsync(0); });
+  expect(order).toEqual(["sheet", "viewer"]);
+  setProfileSheetCloser(null);
   act(() => tree.unmount());
 });

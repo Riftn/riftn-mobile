@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "../ui/Icon";
+import OwnersSection from "./OwnersSection";
 import { FractionSheet } from "./SheetParts";
 import { TOTAL_FRACTIONS } from "../../hooks/useFractionMarket";
 import { formatCount } from "../../libs/format-count";
@@ -114,6 +115,7 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
           <Text style={styles.viewPostText}>{t("converter.viewPost", "View post")}</Text>
         </Pressable>
       </View>
+      <OwnersSection tokenId={p.tokenId} onLeave={onClose} />
     </FractionSheet>
   );
 };

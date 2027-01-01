@@ -41,6 +41,9 @@ import { CINEMATIC_PHONE_MAX_WIDTH, useCinematicPhone } from "../hooks/useCinema
 import HomeHeader from "../components/HomeHeader";
 import ScreenHeader from "../components/ScreenHeader";
 import { useChristmasDecor } from "../components/Christmas/XmasDecor";
+import NewYearMotionToast from '../components/NewYear/NewYearMotionToast';
+import NewYearSky from "../components/NewYear/NewYearSky";
+import { useNewYear } from "../components/NewYear/useNewYear";
 import { IslandCapsule, PHONE_FEED_HEIGHT, ISLAND_CAPSULE_GAP } from "../components/Home/IslandTopBar";
 import NewPostsBead, { CHIP_GAP, CHIP_HEIGHT, type FeedDrawerFilters } from "../components/Home/NewPostsBead";
 import { useNewPostsBead } from "../libs/new-posts-bead";
@@ -980,6 +983,7 @@ function StandardHomeScreen() {
   }));
   // Christmas lights hang under the header: gone before it finishes hiding.
   const xmas = useChristmasDecor();
+  const newYear = useNewYear();
   const xmasStyle = useAnimatedStyle(() => ({
     opacity: headerHeight > 0 ? Math.min(1, Math.max(0, (headerHeight + headerTranslateY.value) / 40)) : 1,
   }), [headerHeight]);
@@ -1660,6 +1664,7 @@ function StandardHomeScreen() {
 
   return (
     <View className="flex-1">
+      <NewYearSky place="page" />
       {/* Moments load with the first feed page, not after it paints. */}
       <StoryShelfWarm />
       {(island && islandMenuOpen) || (theme === 'system' && filterPanelVisible) ? (
@@ -1761,7 +1766,7 @@ function StandardHomeScreen() {
       ) : null}
 
       <Animated.View
-        style={[styles.headerClip, glassNav ? styles.headerClear : null, island || xmas || (isLight && !skin) ? styles.headerUnclipped : null, headerAnimatedStyle]}
+        style={[styles.headerClip, glassNav ? styles.headerClear : null, island || xmas || newYear || (isLight && !skin) ? styles.headerUnclipped : null, headerAnimatedStyle]}
         // The island's header is mostly empty space around the capsule; taps
         // there belong to the feed underneath.
         pointerEvents={island ? "box-none" : "auto"}
@@ -1791,11 +1796,14 @@ function StandardHomeScreen() {
             pullMotion={homePull.motion}
           />
         ) : (
-          <HomeHeader
-            pullDistance={pullDistance}
-            onLogoPress={handleLogoPress}
-            onMenuPress={openDrawer}
-          />
+          // Over the feed tabs, so the logo's New Year sparks fall in front of them.
+          <View pointerEvents="box-none" style={newYear ? { zIndex: 1 } : undefined}>
+            <HomeHeader
+              pullDistance={pullDistance}
+              onLogoPress={handleLogoPress}
+              onMenuPress={openDrawer}
+            />
+          </View>
         )}
 
 
@@ -1949,6 +1957,8 @@ function StandardHomeScreen() {
       <ReviewPromptCard />
       {/* "Update available" when the store has a newer build; the review card waits until it is gone. */}
       <StoreUpdateToast />
+      {/* New Year only: the phone asks for less motion, offer the moving fireworks once. */}
+      <NewYearMotionToast />
     </View>
   );
 }

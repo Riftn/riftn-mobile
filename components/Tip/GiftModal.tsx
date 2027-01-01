@@ -107,6 +107,7 @@ const TIER_DESCRIPTION: Partial<Record<(typeof giftTiers)[number]["key"], string
   crown: "A crown rises over the stream and glints.",
   bouquet: "A bouquet bursts open across the corner.",
   chocolate: "A box of chocolates tumbles up the screen.",
+  applause: "A crowd puts its hands up along the bottom and claps.",
   heart: "Hearts drift up the corner of the stream.",
 };
 

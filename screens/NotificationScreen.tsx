@@ -4,6 +4,7 @@ import { ReminderNote } from "../components/Notifications/NotificationKeepOption
 import { isInForLater, useNotificationKeeps, type KeptNotification, type NotificationKeepActions } from "../hooks/useNotificationKeeps";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import PrimaryButton from "../components/ui/PrimaryButton";
+import { endMenuTrip } from "../libs/returnTrip";
 import { createSteadyTap } from "../libs/steady-tap";
 import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import { deleteNotificationIds } from "../libs/delete-notifications";
@@ -28,6 +29,7 @@ import {
   UIManager,
   InteractionManager,
   AppState,
+  StyleSheet,
 } from "react-native";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
@@ -79,6 +81,7 @@ import { groupedAmount, localizedNotificationContent } from "../libs/notificatio
 import { formatShortAgo } from "../libs/date.util";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { seedUserProfileCache } from "../hooks/useUserProfileData";
+import { SongRecord } from "../components/Home/SongRecord";
 import { buildCdnPath, getAvatarUrl, getBadgeUrlFor, getShortsThumbnailUrl } from "../libs";
 import { clearCutoff } from "../libs/notification-cutoff";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
@@ -325,11 +328,13 @@ interface TypeTabsProps {
   counts: Record<NotificationTypeFilter, number>;
   activityCounts: Record<NotificationTypeFilter, number>;
   actions?: React.ReactNode;
+  /** Tabs as words instead of icons. */
+  words?: boolean;
 }
 
 const toolbarButton = { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' } as const;
 
-const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, counts, activityCounts, actions }) => {
+const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, counts, activityCounts, actions, words }) => {
   const { t } = useTranslation();
   const { skin } = useAppTheme();
   const [tabWidth, setTabWidth] = useState(0);
@@ -343,7 +348,7 @@ const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, coun
       {actions}
       <View style={{ flex: 1, minWidth: 0 }} onLayout={event => setTabWidth(event.nativeEvent.layout.width)}>
         <PageTabs
-          iconOnly
+          iconOnly={!words}
           value={selected}
           onChange={onSelect}
           tabs={orderedTabKeys.map((tabKey) => {
@@ -355,7 +360,7 @@ const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, coun
               id: tab.key,
               label,
               count: count > 0 ? count : undefined,
-              icon: (ink: string) => (
+              icon: words ? undefined : (ink: string) => (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                   <Icon name={tab.icon as any} size={tab.key === 'reposts' ? 22 : 20}
                     color={isActive && !skin ? '#ff697d' : ink} strokeWidth={isActive ? 2 : 1.8} />
@@ -572,13 +577,17 @@ function resolveNotificationThumbnail(item: NotificationItem, width = THUMB_PT):
 const LIKED_POST_PT = 40;
 const LIKED_POSTS_SHOWN = 5;
 
-function LikedThumbnail({ viewer, tokenId, uri, audio }: {
-  viewer: string; tokenId: number; uri?: string; audio: boolean;
+function LikedThumbnail({ viewer, avatar, tokenId, uri: picture, kind, quoted }: {
+  viewer: string; avatar?: string; tokenId: number; uri?: string; kind: string; quoted: boolean;
 }) {
+  const audio = /audio|music|song/i.test(kind);
+  // A live has only its last frame to show, often an ending card: every live gets the same tile instead.
+  const live = kind === 'live';
+  const uri = live ? undefined : picture;
   const [failed, setFailed] = useState<string[]>([]);
   const { data: cover } = useQuery({
     queryKey: ['notification-post-thumbnail', viewer, tokenId],
-    enabled: !!viewer && audio && (!uri || failed.includes(uri)),
+    enabled: !!viewer && audio && !quoted && (!uri || failed.includes(uri)),
     queryFn: async () => {
       const { result } = await getNFT(tokenId);
       if ((result.is_locked || result.streamInfo?.isLockContent) && !result.isUnlocked && !result.isOwner) return null;
@@ -590,7 +599,13 @@ function LikedThumbnail({ viewer, tokenId, uri, audio }: {
   const image = uri && !failed.includes(uri) ? uri : cover ? cdnImage(cover, { width: LIKED_POST_PT * 2 }) : undefined;
   return (
     <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={audio ? 'Music' : 'FileText'} size={19} color="#D4D4D8" />
+      {audio ? <SongRecord size={34} label={avatar} /> : live ? (
+        <>
+          {!!avatar && <SmartImage source={{ uri: avatar }} style={{ position: 'absolute', width: LIKED_POST_PT, height: LIKED_POST_PT }} contentFit="cover" transition={0} />}
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'hsla(0, 0%, 0%, 0.6)' }]} />
+          <View><Icon name="Radio" size={19} color="hsla(0, 0%, 100%, 1)" /></View>
+        </>
+      ) : <Icon name="FileText" size={19} color="hsla(240, 5%, 84%, 1)" />}
       {image && !failed.includes(image) && <SmartImage source={{ uri: image }} style={{ position: 'absolute', width: LIKED_POST_PT, height: LIKED_POST_PT }}
         contentFit="cover" recyclingKey={image} transition={0} onError={() => setFailed(prev => [...prev, image])} />}
     </View>
@@ -764,6 +779,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const [muteSheet, setMuteSheet] = useState<'options' | 'times' | null>(null);
   const currentUser = useUser();
   const viewer = (currentUser?.walletAddress || currentUser?.address || '').toLowerCase();
+  const ownAvatar = currentUser?.avatarImageUrl ? getAvatarUrl(currentUser.avatarImageUrl) : undefined;
   const showMuteMenu = !!keepActions || !!threadTarget ||
     canOpenNotificationMute(item.type, item.actorAddress, viewer);
   const [translateOffer, setTranslateOffer] = useState(false);
@@ -1169,7 +1185,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                     onPress={() => onPress({ ...item, tokenId: post.tokenId, postType: post.postType as NotificationItem['postType'], metadata: { ...item.metadata, likedPosts: undefined } })}
                     style={{ width: LIKED_POST_PT, height: LIKED_POST_PT, borderRadius: 8, overflow: 'hidden', backgroundColor: 'hsla(240, 6%, 10%, 1)' }}
                   >
-                    <LikedThumbnail viewer={viewer} tokenId={post.tokenId} uri={uri} audio={/audio|music|song/i.test(post.postType ?? '')} />
+                    <LikedThumbnail viewer={viewer} tokenId={post.tokenId} uri={uri} avatar={ownAvatar} kind={post.quotedType ?? post.postType ?? ''} quoted={!!post.quotedType} />
                   </TouchableOpacity>
                 );
               })}
@@ -1519,7 +1535,10 @@ const NotificationScreen = () => {
   const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
   const scroller = themeName === 'scroller';
   const openPage = useOpenPage();
-  const toolsBesideTitle = scroller || openPage;
+  // Legacy and Immersive keep the title, the tools and the worded tabs in light
+  // mode too: squeezed into one line of icons, nobody could tell the tabs apart.
+  const wordedTabs = themeName === 'system' || themeName === 'immersive';
+  const toolsBesideTitle = scroller || openPage || wordedTabs;
   const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
@@ -1681,6 +1700,7 @@ const NotificationScreen = () => {
   const leaveDrawerOnIOS = useCallback(() => {
     if (Platform.OS !== 'ios' || leftDrawerRef.current || !navigation.canGoBack()) return;
     leftDrawerRef.current = true;
+    endMenuTrip();
     navigation.goBack();
   }, [navigation]);
   // The drawer can come back without remounting this screen; without this
@@ -1990,9 +2010,12 @@ const NotificationScreen = () => {
 
       // A tip on a comment carries that comment, like a comment row does.
       case 'tip':
-        // A tip on a Build request opens that request.
+        // A tip on a Build request opens that request, at the comment if it was on one.
         if (metadata?.requestId) {
-          leaveTo(ScreenNames.FeatureRequests as never, { requestId: String(metadata.requestId) } as never);
+          leaveTo(ScreenNames.FeatureRequests as never, {
+            requestId: String(metadata.requestId),
+            ...(metadata.requestCommentId ? { commentId: String(metadata.requestCommentId) } : {}),
+          } as never);
           break;
         }
         // A tip on a Public Chat line opens the chat on that line.
@@ -3133,6 +3156,7 @@ const NotificationScreen = () => {
               closeLabel={t("notifications.searchClose", "Close search")}
             />
           ) : undefined}
+          tabsUnderTitle={wordedTabs && !selection}
           tabs={selection ? (
             // One line that fits the 36pt pill row. It used to wrap onto a
             // second line on a 390pt iPhone and the pill clipped both
@@ -3157,6 +3181,7 @@ const NotificationScreen = () => {
               onSelect={handleFilterChange}
               counts={tabCounts}
               activityCounts={tabCounts}
+              words={wordedTabs}
               actions={
                 toolsBesideTitle ? null : toolbar
               }

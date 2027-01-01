@@ -1,3 +1,4 @@
+import { arabicAge, isArabic, type AgeUnit } from './arabic-age';
 import { formatDistance, setDefaultOptions } from 'date-fns';
 // One file per language: the 'date-fns/locale' index pulls in all ~100
 // languages (about 1 MB of app code) and only these are used.
@@ -30,6 +31,9 @@ export function formatRelativeTime(input: string | number | Date | null | undefi
   const value = input == null ? NaN : new Date(input).getTime();
   const elapsed = Number.isFinite(value) ? Math.max(0, Date.now() - value) : 0;
   const [unit, size] = RELATIVE_UNITS.find(([, duration]) => elapsed >= duration) || ['second', Infinity];
+  if (style === 'narrow' && unit !== 'second' && isArabic(language)) {
+    return arabicAge(Math.floor(elapsed / size), unit as AgeUnit);
+  }
   try {
     // Where the runtime has no formatter, skip straight to date-fns without
     // paying for a throw on every row.

@@ -27,6 +27,7 @@ import TokenEntrySheet from "../common/TokenEntrySheet";
 import { useTokenCheckout } from "../../hooks/useTokenCheckout";
 import EventChat from "./EventChat";
 import EventFormSheet from "./EventFormSheet";
+import SendReminder from "./SendReminder";
 import { RsvpButtons } from "./RsvpButtons";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
@@ -199,6 +200,8 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
   const isCreator = !!me && event.creator_wallet_address.toLowerCase() === me;
   const canModerate = isCreator || resolvePermission(null, membership ?? null, "manage_events");
   const isPrivate = !!event.is_private;
+  const notMe = (r: EventRsvp) => r.wallet_address.toLowerCase() !== me;
+  const isOver = (event.ends_at ? Date.parse(event.ends_at) : Date.parse(event.starts_at) + 3 * 3600_000) < Date.now();
   const isGated = hasFee && !isCreator && !hasPaid;
   const status = myRsvp?.status;
   const isApproved = status === "approved" || status === "going";
@@ -464,6 +467,11 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   </View>
                 )}
               </View>
+            )}
+
+            {canModerate && visible && !!wallet && !isOver && (
+              <SendReminder eventId={event.id} wallet={wallet} hasCommunity={!!event.community_id}
+                going={goingList.filter(notMe).length} maybe={interestedList.filter(notMe).length} />
             )}
 
             {canInteract && <EventChat eventId={event.id} restricted={hasFee || isPrivate} />}

@@ -10,7 +10,7 @@ import { Linking } from 'react-native';
 import { ethers } from 'ethers';
 import { Buffer } from 'buffer';
 import { keepRelayAwake, prepareWalletRelay, waitForWalletSignature, whenAppActive } from './wallet-relay';
-import { readWalletTokens, walletRpc, type WalletToken } from './wallet-tokens';
+import { coinPaused, readWalletTokens, type WalletToken } from './wallet-tokens';
 
 const BASE_CHAIN_ID = 8453;
 const BASE_HEX = '0x2105';
@@ -138,13 +138,6 @@ export async function signAsAccount(message: string, address: string, session?: 
   return provider.request({ method: 'personal_sign', params: [toHex(message), address] });
 }
 
-/** paused() on a token that can be switched off; anything without it can move. */
-export async function coinPaused(token: string): Promise<boolean> {
-  try {
-    return BigInt(await walletRpc(BASE_CHAIN_ID, 'eth_call', [{ to: token, data: '0x5c975abb' }, 'latest'])) === 1n;
-  } catch { return false; }
-}
-
 export interface ColdCoin extends WalletToken { paused: boolean }
 
 /** What a wallet holds on Base: ETH and our own token always, the rest when there is some. */
@@ -153,7 +146,7 @@ export async function readBaseCoins(address: string): Promise<ColdCoin[]> {
     .filter(coin => coin.isNative || coin.symbol === 'DHB' || Number(coin.balance) > 0)
     .sort((a, b) => Number(!!b.isNative) - Number(!!a.isNative));
   return Promise.all(shown.map(async coin => ({
-    ...coin, paused: !coin.isNative && coin.symbol === 'DHB' ? await coinPaused(coin.address) : false,
+    ...coin, paused: !coin.isNative && coin.symbol === 'DHB' ? await coinPaused(coin.address, BASE_CHAIN_ID) : false,
   })));
 }
 

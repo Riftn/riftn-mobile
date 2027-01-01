@@ -221,14 +221,16 @@ export function useCreateListing() {
   const queryClient = useQueryClient();
   const wallet = useFractionWallet();
   return useMutation({
-    mutationFn: (params: {
+    mutationFn: async (params: {
       tokenId: string;
       quantity: number;
       pricePerFraction: number;
       chainId?: number;
       post?: PostSnapshot;
-    }) =>
-      callFraction<{ success: boolean; listing: FractionListing; balance: number }>(
+      /** Free giveaways: the most one person can claim. */
+      maxPerPerson?: number;
+    }) => {
+      const made = await callFraction<{ success: boolean; listing: FractionListing; balance: number }>(
         {
           action: "list",
           tokenId: params.tokenId,
@@ -238,7 +240,19 @@ export function useCreateListing() {
           post: params.post || {},
         },
         wallet,
-      ),
+      );
+      if (params.maxPerPerson) {
+        const change = (values: Record<string, unknown>) =>
+          withWalletHeader(supabase.from("fraction_listings").update(values as any).eq("id", made.listing.id) as any, wallet) as any;
+        const { error } = await change({ max_per_person: params.maxPerPerson });
+        if (error) {
+          // Never leave it open to one person taking everything.
+          await change({ status: "cancelled" });
+          throw error;
+        }
+      }
+      return made;
+    },
     onSuccess: (data) => invalidateFractionQueries(queryClient, data.listing?.token_id),
     onError: (e: Error) => toastError(e),
   });

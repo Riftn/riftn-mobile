@@ -50,6 +50,7 @@ import en from './locales/en.json';
 import { rememberWords } from './remember-words';
 import { fillMissingPluralForms } from './plural-fallback';
 import { sayOne } from './one-count';
+import { isArabic } from './arabic-age';
 
 import { shortenCounterPlaceholder } from '../libs/format-count';
 const STORAGE_KEY = 'user-preferred-language';
@@ -168,6 +169,10 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'hy', name: 'Armenian', nativeName: 'Հայերեն' },
   { code: 'ky', name: 'Kyrgyz', nativeName: 'Кыргызча' }
 ];
+
+/** The language list shows one Arabic; the spoken ones stay for whoever already picked one. */
+export const languageChoices = (current?: string) =>
+  SUPPORTED_LANGUAGES.filter((l) => l.code === 'ar' || l.code === current || !isArabic(l.code));
 
 // Lazy-loaders for all non-English locales
 // An update names packs that were live when it was built (pack-updates.json),

@@ -31,7 +31,7 @@ const ROUTE_SEGMENTS = [
   "careers", "dao", "governance", "gpu", "guide", "guides", "jobs", "launchpad", "leaderboard", "link", "live-studio",
   "maintenance", "mcp", "mobile-preview", "music", "newpost", "overlay", "packs", "podcasters", "posts", "premium", "pricing", "prompt", "feedbuilder", "r", "f",
   "radio", "raffle", "requests", "shorts", "square", "stage", "stages", "stake", "stats", "top-100", "tv", "tv-app", "tvapk", "tv-apk",
-  "nfts", "usernames", "videos", "images", "playcoins", "week", "earnings", "fraction-earnings", "activity", "work", "yt-dlp", "books", "book", "christmasjackpot", "moderation", "botcheck", "share",
+  "nfts", "usernames", "videos", "images", "playcoins", "week", "earnings", "fraction-earnings", "activity", "work", "yt-dlp", "books", "book", "christmasjackpot", "moderation", "botcheck", "meet", "share",
 
   // /app children — the worker collapses /app/<x> onto /<x>
   "ads", "bookmarks", "buy", "chat", "command-centre", "fractions", "friends", "glossary", "messages",

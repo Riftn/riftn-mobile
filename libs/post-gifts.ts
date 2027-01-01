@@ -21,7 +21,7 @@ const PIECE: Partial<Record<TipTierKey, string>> = {
 
 /** A gift on its own, on a clear background. The same pictures as on riftn.com. */
 export const giftPicture = (key: TipTierKey): string =>
-  PIECE[key] ? `${ART}/art/${PIECE[key]}.webp?v=4` : `${ART}/small/${key}.webp?v=5`;
+  PIECE[key] ? `${ART}/art/${PIECE[key]}.webp?v=4` : `${ART}/small/${key}.webp?v=6`;
 
 const STORE = "post-gifts";
 const MOST_KEPT = 300;
@@ -57,6 +57,9 @@ export const chatLineGem = (messageId: string): string => `chat:${messageId}`;
 
 /** A story's diamond, kept apart from the posts' the same way. */
 export const storyGem = (storyId: string): string => `story:${storyId}`;
+
+/** A person's picture on their profile, where a gift sent from the profile lands. */
+export const profileGem = (address: string): string => `profile:${address.toLowerCase()}`;
 
 /** A private tip's place, kept apart the same way. */
 export const dmTipGem = (messageId: string): string => `dm:${messageId}`;

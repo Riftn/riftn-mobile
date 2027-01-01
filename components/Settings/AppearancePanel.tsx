@@ -57,6 +57,8 @@ import { isShareIconStyle } from '../../libs/shareIconStyle';
 import { POSITIVE_REACTION_LIST, asReaction, isPositiveReaction } from '../../libs/reactions';
 import { XmasPillDecor } from '../Christmas/XmasDecor';
 import { isChristmasDecorSeason } from '../../libs/christmasDecor';
+import { setNewYearMotion, useNewYearMotion } from '../../libs/newYearMotion';
+import { useNewYear } from '../NewYear/useNewYear';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
 import { useUser } from '../../context/AuthContext';
@@ -73,6 +75,8 @@ import { toastSuccess } from '../../libs/toast';
 
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
+  const newYear = useNewYear();
+  const fireworks = useNewYearMotion();
   const prefs = useAppPrefs();
   const { colors, pageColors, theme, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
@@ -336,7 +340,7 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
-        {/* Christmas snow, lights and icons; off by default, gone after 6 January (libs/christmasDecor). */}
+        {/* Christmas snow, lights and icons; off by default, gone after 30 December (libs/christmasDecor). */}
         {isChristmasDecorSeason(new Date()) ? (
           <>
             <SettingsAnchor id="christmas-decor">
@@ -350,6 +354,18 @@ const AppearancePanel: React.FC = () => {
                 onValueChange={(v) => setAppPref('christmasDecor', v)}
               />
             </SettingsAnchor>
+            <Divider />
+          </>
+        ) : null}
+        {/* The way back from the fireworks button on Home, on phones that ask for less motion. */}
+        {newYear && fireworks.device ? (
+          <>
+            <SettingsToggleRow
+              icon="Rocket"
+              label={t('newYearMotion.setting')}
+              value={!fireworks.still}
+              onValueChange={setNewYearMotion}
+            />
             <Divider />
           </>
         ) : null}

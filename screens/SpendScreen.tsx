@@ -8,6 +8,7 @@ import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import EndBoard from '../components/games/EndBoard';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection, ScenePane, usePageTop } from '../components/page/PageKit';
 import { WEBSITE_LINK } from '../config/links';
@@ -259,6 +260,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
         )}
         {(pending || game.mode === 'live') && <KitButton variant="quiet" label={t('games.spend.share')} onPress={share} />}
       </View>
+      {game.status === 'finished' && <PageSection><EndBoard game="spend" match={game.id} /></PageSection>}
       <Board game={game} />
       <PageSection>
         <View style={styles.stack}>

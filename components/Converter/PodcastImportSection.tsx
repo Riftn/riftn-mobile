@@ -18,6 +18,8 @@ import { Tick } from '../ui/TickRow';
 import { PageSection } from '../page/PageKit';
 import { SettingsToggleRow } from '../Settings/SettingsPrimitives';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
+import EditionOptions from '../Collect/EditionOptions';
+import type { EditionChoice } from '../../services/nft.service';
 import { markForMint } from '../../hooks/useConverterMint';
 import { toastError, toastInfo } from '../../libs';
 import {
@@ -96,6 +98,7 @@ const PodcastImportSection: React.FC<{ onQueued?: () => void }> = ({ onQueued })
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   const [mint, setMint] = useState(false);
+  const [edition, setEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const [importing, setImporting] = useState(false);
   const [results, setResults] = useState<{ guid: string; title: string; state: 'queued' | 'skipped' }[]>([]);
 
@@ -161,7 +164,7 @@ const PodcastImportSection: React.FC<{ onQueued?: () => void }> = ({ onQueued })
           state: job.jobId ? 'queued' : 'skipped',
         })),
       );
-      if (DIGITAL_PURCHASES_ENABLED && mint) await markForMint(res.jobs.flatMap(job => (job.jobId ? [job.jobId] : [])));
+      if (DIGITAL_PURCHASES_ENABLED && mint) await markForMint(res.jobs.flatMap(job => (job.jobId ? [job.jobId] : [])), edition.value);
       setMint(false);
       onQueued?.();
       toastInfo(t('converter.toastQueued'));
@@ -171,10 +174,10 @@ const PodcastImportSection: React.FC<{ onQueued?: () => void }> = ({ onQueued })
     } finally {
       setImporting(false);
     }
-  }, [feedUrl, mint, onQueued, ownershipConfirmed, preview, selected, t]);
+  }, [feedUrl, mint, edition, onQueued, ownershipConfirmed, preview, selected, t]);
 
   const canFetch = !fetching && !!feedUrl.trim();
-  const canImport = !importing && selected.size > 0 && ownershipConfirmed;
+  const canImport = !importing && selected.size > 0 && ownershipConfirmed && (!mint || edition.valid);
 
   return (
     <PageSection style={{ gap: 16 }}>
@@ -274,6 +277,9 @@ const PodcastImportSection: React.FC<{ onQueued?: () => void }> = ({ onQueued })
                   <SettingsToggleRow icon="Coins" label={t('postInfo.mintPost')} value={mint} onValueChange={setMint} />
                 </View>
               )}
+              {DIGITAL_PURCHASES_ENABLED && mint ? (
+                <EditionOptions value={edition.value} onChange={(value, valid) => setEdition({ value, valid })} disabled={importing} />
+              ) : null}
 
               <Pressable
                 onPress={() => void handleImport()}

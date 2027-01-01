@@ -89,7 +89,7 @@ interface EditPostModalProps {
   /** The post's license id; absent means all rights reserved. */
   initialLicense?: string | null;
   /** Who may see the post; absent means everyone. "self" = Only me. */
-  initialVisibility?: "public" | "followers" | "direct" | "self" | null;
+  initialVisibility?: "public" | "followers" | "direct" | "self" | "lists" | null;
   /** Offer the "replace the file" row — creator, video post, not live. */
   canReplaceVideo?: boolean;
   /** Offer the title even when the post has none — audio tracks can be named later. */
@@ -147,11 +147,11 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   // Who can see it, changeable after posting: Everyone, Followers only, or
   // Only me (hides it without deleting it). Mentioned-only stays a choice for
   // new posts, so it is only listed for a post that already has it.
-  type Audience = "public" | "followers" | "direct" | "self";
-  const startVisibility: Audience = initialVisibility === "followers" || initialVisibility === "direct" || initialVisibility === "self" ? initialVisibility : "public";
+  type Audience = "public" | "followers" | "direct" | "self" | "lists";
+  const startVisibility: Audience = initialVisibility === "followers" || initialVisibility === "direct" || initialVisibility === "self" || initialVisibility === "lists" ? initialVisibility : "public";
   const [visibility, setVisibility] = useState<Audience>(startVisibility);
-  const audienceChanged = visibility !== startVisibility && visibility !== "direct";
-  const audienceOptions: Audience[] = startVisibility === "direct" ? ["public", "followers", "direct", "self"] : ["public", "followers", "self"];
+  const audienceChanged = visibility !== startVisibility && visibility !== "direct" && visibility !== "lists";
+  const audienceOptions: Audience[] = startVisibility === "direct" || startVisibility === "lists" ? ["public", "followers", startVisibility, "self"] : ["public", "followers", "self"];
   const [shopLinks, setShopLinks] = useDraftState<ShopLink[]>(`post:edit:${tokenId}` + ":shopLinks", initialShopLinks ?? []);
   const [shopSheetVisible, setShopSheetVisible] = useState(false);
   // The description grows with each line; a spare line stops it jumping.
@@ -674,7 +674,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         value={visibility}
         options={audienceOptions.map((option) => ({
           value: option,
-          label: option === "self" ? t("postVisibility.self") : t(`postVisibility.${option}`),
+          label: t(`postVisibility.${option === "lists" ? "selected" : option}`),
         }))}
         onChange={(v) => setVisibility(v as Audience)}
       />

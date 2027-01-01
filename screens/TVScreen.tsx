@@ -149,6 +149,10 @@ const StarButton: React.FC<{ channelId: string; name: string; size: number }> = 
   );
 };
 
+/** A channel that was playing is opened again this many times before it counts as off the air. */
+const REOPEN_WAIT_MS = [500, 3000, 8000];
+const DROPS_FORGOTTEN_MS = 60_000;
+
 // ── Picture ─────────────────────────────────────────────────────────────────
 
 const ChannelPicture: React.FC<{
@@ -165,6 +169,9 @@ const ChannelPicture: React.FC<{
   const [fullscreen, setFullscreen] = useState(false);
   const videoRef = useRef<VideoView>(null);
   const startedAt = useRef(Date.now());
+  const hasPlayed = useRef(false);
+  const drops = useRef({ count: 0, at: 0 });
+  const reopenTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const player: VideoPlayer = usePersistentVideoPlayer(channel.streamUrl, (p) => {
     p.staysActiveInBackground = true;
@@ -180,6 +187,7 @@ const ChannelPicture: React.FC<{
     const sub = player.addListener("playingChange", ({ isPlaying: now }) => {
       setIsPlaying(now);
       if (now) {
+        hasPlayed.current = true;
         setReady((was) => {
           if (!was) track("tv_channel_play", { channel_id: channel.id, ms: Date.now() - startedAt.current });
           return true;
@@ -194,7 +202,7 @@ const ChannelPicture: React.FC<{
     setFailed(false);
     void player.replaceAsync(channel.streamUrl).then(() => player.play()).catch(() => setFailed(true));
   }, [player, channel.streamUrl]);
-  const inView = useAlwaysOnChannel(player, useIsFocused(), reopen);
+  const inView = useAlwaysOnChannel(player, useIsFocused(), reopen, fullscreen);
 
   // The sound session and lock-screen controls follow the sound
   // (libs/backgroundVideoAudio), so a muted channel never stops other apps' music.
@@ -204,6 +212,15 @@ const ChannelPicture: React.FC<{
   useEffect(() => {
     const sub = player.addListener("statusChange", ({ status, error }) => {
       if (status === "error" || error) {
+        // It was playing: a short drop or a stream that has to be opened again.
+        const now = Date.now();
+        if (now - drops.current.at > DROPS_FORGOTTEN_MS) drops.current = { count: 0, at: now };
+        if (hasPlayed.current && drops.current.count < REOPEN_WAIT_MS.length) {
+          clearTimeout(reopenTimer.current);
+          reopenTimer.current = setTimeout(reopen, REOPEN_WAIT_MS[drops.current.count]);
+          drops.current = { count: drops.current.count + 1, at: now };
+          return;
+        }
         setFailed(true);
         // Lost while the viewer was away: it is opened again when they return.
         if (!inView()) return;
@@ -211,8 +228,8 @@ const ChannelPicture: React.FC<{
         void reportBrokenChannel(channel.id);
       }
     });
-    return () => sub.remove();
-  }, [channel.id, player, inView]);
+    return () => { sub.remove(); clearTimeout(reopenTimer.current); };
+  }, [channel.id, player, inView, reopen]);
 
   const toggleMute = useCallback(() => {
     tvSound.off = !tvSound.off;
@@ -222,6 +239,7 @@ const ChannelPicture: React.FC<{
 
   const retry = useCallback(() => {
     setReady(false);
+    drops.current = { count: 0, at: 0 };
     startedAt.current = Date.now();
     reopen();
   }, [reopen]);

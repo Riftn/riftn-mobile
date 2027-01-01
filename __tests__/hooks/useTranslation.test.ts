@@ -1,7 +1,7 @@
 import { articleAccess, articleRestrictions, articleTranslation, openArticleTranslation, takeArticleTranslation, translateArticleLines } from '../../libs/article-translation';
 import { renderHook, act, waitFor } from '@testing-library/react-native';
 import { useTranslation } from '../../hooks/useTranslation';
-import { translateText, getUserLanguage } from '../../services/translation.service';
+import { hasTranslation, translateText, getUserLanguage } from '../../services/translation.service';
 import { setAutoTranslateEnabled } from '../../libs/auto-translate-setting';
 import { queueAutoTranslate } from '../../libs/auto-translate-queue';
 import { storage } from '../../libs/storage';
@@ -9,6 +9,7 @@ import { toastSuccess, toastLoading } from '../../libs';
 
 jest.mock('../../services/translation.service', () => ({
   translateText: jest.fn(),
+  hasTranslation: jest.fn(() => false),
   getUserLanguage: jest.fn(() => 'tr'),
 }));
 
@@ -29,6 +30,7 @@ jest.mock('../../libs', () => ({
 // interleaving. The queue's own scheduling has its own test file.
 const mockQueued: Array<() => Promise<unknown>> = [];
 jest.mock('../../libs/auto-translate-queue', () => ({
+  AUTO_RETRY_WAITS: [20],
   queueAutoTranslate: jest.fn((run: () => Promise<unknown>) => {
     let cancelled = false;
     mockQueued.push(() => cancelled ? Promise.resolve() : run());
@@ -63,6 +65,24 @@ describe('hooks/useTranslation', () => {
   });
 
   describe('auto-translate', () => {
+    it('asks again when a chat line fails once', async () => {
+      mockTranslate.mockRejectedValueOnce(new Error('down'));
+      const { result } = renderHook(() => useTranslation({ text: 'всем доброе утро' }, null, 'chat', true));
+      await runQueuedWork();
+      expect(result.current.isTranslated).toBe(false);
+      await waitFor(() => expect(mockQueued.length).toBe(1));
+      await runQueuedWork();
+      expect(result.current.isTranslated).toBe(true);
+      expect(mockTranslate).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows a line the phone already knows without queueing', async () => {
+      (hasTranslation as jest.Mock).mockReturnValueOnce(true);
+      const { result } = renderHook(() => useTranslation({ text: 'спокойной ночи всем' }, null, 'chat', true));
+      await waitFor(() => expect(result.current.isTranslated).toBe(true));
+      expect(mockQueue).not.toHaveBeenCalled();
+    });
+
     it('translates the short captions that web translates', async () => {
       renderHook(() => useTranslation({ content: 'Buenos dias amigos' }, undefined, true, true));
       await runQueuedWork();

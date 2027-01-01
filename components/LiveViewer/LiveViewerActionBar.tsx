@@ -97,6 +97,8 @@ interface Props {
   draftScope: string | null;
   onSendMessage: (content: string) => Promise<boolean>;
   onSendGif: (url: string) => void;
+  /** Tells the room somebody is writing, or has stopped. */
+  onTyping?: (typing: boolean) => void;
   /** The chat line a held Reply answers, shown over the box until sent or cleared. */
   replyingTo?: { id: string; name: string; content: string } | null;
   onCancelReply?: () => void;
@@ -137,6 +139,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   draftScope,
   onSendMessage,
   onSendGif,
+  onTyping,
   replyingTo,
   onCancelReply,
   editing = null,
@@ -224,6 +227,9 @@ const LiveViewerActionBar: React.FC<Props> = ({
               : !canSend
                 ? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" })
                 : t("liveViewer.saySomething", { defaultValue: "Say something…" });
+
+  const writing = !editing && !!message.trim();
+  useEffect(() => { if (!writing) onTyping?.(false); }, [writing, onTyping]);
 
   const handleSend = useCallback(async () => {
     if (gifUrl && !editing) {
@@ -451,7 +457,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             ) : null}
             {gifUrl && !editing ? (
               <View style={styles.gifPreview}>
-                <SmartImage source={{ uri: gifUrl }} recyclingKey={gifUrl} style={styles.gifPreviewImage} contentFit="cover" />
+                <SmartImage source={{ uri: gifUrl }} recyclingKey={gifUrl} style={styles.gifPreviewImage} contentFit="contain" />
                 <Pressable onPress={() => setGifUrl(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("liveChat.removeAttachment")}>
                   <Icon name="X" size={15} color="rgba(255,255,255,0.75)" />
                 </Pressable>
@@ -465,6 +471,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
                   const gif = editing ? null : pastedGif(message, next);
                   if (gif) setGifUrl(gif);
                   else mentions.handleChangeText(next);
+                  if (!editing && !gif && next.trim()) onTyping?.(true);
                 }}
                 onSelectionChange={mentions.handleSelectionChange}
                 placeholder={placeholderText}
@@ -574,13 +581,14 @@ const LiveViewerActionBar: React.FC<Props> = ({
             /* A tap always sends another like; hold for the strip (and Unlike). */
             accessibilityLabel={postHeart ? t("reactionInfo.labels.love", { defaultValue: "Love" }) : _copy("copy.64f915cb8bfc", { defaultValue: "Like" })}
             accessibilityHint={isLive ? t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" }) : undefined}
+            accessibilityState={{ selected: isLiked }}
             style={styles.circle}
           >
             <View style={styles.circleFill} pointerEvents="none" />
-            {/* Every tap is a like that floats up, so the thumb never
-                latches white: it pops on each tap instead. */}
+            {/* Every tap is a like that floats up; the heart stays filled
+                once yours is in, so it never reads as not liked. */}
             <Animated.View style={likePopStyle}>
-              {postHeart ? <HeartIcon size={19} color="#fff" /> : <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill="none" />}
+              {postHeart ? <HeartIcon liked={isLiked} size={19} color="#fff" /> : <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill={isLiked ? "#fff" : "none"} />}
             </Animated.View>
             {/* No tally. The icon is the control, and a number hung off
                 each of three buttons is three more figures on somebody

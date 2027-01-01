@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useFractionListings, type FractionListing } from "./useFractionMarket";
+import { useMyClaimed } from "./useFractionClaimed";
 import type { FractionQuote } from "./useFractionCheckout";
 
 function remaining(selected: FractionListing | null, rows?: FractionListing[]) {
@@ -17,7 +18,11 @@ export function useFractionPurchaseGuard(
   quantity: number,
 ) {
   const book = useFractionListings(listing?.token_id, false, true);
-  const available = book.isError ? 0 : remaining(listing, book.data);
+  // A giveaway can cap what one person takes; what you already claimed counts.
+  const cap = Number(listing?.price_per_fraction) === 0 ? listing?.max_per_person ?? null : null;
+  const claimed = useMyClaimed(cap ? listing?.id : null, wallet);
+  const mine = cap ? Math.max(0, cap - (claimed.data ?? 0)) : Infinity;
+  const available = book.isError || claimed.isError ? 0 : Math.min(mine, remaining(listing, book.data));
   const [checking, setChecking] = useState(false);
   const locked = useRef(false);
   const generation = useRef(0);
@@ -55,7 +60,7 @@ export function useFractionPurchaseGuard(
     try {
       const fresh = await book.refetch();
       if (started !== generation.current || fresh.isError || fresh.isFetching ||
-          remaining(listing, fresh.data) !== available) return false;
+          Math.min(mine, remaining(listing, fresh.data)) !== available) return false;
       await purchase(quote);
       return owner === session.current;
     } finally {
@@ -65,6 +70,6 @@ export function useFractionPurchaseGuard(
   }
 
   // Nothing can be bought on numbers that may be old, so a failed refresh counts too: the amount gives way to a retry.
-  const unsure = book.isError;
-  return { available, book, unsure, checking, quote, setQuote, canSubmit, submit };
+  const unsure = book.isError || claimed.isError;
+  return { available, cap, book, unsure, checking, quote, setQuote, canSubmit, submit };
 }

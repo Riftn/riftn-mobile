@@ -1,7 +1,7 @@
 /**
- * How many copies a post mints and who earns when copies are sold again. Port
- * of web's EditionOptions: any whole number of copies, the creator's own
- * resale share, plus anyone they split with, 10% at most in total.
+ * One full NFT or any number of fractions, and who earns when they are sold
+ * again: the creator's own resale share plus anyone they split with, 10% at
+ * most in total. Port of web's EditionOptions.
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
@@ -12,7 +12,6 @@ import { useWalletAddress } from "../../hooks/useCommunityAdmin";
 import { usersSearch } from "../../services/user.service";
 import { DEFAULT_EDITION_SUPPLY, MAX_EDITION_SUPPLY, MAX_ROYALTY_TOTAL_BPS, bpsLabel } from "../../services/collect.service";
 import type { EditionChoice } from "../../services/nft.service";
-import { formatCount } from "../../libs/format-count";
 
 const OWN_SHARES = [0, 250, 500, 1000];
 const isAddress = (s: string) => /^0x[0-9a-fA-F]{40}$/.test(s);
@@ -25,21 +24,25 @@ export function parseCopies(text: string): number | null {
 }
 
 interface Props {
+  /** What was already chosen; read once when it opens. */
+  value?: EditionChoice;
   onChange: (next: EditionChoice, valid: boolean) => void;
   disabled?: boolean;
   defaultOpen?: boolean;
 }
 
-export default function EditionOptions({ onChange, disabled, defaultOpen }: Props) {
+export default function EditionOptions({ value, onChange, disabled, defaultOpen }: Props) {
   const { t } = useTranslation();
   const me = useWalletAddress()?.toLowerCase() ?? null;
   const [open, setOpen] = useState(!!defaultOpen);
-  const [copies, setCopies] = useState(String(DEFAULT_EDITION_SUPPLY));
-  const [ownBps, setOwnBps] = useState(500);
-  const [splits, setSplits] = useState<Split[]>([]);
+  const [full, setFull] = useState(value?.supply === 1);
+  const [copies, setCopies] = useState(String(value?.supply && value.supply > 1 ? value.supply : DEFAULT_EDITION_SUPPLY));
+  const [ownBps, setOwnBps] = useState(() => (me && value?.royalties ? value.royalties.find((r) => r.address.toLowerCase() === me)?.bps ?? 0 : 500));
+  const [splits, setSplits] = useState<Split[]>(() =>
+    (value?.royalties ?? []).filter((r) => r.address.toLowerCase() !== me).map((r) => ({ ...r, label: `${r.address.slice(0, 6)}…${r.address.slice(-4)}` })));
   const [query, setQuery] = useState("");
 
-  const supply = parseCopies(copies);
+  const supply = full ? 1 : parseCopies(copies);
   const total = ownBps + splits.reduce((sum, s) => sum + s.bps, 0);
   const valid = supply != null && total <= MAX_ROYALTY_TOTAL_BPS;
 
@@ -68,53 +71,48 @@ export default function EditionOptions({ onChange, disabled, defaultOpen }: Prop
       .filter((u) => isAddress(u.address) && u.address !== me && !splits.some((s) => s.address === u.address));
   }, [typed, search.data, me, splits]);
 
+  const chip = (key: string, active: boolean, label: string, onPress: () => void, big = false) => (
+    <Pressable key={key} onPress={() => !disabled && onPress()} accessibilityRole="button" accessibilityState={{ selected: active }}>
+      <View style={[styles.chip, big && styles.chipBig, active && styles.chipActive]}>
+        <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+      </View>
+    </Pressable>
+  );
+
   return (
     <View style={styles.box} testID="edition-options">
-      <Pressable onPress={() => setOpen((o) => !o)} style={styles.head} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>{t("collect.editionTitle", { defaultValue: "Copies and royalties" })}</Text>
-          <Text style={[styles.sub, !valid && styles.bad]}>
-            {t("collect.editionSummary", { copies: supply ? formatCount(supply) : "-", royalty: bpsLabel(total), defaultValue: "{{copies}} copies · {{royalty}} on resales" })}
-          </Text>
-        </View>
-        <Icon name={open ? "ChevronUp" : "ChevronDown"} size={16} color="rgba(255,255,255,0.6)" />
-      </Pressable>
-      {open ? (
-        <View style={{ gap: 14 }}>
-          <View style={{ gap: 6 }}>
-            <Text style={styles.label}>{t("collect.copiesLabel", { defaultValue: "How many copies" })}</Text>
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {chip("full", full, t("collect.fullNft", { defaultValue: "Full NFT" }), () => setFull(true), true)}
+          {chip("fractions", !full, t("fractions.title", { defaultValue: "Fractions" }), () => setFull(false), true)}
+          {full ? null : (
             <TextInput
               value={copies}
               onChangeText={(v) => setCopies(v.replace(/[^\d]/g, ""))}
               keyboardType="number-pad"
               editable={!disabled}
-              style={styles.input}
-              accessibilityLabel={t("collect.copiesLabel", { defaultValue: "How many copies" })}
+              style={[styles.input, { flex: 1, minWidth: 0, height: 36, paddingVertical: 0 }]}
+              accessibilityLabel={t("fractions.title", { defaultValue: "Fractions" })}
             />
-            <Text style={[styles.hint, supply == null && styles.bad]}>
-              {supply == null
-                ? t("collect.copiesInvalid", { defaultValue: "Type a whole number, 1 or more." })
-                : supply === 1
-                  ? t("collect.copiesOne", { defaultValue: "One of one. Only a single person can own it." })
-                  : t("collect.copiesHint", { defaultValue: "Any number you like. Each copy can be bought and sold on its own." })}
-            </Text>
-          </View>
+          )}
+        </View>
+        {supply == null ? <Text style={[styles.hint, styles.bad]}>{t("collect.copiesInvalid", { defaultValue: "Type a whole number, 1 or more." })}</Text> : null}
+      </View>
 
-          <View style={{ gap: 6 }}>
-            <Text style={styles.label}>{t("collect.yourRoyalty", { defaultValue: "You earn on every resale" })}</Text>
-            <View style={styles.chips}>
-              {OWN_SHARES.map((bps) => (
-                <Pressable key={bps} onPress={() => !disabled && setOwnBps(bps)} style={[styles.chip, ownBps === bps && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: ownBps === bps }}>
-                  <Text style={[styles.chipText, ownBps === bps && styles.chipTextActive]}>
-                    {bps === 0 ? t("collect.noRoyalty", { defaultValue: "Nothing" }) : bpsLabel(bps)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
+      <View style={{ gap: 6 }}>
+        <Text style={styles.label}>{t("collect.yourRoyalty", { defaultValue: "You earn on every resale" })}</Text>
+        <View style={styles.chips}>
+          {OWN_SHARES.map((bps) => chip(String(bps), ownBps === bps, bps === 0 ? t("collect.noRoyalty", { defaultValue: "Nothing" }) : bpsLabel(bps), () => setOwnBps(bps)))}
+        </View>
+      </View>
 
-          <View style={{ gap: 6 }}>
-            <Text style={styles.label}>{t("collect.splitWith", { defaultValue: "Split royalties with people" })}</Text>
+      <View style={{ gap: 6 }}>
+        <Pressable onPress={() => setOpen((o) => !o)} style={styles.head} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+          <Text style={[styles.label, { flex: 1 }]}>{t("collect.splitWith", { defaultValue: "Split royalties with people" })}</Text>
+          <Icon name={open ? "ChevronUp" : "ChevronDown"} size={16} color="rgba(255,255,255,0.6)" />
+        </Pressable>
+        {open ? (
+          <>
             {splits.map((s) => (
               <View key={s.address} style={styles.splitRow}>
                 <Text style={[styles.title, { flex: 1 }]} numberOfLines={1}>{s.label}</Text>
@@ -155,29 +153,29 @@ export default function EditionOptions({ onChange, disabled, defaultOpen }: Prop
                 <Text style={styles.title} numberOfLines={1}>{m.label || m.address}</Text>
               </Pressable>
             ))}
-            <Text style={[styles.hint, total > MAX_ROYALTY_TOTAL_BPS && styles.bad]}>
-              {total > MAX_ROYALTY_TOTAL_BPS
-                ? t("collect.royaltyTooHigh", { total: bpsLabel(total), defaultValue: "All shares together can be 10% at most. Now {{total}}." })
-                : t("collect.royaltyHint", { defaultValue: "Paid automatically each time a copy sells on Riftn. 10% at most in total." })}
-            </Text>
-          </View>
-        </View>
-      ) : null}
+          </>
+        ) : null}
+        {MAX_ROYALTY_TOTAL_BPS < total ? (
+          <Text style={[styles.hint, styles.bad]}>
+            {t("collect.royaltyTooHigh", { total: bpsLabel(total), defaultValue: "All shares together can be 10% at most. Now {{total}}." })}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", padding: 14, gap: 12 },
-  head: { flexDirection: "row", alignItems: "center", gap: 10 },
+  box: { gap: 14 },
+  head: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 32 },
   title: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
-  sub: { color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 2 },
   label: { color: "rgba(255,255,255,0.7)", fontSize: 12 },
   hint: { color: "rgba(255,255,255,0.4)", fontSize: 12 },
   bad: { color: "#FCA5A5" },
   input: { color: "#FFFFFF", fontSize: 14, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 12, height: 30, justifyContent: "center", borderRadius: 8, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)" },
+  chipBig: { height: 36 },
   chipActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
   chipText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   chipTextActive: { color: "#000000" },

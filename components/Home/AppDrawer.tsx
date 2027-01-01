@@ -19,6 +19,7 @@ import {
 import type { ThemeSkin } from "../../theme/skins";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import MenuFrost, { MenuFrostAccent, frostControlFills, frostKind } from "./MenuFrost";
+import { registerNavigationOverlay } from "../../libs/clear-for-navigation";
 import { holdThemeBackdrop } from "../../libs/themeBackdrop";
 import GlassModal from "../ui/GlassModal";
 import { glowLine } from "../ui/glow";
@@ -63,7 +64,7 @@ import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { COLOURFUL, COLOURFUL_GROUPS, SYSTEM_LIGHT } from "../../theme/colors";
+import { COLOURFUL, COLOURFUL_GROUPS, MINIMAL_LIGHT, SYSTEM_LIGHT } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
@@ -231,8 +232,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // Play coins only (SillyCoin, StreamWich, PlayCoins), kept apart from the real wallet.
   { icon: "Coins", labelKey: "nav.playcoins", screen: ScreenNames.PlayCoins },
   // The third-party mini app store has its own storefront review pending.
-  { icon: "ArrowDownToLine", labelKey: "nav.converter", screen: ScreenNames.Converter, requiresAuth: true, storefrontHidden: true },
-  { icon: "FolderInput", labelKey: "nav.migrate", screen: ScreenNames.Migrate, storefrontHidden: true },
+  { icon: "ArrowDownToLine", labelKey: "converter.import", screen: ScreenNames.Converter, requiresAuth: true, storefrontHidden: true },
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare, storefrontHidden: true },
   { icon: "Map", labelKey: "nav.guide", screen: ScreenNames.Guide },
   { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
@@ -250,6 +250,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "CalendarDays", labelKey: "planned.title", screen: ScreenNames.Planned, requiresAuth: true, searchOnly: true },
   { icon: "Tv", labelKey: "liveStudio.title", screen: ScreenNames.LiveStudio, requiresAuth: true, searchOnly: true },
   { icon: "ScanLine", labelKey: "botCheckPage.title", screen: ScreenNames.BotCheck, searchOnly: true },
+  { icon: "Users", labelKey: "meetPeople.title", screen: ScreenNames.MeetPeople, searchOnly: true },
   { icon: "ChartColumn", labelKey: "launchpad.title", screen: ScreenNames.Launchpad, storefrontHidden: true, searchOnly: true },
 ];
 
@@ -276,11 +277,11 @@ const ICON_KEYS: Record<string, string> = {
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
   "ads.advertiseTitle": "ads", "nav.ads": "ads", "nav.tv": "tv", "nav.music": "audio", "network.friends": "accounts", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary",
   "nav.wallet": "buy", "creatorPacks.title": "images", "nav.affiliate": "subscriptions",
-  "nav.creators": "subscriptions", "nav.agents": "assistant", "nav.converter": "videos",
-  "nav.migrate": "bridge", "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",
+  "nav.creators": "subscriptions", "nav.agents": "assistant", "converter.import": "videos",
+  "nav.guide": "pinned", "nav.connectAi": "command", "nav.docs": "posts",
   "nav.blog": "email", "nav.premium": "boost", "nav.pricing": "buy",
   "top100.title": "trophy", "work.myBounties": "bounties", "buyCoins.title": "buy", "publicChat.title": "messages",
-  "planned.title": "events", "liveStudio.title": "live", "launchpad.title": "buy", "botCheckPage.title": "botcheck",
+  "planned.title": "events", "liveStudio.title": "live", "launchpad.title": "buy", "botCheckPage.title": "botcheck", "meetPeople.title": "communities",
 };
 
 /** What the themes layer hands us; null for system/minimal (dark glass). */
@@ -354,6 +355,8 @@ interface TileProps {
   onLongPress?: () => void;
   /** Colourful: the tile's group colour (theme/colors COLOURFUL_GROUPS). */
   tint?: string;
+  /** Minimal: a line icon in a cell of the hairline grid, no box of its own. */
+  line?: boolean;
 }
 
 
@@ -422,7 +425,21 @@ function TileIcon({ iconUrl, icon, big, colour, filtered }: Pick<TileProps, "ico
   );
 }
 
-const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
+/** The hairlines round and between the tiles; they hold still while a tile is dragged. */
+function GridLines({ rows, columns, light }: { rows: number; columns: number; light: boolean }) {
+  const borderColor = light ? "hsla(0, 0%, 0%, 0.14)" : "rgba(255, 255, 255, 0.15)";
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderTopWidth: 1, borderLeftWidth: 1, borderColor }]}>
+      {Array.from({ length: rows }, (_, row) => (
+        <View key={row} style={{ flex: 1, flexDirection: "row", borderBottomWidth: 1, borderColor }}>
+          {Array.from({ length: columns }, (__, column) => <View key={column} style={{ flex: 1, borderRightWidth: 1, borderColor }} />)}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint, line }) => {
   // Frosted sheet: no outlines, a soft fill, the accent when on.
   const frostFill = React.useContext(MenuFrostAccent);
   const glyphColor = iconColor ?? (hud
@@ -457,6 +474,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
           shadowRadius: active ? 12 : 8,
           shadowOffset: { width: 0, height: active ? 0 : 4 },
         } : null,
+        line && [styles.tileLine, big ? styles.tileLineBig : styles.tileLineSmall, !active && !lifted && styles.tileLineIdle],
       ]}
     >
       {cfTile ? (
@@ -477,8 +495,8 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
           />
         </>
       ) : null}
-      <View style={[styles.tileIcon, big && styles.tileIconBig]}>
-        <TileIcon key={iconUrl} iconUrl={iconUrl} icon={icon} big={big} colour={cfTile ? "#ffffff" : glyphColor} filtered={!!cfTile} />
+      <View style={[styles.tileIcon, big && styles.tileIconBig, line && styles.tileIconLine]}>
+        <TileIcon key={iconUrl} iconUrl={iconUrl} icon={icon} big={big && !line} colour={cfTile ? "#ffffff" : glyphColor} filtered={!!cfTile} />
         {badgeCount > 0 && (
           <View className="dark-surface" style={{ position: "absolute", top: -3, right: -5, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: "#ffffff", fontSize: 10, fontWeight: "700" }}>
@@ -495,6 +513,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         numberOfLines={label.includes(" ") ? 2 : 1}
         adjustsFontSizeToFit
         minimumFontScale={0.87}
+        maxFontSizeMultiplier={line ? MENU_TEXT_MAX_SCALE : undefined}
       >
         {label}
       </Text>
@@ -600,8 +619,9 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   square: boolean;
   surface: any;
 }) {
-  const themeChoice = useAppTheme().themeChoice;
-  const colourful = themeChoice === COLOURFUL;
+  const { themeChoice, isLight } = useAppTheme();
+  // Colourful and Minimal: an icon over each word.
+  const iconTabs = themeChoice === COLOURFUL || themeChoice === "minimal" || themeChoice === MINIMAL_LIGHT;
   // System (dark and light): the lit word gets a thin underline on the bar's
   // bottom edge, like the profile tabs, instead of the glass pill.
   const beam = themeChoice === "system" || themeChoice === SYSTEM_LIGHT;
@@ -667,7 +687,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
       } : undefined}
       style={[
         styles.tabButton,
-        colourful && styles.categoryButton,
+        iconTabs && styles.categoryButton,
         starFirst && i === 0 && styles.tabButtonStar,
         rearranging && i === index && !lifted && styles.tabButtonHeld,
         lifted && styles.tabButtonLifted,
@@ -676,12 +696,13 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
     >
       {starFirst && i === 0
         ? <Icon name="Star" size={16} color={i === index ? "#FFFFFF" : "#A1A1AA"} fill={i === index ? "#FFFFFF" : "none"} />
-        : colourful ? (
+        : iconTabs ? (
           <>
             {id === "riftn" ? (
               <Image
                 source={require("../../assets/web-icons/dehub-mark.png")}
                 style={[styles.categoryMark, i !== index && styles.categoryMarkIdle]}
+                tintColor={isLight ? "hsla(0, 0%, 0%, 1)" : undefined}
                 contentFit="contain"
                 accessible={false}
               />
@@ -711,7 +732,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
         const i = ids.indexOf(id);
         if (i < 0) return null;
         return (
-          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={[styles.tabSlot, colourful && styles.categorySlot]}>
+          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={[styles.tabSlot, iconTabs && styles.categorySlot]}>
             {tab(id, i, reorder.draggingId === id)}
           </ReorderItem>
         );
@@ -813,7 +834,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // off-screen position instead of keeping the size from app start.
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const SHEET_HEIGHT = screenHeight * SHEET_HEIGHT_RATIO;
-  const tileWidth = Math.floor((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
+  // Minimal: line icons in one grid of hairlines, no gaps between the tiles.
+  const line = appTheme.isMinimal;
+  const gridGap = line ? 0 : GRID_GAP;
+  // Edge to edge without gaps; a hair less, so rounding never wraps the last tile.
+  const fit = (width: number) => (line ? width - 0.02 : Math.floor(width));
+  const tileWidth = fit((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - gridGap * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
 
   // Current route name, so the matching tile highlights like the web menu.
   // Tab screens live nested under Root — descend into it to find them.
@@ -934,6 +960,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     return () => sub.remove();
   }, [visible, onClose]);
 
+  // A tapped notification or link closes the menu before its page opens.
+  useEffect(() => (visible ? registerNavigationOverlay(onClose) : undefined), [visible, onClose]);
+
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
   }));
@@ -1044,9 +1073,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // Immersive keeps the field open above the tabs, like the Scroller menu.
   const searchOnTop = themeName === "immersive";
   const bigTiles = grouped && menuLayout !== "sections";
-  const bigTileWidth = Math.floor((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - GRID_GAP * (BIG_COLUMNS - 1)) / BIG_COLUMNS);
+  const bigTileWidth = fit((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - gridGap * (BIG_COLUMNS - 1)) / BIG_COLUMNS);
   // The open folder's panel has its own 12px padding and 1px border each side.
-  const panelTileWidth = Math.floor((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - 26 - GRID_GAP * (BIG_COLUMNS - 1)) / BIG_COLUMNS);
+  const panelTileWidth = fit((screenWidth - SHEET_BORDER_X - GRID_PADDING * 2 - 26 - gridGap * (BIG_COLUMNS - 1)) / BIG_COLUMNS);
   // Rows a drag can rearrange: the tab on show, or Folders' Main grid. The
   // Sections layout is several grids, so it holds still.
   const reorderPool = useMemo(() => {
@@ -1116,8 +1145,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const flipLive = useRef({ tabIndex, heldTab, menuGroups });
   flipLive.current = { tabIndex, heldTab, menuGroups };
   const slotRect = useCallback((i: number) => ({
-    x: (i % BIG_COLUMNS) * (bigTileWidth + GRID_GAP),
-    y: Math.floor(i / BIG_COLUMNS) * (BIG_TILE_HEIGHT + GRID_GAP),
+    x: (i % BIG_COLUMNS) * (bigTileWidth + gridGap),
+    y: Math.floor(i / BIG_COLUMNS) * (BIG_TILE_HEIGHT + gridGap),
     w: bigTileWidth,
     h: BIG_TILE_HEIGHT,
   }), [bigTileWidth]);
@@ -1273,14 +1302,14 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     const o = gridOrigin.value;
     if (!o) return -1;
     const top = o.y - (dragScroll.value - o.scroll);
-    const col = Math.max(0, Math.min(BIG_COLUMNS - 1, Math.floor((dragX.value - o.x + GRID_GAP / 2) / (bigTileWidth + GRID_GAP))));
-    const row = Math.max(0, Math.floor((dragY.value - top + GRID_GAP / 2) / (BIG_TILE_HEIGHT + GRID_GAP)));
+    const col = Math.max(0, Math.min(BIG_COLUMNS - 1, Math.floor((dragX.value - o.x + gridGap / 2) / (bigTileWidth + gridGap))));
+    const row = Math.max(0, Math.floor((dragY.value - top + gridGap / 2) / (BIG_TILE_HEIGHT + gridGap)));
     return Math.min(row * BIG_COLUMNS + col, carryCount.value);
   }, (slot, prev) => {
     if (slot < 0 || slot === prev) return;
     carryDrop.value = {
-      x: (slot % BIG_COLUMNS) * (bigTileWidth + GRID_GAP),
-      y: Math.floor(slot / BIG_COLUMNS) * (BIG_TILE_HEIGHT + GRID_GAP),
+      x: (slot % BIG_COLUMNS) * (bigTileWidth + gridGap),
+      y: Math.floor(slot / BIG_COLUMNS) * (BIG_TILE_HEIGHT + gridGap),
       w: bigTileWidth,
       h: BIG_TILE_HEIGHT,
     };
@@ -1503,6 +1532,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const colourful = appTheme.themeChoice === COLOURFUL;
   // Colourful draws Wallet with the wallet artwork (the default key is a bag).
   const iconUrlFor = (labelKey: string) => {
+    if (line) return undefined;
     const key = colourful && labelKey === "nav.wallet" ? "wallet" : ICON_KEYS[labelKey];
     return key ? themeIconUrl(themeName, key) : undefined;
   };
@@ -1514,7 +1544,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     return () => clearTimeout(timer);
     // iconUrlFor only depends on the theme.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, themeName, colourful]);
+  }, [visible, themeName, colourful, line]);
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
     const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
@@ -1556,6 +1586,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         skin={skin}
         hud={hud}
         square={square}
+        line={line}
       />
     );
   };
@@ -1598,11 +1629,18 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         skin={skin}
         hud={hud}
         square={square}
+        line={line}
       />
     );
   };
 
   const hairline = skin?.card?.borderColor ?? "rgba(255, 255, 255, 0.10)";
+  const tileGrid = (tiles: React.ReactElement[], columns = BIG_COLUMNS) => (
+    <View style={[styles.grid, line && styles.gridLine]}>
+      {tiles}
+      {line && tiles.length > 0 && <GridLines rows={Math.ceil(tiles.length / columns)} columns={columns} light={appTheme.isLight} />}
+    </View>
+  );
   // The tab a held tile was carried to: its tiles, with a gap where the finger
   // is; the tiles glide aside as the gap moves.
   const carryPage = (group: MenuGroup<DrawerItem>) => {
@@ -1615,19 +1653,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         style={[styles.carryGap, { width: bigTileWidth, height: BIG_TILE_HEIGHT, borderColor: hairline }, square && styles.square]}
       />
     ));
-    return <View style={styles.grid}>{tiles}</View>;
+    return tileGrid(tiles);
   };
   // A tab page that isn't being rearranged: the very same tiles as the drag
   // grid, so changing tab never takes the icons down and loads them again.
   const restGrid = (group: MenuGroup<DrawerItem>) => (
-    <View style={styles.grid}>
-      {(group.id === "favorites" ? group.items : sortGroup(group)).map((item) => renderItem(item, true, false))}
-    </View>
+    tileGrid((group.id === "favorites" ? group.items : sortGroup(group)).map((item) => renderItem(item, true, false)))
   );
   const dragGrid = (big: boolean) => (
-    <View style={styles.grid}>
-      {menuReorder.order.map((id) => itemsById.get(id)).filter((item): item is DrawerItem => !!item).map((item) => renderItem(item, big))}
-    </View>
+    tileGrid(menuReorder.order.map((id) => itemsById.get(id)).filter((item): item is DrawerItem => !!item).map((item) => renderItem(item, big)), big ? BIG_COLUMNS : GRID_COLUMNS)
   );
   // The gear in the footer opens Move a shortcut and Reset (every tile and
   // tab back in place), so nothing floats under the tiles.
@@ -1646,7 +1680,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // Every tab as tall as the longest, so the sheet holds still between them.
   const longestGroup = Math.max(0, ...menuGroups.map((group) => group.items.length));
   const tabRows = Math.ceil(longestGroup / BIG_COLUMNS);
-  const tabsMinHeight = tabRows * BIG_TILE_HEIGHT + Math.max(0, tabRows - 1) * GRID_GAP;
+  const tabsMinHeight = tabRows * BIG_TILE_HEIGHT + Math.max(0, tabRows - 1) * gridGap;
 
   const menuTabs = (
     <MenuTabs
@@ -1780,6 +1814,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   activeAddress={user.walletAddress || user.address}
                   ringColor={skin?.page ?? "#0B0B0E"}
                   square={square}
+                  line={line}
                   onPicked={onClose}
                 />
               </View>
@@ -1807,8 +1842,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               accessibilityLabel={t("sidebar.searchMenu")}
               onPress={() => setSearchOpen(true)}
               activeOpacity={0.7}
-              style={[styles.searchButton, square && styles.square, searchField.surface, frostFills ? { borderWidth: 0, backgroundColor: frostFills.idle } : null]}
+              style={[styles.searchButton, square && styles.square, searchField.surface, frostFills ? { borderWidth: 0, backgroundColor: frostFills.idle } : null, line && styles.chipClear]}
             >
+              {/* The fill sits inside, so the button matches the tabs bar beside it. */}
+              {line && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.chipFill]} />}
               <Icon name="Search" size={18} color="#D4D4D8" />
             </TouchableOpacity>
             {menuTabs}
@@ -1877,15 +1914,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <Text style={styles.sectionTitle}>{t(group.labelKey, group.fallback)}</Text>
                   <Text style={styles.sectionCount}>{group.items.length}</Text>
                 </View>
-                <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, tileWidth, false))}</View>
+                {tileGrid(sortGroup(group).map((item) => renderPlain(item, tileWidth, false)), GRID_COLUMNS)}
                 {moneyExtra(group.id)}
               </View>
             ))
           ) : menuLayout === "folders" ? (
             <>
               {dragGrid(true)}
-              <View style={[styles.grid, { marginTop: GRID_GAP }]}>
-                {menuGroups.slice(1).map((group) => {
+              <View style={{ marginTop: GRID_GAP }}>
+                {tileGrid(menuGroups.slice(1).map((group) => {
                   const isOpen = openFolder === group.id;
                   return (
                     <TouchableOpacity
@@ -1903,6 +1940,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                         isOpen && styles.tileActive,
                         isOpen && skin?.stripActive,
                         square && styles.square,
+                        line && styles.tileLine,
+                        line && !isOpen && styles.tileLineIdle,
                       ]}
                     >
                       <View style={[styles.folderIcons, square && styles.square]}>
@@ -1917,7 +1956,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                       <Text style={styles.folderCount}>{group.items.length}</Text>
                     </TouchableOpacity>
                   );
-                })}
+                }), GRID_COLUMNS)}
               </View>
               {(() => {
                 const open = menuGroups.find((group) => group.id === openFolder);
@@ -1925,7 +1964,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                 return (
                   <View style={[styles.folderPanel, square && styles.square, { borderColor: hairline }]}>
                     <Text style={styles.folderPanelTitle}>{t(open.labelKey, open.fallback)}</Text>
-                    <View style={styles.grid}>{sortGroup(open).map((item) => renderPlain(item, panelTileWidth, true))}</View>
+                    {tileGrid(sortGroup(open).map((item) => renderPlain(item, panelTileWidth, true)))}
                     {moneyExtra(open.id)}
                   </View>
                 );
@@ -2652,6 +2691,15 @@ const styles = StyleSheet.create({
     paddingBottom: 11,
     minHeight: BIG_TILE_HEIGHT,
   },
+  chipClear: { backgroundColor: "transparent", borderWidth: 0 },
+  chipFill: { backgroundColor: "rgba(255, 255, 255, 0.06)", borderWidth: 1, borderColor: "rgba(255, 255, 255, 0.10)" },
+  gridLine: { gap: 0 },
+  tileLine: { borderWidth: 0, borderRadius: 0, shadowOpacity: 0, elevation: 0 },
+  tileLineIdle: { backgroundColor: "transparent" },
+  // The icon and a one-line name sit in the middle; a second line uses the room below.
+  tileLineBig: { gap: 10, paddingTop: 23, paddingBottom: 6 },
+  tileLineSmall: { paddingTop: 18, paddingBottom: 2 },
+  tileIconLine: { width: 28, height: 28 },
   tileIconBig: {
     width: BIG_ICON_SIZE,
     height: BIG_ICON_SIZE,

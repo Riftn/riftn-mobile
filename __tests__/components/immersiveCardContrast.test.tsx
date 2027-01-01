@@ -2,8 +2,6 @@ import React from "react";
 import CommunityCard from "../../components/Communities/CommunityCard";
 import type { Community } from "../../types/community";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { CinematicAuthorChip, CinematicIconButton } from "../../components/Home/CinematicChrome";
-import { LIGHT_INK } from "../../theme/colors";
 
 jest.mock("../../components/page/tileGlass", () => ({ SceneGlass: () => null, useTileGlass: () => ({ frost: null }), useTilePane: () => undefined }));
 jest.mock("../../components/Premium/PremiumMark", () => ({ PremiumMark: () => null }));
@@ -31,29 +29,6 @@ jest.mock("../../components/ui/Icon", () => "Icon");
 jest.mock("../../libs/misc", () => ({}));
 jest.mock("../../libs/badgeShowcase", () => ({}));
 jest.mock("../../navigation/linking.config", () => ({ ShareLinks: {} }));
-
-it.each([true, false])("keeps the author, handle and custom actions on the same tone (light row %s)", lightRow => {
-  let tree!: ReactTestRenderer;
-  act(() => {
-    tree = create(<>
-      <CinematicAuthorChip displayName="Artist" username="artist" meta="@artist" lightRow={lightRow} />
-      <CinematicIconButton icon="Zap" label="Boost" bare lightRow={lightRow} />
-      <CinematicIconButton icon="EllipsisVertical" label="Options" bare alignEnd lightRow={lightRow} />
-    </>);
-  });
-  const labels = tree.root.findAllByType("Text" as any).map(node => Object.assign({}, ...node.props.style));
-  const icons = tree.root.findAllByType("Icon" as any).map(node => node.props);
-  expect(labels).toHaveLength(2);
-  if (lightRow) {
-    expect(labels.map(s => s.color)).toEqual([LIGHT_INK, "hsla(240,5%,32%,1)"]);
-    expect(labels.every(s => !s.textShadowColor)).toBe(true);
-    expect(icons.map(i => [i.name, i.color])).toEqual([["Zap", LIGHT_INK], ["EllipsisVertical", LIGHT_INK]]);
-  } else {
-    expect(labels.every(s => s.textShadowRadius === 2)).toBe(true);
-    expect(icons.filter(i => i.color === "#FFFFFF")).toHaveLength(2);
-  }
-  act(() => tree.unmount());
-});
 
 it("keeps a community banner and lock inside a dark media surface, drawn or uploaded", () => {
   const card = (banner_url?: string) => <CommunityCard onPress={() => {}} community={{

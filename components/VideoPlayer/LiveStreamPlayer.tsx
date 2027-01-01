@@ -63,8 +63,10 @@ import { useTipAnimations, type GiftMeta } from "../../hooks/useTipAnimations";
 import { useReactions } from "../../hooks/useReactions";
 import { useEngagementWeight } from "../../hooks/useEngagementWeight";
 import type { ReactionType } from "../LiveProducer/ReactionOverlay";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 import { LIVE_HOLD_REACTIONS, STRIP_TO_POST_REACTION } from "../../libs/live-reaction-picker";
 import { useWebSocket } from "../../context/WebSocketContext";
+import { greetedArrivals } from "../../libs/whale";
 import { acquireStreamViewer, holdStreamSeat } from '../../libs/stream-presence';
 import {
   LivestreamEvents,
@@ -108,6 +110,7 @@ import { appendReaction, capChatRows, confirmChatTip, isAnonymousTip, tipChatSen
 import { chatLineFor } from "../../libs/live-chat-line";
 import { duoChoices } from "../../libs/live-duo";
 import LiveDuoPicker from "../LiveViewer/duo/LiveDuoPicker";
+import LiveTypingLine from "../LiveViewer/LiveTypingLine";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -926,7 +929,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (joinStreamSentKeyRef.current === key) return;
       try {
         const previousPresence = releasePresenceRef.current;
-        releasePresenceRef.current = acquireStreamViewer(socketEmitAuthed, isCoreConnected, connectedGenRef.current, s);
+        releasePresenceRef.current = acquireStreamViewer(socketEmitAuthed, isCoreConnected, connectedGenRef.current, s, !roomPreview);
         previousPresence?.();
         joinStreamSentKeyRef.current = key;
         didJoinRef.current = true;
@@ -1172,6 +1175,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         meta: {
           username: userRef?.username || data?.username,
           avatarImageUrl: userRef?.avatarImageUrl,
+          ...(data?.arrival === true ? { arrival: true } : {}),
         },
       });
     });
@@ -2750,7 +2754,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // sent minutes earlier. Each reconnect also sends a LEFT first, so a LEFT
     // must not clear the slot either, or every network blip shows the same
     // viewer joining again.
+    // A whale is the exception: `arrival` means they opened the live just now,
+    // so that line stands in for whatever was recorded while it played in a feed.
     const arrivals = new Set<string>();
+    const greeted = greetedArrivals(activities);
     const moments = activities.filter((a) => {
       if (a.status === StreamActivityType.MESSAGE) return false;
       // The reply box already says the stream ended.
@@ -2758,6 +2765,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (a.status !== StreamActivityType.JOINED) return true;
       const who = (a.address || a.user?.address || a.user?.username || a.meta?.username || "").toLowerCase();
       if (!who) return true;
+      if (greeted.has(who)) return greeted.get(who) === a;
       if (arrivals.has(who)) return false;
       arrivals.add(who);
       return true;
@@ -2976,7 +2984,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       });
     }
     const heldReactions = held && canInteract
-      ? LIVE_HOLD_REACTIONS.map((emoji) => ({
+      ? recentFirst(LIVE_HOLD_REACTIONS).map((emoji) => ({
           key: emoji,
           emoji,
           selected: !!me && (heldMessage?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me),
@@ -3008,7 +3016,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         layout={held?.layout ?? null}
         onClose={close}
         reactions={heldReactions}
-        onReaction={handleHeldReaction}
+        onReaction={(emoji) => { pushRecent(emoji); handleHeldReaction(emoji); }}
         tiles={holdTiles}
         summary={heldSummary}
         onMore={heldReactions ? () => {
@@ -3111,6 +3119,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
       <View pointerEvents="box-none" onLayout={({ nativeEvent }) => setBarHeight(nativeEvent.layout.height)}>
         {isLiveEffective && rewardsQuery.data?.live && <StreamChatRewards summary={rewardsQuery.data} />}
+        {isLiveEffective ? <LiveTypingLine typers={liveChat.typingUsers} /> : null}
         {/* Say something, or do something: one row of it. */}
         <LiveViewerActionBar
           draftScope={chatRoomId ? `stream:${chatRoomId}:composer` : null}
@@ -3123,6 +3132,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           isScheduled={isScheduledEffective}
           onSendMessage={handleSendMessage}
           onSendGif={handleSendGif}
+          onTyping={liveChat.setTyping}
           replyingTo={replyingTo}
           onCancelReply={() => setReplyingTo(null)}
           editing={editingLine}

@@ -5,14 +5,13 @@
  * world; the rarer the card, the stronger its edge in the theme's accent.
  * Twin of riftn-web src/components/app/cards-game/TradingCard.tsx.
  */
-import React, { memo, useState } from "react";
+import React, { memo } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useAppTheme } from "../../context/ThemeContext";
-import Icon from "../ui/Icon";
+import { FractionArt } from "../Fractions/FractionTile";
 import { CoAuthorFace } from "../common/CoAuthorBits";
 import { fractionImageFor, firstFeedImage } from "../../libs/fractionThumb";
 import { formatCount } from "../../libs/format-count";
@@ -63,9 +62,7 @@ interface Props {
 const TradingCard: React.FC<Props> = ({ tokenId, title, imageUrl, imageUrls, postType, creator, rarity, out, count, missing, selected, compact }) => {
   const { t } = useTranslation();
   const { accent } = useAppTheme();
-  const [failed, setFailed] = useState(false);
   const cover = fractionImageFor({ tokenId, imageUrl, imageUrls }, 400) || imageUrl || firstFeedImage(tokenId, postType, 400);
-  const src = !failed && cover ? cover : null;
   const name = (title || "").trim() || t("fractions.postNumber", { id: tokenId });
   const edge = rarity ? EDGE[rarity] : 0;
   const [r, g, b] = accent;
@@ -85,14 +82,8 @@ const TradingCard: React.FC<Props> = ({ tokenId, title, imageUrl, imageUrls, pos
         missing && styles.missing,
       ]}
     >
-      {src ? (
-        <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(true)} />
-      ) : (
-        // Text and audio posts: a quiet glyph, the title reads at the bottom.
-        <View style={styles.textCard}>
-          <Icon name={/audio/.test(postType || "") ? "Music" : "AlignLeft"} size={compact ? 18 : 26} color="rgba(255,255,255,0.28)" />
-        </View>
-      )}
+      {/* The same picture as in Fractions: a post without one shows its words. */}
+      <FractionArt tokenId={tokenId} title={title} imageUrl={cover} postType={postType} compact={compact} />
       <View style={styles.top}>
         {missing ? <View /> : (
         <View style={[styles.chip, styles.rarityChip]}>
@@ -136,7 +127,6 @@ const TradingCard: React.FC<Props> = ({ tokenId, title, imageUrl, imageUrls, pos
 const styles = StyleSheet.create({
   card: { width: "100%", aspectRatio: 5 / 7, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(0,0,0,1)" },
   missing: { opacity: 0.4 },
-  textCard: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingBottom: 40, backgroundColor: "rgba(39,39,42,1)" },
   top: { position: "absolute", top: 6, left: 6, right: 6, flexDirection: "row", justifyContent: "space-between", gap: 4 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 6, backgroundColor: "rgba(0,0,0,0.6)" },
   rarityChip: { flexShrink: 1, minWidth: 0 },

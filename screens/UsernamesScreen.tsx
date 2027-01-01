@@ -46,7 +46,6 @@ import { PageEmpty, PageTabs, PaneRow, useSideGap } from "../components/page/Pag
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { UsernameExamples } from '../components/Usernames/UsernameExamples';
 import { useBrowseUsernames, USERNAME_SORTS } from "../hooks/useUsernameMarket";
 import type { UsernameListing, UsernameSort } from "../services/username-market.service";
 import { PersonName } from "../components/common/PersonName";
@@ -382,11 +381,6 @@ export function UsernamesBody({
                   onRefresh={refetch}
                   tintColor={theme.colors.accent}
                 />
-              }
-              ListFooterComponent={
-                !search && !debouncedSearch && !initialHandle && !band && sort === "newest"
-                  ? <UsernameExamples query={query} />
-                  : null
               }
               ListEmptyComponent={
                 <PageEmpty

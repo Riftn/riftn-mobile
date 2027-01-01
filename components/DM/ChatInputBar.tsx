@@ -76,6 +76,7 @@ import type { StudioResult } from "../Upload/PhotoStudio";
 import type { StudioEdits } from "../Upload/studioPaint";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
+import { afterLateCommit, type SentText } from "../../libs/late-commit";
 import { CF_ME, ColourfulComposerFrame, GradientFill, useColourful } from "./ColourfulChat";
 
 // The post composer's photo editor (crop, looks, adjust, draw, text). Skia,
@@ -438,7 +439,14 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
 
   const mentions = useMentions(text, handleTextChange);
 
-  const handleInputChange = (next: string) => {
+  const handleInputChange = (typed: string) => {
+    const kept = afterLateCommit(sentText.current, typed);
+    if (kept === "") {
+      setOrdinaryText("");
+      inputRef.current?.clear();
+      return;
+    }
+    const next = kept ?? typed;
     const gif = editingMessage ? null : pastedGif(text, next);
     if (!gif) { mentions.handleChangeText(next); return; }
     // The words already typed stay as they are; the GIF goes above them.
@@ -472,6 +480,8 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
 
 
   const sendInFlight = useRef(false);
+  // The message that just left, in case the keyboard reports it once more.
+  const sentText = useRef<SentText | null>(null);
   // A plain line (no attachment, tip, reply or edit) goes to the send queue,
   // which keeps the order, so the next one need not wait for the server to
   // confirm it. Sending held the box until then, and a second message typed
@@ -553,12 +563,14 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
     // Allow sending if there's text OR if a tip is attached (tip-only send)
     if (!trimmed && !tipAmount) return;
     if (!editingMessage) {
+      sentText.current = { text, at: Date.now() };
       setOrdinaryText('');
       inputRef.current?.clear();
     }
     let sent = false;
     try { sent = await onSendText(trimmed); } catch { sent = false; }
     if (!sent) {
+      sentText.current = null;
       if (!editingMessage) setOrdinaryText(current => current.trim() ? current : text);
       return;
     }

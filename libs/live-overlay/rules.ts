@@ -42,6 +42,8 @@ export const WHEEL_SPIN_MS = 5000;
 export interface RuleTrigger {
   type: RuleTriggerType;
   minAmount?: number;
+  /** Missing = no limit. */
+  maxAmount?: number;
   command?: string;
   keyword?: string;
 }
@@ -91,7 +93,7 @@ export function blankAction(type: RuleActionType): RuleAction {
   }
 }
 
-export const RULE_PRESETS = ['blank', 'readChat', 'bigTip', 'thankFollowers', 'command'] as const;
+export const RULE_PRESETS = ['blank', 'tipReply', 'readChat', 'bigTip', 'thankFollowers', 'command'] as const;
 export type RulePreset = (typeof RULE_PRESETS)[number];
 
 /**
@@ -125,6 +127,8 @@ export function presetRule(
         userCooldownSec: 30,
         actions: [{ type: 'say', text: text.say ?? '{name}: {message}' }],
       };
+    case 'tipReply':
+      return { ...base, trigger: { type: 'tip', minAmount: 100, maxAmount: 500 }, actions: [{ type: 'chat', text: text.chat ?? '{name}' }] };
     case 'bigTip':
       return {
         ...base,

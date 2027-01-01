@@ -28,6 +28,7 @@ import { resolveChatGif, gifCaption } from "../../libs/chat-gif";
 import type { LiveChatMessageData } from "../../services/livechat.service";
 import { uploadLiveChatVoice } from "../../services/livechat.service";
 import { toastError, toastInfo } from "../../libs/toast";
+import { afterLateCommit, type SentText } from "../../libs/late-commit";
 import { aiConsentDeclinedMessage, ensureAiConsent, hasAiConsent } from "../../libs/ai-consent";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../Comments/VoiceNoteRecorder";
 import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
@@ -236,6 +237,8 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   const canSubmit = (!!text.trim() || !!attachmentUri || !!gifUrl) && !attachmentBusy;
   const sendDisabled = isBanned || !canSend || !connected || !canSubmit || cooldown || isOverLimit || enhancing;
   const sendInFlight = useRef(false);
+  // The message that just left, in case the keyboard reports it once more.
+  const sentText = useRef<SentText | null>(null);
   const handleSend = useCallback(async () => {
     const trimmed = text.trim();
     // A picture on its own is a message; only a wholly empty composer is not.
@@ -261,6 +264,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     // until it is confirmed.
     const typed = text;
     if (!editingMessage) {
+      sentText.current = { text: typed, at: Date.now() };
       setText("");
       inputRef.current?.clear();
     }
@@ -268,6 +272,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     try { sent = await onSend(trimmed, replyingTo?._id); } catch { sent = false; } finally { sendInFlight.current = false; }
     if (!sent) {
       // Put the words back unless something new has been typed since.
+      sentText.current = null;
       if (!editingMessage) setText((current) => (current.trim() ? current : typed));
       return;
     }
@@ -328,13 +333,20 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   }, [text, enhancing, setText]);
 
   const handleChangeText = useCallback(
-    (val: string) => {
+    (typed: string) => {
+      const kept = afterLateCommit(sentText.current, typed);
+      if (kept === "") {
+        setText("");
+        inputRef.current?.clear();
+        return;
+      }
+      const val = kept ?? typed;
       const gif = onSendGif && !editingMessage ? pastedGif(text, val) : null;
       if (gif) { setGifUrl(gif); return; }
       mentions.handleChangeText(val);
       if (val.length > 0) onTyping(true);
     },
-    [mentions, onTyping, onSendGif, editingMessage, text],
+    [mentions, onTyping, onSendGif, editingMessage, text, setText],
   );
 
   const disabled = isBanned || !canSend || !connected;

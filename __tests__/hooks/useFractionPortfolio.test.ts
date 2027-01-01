@@ -60,6 +60,9 @@ jest.mock("../../services/supabase", () => ({
   },
 }));
 
+const mockBinder = jest.fn();
+jest.mock("../../services/cards.service", () => ({ cardsApi: { binder: (...args: any[]) => mockBinder(...args) } }));
+
 jest.mock("../../services/ethers.service", () => ({
   ethersService: { getProvider: () => ({}) },
 }));
@@ -112,8 +115,9 @@ const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockCollected.mockReset();
-  mockEditions.mockReset();
+  mockEditions.mockReset().mockResolvedValue({ items: {} });
   mockDeletedPosts.mockReset().mockResolvedValue({ items: [] });
+  mockBinder.mockReset().mockRejectedValue(new Error("offline"));
   mockFetch.mockReset();
   mockFetch.mockResolvedValue({ status: 200 });
   mockBalanceOf.mockReset();
@@ -138,6 +142,15 @@ describe("useFractionPortfolio", () => {
     expect(mockCollected).toHaveBeenCalledTimes(2);
     expect(mockCollected).toHaveBeenLastCalledWith(mockViewer, 8453, "next");
     expect(mockBalanceOf).toHaveBeenCalledTimes(2);
+  });
+
+  it("names a held post from your cards in one read, without asking for the post itself", async () => {
+    mockCollected.mockResolvedValue({ items: [asset], more: {} });
+    mockEditions.mockResolvedValue({ items: { 42: edition } });
+    mockBalanceOf.mockResolvedValue(bn(1000));
+    mockBinder.mockResolvedValue({ cards: [{ tokenId: "42", chainId: 8453, title: "World Cup", postType: "video" }] });
+    expect(await queryOptions(mockViewer, true, true).queryFn()).toMatchObject([{ tokenId: "42", title: "World Cup", postType: "video" }]);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("offers the fractions of a deleted post only while you hold all of them", async () => {
@@ -186,6 +199,13 @@ describe("useFractionPortfolio", () => {
     mockTables.trades = ok([row(7)]);
     mockBalanceOf.mockResolvedValue(bn(16));
     expect(await queryOptions(mockViewer, true, true).queryFn()).toMatchObject([{ tokenId: "7", balance: 16 }]);
+  });
+
+  it("leaves a gifted NFT copy to your NFTs", async () => {
+    mockTables.trades = ok([row(7), row(8)]);
+    mockEditions.mockResolvedValue({ items: { 7: { ...edition, supply: 111, creationKind: "nft" }, 8: edition } });
+    mockBalanceOf.mockResolvedValue(bn(1));
+    expect(await runQuery()).toMatchObject([{ tokenId: "8" }]);
   });
 
   it("isolates Mine from other accounts and ignores hidden inventory", async () => {

@@ -14,3 +14,11 @@ it('frees slots as the hour rolls over', () => {
   expect(takeAutoTranslateSlot(now + 30 * 60 * 1000)).toBe(false);
   expect(takeAutoTranslateSlot(now + 60 * 60 * 1000 + 1)).toBe(true);
 });
+
+it('counts chat lines apart from posts', () => {
+  __resetAutoTranslateBudget();
+  const now = Date.now();
+  for (let i = 0; i < AUTO_TRANSLATE_HOURLY_BUDGET; i++) takeAutoTranslateSlot(now);
+  expect(takeAutoTranslateSlot(now)).toBe(false);
+  expect(takeAutoTranslateSlot(now, true)).toBe(true);
+});

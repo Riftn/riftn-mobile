@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { proxy, subscribe } from "valtio";
+import type { CoverTest } from "../libs/cover-test";
+import type { BulkSender } from "../services/dm/bulk-reply";
 
 export type UploadJobStatus =
   | "queued"
@@ -54,6 +56,8 @@ export interface SerializedUploadPayload {
   videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; keep?: Array<[number, number]> };
   /** A see-through PNG of the creator's words, laid over the whole video by the server. */
   videoOverlayUri?: string;
+  /** Other covers and titles to try, sent once the post exists. */
+  coverTest?: CoverTest;
   /** Videos two to four of a video carousel (libs/video-set), each with its cover. */
   extraVideos?: Array<SerializedMedia & { thumbnailUri?: string | null }>;
   destruct?: number;
@@ -87,6 +91,8 @@ export interface SerializedUploadPayload {
    * the job so a board survives a queue that resumes after the app was killed.
    */
   shopListingIds?: string[];
+  /** Subscriber group chats that get the post's link once it is up, sent as this person. */
+  shareGroups?: { ids: string[]; me: BulkSender };
   playlistId?: string;
   /** The song's own words, saved once the post is up. */
   lyrics?: string;
@@ -115,7 +121,8 @@ export interface SerializedUploadPayload {
   /** A file from My Files the post hands out, free or for tokens. */
   postFile?: import("../services/post-files.service").PostFileDraft | null;
   /** Who may see it. Absent means everyone. */
-  visibility?: "followers" | "direct" | "self";
+  visibility?: "followers" | "direct" | "self" | "lists";
+  audience?: string[];
 }
 
 export interface MintParams {

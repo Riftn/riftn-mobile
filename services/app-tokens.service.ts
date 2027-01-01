@@ -128,12 +128,12 @@ export function sendAppTokens(input: {
 }
 
 /**
- * Tip a post, a comment, a Build request, a Public Chat line or a profile from
+ * Tip a post, a comment, a Build request or a comment under one, a Public Chat line or a profile from
  * the app balance. The server picks who is paid (post creator, comment author,
  * the request's poster, the line's writer); `to` only counts for a profile tip. Same `key` on a retry, so a tip is never paid twice.
  */
 export function tipWithAppTokens(input: {
-  tokenId?: string; commentId?: string; requestId?: string; chatMessageId?: string; to?: string; amount: string; key: string;
+  tokenId?: string; commentId?: string; requestId?: string; requestCommentId?: string; chatMessageId?: string; to?: string; amount: string; key: string;
   /** A live gift: what it plays and the line read out, if the API records it in the room. */
   selectedTier?: string; message?: string;
   /** The sender's own recording of that line, from uploadTipVoice. */
@@ -158,6 +158,11 @@ export interface RequestTips {
 
 export function getRequestTips(ids: string[], signedIn: boolean): Promise<{ needed: number; requests: Record<string, RequestTips> }> {
   return apiClient.fetch("/app-tokens/request-tips", { params: { ids: ids.join(",") }, isAuthRequired: signedIn, quiet: true });
+}
+
+/** What the comments under one Build request have received. Comments nobody tipped are left out. */
+export function getRequestCommentTips(request: string, signedIn: boolean): Promise<{ comments: Record<string, { total: number; mine: boolean }> }> {
+  return apiClient.fetch("/app-tokens/request-comment-tips", { params: { request }, isAuthRequired: signedIn, quiet: true });
 }
 
 export type TokenEntryKind = "community" | "event";

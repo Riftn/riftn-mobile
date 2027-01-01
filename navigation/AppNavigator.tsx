@@ -371,11 +371,11 @@ function AppNavigatorContent() {
         />
         <Stack.Screen
           name={ScreenNames.Converter}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/ConverterScreen#default', () => require("../screens/ConverterScreen").default), "/converter")}
+          getComponent={() => storefrontRoute(deferredScreen('../screens/BringContentScreen#QuickImport', () => require("../screens/BringContentScreen").QuickImport), "/converter")}
         />
         <Stack.Screen
           name={ScreenNames.Migrate}
-          getComponent={() => tokenRoute(deferredScreen('../screens/MigrateScreen#default', () => require("../screens/MigrateScreen").default), "/migrate-youtube")}
+          getComponent={() => tokenRoute(deferredScreen('../screens/BringContentScreen#FullMigration', () => require("../screens/BringContentScreen").FullMigration), "/migrate-youtube")}
         />
         <Stack.Screen
           name={ScreenNames.Glossary}
@@ -533,6 +533,11 @@ function AppNavigatorContent() {
         <Stack.Screen
           name={ScreenNames.BotCheck}
           getComponent={() => deferredScreen('../screens/BotCheckScreen#default', () => require("../screens/BotCheckScreen").default)}
+        />
+        {/* riftn.com/meet: swipe through new members and suggested people. */}
+        <Stack.Screen
+          name={ScreenNames.MeetPeople}
+          getComponent={() => deferredScreen('../screens/MeetPeopleScreen#default', () => require("../screens/MeetPeopleScreen").default)}
         />
         {/* riftn.com/nftmarket: the trader desk (rankings, live tape, sweep). */}
         <Stack.Screen
@@ -755,6 +760,10 @@ function AppNavigatorContent() {
           getComponent={() => deferredScreen(...COMMUNITY_DETAIL)}
         />
         <Stack.Screen
+          name={ScreenNames.ListInvite}
+          getComponent={() => deferredScreen('../screens/ListInviteScreen#default', () => require("../screens/ListInviteScreen").default)}
+        />
+        <Stack.Screen
           name={ScreenNames.CommunityInvite}
           getComponent={() => deferredScreen('../screens/CommunityInviteScreen#default', () => require("../screens/CommunityInviteScreen").default)}
         />
@@ -889,6 +898,10 @@ function AppNavigatorContent() {
         <Stack.Screen
           name={ScreenNames.RemixReactions}
           getComponent={() => deferredScreen(...REMIX_LIST)}
+        />
+        <Stack.Screen
+          name={ScreenNames.PostTest}
+          getComponent={() => deferredScreen('../screens/PostTestScreen#default', () => require("../screens/PostTestScreen").default)}
         />
         <Stack.Screen
           name={ScreenNames.RepostQuoteList}

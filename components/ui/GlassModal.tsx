@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalPage } from "../../theme/minimal";
 import { useYieldToWalletUnlock } from "../../hooks/useYieldToWalletUnlock";
-import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import DraggableSheet, { SheetScrollView } from "./DraggableSheet";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import SwipeBackBoundary from '../common/SwipeBackBoundary';
@@ -82,7 +82,7 @@ export interface GlassModalProps {
   opaque?: boolean;
 }
 
-function CardPanel({ offset, enabled, dragArea, onPullClose, ...props }: React.ComponentProps<typeof DraggableSheet>) {
+function CardPanel({ offset, enabled, dragArea, onPullClose, headerHeight, leaveTo, ...props }: React.ComponentProps<typeof DraggableSheet>) {
   return <Animated.View {...props} />;
 }
 
@@ -161,6 +161,9 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   const backdropOpacity = useSharedValue(slides ? 0 : 1);
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
   const panelH = useRef(0);
+  // The same for the drawing thread, where a pull sends the drawer off by itself.
+  const leaveTo = useSharedValue(0);
+  const pulledOut = useRef(false);
   const enterPending = useRef(slides);
   const phase = useRef<"idle" | "in" | "out">("idle");
   const scrollRef = useRef<ScrollView>(null);
@@ -192,11 +195,14 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   }, []);
   const dragClose = () => {
     if (!shownRef.current || !dismissible) return;
+    pulledOut.current = true;
     onClose();
     // A parent can keep the drawer open to confirm a discarded draft.
     if (restoreTimer.current) clearTimeout(restoreTimer.current);
     restoreTimer.current = setTimeout(() => {
-      if (shownRef.current) translateY.value = withSpring(0, SNAP_SPRING);
+      if (!shownRef.current) return;
+      pulledOut.current = false;
+      translateY.value = withSpring(0, SNAP_SPRING);
     }, 48);
   };
 
@@ -287,8 +293,13 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   if (shown && !mounted) setMounted(true);
   useEffect(() => {
     if (!slides) {
-      if (!shown) setMounted(false);
-      else rise();
+      if (!shown) {
+        // Left where the pull put it: it used to jump back up while it faded.
+        setMounted(false);
+        return;
+      }
+      rise();
+      pulledOut.current = false;
       translateY.value = 0;
       return;
     }
@@ -306,6 +317,8 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
     if (!mounted) return;
     enterPending.current = false;
     phase.current = "out";
+    const pulled = pulledOut.current;
+    pulledOut.current = false;
     const out = panelH.current || windowHeight;
     const finish = () => {
       exiting.delete(finish);
@@ -320,19 +333,32 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
     };
     exiting.add(finish);
     backdropOpacity.value = withTiming(0, { duration: MOTION.backdropOut });
-    translateY.value = withTiming(out, {
-      duration: MOTION.close, easing: Easing.out(Easing.quad),
-    }, (done) => {
-      if (done) runOnJS(finish)();
-    });
+    if (pulled) {
+      // Already on its way down: only what is left of the slide, or a drawer
+      // that is gone would hold the page back for another whole one.
+      runOnUI(() => {
+        "worklet";
+        const left = Math.max(0, Math.min(1, 1 - translateY.value / out));
+        translateY.value = withTiming(out, { duration: MOTION.close * left, easing: Easing.out(Easing.quad) }, (done) => {
+          if (done) runOnJS(finish)();
+        });
+      })();
+    } else {
+      translateY.value = withTiming(out, {
+        duration: MOTION.close, easing: Easing.out(Easing.quad),
+      }, (done) => {
+        if (done) runOnJS(finish)();
+      });
+    }
     return () => { exiting.delete(finish); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, slides]);
   const BackdropFade: React.ComponentType<any> = slides ? Animated.View : View;
   const KeyboardSpace: React.ComponentType<any> = Platform.OS === "android" ? Animated.View : KeyboardAvoidingView;
   const onPanelLayout = (e: { nativeEvent: { layout: { height: number } } }) => {
-    if (!slides) return;
     const h = e.nativeEvent.layout.height;
+    leaveTo.value = h;
+    if (!slides) return;
     panelH.current = h;
     if (enterPending.current && shownRef.current) {
       translateY.value = h;
@@ -452,6 +478,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
             {wrapPanel ? (
               <Panel
                 offset={translateY}
+                leaveTo={leaveTo}
                 enabled={shown && dismissible}
                 dragArea={dragArea}
                 headerHeight={headerHeight}

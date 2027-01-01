@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 jest.mock('../../services/translation.service', () => ({
+  hasTranslation: () => false,
   translateText: jest.fn(),
   getUserLanguage: () => 'en',
 }));

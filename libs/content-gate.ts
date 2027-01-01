@@ -1,3 +1,5 @@
+import { isPlanUnlocked } from "./unlocked-tokens";
+
 /**
  * Hold-gate resolution.
  * =====================
@@ -171,7 +173,7 @@ export function isSubscriberGated(
   canBypass: boolean,
 ): boolean {
   if (canBypass || !plans?.length) return false;
-  if (plans.some((p) => p.alreadySubscribed)) return false;
+  if (plans.some((p) => p.alreadySubscribed) || isPlanUnlocked(plans)) return false;
   return plans.some(isSubscriberPlanBuyable);
 }
 

@@ -1,8 +1,9 @@
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import Icon from "../ui/Icon";
 import { ReactionGlyph, RollingCount } from "../ChatReactions/ReactionArrival";
 import { useTranslation } from "react-i18next";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 
 /** Same quick row the web DM, public and community chats use. */
 export const DM_QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥", "🚀", "👀", "💯", "🙏", "🫡"] as const;
@@ -27,6 +28,7 @@ export const ReactionStrip: React.FC<{
   onMore?: () => void;
 }> = memo(({ reactions, myAddress, onPick, onMore }) => {
   const { t } = useTranslation();
+  const [quick] = useState(() => recentFirst(DM_QUICK_REACTIONS));
   return (
   <View style={{ flexDirection: "row", alignItems: "center", height: REACTION_STRIP_HEIGHT }}>
   <ScrollView
@@ -36,12 +38,12 @@ export const ReactionStrip: React.FC<{
     style={{ flex: 1, height: REACTION_STRIP_HEIGHT }}
     contentContainerStyle={{ alignItems: "center", paddingHorizontal: 6 }}
   >
-    {DM_QUICK_REACTIONS.map((emoji) => {
+    {quick.map((emoji) => {
       const mine = hasReacted(reactions, emoji, myAddress);
       return (
         <Pressable
           key={emoji}
-          onPress={() => onPick(emoji)}
+          onPress={() => { pushRecent(emoji); onPick(emoji); }}
           accessibilityRole="button"
           accessibilityLabel={emoji}
           accessibilityState={{ selected: mine }}

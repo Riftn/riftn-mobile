@@ -58,7 +58,7 @@ import { storage } from "../libs/storage";
 import { mirrorDurable, restoreDurable } from "../libs/durable-setting";
 import { bootRevealed } from "../libs/bootReveal";
 import { arrivalPlaying, useOwnAvatarTarget } from "../libs/signInHandoff";
-import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, TAB_BAR_REVEAL_ZONE, tabBarBottomPadding } from "./tabBarLayout";
+import { androidButtonStrip, TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, TAB_BAR_REVEAL_ZONE, tabBarBottomPadding } from "./tabBarLayout";
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../context/ThemeContext";
@@ -184,10 +184,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Blog", labelKey: "nav.blog", url: `${WEBSITE_LINK}/docs/blog` },
   { icon: "Briefcase", labelKey: "nav.careers", screen: ScreenNames.Careers },
   { icon: "Star", labelKey: "nav.creators", screen: ScreenNames.Creators },
-  { icon: "ArrowDownToLine", labelKey: "nav.converter", screen: ScreenNames.Converter },
-  // The converter's batch twin. Sits next to it because a creator who finds
-  // one wants the other: one link, or the whole back catalogue.
-  { icon: "FolderInput", labelKey: "nav.migrate", screen: ScreenNames.Migrate },
+  { icon: "ArrowDownToLine", labelKey: "converter.import", screen: ScreenNames.Converter },
   { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare },
   { icon: "Gamepad2", labelKey: "nav.arcade", screen: ScreenNames.Arcade },
@@ -993,6 +990,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   // buttons' strip, covers it while up and takes it along when it slides away.
   // A page that ends above the buttons brings a bar that starts there too.
   const lift = overKeys || !noEntrance ? insets.bottom : 0;
+  const buttonStrip = androidButtonStrip(lift, Platform.OS);
   // Christmas lights hang under the pill: keep them on the screen.
   const xmasLift = xmas && !edgeBar ? Math.max(0, 14 + TAB_BAR_DROP - bottomPadding - lift) : 0;
   const TAB_BAR_SLIDE = 110 + lift; // distance to push off-screen (matches web's 110%)
@@ -1146,6 +1144,15 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
     >
+      {/* Solid behind Android's back, home and recents while the bar is up.
+          Inside the bar's own layer, so it leaves and returns with it. */}
+      {buttonStrip > 0 && !edgeBar && (
+        <View
+          testID="android-button-strip"
+          pointerEvents="none"
+          style={[styles.buttonStrip, { height: buttonStrip, backgroundColor: isLight ? MEDIA_LIGHT_BAR : "#000" }]}
+        />
+      )}
       <Reanimated.View style={[styles.dock, entranceStyle]}>
       <Reanimated.View
         style={[
@@ -1392,6 +1399,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 8,
   },
+  // The wrapper hangs TAB_BAR_DROP below the screen: start at the screen's edge.
+  buttonStrip: { position: "absolute", left: 0, right: 0, bottom: TAB_BAR_DROP },
   xmasBox: { position: "absolute", left: 0, top: 0, bottom: 0, justifyContent: "center" },
   xmasPill: { height: TAB_BAR_PILL_HEIGHT },
   navContainer: {

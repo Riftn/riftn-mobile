@@ -68,6 +68,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { patchPostStage } from "../../libs/postStage";
 import { tagVideoTime } from "../../libs/videoTimeTag";
 import { useFeedBleed } from "./feedBleed";
+import FeedVideoLine, { FEED_LINE_HEIGHT, type FeedVideoLineHandle } from "./FeedVideoLine";
 import type { CaptionControls } from "../VideoPlayerCore/CaptionOverlay";
 import { usePlaybackWait } from "../../hooks/usePlaybackWait";
 import Spinner from "../common/Spinner";
@@ -744,6 +745,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const feedPreview = !postPage && !!onOpenViewer && !isContentGated;
   const bareControls = !feedPreview;
   const splitControls = !hideControls && !isContentGated && !feedPreview;
+  // How far the clip is shows in a thin line under the picture.
+  const thinLine = feedPreview && !hideControls;
+  const thinLineRef = useRef<FeedVideoLineHandle>(null);
   const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
   const stripHeight = controlStripHeight(frameWidth);
   // The seek-preview sheet, fetched once this card has played: prefetching it
@@ -755,7 +759,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const compactStrip = splitControls && frameWidth < 320;
   const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
     frameWidth, mediaAspect, inlineWidth && !inlinePostCard ? null : postPageMaxHeightFor(windowSize.height),
-    splitControls ? stripHeight : 0, !inlinePostCard || (!isProcessing && !isFailed),
+    splitControls ? stripHeight : thinLine ? FEED_LINE_HEIGHT : 0, !inlinePostCard || (!isProcessing && !isFailed),
   );
   const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
   const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight, inlinePostCard);
@@ -1073,6 +1077,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             if (showControlsRef.current) setCurrentTime(ct ?? 0);
           }
           endCover.tick(ct);
+          if (ct != null && player.duration > 0) thinLineRef.current?.tick(ct / player.duration);
           if (ct != null && captionsShownRef.current && getSubtitlesEnabled()) setCaptionPosMs(ct * 1000);
           if (ct != null && postPageRef.current && player.duration > 0) {
             patchPostStage(tokenIdRef.current, { progress: Math.min(1, Math.max(0, ct / player.duration)) });
@@ -1566,21 +1571,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // mute in the top corner, with subtitles, speed, loop and picture in picture
   // beside fullscreen on the bottom play/countdown row.
   // The post page uses the same phone controls; tablets keep the glass row.
-  // Anchor mute to the media corner unless card chrome reserves a top inset.
-  const bareTop = bleed?.controlsTop ?? (bleed?.bottomInset ? bleed.topInset : 6);
-  // Tell a card with chrome along the bottom when the player bar is up, so
-  // that chrome lifts above it only then.
-  const setBarUp = bleed?.setBarUp;
-  const barUp = !hideControls && (splitControls || showControls);
-  useEffect(() => {
-    setBarUp?.(barUp);
-  }, [setBarUp, barUp]);
-  useEffect(() => {
-    if (!setBarUp) return;
-    return () => setBarUp(false);
-  }, [setBarUp]);
-  // That chrome takes the bottom-right corner the duration badge sat in.
-  const chromeAtBottom = !!bleed?.bottomInset;
+  const bareTop = 6;
   const [captionControls, setCaptionControls] = useState<CaptionControls | null>(null);
 
 
@@ -1837,6 +1828,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         </View>
       )}
 
+      {thinLine && <FeedVideoLine width={frameWidth} lineRef={thinLineRef} />}
+
       {isContentGated && renderGatedOverlay()}
       {onPpvPreviewPress && <PpvPreviewButton onPress={onPpvPreviewPress} />}
 
@@ -2030,7 +2023,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           title={soundtrackTitle}
           creator={soundtrackCreator}
           onPress={onSoundtrackPress}
-          style={{ position: "absolute", left: 8, bottom: (splitControls ? stripHeight + 8 : 8) + (bleed?.bottomInset ?? 0), zIndex: 10 }}
+          style={{ position: "absolute", left: 8, bottom: (splitControls ? stripHeight + 8 : 8), zIndex: 10 }}
         />
       )}
 
@@ -2042,7 +2035,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           positionMs={captionPosMs}
           controlsVisible={splitControls || showControls}
           bottomOffset={Math.max(
-            (splitControls ? stripHeight + 16 : showControls ? 56 : 16) + (bleed?.bottomInset ?? 0),
+            (splitControls ? stripHeight + 16 : showControls ? 56 : 16),
             // A letterboxed picture: on its own lower edge, not in the bars.
             videoFit === "contain" && measuredAspect && measuredAspect > 0
               ? (splitControls ? stripHeight : 0) + Math.max(0, (pictureHeight - Math.min(pictureHeight, frameWidth / measuredAspect)) / 2) + 12
@@ -2164,13 +2157,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
       {/* The length before playback, in the feed and on the post page; once
           the video plays the control strip shows the time left. */}
-      {!bareControls && !hideControls && !chromeAtBottom && !isContentGated && duration && !isPlaying && (
+      {!bareControls && !hideControls && !isContentGated && duration && !isPlaying && (
         <View style={[styles.durationBadge, edgeToEdge && { right: MINIMAL_EDGE }]}>
           <Text style={styles.durationText}>{duration}</Text>
         </View>
       )}
 
-      {!hideControls && !chromeAtBottom && isContentGated && duration && (
+      {!hideControls && isContentGated && duration && (
         <View style={[styles.durationBadge, edgeToEdge && { right: MINIMAL_EDGE }]}>
           <Text style={styles.durationText}>{duration}</Text>
         </View>
@@ -2557,12 +2550,13 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
     const windowSize = useUprightWindow();
     const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
     const splitControls = !hideControls && !feedPreview;
+    const thinLine = feedPreview && !hideControls;
     const feedSound = useFeedSound();
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
     const { frameHeight, pictureHeight, pictureBottom } = feedVideoHeights(
       frameWidth, mediaAspect, inlineWidth && !inlinePostCard ? null : postPageMaxHeightFor(windowSize.height),
-      splitControls ? stripHeight : 0, !inlinePostCard || active,
+      splitControls ? stripHeight : thinLine ? FEED_LINE_HEIGHT : 0, !inlinePostCard || active,
     );
     const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight, inlinePostCard);
     const mediaTap = useTapOnlyPress(() => onPress());
@@ -2605,6 +2599,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
             <Icon name="VideoOff" size={40} color="#666" />
           </View>
         )}
+        {thinLine && !active && <FeedVideoLine width={frameWidth} />}
         {children}
         {!active && !hideControls && (feedPreview && onTapReaction ? (
           <PostTapSurface resetKey={String(tokenId ?? thumbnail)} immediatePress style={[styles.playOverlay, BARE_LAYER]}
@@ -2622,7 +2617,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "isPPVLocked" | "toke
             player mounts too, so it never pops in once autoplay starts. */}
         {!active && feedPreview && !hideControls && onUnmute && (
           <Pressable onPress={onUnmute} hitSlop={8}
-            style={[styles.previewMute, { top: bleed?.controlsTop ?? (bleed?.bottomInset ? bleed.topInset : 6) }]}
+            style={[styles.previewMute, { top: 6 }]}
             accessibilityRole="button" accessibilityLabel={t(feedSound ? 'common.mute' : 'common.unmute')}>
             <BareIcon name={feedSound ? "Volume2" : "VolumeX"} plain />
           </Pressable>

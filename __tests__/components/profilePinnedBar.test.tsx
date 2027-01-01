@@ -31,7 +31,7 @@ it('keeps profile identity, Back and follow actions available beside the rail', 
   expect(onFollow).toHaveBeenCalledTimes(1);
   act(() => { tree.update(<ProfilePinnedBar {...props} isFollowing><React.Fragment /></ProfilePinnedBar>); });
   expect(tree.root.findByType('Tick' as any).props.cheer).toBe(1);
-  act(() => tree.root.findByProps({ accessibilityLabel: 'filters.following' }).props.onPress());
+  act(() => tree.root.findByProps({ accessibilityLabel: 'follow.following' }).props.onPress());
   expect(onOpenUnfollow).toHaveBeenCalledTimes(1);
   act(() => { tree.update(<ProfilePinnedBar {...props} isPending followLoading><React.Fragment /></ProfilePinnedBar>); });
   expect(tree.root.findByProps({ accessibilityLabel: 'follow.requested' }).props.disabled).toBe(true);

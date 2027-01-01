@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import HoldSheet, { type HoldTile } from "../ui/HoldSheet";
 import WhenOpened from "../ui/WhenOpened";
 import EmojiSheet from "../Upload/EmojiSheet";
+import { pushRecent, recentFirst } from "../../libs/emoji";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import { SettingsOptionModal } from "../Settings/SettingsPrimitives";
@@ -115,8 +116,8 @@ export default function ProducerChatHold({ held, onClose, me, tokenId, reactions
         visible={!!held && !!id}
         layout={held?.layout ?? null}
         onClose={onClose}
-        reactions={id && me ? QUICK.map((emoji) => ({ key: emoji, emoji, selected: mine(id, emoji) })) : null}
-        onReaction={(emoji) => { if (id) toggle(id, emoji); onClose(); }}
+        reactions={id && me ? recentFirst(QUICK).map((emoji) => ({ key: emoji, emoji, selected: mine(id, emoji) })) : null}
+        onReaction={(emoji) => { if (id) { pushRecent(emoji); toggle(id, emoji); } onClose(); }}
         onMore={id && me ? () => after(() => setMoreFor(id)) : undefined}
         summary={id && people > 0 ? { emojis: reacted.map(([emoji]) => emoji), label: t("reactions.count", { count: people }), onPress: () => after(() => setReactorsFor(id)) } : null}
         tiles={tiles}

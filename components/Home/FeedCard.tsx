@@ -1,4 +1,5 @@
 import EntityCover from "../covers/EntityCover";
+import { shownVisibility } from "../../libs/post-visibility";
 import { useUprightWindow } from "../../hooks/useUprightWindow";
 import { TokenText, TokenWord } from "../common/TokenAmount";
 import VideoSetControls, { useVideoSetIndex, VideoSetSwipe, withVideoSlide } from "./VideoSetControls";
@@ -31,10 +32,9 @@ import {
   Image,
   type LayoutChangeEvent,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { CardFrost, useCardFrost } from "../theme/CardFrost";
 import { GestureDetector } from "react-native-gesture-handler";
-import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
+import { useHorizontalScrollGuard, useHorizontalSectionGuard } from "../../context/PagerGestureContext";
 import { FeedScrubContext, useFeedScrubBoundary } from "../../hooks/useFeedScrubBoundary";
 import { useNavigation } from "@react-navigation/native";
 import { PostShopButton } from "./PostShopButton";
@@ -70,6 +70,7 @@ import ImageTranslationSheet from "../common/ImageTranslationSheet";
 import QuotedPostEmbed from "../common/QuotedPostEmbed";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
 import LinkPreviewCard from "../common/LinkPreviewCard";
+import { DesoArchiveCard } from "./DesoArchiveCard";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { AssetRefCards, MAX_ASSET_CARDS_PER_MESSAGE } from "../common/AssetRefCard";
 import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
@@ -87,17 +88,9 @@ import ArticleReaderBody from "../article/ArticleReaderBody";
 import { articleAccess, articleRestrictions, articleTranslation, openArticleTranslation, takeArticleTranslation } from "../../libs/article-translation";
 import { articleLook, articleReadingMinutes } from "../../libs/article";
 import ContainedFeedImage from "./ContainedFeedImage";
-import { FeedBleedContext, type FeedBleed, type MediaTool } from "./feedBleed";
+import { FeedBleedContext, type FeedBleed } from "./feedBleed";
 import {
-  CinematicAuthorChip,
-  CinematicIconButton,
-  CinematicToolsMenu,
-  CINEMATIC_EDGE,
   CINEMATIC_TEXT_INSET,
-  CINEMATIC_TOP_BAND,
-  CINEMATIC_BOTTOM_BAND,
-  CINEMATIC_BOTTOM_BAND_LOW,
-  CINEMATIC_BOTTOM_LIFT,
 } from "./CinematicChrome";
 import PhotoPosition from "./PhotoPosition";
 import { emptyCardPicture, holdOpeningVideo, measureCardPicture, openOnFrame, type OpenFrom } from "../../libs/videoOpening";
@@ -153,7 +146,6 @@ import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
 import { liveFrameSize, replayRatio } from "../../libs/live-frame-size";
 import { clampAspect, getMeasuredMediaAspect, knownVideoAspect, rememberVideoAspect, THIN_MIN_RATIO, useMediaAspect } from "../../hooks/useMediaAspect";
-import { CINEMATIC_PHONE_MAX_WIDTH } from "../../hooks/useCinematicPhone";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
 import { resolveViewCount } from "../../libs/numbers.util";
@@ -202,6 +194,7 @@ import {
 } from "../../libs/engagementCache";
 import { markMatureOpened } from "../../libs/openedPosts";
 import { markTokenUnlocked, useTokenUnlocked } from "../../libs/unlocked-tokens";
+import { useUnlockedItem } from "../../libs/unlocked-item";
 import { secondsToHMMSS } from "../../libs/date.util";
 import { useStreamAccessInfo } from "../../libs/validators.util";
 import { getPpvSalesCount, getNFT } from "../../services/nft.service";
@@ -279,6 +272,7 @@ type PostEdits = {
   hideAssetCards?: boolean;
   /** Links whose preview card the poster closed. */
   hiddenLinkPreviews?: string[];
+  desoArchive?: import('../../libs/deso-archive').DesoArchiveSource;
   quotePolicy?: "public" | "followers" | "nobody";
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** License id, changed from the edit sheet. */
@@ -428,7 +422,7 @@ export const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, coun
 }) {
   const { t } = useCopy();
   const { isLight } = useAppTheme();
-  const restricted = visibility === "followers" || visibility === "direct";
+  const restricted = !!visibility && visibility !== "public";
   const iconColor = useMetaGrey();
   const label = [META_LABEL, { color: iconColor }];
   return (
@@ -464,7 +458,7 @@ export const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, coun
         <>
           <Icon name={visibility === "direct" ? "AtSign" : "Lock"} size={13} color={iconColor} />
           <Text style={label} testID="post-visibility-label">
-            {visibility === "direct" ? t("postVisibility.direct") : t("postVisibility.followers")}
+            {t(`postVisibility.${visibility === "lists" ? "selected" : visibility}`)}
           </Text>
         </>
       ) : null}
@@ -1917,6 +1911,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Non-null only when this card sits inside a horizontal pager (Home). Lets the
   // multi-image gallery below keep its own swipes — see renderImageContent.
   const scrollGuard = useHorizontalScrollGuard();
+  // A sideways drag on the photos belongs to the photos from its first points,
+  // so a slightly slanted swipe no longer scrolls the feed under it.
+  const galleryGuard = useHorizontalSectionGuard(scrollGuard);
 
   const handleAiPress = useCallback(() => {
     requireAuth?.(() => {
@@ -2003,20 +2000,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // A Music chart pick spans the chart's width at the video's own shape, like web.
   const tabletVideoWidth = desk ? SCREEN_WIDTH - 2 * FEED_SIDE
     : tabletPortrait ? Math.min((tabletColumnWidth - 24) * 0.44, SCREEN_HEIGHT * 0.65 * tabletAspect) : undefined;
-  // Keep creator actions outside phone video frames, including reposts.
-  const phoneVideoRow = cinematicMedia && Math.min(SCREEN_WIDTH, SCREEN_HEIGHT) <= CINEMATIC_PHONE_MAX_WIDTH
-    && (contentType === "video" || contentType === "short");
-  const measuredFirstVideoAspect = useMediaAspect(cinematicMedia && topChromeInset > 0 && isVideo ? thumbnail : null,
-    tokenId, undefined, storedAspect, storedAspectShown);
-  const firstVideoAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredFirstVideoAspect, isVisible, cinematicMedia && topChromeInset > 0 && isVideo && !immersive);
-  const firstVideoHeaderAbove = !phoneVideoRow && cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
-  const chipOverMedia = cinematicMedia && contentType !== "image" && !firstVideoHeaderAbove;
-  // Match video ordering on phones, including image results and reposts.
-  const firstImageHeaderBelow = cinematicMedia && contentType === "image" &&
-    (topChromeInset > 0 || Math.min(SCREEN_WIDTH, SCREEN_HEIGHT) <= CINEMATIC_PHONE_MAX_WIDTH);
   // Under the capsule the first thing in the post moves down: the repost or
-  // boost labels when there are any, the author otherwise. A video still runs
-  // to the top of the screen; only its chip and buttons move.
+  // boost labels when there are any, the author otherwise.
   // Someone the viewer follows reposted a post by a person they do not
   // follow: the feed sends who, and the card says "Name reposted" on top.
   // A profile's own reposts tab sends a bare address there and keeps its
@@ -2027,41 +2012,17 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     ? t("feedRepost.byName", { name: reposterName })
     : showRepostLabel ? t("feedCard.reposted") : null;
   const hasLabels = !!repostLabel;
-  // A revealed landing photo and videos stay flush; warnings retain clearance.
-  const chromeInset = cinematicFeed ? topChromeInset + (topChromeInset > 0 && contentType === "image" && !firstImageHeaderBelow ? 3 : 0) : 0;
+  const chromeInset = cinematicFeed ? topChromeInset + (topChromeInset > 0 && contentType === "image" ? 3 : 0) : 0;
   // Text, audio, articles and warnings clear the capsule as a whole card.
   // Reserve the space once, before labels, author and any quoted media.
   const textTopInset = cinematicMedia ? 0 : chromeInset;
   const leadInset = hasLabels ? 0 : chromeInset - textTopInset;
-  // The first post keeps the top of its picture clear under the capsule: its
-  // author and buttons move to the bottom of the media instead, and badges
-  // sit just under the capsule.
-  const videoHeaderBelow = chipOverMedia && (phoneVideoRow || leadInset > 0) && (contentType === "video" || contentType === "short");
-  const chipAtBottom = chipOverMedia && leadInset > 0;
-  const mediaBand = phoneVideoRow ? 0 : chipAtBottom ? leadInset + 8 : CINEMATIC_TOP_BAND;
-  // The player's own buttons, folded into one tools menu on the card.
-  const [mediaTools, setMediaTools] = useState<MediaTool[] | null>(null);
-  const [toolsOpen, setToolsOpen] = useKeyedState(postKey, false);
-  // The first post's chrome sits in the true bottom corners of the media and
-  // lifts above the player bar only while that bar is on screen.
-  const [mediaBarUp, setMediaBarUp] = useKeyedState(postKey, false);
-  const bottomBand = mediaBarUp ? CINEMATIC_BOTTOM_BAND : CINEMATIC_BOTTOM_BAND_LOW;
   const feedBleed = useMemo<FeedBleed | null>(
-    () => (cinematicMedia
-      ? {
-          topInset: chipOverMedia ? mediaBand : 0,
-          controlsTop: videoHeaderBelow || firstVideoHeaderAbove ? 6 : undefined,
-          bottomInset: chipAtBottom && !videoHeaderBelow ? bottomBand : 0,
-          setTools: chipOverMedia && !videoHeaderBelow ? setMediaTools : undefined,
-          setBarUp: chipAtBottom ? setMediaBarUp : undefined,
-        }
-      : null),
-    [cinematicMedia, chipOverMedia, chipAtBottom, videoHeaderBelow, firstVideoHeaderAbove, mediaBand, bottomBand, setMediaBarUp],
+    () => (cinematicMedia ? { topInset: 8 } : null),
+    [cinematicMedia],
   );
   // Media that already spans the screen: square, no top gap.
   const edgeMedia = immersive || cinematicMedia;
-  // Badges a locked picture pins to its top-left corner start under the chip.
-  const lockBadgeTop = chipOverMedia ? { top: mediaBand } : firstImageHeaderBelow ? { top: topChromeInset + 8 } : undefined;
 
   // --- Post page "Stage" (phones) ---
   const stage = stageProp && (immersive || flat);
@@ -2153,7 +2114,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         >
           <FeedGatePreview uri={lockedPreviewUri} priority={prioritizeMedia ? "high" : "normal"} />
           <View className="absolute inset-0 dark-surface bg-black/30 items-center justify-center">
-            <View className="absolute top-3 left-3 flex-row gap-2" style={lockBadgeTop}>
+            <View className="absolute top-3 left-3 flex-row gap-2">
               <View className="flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1">
                 <Icon name="Ticket" size={12} color="#fff" />
                 <Text className="text-white text-xs font-medium">
@@ -2210,7 +2171,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         >
           <FeedGatePreview uri={lockedPreviewUri} priority={prioritizeMedia ? "high" : "normal"} />
           <View className="absolute inset-0 dark-surface bg-black/30 items-center justify-center">
-            <View className="absolute top-3 left-3 flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1" style={lockBadgeTop}>
+            <View className="absolute top-3 left-3 flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1">
               <Icon name="Ticket" size={12} color="#fff" />
               <Text className="text-white text-xs font-medium">
                 {formatCompactNumber(payPerViewAmount)} <TokenWord symbol={payPerViewTokenSymbol} size={12} />
@@ -2271,7 +2232,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         >
           <FeedGatePreview uri={lockedPreviewUri} priority={prioritizeMedia ? "high" : "normal"} />
           <View className="absolute inset-0 dark-surface bg-black/30 items-center justify-center">
-            <View className="absolute top-3 left-3 flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1" style={lockBadgeTop}>
+            <View className="absolute top-3 left-3 flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1">
               <Icon name="Lock" size={12} color="#fff" />
               <Text className="text-white text-xs font-medium">
                 {formatCompactNumber(lockContentAmount)} <TokenWord symbol={lockContentTokenSymbol} size={12} />
@@ -2353,7 +2314,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         {/* Inside Home's swipe pager the gallery wraps its own ScrollView in
             the scroll guard, so paging through photos wins over the page turn.
             Elsewhere (profile, search) the hook returns null. */}
-        {gallery}
+        {galleryGuard ? <GestureDetector gesture={galleryGuard}><View collapsable={false}>{gallery}</View></GestureDetector> : gallery}
       </View>
     );
   };
@@ -2499,7 +2460,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       ) : null}
       {cinematicFeed && isCurrentlyLive && livePlayableUrl && !isActuallyGated ? (
-        <LiveChatLines streamId={liveReactionStreamId ? String(liveReactionStreamId) : undefined} on={!!isVisible} lines={streamAspect < 1 ? 3 : 2} bottom={chipAtBottom ? bottomBand + 8 : 12} />
+        <LiveChatLines streamId={liveReactionStreamId ? String(liveReactionStreamId) : undefined} on={!!isVisible} lines={streamAspect < 1 ? 3 : 2} bottom={12} />
       ) : null}
       {/* An ended stream with no replay yet says where the replay
           stands instead of looking like a broken player. */}
@@ -2513,12 +2474,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       {isPrivateLiveShut((stream as any)?.privateLive) && (
         <PrivateLiveCover view={(stream as any).privateLive} cover={hasThumb ? thumbnail : undefined} ended={!isCurrentlyLive} />
       )}
-      {status && (chipOverMedia ? (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { top: mediaBand - 8, left: CINEMATIC_EDGE - 8 }]}>
-          <StatusBadge status={status} />
-        </View>
-      ) : <StatusBadge status={status} />)}
-      {isHidden && !chipOverMedia && (
+      {status && <StatusBadge status={status} />}
+      {isHidden && (
         <View className="absolute top-2 right-2 flex-row items-center dark-surface bg-black/60 rounded-full px-2 py-1 z-20">
           <Icon name="EyeOff" size={12} color="#6F7174" />
           <Text style={{ color: "#8B8D90", fontSize: 10, marginLeft: 4 }}>{t("settings.hiddenOption")}</Text>
@@ -2922,7 +2879,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentQuotePolicy={edits.quotePolicy ?? item.quotePolicy}
           currentLicense={edits.license ?? item.license}
           currentReplyPolicy={edits.replyPolicy ?? item.replyPolicy}
-          currentVisibility={edits.visibility ?? ((item as any).justMe ? "self" : (item.visibility as any))}
+          currentVisibility={edits.visibility ?? shownVisibility(item)}
           currentLayout={postLayout === "comic" ? "comic" : null}
           photoCount={galleryImages.length}
           onLayoutChange={isOwnerPost ? handleLayoutChange : undefined}
@@ -3139,7 +3096,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
               {lyricSongs}
               {remixCredits}
-              <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+              {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
               <AssetRefCards refs={assetRefs} />
               {ownLyrics}
               {postFile && <PostFileCard key={`file-${postKey}`} tokenId={tokenId} file={postFile} isOwnPost={!!isOwnerPost} />}
@@ -3148,7 +3105,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ShopBoard key={`shop-${postKey}`} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                  <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+                  <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={formatCompactNumber(views)} visibility={edits.visibility ?? shownVisibility(item)} />
                   {showTranslate && <TranslateButton isTranslated={isTranslated} isLoading={translating} detectedLanguage={translationSourceLang} onTranslate={handleTranslate} onShowOriginal={handleShowOriginal} inline />}
                 </View>
                 {actionBar}
@@ -3262,7 +3219,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
             {lyricSongs}
             {remixCredits}
-            <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+            {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
             <AssetRefCards refs={assetRefs} />
           </>
         )}
@@ -3281,7 +3238,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           />
         )}
         <View className="flex-row flex-wrap items-center gap-3 pt-2" testID="post-stage-meta">
-          <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+          <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility ?? shownVisibility(item)} />
           {showTranslate && (
             <TranslateButton
               isTranslated={isTranslated}
@@ -3353,7 +3310,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }
 
   if (cinematicFeed) {
-    const lightRow = isLight && videoHeaderBelow;
     const embeds = (matureGate.isGated || contentWarning.hidden) ? null : (
       <>
         {(item as any).isQuotePost && (
@@ -3367,7 +3323,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         )}
         <ImmersiveLookContext.Provider value={look}><DehubLinkCards links={dehubLinks} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
         {remixCredits}
-        <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+        {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
         <AssetRefCards refs={assetRefs} />
       </>
     );
@@ -3392,8 +3348,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       </View>
     ) : null;
-    const photoHeader = cinematicMedia && !chipOverMedia ? (
-      <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: firstImageHeaderBelow ? 10 : leadInset }}>
+    const mediaHeader = cinematicMedia ? (
+      <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: leadInset }}>
               <FeedCardHeader
                 postPage={postPage}
                 onFollowChange={handleFollowChange}
@@ -3417,7 +3373,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               />
             </View>
     ) : null;
-    const photoMedia = cinematicMedia && !chipOverMedia ? (
+    const cardMedia = cinematicMedia ? (
       <View style={{ backgroundColor: "#000" }}>
               <FeedBleedContext.Provider value={feedBleed}>
                 {renderContent()}
@@ -3425,7 +3381,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </View>
     ) : null;
     const labels = hasLabels ? (
-      <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingBottom: 8, paddingTop: firstImageHeaderBelow ? 10 : chromeInset - textTopInset, gap: 6 }}>
+      <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingBottom: 8, paddingTop: chromeInset - textTopInset, gap: 6 }}>
         {repostLabel ? (
           <View className="flex-row items-center gap-1.5">
             <Icon name="Repeat2" size={14} color="#9CA3AF" />
@@ -3450,78 +3406,12 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // Media starts under the capsule; a leading text card clears it.
         style={[styles.cinematicPost, { marginHorizontal: -minimalGutter }, chromeInset ? { paddingTop: textTopInset } : null, hideDivider ? { borderBottomWidth: 0 } : null]}
       >
-        {!firstImageHeaderBelow && labels}
-        {cinematicMedia && !chipOverMedia ? (
-          // Square and wide landing videos keep the same plain header as photos.
+        {labels}
+        {cinematicMedia ? (
           <>
-            {!firstImageHeaderBelow && photoHeader}
-            {photoMedia}
-            {firstImageHeaderBelow && <>{labels}{photoHeader}</>}
+            {mediaHeader}
+            {cardMedia}
           </>
-        ) : cinematicMedia ? (
-          // Raised while the tools menu is open so it hangs over the caption.
-          <View style={{ backgroundColor: "#000", paddingTop: phoneVideoRow && firstVideoAspect >= 1 ? leadInset : 0, zIndex: toolsOpen ? 10 : 0 }}>
-            <FeedBleedContext.Provider value={feedBleed}>
-              {renderContent()}
-            </FeedBleedContext.Provider>
-            {!videoHeaderBelow && !chipAtBottom && (contentType === "video" || contentType === "short") && (
-              <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.38)", "transparent"]}
-                style={{ position: "absolute", top: 0, left: 0, right: 0, height: 112 }} />
-            )}
-            <View
-              pointerEvents="box-none"
-              style={[
-                styles.cinematicChrome,
-                !lightRow && (chipAtBottom
-                  ? [styles.cinematicBottom, mediaBarUp && styles.cinematicBottomLifted]
-                  : styles.cinematicTop),
-                lightRow && { backgroundColor: LIGHT_PAGE_FILL },
-                videoHeaderBelow && { position: "relative", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 10 },
-              ]}
-            >
-              <CinematicAuthorChip
-                lightRow={lightRow}
-                avatarUrl={avatar}
-                displayName={displayName}
-                username={username}
-                address={minterAddress}
-                badgeImage={badgeImg}
-                meta={username ? `@${username.replace(/^@/, "")}` : ""}
-                onPress={handleUserPress}
-              />
-              <View pointerEvents="box-none" style={videoHeaderBelow || chipAtBottom ? styles.cinematicBareButtons : styles.cinematicButtons}>
-                {isHidden && <CinematicIconButton lightRow={lightRow} icon="EyeOff" label={t("settings.hiddenOption")} bare={videoHeaderBelow || chipAtBottom} />}
-                {isOwnerPost && isSignedIn && tokenId != null && (videoHeaderBelow || (contentType !== "video" && contentType !== "short")) && (
-                  <CinematicIconButton lightRow={lightRow} icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare={videoHeaderBelow || chipAtBottom} />
-                )}
-                {mediaTools && mediaTools.length > 0 && (
-                  <CinematicIconButton
-                    lightRow={lightRow}
-                    icon="Plus"
-                    label={t("settings.title")}
-                    active={toolsOpen}
-                    onPress={() => setToolsOpen(!toolsOpen)}
-                    bare={videoHeaderBelow || chipAtBottom}
-                  />
-                )}
-                {videoHeaderBelow && (
-                  <PostShopButton tokenId={tokenId}>
-                    {(open) => <CinematicIconButton lightRow={lightRow} icon="ShoppingCart" label={t("fractions.forSaleTab")} onPress={open} bare />}
-                  </PostShopButton>
-                )}
-                {videoHeaderBelow && (
-                  <CinematicIconButton lightRow={lightRow} icon="EllipsisVertical" label={t("player.moreOptions")} onPress={handleOpenOptions} bare alignEnd />
-                )}
-              </View>
-            </View>
-            {toolsOpen && mediaTools && mediaTools.length > 0 && (
-              <CinematicToolsMenu
-                tools={mediaTools}
-                fromBottom={chipAtBottom ? bottomBand + 8 : undefined}
-                onClose={() => setToolsOpen(false)}
-              />
-            )}
-          </View>
         ) : (
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: leadInset }}>
             <FeedCardHeader
@@ -3591,23 +3481,6 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </View>
         )}
         <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET }}>
-          {chipOverMedia && !videoHeaderBelow ? (
-            // Options sit off the picture, at the top right of the caption,
-            // inset from the edge like the text is on the left.
-            <View style={[styles.captionOptions, { width: undefined, flexDirection: "row", alignItems: "center" }]}>
-              {(contentType === "video" || contentType === "short") && isOwnerPost && isSignedIn && tokenId != null && (
-                <CinematicIconButton icon="Zap" label={t("feedCard.boostPost")} onPress={handleBoostPress} bare />
-              )}
-              <PostShopButton tokenId={tokenId}>
-                {(open) => <CinematicIconButton icon="ShoppingCart" label={t("fractions.forSaleTab")} onPress={open} bare />}
-              </PostShopButton>
-              <Pressable onPress={handleOpenOptions} hitSlop={6} accessibilityRole="button" accessibilityLabel={t("player.moreOptions")} style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}>
-                <View style={{ left: 20 * (10 / 24) }}>
-                  <Icon name="EllipsisVertical" size={20} color="#FFFFFF" />
-                </View>
-              </Pressable>
-            </View>
-          ) : null}
           {cinematicMedia ? (
             // The caption sits under the media, then the soundtrack.
             <>
@@ -3618,7 +3491,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onPress={disablePress ? undefined : handleCaptionPress}
                 onHold={holdMenu}
               >
-                <View style={[{ paddingTop: 10 }, chipOverMedia && !videoHeaderBelow && [styles.captionBesideOptions, (contentType === "video" || contentType === "short") && isOwnerPost && isSignedIn && tokenId != null && { paddingRight: 64 }]]}>
+                <View style={{ paddingTop: 10 }}>
                   <FeedCaption
                     tapExpand={captionTapExpand} resetKey={postKey}
                     statsTokenId={tokenId}
@@ -3650,7 +3523,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         </View>
         {(
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 8, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-            <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+            <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={formatCompactNumber(views)} visibility={edits.visibility ?? shownVisibility(item)} />
             {translateButton}
           </View>
         )}
@@ -3908,7 +3781,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {/* OG-style preview for the first outside link, when the caption didn't
           already earn one of the entity cards above. */}
-      <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>
+      {item?.desoArchive ? <DesoArchiveCard key={`deso-${postKey}`} archive={item.desoArchive} /> : <ImmersiveLookContext.Provider value={look}><LinkPreviewCard key={`link-${postKey}`} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} small={isVideo || isLive || hasImages} /></ImmersiveLookContext.Provider>}
 
       {/* Market cards — a contract address somebody pasted, or a $TICKER */}
       <AssetRefCards refs={assetRefs} />
@@ -3949,7 +3822,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           downloads={item.downloads}
           license={edits.license ?? item.license}
           createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats}
-          visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)}
+          visibility={edits.visibility ?? shownVisibility(item)}
           icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"}
           count={formatCompactNumber(views)}
         />
@@ -3990,36 +3863,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "rgba(255,255,255,0.12)",
   },
-  cinematicChrome: {
-    position: "absolute",
-    left: CINEMATIC_EDGE,
-    right: CINEMATIC_EDGE,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  cinematicTop: { top: CINEMATIC_EDGE },
-  // The first post: the true bottom corners, the bare buttons' tap area
-  // reaching nearer the right edge so their icons line up with the name's.
-  cinematicBottom: { bottom: CINEMATIC_EDGE, right: 6, alignItems: "flex-end" },
-  cinematicBottomLifted: { bottom: CINEMATIC_BOTTOM_LIFT },
-  cinematicButtons: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 8 },
-  // 32pt tap area around a 20pt glyph: right -6 puts the glyph's edge on the
-  // text inset.
-  captionOptions: {
-    position: "absolute",
-    top: 4,
-    right: CINEMATIC_TEXT_INSET - 6,
-    zIndex: 2,
-    width: 32,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // The caption stops short of the options button, and leaves it room when
-  // there is no caption at all.
-  captionBesideOptions: { paddingRight: 28, minHeight: 36 },
-  cinematicBareButtons: { flexDirection: "row", alignItems: "center", gap: 2, marginLeft: 8 },
 });
 
 /**
@@ -4044,7 +3887,7 @@ function VideoSetFeedCard(props: FeedCardProps) {
 }
 
 const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
-  const item = props.item as any;
+  const item = useUnlockedItem(props.item as any);
   // Someone the viewer blocked: gone at once, and back if they unblock.
   const authorBlocked = useIsAuthorBlocked(item?.minterUser?.address || item?.minter || item?.owner);
   // Marked "Not interested" from its menu: gone at once.
@@ -4059,7 +3902,7 @@ const FeedCard = memo(function GuardedFeedCard(props: FeedCardProps) {
       >
         {/* What sits in the post is on its glass already. */}
         <OnPaneContext.Provider value>
-          {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} /> : <FeedCardComponent {...props} />}
+          {item?.videoSet?.length && !item?.stream ? <VideoSetFeedCard {...props} item={item} /> : <FeedCardComponent {...props} item={item} />}
         </OnPaneContext.Provider>
       </KeywordFilterGate>
     </RowWall>

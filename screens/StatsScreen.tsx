@@ -47,6 +47,7 @@ interface HistoryDay {
   /** The platform's active counts for that day; null before they were recorded. */
   activeDaily?: number | null;
   activeMonthly?: number | null;
+  interactions?: { people: number; count: number; month: number };
 }
 
 interface UserStats {
@@ -55,6 +56,7 @@ interface UserStats {
   totals: { total: number; registered: number; legacy: number };
   recorded?: { daily: number; monthly: number };
   active: { daily: number; weekly: number; monthly: number };
+  interactions?: { peopleToday: number; month: number } | null;
   newUsers: { today: number; thisWeek: number; thisMonth: number; thisYear: number; allTime: number };
   history: { since: string | null; days: HistoryDay[] };
 }
@@ -157,12 +159,14 @@ const MISSION_LABELS: Record<MissionKey, string> = {
   registered: "insights.registered",
   activeMonthly: "insights.activeMonthly",
   agents: "insights.agents",
+  interactions: "insights.interactions",
 };
 const MISSION_PERIODS: Record<MissionKey, string> = {
   activeDaily: "insights.dailyPeriod",
   registered: "insights.allMembers",
   activeMonthly: "insights.monthlyPeriod",
   agents: "insights.agentsHint",
+  interactions: "insights.thisMonth",
 };
 
 const MISSION_ICONS: Record<MissionKey, string> = {
@@ -170,6 +174,7 @@ const MISSION_ICONS: Record<MissionKey, string> = {
   registered: "subscriptions",
   activeMonthly: "communities",
   agents: "assistant",
+  interactions: "messages",
 };
 
 /**
@@ -186,6 +191,9 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
   const title = t("insights.goal", { target: formatCount(mission.target), label: t(MISSION_LABELS[mission.key]) });
   const accentColor = `rgb(${accent[0]},${accent[1]},${accent[2]})`;
   const percent = Math.min(100, mission.percent ?? 0);
+  // A mission with one goal has no ladder to show.
+  const ladder = mission.steps.length > 1;
+  const stage = !ladder ? "" : mission.done ? t("insights.allDone") : t("insights.stage", { n: mission.stage, total: mission.steps.length });
   return (
     <PageSection>
       <View>
@@ -196,7 +204,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
           <View style={styles.missionText}>
             <Text style={[styles.missionTitle, ink]}>{title}</Text>
             <Text style={[styles.missionSub, muted]}>
-              {t(MISSION_PERIODS[mission.key]) + " · " + (mission.done ? t("insights.allDone") : t("insights.stage", { n: mission.stage, total: mission.steps.length }))}
+              {[t(MISSION_PERIODS[mission.key]), stage].filter(Boolean).join(" · ")}
             </Text>
           </View>
           {mission.value != null ? (
@@ -226,7 +234,12 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
           {t("insights.best", { value: formatCount(mission.best.value), date: formatDate(mission.best.date, false) })}
         </Text>
       ) : null}
-      <View style={styles.ladder}>
+      {mission.peopleToday ? (
+        <Text style={[styles.metricHint, muted]}>
+          {t("insights.peopleToday", { value: formatCount(mission.peopleToday) })}
+        </Text>
+      ) : null}
+      {ladder ? <View style={styles.ladder}>
         {mission.steps.map((step, index) => {
           const open = !mission.done && index === mission.stage - 1;
           return (
@@ -243,7 +256,7 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
             </View>
           );
         })}
-      </View>
+      </View> : null}
     </PageSection>
   );
 }
@@ -284,7 +297,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
       {missions.map((mission, order) => <MissionCard key={mission.key} mission={mission} order={order} />)}
       <PageSection title={t("insights.finishedTitle")}>
         {finished.length === 0 ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.finishedEmpty")}</Text> : finished.map((item, index) => (
-          <View key={item.key + item.target} style={[styles.finishedRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+          <View key={item.key + item.target + item.date} style={[styles.finishedRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
             <Icon name="Check" size={16} color={colors.mutedForeground} />
             <Text style={[styles.finishedLabel, ink]}>{t("insights.finishedItem", { target: formatCount(item.target), label: t(MISSION_LABELS[item.key]) })}</Text>
             <Text style={[styles.cardHint, muted]}>

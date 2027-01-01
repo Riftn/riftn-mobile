@@ -1,8 +1,8 @@
 import { ethers } from 'ethers';
 
-jest.mock('../../libs/wallet-tokens', () => ({ readWalletTokens: jest.fn(), walletRpc: jest.fn() }));
+jest.mock('../../libs/wallet-tokens', () => ({ readWalletTokens: jest.fn(), coinPaused: jest.fn() }));
 
-import { readWalletTokens, walletRpc } from '../../libs/wallet-tokens';
+import { coinPaused, readWalletTokens } from '../../libs/wallet-tokens';
 import { outsideAddress, outsideProvider, readBaseCoins, sendFromOutside, signOutside } from '../../libs/cold-wallet';
 
 const asked: any[] = [];
@@ -74,7 +74,7 @@ describe('cold wallet', () => {
 
   it('lists ETH first, keeps empty coins out, and marks a token that is switched off', async () => {
     (readWalletTokens as jest.Mock).mockResolvedValue([{ ...usdc, symbol: 'DHB', balance: '0' }, { ...usdc, balance: '0' }, eth]);
-    (walletRpc as jest.Mock).mockResolvedValue('0x1');
+    (coinPaused as jest.Mock).mockResolvedValue(true);
     expect((await readBaseCoins(from)).map(coin => [coin.symbol, coin.paused])).toEqual([['ETH', false], ['DHB', true]]);
   });
 });

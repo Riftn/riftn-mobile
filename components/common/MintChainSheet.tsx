@@ -100,9 +100,11 @@ interface Props {
   onlyChains?: readonly number[];
   /** Open the copies and royalties box straight away. */
   editionOpen?: boolean;
+  /** What the creator already chose before this sheet opened. */
+  initialEdition?: EditionChoice;
 }
 
-export default function MintChainSheet({ visible, onClose, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, title, hideAllowance, onlyChains, editionOpen, postType, storageTokens: storageOverride }: Props) {
+export default function MintChainSheet({ visible, onClose, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, title, hideAllowance, onlyChains, editionOpen, initialEdition, postType, storageTokens: storageOverride }: Props) {
   const [edition, setEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -220,7 +222,7 @@ export default function MintChainSheet({ visible, onClose, defaultChainId, isMin
         ) : null}
 
         {!hideEdition && visible ? (
-          <EditionOptions onChange={(value, valid) => setEdition({ value, valid })} disabled={isMinting} defaultOpen={editionOpen} />
+          <EditionOptions value={initialEdition ?? edition.value} onChange={(value, valid) => setEdition({ value, valid })} disabled={isMinting} defaultOpen={editionOpen} />
         ) : null}
 
         {hideAllowance ? null : homeAllowance ? (

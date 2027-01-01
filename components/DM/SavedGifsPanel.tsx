@@ -23,21 +23,21 @@ export default function SavedGifsPanel({ wallet, onSelect }: { wallet: string; o
         data={gifs}
         keyExtractor={(url) => url}
         extraData={editing}
-        numColumns={3}
+        numColumns={2}
         showsVerticalScrollIndicator={false}
         renderItem={({ item: url }) => (
           <Pressable
             onPress={() => (editing ? saveSavedGifs(gifs.filter((item) => item !== url), wallet) : onSelect(url))}
             accessibilityRole="button"
             accessibilityLabel={editing ? t("savedGifs.remove") : "GIF"}
-            className="w-1/3 p-1"
+            className="w-1/2 p-1"
           >
-            <SkeletonBlock className="w-full aspect-square rounded-lg overflow-hidden">
+            <SkeletonBlock className="w-full aspect-[4/3] rounded-lg overflow-hidden">
               <SmartImage
                 source={{ uri: outsideImage(url) }}
                 recyclingKey={url}
                 style={{ width: "100%", height: "100%" }}
-                contentFit="cover"
+                contentFit="contain"
               />
               {editing && (
                 <View className="absolute inset-0 items-end p-1.5" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>

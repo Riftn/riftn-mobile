@@ -14,7 +14,7 @@
  * hangs off the same mins and names — keep the two in step.
  */
 /** The small gifts, 100 to 900: an icon that flies up from the heart button instead of a show on the screen. */
-export type SmallGiftKey = "rose" | "wave" | "star" | "maple" | "earth" | "planet" | "applause" | "posy" | "rocket";
+export type SmallGiftKey = "rose" | "wave" | "star" | "maple" | "earth" | "planet" | "clover" | "posy" | "rocket";
 
 export type TipTierKey =
   | SmallGiftKey
@@ -32,6 +32,7 @@ export type TipTierKey =
   | "crown"
   | "bouquet"
   | "chocolate"
+  | "applause"
   | "heart";
 
 export interface GiftTierSpec {
@@ -67,11 +68,12 @@ export const GIFT_TIERS: readonly GiftTierSpec[] = [
   { key: "crown", min: 50_000, name: "Crown", emoji: "👑", durationMs: 3200 },
   { key: "bouquet", min: 25_000, name: "Bouquet of Flowers", emoji: "💐", durationMs: 3000 },
   { key: "chocolate", min: 10_000, name: "Box of Chocolate", emoji: "🍫", durationMs: 2800 },
+  { key: "applause", min: 2_000, name: "Applause", emoji: "👏", durationMs: 3780 },
   { key: "heart", min: 1_000, name: "Love Heart", emoji: "❤️", durationMs: 2400 },
   small("rocket", 900, "Rockets", "🚀", 2800),
   // Was a small bouquet until the 25,000 one made two of them; the key stays so sent gifts still match.
   small("posy", 800, "Butterfly", "🦋"),
-  small("applause", 700, "Applause", "👏"),
+  small("clover", 700, "Clovers", "🍀"),
   small("planet", 600, "Planets", "🪐"),
   small("earth", 500, "Earth", "🌍"),
   small("maple", 400, "Maple Leaves", "🍁"),
@@ -95,7 +97,6 @@ export const tierByKey = (key: TipTierKey): GiftTierSpec =>
 const EARLIER_NAMES: Record<string, string> = {
   "Golden Screen (10s)": "Golden Screen",
   Bouquet: "Butterfly",
-  Clovers: "Applause",
 };
 
 /**
