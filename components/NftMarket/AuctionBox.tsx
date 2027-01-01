@@ -1,3 +1,4 @@
+import { withSaleCheck } from './sale-check';
 import { ppvTokenLabel, tokenLabel } from '../../libs/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is a DHB offer that meets the auction's
@@ -41,6 +42,7 @@ const parse = (value: string, decimals: number) => {
 };
 
 interface Props {
+  listed?: boolean;
   target: NftTarget;
   signer: Signer | null;
   canTrade: boolean;
@@ -53,7 +55,7 @@ interface Props {
   disabled?: boolean;
 }
 
-const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard, dhb, offers, name, image, disabled }) => {
+const AuctionBox: React.FC<Props> = ({ listed, target, signer, canTrade, holds, standard, dhb, offers, name, image, disabled }) => {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const key = ["nft-market", "auction", target.chainId, target.contract.toLowerCase(), target.tokenId];
@@ -94,13 +96,13 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
     }
   };
 
-  const start = () => run("start", async () => {
+  const start = () => run("start", () => withSaleCheck([target], t('nftMarket.saleBusy', { defaultValue: 'A sale or auction is already in progress.' }), async () => {
     if (!dhb || amount <= 0n) return;
     await collect.startAuction({
       chainId: target.chainId, contract: target.contract, tokenId: target.tokenId, amount: "1",
       currency: dhb.address, startPrice: amount.toString(), durationHours: hours, nftName: name, nftImage: image,
     });
-  }, t("collect.auctionStarted", { defaultValue: "Auction started. We will tell you about every bid." }));
+  }), t("collect.auctionStarted", { defaultValue: "Auction started. We will tell you about every bid." }));
 
   const bid = () => run("bid", async () => {
     if (!signer || !auction || amount < minimum) return;
@@ -142,6 +144,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
   const locked = !!busy || !!disabled;
 
   if (!auction) {
+    if (listed) return null;
     if (!canTrade || !signer || !holds || !dhb) return null;
     if (form !== "start") {
       return <PrimaryButton secondary icon="Hammer" label={t("collect.startAuction", { defaultValue: "Start an auction" })} onPress={() => setForm("start")} disabled={locked} />;

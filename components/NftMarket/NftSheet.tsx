@@ -1,3 +1,4 @@
+import { withSaleCheck } from './sale-check';
 import { shortDay } from '../../libs/date.util';
 import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
@@ -156,9 +157,12 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   const auction = useQuery({
     queryKey: ["nft-market", "auction", chainId, target?.contract.toLowerCase(), target?.tokenId],
     queryFn: () => collect.auctionForNft(chainId, target!.contract, target!.tokenId),
-    enabled: visible && starting && target?.start === "offerUnlisted",
+    enabled: visible && !!target && ((starting && target.start === "offerUnlisted") || !!detail.data?.isDehub),
     staleTime: 15_000,
   });
+  const singlePost = (detail.data?.isDehub || target?.postTokenId) && edition.data?.supply === 1;
+  const listed = !!singlePost && listings.some(order => order.status === 'active');
+  const saleBlocked = listed || (singlePost && auction.data?.auction?.status === 'live');
   const startKnown = !detail.isLoading && !config.isLoading && !held.isLoading && !auction.isLoading;
   const offerAddr = offerCur?.address;
   useEffect(() => {
@@ -166,12 +170,12 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     setStarting(false);
     if (!me || detail.isError) return;
     if (target?.start === "list") {
-      if (holds) setMode("list");
+      if (holds && !saleBlocked) setMode("list");
     } else if (!holds && offerAddr && (target?.start === "offer" || (!best && auction.data?.auction?.status !== "live"))) {
       setMode("offer");
       setCurrencyAddr(offerAddr);
     }
-  }, [starting, startKnown, me, detail.isError, target?.start, holds, offerAddr, best, auction.data]);
+  }, [starting, startKnown, me, detail.isError, target?.start, holds, offerAddr, best, auction.data, saleBlocked]);
   const name = detail.data?.nft.name ?? target?.name ?? `#${target?.tokenId ?? ""}`;
   const image = detail.data?.nft.image ?? target?.image ?? null;
   const collection = detail.data?.nft.collectionName ?? target?.collectionName ?? null;
@@ -261,8 +265,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     const feeTerms = { feeRecipient: terms.data.feeRecipient, feeBps: terms.data.feeBps, royalty: terms.data.royalty };
     const nft = { contract: target.contract, tokenId: target.tokenId, standard, amount: "1" };
     if (mode === "list") {
-      void run("list", () => listNft(signer, target.contract, (counter) =>
-        buildListing({ seller: me, nft, currency: currency.address, price: amount, endPrice: endAmount ?? undefined, terms: feeTerms, days, counter })),
+      void run("list", () => withSaleCheck([target], t('nftMarket.saleBusy', { defaultValue: 'A sale or auction is already in progress.' }), () => listNft(signer, target.contract, (counter) =>
+        buildListing({ seller: me, nft, currency: currency.address, price: amount, endPrice: endAmount ?? undefined, terms: feeTerms, days, counter }))),
       t("nftMarket.listed", { defaultValue: "Listed for sale" }));
     } else {
       void run("offer", async () => {
@@ -360,6 +364,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
 
       {target && detail.data && !starting ? (
         <AuctionBox
+          listed={listed}
           target={target}
           signer={signer}
           canTrade={canTrade && !wrongChain}
@@ -434,7 +439,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
 
       {canTrade && signer && mode === "none" && detail.data && !starting ? (
         holds ? (
-          !listings.some((l) => l.maker.toLowerCase() === me) ? (
+          !saleBlocked && !listings.some((l) => l.maker.toLowerCase() === me) ? (
             <PrimaryButton secondary label={t("nftMarket.listForSale", { defaultValue: "List for sale" })} onPress={() => { setMode("list"); setCurrencyAddr(NATIVE); }} disabled={tradeLocked} />
           ) : null
         ) : offerCurrencies.length ? (
