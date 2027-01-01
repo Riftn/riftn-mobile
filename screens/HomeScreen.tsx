@@ -510,12 +510,20 @@ function StandardHomeScreen() {
   // mounts in the same commit that moves the pager — an effect would paint one
   // blank frame first. Neighbours are included because a drag reveals them.
   const visibleTabs = useMemo(() => {
+    // Mount the destination immediately. Prepare its neighbours with playback
+    // so the first frame of a tab change doesn't build three feeds at once.
+    const warm = besideDue && deferredIndex === activeIndex;
+    if (mountedTabs.has(TAB_ORDER[activeIndex]) &&
+        (!warm || activeIndex === 0 || mountedTabs.has(TAB_ORDER[activeIndex - 1])) &&
+        (!warm || activeIndex === LAST_INDEX || mountedTabs.has(TAB_ORDER[activeIndex + 1]))) {
+      return mountedTabs;
+    }
     const next = new Set(mountedTabs);
     next.add(TAB_ORDER[activeIndex]);
-    if (besideDue && activeIndex > 0) next.add(TAB_ORDER[activeIndex - 1]);
-    if (besideDue && activeIndex < LAST_INDEX) next.add(TAB_ORDER[activeIndex + 1]);
+    if (warm && activeIndex > 0) next.add(TAB_ORDER[activeIndex - 1]);
+    if (warm && activeIndex < LAST_INDEX) next.add(TAB_ORDER[activeIndex + 1]);
     return next;
-  }, [mountedTabs, activeIndex, besideDue, TAB_ORDER, LAST_INDEX]);
+  }, [mountedTabs, activeIndex, deferredIndex, besideDue, TAB_ORDER, LAST_INDEX]);
 
   useEffect(() => {
     if (visibleTabs.size !== mountedTabs.size) setMountedTabs(visibleTabs);
