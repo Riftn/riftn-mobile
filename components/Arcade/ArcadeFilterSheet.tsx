@@ -40,7 +40,8 @@ export function MakerLine({ maker, size = 36 }: { maker: ArcadeMaker; size?: num
       <View style={styles.makerWords}>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={1}>{maker.name}</Text>
-          <NameBadge address={maker.profile?.address} user={badgeUser(maker)} size={14} lineHeight={20} />
+          {/* A tap on the badge belongs to the row. */}
+          <View pointerEvents="none"><NameBadge address={maker.profile?.address} user={badgeUser(maker)} size={14} lineHeight={20} /></View>
         </View>
         {maker.handle && maker.name !== `@${maker.handle}` ? <Text style={styles.handle} numberOfLines={1}>{`@${maker.handle}`}</Text> : null}
       </View>
