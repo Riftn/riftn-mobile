@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useRef, useMemo, useEffect, useState, useSyncExternalStore } from 'react';
-import { translateArticleLines } from '../libs/article-translation';
+import { translateArticleLines, translateLongPost } from '../libs/article-translation';
 import { hasTranslation, translateText, getUserLanguage } from '../services/translation.service';
 import { normalizeLanguageCode } from '../i18n/language-code';
 import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, subscribeAutoTranslate } from '../libs/auto-translate-setting';
@@ -210,7 +210,12 @@ export function useTranslation(
                   if (!current()) throw new Error('Article changed');
                   return translate(batch);
                 })
-              : await translate(text);
+              : !silent && !isChat && text.length > 6000
+                ? await translateLongPost(text, part => {
+                    if (!current()) throw new Error('Post changed');
+                    return translate(part);
+                  })
+                : await translate(text);
             return [key, result] as const;
           }),
         );

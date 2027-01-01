@@ -174,6 +174,24 @@ it("tracks one gesture across multiple text position updates and publishes the f
   client.clear();
 });
 
+it("keeps the final text when Done arrives in the same render and allows another edit", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={() => {}} /></QueryClientProvider>);
+  fireEvent.press(editor.getByLabelText("Pick from device"));
+  fireEvent.press(await editor.findByLabelText("Text"));
+  const input = editor.getByPlaceholderText("Type something");
+  const done = editor.getByLabelText("Done");
+  act(() => {
+    fireEvent.changeText(input, "Still here");
+    fireEvent.press(done);
+  });
+  fireEvent(editor.getByLabelText("Still here"), "accessibilityTap");
+  expect(editor.getByPlaceholderText("Type something").props.value).toBe("Still here");
+  fireEvent.changeText(editor.getByPlaceholderText("Type something"), "Changed");
+  fireEvent.press(editor.getByLabelText("Done"));
+  expect(editor.getByLabelText("Changed")).toBeTruthy();
+});
+
 it("keeps a text layer's chosen orientation through editing and export", async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   const editor = render(<QueryClientProvider client={client}><StoryCreator onClose={() => {}} /></QueryClientProvider>);

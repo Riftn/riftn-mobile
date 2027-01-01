@@ -376,7 +376,13 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
 
   const [layers, setLayers] = useState<TextLayer[]>([]);
   const stageRef = useRef<View>(null);
-  const [editing, setEditing] = useState<TextLayer | null>(null);
+  const [editing, showEditing] = useState<TextLayer | null>(null);
+  // The keyboard's last change and Done can arrive before the next render.
+  const textDraft = useRef<TextLayer | null>(null);
+  const setEditing = (next: TextLayer | null) => {
+    textDraft.current = next;
+    showEditing(next);
+  };
   const [mentionTarget, setMentionTarget] = useState<{ layer?: TextLayer } | null>(null);
   const [muted, setMuted] = useState(false);
   const isPhoto = picked.kind === "photo";
@@ -462,11 +468,12 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
   const startText = () =>
     setEditing({ id: `${Date.now()}`, text: "", x: 0.5, y: 0.42, size: 0.075, color: "#ffffff", box: false });
   const commitText = () => {
-    if (!editing) return;
-    const keep = editing.text.trim();
+    const finalLayer = textDraft.current;
+    if (!finalLayer) return;
+    const keep = finalLayer.text.trim();
     setLayers((ls) => {
-      const rest = ls.filter((l) => l.id !== editing.id);
-      return keep ? [...rest, editing] : rest;
+      const rest = ls.filter((l) => l.id !== finalLayer.id);
+      return keep ? [...rest, finalLayer] : rest;
     });
     setEditing(null);
   };
@@ -908,7 +915,9 @@ function Editor({ picked: original, onBack, onClose, showClose = true, remixSour
         <TextSheet
           stageRef={stageRef}
           layer={editing}
-          onChange={setEditing}
+          onChange={(changes) => {
+            if (textDraft.current?.id === editing.id) setEditing({ ...textDraft.current, ...changes });
+          }}
           onDone={commitText}
           stageW={editorW}
           bottom={insets.bottom}
@@ -1078,7 +1087,7 @@ function TextSheet({
 }: {
   stageRef: React.RefObject<View | null>;
   layer: TextLayer;
-  onChange: (l: TextLayer) => void;
+  onChange: (changes: Partial<TextLayer>) => void;
   onDone: () => void;
   stageW: number;
   bottom: number;
@@ -1094,7 +1103,7 @@ function TextSheet({
             autoFocus
             multiline
             value={layer.text}
-            onChangeText={(text) => onChange({ ...layer, text: text.slice(0, 200) })}
+            onChangeText={(text) => onChange({ text: text.slice(0, 200) })}
             placeholder={t("stories.typeSomething", { defaultValue: "Type something" })}
             placeholderTextColor="rgba(255,255,255,0.6)"
             keyboardAppearance="dark"
@@ -1110,19 +1119,19 @@ function TextSheet({
             {COLORS.map((c) => (
               <TouchableOpacity accessibilityState={{ selected: layer.color === c }}
                 key={c}
-                onPress={() => onChange({ ...layer, color: c })}
+                onPress={() => onChange({ color: c })}
                 style={[styles.swatch, { backgroundColor: c }, layer.color === c && styles.swatchOn]}
               />
             ))}
           </View>
           <View style={[styles.textRow, { flexWrap: "wrap" }]}>
-            <TouchableOpacity onPress={() => onChange({ ...layer, box: !layer.box })} style={[styles.chip, styles.darkGlass]}>
+            <TouchableOpacity onPress={() => onChange({ box: !layer.box })} style={[styles.chip, styles.darkGlass]}>
               <Text style={styles.chipText}>{layer.box ? t("stories.boxOn", { defaultValue: "Box on" }) : t("stories.boxOff", { defaultValue: "Box off" })}</Text>
             </TouchableOpacity>
             {compose && (
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("dmVideo.rotate", { defaultValue: "Rotate" })}
                 accessibilityValue={{ text: `${layer.rotation ?? 0}°` }} style={[styles.chip, styles.darkGlass]}
-                onPress={() => onChange({ ...layer, rotation: ((layer.rotation ?? 0) + 45) % 360 })}>
+                onPress={() => onChange({ rotation: ((layer.rotation ?? 0) + 45) % 360 })}>
                 <Icon name="RotateCw" size={16} color="#fff" />
                 <Text style={styles.chipText}>{layer.rotation ?? 0}°</Text>
               </TouchableOpacity>
@@ -1148,7 +1157,7 @@ function TextSheet({
                 <TouchableOpacity
                   key={id} accessible accessibilityRole="radio" accessibilityState={{ checked: font === id }}
                   style={[styles.fontOption, font === id && styles.darkGlass]}
-                  onPress={() => { onChange({ ...layer, font: id }); setFontsOpen(false); }}
+                  onPress={() => { onChange({ font: id }); setFontsOpen(false); }}
                 >
                   <Text style={[styles.chipText, captionFontStyle(id)]}>{t(`stories.captionStyles.${id}`, { defaultValue: CAPTION_FONTS[id].label })}</Text>
                   {font === id && <Icon name="Check" size={16} color="#fff" />}
@@ -1162,7 +1171,7 @@ function TextSheet({
               <Slider style={{ flex: 1 }} minimumValue={0.045} maximumValue={0.14} step={0.005} value={layer.size}
                 accessibilityLabel={t("articles.textSize", { defaultValue: "Text size" })}
                 minimumTrackTintColor="#fff" maximumTrackTintColor="#ddd" thumbTintColor="#fff"
-                onValueChange={size => onChange({ ...layer, size })} />
+                onValueChange={size => onChange({ size })} />
             </View>
           )}
         </Pressable>
