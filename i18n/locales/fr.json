@@ -1,4 +1,28 @@
 {
+  "boost": {
+    "title": "Booster le groupe",
+    "ask": "Booste le groupe dans À propos pour activer les réponses de l’assistant",
+    "load": "Chargement impossible. Réessaie",
+    "history": "Boost du groupe",
+    "active": "Boosté",
+    "bot": "Bot d’achat",
+    "check": "Vérifie ton solde et réessaie",
+    "current": "Fin actuelle",
+    "expiry": "Nouvelle fin",
+    "left": "Encore {{time}}",
+    "less": "Un mois de moins",
+    "months": "Mois",
+    "more": "Un mois de plus",
+    "retry": "Réessayer",
+    "total": "Total",
+    "pay": "Booster pour",
+    "members": "Contributeurs",
+    "month_one": "{{count}} mois",
+    "month_other": "{{count}} mois",
+    "empty": "Aucun boost",
+    "announcement_one": "{{name}} a boosté le groupe pour {{count}} mois",
+    "announcement_other": "{{name}} a boosté le groupe pour {{count}} mois"
+  },
   "coHost": {
     "title": "Invités",
     "awaiting": "Demandes de participation en attente",

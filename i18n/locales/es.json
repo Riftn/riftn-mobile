@@ -1,4 +1,28 @@
 {
+  "boost": {
+    "title": "Impulsar grupo",
+    "ask": "Impulsa el grupo en Información para recibir respuestas del asistente",
+    "load": "No se pudo cargar. Inténtalo de nuevo",
+    "history": "Impulso de grupo",
+    "active": "Impulsado",
+    "bot": "Bot de compras",
+    "check": "Revisa tu saldo e inténtalo de nuevo",
+    "current": "Vence el",
+    "expiry": "Nuevo vencimiento",
+    "left": "Quedan {{time}}",
+    "less": "Un mes menos",
+    "months": "Meses",
+    "more": "Un mes más",
+    "retry": "Reintentar",
+    "total": "Total",
+    "pay": "Impulsar por",
+    "members": "Impulsores",
+    "month_one": "{{count}} mes",
+    "month_other": "{{count}} meses",
+    "empty": "Sin impulsos",
+    "announcement_one": "{{name}} impulsó el grupo durante {{count}} mes",
+    "announcement_other": "{{name}} impulsó el grupo durante {{count}} meses"
+  },
   "coHost": {
     "title": "Invitados",
     "awaiting": "Hay solicitudes para unirse al directo",

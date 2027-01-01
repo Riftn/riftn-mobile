@@ -1,4 +1,28 @@
 {
+  "boost": {
+    "title": "Groep boosten",
+    "ask": "Boost de groep via Info voor antwoorden van de assistent",
+    "load": "Laden lukt niet. Probeer opnieuw",
+    "history": "Groepsboost",
+    "active": "Geboost",
+    "bot": "Koopbot",
+    "check": "Controleer je saldo en probeer opnieuw",
+    "current": "Einddatum",
+    "expiry": "Nieuwe einddatum",
+    "left": "Nog {{time}}",
+    "less": "Een maand minder",
+    "months": "Maanden",
+    "more": "Een maand meer",
+    "retry": "Opnieuw",
+    "total": "Totaal",
+    "pay": "Boost voor",
+    "members": "Boosters",
+    "month_one": "{{count}} maand",
+    "month_other": "{{count}} maanden",
+    "empty": "Nog geen boosts",
+    "announcement_one": "{{name}} heeft de groep voor {{count}} maand geboost",
+    "announcement_other": "{{name}} heeft de groep voor {{count}} maanden geboost"
+  },
   "coHost": {
     "title": "Co-host",
     "awaiting": "Co-host, openstaande verzoeken",

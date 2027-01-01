@@ -1410,6 +1410,12 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     ({ item }: { item: CommunityChatMessage }) => {
       // Buy bot posts carry the trade as JSON: draw the card web draws. The
       // iPhone app shows no token trades (App Store 3.1.1).
+      if (String(item.message_type) === "group_boost") {
+        const parts = /^(.+) boosted the group for (\d+) months?$/.exec(item.content);
+        return <Text style={[styles.joinLine,{textAlign:"center"}]}>
+          {parts ? t("boost.announcement", { name: parts[1], count: Number(parts[2]) }) : item.content}
+        </Text>;
+      }
       if (item.message_type === JOIN_LINE_TYPE) {
         return (
           <Text style={styles.joinLine} numberOfLines={1}>

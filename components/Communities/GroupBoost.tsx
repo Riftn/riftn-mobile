@@ -11,12 +11,15 @@ import { SheetScrollView } from '../ui/DraggableSheet';
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from '../../config/storefront';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { toastError } from '../../libs/toast';
-import { remaining, usePurchase, price } from './useGroupBoost';
+import { remaining, usePurchase, price, useBoosters } from './useGroupBoost';
 
 export function GroupBoost({ id, name, wallet, locked=false }: {id:string; name:string; wallet:string; locked?:boolean}) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = (i18n.language || 'en').replace('_','-');
   const navigation = useNavigation<any>();
   const [open,setOpen] = useState(false);
+  const [expanded,setExpanded] = useState(false);
+  const members = useBoosters(id,wallet,open && expanded);
   const [buy,setBuy] = useState(false);
   const { term, months, choose, pay, total, next, busy, short, balance, account } = usePurchase(id,wallet);
   const title = t('boost.title',{defaultValue:'Boost group'});
@@ -35,8 +38,8 @@ export function GroupBoost({ id, name, wallet, locked=false }: {id:string; name:
       <Pressable style={s.step} accessibilityLabel={t('boost.more',{defaultValue:'One more month'})} disabled={busy} onPress={()=>choose(months+1)}><Icon name="Plus" size={18} color="#fff"/></Pressable>
     </View>
     <View style={s.row}>{[1,3,6,12].map(n=><Pressable key={n} accessibilityRole="button" accessibilityState={{selected:n===months}} style={[s.step,{flex:1,borderRadius:10,backgroundColor:n===months?'#fff':'#ffffff14'}]} disabled={busy} onPress={()=>choose(n)}><Text style={[s.text,n===months && {color:'#0b0b0c'}]}>{n}</Text></Pressable>)}</View>
-    {term.active && <View style={[s.row,s.line]}><Text style={s.text}>{t('boost.current',{defaultValue:'Current expiry'})}</Text><Text style={s.muted}>{new Date(term.end).toLocaleDateString()}</Text></View>}
-    <View style={[s.row,s.line]}><Text style={s.text}>{t('boost.expiry',{defaultValue:'New expiry'})}</Text><Text style={s.text}>{months?next.toLocaleDateString():'—'}</Text></View>
+    {term.active && <View style={[s.row,s.line]}><Text style={s.text}>{t('boost.current',{defaultValue:'Current expiry'})}</Text><Text style={s.muted}>{new Date(term.end).toLocaleDateString(locale)}</Text></View>}
+    <View style={[s.row,s.line]}><Text style={s.text}>{t('boost.expiry',{defaultValue:'New expiry'})}</Text><Text style={s.text}>{months?next.toLocaleDateString(locale):'—'}</Text></View>
     <View style={[s.row,s.line]}><Text style={s.text}>{t('boost.total',{defaultValue:'Total'})}</Text><CoinAmount amount={total.toLocaleString()} style={s.text}/></View>
     <KitButton label={account.isError?retry:short?t('jackpotPage.getTokens',{defaultValue:'Get tokens'}):title} disabled={busy || !months || (!Number.isFinite(balance) && !account.isError)} onPress={async()=>{
       if(account.isError){void account.refetch();return;}
@@ -49,6 +52,16 @@ export function GroupBoost({ id, name, wallet, locked=false }: {id:string; name:
       if(await pay())setOpen(false);
       else toastError(t('boost.check',{defaultValue:'Check your balance and try again'}));
     }}/>
+    <Pressable style={s.row} accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(!expanded)}>
+      <Text style={s.text}>{t('boost.members')}</Text>
+      <View style={{transform:[{rotate:expanded?'90deg':'0deg'}]}}><Icon name="ChevronRight" size={16} color="#a1a1aa"/></View>
+    </Pressable>
+    {expanded && (members.isError ? <Pressable style={s.row} onPress={()=>void members.refetch()}><Text style={s.text}>{retry}</Text></Pressable>
+      : !members.data ? <View style={s.row}><View style={{width:'75%',height:20,backgroundColor:'#ffffff18',borderRadius:6}}/></View>
+      : members.data.boosters.length ? members.data.boosters.map(({name,months},i)=>
+        <View key={i} style={[s.row,s.line]}><Text style={[s.text,{flex:1}]} numberOfLines={1}>{name}</Text>
+          <Text style={s.muted}>{t('boost.month',{count:months})}</Text></View>)
+      : <Text style={s.muted}>{t('boost.empty')}</Text>)}
   </View>;
   if (locked && open) return form;
   return <>

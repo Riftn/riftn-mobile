@@ -11,6 +11,20 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export type Term = { startedAt: string | null; endsAt: string | null; serverTime: string };
 export const price = 10000;
+type Boosters = { boosters: {name:string; months:number}[] };
+export function useBoosters(id: string, wallet: string, visible: boolean) {
+  return useQuery({
+    queryKey: ['group-boosters', id, wallet.toLowerCase()],
+    enabled: visible && !!wallet,
+    retry: 1,
+    queryFn: async () => {
+      const session = await ensureWalletSession(wallet.toLowerCase());
+      if (!session) throw new Error('Session');
+      const body = { communityId: id, walletSession: session.token };
+      return apiClient.post<Boosters>(base+'/members',body);
+    },
+  });
+}
 const attempts = new Map<string,string>();
 const drafts = new Map<string,number>();
 export function extend(from: number, months: number, anchor: number) {
@@ -77,6 +91,7 @@ export function usePurchase(id: string, wallet: string) {
       if (!session) throw new Error('Session');
       const result = await purchase({ communityId:id, months, key, walletSession:session.token });
       client.setQueryData(['group-boost',id],result);
+      void client.invalidateQueries({queryKey:['group-boosters',id]});
       attempts.delete(order);
       drafts.delete(scope);
       setMonths(1);
