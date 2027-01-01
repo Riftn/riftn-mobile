@@ -11,6 +11,7 @@ Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/Dela
 Copyright 2023 The Teko Project Authors (https://www.github.com/googlefonts/teko)
 Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
 Copyright 2014 - 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'. Copyright 2019 Google LLC.
+Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

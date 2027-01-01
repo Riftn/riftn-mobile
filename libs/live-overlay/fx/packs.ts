@@ -119,7 +119,7 @@ export const PACKS: Record<PackId, Skin> = {
     arrangement: 'console', enter: 'slice', exit: 'slice', ease: 'snap', enterMs: 460, exitMs: 260, particles: 'streaks', solid: 1,
   }),
   frost: skin({
-    id: 'frost', display: 'OverlayJosefinSans', size: 0.98, track: 0.01,
+    id: 'frost', display: 'OverlayFrostSans', size: 0.98, track: 0.01,
     ink: '#ffffff', soft: '#cfeaff', accent: '#bfe6ff', accent2: '#ffffff', onAccent: '#0b2338', base: '#12304a',
     arrangement: 'shard', enter: 'rise', exit: 'fade', ease: 'smooth', enterMs: 820, exitMs: 480, particles: 'snow', solid: 0.78,
   }),

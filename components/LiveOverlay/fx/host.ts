@@ -27,7 +27,7 @@ const FONT_FILES: Record<FontId, number> = {
   OverlayTiltNeon: require("../../../assets/fonts/overlay/OverlayTiltNeon.ttf"),
   OverlayCinzel: require("../../../assets/fonts/overlay/OverlayCinzel.ttf"),
   OverlayChakraPetch: require("../../../assets/fonts/overlay/OverlayChakraPetch.ttf"),
-  OverlayJosefinSans: require("../../../assets/fonts/overlay/OverlayJosefinSans.ttf"),
+  OverlayFrostSans: require("../../../assets/fonts/overlay/OverlayFrostSans.ttf"),
   OverlayBarlowCondensed: require("../../../assets/fonts/overlay/OverlayBarlowCondensed.ttf"),
   OverlayDelaGothicOne: require("../../../assets/fonts/overlay/OverlayDelaGothicOne.ttf"),
   OverlayTeko: require("../../../assets/fonts/overlay/OverlayTeko.ttf"),
