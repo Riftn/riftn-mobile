@@ -20,12 +20,12 @@ describe('feed search', () => {
   });
 });
 
-it('keeps the Immersive picker and pager aligned with Videos and Text independently selectable', () => {
+it('keeps the Immersive picker and pager aligned, with Videos only while Shorts is off', () => {
   for (const shorts of [true, false]) {
     const keys = homeFeedOrder(true, shorts);
     expect(keys.includes('short')).toBe(shorts);
     expect(keys.map(feedSearchTabFor).filter(Boolean)).toEqual(
-      ['home', ...(shorts ? ['shorts'] : []), 'images', 'videos', 'music', 'text'],
+      shorts ? ['home', 'shorts', 'images', 'music', 'text'] : ['home', 'images', 'videos', 'music', 'text'],
     );
     expect(feedSearchParams('videos', {}, 'show').postType).toBe('video');
     expect(feedSearchParams('text', {}, 'show').postType).toBe('feed-simple');

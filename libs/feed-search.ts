@@ -10,11 +10,13 @@ export type FeedSearchTab = 'home' | 'shorts' | 'images' | 'videos' | 'text' | '
 
 // Shared by the pager, its tab strip and the search picker. Keep stable
 // references so the pager does not restart gestures on an unrelated render.
+// Shorts already holds wide videos, so Immersive shows a Videos tab only
+// while Shorts is switched off.
 const standard = ['all', 'short', 'feed-images', 'feed-simple', 'feed-audio', 'live'] as const;
-const immersive = ['all', 'short', 'feed-images', 'video', 'feed-audio', 'live', 'feed-simple'] as const;
-export type HomeFeedKey = typeof immersive[number];
+const immersive = ['all', 'short', 'feed-images', 'feed-audio', 'live', 'feed-simple'] as const;
+const immersiveWithoutShorts = ['all', 'feed-images', 'video', 'feed-audio', 'live', 'feed-simple'] as const;
+export type HomeFeedKey = typeof immersive[number] | 'video';
 const standardWithoutShorts = standard.filter(key => key !== 'short');
-const immersiveWithoutShorts = immersive.filter(key => key !== 'short');
 
 export function homeFeedOrder(isImmersive: boolean, shorts: boolean): readonly HomeFeedKey[] {
   if (isImmersive) return shorts ? immersive : immersiveWithoutShorts;
