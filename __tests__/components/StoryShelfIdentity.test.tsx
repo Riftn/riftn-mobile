@@ -17,16 +17,19 @@ let mockThinLine = false;
 let mockExtra = 0;
 let mockRows: unknown[] = [];
 let mockTv: unknown = null;
+let mockSquare: unknown = null;
+let mockRooms: { hostAddress: string }[] = [];
 let mockOwnStory = false;
 let mockOnAir = false;
 let mockFacesReady = true;
 const mockAccount = { hideBadgeAndBalance: false };
 // The shelf has already checked everyone who is up.
-const mockHosts = () => [...new Set(['host', ...(mockOnAir ? ['owner'] : []), ...(mockRows as { wallet: string }[]).map(row => row.wallet.toLowerCase())])].sort().join(',');
+const mockHosts = () => [...new Set(['host', ...(mockOnAir ? ['owner'] : []), ...(mockRows as { wallet: string }[]).map(row => row.wallet.toLowerCase()),
+  ...mockRooms.map(room => room.hostAddress), ...((mockSquare as { faces?: { address: string }[] } | null)?.faces ?? []).map(face => face.address)])].sort().join(',');
 jest.mock('../../components/Stories/useFacesReady', () => ({ useFacesReady: () => mockFacesReady, warmPictures: jest.fn() }));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
-  Platform: { OS: 'android' },
+  Platform: { OS: 'android' }, I18nManager: { isRTL: false },
   PixelRatio: { getFontScale: () => 1 },
   AppState: { addEventListener: () => ({ remove: () => {} }) },
   ScrollView: 'ScrollView', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View',
@@ -76,7 +79,8 @@ jest.mock('../../context/PagerGestureContext', () => ({
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: mockIsLight }) }));
 jest.mock('../../components/Stories/useExtraActivity', () => ({ useExtraActivity: () => ({ rows: mockRows, loading: false }) }));
 jest.mock('../../components/Stories/useShelfTv', () => ({ useShelfTv: () => ({ tv: mockTv, openTv: jest.fn() }) }));
-jest.mock('../../hooks/useGameLobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
+jest.mock('../../hooks/useGameLobbies', () => ({ roomPlace: () => ({ name: 'Riftn HQ', cover: 'cover.webp', path: '/build' }), useGameLobbies: () => mockRooms, useGameLobbiesLoading: () => false }));
+jest.mock('../../hooks/useSquareNow', () => ({ useSquareCrowd: () => ({ square: mockSquare, loading: false }) }));
 jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () => ({ details: null }) }));
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
 jest.mock('../../hooks/useAccountBadge', () => ({ useBadgeAccount: () => mockAccount }));
@@ -380,6 +384,55 @@ it('puts live TV after everything else and before the replays, with who is watch
     mockTv = null;
     act(() => tree.unmount());
   }
+});
+
+describe('a place with many people in it', () => {
+  const person = (address: string) => ({ address, name: '@' + address, avatar: null });
+  const room = (hostAddress: string, more = {}) => ({ code: 'AAAAAA-' + hostAddress, hqFloor: 'AAAAAA', name: 'Open floor', host: '@' + hostAddress, hostAddress, hostAvatar: null, players: 2, max: 16, ...more });
+  const tileOf = (tree: ReactTestRenderer, name: string) => tree.root.findAll(node => String(node.props.label).startsWith(name + ',') && node.props.onPress)[0];
+  const facesIn = (tile: ReactTestRenderer['root']) => tile.findAll(node => String(node.props.name).startsWith('@') && !!node.props.radius).map(node => node.props.name).filter((name, i, all) => all.indexOf(name) === i);
+  let tree!: ReactTestRenderer;
+  const draw = () => act(() => { tree = create(<StoryShelf />); });
+  afterEach(() => { mockSquare = null; mockRooms = []; act(() => tree.unmount()); });
+
+  it('shows three faces and how many more, and never someone who may not be shown', () => {
+    mockSquare = { people: 12, halls: [{ name: '@host', title: 'New Year chat' }], faces: ['young', 'host', 'late', 'soon', 'owner'].map(person) };
+    draw();
+    const tile = tileOf(tree, 'Town Hall');
+    expect(facesIn(tile)).toEqual(['@host', '@late', '@soon']);
+    expect(tile.findAll(node => String(node.props.children).endsWith('+9')).length).toBeGreaterThan(0);
+    mockOpenStory.mockClear();
+    act(() => tile.props.onPress());
+    const [playlist, index] = mockOpenStory.mock.calls[0];
+    expect(playlist[index].items[0].activity).toMatchObject({ kind: 'square', title: 'New Year chat', hideIds: ['square'], show: { type: 'lobby', players: 12, max: Infinity } });
+  });
+
+  it('shows the picture of the square when nobody in it can be shown', () => {
+    mockSquare = { people: 5, halls: [] };
+    draw();
+    const tile = tileOf(tree, 'Town Hall');
+    expect(facesIn(tile)).toEqual([]);
+    expect(tile.findAll(node => String(node.props.uri).startsWith('https://riftn.com/square/door')).length).toBeGreaterThan(0);
+  });
+
+  it('makes one tile of a floor of HQ, and keeps the usual one for someone alone', () => {
+    mockRooms = [room('late'), room('soon')];
+    draw();
+    expect(facesIn(tileOf(tree, 'Riftn HQ'))).toEqual(['@late', '@soon']);
+    act(() => tree.unmount());
+    mockRooms = [room('late', { players: 1 })];
+    draw();
+    expect(tileOf(tree, 'Riftn HQ')).toBeUndefined();
+    expect(tileOf(tree, '@late')).toBeDefined();
+  });
+
+  it('leaves the row once hidden', () => {
+    mockSquare = { people: 2, halls: [], faces: [] };
+    act(() => setActivityItemsHidden(['square'], true));
+    draw();
+    expect(tileOf(tree, 'Town Hall')).toBeUndefined();
+    act(() => setActivityItemsHidden(['square'], false));
+  });
 });
 
 it('keeps the ring on a live after it was watched, for as long as it is on', () => {

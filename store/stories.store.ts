@@ -39,9 +39,11 @@ interface StoriesState {
   viewer: { entries: ShelfEntry[]; index: number; resumeItem?: number; standalone: boolean; openComments: boolean } | null;
   creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; post?: Record<string, any>; filter?: MadeFilter; photo?: StoryPhoto } | null;
   pending: PendingMoment | null;
+  /** Town Hall Square is open, entered from the activity row. */
+  square: boolean;
 }
 
-export const storiesState = proxy<StoriesState>({ viewer: null, creator: null, pending: null });
+export const storiesState = proxy<StoriesState>({ viewer: null, creator: null, pending: null, square: false });
 
 export function openStoryViewer(entries: ShelfEntry[], index: number, standalone = false, { openComments = false } = {}) {
   visualActivity.setStoryViewerOpen(true);
@@ -51,6 +53,15 @@ export function openStoryViewer(entries: ShelfEntry[], index: number, standalone
 export function closeStoryViewer() {
   storiesState.viewer = null;
   visualActivity.setStoryViewerOpen(false);
+}
+
+export function openSquare() {
+  closeStoryViewer();
+  storiesState.square = true;
+}
+
+export function closeSquare() {
+  storiesState.square = false;
 }
 
 export function openStoryCreator(remixSource?: StoryRemixSource) {

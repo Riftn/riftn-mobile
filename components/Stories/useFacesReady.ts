@@ -10,6 +10,7 @@ const WAIT_MS = 800;
 /** The pictures at the front of a row, by the same addresses its tiles use. */
 function facesOf(row: ActivityRow) {
   return [
+    ...[row.square?.faces, ...row.rooms.map((room) => room.faces)].flatMap((faces) => (faces ?? []).slice(0, 3)).map((face) => face.avatar && getAvatarUrl(face.avatar, 96)),
     ...row.live.map((item) => item.kind === "stream" ? item.avatar : null),
     ...row.rooms.map((room) => room.hostAvatar && getAvatarUrl(room.hostAvatar, 96)),
     ...(row.data?.shelf ?? []).map((entry) => avatarOf(entry.author, 96)),

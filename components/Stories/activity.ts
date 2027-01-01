@@ -1,16 +1,17 @@
 import type { TFunction } from "i18next";
 import type { CommunityEvent } from "../../services/events.service";
 import { appLocale } from "../../libs/date.util";
+import shortTags from "./short-tags.json";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
-export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "tv";
+export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "tv" | "square";
 /** Words and rings per kind, [on dark, on light]: Stage and Lobby sit far apart.
  * Greys and whites are hsla so the System Light tone pass leaves them alone. */
 export const colors = {
   moment: ["#7db4ff", "#1254b8"], stage: ["#b79bff", "#5b21b6"], stream: ["#ff7385", "#b3142c"],
   lobby: ["#4ade80", "#126b32"], scheduledStage: ["#b79bff", "#5b21b6"], scheduledLive: ["#ff7385", "#b3142c"],
   replay: ["hsla(220,16%,82%,1)", "hsla(219,10%,32%,1)"], mint: ["#ffd15c", "#7a5200"], event: ["#ffa24d", "#a34508"], post: ["hsla(0,0%,100%,1)", "hsla(240,8%,7%,1)"],
-  tv: ["#2fd9ec", "#0b6375"],
+  tv: ["#2fd9ec", "#0b6375"], square: ["#ff7ad9", "#a3126f"],
 };
 
 /** The tag's fill and its ink: [fill on dark, ink on dark, fill on light, ink on light]. */
@@ -21,7 +22,7 @@ export const tagFills = {
   lobby: ["#1fc55b", "hsla(240,14%,5%,1)", "#127a37", "hsla(0,0%,100%,1)"], scheduledStage: STAGE, scheduledLive: LIVE,
   replay: ["hsla(220,16%,82%,1)", "hsla(240,14%,5%,1)", "hsla(220,9%,37%,1)", "hsla(0,0%,100%,1)"], mint: ["#ffc21a", "hsla(240,14%,5%,1)", "#ffc21a", "hsla(240,14%,5%,1)"],
   event: ["#ff8a1f", "hsla(240,14%,5%,1)", "#c2540a", "hsla(0,0%,100%,1)"], post: ["hsla(0,0%,100%,1)", "hsla(240,14%,5%,1)", "hsla(240,8%,7%,1)", "hsla(0,0%,100%,1)"],
-  tv: ["#19cbe0", "hsla(240,14%,5%,1)", "#0b6e82", "hsla(0,0%,100%,1)"],
+  tv: ["#19cbe0", "hsla(240,14%,5%,1)", "#0b6e82", "hsla(0,0%,100%,1)"], square: ["#ff6ad5", "hsla(240,14%,5%,1)", "#b3147a", "hsla(0,0%,100%,1)"],
 };
 
 /** Later or already over: a soft tag instead of a solid one. */
@@ -30,6 +31,14 @@ export const isSoftTag = (kind: ActivityKind) => kind === "event" || kind === "r
 /** The word on the tag. */
 export const tagWord = (kind: ActivityKind, t: TFunction) =>
   kind === "moment" ? t("stories.play.story", { defaultValue: "Story" }) : activityLabel(kind, t);
+
+/** The word under a face: one that fits there in every language (checked by shortTags.test.ts). */
+export function shortTag(kind: ActivityKind, language?: string) {
+  const words: Record<string, Record<string, string>> = shortTags;
+  const code = (language ?? "en").replace(/-/g, "_").toLowerCase();
+  const key = kind === "scheduledStage" ? "stage" : kind === "scheduledLive" ? "stream" : kind;
+  return (words[code] ?? words[code.split("_")[0]] ?? words.en)[key];
+}
 
 /** Time left in one short unit: 2d, 1d, 24h, 59m, then seconds in the last minute. */
 export function timeLeft(at: string, now: number) {
@@ -51,6 +60,7 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
     case "tv": return t("tv.title", { defaultValue: "TV" });
+    case "square": return shortTag("square", appLocale());
     case "post": return t("welcome.topic.news", { defaultValue: "News" });
   }
 }
@@ -80,7 +90,7 @@ function formatFor<T extends Intl.RelativeTimeFormat | Intl.DateTimeFormat>(use:
 }
 
 export interface Extra {
-  kind: Exclude<ActivityKind, "moment" | "stage" | "stream" | "lobby" | "tv">;
+  kind: Exclude<ActivityKind, "moment" | "stage" | "stream" | "lobby" | "tv" | "square">;
   id: string;
   wallet: string;
   name: string;

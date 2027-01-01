@@ -18,7 +18,7 @@ export interface ActivityAction {
 /** What the page itself shows, beyond the picture (concept 12-21). */
 export type ActivityShow =
   | { type: 'stage'; spaceId: string }
-  | { type: 'lobby'; game: string; players: number; max: number; cover: string; /** The words on the button when it is a place, not a game. */ enter?: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
+  | { type: 'lobby'; game: string; players: number; /** Infinity: always room for one more. */ max: number; cover: string; /** Who is in, for the seats. */ faces?: string[]; /** The words on the button when it is a place, not a game. */ enter?: string; /** Straight into the game, past the lobby card. */ seat?: () => void }
   | { type: 'countdown'; at: string; spaceId?: string }
   | { type: 'replay'; url: string; views?: number | null }
   | { type: 'mint'; postId: string; price?: string | null; chain?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
@@ -56,7 +56,7 @@ export interface ActivityPlay {
 }
 
 export const ACTIVITY_ID = 'activity:';
-const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'tv']);
+const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'tv', 'square']);
 
 export function activityItem(author: StoryAuthor, key: string, at: string | null | undefined, cover: string | null | undefined, play: ActivityPlay): StoryItem {
   return {
@@ -98,7 +98,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
     case 'replay': return t('stories.play.hideReplay', { defaultValue: 'Hide replay' });
     case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
     case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
-    case 'tv': return t('notes.hide', { defaultValue: 'Hide' });
+    case 'tv': case 'square': return t('notes.hide', { defaultValue: 'Hide' });
     case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
   }
 }
@@ -106,7 +106,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
 /** The one word on the white key at the foot; the full label is read out. */
 export function openWord(kind: ActivityKind, t: TFunction): string {
   switch (kind) {
-    case 'stream': case 'stage': case 'lobby': return t('stories.activity.join', { defaultValue: 'Join' });
+    case 'stream': case 'stage': case 'lobby': case 'square': return t('stories.activity.join', { defaultValue: 'Join' });
     case 'replay': case 'tv': return t('stories.activity.watch', { defaultValue: 'Watch' });
     case 'mint': return t('stories.play.collect', { defaultValue: 'Collect' });
     default: return t('stories.do.open', { defaultValue: 'Open' });
@@ -114,7 +114,7 @@ export function openWord(kind: ActivityKind, t: TFunction): string {
 }
 
 /** One person, many things: live first, then lobby, Moments, the rest, then what is coming up. */
-const ORDER: ActivityKind[] = ['stream', 'stage', 'lobby', 'moment', 'replay', 'mint', 'post', 'scheduledLive', 'scheduledStage', 'event'];
+const ORDER: ActivityKind[] = ['stream', 'stage', 'square', 'lobby', 'moment', 'replay', 'mint', 'post', 'scheduledLive', 'scheduledStage', 'event'];
 /** What is already up plays newest first; what is on now or coming keeps the row's order. */
 const DATED = new Set<ActivityKind>(['replay', 'mint', 'post']);
 const CAP: Partial<Record<ActivityKind, number>> = { replay: 3, mint: 10 };
