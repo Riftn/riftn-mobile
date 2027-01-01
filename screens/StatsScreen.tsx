@@ -403,8 +403,7 @@ export default function StatsScreen() {
             <Metric label={t("communities.membersLabel")} value={query.data.totals.total} />
           </PageSection>
           <PageSection title={t("stats.activeUsers")}>
-            <Text style={styles.caption}>{t("insights.estimate")}</Text>
-            <View style={[styles.grid, styles.gapTop]}>
+            <View style={styles.grid}>
               <Metric label={t("explorePage.today")} value={query.data.active.daily} />
               <Metric label={t("stats.range7d")} value={query.data.active.weekly} />
               <Metric label={t("stats.range30d")} value={query.data.active.monthly} />
