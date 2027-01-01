@@ -328,6 +328,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
           onFollow={onFollow}
           onOpenUnfollow={onOpenUnfollow}
           onOpenImage={onOpenImage}
+          onNavigateToNft={onClose}
           onShare={shareFromProfile}
           onMessage={isOwnProfile || messagesDisabled ? undefined : onMessage}
           onOpenOptions={isOwnProfile ? undefined : handleOpenMenu}
@@ -393,6 +394,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     followLoading,
     isOwnProfile,
     onOpenImage,
+    onClose,
     shareFromProfile,
     onMessage,
     handleOpenMenu,

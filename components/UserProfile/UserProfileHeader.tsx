@@ -44,6 +44,8 @@ import type { FollowListItem } from "../../services/user.service";
 import ProfileBio from "../Profile/ProfileBio";
 import ProfileSongRow from "../Profile/ProfileSongRow";
 import ListeningCard from "../Profile/ListeningCard";
+import { avatarTarget } from "../../libs/avatar-nft";
+import { ScreenNames } from "../../navigation/ScreenNames";
 import JoinedInfo from "../Profile/JoinedInfo";
 import { ColourfulAvatarRing, CF_FOLLOW } from "../Profile/ColourfulProfile";
 import { CF_CARD, GradientFill, useColourful } from "../DM/ColourfulChat";
@@ -114,6 +116,7 @@ export interface UserProfileHeaderProps {
   isBlocked?: boolean;
   onFollow?: () => void;
   onOpenUnfollow?: () => void;
+  onNavigateToNft?: () => void;
   onOpenImage: (type: "avatar" | "cover") => void;
   onShare: () => void;
   onMessage?: () => void;
@@ -168,6 +171,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   onFollow,
   onOpenUnfollow,
   onOpenImage,
+  onNavigateToNft,
   onShare,
   onMessage,
   onOpenOptions,
@@ -362,6 +366,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   }, [address, isOwnProfile, avatarRef]);
 
   // A ring round the photo touches it, so the photo drops its own edge.
+  const nft = hasFace && !isBlocked && (!isPrivate || isFollowing || isOwnProfile)
+    ? avatarTarget(customs?.avatarNft) : null;
   const ringed = colourful || live || !!lobby.open || !!moment;
   const avatar = (
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
@@ -374,7 +380,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             style={ringed ? { borderWidth: 0, backgroundColor: "#18181b" } : immersive ? { borderWidth: 4, borderColor: colors.background, backgroundColor: colors.background } : { borderWidth: 1.5, borderColor: "#18181b", backgroundColor: "#18181b" }}
             live={live}
             liveOrbit="flush"
-            onPress={lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
+            onPress={nft ? () => {
+              const { navigationRef } = require("../../App") as typeof import("../../App");
+              if (!navigationRef.isReady()) return;
+              onNavigateToNft?.();
+              (navigationRef.navigate as (screen: string, params: object) => void)(ScreenNames.NftMarket, nft);
+            } : lobby.open ?? (moment ? () => imageMenu.open("avatar", true) : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
             onLongPress={() => imageMenu.open("avatar")}
             onLoad={() => { faceDrawn(); paneArt?.("avatar"); }}
           />

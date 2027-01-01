@@ -54,6 +54,8 @@ import {
   AVATAR_UPLOAD_SIDE,
 } from "../../libs/assets.util";
 import { runWithPermissions } from "../../libs/permissions.util";
+import { avatarSettings, avatarTarget } from "../../libs/avatar-nft";
+import { getAccountProfile } from "../../services/user.service";
 import { AuthService } from "../../services/auth.service";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { ShareLinks } from "../../navigation/linking.config";
@@ -106,6 +108,13 @@ const MINIMAL_OUTLINE_BUTTON = {
   borderColor: MINIMAL_HAIRLINE,
   backgroundColor: "transparent",
 } as const;
+
+async function clearAvatarLink(owner: string) {
+  if (!owner) throw new Error("Missing profile");
+  const latest = await getAccountProfile(owner);
+  if (!latest) throw new Error("Could not read profile settings.");
+  return JSON.stringify(avatarSettings(latest.customs, null));
+}
 
 const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }: { featuredCommunity?: Community | null; onIdentityBottom?: (bottom: number) => void; onActionsBottom?: (bottom: number) => void }) => {
   const { profileRef, identityRef, actionsRef, measureIdentity } = useProfileIdentityLayout(onIdentityBottom, onActionsBottom);
@@ -300,7 +309,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         else setLocalCoverUri(manipUri);
         const file = createRNImageFile(manipUri, kind);
         const payload = isAvatar
-          ? { avatar: file, avatarImg: file }
+          ? { avatar: file, avatarImg: file, customs: await clearAvatarLink(address) }
           : { cover: file, coverImg: file };
         await AuthService.updateProfile(payload);
         if (isAvatar) {
@@ -318,7 +327,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         isAvatar ? setUploadingAvatar(false) : setUploadingCover(false);
       }
     },
-    [user, patchUser, refreshUser, t]
+    [user, address, patchUser, refreshUser, t]
   );
 
   const startChangeAvatar = useCallback(async () => {
@@ -367,7 +376,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
       const isAvatar = kind === "avatar";
       try {
         isAvatar ? setUploadingAvatar(true) : setUploadingCover(true);
-        await AuthService.updateProfile(isAvatar ? { removeAvatar: true } : { removeCover: true });
+        await AuthService.updateProfile(isAvatar ? { removeAvatar: true, customs: await clearAvatarLink(address) } : { removeCover: true });
         if (isAvatar) setLocalAvatarUri(null);
         else setLocalCoverUri(null);
         await patchUser?.(isAvatar ? { avatarImageUrl: "" } : { coverImageUrl: "" });
@@ -379,8 +388,10 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         isAvatar ? setUploadingAvatar(false) : setUploadingCover(false);
       }
     },
-    [patchUser, refreshUser, t]
+    [address, patchUser, refreshUser, t]
   );
+  const nft = !localAvatarUri && avatarUrl !== "default-avatar"
+    ? avatarTarget((user?.customs as Record<string, unknown> | undefined)?.avatarNft) : null;
   const hasAvatar = !!localAvatarUri || avatarFullUrl !== "default-avatar";
   const hasCover = !!localCoverUri || coverFullUrl !== "default-banner";
 
@@ -399,7 +410,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               live={live}
               liveOrbit="flush"
               onLongPress={() => imageMenu.open("avatar")}
-              onPress={lobby.open ?? (() =>
+              onPress={nft ? () => navigation.navigate(ScreenNames.NftMarket, nft) : lobby.open ?? (() =>
                 moment
                   ? imageMenu.open("avatar", true)
                   : openViewer(

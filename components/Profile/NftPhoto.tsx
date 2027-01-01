@@ -9,8 +9,8 @@ import { resizeAndCompress, AVATAR_UPLOAD_SIDE } from '../../libs/assets.util';
 const label = (n: CollectedNft) => [n.collectionName, n.name, '#' + n.tokenId].filter(Boolean).join(' ');
 const key = (n: CollectedNft) => [n.chainId, n.contract, n.tokenId].join(':');
 
-// This saves an image only. The profile API has no supported token reference.
-export function NftPhoto({ address, onSave }: { address: string; onSave: (photo: string) => void }) {
+// Pass the selected asset alongside the image only after confirmation.
+export function NftPhoto({ address, onSave }: { address: string; onSave: (photo: string, asset: CollectedNft) => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -51,7 +51,7 @@ export function NftPhoto({ address, onSave }: { address: string; onSave: (photo:
           return;
         }
         kept = photo === path;
-        onSave(photo);
+        onSave(photo, selected);
       } finally {
         if (!kept) void FileSystem.deleteAsync(path, { idempotent: true }).catch(() => undefined);
       }
@@ -60,7 +60,7 @@ export function NftPhoto({ address, onSave }: { address: string; onSave: (photo:
       if (id === request.current) { setError(true); setBusy(false); }
     }
   };
-  const title = t('profileImage.nftPhoto', 'Use NFT artwork as photo');
+  const title = t('profileImage.nftPhoto', 'Use NFT as profile picture');
   const message = error || q.isError ? t('settings.avatarUpdateFailed') : q.isFetching ? t('common.loading', 'Loading…') :
     !items.length ? t('profileImage.noArtwork', 'No matching artwork') : '';
   const action = (text: string, press: () => void, disabled = false) => (

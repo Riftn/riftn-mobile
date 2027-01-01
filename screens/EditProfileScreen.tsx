@@ -59,6 +59,7 @@ import {
 import type { ProfileField } from "../components/Profile/ProfileFieldsList";
 import { saveProfileFields } from "../services/profile-fields.service";
 import { openPostBgPicker } from "../components/Profile/PostBgPicker";
+import { avatarSettings, type AvatarAsset } from "../libs/avatar-nft";
 import { NftPhoto } from "../components/Profile/NftPhoto";
 import ProfileImageMenu, { useProfileImageMenu, type ProfileImageKind } from "../components/Profile/ProfileImageMenu";
 import ProfileFieldsEditor, { fieldsKey, hasUnverifiedLink, rowToField, rowsOf, type FieldRow } from "../components/Profile/ProfileFieldsEditor";
@@ -141,6 +142,7 @@ const EditProfileScreen = () => {
   const [removeCover, setRemoveCover] = useState(false);
   // The picked picture stays on screen after it uploads (no flash back to an
   // old CDN copy); these mark the ones already sent so they don't go again.
+  const nftPhoto = useRef<{ uri: string; owner: string; asset: AvatarAsset } | null>(null);
   const [sentAvatar, setSentAvatar] = useState<string | null>(null);
   const [sentCover, setSentCover] = useState<string | null>(null);
   const newAvatar = localAvatar && localAvatar !== sentAvatar ? localAvatar : null;
@@ -363,8 +365,17 @@ const EditProfileScreen = () => {
       // when a count changed, so an unrelated save cannot overwrite a blob
       // another screen has since written.
       let customsBase = user?.customs;
-      if (timeZoneChanged && user?.address) {
-        const account = await getAccountProfile(user.address);
+      const owner = user?.address || user?.walletAddress;
+      const picked = newAvatar && nftPhoto.current?.uri === newAvatar ? nftPhoto.current : null;
+      if (picked) {
+        const { holding } = await import("../services/nft-market.service");
+        if (!owner || picked.owner !== owner || await holding(owner.toLowerCase(), picked.asset) <= 0n) {
+          throw new Error(t("settings.avatarUpdateFailed"));
+        }
+      }
+      if (newAvatar || removeAvatar || timeZoneChanged || !sameSocialFollowerInputs(socialFollowers, initial.socialFollowers)) {
+        if (!owner) throw new Error(t("settings.updateFailed"));
+        const account = await getAccountProfile(owner);
         if (!account) throw new Error(t("settings.updateFailed"));
         customsBase = account.customs;
       }
@@ -379,11 +390,14 @@ const EditProfileScreen = () => {
             telegram: payload.telegramLink,
             facebook: payload.facebookLink,
           });
-      const mergedCustoms = timeZoneChanged
+      const changedCustoms = timeZoneChanged
         ? { ...(socialCustoms ?? customsBase), publicTimeZone: selectedTimeZone || false }
         : socialCustoms;
+      const mergedCustoms = newAvatar || removeAvatar
+        ? avatarSettings(changedCustoms ?? customsBase, picked?.asset ?? null)
+        : changedCustoms;
       if (mergedCustoms) payload.customs = JSON.stringify(mergedCustoms);
-      await patchUser?.({
+      const applySavedProfile = () => patchUser?.({
         ...(mergedCustoms ? { customs: mergedCustoms as any } : {}),
         displayName: payload.displayName,
         ...(payload.username ? { username: payload.username } : {}),
@@ -411,6 +425,7 @@ const EditProfileScreen = () => {
         payload.coverImg = coverFile;
       }
       await AuthService.updateProfile(payload);
+      await applySavedProfile();
       const address = user?.address || user?.walletAddress;
       if ((newAvatar || payload.removeAvatar) && address) {
         void queryClient.invalidateQueries({ queryKey: ["social-avatar", address.toLowerCase()] });
@@ -567,7 +582,8 @@ const EditProfileScreen = () => {
             </TouchableOpacity>
           </View>
           {allow && user?.address && !processingAvatar && !newAvatar && !removeAvatar && (
-            <NftPhoto key={user.address} address={user.address} onSave={uri => {
+            <NftPhoto key={user.address} address={user.address} onSave={(uri, asset) => {
+              nftPhoto.current = { uri, owner: user.address!, asset };
               setLocalAvatar(uri);
               setRemoveAvatar(false);
             }} />
