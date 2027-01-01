@@ -495,6 +495,8 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
       <ScreenHeader title={t("nav.arcade")} icon="arcade" />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.routes}>
@@ -615,6 +617,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
               )}
               <ScrollView
                 horizontal
+                keyboardShouldPersistTaps="handled"
                 directionalLockEnabled
                 nestedScrollEnabled
                 contentContainerStyle={styles.creatorGames}
@@ -635,7 +638,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
                 {t("arcade.gameCount", { count: foundBuilds.length })}
               </Text>
             </View>
-            <ScrollView horizontal directionalLockEnabled nestedScrollEnabled contentContainerStyle={styles.creatorGames}>
+            <ScrollView horizontal keyboardShouldPersistTaps="handled" directionalLockEnabled nestedScrollEnabled contentContainerStyle={styles.creatorGames}>
               {foundBuilds.map((build) => {
                 const owner = ownerProfiles.find((p) => p.address?.toLowerCase() === build.owner_wallet?.toLowerCase());
                 const by = owner?.username ? `@${owner.username}` : owner?.displayName || null;

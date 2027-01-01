@@ -88,6 +88,19 @@ describe("branded video ending", () => {
     expect(settled.ctx.imageSmoothingQuality).toBe("high");
   });
 
+  it("draws the portrait without a ring and softens its edge outside the clip", () => {
+    const { ctx } = drawingContext();
+    const clips = [false], strokes: [boolean, unknown][] = [];
+    ctx.save = () => { clips.push(clips[clips.length - 1]); };
+    ctx.restore = () => { clips.pop(); };
+    ctx.clip = () => { clips[clips.length - 1] = true; };
+    ctx.stroke = () => { strokes.push([clips[clips.length - 1], ctx.strokeStyle]); };
+    drawBrandOutro(ctx, 1080, 1920, 1.5, "mal", logo, { logo, avatar });
+    expect(strokes).toHaveLength(6);
+    for (const [clipped, colour] of strokes) expect([clipped, colour]).toEqual([false, "rgba(0,0,0,0.3)"]);
+    expect(clips).toEqual([false]);
+  });
+
   it("puts the holder badge after the URL and keeps the pair centred inside the frame", () => {
     const art = { width: 110, height: 100 } as HTMLCanvasElement;
     // The bottom four rows are a claw below the line.

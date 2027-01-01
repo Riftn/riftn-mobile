@@ -50,15 +50,18 @@ export const ANY: Look = { query: '', way: null, genre: null, creator: null, sor
 
 export interface Findable { id: string; title: string; line: string; creator: string; handle?: string; words: string }
 
-const plain = (words: string) => words.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Without accents, capitals or punctuation: "gods eye" is God's Eye. */
+const plain = (words: string) => words.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[-@.,:!?&/]+/g, ' ');
 
 /** The games that fit, in the order asked for. Every word typed has to be somewhere in the game's own words. */
 export function findGames<T>(games: readonly T[], read: (game: T) => Findable, { query, way, genre, creator, sort }: Look): T[] {
-  const typed = plain(query).replace(/@/g, ' ').split(/\s+/).filter(Boolean);
+  const typed = plain(query).split(/\s+/).filter(Boolean);
   const rows = games.map((game) => ({ game, about: read(game) })).filter(({ about }) => {
     const facts = factsOf(about.id);
     if ((way && !facts.ways.includes(way)) || (genre && facts.genre !== genre) || (creator && about.creator !== creator)) return false;
-    const all = plain([about.title, about.line, about.creator, about.handle, about.words].join(' '));
+    // The short name too: it is in the game's address. Joined up as well, for "lastchad" and "godseye".
+    const names = [about.title, about.id].map(plain);
+    const all = [...names, ...names.map((name) => name.replace(/ /g, '')), plain([about.line, about.creator, about.handle, about.words].join(' '))].join(' ');
     return typed.every((word) => all.includes(word));
   });
   if (sort === 'name') rows.sort((a, b) => a.about.title.localeCompare(b.about.title));
