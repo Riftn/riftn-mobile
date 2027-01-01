@@ -162,16 +162,12 @@ export function useMentions(
         if (timerRef.current) clearTimeout(timerRef.current);
         const needle = q.toLowerCase();
 
-        // The list as the phone can draw it this instant: the group's own
-        // people, then the server's answer if it already gave one for these
-        // letters, else everyone it knows who fits them. Communities and our
-        // pages follow, which type their riftn.com link instead of an @.
+        // Local page matches are ready before either network lookup.
         const seen = new Set(local.map((u) => u.username.toLowerCase()));
         const pages = withLinks && needle ? pageMentionSearch(q) : [];
         const needPeople = !!needle && !settledPeople(needle);
         const needCommunities = withLinks && !!needle && !settledCommunities(needle);
         let peoplePending = needPeople;
-        let communitiesPending = needCommunities;
         // Each group waits for the one above it to be complete, and a row on
         // screen keeps its place until another letter is typed, so nothing
         // slides away from under the finger.
@@ -179,10 +175,10 @@ export function useMentions(
           const people = needle ? settledPeople(needle) ?? guessPeople(needle) : guessPeople("");
           const communities = withLinks && needle && !peoplePending ? settledCommunities(needle) ?? guessCommunities(needle) : [];
           return [
+            ...pages,
             ...local,
             ...people.filter((u) => !seen.has(u.username.toLowerCase())),
             ...communities,
-            ...(peoplePending || communitiesPending ? [] : pages),
           ];
         };
         let shown: MentionUser[] = [];
@@ -216,7 +212,6 @@ export function useMentions(
           }
           if (needCommunities) {
             const landed = () => {
-              communitiesPending = false;
               if (queryRef.current === q) show(peoplePending);
             };
             fetchCommunities(needle).then(landed, landed);
