@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useSceneText } from "../theme/sceneText";
 import {
   KeyboardAvoidingView,
+  Alert,
   Pressable,
   ScrollView,
   Share,
@@ -202,7 +203,14 @@ function MissionCard({ mission, order }: { mission: Mission; order: number }) {
             <ThemeIcon icon={MISSION_ICONS[mission.key]} size={32} />
           </View>
           <View style={styles.missionText}>
-            <Text style={[styles.missionTitle, ink]}>{title}</Text>
+            {mission.key === "interactions" ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => Alert.alert(
+                t(MISSION_LABELS.interactions),
+                t("insights.countingRules", { defaultValue: "Each eligible comment or reply to someone else counts once, whether you agree or disagree.\n\nUse at least five different words. Links, mentions, tags, emoji and filler don’t count. Don’t repeat the original or words posted in the last 30 days.\n\nOnly visible, unflagged comments by people in good standing count. Daily limits per person are 10 per post and 50 overall.\n\n“I prefer the path along the river” counts if original.\n\n“Nice, nice!” has too few words." }),
+              )}>
+                <Text style={[styles.missionTitle, ink, { textDecorationLine: "underline" }]}>{title}</Text>
+              </Pressable>
+            ) : <Text style={[styles.missionTitle, ink]}>{title}</Text>}
             <Text style={[styles.missionSub, muted]}>
               {[t(MISSION_PERIODS[mission.key]), stage].filter(Boolean).join(" · ")}
             </Text>

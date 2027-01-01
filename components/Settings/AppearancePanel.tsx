@@ -49,6 +49,7 @@ import { ChatTextSizePicker, useChatTextSizeLabels } from '../LiveChat/ChatTextS
 import ThemeColorPicker, { ScrollerColors } from './ThemeColorPicker';
 import { hasThemeColor } from '../../theme/themeColor';
 import { useAppPrefs, setAppPref } from '../../hooks/useAppPrefs';
+import { useAuthState } from '../../context/AuthContext';
 import { isChatDeleteChoice } from '../../libs/chatDeleteChoice';
 import { isChatReactionStyle } from '../../libs/chatReactionStyle';
 import { POST_LANDING_STYLES, isPostLandingStyle, type PostLandingStyle } from '../../libs/postLandingStyle';
@@ -78,6 +79,7 @@ const AppearancePanel: React.FC = () => {
   const newYear = useNewYear();
   const fireworks = useNewYearMotion();
   const prefs = useAppPrefs();
+  const { isSignedIn } = useAuthState();
   const { colors, pageColors, theme, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
@@ -427,6 +429,15 @@ const AppearancePanel: React.FC = () => {
             onPress={() => setNavCentreModalVisible(true)}
           />
         </SettingsAnchor>
+        {isSignedIn && <>
+          <Divider />
+          <SettingsAnchor id="home-swipe-create">
+            <SettingsToggleRow icon="Camera"
+              label={theme === 'scroller' ? t('settings.swipeLive', 'Swipe right on Home for Go Live') : t('settings.swipeCamera', 'Swipe right on Home for Camera')}
+              value={prefs.homeSwipeCreate}
+              onValueChange={(v) => setAppPref('homeSwipeCreate', v)} />
+          </SettingsAnchor>
+        </>}
         <Divider />
         {/* How a post you just sent lands at the top of Home (libs/postLanding). */}
         <SettingsAnchor id="post-landing">

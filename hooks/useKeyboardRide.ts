@@ -107,16 +107,29 @@ export function useKeyboardRide(place: string = "page", resting: number = 0): { 
       };
       timers.push(setTimeout(poll, 50));
     };
-    const show = Keyboard.addListener("keyboardDidShow", event => {
-      if (Platform.OS === "ios") frame.current = event.endCoordinates;
+    const syncVisibleKeyboard = (height: number) => {
       settle();
       if (Platform.OS === "android") timers.push(setTimeout(() => {
-        if (raw.value <= 0 && Keyboard.isVisible()) unseen.value = withTiming(Math.max(0, event.endCoordinates.height), CATCH_UP);
+        if (raw.value <= 0 && Keyboard.isVisible()) unseen.value = withTiming(Math.max(0, height), CATCH_UP);
       }, UNSEEN_MS));
+    };
+    const show = Keyboard.addListener("keyboardDidShow", event => {
+      if (Platform.OS === "ios") frame.current = event.endCoordinates;
+      syncVisibleKeyboard(event.endCoordinates.height);
     });
     const hide = Platform.OS === "android"
-      ? Keyboard.addListener("keyboardDidHide", () => { if (unseen.value > 0) unseen.value = withTiming(0, CATCH_UP); })
+      ? Keyboard.addListener("keyboardDidHide", () => {
+          timers.forEach(clearTimeout);
+          timers.length = 0;
+          unseen.value = withTiming(0, CATCH_UP);
+        })
       : null;
+    // A chat can mount after the previous screen already raised the keyboard.
+    // In a new window the animated inset may still be zero with no new show event.
+    if (Platform.OS === "android" && Keyboard.isVisible() && raw.value <= 0) {
+      const height = Keyboard.metrics?.()?.height;
+      if (height) syncVisibleKeyboard(height);
+    }
     // iOS can resize the suggestion strip without another show. The delayed
     // measurements must use that new frame too, even if metrics() is stale.
     const resize = ({ endCoordinates, duration }: KeyboardEvent) => {

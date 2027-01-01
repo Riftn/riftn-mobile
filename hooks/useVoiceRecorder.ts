@@ -19,11 +19,12 @@ export interface UseVoiceRecorderOpts {
 export interface VoiceRecorderHandle {
   isRecording: boolean;
   isStopping: boolean;
-  /** The take ran to its limit and waits for Send or Cancel. */
+  /** Recording stopped and the take waits for Send or Cancel. */
   isFull: boolean;
   elapsedMs: number;
   meterBars: number[];
   startRecording: () => Promise<void>;
+  holdRecording: () => void;
   stopRecording: () => Promise<void>;
   cancelRecording: () => Promise<void>;
 }
@@ -36,7 +37,7 @@ export function useVoiceRecorder(callbacks: UseVoiceRecorderOpts): VoiceRecorder
   const stopping = useRef(false);
   const cancelled = useRef(false);
   const startedAt = useRef(0);
-  /** Set once a take is held at its limit: its length, and the stop still writing the file. */
+  /** Duration and pending file write for a stopped take. */
   const held = useRef<{ durationMs: number; stopped: Promise<void> } | null>(null);
   const latest = useRef(callbacks);
   latest.current = callbacks;
@@ -91,6 +92,26 @@ export function useVoiceRecorder(callbacks: UseVoiceRecorderOpts): VoiceRecorder
   const stopRecording = useCallback(() => finish(false), [finish]);
   const cancelRecording = useCallback(() => finish(true), [finish]);
 
+  const holdRecording = useCallback((duration?: number) => {
+    if (stopping.current || held.current) return;
+    const rec = recordingRef.current;
+    if (!rec) {
+      // Releasing while permission is pending must not start a hidden recording.
+      if (starting.current) cancelled.current = true;
+      return;
+    }
+    const limit = latest.current.maxDurationMs ?? MAX_DURATION_MS;
+    const durationMs = Math.min(duration ?? (rec.getStatus().durationMillis || Date.now() - startedAt.current), limit);
+    if (durationMs <= 500) { void cancelRecording(); return; }
+    const stopped = rec.stop().catch(error => {
+      console.error('[VoiceRecorder] stop error', error);
+      cancelled.current = true;
+    });
+    held.current = { durationMs, stopped };
+    setElapsedMs(durationMs);
+    setIsFull(true);
+  }, [cancelRecording]);
+
   useEffect(() => {
     if (!isRecording || isFull) return;
     const timer = setInterval(() => {
@@ -98,12 +119,8 @@ export function useVoiceRecorder(callbacks: UseVoiceRecorderOpts): VoiceRecorder
       const limit = latest.current.maxDurationMs ?? MAX_DURATION_MS;
       setElapsedMs(latest.current.holdAtLimit ? Math.min(elapsed, limit) : elapsed);
       if (elapsed >= limit) {
-        const rec = recordingRef.current;
         if (!latest.current.holdAtLimit) void stopRecording();
-        else if (rec && !stopping.current && !held.current) {
-          held.current = { durationMs: limit, stopped: rec.stop().catch(error => { console.error('[VoiceRecorder] stop error', error); }) };
-          setIsFull(true);
-        }
+        else holdRecording(limit);
         return;
       }
       try {
@@ -113,7 +130,7 @@ export function useVoiceRecorder(callbacks: UseVoiceRecorderOpts): VoiceRecorder
       } catch {}
     }, 150);
     return () => clearInterval(timer);
-  }, [isRecording, isFull, stopRecording]);
+  }, [isRecording, isFull, stopRecording, holdRecording]);
 
   const startRecording = useCallback(async () => {
     if (starting.current || stopping.current || recordingRef.current) return;
@@ -157,10 +174,10 @@ export function useVoiceRecorder(callbacks: UseVoiceRecorderOpts): VoiceRecorder
       const rec = recordingRef.current;
       if (rec && !stopping.current) {
         recordingRef.current = null;
-        void rec.stop().catch(() => {}).finally(() => releaseRecording().catch(() => {}));
+        void (held.current?.stopped ?? rec.stop()).catch(() => {}).finally(() => releaseRecording().catch(() => {}));
       }
     };
   }, []);
 
-  return { isRecording, isStopping, isFull, elapsedMs, meterBars, startRecording, stopRecording, cancelRecording };
+  return { isRecording, isStopping, isFull, elapsedMs, meterBars, startRecording, stopRecording, cancelRecording, holdRecording };
 }

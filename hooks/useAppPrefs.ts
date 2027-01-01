@@ -61,6 +61,7 @@ const KEYS = {
   hideWatched: 'feed-hide-watched',
   // Photo posts with a song mixed into Shorts. Web's key name.
   shortsPhotos: 'dehub.shortsPhotos',
+  hidePolitics: 'riftn.hidePolitics',
   // Shorts show the whole picture instead of filling the phone. Web's key name.
   shortsWhole: 'dehub.shortsWhole',
   // Mature posts stay covered until tapped, even with Show Mature Content on.
@@ -101,6 +102,7 @@ const KEYS = {
   navBarColour: 'riftn.nav.barColour',
   navShrink: 'riftn.nav.shrink',
   navFives: 'riftn.nav.fives',
+  homeSwipeCreate: 'riftn.home.swipeCreate',
   navCentre: 'riftn.nav.centre',
   // Groups switch at the top of Messages, web's key (lib/messages-groups).
   messagesGroups: 'riftn.messages.groups',
@@ -130,6 +132,7 @@ export interface AppPrefs {
   postingChainId: number;
   hideWatched: boolean;
   shortsPhotos: boolean;
+  hidePolitics: boolean;
   shortsWhole: boolean;
   matureWarning: boolean;
   skipSegments: boolean;
@@ -168,6 +171,7 @@ export interface AppPrefs {
   navShrink: boolean;
   /** A swipe on the bottom bar moves on to the next five buttons. */
   navFives: boolean;
+  homeSwipeCreate: boolean;
   navCentre: 'theme' | 'plus' | 'camera' | 'riftn';
   /** Group, channel and community chats listed in Messages. On by default. */
   messagesGroups: boolean;
@@ -202,6 +206,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   postingChainId: 56,
   hideWatched: false,
   shortsPhotos: true,
+  hidePolitics: false,
   shortsWhole: false,
   matureWarning: false,
   // Off by default: skipping a sponsor read is a decision about someone
@@ -227,6 +232,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   navBarColour: 'theme',
   navShrink: false,
   navFives: false,
+  homeSwipeCreate: false,
   navCentre: 'theme',
   messagesGroups: true,
   christmasDecor: false,
@@ -314,6 +320,7 @@ function init() {
         })(),
         hideWatched: parseBool(get('hideWatched'), DEFAULT_APP_PREFS.hideWatched),
         shortsPhotos: parseBool(get('shortsPhotos'), DEFAULT_APP_PREFS.shortsPhotos),
+        hidePolitics: parseBool(get('hidePolitics'), DEFAULT_APP_PREFS.hidePolitics),
         shortsWhole: parseBool(get('shortsWhole'), DEFAULT_APP_PREFS.shortsWhole),
         matureWarning: parseBool(get('matureWarning'), DEFAULT_APP_PREFS.matureWarning),
         skipSegments: parseBool(get('skipSegments'), DEFAULT_APP_PREFS.skipSegments),
@@ -334,6 +341,7 @@ function init() {
         navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
         navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),
         navFives: parseBool(get('navFives'), DEFAULT_APP_PREFS.navFives),
+        homeSwipeCreate: parseBool(get('homeSwipeCreate'), false),
         navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         christmasDecor: parseBool(get('christmasDecor'), DEFAULT_APP_PREFS.christmasDecor),
