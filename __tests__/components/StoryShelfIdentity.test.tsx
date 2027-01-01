@@ -85,7 +85,7 @@ jest.mock('../../components/games/LobbyDetails', () => ({ useLobbyDetails: () =>
 jest.mock('../../hooks/useHomePostFilter', () => ({ useHomeMatureAllowed: () => false }));
 jest.mock('../../hooks/useAccountBadge', () => ({ useBadgeAccount: () => mockAccount }));
 jest.mock('../../components/Home/LiveNowBar', () => ({ LiveFace: 'LiveFace', useLiveNowItems: () => ({ items: [mockLive, ...(mockOnAir ? [{ id: '6b2a692a735fe7767824e663', tokenId: 7, kind: 'stream', wallet: 'Owner', title: 'My show', playbackUrl: 'x' }] : [])], open: mockOpenLive }) }));
-jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42 }));
+jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => 42, getAvatarUrl: (uri: string) => uri }));
 jest.mock('../../components/common/NameBadge', () => ({ __esModule: true, default: ({ badge }: { badge?: number }) => (badge == null ? null : require('react').createElement('Image', { source: badge })) }));
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
@@ -395,12 +395,19 @@ describe('a place with many people in it', () => {
   const draw = () => act(() => { tree = create(<StoryShelf />); });
   afterEach(() => { mockSquare = null; mockRooms = []; act(() => tree.unmount()); });
 
-  it('shows three faces and how many more, and never someone who may not be shown', () => {
-    mockSquare = { people: 12, halls: [{ name: '@host', title: 'New Year chat' }], faces: ['young', 'host', 'late', 'soon', 'owner'].map(person) };
+  it.each([1, 2, 3])('shows %i public pictures', people => {
+    const names = ['host', 'late', 'soon'].slice(0, people);
+    mockSquare = { people, halls: [], faces: names.map(a => ({ ...person(a), avatar: '/' + a + '.jpg' })) };
+    draw();
+    expect(facesIn(tileOf(tree, 'Town Hall'))).toEqual(names.map(a => '@' + a));
+  });
+
+  it('shows three public pictures and counts everyone once', () => {
+    mockSquare = { people: 12, halls: [{ name: '@host', title: 'New Year chat' }], faces: ['young', 'host', 'late', 'soon', 'owner'].map(a => ({ ...person(a), avatar: '/' + a + '.jpg' })) };
     draw();
     const tile = tileOf(tree, 'Town Hall');
     expect(facesIn(tile)).toEqual(['@host', '@late', '@soon']);
-    expect(tile.findAll(node => String(node.props.children).endsWith('+9')).length).toBeGreaterThan(0);
+    expect(tile.findAll(node => String(node.props.children).endsWith('+9'))).toHaveLength(0);
     mockOpenStory.mockClear();
     act(() => tile.props.onPress());
     const [playlist, index] = mockOpenStory.mock.calls[0];
@@ -408,7 +415,7 @@ describe('a place with many people in it', () => {
   });
 
   it('shows the picture of the square when nobody in it can be shown', () => {
-    mockSquare = { people: 5, halls: [] };
+    mockSquare = { people: 5, halls: [], faces: [person('host')] };
     draw();
     const tile = tileOf(tree, 'Town Hall');
     expect(facesIn(tile)).toEqual([]);
