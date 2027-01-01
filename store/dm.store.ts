@@ -225,6 +225,18 @@ function deletedLine(m: DmMessage, opened = m.destruct?.marker ? m.destruct : nu
   };
 }
 
+// The upload-complete event can beat the original HTTP response or a page fetch.
+function keepCompletedVoice(previous: DmMessage | undefined, incoming: DmMessage): DmMessage {
+  if (!previous || previous._id !== incoming._id || previous.msgType !== "voice" ||
+      (previous.uploadStatus !== "success" && previous.uploadStatus !== "complete") || incoming.uploadStatus !== "pending" ||
+      incoming.isDeleted || incoming.destruct?.marker || !previous.mediaUrls?.length) return incoming;
+  return {
+    ...incoming, uploadStatus: previous.uploadStatus, mediaUrls: previous.mediaUrls,
+    encMedia: previous.encMedia ?? incoming.encMedia,
+    voiceDuration: previous.voiceDuration ?? incoming.voiceDuration,
+  };
+}
+
 export const dmActions = {
   /** Merge conversations from the contacts API. */
   upsertContacts(contacts: DmConversation[]): void {
@@ -237,7 +249,7 @@ export const dmActions = {
       const previewMessages = c.messages && visibleLines(c._id, c.messages).map((m) => {
         const previous = map.get(m._id);
         if (previous?.isDeleted) return previous;
-        return m.isDeleted || m.destruct?.marker ? deletedLine(m) : m;
+        return m.isDeleted || m.destruct?.marker ? deletedLine(m) : keepCompletedVoice(previous, m);
       });
       if (previewMessages && previewMessages.length > 1) {
         previewMessages.sort(
@@ -279,7 +291,7 @@ export const dmActions = {
         map.set(m._id, deletedLine(m));
         continue;
       }
-      const merged = { ...(prev || {}), ...m };
+      const merged = { ...(prev || {}), ...keepCompletedVoice(prev, m) };
       // The upload answer and some socket events name the sender by id only.
       // A line never changes author, and a bare sender never replaces your
       // name and picture (that drew your own photo as an unknown person).

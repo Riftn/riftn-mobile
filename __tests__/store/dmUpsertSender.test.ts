@@ -18,6 +18,20 @@ describe("upsertMessages keeps your own line yours", () => {
   });
 });
 
+it("keeps a completed voice note when an older upload response and preview arrive", () => {
+  const id = "voice-race";
+  const ready = { _id: "v", msgType: "voice", voiceDuration: 320, uploadStatus: "success",
+    mediaUrls: [{ url: "recording" }], encMedia: { kind: "audio" } } as any;
+  const pending = { ...ready, uploadStatus: "pending", mediaUrls: [], encMedia: null };
+  dmActions.upsertMessages(id, [ready]);
+  dmActions.upsertMessages(id, [pending]);
+  expect(dmState.messagesByConversation[id][0]).toMatchObject(ready);
+  dmActions.upsertContacts([{ _id: id, messages: [pending] } as any]);
+  expect(dmState.messagesByConversation[id][0]).toMatchObject(ready);
+  dmActions.upsertMessages(id, [{ ...pending, isDeleted: true }]);
+  expect(dmState.messagesByConversation[id][0].mediaUrls).toEqual([]);
+});
+
 describe("DM deletion", () => {
   const message = {
     _id: "m", sender: "user", author: "me", createdAt: "2026-01-01T00:00:00Z",
