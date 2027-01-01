@@ -3113,7 +3113,8 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   const playbackInset = Platform.OS === "ios" && !onFeedMenu && !overBar ? Math.max(0, insets.bottom - 10) : 0;
   const scrubBottom = playbackButtons ? playbackInset + 44 : onFeedMenu || (overBar && hasPlaybackRow) ? 0 : playbackInset + EDGE + (toolsVisible ? TOOLS_HEIGHT : 0);
   // A photo's song finds its address late: its bar keeps its seat, or the caption and buttons jump up.
-  const stackBottom = scrubBottom + (videoUrl || photoSongUrl ? scrubHeight : onFeedMenu ? 14 : 12);
+  const stackBottom = scrubBottom + (videoUrl || photoSongUrl ? scrubHeight : onFeedMenu ? 14 : 12)
+    + (scroller && (onFeedMenu || overBar) ? 8 : 0);
   const watchFullscreenStyle = useAnimatedStyle(() => ({
     top: Math.min(watchBottom + 6, itemHeight - stackBottom - overlayHeight.value - 48),
   }), [watchBottom, itemHeight, stackBottom]);
@@ -4116,6 +4117,7 @@ export function ScrollerHome() {
     setRound(n => n + 1);
   }, [skipIds]);
   const openLive = useCallback(() => { setPanel(null); setLiveOpen(true); }, []);
+  const { homeSwipeCreate } = useAppPrefs();
   const closeLive = useCallback(() => setLiveOpen(false), []);
   const selectType = useCallback((type: HomeType) => {
     setFriends(false);
@@ -4152,9 +4154,13 @@ export function ScrollerHome() {
   const enterFrom = at === lastAt.current ? null : at > lastAt.current ? "right" : "left";
   useEffect(() => { lastAt.current = at; }, [at]);
   const goTo = useCallback((to: number) => {
+    if (to === -1) {
+      requireAuth(() => navigation.navigate(ScreenNames.Upload, { live: true }));
+      return;
+    }
     if (to === 0) { requireAuth(() => setFollowing(true)); return; }
     selectType(homeTypes[to - 1][0]);
-  }, [requireAuth, setFollowing, selectType]);
+  }, [navigation, requireAuth, setFollowing, selectType]);
   const { height: screenHeight } = useUprightWindow();
   // The bottom band holds the timeline and caption: a drag there scrubs.
   const flickFloor = screenHeight - 170;
@@ -4167,9 +4173,13 @@ export function ScrollerHome() {
     .onEnd(e => {
       if (Math.abs(e.translationX) < 64 && Math.abs(e.velocityX) < 600) return;
       const to = at + (e.translationX < 0 ? 1 : -1);
+      if (e.translationX > 0 && at <= 1 && homeSwipeCreate && isSignedIn && !panel && !liveOpen) {
+        runOnJS(goTo)(-1);
+        return;
+      }
       if (to < 0 || to > homeTypes.length - 1) return;
       runOnJS(goTo)(to);
-    }), [at, goTo, flickFloor]);
+    }), [at, goTo, flickFloor, homeSwipeCreate, isSignedIn, panel, liveOpen]);
   const focused = useIsFocused();
   const parentActive = useFeedSurfaceActive();
   const requested = route.params?.feedTab;

@@ -470,7 +470,12 @@
     "default": "Varsayılan",
     "title": "Balon rengi"
   },
+  "camera": {
+    "flip": "Kamerayı çevir",
+    "retake": "Tekrar çek"
+  },
   "insights": {
+    "countingRules": "Başkasına yazdığın her uygun yorum veya yanıt, aynı fikirde olmasan da bir kez sayılır. En az beş farklı kelime kullan. Bağlantılar, bahsetmeler, etiketler, emojiler ve dolgu sözcükleri sayılmaz. Asıl metni veya son 30 günde yazılanları tekrarlama. Yalnızca kısıtlaması olmayan hesaplardan gelen görünür ve şikâyet edilmemiş yorumlar sayılır. Kişi başına günlük sınır gönderi başına 10, toplamda 50. “Nehir kıyısındaki yolu tercih ederim” özgünse sayılır. “Güzel, güzel” çok kısa.",
     "interactions": "Anlamlı etkileşimler",
     "thisMonth": "Bu ay",
     "peopleToday": "Bugün katılan kişi: {{value}}",
@@ -3592,6 +3597,8 @@
     "postCount_other": "{{count}} gönderi"
   },
   "settings": {
+    "swipeLive": "Canlı yayın için ana sayfada sağa kaydır",
+    "swipeCamera": "Kamera için ana sayfada sağa kaydır",
     "eventReminders": "Etkinlik hatırlatmaları",
     "showVisits": "Bir profili ziyaret ettiğimde adımı göster",
     "showVisitsDesc": "Premium üyeler profillerini açtığında adını görür. Kapalıyken yalnızca sayılırsın.",
@@ -3807,7 +3814,7 @@
     "readerProfileViewDesc": "Açtığın her profil için ızgara veya liste seç ya da her kişinin kendi seçimini koru",
     "readerProfileViewOwner": "Kişinin kendi seçimi",
     "defaultPostVisibilityDesc": "Tüm mevcut ve gelecek gönderilere uygulanır",
-    "public": "Herkese açık",
+    "public": "Herkes görebilir",
     "publicDesc": "Herkes gönderilerini görebilir",
     "private": "Özel",
     "privateDesc": "Sadece sen gönderilerini görebilirsin",
@@ -4148,6 +4155,7 @@
     "showStories": "Ana sayfada hikâyeleri göster",
     "storiesSaveFailed": "Hikâye ayarın kaydedilemedi.",
     "hideWatched": "İzlenen videoları gizle",
+    "hidePolitics": "Siyaset ve savaşı gizle",
     "hideWatchedDesc": "Zaten oynattığın videoları akışlarının dışında tut. Varsayılan olarak kapalı.",
     "shortsPhotos": "Shorts'ta müzikli fotoğraflar",
     "shortsPhotosDesc": "Şarkılı fotoğraf gönderilerini Shorts'a karıştır. Sadece video görmek için kapat.",
@@ -4434,6 +4442,8 @@
     }
   },
   "common": {
+    "expand": "Genişlet",
+    "restore": "Eski boyuta dön",
     "all": "Tümü",
     "changesConfirmed": "Değişiklikler onaylandı",
     "loadMore": "Daha fazla yükle",
@@ -10523,6 +10533,8 @@
     "fixSubmit": "Düzeltme öner"
   },
   "post": {
+    "attachMedia": "Ekle",
+    "shutter": "Fotoğraf için dokun. Video için basılı tut.",
     "destruct": {
       "offBody": "Gönderi yayında kalır.",
       "onBody": "Gönderi yayınlandıktan {{value1}} sonra kendini siler."

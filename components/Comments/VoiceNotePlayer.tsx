@@ -141,8 +141,10 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
   // from a ref so this callback never has to be recreated.
   const playerRef = useRef(player);
   playerRef.current = player;
+  const playRequest = useRef(0);
 
   const focusStopRef = useRef(() => {
+    playRequest.current++;
     try {
       playerRef.current?.pause();
     } catch {}
@@ -166,10 +168,13 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
   }, [isPlaying, playingClock]);
 
   const cycleRate = useCallback(() => {
-    const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    const next = RATES[(RATES.findIndex(value => value === rateRef.current) + 1) % RATES.length];
+    if (player.isLoaded) {
+      try { player.setPlaybackRate(next); } catch { return; }
+    }
+    rateRef.current = next;
     setRate(next);
-    try { player.setPlaybackRate(next); } catch { /* older players keep 1x */ }
-  }, [rate, player]);
+  }, [player]);
 
   // Status arrives on the player's event stream. All positions are converted
   // from expo-audio's SECONDS into this component's millisecond convention.
@@ -198,6 +203,7 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
   }, [player, durationMs, progress, listen]);
 
   useEffect(() => {
+    if (!isFocused) playRequest.current++;
     if (!isFocused && isPlaying) {
       try {
         player.pause();
@@ -212,6 +218,7 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
     // useAudioPlayer releases the native player itself; only the focus
     // registration needs unwinding here.
     return () => {
+      playRequest.current++;
       releaseAudioFocus(stopFn);
     };
   }, []);
@@ -220,12 +227,19 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
     try {
       setIsLoading(true);
       requestAudioFocus(focusStopRef.current);
+      const request = ++playRequest.current;
       stopActivePreview();
       await configureForPlayback();
-      // The source is already attached by useAudioPlayer, so this only needs
-      // to (re)start playback rather than tear down and rebuild a Sound.
+      if (request !== playRequest.current || player !== playerRef.current) return;
+      if (player.isLoaded && player.duration > 0 && player.currentTime >= player.duration) {
+        await player.seekTo(0);
+        if (request !== playRequest.current || player !== playerRef.current) return;
+      }
       player.play();
-      try { player.setPlaybackRate(rateRef.current); } catch { /* 1x */ }
+      try { player.setPlaybackRate(rateRef.current); } catch {
+        rateRef.current = 1;
+        setRate(1);
+      }
       setIsPlaying(true);
     } catch (e) {
       console.error("[VoiceNotePlayer] load error", e);
@@ -237,31 +251,13 @@ const VoiceNotePlayerComponent: React.FC<VoiceNotePlayerProps> = ({
 
   const handleToggle = useCallback(async () => {
     if (isLoading) return;
-    if (!player.isLoaded) {
-      await loadAndPlay();
-      return;
-    }
-    // At (or past) the end — restart from zero. currentTime/duration are in
-    // SECONDS here, so the comparison stays in seconds rather than millis.
-    if (player.duration > 0 && player.currentTime >= player.duration) {
-      requestAudioFocus(focusStopRef.current);
-      stopActivePreview();
-      await player.seekTo(0);
-      player.play();
-      try { player.setPlaybackRate(rateRef.current); } catch { /* 1x */ }
-      setIsPlaying(true);
-      return;
-    }
-    if (isPlaying) {
+    if (isPlaying && player.isLoaded) {
       player.pause();
       setIsPlaying(false);
       releaseAudioFocus(focusStopRef.current);
     } else {
-      requestAudioFocus(focusStopRef.current);
-      stopActivePreview();
-      player.play();
-      try { player.setPlaybackRate(rateRef.current); } catch { /* 1x */ }
-      setIsPlaying(true);
+      // Preloaded notes and replays also need the playback audio session.
+      await loadAndPlay();
     }
   }, [isPlaying, isLoading, loadAndPlay, player]);
 

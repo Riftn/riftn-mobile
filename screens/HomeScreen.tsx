@@ -81,7 +81,7 @@ import type {
 import { TAB_BAR_PAGE_END } from "../navigation/tabBarPageEnd";
 import { tabPressIntentOf } from "../navigation/tabPressIntent";
 import { ScreenNames } from "../navigation/ScreenNames";
-import type { BottomTabParamList } from "../navigation/types";
+import type { AppStackNavigationProp, BottomTabParamList } from "../navigation/types";
 import { isKidsModeLocked } from "../libs/kids-mode-lock";
 import {
   useFeedProfilePresentation,
@@ -473,7 +473,13 @@ function StandardHomeScreen() {
   useFeedInterestsServerSync();
   useNavOrderServerSync();
   useHoldLaunchForFeed();
-  const { shorts: shortsEnabled } = useAppPrefs();
+  const { shorts: shortsEnabled, homeSwipeCreate } = useAppPrefs();
+  const stack = useNavigation<AppStackNavigationProp<typeof ScreenNames.Root>>();
+  const kidsLocked = useKidsModeLock();
+  const onHomeSwipe = useCallback(() => {
+    if (homeSwipeCreate && isSignedIn && !kidsLocked) stack.navigate(ScreenNames.Upload);
+    else openDrawer();
+  }, [homeSwipeCreate, isSignedIn, kidsLocked, stack, openDrawer]);
   const TAB_ORDER = homeFeedOrder(island, shortsEnabled);
   const hasVideoTab = TAB_ORDER.includes("video");
   const isHomeSlotFilter = useCallback((postType: PostTypeOption) =>
@@ -907,7 +913,7 @@ function StandardHomeScreen() {
             if (target !== from) runOnJS(commitIndex)(target);
             else if (success && canOpenHomeMenu && from === 0 &&
               completesHomeMenuSwipe(pagerTouch.value.x, e.translationX, e.translationY, e.velocityX)) {
-              runOnJS(openDrawer)();
+              runOnJS(onHomeSwipe)();
             }
             return;
           }
@@ -919,7 +925,7 @@ function StandardHomeScreen() {
             else drawerSwipe.value = 0;
           });
         }),
-    [pageWidth, commitIndex, progress, dragStart, pagerTouch, showHeader, LAST_INDEX, drawerSwipe, canOpenHomeMenu, openDrawer],
+    [pageWidth, commitIndex, progress, dragStart, pagerTouch, showHeader, LAST_INDEX, drawerSwipe, canOpenHomeMenu, onHomeSwipe],
   );
   const pagerGesture = useMemo(() => buildPageTurn(pagerGestureRef, false), [buildPageTurn]);
   // Single photos and text on the Images scroll view turn the tab like the

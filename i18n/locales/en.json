@@ -361,7 +361,12 @@
     "default": "Default",
     "title": "Bubble colour"
   },
+  "camera": {
+    "flip": "Flip camera",
+    "retake": "Retake"
+  },
   "insights": {
+    "countingRules": "Each eligible comment or reply to someone else counts once, whether you agree or disagree.\n\nUse at least five different words. Links, mentions, tags, emoji and filler don’t count. Don’t repeat the original or words posted in the last 30 days.\n\nOnly visible, unflagged comments by people in good standing count. Daily limits per person are 10 per post and 50 overall.\n\n“I prefer the path along the river” counts if original.\n\n“Nice, nice!” has too few words.",
     "interactions": "Meaningful interactions",
     "thisMonth": "This month",
     "peopleToday": "People taking part today: {{value}}",
@@ -2946,6 +2951,9 @@
     "postCount_other": "{{count}} posts"
   },
   "settings": {
+    "hidePolitics": "Hide politics and war",
+    "swipeLive": "Swipe right on Home for Go Live",
+    "swipeCamera": "Swipe right on Home for Camera",
     "eventReminders": "Event reminders",
     "showVisits": "Show my name when I visit a profile",
     "showVisitsDesc": "Premium members can see your name when you open their profile. Off: you are only counted.",
@@ -3788,6 +3796,8 @@
     }
   },
   "common": {
+    "expand": "Expand",
+    "restore": "Restore",
     "all": "All",
     "changesConfirmed": "Changes confirmed",
     "loadMore": "Load more",
@@ -9909,6 +9919,8 @@
     "fixSubmit": "Suggest fix"
   },
   "post": {
+    "attachMedia": "Attach",
+    "shutter": "Tap for a photo. Hold for video.",
     "destruct": {
       "offBody": "The post stays up.",
       "onBody": "The post deletes itself {{value1}} after it goes up."

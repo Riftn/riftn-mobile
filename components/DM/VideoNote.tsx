@@ -235,7 +235,7 @@ export const VideoNoteOverlay: React.FC<{ rec: VideoNoteRecorder; playOnce?: boo
 };
 
 /** "Slide up to lock / Let go to send", shown while a note is held. */
-export const NoteHoldHint: React.FC = () => {
+export const NoteHoldHint: React.FC<{ confirmVoice?: boolean }> = ({ confirmVoice }) => {
   const { t } = useTranslation();
   return (
     <View style={styles.hint} pointerEvents="none">
@@ -244,7 +244,7 @@ export const NoteHoldHint: React.FC = () => {
         <Icon name="Lock" size={12} color="rgba(255,255,255,0.85)" />
         <Text style={styles.hintText}>{t("dm.noteSlideToLock", { defaultValue: "Slide up to lock" })}</Text>
       </View>
-      <Text style={styles.hintSub}>{t("dm.noteReleaseToSend", { defaultValue: "Let go to send" })}</Text>
+      {!confirmVoice && <Text style={styles.hintSub}>{t("dm.noteReleaseToSend", { defaultValue: "Let go to send" })}</Text>}
     </View>
   );
 };
