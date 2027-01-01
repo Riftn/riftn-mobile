@@ -228,6 +228,11 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
 
   const submit = () => {
     if (!title.trim()) return;
+    // No reminder can go out for an event that already started.
+    if (!editing && start.getTime() <= Date.now()) {
+      setError(t("whenSheet.tooSoon", { defaultValue: "Pick a time in the future." }));
+      return;
+    }
     setError("");
     save.mutate();
   };

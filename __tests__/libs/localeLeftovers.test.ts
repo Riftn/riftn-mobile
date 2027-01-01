@@ -181,6 +181,9 @@ const NAMES = new Set(
 );
 const ADDRESS = /^(\/(app|editor|docs|api)\b\S*|(?!your)[\w-]+(\.[\w-]+)*\.(com|io|gg))$/;
 
+// Asked for by Turkish readers: PlayCoins has a Turkish name.
+const LOCAL_NAMES: Record<string, string> = { "tr.json PlayCoins": "Oyun Jetonları" };
+
 it("keeps names and symbols as they are in every language", () => {
   const english = [...read("en.json")].filter(([, value]) => NAMES.has(value.trim()) || ADDRESS.test(value.trim()));
   const found: string[] = [];
@@ -189,7 +192,7 @@ it("keeps names and symbols as they are in every language", () => {
     const other = read(file);
     for (const [key, value] of english) {
       const here = other.get(key);
-      if (here !== undefined && here.trim() !== value.trim()) found.push(`${file} ${key}: ${here.slice(0, 40)}`);
+      if (here !== undefined && here.trim() !== value.trim() && here !== LOCAL_NAMES[`${file} ${value.trim()}`]) found.push(`${file} ${key}: ${here.slice(0, 40)}`);
     }
   }
   expect(found.slice(0, 40)).toEqual([]);

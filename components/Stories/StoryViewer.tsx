@@ -89,7 +89,7 @@ const ActivityControls = React.lazy(() => import("./ActivityControls").then(m =>
 import type { ActivityFocus } from "./ActivityControls";
 import { markActivityViewed } from "../../libs/activity-viewed";
 import { hideLabel, viewedKey, type ActivityPlay } from "./activity-play";
-import { captionSize, CardMelt, CardWords } from "./CardWords";
+import { captionSize, CardMelt, CardTag, CardWords } from "./CardWords";
 import { ROW_HEIGHT, BarGlass, WhiteKey, footStyles, footGap } from "./CardFoot";
 import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
 import StoryComments from "./StoryComments";
@@ -950,7 +950,7 @@ export default function StoryViewer({
   const wordsLine = linkedPostId != null
     ? [linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
       ? t("stories.spot.views", { n: formatCount(linkedPost.data.views), defaultValue: "{{n}} views" }) : null].filter(Boolean).join(", ")
-    : item.caption ? nameOf(entry.author) : entry.author.username ? `@${entry.author.username}` : null;
+    : null;
   // The live video keeps its own surface; a photo fades at its edges.
   const media = edge > 0 && item.type !== "video" ? <SoftEdges edge={edge} height={viewport.height}>{picture}</SoftEdges> : picture;
   const overlay = item.overlayUrl ? <Image source={{ uri: item.overlayUrl }} style={StyleSheet.absoluteFill} contentFit={fit} pointerEvents="none" /> : null;
@@ -1046,14 +1046,15 @@ export default function StoryViewer({
               </Reanimated.View>
             </>
           ) : null}
-          {words && !boxed ? <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" fade={linkedPostId == null ? "soft" : "picture"} /> : null}
+          {/* The head already says who it is: a Story without words or credits keeps its foot clear. */}
+          {words && !boxed && (item.caption || linkedPostId != null) ? <CardMelt src={item.posterUrl || item.mediaUrl} kind="moment" fade={linkedPostId == null ? "soft" : "picture"} /> : null}
           {/* All of them at once: a title that came later pushed the label up. */}
-          {words && (item.caption || linkedPostId == null || !linkedPost.isPending) ? (
-            <CardWords kind="moment"
+          {words && (item.caption || (linkedPostId == null ? credits : !linkedPost.isPending)) ? (
+            <CardWords kind="moment" tag={null}
               title={item.caption
                 ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} style={captionSize(item.caption)} />
-                : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || linkedPost.data?.authorName || item.postAuthorName : nameOf(entry.author)}
-              faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : avatarOf(entry.author, 24)]}
+                : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description : null}
+              faces={[linkedPost.data?.avatarUrl]}
               line={wordsLine}>
               {credits}
             </CardWords>
@@ -1110,9 +1111,12 @@ export default function StoryViewer({
             ) : null}
           </View>
           <Pressable style={styles.who} accessibilityRole="link" accessibilityLabel={nameOf(entry.author)} onPress={openAuthor}>
-            <Text style={styles.whoName} numberOfLines={1}>
-              {own && !item.activity ? t("stories.yourDay", { defaultValue: "Your day" }) : nameOf(entry.author)}
-            </Text>
+            <View style={styles.whoRow}>
+              <Text style={styles.whoName} numberOfLines={1}>
+                {own && !item.activity ? t("stories.yourDay", { defaultValue: "Your day" }) : nameOf(entry.author)}
+              </Text>
+              {item.activity ? null : <CardTag kind="moment" small />}
+            </View>
             {item.activity ? (
               <Text style={styles.whoSub} numberOfLines={1}>
                 {item.activity.when ?? item.activity.detail}

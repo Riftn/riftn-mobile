@@ -15,7 +15,7 @@ import type { EdgeInsets } from "react-native-safe-area-context";
 import Avatar from "../common/Avatar";
 import { momentStill, type ShelfEntry, type StoryItem } from "../../services/stories.service";
 import type { ActivityPlay } from "./activity-play";
-import { captionSize, CardMelt, CardWords } from "./CardWords";
+import { captionSize, CardMelt, CardTag, CardWords } from "./CardWords";
 import { SharedMomentCard } from "./SharedMomentCard";
 import { TEXT_SHADOW } from "./StoryRoom";
 import { avatarOf, momentAge, nameOf } from "./story-utils";
@@ -121,10 +121,9 @@ export function StoryCover({ entry, item, at, turn, width, height, insets, here,
           <View style={[StyleSheet.absoluteFill, pageStyles.aroundShade]} />
           {boxed ? <SharedMomentCard plain stageW={width} stageH={height} kind={kind} ratio={ratio} fallback={{ authorName: nameOf(author) }}>{picture}</SharedMomentCard>
             : edge > 0 && item.type !== "video" ? <SoftEdges edge={edge} height={height}>{picture}</SoftEdges> : quotes ? null : picture}
-          {boxed || quotes ? null : <CardMelt src={still} kind="moment" fade={item.postTokenId == null ? "soft" : "picture"} />}
-          {quotes ? null : <CardWords kind="moment" title={item.caption ? <Text style={captionSize(item.caption)} numberOfLines={3}>{item.caption}</Text> : item.postAuthorName || nameOf(author)}
-            faces={[item.postTokenId == null ? avatarOf(author, 24) : null]}
-            line={item.postTokenId != null ? item.postAuthorName : item.caption ? nameOf(author) : author.username ? `@${author.username}` : null} />}
+          {boxed || quotes || (!item.caption && item.postTokenId == null) ? null : <CardMelt src={still} kind="moment" fade={item.postTokenId == null ? "soft" : "picture"} />}
+          {quotes || (!item.caption && item.postTokenId == null) ? null : <CardWords kind="moment" tag={null} title={item.caption ? <Text style={captionSize(item.caption)} numberOfLines={3}>{item.caption}</Text> : null}
+            line={item.postTokenId != null ? item.postAuthorName : null} />}
         </>
       ) : null}
       <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[pageStyles.topShade, { height: insets.top + 128 }]} />
@@ -136,7 +135,10 @@ export function StoryCover({ entry, item, at, turn, width, height, insets, here,
           <Avatar uri={house ? house.face : avatarOf(author, 36)} size={36} radius={house ? 18 : undefined} name={author.username || author.address} />
         </View>
         <View style={pageStyles.who}>
-          <Text style={pageStyles.whoName} numberOfLines={1}>{nameOf(author)}</Text>
+          <View style={pageStyles.whoRow}>
+            <Text style={pageStyles.whoName} numberOfLines={1}>{nameOf(author)}</Text>
+            {item?.activity ? null : <CardTag kind="moment" small />}
+          </View>
           <Text style={pageStyles.whoSub} numberOfLines={1}>{item?.activity ? item.activity.when ?? item.activity.detail : item ? momentAge(item.createdAt) : ""}</Text>
         </View>
       </View>
@@ -164,6 +166,7 @@ export const pageStyles = StyleSheet.create({
   head: { position: "absolute", left: 0, right: 0, minHeight: 48, paddingLeft: 12, paddingRight: 8, flexDirection: "row", alignItems: "center", gap: 4 },
   faceSlot: { marginRight: 6 },
   who: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" },
-  whoName: { color: "#fff", fontSize: 14, fontWeight: "800", ...TEXT_SHADOW },
+  whoRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  whoName: { flexShrink: 1, color: "#fff", fontSize: 14, fontWeight: "800", ...TEXT_SHADOW },
   whoSub: { color: "rgba(255,255,255,0.8)", fontSize: 11, fontWeight: "600", marginTop: 1, ...TEXT_SHADOW },
 });

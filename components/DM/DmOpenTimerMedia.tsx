@@ -7,8 +7,9 @@
  * server decides every open; this only shows it. Same behaviour as web's
  * DmOpenTimerMedia.
  *
- * - Sender: a tile saying how long it lasts once opened; tapping it opens it
- *   for you as usual (your own copy does not start the countdown).
+ * - Sender: the photo itself, with how long it lasts once opened (`children`);
+ *   a video is a tile saying so, and tapping it opens it for you as usual
+ *   (your own copy does not start the countdown).
  * - Recipient: a closed tile. Tapping it tells the server (which starts the
  *   countdown and removes the message for both when it ends) and shows the
  *   media full screen with a big "29s" countdown on it. Afterwards: "Tap to
@@ -54,9 +55,11 @@ interface Props {
   onLongPress?: () => void;
   /** Recipient: answer it with the camera once it has been opened. */
   onCamera?: () => void;
+  /** Sender only: the normal bubble, drawn in place of the tile. */
+  children?: React.ReactNode;
 }
 
-const DmOpenTimerMedia: React.FC<Props> = ({ messageId, mine, destruct, kind, src, resolveSource, onOpenOwn, onLongPress, onCamera }) => {
+const DmOpenTimerMedia: React.FC<Props> = ({ messageId, mine, destruct, kind, src, resolveSource, onOpenOwn, onLongPress, onCamera, children }) => {
   const { t } = useTranslation();
   const seconds = destruct.seconds ?? 10;
   const secLabel = seconds >= 60 ? t("dm.openTimer.oneMin", "1 min") : t("dm.openTimer.secs", { n: seconds, defaultValue: "{{n}} sec" });
@@ -116,6 +119,24 @@ const DmOpenTimerMedia: React.FC<Props> = ({ messageId, mine, destruct, kind, sr
   // The sender: once they have opened it, it reads "Opened" here too.
   if (mine && destruct.openedAt) {
     return <OpenedMarker kind={kind} mine openedAt={destruct.openedAt} onLongPress={onLongPress} />;
+  }
+  if (mine && children) {
+    return (
+      <View>
+        {children}
+        <View
+          pointerEvents="none"
+          className="dark-surface"
+          style={{ position: "absolute", left: 8, top: 8, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 999, backgroundColor: "hsla(0,0%,0%,0.6)" }}
+        >
+          <Icon name="Timer" size={12} color="#FFFFFF" />
+          <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>{t("dm.openTimer.chip", { time: secLabel, defaultValue: "{{time}} once opened" })}</Text>
+          {(Number(destruct.replaysAllowed) || 0) > 0 ? (
+            <Icon name="RotateCcw" size={12} color="#FFFFFF" accessibilityLabel={t("dm.openTimer.replayAllowed", "One replay allowed")} />
+          ) : null}
+        </View>
+      </View>
+    );
   }
 
   return (

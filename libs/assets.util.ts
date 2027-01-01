@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import ImageCropPicker from "react-native-image-crop-picker";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -21,6 +22,21 @@ export type CropOptions = {
 export const isGifUri = (uri: string | null | undefined): boolean =>
   !!uri && /\.gif$/i.test(uri.split("?")[0]);
 
+/**
+ * Opens the photo library. On iPhone that is the phone's own picker, which shows
+ * every photo; the crop picker only lists the ones Riftn was given one by one.
+ */
+const openLibrary = async (opts: Record<string, unknown>): Promise<any> => {
+  if (Platform.OS !== "ios") return ImageCropPicker.openPicker({ cropping: false, ...opts } as any);
+  const picked = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: opts.mediaType === "any" ? ["images", "videos"] : ["images"],
+    quality: 1,
+    allowsEditing: false,
+  });
+  const asset = picked.canceled ? null : picked.assets?.[0];
+  return asset ? { path: asset.uri, width: asset.width, height: asset.height, size: asset.fileSize, mime: asset.mimeType } : null;
+};
+
 export const openCroppedImagePicker = async (opts: CropOptions): Promise<string | null> => {
   const { width, height, forceJpg = true, quality = 0.9, circle = false, free = false } = opts;
   const pickerOpts: any = {
@@ -40,7 +56,7 @@ export const openCroppedImagePicker = async (opts: CropOptions): Promise<string 
   if (opts.keepGif) {
     // Pick first, untouched (quality 1, no forceJpg, so a GIF keeps its bytes),
     // then crop only what is not a GIF.
-    const raw: any = await ImageCropPicker.openPicker({
+    const raw: any = await openLibrary({
       mediaType: "photo",
       cropping: false,
       compressImageQuality: 1,
@@ -55,6 +71,13 @@ export const openCroppedImagePicker = async (opts: CropOptions): Promise<string 
     const cropped: any = await ImageCropPicker.openCropper({ ...cropOpts, path: rawUri, mediaType: "photo" } as any);
     return cropped?.path ?? null;
   }
+  if (Platform.OS === "ios") {
+    const raw = await openLibrary({ mediaType: "photo" });
+    if (!raw?.path) return null;
+    const { cropping: _c, mediaType: _m, ...cropOpts } = pickerOpts;
+    const cropped: any = await ImageCropPicker.openCropper({ ...cropOpts, path: raw.path, mediaType: "photo" } as any);
+    return cropped?.path ?? null;
+  }
   const img = await ImageCropPicker.openPicker(pickerOpts);
   const pickedUri = (img as any)?.path || (img as any)?.sourceURL;
   return pickedUri ?? null;
@@ -66,6 +89,13 @@ export const openCroppedImagePicker = async (opts: CropOptions): Promise<string 
  */
 export const openImagePicker = async (opts: { quality?: number; maxSide?: number } = {}): Promise<string | null> => {
   const { quality = 0.85, maxSide = 2048 } = opts;
+  if (Platform.OS === "ios") {
+    const raw = await openLibrary({ mediaType: "photo" });
+    if (!raw?.path) return null;
+    const wide = Number(raw.width) >= Number(raw.height);
+    const resize = Math.max(Number(raw.width) || 0, Number(raw.height) || 0) > maxSide ? [{ resize: wide ? { width: maxSide } : { height: maxSide } }] : [];
+    return (await ImageManipulator.manipulateAsync(raw.path, resize, { compress: quality, format: ImageManipulator.SaveFormat.JPEG })).uri;
+  }
   const img: any = await ImageCropPicker.openPicker({
     mediaType: "photo",
     cropping: false,
@@ -83,7 +113,7 @@ export const openImagePicker = async (opts: { quality?: number; maxSide?: number
  * `maxSide`.
  */
 export const openPhotoForEditor = async (maxSide = 3000): Promise<string | null> => {
-  const raw: any = await ImageCropPicker.openPicker({
+  const raw: any = await openLibrary({
     mediaType: "photo",
     cropping: false,
     compressImageQuality: 1,
@@ -236,7 +266,7 @@ export type PickedMedia = { uri: string; video: boolean; size: number };
  * server sizes them and keeps them moving).
  */
 export const openMediaPicker = async (opts: { width: number; height: number; quality?: number }): Promise<PickedMedia | null> => {
-  const raw: any = await ImageCropPicker.openPicker({
+  const raw: any = await openLibrary({
     mediaType: "any",
     cropping: false,
     compressImageQuality: 1,
