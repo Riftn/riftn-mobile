@@ -470,7 +470,12 @@
     "default": "Predeterminado",
     "title": "Color de burbuja"
   },
+  "camera": {
+    "flip": "Cambiar cámara",
+    "retake": "Repetir"
+  },
   "insights": {
+    "countingRules": "Cada comentario o respuesta válida a otra persona cuenta una vez, estés de acuerdo o no. Usa al menos cinco palabras distintas. No cuentan enlaces, menciones, etiquetas, emojis ni relleno. No repitas el original ni lo publicado en los últimos 30 días. Solo cuentan comentarios visibles sin denuncias de cuentas en regla. Límite diario por persona: 10 por publicación y 50 en total. «Prefiero el camino junto al río» cuenta si es original. «Bien, bien» es demasiado corto.",
     "interactions": "Interacciones con contenido",
     "thisMonth": "Este mes",
     "peopleToday": "Personas que participan hoy: {{value}}",
@@ -2737,6 +2742,9 @@
     "postCount_other": "{{count}} publicaciones"
   },
   "settings": {
+    "hidePolitics": "Ocultar política y guerras",
+    "swipeLive": "Desliza a la derecha en Inicio para emitir en directo",
+    "swipeCamera": "Desliza a la derecha en Inicio para abrir la cámara",
     "eventReminders": "Recordatorios de eventos",
     "showVisits": "Mostrar mi nombre cuando visito un perfil",
     "showVisitsDesc": "Los miembros Premium ven tu nombre cuando abres su perfil. Desactivado: solo se te cuenta.",
@@ -3579,6 +3587,8 @@
     }
   },
   "common": {
+    "expand": "Ampliar",
+    "restore": "Restaurar",
     "all": "Todos",
     "changesConfirmed": "Cambios confirmados",
     "loadMore": "Cargar más",
@@ -9666,6 +9676,8 @@
     "fixSubmit": "Sugerir arreglo"
   },
   "post": {
+    "attachMedia": "Adjuntar",
+    "shutter": "Toca para hacer una foto. Mantén pulsado para grabar vídeo.",
     "destruct": {
       "offBody": "La publicación se queda.",
       "onBody": "La publicación se borra sola {{value1}} después de publicarse."

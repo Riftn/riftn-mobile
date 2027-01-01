@@ -2017,6 +2017,10 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     holdAtLimit: true,
   });
 
+  // A held recording belongs to this recipient only.
+  const cancelVoice = voiceRecorder.cancelRecording;
+  useEffect(() => () => { void cancelVoice(); }, [address, cancelVoice]);
+
   const onStartVoice = useCallback(() => {
     setPlayOnce(false);
     voiceRecorder.startRecording();
@@ -2086,7 +2090,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       setVoiceHeld(false);
       if (!held) return;
       if (held.kind === "video") videoNote.stop(true);
-      else void voiceRecorder.stopRecording();
+      else voiceRecorder.holdRecording();
     },
     onLock: () => {
       if (noteHold.current) noteHold.current.locked = true;
@@ -3103,7 +3107,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 // A held voice note: the bar sits over the composer, which stays
                 // mounted underneath because the press lives on its button.
                 <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
-                  {voiceHeld ? <View style={{ paddingBottom: 8 }}><NoteHoldHint /></View> : null}
+                  {voiceHeld && !voiceRecorder.isFull ? <View style={{ paddingBottom: 8 }}><NoteHoldHint confirmVoice /></View> : null}
                   <VoiceNoteRecordingOverlay recorder={voiceRecorder} playOnce={playOnce} onTogglePlayOnce={togglePlayOnce} />
                 </View>
               ) : null}

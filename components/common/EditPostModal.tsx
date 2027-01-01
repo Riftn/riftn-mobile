@@ -22,12 +22,14 @@ import {
   Keyboard,
   Platform,
   Pressable,
+  useWindowDimensions,
   StyleSheet,
 } from "react-native";
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
 import Icon, { type IconName } from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Reanimated, { FadeIn } from "react-native-reanimated";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -137,6 +139,17 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [commentsDisabled, setCommentsDisabled] = useState(initialCommentsDisabled);
+  const { height: windowHeight } = useWindowDimensions();
+  const [editorHeight, setEditorHeight] = useState(94);
+  const currentHeight = useRef(94);
+  currentHeight.current = editorHeight;
+  const startHeight = useRef(94);
+  useEffect(() => { if (!visible) setEditorHeight(94); }, [visible]);
+  const resize = useMemo(() => Gesture.Pan().runOnJS(true).activeOffsetY([-3, 3])
+    .onBegin(() => { startHeight.current = currentHeight.current; })
+    .onUpdate(({ translationY }) => {
+      setEditorHeight(Math.min(100, Math.max(50, startHeight.current - 100 * translationY / windowHeight)));
+    }), [windowHeight]);
   const [isMature, setIsMature] = useState(initialContentRating === "mature");
   const [isForKids, setIsForKids] = useState(initialForKids === true);
   const [spoilerText, setSpoilerText] = useState(initialSpoilerText);
@@ -783,14 +796,21 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       presentation="bottom" dragFromContent
       // Rises almost to the top; with the keyboard up it gets shorter and the
       // Cancel / Save bar rides on top of the keys.
-      panelHeight="94%"
-      maxHeight="94%"
+      panelHeight={`${editorHeight}%`}
+      maxHeight="100%"
       dismissible={!busy}
     >
       <View style={{ flex: 1 }}>
         <View style={sheetStyles.grabWrap}><View style={sheetStyles.grab} /></View>
         <View style={sheetStyles.head}>
           <Text style={sheetStyles.title} accessibilityRole="header">{t("postOptions.editPost")}</Text>
+          <GestureDetector gesture={resize}>
+            <Pressable accessibilityRole="button" style={sheetStyles.closeKey}
+              accessibilityLabel={editorHeight === 100 ? t("common.restore", "Restore") : t("common.expand", "Expand")}
+              onPress={() => setEditorHeight(editorHeight === 100 ? 94 : 100)}>
+              <Icon name={editorHeight === 100 ? "Minimize2" : "Maximize2"} size={18} color="#A6A9AC" />
+            </Pressable>
+          </GestureDetector>
           <Pressable
             onPress={close}
             disabled={busy}

@@ -160,6 +160,13 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
         />
         <Divider />
         <SettingsToggleRow
+          icon="EyeOff"
+          label={t('settings.hidePolitics', 'Hide politics and war')}
+          value={prefs.hidePolitics}
+          onValueChange={(v) => setAppPref('hidePolitics', v)}
+        />
+        <Divider />
+        <SettingsToggleRow
           icon="Images"
           label={t('settings.shortsPhotos', 'Photos with music in Shorts')}
           value={prefs.shortsPhotos}

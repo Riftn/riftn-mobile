@@ -47,7 +47,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageEmpty, PageTabs } from "../components/page/PageKit";
-import { useOpenPage } from "../components/page/openPage";
 import { 
   getNotifications, 
   markNotificationAsRead, 
@@ -1534,11 +1533,6 @@ const NotificationScreen = () => {
   const queryClient = useQueryClient();
   const { isMinimal, skin: toolbarSkin, theme: themeName } = useAppTheme();
   const scroller = themeName === 'scroller';
-  const openPage = useOpenPage();
-  // Legacy and Immersive keep the title, the tools and the worded tabs in light
-  // mode too: squeezed into one line of icons, nobody could tell the tabs apart.
-  const wordedTabs = themeName === 'system' || themeName === 'immersive';
-  const toolsBesideTitle = scroller || openPage || wordedTabs;
   const toolbarInk = scroller ? '#FFFFFF' : toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
@@ -3090,7 +3084,7 @@ const NotificationScreen = () => {
   const drawerRefresh = useMemo(() => ({ refreshing, onRefresh }), [refreshing, onRefresh]);
   // Beside the tabs, a line sits midway between the last icon and the first tab.
   const toolbar = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', ...(toolsBesideTitle ? null : { borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: 11 }) }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <TouchableOpacity
         onPress={() => {
           setQuickSettingsMounted(true);
@@ -3146,7 +3140,7 @@ const NotificationScreen = () => {
           title={t("notifications.title")}
           // A page with its title on a line of its own keeps the tools beside
           // it, so the tabs get the whole next line.
-          rightContent={toolsBesideTitle && !selection && search === null ? toolbar : undefined}
+          rightContent={!selection && search === null ? toolbar : undefined}
           pillLine={search !== null && !selection ? (
             <NotificationSearchLine
               value={search}
@@ -3156,7 +3150,7 @@ const NotificationScreen = () => {
               closeLabel={t("notifications.searchClose", "Close search")}
             />
           ) : undefined}
-          tabsUnderTitle={wordedTabs && !selection}
+          tabsUnderTitle={!selection}
           tabs={selection ? (
             // One line that fits the 36pt pill row. It used to wrap onto a
             // second line on a 390pt iPhone and the pill clipped both
@@ -3181,10 +3175,7 @@ const NotificationScreen = () => {
               onSelect={handleFilterChange}
               counts={tabCounts}
               activityCounts={tabCounts}
-              words={wordedTabs}
-              actions={
-                toolsBesideTitle ? null : toolbar
-              }
+              words
             />
           )}
         />

@@ -470,7 +470,12 @@
     "default": "Par défaut",
     "title": "Couleur des bulles"
   },
+  "camera": {
+    "flip": "Changer de caméra",
+    "retake": "Reprendre"
+  },
   "insights": {
+    "countingRules": "Chaque commentaire ou réponse admissible à une autre personne compte une fois, même en cas de désaccord. Utilisez au moins cinq mots différents. Les liens, mentions, mots-dièses, émojis et mots de remplissage ne comptent pas. Ne répétez ni le texte original ni ce qui a été publié ces 30 derniers jours. Seuls les commentaires visibles et non signalés de comptes en règle comptent. Limite quotidienne par personne : 10 par publication et 50 au total. « Je préfère le chemin le long de la rivière » compte si la phrase est originale. « Bien, bien » est trop court.",
     "interactions": "Échanges de qualité",
     "thisMonth": "Ce mois-ci",
     "peopleToday": "Participants aujourd'hui : {{value}}",
@@ -2737,6 +2742,8 @@
     "postCount_other": "{{count}} publications"
   },
   "settings": {
+    "swipeLive": "Balayer vers la droite sur l’accueil pour lancer un direct",
+    "swipeCamera": "Balayer vers la droite sur l’accueil pour ouvrir la caméra",
     "eventReminders": "Rappels d'événements",
     "showVisits": "Afficher mon nom quand je visite un profil",
     "showVisitsDesc": "Les membres Premium voient votre nom quand vous ouvrez leur profil. Désactivé : vous êtes seulement compté.",
@@ -3129,7 +3136,7 @@
     "blockedAccounts": "Comptes bloqués",
     "deleteAccountData": "Supprimer le compte / les données",
     "deleteAccountDataDesc": "Demander la suppression du compte ou des données",
-    "support": "Assistance",
+    "support": "Aide",
     "rateReview": "Noter et donner un avis",
     "rateReviewDesc": "Partagez votre retour",
     "reportBug": "Signaler un bug",
@@ -3293,6 +3300,7 @@
     "showStories": "Afficher les stories sur l’accueil",
     "storiesSaveFailed": "Impossible d’enregistrer votre préférence pour les stories.",
     "hideWatched": "Masquer les vidéos déjà vues",
+    "hidePolitics": "Masquer la politique et la guerre",
     "hideWatchedDesc": "Gardez hors de vos fils les vidéos déjà lues. Désactivé par défaut.",
     "shortsPhotos": "Photos avec musique dans Shorts",
     "shortsPhotosDesc": "Mélangez les publications photo avec une chanson dans Shorts. Désactivez pour ne voir que des vidéos.",
@@ -3579,6 +3587,8 @@
     }
   },
   "common": {
+    "expand": "Agrandir",
+    "restore": "Rétablir",
     "all": "Tout",
     "changesConfirmed": "Modifications confirmées",
     "loadMore": "Charger plus",
@@ -9666,6 +9676,8 @@
     "fixSubmit": "Suggérer une correction"
   },
   "post": {
+    "attachMedia": "Joindre",
+    "shutter": "Touchez pour une photo. Maintenez pour filmer.",
     "destruct": {
       "offBody": "La publication reste en ligne.",
       "onBody": "La publication se supprime {{value1}} après sa mise en ligne."
@@ -10468,7 +10480,7 @@
     "searchGifs": "Rechercher des GIF",
     "attachImage": "Joindre une image",
     "attachFile": "Joindre un fichier",
-    "sendMessage": "Envoyer le message",
+    "sendMessage": "Envoyer",
     "askSomething": "Posez une question…",
     "removeOption": "Retirer l'option",
     "allowMultiple": "Autoriser plusieurs réponses",
