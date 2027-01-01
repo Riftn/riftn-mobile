@@ -20,6 +20,7 @@ import KeyboardSpace, { useKeyedHeight } from '../ui/KeyboardSpace';
 
 export type GifPickerProps = {
   visible: boolean;
+  startOnStickers?: boolean;
   onClose: () => void;
   /** A GIPHY GIF, a GIF from a pack, or a sticker — all post the same way. */
   onPick: (url: string) => void;
@@ -54,7 +55,7 @@ const useDebouncedCallback = (fn: (q: string) => void, delay = 400) => {
   }, [fn, delay]);
 };
 
-const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
+const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick, startOnStickers }) => {
   const searchMaterial = useSearchFieldMaterial();
   const insets = useSafeAreaInsets();
   // Android blurs the page behind live and re-samples it on every window
@@ -68,7 +69,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
   const [failed, setFailed] = useState(false);
   // A slow trending response must not overwrite the search that replaced it.
   const requestSeq = useRef(0);
-  const [tab, setTab] = useState<'gif' | 'sticker'>('gif');
+  const [tab, setTab] = useState<'gif' | 'sticker'>(startOnStickers ? 'sticker' : 'gif');
   const gifPacks = useGifPacks();
   const wallet = usePackWallet();
   const [savedOpen, setSavedOpen] = useState(false);

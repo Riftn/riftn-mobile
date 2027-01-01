@@ -1,3 +1,4 @@
+import { useKidsModeLock } from "../../hooks/useKidsModeLock";
 import { DM_PHOTO_BATCH_LIMIT } from "../../libs/dm-e2ee/media";
 import { useNoteHold, type NoteGesture } from "./VideoNote";
 import { usePerfProbe } from "../../libs/perfTrace";
@@ -283,6 +284,8 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   studioOpenRef.current = studioOpen;
   const studioBase = useRef(0);
   const [gifUrl, setGifUrl] = useState<string | null>(null);
+  const packsAllowed = !useKidsModeLock();
+  const [startOnStickers, setStartOnStickers] = useState(false);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const tray = useComposerTray(trayLift);
   const trayOpen = tray.open;
@@ -939,6 +942,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   // Built only while the drawer is open: closed, this ran on every key typed.
   const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = !tray.drawn ? [] : [
     { key: "any", icon: "Paperclip", label: t("dm.attachFileOrAudio", { defaultValue: "File or audio" }), onPress: () => { void handlePickAnyFile(); } },
+    ...(packsAllowed ? [{ key: "stickers", icon: "Smile" as const, label: t("creatorPacks.tabStickers", "Stickers"), onPress: () => { setStartOnStickers(true); setGifPickerVisible(true); } }] : []),
     ...(canAddTip && onTipPress
       ? [{ key: "tip", icon: "Gem" as const, label: t("dm.trayTip", { defaultValue: "Tip" }), onPress: onTipPress }]
       : []),
@@ -1321,7 +1325,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             >
               <Icon name={trayOpen ? "X" : "Plus"} size={22} color={trayOpen ? ICON_ACTIVE : "#A6A9AC"} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setGifPickerVisible(true)} disabled={enhancing} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.trayGif", { defaultValue: "GIF & emoji" })} testID="dm-emoji">
+            <TouchableOpacity onPress={() => { setStartOnStickers(false); setGifPickerVisible(true); }} disabled={enhancing} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.trayGif", { defaultValue: "GIF & emoji" })} testID="dm-emoji">
               <Icon name="Smile" size={20} color={ICON} />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { void handlePickGallery(); }} disabled={enhancing} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.attachPhotoOrVideo", { defaultValue: "Photo or video" })} testID="dm-photo">
@@ -1505,6 +1509,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
       <WhenOpened open={gifPickerVisible}>
         {() => (
           <GifPicker
+            startOnStickers={startOnStickers}
             visible={gifPickerVisible}
             onPick={handleGifPicked}
             onClose={() => {

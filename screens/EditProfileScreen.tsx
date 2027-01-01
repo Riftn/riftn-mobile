@@ -59,6 +59,7 @@ import {
 import type { ProfileField } from "../components/Profile/ProfileFieldsList";
 import { saveProfileFields } from "../services/profile-fields.service";
 import { openPostBgPicker } from "../components/Profile/PostBgPicker";
+import { NftPhoto } from "../components/Profile/NftPhoto";
 import ProfileImageMenu, { useProfileImageMenu, type ProfileImageKind } from "../components/Profile/ProfileImageMenu";
 import ProfileFieldsEditor, { fieldsKey, hasUnverifiedLink, rowToField, rowsOf, type FieldRow } from "../components/Profile/ProfileFieldsEditor";
 import GithubLinkRow from "../components/Profile/GithubLinkRow";
@@ -565,6 +566,12 @@ const EditProfileScreen = () => {
               </View>
             </TouchableOpacity>
           </View>
+          {allow && user?.address && !processingAvatar && !newAvatar && !removeAvatar && (
+            <NftPhoto key={user.address} address={user.address} onSave={uri => {
+              setLocalAvatar(uri);
+              setRemoveAvatar(false);
+            }} />
+          )}
 
           <ScenePane edge><View className="px-4 gap-5">
             <View>

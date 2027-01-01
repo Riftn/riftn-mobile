@@ -1,3 +1,4 @@
+import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import { KitButton, ThemeIcon } from "../components/page/PageKit";
 import { usePerfProbe, perfMark } from "../libs/perfTrace";
 import ThemePanel from '../components/ui/ThemePanel';
@@ -810,6 +811,8 @@ export default function UploadScreen() {
   // until the post goes out or the writer types over it.
   const [draftTranslation, setDraftTranslation] = useState<{ original: string; translated: string; from: string | null } | null>(null);
   const [showEmojiSheet, setShowEmojiSheet] = useState(false);
+  const packsAllowed = !useKidsModeLock();
+  const [startOnStickers, setStartOnStickers] = useState(false);
   const [showGifs, setShowGifs] = useState(false);
   /** Caret position in the body input, so emoji land where the cursor is. */
   const {
@@ -4567,7 +4570,7 @@ export default function UploadScreen() {
           </TouchableOpacity>
           {showGifButton && (
             <TouchableOpacity
-              onPress={() => setShowGifs(true)}
+              onPress={() => { setStartOnStickers(false); setShowGifs(true); }}
               activeOpacity={0.7}
               className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
@@ -5010,6 +5013,11 @@ export default function UploadScreen() {
               <SheetRow icon="Images" label={t("reactionInfo.photoLibrary")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handlePickMediaLibrary(), 250); }} />
               <SheetRow icon="Video" label={t("reactionInfo.videoFiles")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handlePickVideoFile(), 250); }} />
             </>}
+            {packsAllowed && showGifButton && <SheetRow icon="Smile" label={t("creatorPacks.tabStickers", "Stickers")} onPress={() => {
+              setShowAudioMenu(false);
+              setStartOnStickers(true);
+              setTimeout(() => setShowGifs(true), 250);
+            }} />}
             {showAudioButton && !audioDisabled && <>
               <SheetRow icon="CloudUpload" label={t("upload.uploadAudio")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handlePickAudioFile(), 250); }} />
               <SheetRow icon="Mic" label={t("upload.recordVoice")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handleStartAudioRecording(), 250); }} />
@@ -5029,7 +5037,7 @@ export default function UploadScreen() {
       </WhenOpened>
 
       <WhenOpened open={showGifs}>
-        {() => <GifPicker visible={showGifs} onClose={() => setShowGifs(false)} onPick={(url) => void handleGifPick(url)} />}
+        {() => <GifPicker startOnStickers={startOnStickers} visible={showGifs} onClose={() => setShowGifs(false)} onPick={(url) => void handleGifPick(url)} />}
       </WhenOpened>
 
       {/* Inside the video edit screen while it is open (its Sound tab), else here. */}
