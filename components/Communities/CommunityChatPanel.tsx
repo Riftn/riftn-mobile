@@ -132,6 +132,7 @@ import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../Comments/VoiceNo
 import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
 import { uploadLiveChatImage } from "../../services/livechat.service";
 import { toastError, toastInfo } from "../../libs/toast";
+import { readTerm } from "./useGroupBoost";
 import { takeShare } from "../../libs/shared-in";
 import { groupShareTarget } from "../../libs/share-targets";
 import { shareTargetUsed } from "../../modules/media-bridge";
@@ -1062,6 +1063,15 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const handleSend = useCallback(async () => {
     const body = outgoing(text, cleanOnSend && !editing);
     if (!body || sending || text.length > MAX_LEN) return;
+    if (!editing && /^\/admin\b/i.test(body)) {
+      setSending(true);
+      const term = await readTerm(community.id).catch(() => null);
+      if (!term?.endsAt || Date.parse(term.endsAt) <= Date.parse(term.serverTime)) {
+        setSending(false);
+        toastInfo(term ? t('boost.ask', { defaultValue: 'Boost the group in About to use Assistant Replies' }) : t('boost.load', { defaultValue: 'Couldn’t load. Try again' }));
+        return;
+      }
+    }
     // "catch me up" is never posted: the recap goes to your DMs instead.
     if (!editing && isMember && myAddress && isCatchUpCommand(body)) {
       setText.complete(text, "");

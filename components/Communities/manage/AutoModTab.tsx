@@ -13,6 +13,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import CustomSwitch from "../../ui/CustomSwitch";
 import SwitchLine from "../../ui/SwitchLine";
 import { useWalletAddress } from "../../../hooks/useCommunityAdmin";
+import { GroupBoost } from "../GroupBoost";
+import { useBoost } from "../useGroupBoost";
 import {
   getGroupBotSettings,
   updateGroupBotSettings,
@@ -36,6 +38,7 @@ const FLOOD_SECONDS_OPTIONS = [5, 10, 30, 60];
 
 
 export function AutoModTab({ community }: { community: Community }) {
+  const boost = useBoost(community.id);
   const { t, i18n } = useTranslation();
   const wallet = useWalletAddress();
   const qc = useQueryClient();
@@ -138,7 +141,7 @@ export function AutoModTab({ community }: { community: Community }) {
       {/* Token trades are not shown in the App Store build (3.1.1). */}
       {!IS_APP_STORE_BUILD && (
         <View style={styles.card}>
-          {!token.address ? (
+          {!boost.active ? (wallet ? <GroupBoost locked id={community.id} name={community.name} wallet={wallet}/> : null) : !token.address ? (
             <Text className="text-zinc-400 text-sm">
               {t("communities.buyBot.noToken", { defaultValue: "Add your token to post its buys here: edit the group, then Ticker." })}
             </Text>
