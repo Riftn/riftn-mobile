@@ -53,6 +53,7 @@ import type { OverlayRect, OverlayWidget } from "../libs/live-overlay/types";
 import { drawOrder } from "../libs/live-overlay/layout";
 import { History, inSafeZone, reorder } from "../libs/live-overlay/fx/canvas";
 import { FX_KIND, MAX, checkSave, emptyFx, packFx, survived, unpackFx, withFont, withLive, type LayoutPreset, type SceneId, type StudioFx } from "../libs/live-overlay/fx/config";
+import { inTurns } from "../libs/live-overlay/fx/turns";
 import type { Stage } from "../libs/live-overlay/fx/stage";
 import type { FxSamples } from "../components/LiveOverlay/fx/FxLayer";
 import { HypeContext } from "../components/LiveOverlay/hypeTrain";
@@ -128,6 +129,14 @@ export default function LiveStudioScreen() {
   const [held, setHeld] = useState<{ why: "newer" | "damaged"; carriers: OverlayWidget[] } | null>(null);
   const [renderIn, setRenderIn] = useState<"app" | "video">("app");
   const [dirty, setDirty] = useState(false);
+  // How many changes there have been, so a save knows whether more came after it.
+  const changes = useRef(0);
+  const asOf = changes.current;
+  const touched = () => {
+    changes.current += 1;
+    setDirty(true);
+  };
+  const [turn] = useState(inTurns);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -191,7 +200,7 @@ export default function LiveStudioScreen() {
     draft.current = { ...draft.current, ...next };
     setWidgets(draft.current.widgets);
     setFx(draft.current.fx);
-    setDirty(true);
+    touched();
   };
   const edit = (next: OverlayWidget[], tag?: string) => change({ widgets: next }, tag);
   const step = (way: "undo" | "redo") => {
@@ -200,7 +209,7 @@ export default function LiveStudioScreen() {
     draft.current = to;
     setWidgets(to.widgets);
     setFx(to.fx);
-    setDirty(true);
+    touched();
   };
   const update = (id: string, patch: Partial<OverlayWidget>, tag?: string) =>
     edit(draft.current.widgets.map((w) => (w.id === id ? { ...w, ...patch } : w)), tag);
@@ -235,19 +244,21 @@ export default function LiveStudioScreen() {
   };
 
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: () => turn(async () => {
       const now = unpackFx(queryClient.getQueryData<CreatorOverlay>(MY_OVERLAY_KEY)?.widgets);
       const sent = sending(widgets, now.state === "ok" ? withLive(fx, now.fx) : fx);
       // The server takes all of it or none, so what will not fit is never sent.
       const full = problem(sent, fx);
       if (full) throw new NoRoom(full);
-      return { sent, saved: await saveMyOverlay({ renderIn, widgets: sent }) };
-    },
-    onSuccess: ({ sent, saved }) => {
+      const saved = await saveMyOverlay({ renderIn, widgets: sent });
       loadedVersion.current = saved.version;
       queryClient.setQueryData(MY_OVERLAY_KEY, saved);
-      setDirty(false);
-      if (survived(sent, saved.widgets)) toastSuccess(t("liveStudio.saved"));
+      return { kept: survived(sent, saved.widgets), asOf };
+    }),
+    onSuccess: ({ kept, asOf }) => {
+      // Changed while it was on its way, or not all kept: there is still something to save.
+      if (kept && asOf === changes.current) setDirty(false);
+      if (kept) toastSuccess(t("liveStudio.saved"));
       else toastError(t("liveStudio.fx.notKept"));
     },
     onError: (err: any) => toastError(err instanceof NoRoom ? err.message : t("liveStudio.saveFailed")),
@@ -256,7 +267,7 @@ export default function LiveStudioScreen() {
   // Switching a scene, firing an effect or starting a game happens now, on top
   // of the overlay the stream has. The draft is not sent with it.
   const onAir = useMutation({
-    mutationFn: async (alter: (fx: StudioFx) => StudioFx) => {
+    mutationFn: (alter: (fx: StudioFx) => StudioFx) => turn(async () => {
       const base = await getMyOverlay();
       const read = unpackFx(base.widgets);
       if (read.state === "newer" || read.state === "damaged") throw new Error(read.state);
@@ -266,11 +277,11 @@ export default function LiveStudioScreen() {
       if (full) throw new NoRoom(full);
       const saved = await saveMyOverlay({ renderIn: base.renderIn, widgets: sent });
       if (!survived(sent, saved.widgets)) throw new Error("not kept");
-      return { saved, next };
-    },
-    onSuccess: ({ saved, next }) => {
       loadedVersion.current = saved.version;
       queryClient.setQueryData(MY_OVERLAY_KEY, saved);
+      return next;
+    }),
+    onSuccess: (next) => {
       // With nothing unsaved the draft is simply what was saved.
       setFx((mine) => (dirty ? withLive(mine, next) : next));
     },
@@ -475,7 +486,7 @@ export default function LiveStudioScreen() {
                 key={option}
                 onPress={() => {
                   setRenderIn(option);
-                  setDirty(true);
+                  touched();
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: renderIn === option }}
@@ -492,7 +503,7 @@ export default function LiveStudioScreen() {
                 <TouchableOpacity
                   onPress={() => {
                     setRenderIn("video");
-                    setDirty(true);
+                    touched();
                   }}
                   className="self-start ml-6 px-3 py-1.5 rounded-lg border border-white/15"
                 >
@@ -601,7 +612,7 @@ export default function LiveStudioScreen() {
               <TextButton
                 onPress={() => {
                   setHeld(null);
-                  setDirty(true);
+                  touched();
                 }}
               >
                 {t("liveStudio.fx.startAgain")}
