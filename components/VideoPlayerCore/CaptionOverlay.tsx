@@ -1,3 +1,4 @@
+import { QualityRows } from "./QualityRows";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { MediaControlIcon } from "../common/MediaControlGlyph";
 /**
@@ -447,6 +448,7 @@ const CaptionOverlay: React.FC<Props> = ({
             </View>
           </View>
 
+          <QualityRows player={player} />
           {/* Audio: the original track, or the same lines spoken by the
               device's voice in the caption language. */}
           <View style={styles.audioRow}>

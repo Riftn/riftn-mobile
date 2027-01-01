@@ -2148,12 +2148,13 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
 
   // The drawer uses the same handlers (and spending rules) as the visible rail.
   React.useImperativeHandle(scrollerActions, () => ({
+    qualityPlayer: ownsVideo ? player : null,
     like: handleLike,
     comment: handleComment,
     share: () => setShowShareSheet(true),
     tip: showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE ? handleTip : undefined,
     subtitles: subtitleControls ? () => subtitleControls.openLanguages() : undefined,
-  }), [handleLike, handleComment, handleTip, showPurchaseOffer, subtitleControls]);
+  }), [handleLike, handleComment, handleTip, showPurchaseOffer, subtitleControls, ownsVideo, player]);
 
   const routeName = useRoute().name;
   const handleUserPress = useCallback(() => {
@@ -5519,7 +5520,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         onRevealTools={revealTools}
         onFeedMenu={home ? openOptions : undefined}
         overBar={overBar}
-        scrollerActions={(home || overBar) && index === activeIndex ? scrollerActions : undefined}
+        scrollerActions={index === activeIndex ? scrollerActions : undefined}
         onPauseChange={setPaused}
         reelBgId={feedParams.reelBgId}
         onPlayToEnd={index === activeIndex ? handlePlayToEnd : undefined}
@@ -5840,6 +5841,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             looping: isLoopingNow,
             onToggleLoop: () => persistLooping(!getIsLooping()),
             speedLabel: formatRate(playbackRate),
+            qualityPlayer: scrollerActions.current?.qualityPlayer,
             onCycleSpeed: handleCycleSpeed,
             muted: isMuted || volume === 0,
             onToggleMute: toggleSound,

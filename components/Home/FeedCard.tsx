@@ -1234,6 +1234,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     revealContentWarning();
   }, [tokenId, revealContentWarning]);
   useWarmVideoViewer(!watchPage && isVisible && isVideo && videoViewerReady);
+  const qualityPlayer = useRef<import("expo-video").VideoPlayer | null>(null);
   const cardPicture = useRef(emptyCardPicture());
   const livePictureRef = useRef<View>(null);
   const handleVideoViewerPress = useCallback(() => {
@@ -2322,6 +2323,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const renderSingleVideo = () => (
     <FeedScrubContext.Provider value={stage ? null : scrubBoundary.controller}>
     <FeedVideoPlayer
+      qualityPlayer={qualityPlayer}
       // A recycled Home cell keeps the card but gets a fresh player per post.
       key={postKey}
       pictureRef={cardPicture}
@@ -2845,6 +2847,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
       {showOptionsMenu && (
         <PostOptionsMenu
+          qualityPlayer={qualityPlayer.current}
           visible={showOptionsMenu}
           onClose={() => setShowOptionsMenu(false)}
           tokenId={tokenId}

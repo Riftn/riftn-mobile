@@ -42,7 +42,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { editPost, getNFT, getCategoriesCached, replaceVideoFile, type ShopLink } from "../../services/nft.service";
-import { pickWithVideoExport } from "../../libs/video-pick-export";
+import { pickPostVideo } from "../../libs/post-video-pick";
 import { getPostQuota } from "../../services/post-quota.service";
 import { BASE_POST_TEXT_CHARS, formatCharCount, postTextLimit } from "../../libs/post-text-limit";
 import { ARTICLE_SUMMARY_MAX } from "../../libs/article";
@@ -241,10 +241,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       ? [(ImagePicker as any).MediaType.video]
       : ImagePicker.MediaTypeOptions.Videos;
 
-    // iPhone: 1080p H.264 export, same as a new post. A 4K edit is ~160 MB
-    // sent as it is and a full re-encode on the server; exported, it is a
-    // fraction of that and the server copies it in about a second.
-    const picked = await pickWithVideoExport((extra) =>
+    const picked = await pickPostVideo((extra) =>
       ImagePicker.launchImageLibraryAsync({ mediaTypes, quality: 1, ...extra }),
     );
     if (picked.canceled || !picked.assets?.[0]?.uri) return;

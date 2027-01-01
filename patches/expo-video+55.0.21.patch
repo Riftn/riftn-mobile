@@ -17,7 +17,13 @@ diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/pl
 diff --git a/node_modules/expo-video/ios/VideoModule.swift b/node_modules/expo-video/ios/VideoModule.swift
 --- a/node_modules/expo-video/ios/VideoModule.swift
 +++ b/node_modules/expo-video/ios/VideoModule.swift
-@@ -331,3 +331,30 @@
+@@ -331,3 +331,36 @@
++      Function("setVideoSize") { (player: VideoPlayer, width: Int, height: Int) in
++        DispatchQueue.main.async {
++          player.ref.currentItem?.preferredMaximumResolution = CGSize(width: width, height: height)
++        }
++      }
++
 +      // Optional on older installations. Sample only the visible Short's
 +      // decoded output. No image data crosses the JS bridge.
 +      AsyncFunction("sampleShortFrameAsync") { (player: VideoPlayer, enabled: Bool) -> Bool? in
@@ -60,3 +66,29 @@ diff --git a/node_modules/expo-video/ios/VideoPlayer.swift b/node_modules/expo-v
    lazy var subtitles: VideoPlayerSubtitles = VideoPlayerSubtitles(owner: self)
    private var dangerousPropertiesStore = DangerousPropertiesStore()
    lazy var audioTracks: VideoPlayerAudioTracks = VideoPlayerAudioTracks(owner: self)
+diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoModule.kt b/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoModule.kt
+--- a/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoModule.kt
++++ b/node_modules/expo-video/android/src/main/java/expo/modules/video/VideoModule.kt
+@@ -259,2 +259,22 @@
++      Function("setVideoSize") { ref: VideoPlayer, width: Int, height: Int ->
++        appContext.mainQueue.launch {
++          val player = ref.player
++          val video = androidx.media3.common.C.TRACK_TYPE_VIDEO
++          val builder = player.trackSelectionParameters.buildUpon().clearOverridesOfType(video)
++          if (width > 0 && height > 0) {
++            for (group in player.currentTracks.groups) {
++              if (group.type != video) continue
++              val index = (0 until group.length).firstOrNull {
++                val format = group.getTrackFormat(it)
++                group.isTrackSupported(it) && format.width == width && format.height == height
++              } ?: continue
++              builder.setOverrideForType(androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, index))
++              break
++            }
++          }
++          player.trackSelectionParameters = builder.build()
++        }
++      }
++
+       Function("play") { ref: VideoPlayer ->
+         appContext.mainQueue.launch {

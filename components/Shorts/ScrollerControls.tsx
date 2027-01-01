@@ -6,6 +6,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import Icon, { type IconName } from "../ui/Icon";
 
 export interface ScrollerActions {
+  qualityPlayer?: import("expo-video").VideoPlayer | null;
   like: () => void;
   comment: () => void;
   share: () => void;

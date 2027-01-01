@@ -187,6 +187,7 @@ interface FeedVideoPlayerProps {
   inlinePostCard?: boolean;
   /** Post-page Back uses the same glyph and tap area as Volume. */
   onBack?: () => void;
+  qualityPlayer?: React.MutableRefObject<VideoPlayer | null>;
   videoUrl: string | undefined;
   /** The post's MP4. videoUrl is the HLS ladder when the post has one, and a
    *  manifest has no moov box to read rotation from and is not a file to
@@ -361,6 +362,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   inlinePostCard = false,
   postPage = false,
   onBack,
+  qualityPlayer,
   videoUrl,
   mp4Url,
   transcodingStatus,
@@ -629,6 +631,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   });
   const ownsPlayerRef = useRef(ownsPlayer);
   ownsPlayerRef.current = ownsPlayer;
+  useLayoutEffect(() => {
+    if (!qualityPlayer || !canPlay || !ownsVideo) return;
+    qualityPlayer.current = player;
+    return () => { if (qualityPlayer.current === player) qualityPlayer.current = null; };
+  }, [qualityPlayer, player, canPlay, ownsVideo]);
+
   useVideoSoundtrack(canPlay && videoUrl ? player : null, soundtrackUrl);
 
   useEffect(() => {

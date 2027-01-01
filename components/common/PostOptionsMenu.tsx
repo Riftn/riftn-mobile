@@ -1,3 +1,4 @@
+import { QualityRows } from "../VideoPlayerCore/QualityRows";
 /**
  * PostOptionsMenu - Liquid glass action sheet for post/video options
  *
@@ -259,6 +260,7 @@ export interface PostOptionsMenuProps {
    * picture in picture, full screen, sound), as a video in the feed has them.
    */
   shortsLayout?: { side: boolean; toggle: () => void };
+  qualityPlayer?: import("expo-video").VideoPlayer | null;
   player?: PlayerRows;
   /** Scroller keeps feed filters and the active post in one native sheet. */
   scroller?: {
@@ -306,6 +308,7 @@ export interface PostLookRow {
 }
 
 export interface PlayerRows {
+  qualityPlayer?: import("expo-video").VideoPlayer | null;
   looping: boolean;
   onToggleLoop: () => void;
   speedLabel: string;
@@ -471,6 +474,7 @@ const PlayerRowsBlock: React.FC<{ player: PlayerRows; onClose: () => void }> = m
   const { t } = useTranslation();
   return (
     <View className="border-b border-white/10 pb-1 mb-1">
+      <QualityRows player={player.qualityPlayer} />
       <OptionSwitchRow icon="Repeat" label={t("player.toggleLoop")} checked={player.looping} onPress={player.onToggleLoop} />
       <TouchableOpacity onPress={player.onCycleSpeed} activeOpacity={0.7} className="mx-3 flex-row items-center rounded-xl px-3 py-3.5">
         <View className="w-5 h-5 items-center justify-center mr-3"><Icon name="Gauge" size={20} color="#E5E7EB" /></View>
@@ -553,7 +557,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   onInfoPress,
   onAskAi,
   linkText,
-  hideReportContent = false,  hideEdit = false,  isAudio = false,  canMarkSegments = false,  player,  shortsLayout,  scroller,  quick,  copyMedia,}) => {
+  hideReportContent = false,  hideEdit = false,  isAudio = false,  canMarkSegments = false,  qualityPlayer,  player,  shortsLayout,  scroller,  quick,  copyMedia,}) => {
   const showPurchaseOffer = usePurchaseOfferVisible();
   usePerfProbe("PostOptionsMenu");
   const user = useUser();
@@ -1122,6 +1126,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             />
           )}
           {lighterVideo && <LiveQualityRow {...lighterVideo} />}
+          {qualityPlayer && <QualityRows player={qualityPlayer} />}
           {!scroller && player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {quick ? <QuickBlock quick={quick} onClose={onClose} /> : null}
           {/* Bookmark / pin / post info — first, as in the web drawer. A host
