@@ -2866,6 +2866,10 @@
     "postCount_other": "{{count}} 条帖子"
   },
   "settings": {
+    "eventReminders": "活动提醒",
+    "groupOnProfile": "显示在个人资料中",
+    "swipeCamera": "首页右滑打开相机",
+    "swipeLive": "首页右滑开播",
     "christmasDecor": "圣诞装饰",
     "christmasDecorDesc": "节日图标和彩灯，持续到1月6日",
     "doubleTapReactionDesc": "双击帖子即可发送此回应。长按可选择其他回应。",

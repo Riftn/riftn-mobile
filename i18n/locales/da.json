@@ -2970,6 +2970,10 @@
     "postCount_other": "{{count}} opslag"
   },
   "settings": {
+    "eventReminders": "Påmindelser om begivenheder",
+    "groupOnProfile": "Vises på din profil",
+    "swipeCamera": "Stryg til højre på startsiden for at åbne kameraet",
+    "swipeLive": "Stryg til højre på startsiden for at gå live",
     "christmasDecor": "Julepynt",
     "christmasDecorDesc": "Festlige ikoner og lys indtil 6. januar",
     "doubleTapReactionDesc": "Dobbelttryk på et opslag for at sende den. Hold nede for at vælge en anden reaktion.",

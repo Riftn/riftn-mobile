@@ -2983,6 +2983,10 @@
     "postCount_other": "{{count}} Posts"
   },
   "settings": {
+    "eventReminders": "Erinnerige a Ahläss",
+    "groupOnProfile": "Uf dim Profiu sichtbar",
+    "swipeCamera": "Uf dr Startsite nach rächts zur Kamera wüsche",
+    "swipeLive": "Uf dr Startsite nach rächts zum Livestream wüsche",
     "christmasDecor": "Wiehnachtsdeko",
     "christmasDecorDesc": "Feschtlichi Symbol und Liechtli bis am 6. Januar",
     "doubleTapReactionDesc": "En Biitrag doppelt aatippe zum si schicke. Druckt halte zum e anderi Reaktion uswähle.",

@@ -2967,6 +2967,10 @@
     "postCount_other": "{{count}} Beiträge"
   },
   "settings": {
+    "eventReminders": "Terminerinnerungen",
+    "groupOnProfile": "Auf deinem Profil sichtbar",
+    "swipeCamera": "Auf der Startseite nach rechts zur Kamera wischen",
+    "swipeLive": "Auf der Startseite nach rechts zum Livestream wischen",
     "signInWays": {
       "phone": "Telefon",
       "add": "Hinzufügen",
