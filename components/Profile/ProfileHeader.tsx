@@ -9,6 +9,8 @@ import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "./P
 import { useProfilePaneArt } from "./usePaneHandover";
 import { useFaceHold } from "./useFaceHold";
 import SkeletonBlock from "../Feed/SkeletonBlock";
+import GlassModal from "../ui/GlassModal";
+import { Image } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
@@ -135,6 +137,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   // Left on-demand deliberately, unlike every other surface — this is the
   // signed-in user's OWN bio, which they wrote. Auto-translating someone's own
   // words back at them is not the parity anyone wanted.
+  const [pendingPhoto, setPendingPhoto] = useState<string | null | undefined>(undefined);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [localAvatarUri, setLocalAvatarUri] = useState<string | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -143,6 +146,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const displayName = personName(user, shortWallet(user?.walletAddress || user?.address));
   const username = user?.username || user?.address || "";
   const address = user?.walletAddress || user?.address || "";
+  useEffect(() => setPendingPhoto(undefined), [address]);
   // The chips by the name (new member, early supporter and the milestone
   // badges) follow your Badge Museum switch: off means none.
   const { data: museum } = useMilestones(address);
@@ -333,8 +337,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           keepGif: true,
         });
         if (!pickedUri) return;
-        setLocalAvatarUri(pickedUri);
-        await processAndUpload("avatar", pickedUri);
+        setPendingPhoto(pickedUri);
       });
     } catch (e) {
       toastError(e, t("profile.couldNotPickImage"));
@@ -346,9 +349,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
     void processAndUpload("cover", uri);
   }, [processAndUpload]));
   const { editCurrent: editAvatar, editor: avatarEditor } = useCoverEditor(useCallback((uri: string) => {
-    setLocalAvatarUri(uri);
-    void processAndUpload("avatar", uri);
-  }, [processAndUpload]), AVATAR_RATIO);
+    setPendingPhoto(uri);
+  }, []), AVATAR_RATIO);
   const startChangeCover = useCallback(async () => {
     try {
       await runWithPermissions(["photos"], pickCover);
@@ -773,14 +775,34 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           (kind === "avatar" ? editAvatar(url) : editCover(url)).catch((e) => toastError(e, t("profile.couldNotPickImage")));
         } : undefined}
         onPasted={(kind, uri) => {
-          if (kind === "avatar") setLocalAvatarUri(uri);
+          if (kind === "avatar") return setPendingPhoto(uri);
           else setLocalCoverUri(uri);
           void processAndUpload(kind, uri);
         }}
-        onRemove={(kind) => { void removeImage(kind); }}
+        onRemove={(kind) => { if (kind === "avatar") setPendingPhoto(null); else void removeImage(kind); }}
       />
       {coverEditor}
       {avatarEditor}
+      {pendingPhoto !== undefined && (
+        <GlassModal visible presentation="bottom" onClose={() => setPendingPhoto(undefined)}>
+          <View className="items-center p-4">
+            {pendingPhoto ? <Image source={{ uri: pendingPhoto }} style={{ width: 128, height: 128, borderRadius: 64 }} /> :
+              <Text className="text-white">{t("profileImage.avatarRemove", "Remove profile picture?")}</Text>}
+            <View className="flex-row flex-wrap mt-3">
+              <TouchableOpacity accessibilityRole="button" className="p-3" onPress={() => setPendingPhoto(undefined)}>
+                <Text className="text-white">{t("common.cancel")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" className="p-3" disabled={uploadingAvatar} onPress={() => {
+                setPendingPhoto(undefined);
+                if (pendingPhoto) void processAndUpload("avatar", pendingPhoto);
+                else void removeImage("avatar");
+              }}>
+                <Text className="text-white font-semibold">{t("common.save")}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </GlassModal>
+      )}
     </View>
   );
 };
