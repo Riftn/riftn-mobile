@@ -1,3 +1,4 @@
+jest.mock("expo-image-picker", () => ({}));
 jest.mock("expo-image-manipulator", () => ({
   manipulateAsync: jest.fn(),
   SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },

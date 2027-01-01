@@ -1,3 +1,5 @@
+// An iPhone picks with the phone's own library, which shows every photo.
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock("expo-image-manipulator", () => ({
   manipulateAsync: jest.fn(async () => ({ uri: "file:///cache/out.jpg" })),
   SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
@@ -8,10 +10,12 @@ jest.mock("react-native-image-crop-picker", () => ({
 }));
 
 import ImageCropPicker from "react-native-image-crop-picker";
+import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import { createRNImageFile, isGifUri, openCroppedImagePicker, resizeAndCompress } from "../../libs/assets.util";
 
 const picker = ImageCropPicker as unknown as { openPicker: jest.Mock; openCropper: jest.Mock };
+const library = ImagePicker.launchImageLibraryAsync as unknown as jest.Mock;
 
 describe("profile GIF uploads keep their animation", () => {
   beforeEach(() => jest.clearAllMocks());
@@ -24,14 +28,14 @@ describe("profile GIF uploads keep their animation", () => {
   });
 
   it("returns a picked GIF uncropped", async () => {
-    picker.openPicker.mockResolvedValue({ path: "file:///cache/loop.gif", mime: "image/gif" });
+    library.mockResolvedValue({ canceled: false, assets: [{ uri: "file:///cache/loop.gif", mimeType: "image/gif" }] });
     const uri = await openCroppedImagePicker({ width: 800, height: 800, forceJpg: true, keepGif: true });
     expect(uri).toBe("file:///cache/loop.gif");
     expect(picker.openCropper).not.toHaveBeenCalled();
   });
 
   it("still crops a photo", async () => {
-    picker.openPicker.mockResolvedValue({ path: "file:///cache/photo.heic", mime: "image/heic" });
+    library.mockResolvedValue({ canceled: false, assets: [{ uri: "file:///cache/photo.heic", mimeType: "image/heic" }] });
     picker.openCropper.mockResolvedValue({ path: "file:///cache/cropped.jpg" });
     const uri = await openCroppedImagePicker({ width: 800, height: 800, forceJpg: true, keepGif: true });
     expect(uri).toBe("file:///cache/cropped.jpg");

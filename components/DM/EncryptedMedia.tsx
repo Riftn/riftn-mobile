@@ -214,8 +214,9 @@ const EncryptedMediaComponent: React.FC<Props> = ({
     </View>
   );
 
-  // Gone a few seconds after the first open: a tile, not the picture.
-  if (destruct?.mode === "open" && (d.kind === "image" || d.kind === "video")) {
+  // Gone a few seconds after the first open: a tile, not the picture, unless it is mine.
+  const ownOpenPhoto = destruct?.mode === "open" && isMine && d.kind === "image" && !destruct.openedAt;
+  if (destruct?.mode === "open" && !ownOpenPhoto && (d.kind === "image" || d.kind === "video")) {
     return (
       <DmOpenTimerMedia
         messageId={messageId}
@@ -276,8 +277,7 @@ const EncryptedMediaComponent: React.FC<Props> = ({
   }
 
   if (d.kind === "image") {
-    return (
-      <DmTimeLeft destruct={destruct}>
+    const picture = (
         <TouchableOpacity activeOpacity={0.85} onPress={openImage} onLongPress={onLongPress} delayLongPress={350}
           className={tileSize ? "rounded-xl overflow-hidden" : undefined}
           accessibilityRole={tileSize ? "button" : undefined}
@@ -303,8 +303,10 @@ const EncryptedMediaComponent: React.FC<Props> = ({
               : overlay(null))}
           </View>
         </TouchableOpacity>
-      </DmTimeLeft>
     );
+    return ownOpenPhoto
+      ? <DmOpenTimerMedia messageId={messageId} mine destruct={destruct} kind="image" onLongPress={onLongPress}>{picture}</DmOpenTimerMedia>
+      : <DmTimeLeft destruct={destruct}>{picture}</DmTimeLeft>;
   }
 
   const once = destruct?.mode === "view" ? (isMine ? "mine" as const : "theirs" as const) : undefined;

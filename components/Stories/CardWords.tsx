@@ -42,12 +42,12 @@ export function CardMelt({ src, kind, fade = "picture" }: { src?: string | null;
   );
 }
 
-export function CardTag({ kind }: { kind: ActivityKind }) {
+export function CardTag({ kind, small = false }: { kind: ActivityKind; /** Beside a name. */ small?: boolean }) {
   const { t } = useTranslation();
   const [fill, ink] = tagFills[kind];
   return (
-    <View style={[styles.tag, { backgroundColor: fill }]}>
-      <Text style={[styles.tagText, { color: ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
+    <View style={[styles.tag, small && styles.tagSmall, { backgroundColor: fill }]}>
+      <Text style={[styles.tagText, small && styles.tagTextSmall, { color: ink }]} numberOfLines={1}>{tagWord(kind, t)}</Text>
     </View>
   );
 }
@@ -63,7 +63,7 @@ export function CardWords({ kind, title, size, line, faces, tag, lift = 0, child
   line?: string | null;
   /** Small pictures in front of the facts. */
   faces?: (string | null | undefined)[];
-  /** In place of the word tag. */
+  /** In place of the word tag; null for none. */
   tag?: React.ReactNode;
   /** Room for the quick reactions, where the foot has them. */
   lift?: number;
@@ -75,7 +75,7 @@ export function CardWords({ kind, title, size, line, faces, tag, lift = 0, child
   return (
     <View style={[styles.words, { bottom: footGap(insets.bottom) + WORDS_OVER_FOOT + lift }]} pointerEvents="box-none">
       {children}
-      <View pointerEvents="none">{tag ?? <CardTag kind={kind} />}</View>
+      {tag === null ? null : <View pointerEvents="none">{tag ?? <CardTag kind={kind} />}</View>}
       {typeof title === "string"
         ? title ? <View pointerEvents="none"><Text style={[styles.title, size === "medium" && styles.titleMedium, size === "text" && styles.titleText]} numberOfLines={size === "text" ? 6 : 3}>{title}</Text></View> : null
         : title}
@@ -106,6 +106,8 @@ const styles = StyleSheet.create({
   words: { position: "absolute", left: 16, right: 16, alignItems: "flex-start", gap: WORD_GAP },
   tag: { height: TAG_HEIGHT, paddingHorizontal: 9, borderRadius: TAG_HEIGHT / 2, justifyContent: "center" },
   tagText: { fontSize: 12, lineHeight: 16, fontWeight: "800", includeFontPadding: false },
+  tagSmall: { height: 16, paddingHorizontal: 6, borderRadius: 8 },
+  tagTextSmall: { fontSize: 10, lineHeight: 13 },
   title: { color: WHITE, fontSize: 32, lineHeight: 37, fontWeight: "800", letterSpacing: -0.6 },
   titleMedium: { fontSize: 27, lineHeight: 32 },
   titleText: { fontSize: 29, lineHeight: 34 },

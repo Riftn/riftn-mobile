@@ -5237,7 +5237,12 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     cancelFooterReturn();
     if (resnapTimer.current) clearTimeout(resnapTimer.current);
     openingResnapHeight.current = 0;
-  }, [containerHeight, stopPeek, cancelFooterReturn]);
+    // On iPhone the page grows by the clock's strip just after it opens, which
+    // left the tapped short that much too low with the one before it on top.
+    if (!hasPaged.current && !pagerTouchedRef.current && activeIndexRef.current > 0) {
+      listRef.current?.scrollToOffset({ offset: activeIndexRef.current * containerHeight, animated: false });
+    }
+  }, [containerHeight, hasPaged, stopPeek, cancelFooterReturn]);
 
   const resnapPager = useCallback(() => {
     if (resnapTimer.current) clearTimeout(resnapTimer.current);

@@ -733,6 +733,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
           inlineHeight={commentsHeight}
           inlineMost={SCREEN_H - edgeTop}
           inlinePlace="photo"
+          inlineInset={insets.bottom}
           slideOffset={commentsSlide}
           onClose={closeComments}
           tokenId={post.tokenId}

@@ -843,7 +843,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   // who got it can answer it with the camera.
   const quotedKind = message.replyTo ? seenOnceKind(message.replyTo as DmMessage) : "image";
   const isMarker = !!message.destruct?.marker;
-  const ownPrivatePhoto = isMine && isPrivatePhoto(message);
+  // A view-once photo is only a line of its own, and so is a timed one that was opened.
+  // Until then whoever sent a timed photo sees it in the chat.
+  const ownPrivatePhoto = isMine && isPrivatePhoto(message) && (message.destruct?.mode === "view" || !!message.destruct?.openedAt);
   const cameraReply = useMemo(
     () => (!isMine && onCameraReply ? () => onCameraReply(message) : undefined),
     [isMine, onCameraReply, message],
@@ -1362,7 +1364,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       onOpenOwn={() => (item.kind === "video" ? handleVideoTap(item.url) : handleImageTapUrl(item.url))}
                       onLongPress={handleLongPress}
                       onCamera={cameraReply}
-                    />
+                    >
+                      {isMine && item.kind === "image" ? (
+                        <AutoImage uri={item.url} isGif={false} onPress={() => handleImageTap(item.url, idx)} onLongPress={handleLongPress} />
+                      ) : null}
+                    </DmOpenTimerMedia>
                   ) : item.kind === "audio" ? (
                     <View key={idx} className="px-2 py-1 min-w-[220px]" style={{ maxWidth: MAX_IMAGE_WIDTH }}>
                       <VoiceNotePlayer audioUrl={item.url} compact />

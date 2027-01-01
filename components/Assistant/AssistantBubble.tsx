@@ -22,6 +22,7 @@ import { shareAudioWhenSilent } from '../../libs/videoAudioMixing';
 import { FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import GlassIndicator from '../ui/GlassIndicator';
 import MarkdownText from '../ui/MarkdownText';
+import { MediaControlIcon } from "../common/MediaControlGlyph";
 import Icon from '../ui/Icon';
 import GeneratedAudioPlayer from './GeneratedAudioPlayer';
 import { openInApp } from '../../libs/links.utils';
@@ -99,7 +100,7 @@ const MediaActions: React.FC<{
         accessibilityRole="button"
         accessibilityLabel={action.label}
       >
-        {action.busy ? <ActivityIndicator size="small" color="#F9FBFF" /> : <Icon name={action.icon as any} size={16} color="#F9FBFF" />}
+        {action.busy ? <ActivityIndicator size="small" color="#F9FBFF" /> : <MediaControlIcon name={action.icon as any} size={22} />}
       </TouchableOpacity>
     ))}
   </View>
@@ -476,24 +477,19 @@ const s = StyleSheet.create({
   modelMark: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   mediaActions: {
     position: 'absolute',
-    bottom: 10,
-    right: 10,
+    bottom: 2,
+    right: 2,
     flexDirection: 'row',
-    gap: 8,
   },
   mediaActionsTop: {
     bottom: undefined,
-    top: 10,
+    top: 2,
   },
   mediaActionBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
   },
   retry: { paddingVertical: 4 },
   copyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 2, marginTop: -2 },

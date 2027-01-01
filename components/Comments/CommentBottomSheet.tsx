@@ -60,6 +60,8 @@ interface CommentBottomSheetProps {
   inlineHeight?: number;
   /** Inline only: how tall the sheet may get while someone types in it. */
   inlineMost?: number;
+  /** Inline only: the phone's own buttons, on a page that runs down behind them. */
+  inlineInset?: number;
   /** Inline only: what the page keeps under itself (the app's bottom bar). */
   inlineUnder?: number;
   /** Inline only: the page it is on, whose fit to the keys is remembered. */
@@ -163,6 +165,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   inlineMost = 0,
   inlineUnder = 0,
   inlinePlace = "shorts",
+  inlineInset = 0,
   slideOffset,
   split = false,
   splitTopY,
@@ -360,7 +363,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
             glassStyles.sheet,
             expandForKeyboard
               ? { top: insets.top + topGestureGap(insets.top), paddingBottom: insets.bottom }
-              : { height: SHEET_HEIGHT, paddingBottom: inline ? 0 : insets.bottom },
+              : { height: SHEET_HEIGHT, paddingBottom: inline ? inlineInset : insets.bottom },
             rides && grown,
           ]}
         >
