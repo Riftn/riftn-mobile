@@ -22,6 +22,8 @@ import {
   TileMode,
   type SkCanvas,
   type SkImage,
+  type SkPicture,
+  type SkSurface,
   type SkParagraph,
 } from "@shopify/react-native-skia";
 import * as FileSystem from "expo-file-system/legacy";
@@ -48,7 +50,10 @@ function ensureDir(): Promise<void> {
 
 /** Encode a snapshot to a fresh PNG file. The caller deletes it once native has read it. */
 async function writePng(image: SkImage, prefix: string): Promise<string> {
-  const b64 = image.encodeToBase64(ImageFormat.PNG, 100);
+  return writeFile(image.encodeToBase64(ImageFormat.PNG, 100), prefix);
+}
+
+async function writeFile(b64: string, prefix: string): Promise<string> {
   if (!b64) throw new Error("encode failed");
   await ensureDir();
   seq += 1;
@@ -190,15 +195,21 @@ export function loadImage(uri: string): Promise<SkImage | null> {
 export interface OverlayContent {
   image?: { image: SkImage; rect: FrameRect } | null;
   drawings: PlacedDrawing[];
+  /** The widgets already drawn together with dressed ones (libs/phone-studio/fx.ts), in place of `drawings`. */
+  picture?: SkPicture | null;
 }
 
 /** The overlay at `size` as a PNG file, or null when there is nothing on it. */
-export async function renderOverlay(content: OverlayContent, size: Size): Promise<string | null> {
-  if (!content.image && content.drawings.length === 0) return null;
-  coinArt = await loadCoinArt();
-  const { s, w, h } = surface(size);
+export async function renderOverlay(content: OverlayContent, size: Size, scale = 1): Promise<{ path: string | null; workMs: number }> {
+  if (!content.image && !content.picture && content.drawings.length === 0) return { path: null, workMs: 0 };
+  await loadOverlayArt();
+  const began = performance.now();
+  const s = overlaySurface({ width: size.width * scale, height: size.height * scale });
+  const { width: w, height: h } = size;
   const canvas = s.getCanvas();
   canvas.clear(Skia.Color("transparent"));
+  canvas.save();
+  canvas.scale(s.width() / w, s.height() / h);
 
   if (content.image) {
     const r = pixelRect(content.image.rect, w, h);
@@ -211,20 +222,54 @@ export async function renderOverlay(content: OverlayContent, size: Size): Promis
     canvas.restore();
   }
 
-  const picture = { left: 0, top: 0, width: w, height: h };
-  for (const placed of content.drawings) {
-    const box = placeWidget(placed.rect, picture);
-    if (box.width < 2 || box.height < 2) continue;
-    canvas.save();
-    canvas.clipRect(Skia.XYWHRect(box.left, box.top, box.width, box.height), ClipOp.Intersect, true);
-    try {
-      paintWidget(canvas, placed.drawing, box.left, box.top, box.width, box.height);
-    } catch {
-      // One widget failing to draw must not cost the others.
-    }
-    canvas.restore();
+  if (content.picture) canvas.drawPicture(content.picture);
+  else for (const placed of content.drawings) paintPlaced(canvas, placed, w, h);
+  canvas.restore();
+  s.flush();
+  // Whole frames, many times a second: each is given back at once instead of waiting for the collector.
+  const shot = s.makeImageSnapshot();
+  const image = shot.makeNonTextureImage();
+  const b64 = image.encodeToBase64(ImageFormat.PNG, 100);
+  if (image !== shot) image.dispose();
+  shot.dispose();
+  const workMs = performance.now() - began;
+  return { path: await writeFile(b64, "overlay"), workMs };
+}
+
+let kept: { s: SkSurface; key: string } | null = null;
+
+/** The overlay's canvas, used again while its size stays the same. */
+function overlaySurface(size: Size): SkSurface {
+  const key = `${Math.round(size.width)}x${Math.round(size.height)}`;
+  if (kept?.key !== key) {
+    releaseOverlay();
+    kept = { s: surface(size).s, key };
   }
-  return writePng(snapshot(s), "overlay");
+  return kept!.s;
+}
+
+export function releaseOverlay() {
+  kept?.s.dispose();
+  kept = null;
+}
+
+/** What the plain widgets need decoded before they can be drawn. */
+export async function loadOverlayArt(): Promise<void> {
+  coinArt = await loadCoinArt();
+}
+
+/** One plain widget, in its place on a `w` by `h` frame. */
+export function paintPlaced(canvas: SkCanvas, placed: PlacedDrawing, w: number, h: number) {
+  const box = placeWidget(placed.rect, { left: 0, top: 0, width: w, height: h });
+  if (box.width < 2 || box.height < 2) return;
+  canvas.save();
+  canvas.clipRect(Skia.XYWHRect(box.left, box.top, box.width, box.height), ClipOp.Intersect, true);
+  try {
+    paintWidget(canvas, placed.drawing, box.left, box.top, box.width, box.height);
+  } catch {
+    // One widget failing to draw must not cost the others.
+  }
+  canvas.restore();
 }
 
 // ─── Widgets ──────────────────────────────────────────────────────────────────

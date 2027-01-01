@@ -75,6 +75,7 @@ import LinkedWalletsRow from '../components/Settings/LinkedWalletsRow';
 import RemixPermissionsSection from '../components/Settings/RemixPermissionsSection';
 import AiConsentSection from '../components/Settings/AiConsentSection';
 import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTab, type ProfileDefaultTab } from '../libs/profile-default-tab';
+import LiveEntranceRow from '../components/Settings/LiveEntranceRow';
 import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
 import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, REPLIES_VISIBILITY_KEY, TIP_NAME_VISIBILITY_KEY, VISITS_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists, repliesArePublic, tipNameShown, visitsArePublic } from '../libs/profile-privacy';
@@ -663,6 +664,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   value={showListening} onValueChange={handleToggleShowListening}
                 />
               </SettingsAnchor>
+              <LiveEntranceRow address={userAddressKey} />
               <SettingsAnchor id="auto-chapters">
                 <SettingsToggleRow
                   icon="ListVideo"

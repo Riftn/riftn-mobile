@@ -12,20 +12,23 @@
  * plays it in full over the picture as it did on the live, instead of inside
  * the alert's box.
  */
-import React, { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { Animated, StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../libs";
 import { containedPicture, drawOrder, isPortraitPicture, placeWidget, rectFor } from "../../libs/live-overlay/layout";
 import { addedToReplay, drawnInItsBox } from "../../libs/live-overlay/built-in";
 import { isKnownKind, type OverlayKind } from "../../libs/live-overlay/registry";
-import type { PublicOverlay } from "../../libs/live-overlay/types";
+import type { OverlayWidget, PublicOverlay } from "../../libs/live-overlay/types";
 import type { GiftMeta } from "../../hooks/useTipAnimations";
 import { OverlayWidgetView } from "./OverlayWidgets";
+import { useFxLayer } from "./fx/useFxLayer";
 import { createOverlayEventBus, OverlayChatContext, OverlayEventContext, roomUser, type LiveRoomEvent, type OverlayChatLine } from "./overlayEvents";
 
 /** Widgets the log can drive. Live-only ones stay off a replay. */
 const REPLAYABLE = new Set(["tip_alert", "join_alert", "goal_bar", "top_supporters", "text", "frame", "reaction_counter", "event_feed", "ticker"]);
+/** What a pack can also draw from the log. Without one these stay off a replay, as they always have. */
+const DRESSED_REPLAYABLE = new Set([...REPLAYABLE, "media", "tip_jar"]);
 const PAGE = 200;
 const MAX_PAGES = 5;
 const SEEK_MS = 4000;
@@ -47,6 +50,10 @@ interface Props {
   positionRef: MutableRefObject<number>;
   /** A paid gift reached its moment: the player plays it over the picture. */
   onGift?: (gift: GiftMeta & { amount: number }) => void;
+  /** 0 to 1, as the player is heard. */
+  sound?: () => number;
+  /** The viewer's own switch for effects over the picture. */
+  effects?: boolean;
 }
 
 async function loadTimeline(streamId: string): Promise<{ startedAt: number; moments: Timed[] }> {
@@ -110,9 +117,11 @@ export function giftOf(event: Extract<LiveRoomEvent, { type: "tip" }>): GiftMeta
   };
 }
 
-export default function ReplayOverlayLayer({ streamId, overlay, videoSize, positionRef, onGift }: Props) {
+export default function ReplayOverlayLayer({ streamId, overlay, videoSize, positionRef, onGift, sound, effects = true }: Props) {
   const bus = useMemo(() => createOverlayEventBus(), []);
   const [frame, setFrame] = useState({ width: 0, height: 0 });
+  const [shake] = useState(() => new Animated.ValueXY());
+  const fx = useFxLayer(overlay.widgets);
   const { data: log } = useQuery({
     queryKey: ["replay-timeline", streamId],
     queryFn: () => loadTimeline(streamId),
@@ -123,8 +132,8 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoSize, posit
   const startedAt = log?.startedAt ?? 0;
 
   const visible = useMemo(
-    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && drawnInItsBox(w) && addedToReplay(overlay, w, startedAt))),
-    [overlay, startedAt],
+    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && drawnInItsBox(w) && addedToReplay(overlay, w, startedAt) && !fx.takes(w))),
+    [overlay, startedAt, fx],
   );
   // A ref: the clock below is bound once per timeline.
   const onGiftRef = useRef(onGift);
@@ -171,6 +180,15 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoSize, posit
   const portrait = isPortraitPicture(videoSize.width, videoSize.height);
   const { left: picLeft, top: picTop, width: picWidth, height: picHeight } = picture;
 
+  const replayed = useMemo(() => ({ widgets: overlay.widgets, stats, controls: null }), [overlay.widgets, stats]);
+  const order = useMemo(() => drawOrder(overlay.widgets), [overlay.widgets]);
+  const inApp = overlay.renderIn === "app";
+  const shows = useCallback((w: OverlayWidget) => inApp && DRESSED_REPLAYABLE.has(w.kind), [inApp]);
+  const place = useCallback(
+    (w: OverlayWidget) => placeWidget(rectFor(w, portrait), { left: picLeft, top: picTop, width: picWidth, height: picHeight }),
+    [portrait, picLeft, picTop, picWidth, picHeight],
+  );
+
   // The player re-renders this layer often. The same box object per widget
   // between those renders lets the memoised widgets sit them out.
   const placedWidgets = useMemo(() => {
@@ -186,9 +204,30 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoSize, posit
     <OverlayEventContext.Provider value={bus}>
       <OverlayChatContext.Provider value={NO_CHAT}>
         <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
+          <Animated.View style={[StyleSheet.absoluteFill, { transform: shake.getTranslateTransform() }]}>
+          {fx.Layer ? (
+            <fx.Layer
+              replay
+              overlay={replayed}
+              picture={picture}
+              place={place}
+              shows={shows}
+              full={inApp}
+              streamId={streamId}
+              creator=""
+              poll={null}
+              subathon={null}
+              hype={null}
+              viewers={0}
+              sound={sound}
+              effects={effects}
+              shakes={shake}
+              onState={fx.onState}
+            />
+          ) : null}
           {picture.width > 0 &&
             placedWidgets.map(({ widget, frameStyle, box }) => (
-              <View key={widget.id} style={frameStyle}>
+              <View key={widget.id} style={fx.Layer ? [frameStyle, { zIndex: 1 + order.indexOf(widget) }] : frameStyle}>
                 <OverlayWidgetView
                   kind={widget.kind as OverlayKind}
                   settings={widget.settings || EMPTY_SETTINGS}
@@ -199,6 +238,7 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoSize, posit
                 />
               </View>
             ))}
+          </Animated.View>
         </View>
       </OverlayChatContext.Provider>
     </OverlayEventContext.Provider>

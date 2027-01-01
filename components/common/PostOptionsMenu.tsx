@@ -231,6 +231,8 @@ export interface PostOptionsMenuProps {
   /** Live streams: hide everything but the picture, or bring it back. */
   clearScreen?: { cleared: boolean; onToggle: () => void };
   chatPanel?: { visible: boolean; onToggle: () => void };
+  /** Live streams and replays: the creator's effects and entrances over the picture. */
+  streamEffects?: { on: boolean; onToggle: () => void };
   /** Live streams: switch between the light (about 480p) copy and the full stream. */
   lighterVideo?: {
     pick: "auto" | "source" | "light";
@@ -548,6 +550,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   onWatchTwo,
   clearScreen,
   chatPanel,
+  streamEffects,
   lighterVideo,
   onRemix,
   onInfoPress,
@@ -1119,6 +1122,14 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               label={t("liveViewer.showChat")}
               checked={chatPanel.visible}
               onPress={chatPanel.onToggle}
+            />
+          )}
+          {streamEffects && (
+            <OptionSwitchRow
+              icon="Sparkles"
+              label={t("liveOverlay.fx.streamEffects")}
+              checked={streamEffects.on}
+              onPress={streamEffects.onToggle}
             />
           )}
           {lighterVideo && <LiveQualityRow {...lighterVideo} />}

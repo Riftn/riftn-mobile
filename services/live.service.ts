@@ -387,9 +387,10 @@ function pollOf(res: any): LivePoll | null {
 }
 
 /** The poll a viewer opening the stream should see: an open one, or a result that just finished. */
-export async function getStreamPoll(streamId: string): Promise<LivePoll | null> {
+/** `locked` also finds one that closed a while ago and is still waiting for its answer. */
+export async function getStreamPoll(streamId: string, locked = false): Promise<LivePoll | null> {
   if (!streamId) return null;
-  return pollOf(await apiClient.get<any>(`/live-overlay/stream/${encodeURIComponent(streamId)}/poll`, { isAuthRequired: false }));
+  return pollOf(await apiClient.get<any>(`/live-overlay/stream/${encodeURIComponent(streamId)}/poll${locked ? "?locked=1" : ""}`, { isAuthRequired: false }));
 }
 
 /** One vote per person. Voting again answers with the first choice, which is the one that counts. */

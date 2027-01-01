@@ -33,6 +33,8 @@ export const OVERLAY_KINDS = [
   "points_board",
   "streamer_level",
   "tip_jar",
+  "hype_train",
+  "media",
 ] as const;
 
 export type OverlayKind = (typeof OVERLAY_KINDS)[number];
@@ -159,6 +161,17 @@ export const WIDGET_TEMPLATES: Record<OverlayKind, WidgetTemplate> = {
     landscape: { x: 0.86, y: 0.6, w: 0.12, h: 0.3 },
     portrait: { x: 0.75, y: 0.5, w: 0.2, h: 0.18 },
     settings: { target: 100000, title: "", accent: "#facc15" },
+  },
+  hype_train: {
+    landscape: { x: 0.3, y: 0.86, w: 0.4, h: 0.09 },
+    portrait: { x: 0.05, y: 0.08, w: 0.9, h: 0.06 },
+    settings: { accent: "#f97316" },
+  },
+  // A picture or clip of the creator's own. The overlay engine draws it.
+  media: {
+    landscape: { x: 0.78, y: 0.72, w: 0.18, h: 0.16 },
+    portrait: { x: 0.6, y: 0.66, w: 0.34, h: 0.12 },
+    settings: {},
   },
 };
 

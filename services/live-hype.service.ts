@@ -13,6 +13,7 @@ export interface HypeTrain {
   completed: number;
   into: number;
   need: number;
+  startedAt: string;
   expiresAt: string;
   contributors: number;
   top: Array<{ username?: string; displayName?: string; address?: string; points: number }>;
@@ -30,6 +31,7 @@ export function parseHypeTrain(raw: any): HypeTrain | null {
     completed: n(raw.completed),
     into: n(raw.into),
     need: Math.max(1, n(raw.need)),
+    startedAt: String(raw.startedAt || ""),
     expiresAt: String(raw.expiresAt || ""),
     contributors: n(raw.contributors),
     top: Array.isArray(raw.top)

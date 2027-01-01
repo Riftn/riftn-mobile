@@ -45,10 +45,11 @@ export function useRuleFired(onFired: (fired: RuleFired) => void) {
 /** Longest a sound may hold its player before it is released anyway. */
 const SOUND_RELEASE_MS = 15_000;
 
-function playSound(uri: string) {
+/** Play a short sound over the stream. */
+export function playSound(uri: string, volume = 0.8) {
   try {
     const player = createAudioPlayer({ uri });
-    player.volume = 0.8;
+    player.volume = volume;
     const sub = player.addListener("playbackStatusUpdate", (status: any) => {
       if (status?.didJustFinish) release();
     });
