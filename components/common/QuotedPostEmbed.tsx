@@ -314,13 +314,15 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
       >
         {/* Content */}
         {/* Minimal: the rule's pl-3 already insets the text, so only vertical padding here. */}
-        <View className={isMinimal ? "pt-2 pb-1" : "p-3"}>
+        <View className={isMinimal ? "py-1" : "p-2"}>
           {!!quotedPost.articleBody && <Text className="text-white/60 text-xs font-semibold mb-1">{t("articles.label")}</Text>}
           {/* Creator row: the same header a normal post uses (avatar, name,
               badge, handle on its own line), minus the post controls. */}
           <View className="flex-row items-start">
             <View className="flex-1 min-w-0">
               <FeedCardHeader
+                avatarSize={28}
+                nameSize={13}
                 avatarUrl={avatarUrl}
                 displayName={displayName}
                 username={username}

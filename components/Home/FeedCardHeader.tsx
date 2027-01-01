@@ -54,6 +54,7 @@ export interface FeedCardHeaderProps {
   onUserPress?: () => void;
   postPage?: boolean;
   avatarSize?: number;
+  nameSize?: number;
   onMenuPress?: () => void;
   /** The post, so it gets a trolley when it is for sale. */
   shopTokenId?: string | number | null;
@@ -130,6 +131,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   onUserPress,
   postPage = false,
   avatarSize = 32,
+  nameSize = DISPLAY_NAME_FONT_SIZE,
   onMenuPress,
   shopTokenId,
   onBoostPress,
@@ -204,7 +206,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
         >
           <Text
             className="font-semibold"
-            style={{ flexShrink: 1, minWidth: 0, color: "#F9FBFF", fontSize: DISPLAY_NAME_FONT_SIZE, lineHeight: DISPLAY_NAME_LINE_HEIGHT, includeFontPadding: false }}
+            style={{ flexShrink: 1, minWidth: 0, color: "#F9FBFF", fontSize: nameSize, lineHeight: DISPLAY_NAME_LINE_HEIGHT, includeFontPadding: false }}
             numberOfLines={1}
             ellipsizeMode="tail"
           >
