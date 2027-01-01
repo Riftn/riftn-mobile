@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
+import { inArcadeOrder } from './arcade-finder';
 import { IS_APP_STORE_BUILD } from './storefront';
 import { ARNOUD, COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
 /**
@@ -433,9 +434,9 @@ const APP_STORE_EXCLUDED = new Set(['trenchstar', 'claude-of-duty']);
 /** What this build leaves out, for the street, which is a web page. */
 export const WITHHELD_GAMES: string[] = IS_APP_STORE_BUILD ? [...APP_STORE_EXCLUDED] : [];
 
-export const ARCADE_GAMES: ArcadeGame[] = IS_APP_STORE_BUILD
+export const ARCADE_GAMES: ArcadeGame[] = inArcadeOrder(IS_APP_STORE_BUILD
   ? ALL_ARCADE_GAMES.filter((game) => !APP_STORE_EXCLUDED.has(game.slug))
-  : ALL_ARCADE_GAMES;
+  : ALL_ARCADE_GAMES);
 
 export function getArcadeGame(slug: string | undefined): ArcadeGame | undefined {
   return ARCADE_GAMES.find((game) => game.slug === slug);
