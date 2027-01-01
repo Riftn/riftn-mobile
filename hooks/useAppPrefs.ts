@@ -61,6 +61,7 @@ const KEYS = {
   hideWatched: 'feed-hide-watched',
   // Photo posts with a song mixed into Shorts. Web's key name.
   shortsPhotos: 'dehub.shortsPhotos',
+  hidePolitics: 'riftn.hidePolitics',
   // Shorts show the whole picture instead of filling the phone. Web's key name.
   shortsWhole: 'dehub.shortsWhole',
   // Mature posts stay covered until tapped, even with Show Mature Content on.
@@ -130,6 +131,7 @@ export interface AppPrefs {
   postingChainId: number;
   hideWatched: boolean;
   shortsPhotos: boolean;
+  hidePolitics: boolean;
   shortsWhole: boolean;
   matureWarning: boolean;
   skipSegments: boolean;
@@ -202,6 +204,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   postingChainId: 56,
   hideWatched: false,
   shortsPhotos: true,
+  hidePolitics: false,
   shortsWhole: false,
   matureWarning: false,
   // Off by default: skipping a sponsor read is a decision about someone
@@ -314,6 +317,7 @@ function init() {
         })(),
         hideWatched: parseBool(get('hideWatched'), DEFAULT_APP_PREFS.hideWatched),
         shortsPhotos: parseBool(get('shortsPhotos'), DEFAULT_APP_PREFS.shortsPhotos),
+        hidePolitics: parseBool(get('hidePolitics'), DEFAULT_APP_PREFS.hidePolitics),
         shortsWhole: parseBool(get('shortsWhole'), DEFAULT_APP_PREFS.shortsWhole),
         matureWarning: parseBool(get('matureWarning'), DEFAULT_APP_PREFS.matureWarning),
         skipSegments: parseBool(get('skipSegments'), DEFAULT_APP_PREFS.skipSegments),
