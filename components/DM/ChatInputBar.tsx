@@ -683,16 +683,20 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
     });
   }, [addToStudio]);
 
+  const cameraSession = useRef(0);
+  useEffect(() => () => { cameraSession.current++; }, [draftKey]);
   const handleCamera = useCallback(async (onPicked: () => void) => {
     try {
+      const session = ++cameraSession.current;
       const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (session !== cameraSession.current) return;
       if (!perm.granted) {
         toastError(t("stories.cameraOff", { defaultValue: "Camera access is off. Turn it on in Settings, or pick from Photos." }));
         return;
       }
       const result = await ImagePicker.launchCameraAsync({ mediaTypes: ["images", "videos"], quality: 0.85, videoMaxDuration: 60 });
       const asset = result.assets?.[0];
-      if (result.canceled || !asset) return;
+      if (session !== cameraSession.current || result.canceled || !asset) return;
       if (asset.type === "video" || (asset.mimeType || "").startsWith("video/")) {
         let thumb: string | undefined;
         try {
@@ -700,6 +704,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
         } catch {
           /* ignore */
         }
+        if (session !== cameraSession.current) return;
         onPicked();
         addToStudio([{
           type: "video",
@@ -938,6 +943,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   // polls, schedule while editing) is left out.
   // Built only while the drawer is open: closed, this ran on every key typed.
   const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = !tray.drawn ? [] : [
+    { key: "camera", icon: "Camera", label: t("dm.opened.camera", "Camera"), onPress: () => { void handleCamera(() => {}); } },
     { key: "any", icon: "Paperclip", label: t("dm.attachFileOrAudio", { defaultValue: "File or audio" }), onPress: () => { void handlePickAnyFile(); } },
     ...(canAddTip && onTipPress
       ? [{ key: "tip", icon: "Gem" as const, label: t("dm.trayTip", { defaultValue: "Tip" }), onPress: onTipPress }]

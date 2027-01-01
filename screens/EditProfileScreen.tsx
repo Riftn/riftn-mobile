@@ -133,6 +133,8 @@ const EditProfileScreen = () => {
   }, [setSocialFollowers]);
 
   const [checkOpen, setCheckOpen] = useState(false);
+  // Only Save promotes this local preview to the autosaved profile.
+  const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined);
   const [localAvatar, setLocalAvatar] = useState<string | null>(null);
   const [localCover, setLocalCover] = useState<string | null>(null);
   // Delete on the picture / banner hold menu: cleared on screen now, saved straight after.
@@ -256,19 +258,18 @@ const EditProfileScreen = () => {
           keepGif: true,
         });
         if (!picked) return;
-        setRemoveAvatar(false);
-        setLocalAvatar(picked);
+        setPhotoDraft(picked);
         const manip = await resizeAndCompress(picked, {
           width: AVATAR_UPLOAD_SIDE,
           height: AVATAR_UPLOAD_SIDE,
           compress: 0.9,
           format: "jpeg",
         });
-        setLocalAvatar(manip);
+        setPhotoDraft(manip);
       });
     } catch (e) {
       toastError(e, t("settings.avatarUpdateFailed"));
-      setLocalAvatar(null);
+      setPhotoDraft(undefined);
     } finally {
       setProcessingAvatar(false);
     }
@@ -277,11 +278,11 @@ const EditProfileScreen = () => {
   // A pasted image comes in already cropped (ProfileImageMenu); size it like a picked one.
   const handlePasted = useCallback(async (kind: ProfileImageKind, uri: string) => {
     const isAvatar = kind === "avatar";
-    const setLocal = isAvatar ? setLocalAvatar : setLocalCover;
+    const setLocal = isAvatar ? setPhotoDraft : setLocalCover;
     const setProcessing = isAvatar ? setProcessingAvatar : setProcessingCover;
     try {
       setProcessing(true);
-      (isAvatar ? setRemoveAvatar : setRemoveCover)(false);
+      if (!isAvatar) setRemoveCover(false);
       setLocal(uri);
       const manip = await resizeAndCompress(uri, isAvatar
         ? { width: AVATAR_UPLOAD_SIDE, height: AVATAR_UPLOAD_SIDE, compress: 0.9, format: "jpeg" }
@@ -289,7 +290,7 @@ const EditProfileScreen = () => {
       setLocal(manip);
     } catch (e) {
       toastError(e, t(isAvatar ? "settings.avatarUpdateFailed" : "settings.coverUpdateFailed"));
-      setLocal(null);
+      if (isAvatar) setPhotoDraft(undefined); else setLocalCover(null);
     } finally {
       setProcessing(false);
     }
@@ -549,7 +550,7 @@ const EditProfileScreen = () => {
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("setProfile.changePicture")} onPress={handlePickAvatar} onLongPress={() => imageMenu.open("avatar")} delayLongPress={450} activeOpacity={0.85}>
               <View ref={imageMenu.avatarRef} collapsable={false}>
                 <Avatar
-                  uri={localAvatar ? localAvatar : removeAvatar || avatarUrl === "default-avatar" ? undefined : avatarUrl}
+                  uri={photoDraft !== undefined ? photoDraft ?? undefined : localAvatar ? localAvatar : removeAvatar || avatarUrl === "default-avatar" ? undefined : avatarUrl}
                   size={88}
                   borderWidth={4}
                   borderColor="#010305"
@@ -564,6 +565,20 @@ const EditProfileScreen = () => {
                 </View>
               </View>
             </TouchableOpacity>
+            {photoDraft !== undefined && !processingAvatar && (
+              <View className="flex-row flex-wrap justify-center">
+                <TouchableOpacity accessibilityRole="button" className="p-3" onPress={() => setPhotoDraft(undefined)}>
+                  <Text className="text-white">{t("common.cancel")}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" className="p-3" onPress={() => {
+                  setLocalAvatar(photoDraft);
+                  setRemoveAvatar(!photoDraft);
+                  setPhotoDraft(undefined);
+                }}>
+                  <Text className="text-white font-semibold">{t("common.save")}</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
 
           <ScenePane edge><View className="px-4 gap-5">
@@ -780,6 +795,7 @@ const EditProfileScreen = () => {
         canEdit
         imageUrl={(kind) => {
           if (kind === "avatar") {
+            if (photoDraft !== undefined) return photoDraft ?? undefined;
             if (localAvatar) return localAvatar;
             const full = getAvatarUrl(user?.avatarImageUrl, 0);
             return removeAvatar || full === "default-avatar" ? undefined : full;
@@ -790,7 +806,7 @@ const EditProfileScreen = () => {
         }}
         hasImage={(kind) =>
           kind === "avatar"
-            ? !!localAvatar || (!removeAvatar && avatarUrl !== "default-avatar")
+            ? photoDraft !== undefined ? !!photoDraft : !!localAvatar || (!removeAvatar && avatarUrl !== "default-avatar")
             : !!localCover || (!removeCover && !!coverUrl && coverUrl !== "default-banner")
         }
         onChange={(kind) => { void (kind === "avatar" ? handlePickAvatar() : handlePickCover()); }}
@@ -799,7 +815,7 @@ const EditProfileScreen = () => {
         } : undefined}
         onPasted={(kind, uri) => { void handlePasted(kind, uri); }}
         onRemove={(kind) => {
-          if (kind === "avatar") { setLocalAvatar(null); setRemoveAvatar(true); }
+          if (kind === "avatar") { setPhotoDraft(null); }
           else { setLocalCover(null); setRemoveCover(true); }
         }}
       />
