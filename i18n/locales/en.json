@@ -1,4 +1,28 @@
 {
+  "boost": {
+    "title": "Boost group",
+    "ask": "Boost the group in About to use Assistant Replies",
+    "load": "Couldn’t load. Try again",
+    "history": "Group boost",
+    "active": "Boosted",
+    "bot": "Buy Bot",
+    "check": "Check your balance and try again",
+    "current": "Current expiry",
+    "expiry": "New expiry",
+    "left": "{{time}} left",
+    "less": "One less month",
+    "months": "Months",
+    "more": "One more month",
+    "retry": "Retry",
+    "total": "Total",
+    "pay": "Boost for",
+    "members": "Boosters",
+    "month_one": "{{count}} month",
+    "month_other": "{{count}} months",
+    "empty": "No boosts yet",
+    "announcement_one": "{{name}} boosted the group for {{count}} month",
+    "announcement_other": "{{name}} boosted the group for {{count}} months"
+  },
   "coHost": {
     "title": "Co-host",
     "awaiting": "Co-host, requests waiting",

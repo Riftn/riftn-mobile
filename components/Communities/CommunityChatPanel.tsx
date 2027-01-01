@@ -132,6 +132,7 @@ import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../Comments/VoiceNo
 import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
 import { uploadLiveChatImage } from "../../services/livechat.service";
 import { toastError, toastInfo } from "../../libs/toast";
+import { readTerm } from "./useGroupBoost";
 import { takeShare } from "../../libs/shared-in";
 import { groupShareTarget } from "../../libs/share-targets";
 import { shareTargetUsed } from "../../modules/media-bridge";
@@ -1062,6 +1063,15 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const handleSend = useCallback(async () => {
     const body = outgoing(text, cleanOnSend && !editing);
     if (!body || sending || text.length > MAX_LEN) return;
+    if (!editing && /^\/admin\b/i.test(body)) {
+      setSending(true);
+      const term = await readTerm(community.id).catch(() => null);
+      if (!term?.endsAt || Date.parse(term.endsAt) <= Date.parse(term.serverTime)) {
+        setSending(false);
+        toastInfo(term ? t('boost.ask', { defaultValue: 'Boost the group in About to use Assistant Replies' }) : t('boost.load', { defaultValue: 'Couldn’t load. Try again' }));
+        return;
+      }
+    }
     // "catch me up" is never posted: the recap goes to your DMs instead.
     if (!editing && isMember && myAddress && isCatchUpCommand(body)) {
       setText.complete(text, "");
@@ -1400,6 +1410,12 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     ({ item }: { item: CommunityChatMessage }) => {
       // Buy bot posts carry the trade as JSON: draw the card web draws. The
       // iPhone app shows no token trades (App Store 3.1.1).
+      if (String(item.message_type) === "group_boost") {
+        const parts = /^(.+) boosted the group for (\d+) months?$/.exec(item.content);
+        return <Text style={[styles.joinLine,{textAlign:"center"}]}>
+          {parts ? t("boost.announcement", { name: parts[1], count: Number(parts[2]) }) : item.content}
+        </Text>;
+      }
       if (item.message_type === JOIN_LINE_TYPE) {
         return (
           <Text style={styles.joinLine} numberOfLines={1}>

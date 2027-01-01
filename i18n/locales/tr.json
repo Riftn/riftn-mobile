@@ -1,4 +1,28 @@
 {
+  "boost": {
+    "title": "Grubu güçlendir",
+    "ask": "Asistan yanıtları için Hakkında bölümünden grubu güçlendir",
+    "load": "Yüklenemedi. Tekrar dene",
+    "history": "Grup desteği",
+    "active": "Desteklendi",
+    "bot": "Alım botu",
+    "check": "Bakiyeni kontrol edip tekrar dene",
+    "current": "Bitiş tarihi",
+    "expiry": "Yeni bitiş tarihi",
+    "left": "{{time}} kaldı",
+    "less": "Bir ay azalt",
+    "months": "Ay",
+    "more": "Bir ay ekle",
+    "retry": "Tekrar dene",
+    "total": "Toplam",
+    "pay": "Güçlendir",
+    "members": "Destekçiler",
+    "month_one": "{{count}} ay",
+    "month_other": "{{count}} ay",
+    "empty": "Henüz destek yok",
+    "announcement_one": "{{name}} grubu {{count}} ay destekledi",
+    "announcement_other": "{{name}} grubu {{count}} ay destekledi"
+  },
   "coHost": {
     "title": "Konuklar",
     "awaiting": "Bekleyen katılma istekleri var",

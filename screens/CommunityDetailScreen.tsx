@@ -66,6 +66,7 @@ import { usePendingMembersQuery, useCommunityModeration } from "../hooks/useComm
 import CustomSwitch from "../components/ui/CustomSwitch";
 import SwitchLine from "../components/ui/SwitchLine";
 import { CommunityInfoEditor } from "../components/Communities/CommunityInfoEditor";
+import { GroupBoost } from "../components/Communities/GroupBoost";
 import CommunityEventsTab from "../components/Events/CommunityEventsTab";
 import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
 import { CommunityManageSheet, type ManageTabKey } from "../components/Communities/manage/CommunityManageSheet";
@@ -1210,6 +1211,9 @@ const CommunityDetailScreen: React.FC = () => {
             {HeaderBlock}
             {tab === "about" && (
               <ScenePane><View className="px-4 pt-2 pb-4">
+                {kind === "group" && canMute && walletAddress && (
+                  <GroupBoost key={community.id+walletAddress} id={community.id} name={community.name} wallet={walletAddress}/>
+                )}
                 <TopHolders community={community} />
 
                 {abilities.can("change_info") ? (

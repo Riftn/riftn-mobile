@@ -404,7 +404,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   const canTip = !!onTip;
   // The biggest gift so far sits in the diamond's place, theirs or anybody's.
   const sentGift = usePostGift(tokenId);
-  const topGift = usePostTopGift(canTip ? tokenId : null, tipCount > 0);
+  const topGift = usePostTopGift(canTip ? tokenId : null, tipCount);
   const postGift = biggerGift(topGift, sentGift);
   useEffect(() => {
     if (tokenId == null || !canTip) return;

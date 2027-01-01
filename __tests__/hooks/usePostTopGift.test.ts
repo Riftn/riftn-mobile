@@ -25,6 +25,29 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe("the biggest gift a post was given", () => {
+  it("rechecks a diamond and upgrades the gift when other members tip", () => {
+    const post = renderHook((total: number) => usePostTopGift(12593, total), { initialProps: 20 });
+    act(() => { jest.advanceTimersByTime(60); });
+    expect(post.result.current).toBeUndefined();
+    rows.list = [{ token_id: "12593", amount: 100 }];
+    post.rerender(100);
+    act(() => { jest.advanceTimersByTime(60); });
+    expect(post.result.current).toBe("rose");
+    rows.list.push({ token_id: "12593", amount: 1000 });
+    post.rerender(1100);
+    act(() => { jest.advanceTimersByTime(60); });
+    expect(post.result.current).toBe("heart");
+    expect(topGiftOf([50, 50])).toBeUndefined();
+  });
+
+  it("checks a new reader even when a smaller local gift is already known", () => {
+    act(() => { emitPostTipped(82, 100); });
+    rows.list = [{ token_id: "82", amount: 25000 }];
+    const post = renderHook(() => usePostTopGift(82, 25100));
+    act(() => { jest.advanceTimersByTime(60); });
+    expect(post.result.current).toBe("bouquet");
+  });
+
   it("is the one the richest tip bought, and a tip under the smallest gift is none", () => {
     expect(topGiftOf([100, 25_000, 1_000])).toBe("bouquet");
     expect(topGiftOf([99, 5, 0])).toBeUndefined();

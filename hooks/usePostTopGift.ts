@@ -9,7 +9,7 @@ import { subscribePostTipped } from "../libs/tip-events";
  *
  * Asked for the way the lit gem is: requests within one 50ms tick are merged
  * into a single query, so a feed page costs one read, not one per card, and
- * answers are kept for the session. A gift sent from this phone joins at once.
+ * a changed total asks again. A gift sent from this phone joins at once.
  */
 
 /** The biggest gift among these tips. A tip under the smallest gift is no gift. */
@@ -27,6 +27,8 @@ export function biggerGift(a?: TipTierKey, b?: TipTierKey): TipTierKey | undefin
 }
 
 const known = new Map<string, TipTierKey | undefined>();
+const checked = new Map<string, { total: number; at: number }>();
+const wanted = new Map<string, number>();
 const asking = new Set<string>();
 const watchers = new Set<() => void>();
 let waiting: string[] = [];
@@ -35,11 +37,12 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 const tell = () => watchers.forEach((fn) => fn());
 const subscribe = (fn: () => void) => { watchers.add(fn); return () => { watchers.delete(fn); }; };
 
-function flush() {
+function flush(retry = true) {
   timer = null;
   const ids = waiting;
   waiting = [];
   if (!ids.length) return;
+  const totals = new Map(ids.map(id => [id, wanted.get(id) ?? 0] as const));
   supabase
     .from("tip_records")
     .select("token_id, amount")
@@ -51,6 +54,10 @@ function flush() {
       ids.forEach((id) => asking.delete(id));
       if (error) {
         console.warn("[PostTopGift] load failed:", error.message);
+        if (retry) {
+          ids.forEach(id => { asking.add(id); waiting.push(id); });
+          if (!timer) timer = setTimeout(() => flush(false), 1000);
+        }
         return;
       }
       const amounts = new Map<string, number[]>();
@@ -63,13 +70,21 @@ function flush() {
       // A gift sent while the answer was on its way stays in.
       for (const id of ids) {
         known.set(id, biggerGift(topGiftOf(amounts.get(id) ?? []), known.get(id)));
+        const total = totals.get(id) ?? 0;
+        checked.set(id, { total, at: Date.now() });
+        const latest = wanted.get(id) ?? 0;
+        if (latest !== total) ask(id, latest);
       }
       tell();
     });
 }
 
-function ask(id: string) {
-  if (known.has(id) || asking.has(id)) return;
+function ask(id: string, total: number) {
+  wanted.set(id, total);
+  if (asking.has(id)) return;
+  const last = checked.get(id);
+  const missingGift = !known.get(id) && total >= BASE_GIFT_TIER.min;
+  if (!missingGift && last && last.total === total && Date.now() - last.at < 60_000) return;
   asking.add(id);
   waiting.push(id);
   if (!timer) timer = setTimeout(flush, 50);
@@ -85,13 +100,13 @@ subscribePostTipped((id, amount) => {
 });
 
 /**
- * @param tipped The post has tips at all. One with none is never asked about.
+ * Pass the actual total so an increase on an already tipped post is visible.
  */
-export function usePostTopGift(tokenId: number | string | null | undefined, tipped: boolean): TipTierKey | undefined {
+export function usePostTopGift(tokenId: number | string | null | undefined, tipped: number | boolean): TipTierKey | undefined {
   const id = tokenId != null ? String(tokenId) : "";
   const gift = useSyncExternalStore(subscribe, () => known.get(id));
   useEffect(() => {
-    if (id && tipped) ask(id);
+    if (id && tipped) ask(id, Number(tipped));
   }, [id, tipped]);
   return gift;
 }
@@ -99,6 +114,8 @@ export function usePostTopGift(tokenId: number | string | null | undefined, tipp
 /** For tests: forget every answer. */
 export function forgetPostTopGift(): void {
   known.clear();
+  checked.clear();
+  wanted.clear();
   asking.clear();
   waiting = [];
   if (timer) clearTimeout(timer);
