@@ -118,6 +118,7 @@ import type { MonetizationState } from "../components/Upload/MonetizationPanel";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import TickRow from "../components/ui/TickRow";
 import { CameraSideSwitch } from "../components/Upload/CameraSideSwitch";
+import { PostCamera } from "../components/Upload/PostCamera";
 import LiveSettingsPanel from "../components/Upload/LiveSettingsPanel";
 import type { LiveSettingsState } from "../components/Upload/LiveSettingsPanel";
 import { INITIAL_LIVE_SETTINGS } from "../components/Upload/LiveSettingsPanel";
@@ -733,6 +734,8 @@ export default function UploadScreen() {
   const [audioMeterBars, setAudioMeterBars] = useState<number[]>([]);
   const audioMeterBarsRef = useRef<number[]>([]);
   const [showAudioMenu, setShowAudioMenu] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const liveTouch = useRef<{ x: number; y: number } | null>(null);
   const [showPostOptions, setShowPostOptions] = useState(false);
   const crossPostDestinations = useCrossPostDestinations();
   const audioPreviewRef = useRef<AudioPlayer | null>(null);
@@ -2773,74 +2776,17 @@ export default function UploadScreen() {
     }
   }, [mediaDisabled, pickedImages.length, allowVideoSet, pickedVideo, adoptVideos, t]);
 
-  const handlePickMedia = useCallback(() => {
-    if (mediaDisabled) return;
+  const handlePickMedia = () => {
     Keyboard.dismiss();
     if (isLiveMode) { void handlePickLiveThumbnail(); return; }
-    Alert.alert(t("reactionInfo.mediaSource"), undefined, [
-      { text: t("reactionInfo.photoLibrary"), onPress: () => { void handlePickMediaLibrary(); } },
-      { text: t("reactionInfo.videoFiles"), onPress: () => { void handlePickVideoFile(); } },
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
-  }, [mediaDisabled, isLiveMode, handlePickLiveThumbnail, handlePickMediaLibrary, handlePickVideoFile, t]);
+    setShowAudioMenu(true);
+  };
 
-  /**
-   * Camera capture — mobile's stand-in for web's CameraCaptureModal.
-   *
-   * iOS shows the photo/video toggle inside the native camera when both media
-   * types are passed. Android folds ["images", "videos"] into a still-image
-   * capture intent, so video was unreachable there; ask first and launch the
-   * camera with a single media type.
-   */
-  const chooseCaptureKind = useCallback((): Promise<"images" | "videos" | null> => {
-    if (Platform.OS !== "android") return Promise.resolve(null);
-    return new Promise((resolve) => {
-      Alert.alert(
-        "",
-        undefined,
-        [
-          { text: t("common.takePhoto"), onPress: () => resolve("images") },
-          { text: t("common.recordVideo"), onPress: () => resolve("videos") },
-          { text: t("common.cancel"), style: "cancel", onPress: () => resolve(null) },
-        ],
-        { cancelable: true, onDismiss: () => resolve(null) },
-      );
-    });
-  }, []);
-
-  const handleCaptureMedia = useCallback(async () => {
-    if (mediaDisabled) return;
-    try {
-      let mediaTypes: ("images" | "videos")[] = ["images", "videos"];
-      if (Platform.OS === "android") {
-        const kind = await chooseCaptureKind();
-        if (!kind) return;
-        mediaTypes = [kind];
-      }
-      await runWithPermissions(["camera", "microphone"], async () => {
-        const result = await pickWithVideoExport((extra) => ImagePicker.launchCameraAsync({
-          mediaTypes,
-          quality: 1,
-          ...extra,
-        }));
-
-        if (result.canceled || !result.assets?.[0]) return;
-        const asset = result.assets[0];
-
-        if (isVideoAsset(asset)) {
-          if (pickedImages.length > 0) {
-            toastError(t("upload.imagesOrVideo"));
-            return;
-          }
-          await adoptVideoAsset(asset);
-          return;
-        }
-        await adoptImageAssets([asset]);
-      });
-    } catch (err) {
-      console.error("[UploadScreen] camera capture error:", err);
-    }
-  }, [mediaDisabled, pickedImages.length, adoptVideoAsset, adoptImageAssets, chooseCaptureKind, t]);
+  const handleCaptureMedia = async () => {
+    if (mediaDisabled || cameraOpen) return;
+    Keyboard.dismiss();
+    await runWithPermissions(["camera"], async () => { setCameraOpen(true); });
+  };
 
   const handleRemoveImage = useCallback((index: number) => {
     setPickedImages((prev) => {
@@ -3588,6 +3534,8 @@ export default function UploadScreen() {
 
   const MODE_ON = "text-white text-[13px] font-semibold";
   const MODE_OFF = "text-white/80 text-[13px] font-medium";
+  const scrollerSetup = theme === "scroller" && isLiveMode && !isQuoteMode && !liveGame && !postInFlight;
+  const openSources = () => { Keyboard.dismiss(); setShowLiveOptions(true); };
   const modeTabs = (
     <>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !isLiveMode && !isStageMode && !articleMode }}
@@ -3596,7 +3544,7 @@ export default function UploadScreen() {
       </TouchableOpacity>
       <Text className="text-white/40 text-xs">|</Text>
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isLiveMode }}
-        onPress={() => { setIsStageMode(false); setArticleMode(false); setComicMode(false); if (!isLiveMode) handleToggleLiveMode(); }}>
+        onPress={() => { if (scrollerSetup) return openSources(); setIsStageMode(false); setArticleMode(false); setComicMode(false); if (!isLiveMode) handleToggleLiveMode(); }}>
         <Text className={isLiveMode ? MODE_ON : MODE_OFF}>{t("articles.livestream")}</Text>
       </TouchableOpacity>
       {!isQuoteMode && <>
@@ -3615,7 +3563,19 @@ export default function UploadScreen() {
 
   const composer = (
     // The sheet is given the whole window: its own ground goes on behind the system buttons.
-    <View ref={composerRootRef} collapsable={false} className="flex-1 bg-theme-background" style={COMPOSER_SHEET ? { paddingBottom: safeBottom } : undefined}>
+    <View ref={composerRootRef} collapsable={false} className="flex-1 bg-theme-background" style={COMPOSER_SHEET ? { paddingBottom: safeBottom } : undefined}
+      onTouchStart={({ nativeEvent: e }) => {
+        liveTouch.current = scrollerSetup && !showLiveOptions && !showLiveSettings && !showEmojiSheet && !showScheduleSheet &&
+          !pickedImages.length && !pickedVideo && e.touches.length === 1 && !Keyboard.isVisible() ? { x: e.pageX, y: e.pageY } : null;
+      }}
+      onTouchCancel={() => { liveTouch.current = null; }}
+      onTouchEnd={({ nativeEvent: e }) => {
+        const start = liveTouch.current;
+        liveTouch.current = null;
+        if (!scrollerSetup || !start) return;
+        const dx = start.x - e.pageX;
+        if (dx > 64 && dx > 1.6 * Math.abs(start.y - e.pageY)) openSources();
+      }}>
       <SheetFrost />
       <GestureDetector gesture={dismissPan}>
         <View className="flex-row items-center justify-center pt-2 pb-1" collapsable={false}>
@@ -4564,115 +4524,20 @@ export default function UploadScreen() {
             </TouchableOpacity>
           )}
 
-          {/* One attach button for photos and videos — web's paperclip, which
-              says "image or video" where a photo glyph only ever said photos. */}
-          {showMediaButton && (
-            <TouchableOpacity
-              onPress={handlePickMedia}
-              activeOpacity={0.7}
+          {(showMediaButton || showAudioButton) && (
+            <TouchableOpacity onPress={handlePickMedia} activeOpacity={0.7}
               className="w-9 h-9 rounded-xl items-center justify-center mr-0.5"
-              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              accessibilityRole="button"
-              accessibilityLabel={t("upload.addPhotosOrVideo")}
-            >
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }} accessibilityRole="button"
+              accessibilityLabel={isLiveMode ? t("upload.addPhotosOrVideo") : t("post.attachMedia", "Attach")}>
               <Icon name="Paperclip" size={20} color="#fff" />
             </TouchableOpacity>
-          )}
-
-          {/* Audio: upload, record and sound search all live behind one button,
-              the same grouping web uses for its Music popover. */}
-          {showAudioButton && (
-            <View className="mr-0.5" style={{ position: "relative", zIndex: 100 }}>
-              <TouchableOpacity
-                onPress={() => setShowAudioMenu((prev) => !prev)}
-                activeOpacity={0.7}
-                className="w-9 h-9 rounded-xl items-center justify-center"
-                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-                style={{
-                  backgroundColor:
-                    pickedAudio || attachedSound ? "rgba(255,255,255,0.2)" : "transparent",
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t("upload.audioOptions")}
-              >
-                <Icon name="Music" size={20} color="#fff" />
-              </TouchableOpacity>
-
-              {showAudioMenu && (
-                <>
-                  <Pressable
-                    onPress={() => setShowAudioMenu(false)}
-                    style={{
-                      position: "absolute",
-                      top: -1000,
-                      left: -1000,
-                      right: -1000,
-                      bottom: -1000,
-                      zIndex: 98,
-                    }}
-                  />
-                  <View
-                    className="bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl"
-                    style={{
-                      position: "absolute",
-                      bottom: 44,
-                      left: -8,
-                      zIndex: 99,
-                      minWidth: 160,
-                      shadowColor: "#000",
-                      shadowOffset: { width: 0, height: 4 },
-                      shadowOpacity: 0.4,
-                      shadowRadius: 8,
-                      elevation: 8,
-                    }}
-                  >
-                    {!audioDisabled && (
-                      <>
-                        <TouchableOpacity
-                          onPress={handlePickAudioFile}
-                          activeOpacity={0.7}
-                          className="flex-row items-center px-4 py-3"
-                        >
-                          <Icon name="CloudUpload" size={20} color="#fff" />
-                          <Text className="text-white text-sm ml-3">{t("upload.uploadAudio")}</Text>
-                        </TouchableOpacity>
-                        <View className="h-px bg-theme-neutrals-700 mx-3" />
-                        <TouchableOpacity
-                          onPress={handleStartAudioRecording}
-                          activeOpacity={0.7}
-                          className="flex-row items-center px-4 py-3"
-                        >
-                          <Icon name="Mic" size={20} color="#fff" />
-                          <Text className="text-white text-sm ml-3">{t("upload.recordVoice")}</Text>
-                        </TouchableOpacity>
-                      </>
-                    )}
-                    {soundtrackEnabled && (
-                      <>
-                        {!audioDisabled && <View className="h-px bg-theme-neutrals-700 mx-3" />}
-                        <TouchableOpacity
-                          onPress={() => {
-                            setShowAudioMenu(false);
-                            setShowSoundPicker(true);
-                          }}
-                          activeOpacity={0.7}
-                          className="flex-row items-center px-4 py-3"
-                        >
-                          <Icon name="Search" size={20} color="#fff" />
-                          <Text className="text-white text-sm ml-3">{t("upload.searchSounds")}</Text>
-                        </TouchableOpacity>
-                      </>
-                    )}
-                  </View>
-                </>
-              )}
-            </View>
           )}
 
           {showLiveButton && (
             <TouchableOpacity
               onPress={() => {
-                if (isLiveMode) {
+                if (scrollerSetup) openSources();
+                else if (isLiveMode) {
                   handleToggleLiveMode();
                 } else {
                   setShowLiveOptions(true);
@@ -4683,7 +4548,7 @@ export default function UploadScreen() {
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               accessibilityState={{ selected: isLiveMode }}
               accessibilityRole="button"
-              accessibilityLabel={isLiveMode ? t("upload.exitLiveMode") : t("upload.liveFeatures")}
+              accessibilityLabel={isLiveMode && !scrollerSetup ? t("upload.exitLiveMode") : t("upload.liveFeatures")}
             >
               <Icon name="Radio" size={20} color="#fff" />
             </TouchableOpacity>
@@ -4804,7 +4669,7 @@ export default function UploadScreen() {
               // most-pressed control on the screen isn't a precision tap.
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
-              accessibilityLabel={composerSchedule ? t("upload.schedule") : t("aiChat.post")}
+              accessibilityLabel={composerSchedule ? t("upload.schedule") : t("screens.post", "Post")}
               style={{
                 backgroundColor: canPost
                   ? (scheduledDate ? '#D4D4D8' : '#fff')
@@ -4816,7 +4681,7 @@ export default function UploadScreen() {
               {postInFlight ? (
                 <ActivityIndicator size="small" color={canPost ? '#000' : '#6F7174'} />
               ) : (
-                <Icon name={composerSchedule ? "Calendar" : "Send"} size={16} color={canPost ? '#000' : '#6F7174'} />
+                <Text style={{ color: canPost ? '#000' : '#6F7174', fontWeight: "600" }}>{composerSchedule ? t("upload.schedule") : t("screens.post", "Post")}</Text>
               )}
             </TouchableOpacity>
           )}
@@ -5132,6 +4997,27 @@ export default function UploadScreen() {
         )}
       </WhenOpened>
 
+      {cameraOpen && <PostCamera onClose={() => setCameraOpen(false)}
+        onCapture={asset => {
+          setCameraOpen(false);
+          if (asset.type === "video") void adoptVideoAsset(asset);
+          else void adoptImageAssets([asset]);
+        }} />}
+      <WhenOpened open={showAudioMenu}>
+        {() => <GlassModal scrollable visible={showAudioMenu} presentation="bottom" maxHeight="75%" onClose={() => setShowAudioMenu(false)}>
+          <View className="py-3">
+            {showMediaButton && <>
+              <SheetRow icon="Images" label={t("reactionInfo.photoLibrary")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handlePickMediaLibrary(), 250); }} />
+              <SheetRow icon="Video" label={t("reactionInfo.videoFiles")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handlePickVideoFile(), 250); }} />
+            </>}
+            {showAudioButton && !audioDisabled && <>
+              <SheetRow icon="CloudUpload" label={t("upload.uploadAudio")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handlePickAudioFile(), 250); }} />
+              <SheetRow icon="Mic" label={t("upload.recordVoice")} onPress={() => { setShowAudioMenu(false); setTimeout(() => void handleStartAudioRecording(), 250); }} />
+            </>}
+            {showAudioButton && soundtrackEnabled && <SheetRow icon="Search" label={t("upload.searchSounds")} onPress={() => { setShowAudioMenu(false); setTimeout(() => setShowSoundPicker(true), 250); }} />}
+          </View>
+        </GlassModal>}
+      </WhenOpened>
       <WhenOpened open={showEmojiSheet}>
         {() => (
           <EmojiSheet
@@ -5168,7 +5054,7 @@ export default function UploadScreen() {
                 onPress={() => {
                   setShowLiveOptions(false);
                   setLiveSettings((prev) => ({ ...prev, externalHls: undefined, useEncoder: false }));
-                  handleToggleLiveMode();
+                  if (!isLiveMode) handleToggleLiveMode();
                 }}
               />
               <SheetRow
@@ -5177,7 +5063,7 @@ export default function UploadScreen() {
                 onPress={() => {
                   setShowLiveOptions(false);
                   setLiveSettings((prev) => ({ ...prev, externalHls: undefined, useEncoder: true }));
-                  handleToggleLiveMode();
+                  if (!isLiveMode) handleToggleLiveMode();
                 }}
               />
               <SheetRow
@@ -5186,7 +5072,7 @@ export default function UploadScreen() {
                 onPress={() => {
                   setShowLiveOptions(false);
                   setLiveSettings(prev => ({ ...prev, useEncoder: false, externalHls: '', scheduleEnabled: false, scheduledDate: null }));
-                  handleToggleLiveMode();
+                  if (!isLiveMode) handleToggleLiveMode();
                 }}
               />
               <SheetRow

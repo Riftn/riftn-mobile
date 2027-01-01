@@ -470,7 +470,12 @@
     "default": "Standaard",
     "title": "Ballonkleur"
   },
+  "camera": {
+    "flip": "Camera wisselen",
+    "retake": "Opnieuw"
+  },
   "insights": {
+    "countingRules": "Elke geldige reactie op iemand anders telt één keer, ook bij onenigheid. Gebruik minstens vijf verschillende woorden. Links, vermeldingen, hashtags, emoji en opvulwoorden tellen niet mee. Herhaal het origineel of tekst uit de afgelopen 30 dagen niet. Alleen zichtbare, ongemelde reacties van accounts zonder beperkingen tellen mee. Per persoon per dag maximaal 10 per bericht en 50 in totaal. «Ik neem liever het pad langs de rivier» telt als het origineel is. «Mooi, mooi» is te kort.",
     "interactions": "Betekenisvolle interacties",
     "thisMonth": "Deze maand",
     "peopleToday": "Mensen die vandaag meedoen: {{value}}",
@@ -2737,6 +2742,9 @@
     "postCount_other": "{{count}} berichten"
   },
   "settings": {
+    "hidePolitics": "Politiek en oorlog verbergen",
+    "swipeLive": "Veeg op de startpagina naar rechts om live te gaan",
+    "swipeCamera": "Veeg op de startpagina naar rechts voor de camera",
     "eventReminders": "Herinneringen",
     "showVisits": "Mijn naam tonen als ik een profiel bezoek",
     "showVisitsDesc": "Premium-leden zien je naam als je hun profiel opent. Uit: je wordt alleen geteld.",
@@ -3579,6 +3587,8 @@
     }
   },
   "common": {
+    "expand": "Vergroten",
+    "restore": "Herstellen",
     "all": "Alles",
     "changesConfirmed": "Wijzigingen bevestigd",
     "loadMore": "Meer laden",
@@ -9617,6 +9627,8 @@
     "fixSubmit": "Verbetering voorstellen"
   },
   "post": {
+    "attachMedia": "Bijvoegen",
+    "shutter": "Tik voor een foto. Houd ingedrukt voor video.",
     "destruct": {
       "offBody": "De post blijft staan.",
       "onBody": "De post verwijdert zichzelf {{value1}} nadat hij online staat."

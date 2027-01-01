@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { Keyboard } from 'react-native';
+import { Keyboard, Platform } from 'react-native';
+import * as keyboardLift from '../../hooks/useKeyboardLiftValue';
 import { useKeyboardRide } from '../../hooks/useKeyboardRide';
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -21,6 +22,29 @@ jest.mock('react-native-reanimated', () => ({
 afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
+});
+
+it('recovers a keyboard that was already open when an Android chat mounted', () => {
+  jest.useFakeTimers();
+  const previous = Platform.OS;
+  Object.assign(Platform, { OS: 'android' });
+  try {
+    jest.spyOn(keyboardLift, 'useKeyboardLiftValue').mockReturnValue({ value: 0 } as ReturnType<typeof keyboardLift.useKeyboardLiftValue>);
+    jest.mocked(Keyboard.metrics).mockReturnValue({ screenX: 0, screenY: 500, height: 300, width: 360 });
+    const listeners = new Map<string, (event: any) => void>();
+    jest.spyOn(Keyboard, 'addListener').mockImplementation((name, listener) => {
+      listeners.set(name, listener);
+      return { remove: () => { listeners.delete(name); } } as ReturnType<typeof Keyboard.addListener>;
+    });
+    const { result, unmount } = renderHook(() => useKeyboardRide('android-dm'));
+    act(() => jest.advanceTimersByTime(200));
+    expect(result.current.lift.value).toBe(300);
+    act(() => listeners.get('keyboardDidHide')?.({}));
+    expect(result.current.lift.value).toBe(0);
+    unmount();
+  } finally {
+    Object.assign(Platform, { OS: previous });
+  }
 });
 
 it('tracks iOS Public Chat frame changes without another show or a stale correction', () => {
