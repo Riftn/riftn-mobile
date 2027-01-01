@@ -7,6 +7,7 @@
  * GIF (libs/pasted-gif). A video can't sit on a clipboard, so its link is copied.
  */
 import * as Clipboard from "expo-clipboard";
+import { copiedDmVideoUrl } from "./media-origin";
 import { copyImage } from "./assistantMedia";
 import { rememberCopiedGif } from "./pasted-gif";
 import { toastError, toastSuccess } from "./toast";
@@ -20,7 +21,7 @@ export async function copyMessageMedia(url: string, kind: CopyMediaKind): Promis
     return;
   }
   try {
-    await Clipboard.setStringAsync(url);
+    await Clipboard.setStringAsync(kind === "video" ? copiedDmVideoUrl(url) : url);
     if (kind === "gif") rememberCopiedGif(url);
     toastSuccess(kind === "gif"
       ? _translateCopy("chatHold.gifCopied", { defaultValue: "GIF copied" })

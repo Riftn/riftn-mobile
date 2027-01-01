@@ -34,15 +34,21 @@ export function useShortsRotation<T extends ShortsCandidate>(
     void store.write(historyKey, JSON.stringify(rememberShorts(draw.recent, rows))).catch(() => {});
   }, [candidates, count, ready, exhausted, draw, visit, historyKey, store]);
 
+  const rows = draw?.visit === visit ? draw.rows : undefined;
+  const hasRows = !!rows?.length;
+  const byId = useMemo(() => {
+    const index = new Map<string, T>();
+    if (hasRows) for (const item of candidates) index.set(shortsId(item), item);
+    return index;
+  }, [candidates, hasRows]);
   const batches = useMemo(() => {
-    if (!draw || draw.visit !== visit) return [];
-    const byId = new Map(candidates.map(item => [shortsId(item), item]));
-    return draw.rows.map(row => row.flatMap(id => {
+    if (!rows) return [];
+    return rows.map(row => row.flatMap(id => {
       const item = byId.get(id);
       return item ? [item] : [];
     }));
-  }, [candidates, draw, visit]);
-  const allocated = draw?.visit === visit ? draw.rows.flat().length : 0;
+  }, [byId, rows]);
+  const allocated = useMemo(() => rows?.reduce((total, row) => total + row.length, 0) ?? 0, [rows]);
   // Rows still on their way. A caller holds their place until this turns false.
   const pending = !(dry?.visit === visit && dry.count >= count);
   return { batches, allocated, generation: draw?.seed ?? visit, pending };
