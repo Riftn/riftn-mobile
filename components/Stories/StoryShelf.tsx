@@ -191,7 +191,7 @@ const ShelfRow = React.memo(function ShelfRow({ dismissed, user, me, owner, row,
   const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && !dismissed.includes("lobby:" + room.hqFloor) && mayShow(room.hostAddress));
   const { places, alone } = gatherRooms(lobbies, mayShow);
   const square = squareUp && !dismissed.includes(SQUARE_KEY) ? squareUp : null;
-  const squareFaces = (square?.faces ?? []).filter(face => mayShow(face.address));
+  const squareFaces = (square?.faces ?? []).filter(face => face.avatar?.trim() && mayShow(face.address) && faceUri(face));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const tv = tvUp && !dismissed.includes(tvKey(tvUp.id)) ? tvUp : null;
   const { select, join, details } = useLobbyDetails(lobbies);
@@ -695,7 +695,7 @@ function PlaceTile({ kind, name, line, faces, people, cover, seen, single, onOpe
   const { tagsHidden } = useActivityShelfPreferences();
   const painting = useIsPainting();
   const up = faces.slice(0, PLACE_FACES);
-  const rest = Math.max(0, people - up.length);
+  const rest = kind === "square" && !busy ? 0 : Math.max(0, people - up.length);
   const more = (up.length ? "+" : "") + formatCount(rest);
   const count = Math.max(1, up.length) + (rest ? 1 : 0);
   const size = busy ? BUSY_FACE : FACE_SIZE;
@@ -706,7 +706,7 @@ function PlaceTile({ kind, name, line, faces, people, cover, seen, single, onOpe
   const ring = seen ? c.ringSeen : tag.fill;
   const circles = (
     <View style={styles.crowd}>
-      {up.length ? up.map((one, i) => <View key={one.address} style={i ? { marginStart: step - size } : undefined}><Avatar uri={faceUri(one)} {...face} name={one.name} /></View>)
+      {up.length ? up.map((one, i) => <View key={one.address} style={i ? { marginStart: step - size } : undefined}><Avatar uri={faceUri(one)} fallbackUri={kind === "square" ? cover : undefined} {...face} name={one.name} /></View>)
         : <Avatar uri={cover} {...face} name={name} />}
       {rest > 0 ? (
         <View style={[styles.more, { width: size, height: size, borderRadius: size / 2, marginStart: step - size, backgroundColor: tag.fill }]}>
