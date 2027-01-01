@@ -3920,8 +3920,9 @@ const OneShortItem = React.memo<ShortItemProps>(({ opening, onOpenLocked, prefer
   );
 });
 
+// Shorts already holds wide videos, so there is no Videos tab beside it.
 const homeTypes = [
-  ["all", "filters.all"], ["short", "feed.shorts"], ["video", "filters.videos"],
+  ["all", "filters.all"], ["short", "feed.shorts"],
   ["feed-images", "filters.images"], ["feed-simple", "filters.text"], ["feed-audio", "creator.navAudio"],
 ] as const;
 type HomeType = typeof homeTypes[number][0];
@@ -4176,7 +4177,8 @@ export function ScrollerHome() {
   useEffect(() => {
     if (!focused || (!requested && !filtersRequested)) return;
     setLiveOpen(requested === "live" && !filtersRequested);
-    const match = homeTypes.find(([type]) => type === requested);
+    const wanted = requested === "video" ? "short" : requested;
+    const match = homeTypes.find(([type]) => type === wanted);
     if (match) { setFriends(false); setType(match[0]); }
     setPanel(filtersRequested || (!match && requested !== "live") ? "filters" : null);
     navigation.setParams({ feedTab: undefined, openFeedFilters: undefined });

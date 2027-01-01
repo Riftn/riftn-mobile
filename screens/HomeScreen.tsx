@@ -475,8 +475,9 @@ function StandardHomeScreen() {
   useHoldLaunchForFeed();
   const { shorts: shortsEnabled } = useAppPrefs();
   const TAB_ORDER = homeFeedOrder(island, shortsEnabled);
+  const hasVideoTab = TAB_ORDER.includes("video");
   const isHomeSlotFilter = useCallback((postType: PostTypeOption) =>
-    postType === "article" || (!island && postType === "video") || !!namedFeedFor(postType), [island]);
+    postType === "article" || (!hasVideoTab && postType === "video") || !!namedFeedFor(postType), [hasVideoTab]);
   const LAST_INDEX = TAB_ORDER.length - 1;
   const activeIndex = indexForPostType(filters.postType, TAB_ORDER);
   const activeTabKey = TAB_ORDER[activeIndex];
@@ -740,10 +741,10 @@ function StandardHomeScreen() {
   );
   const pickSearchFeed = useCallback(
     (tab: FeedSearchTab) => {
-      const key = ({ home: "all", shorts: "short", images: "feed-images", videos: island ? "video" : "short", text: "feed-simple", music: "feed-audio" } as const)[tab];
+      const key = ({ home: "all", shorts: "short", images: "feed-images", videos: hasVideoTab ? "video" : "short", text: "feed-simple", music: "feed-audio" } as const)[tab];
       handleNavPostTypeChange(key as PostTypeOption);
     },
-    [handleNavPostTypeChange, island],
+    [handleNavPostTypeChange, hasVideoTab],
   );
 
   const handleOpenImageFeed = useCallback(
