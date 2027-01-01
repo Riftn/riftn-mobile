@@ -33,14 +33,20 @@ export function useLiveCaptions(streamId: string | null | undefined, watching: b
     let over = false;
     const waiting = new Set<ReturnType<typeof setTimeout>>();
     let expiry: ReturnType<typeof setTimeout> | undefined;
+    // Catching up to live can make a newer caption due before an older one.
+    let received = 0;
+    let displayed = 0;
     const stopHearing = show
       ? on(LIVE_CAPTIONS.line, (raw) => {
           const next = readLiveCaption(raw, streamId, language);
           const late = behind();
           if (!next || late > LONGEST_DELAY_SEC) return;
+          const order = ++received;
           // Words and picture together, also for someone watching a little behind.
           const timer = setTimeout(() => {
             waiting.delete(timer);
+            if (order <= displayed) return;
+            displayed = order;
             setLine(next);
             clearTimeout(expiry);
             expiry = setTimeout(() => setLine(null), next.final ? FINAL_MS : INTERIM_MS);
