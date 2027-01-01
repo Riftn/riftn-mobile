@@ -158,7 +158,7 @@ import PostFilePicker, { type PickedFile } from "../components/Upload/PostFilePi
 import type { PostFileDraft } from "../services/post-files.service";
 import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import { getDefaultVisibility, type PostVisibility } from "../libs/post-visibility";
-import { listReach, NO_LISTS, type ListAudience } from "../libs/post-lists";
+import { draftListAudience, listReach, NO_LISTS, type ListAudience } from "../libs/post-lists";
 import { useFollowGroups } from "../libs/follow-groups";
 import ListAudiencePicker, { useListReach } from "../components/Upload/ListAudiencePicker";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
@@ -1265,7 +1265,7 @@ export default function UploadScreen() {
       if (!Number.isNaN(when.getTime()) && when.getTime() > Date.now()) setScheduledDate(when);
     }
     if (incomingDraft.visibility) setVisibility(incomingDraft.visibility);
-    if (incomingDraft.listAudience) setListAudience(incomingDraft.listAudience);
+    setListAudience(draftListAudience(incomingDraft));
     if (incomingDraft.contentWarning !== undefined) setContentWarning(incomingDraft.contentWarning);
     if (incomingDraft.quotePolicy) setQuotePolicy(incomingDraft.quotePolicy);
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
