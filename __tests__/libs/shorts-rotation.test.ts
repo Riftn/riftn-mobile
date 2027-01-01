@@ -5,6 +5,19 @@ const videos = (count: number, start = 0) => Array.from({ length: count }, (_, i
   tokenId: start + i + 1, postType: 'video', videoDuration: 120,
 }));
 
+it('waits for a full row without redrawing the existing Shorts', () => {
+  const first = extendShortsDraw([], videos(10), 1, 'seed', [], false);
+  expect(first).toHaveLength(1);
+  const pool = [...videos(19), ...videos(3)];
+  expect(extendShortsDraw(first, pool, 2, 'seed', [], false)).toBe(first);
+  const partial = extendShortsDraw(first, pool, 2, 'seed', [], true);
+  expect(partial[1]).toHaveLength(9);
+  const full = extendShortsDraw(first, videos(20), 2, 'seed', [], false);
+  expect(full[0]).toEqual(first[0]);
+  expect(full[1]).toHaveLength(10);
+  expect(first).toHaveLength(1);
+});
+
 it('allows each creator only once per row across videos and photos', () => {
   const pool = Array.from({ length: 30 }, (_, i) => ({
     tokenId: i + 1, minter: `0xCreator${i % 10}`,

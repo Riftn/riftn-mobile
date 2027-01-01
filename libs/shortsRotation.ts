@@ -69,13 +69,16 @@ export function extendShortsDraw<T extends ShortsCandidate>(
   seed: string, recent: readonly string[], allowPartial: boolean,
 ): string[][] {
   if (rows.length >= count) return rows as string[][];
-  const used = new Set(rows.flat());
-  const history = new Set(recent);
+  const used = new Set<string>();
+  for (const row of rows) for (const id of row) used.add(id);
   const unique = new Map<string, T>();
   for (const item of candidates) {
     const id = shortsId(item);
     if (id && !used.has(id) && !unique.has(id)) unique.set(id, item);
   }
+  // While another page is loading, a short pool cannot form a full row.
+  if (!allowPartial && unique.size < SHORTS_BATCH_SIZE) return rows as string[][];
+  const history = new Set(recent);
   const remaining = [...unique.values()];
   const weighted = (items: T[]) => items.map((item, rank) => ({ item,
     recent: history.has(shortsId(item)) ? 1 : 0,
