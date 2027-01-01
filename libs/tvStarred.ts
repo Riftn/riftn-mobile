@@ -14,24 +14,39 @@ const MAX_STARRED = 60;
 let ids: string[] = [];
 let loaded = false;
 let loading: Promise<void> | null = null;
+// A tap before hydration overrides the stored state, including an unstar.
+let pending: Set<string> | null = new Set();
 const listeners = new Set<() => void>();
 
 function emit() {
   for (const l of listeners) l();
 }
 
+function persist() {
+  AsyncStorage.setItem(KEY, JSON.stringify(ids)).catch(() => {});
+}
+
 export function loadStarredChannels(): Promise<void> {
-  if (loaded) return Promise.resolve();
+  const edits = pending;
+  if (!edits) return Promise.resolve();
   if (!loading) {
     loading = AsyncStorage.getItem(KEY)
       .then((raw) => {
-        const parsed = raw ? JSON.parse(raw) : [];
+        let parsed: unknown;
+        try {
+          parsed = raw ? JSON.parse(raw) : [];
+        } catch {
+          parsed = [];
+        }
         // A star tapped before the read finished is kept in front.
         const stored = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
-        ids = [...ids, ...stored.filter((id) => !ids.includes(id))].slice(0, MAX_STARRED);
+        pending = null;
+        ids = [...ids, ...stored.filter((id) => !edits.has(id))].slice(0, MAX_STARRED);
+        if (edits.size) persist();
       })
-      .catch(() => {})
+      .catch(() => { /* Keep edits in memory and retry the read on the next tap. */ })
       .finally(() => {
+        loading = null;
         loaded = true;
         emit();
       });
@@ -47,8 +62,13 @@ export function getStarredChannelIds(): string[] {
 export function toggleChannelStar(id: string): boolean {
   const starred = ids.includes(id);
   ids = starred ? ids.filter((x) => x !== id) : [id, ...ids].slice(0, MAX_STARRED);
+  if (pending) {
+    pending.add(id);
+    void loadStarredChannels();
+  } else {
+    persist();
+  }
   emit();
-  AsyncStorage.setItem(KEY, JSON.stringify(ids)).catch(() => {});
   return !starred;
 }
 
