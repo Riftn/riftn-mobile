@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -27,8 +27,13 @@ async function audienceStats({ signal }: { signal: AbortSignal }) {
   const response = await fetch('https://api.dehub.io/api/stats/users', { signal });
   if (!response.ok) throw new Error('Audience unavailable');
   const body = await response.json();
-  const values: number[] = [body?.totals?.registered, body?.recorded?.monthly, body?.recorded?.weekly];
-  if (!body?.ok || !values.every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error('Missing activity');
+  if (body?.ok !== true) throw new Error('Audience unavailable');
+  return body;
+}
+
+function selectAudience(body: { fetchedAt: string; totals: { total: number }; active: { monthly: number; weekly: number } }) {
+  const values = [body.totals?.total, body.active?.monthly, body.active?.weekly];
+  if (!values.every(value => Number.isSafeInteger(value) && value >= 0)) throw new Error('Missing activity');
   return { values, date: shortDay(body.fetchedAt) };
 }
 
@@ -44,8 +49,8 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
   const [image, setImage] = useState(true);
   const [faq, setFaq] = useState<number | null>(0);
   const stats = useQuery({
-    queryKey: ['advertise', 'recorded-users'], queryFn: audienceStats,
-    enabled: focused, staleTime: 60_000, refetchInterval: focused ? 60_000 : false, retry: 1,
+    queryKey: ['public-user-stats'], queryFn: audienceStats, select: selectAudience,
+    enabled: focused, staleTime: 45_000, refetchInterval: focused ? 60_000 : false, retry: 1,
   });
   const budget = budgetUsd(amount);
   const price = { amount: '$' + AD_CPM_USD };
@@ -71,7 +76,7 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
         setBound(Math.min(9999, Math.max(500, Math.ceil(Number(value) / 500) * 500)));
       }} />
   </View>;
-  const labels = [copy.registered, t('stats.range30d'), t('stats.range7d')];
+  const labels = [t('communities.membersLabel'), t('stats.range30d'), t('stats.range7d')];
   const questions = [
     [copy.launch, copy.steps], [copy.cost, `${t('ads.priceTitle', price)}. ${t('ads.priceBody')}`],
     [copy.count, t('ads.priceCounts')], [copy.pay, copy.payHow],
@@ -124,11 +129,13 @@ export default function AdvertiseScreen({ navigation }: AppStackScreenProps<Scre
     </View>
     <View style={s.section}>
       <Pressable accessibilityRole="link" onPress={() => navigation.navigate(ScreenNames.Stats)}><Text style={s.title}>{copy.people} ↗{"\uFE0E"}</Text></Pressable>
-      {stats.data && <View style={s.row}>{stats.data.values.map((n,i) => <View style={s.grow} key={labels[i]}>
+      {stats.data && <View style={s.row}>{stats.data.values.map((n,i) => n > 0 && <View style={s.grow} key={labels[i]}>
         <Text style={s.result} numberOfLines={1} adjustsFontSizeToFit>{formatCount(n)}</Text><Text style={s.dim}>{labels[i]}</Text>
       </View>)}</View>}
-      {stats.data && <Text style={s.dim}>{t('stats.activeUsers')} · {stats.data.date}</Text>}
-      {stats.isPending && <ActivityIndicator color="#A1A1AA" />}
+      {stats.data && <Text style={s.dim}>{stats.data.date} · {copy.activity}</Text>}
+      {stats.isPending && <View style={s.row} accessible={false}>{labels.map(label =>
+        <View key={label} style={s.grow}><View style={s.placeholder} /><Text style={s.dim}>{label}</Text></View>
+      )}</View>}
       {stats.isLoadingError && <Pressable onPress={() => void stats.refetch()}><Text style={s.light}>{t('common.retry')}</Text></Pressable>}
     </View>
     <View style={s.section}>
@@ -177,6 +184,7 @@ const s = StyleSheet.create({
   dim: { color: '#BDC3D0', lineHeight: 19, fontSize: 13 },
   spaced: { marginTop: 10 },
   grow: { flex: 1 },
+  placeholder: { height: 32, marginVertical: 4, width: '75%', backgroundColor: '#ffffff20', borderRadius: 4 },
   panel: { padding: 17, gap: 14, borderRadius: 18, backgroundColor: '#191B20', borderWidth: 1, borderColor: '#303239' },
   border: { borderLeftWidth: 1, borderLeftColor: '#3D4148', paddingLeft: 15 },
   result: { fontSize: 31, color: 'white', letterSpacing: -1.3, marginTop: 3, fontWeight: '700', fontVariant: ['tabular-nums'] },
