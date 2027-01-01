@@ -158,7 +158,7 @@ import PostFilePicker, { type PickedFile } from "../components/Upload/PostFilePi
 import type { PostFileDraft } from "../services/post-files.service";
 import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import { getDefaultVisibility, type PostVisibility } from "../libs/post-visibility";
-import { listReach, NO_LISTS, type ListAudience } from "../libs/post-lists";
+import { draftListAudience, draftShareGroups, listReach, NO_LISTS, type ListAudience } from "../libs/post-lists";
 import { useFollowGroups } from "../libs/follow-groups";
 import ListAudiencePicker, { useListReach } from "../components/Upload/ListAudiencePicker";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
@@ -1246,7 +1246,8 @@ export default function UploadScreen() {
     if (incomingDraft.coverUri) setCoverUri(incomingDraft.coverUri);
     // Web-created (and pre-monetization) drafts carry no monetization blob;
     // restoring undefined crashes the first monetization.ppvEnabled read.
-    setMonetization.initialize(incomingDraft.monetization ?? emptyMonetization());
+    const saved = incomingDraft.monetization ?? emptyMonetization();
+    setMonetization.initialize({ ...saved, shareGroups: draftShareGroups(saved) });
     if (incomingDraft.poll) {
       setPollEnabled.initialize(true);
       setPollQuestion.initialize(incomingDraft.poll.question ?? "");
@@ -1265,7 +1266,7 @@ export default function UploadScreen() {
       if (!Number.isNaN(when.getTime()) && when.getTime() > Date.now()) setScheduledDate(when);
     }
     if (incomingDraft.visibility) setVisibility(incomingDraft.visibility);
-    if (incomingDraft.listAudience) setListAudience(incomingDraft.listAudience);
+    setListAudience(draftListAudience(incomingDraft));
     if (incomingDraft.contentWarning !== undefined) setContentWarning(incomingDraft.contentWarning);
     if (incomingDraft.quotePolicy) setQuotePolicy(incomingDraft.quotePolicy);
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
@@ -4437,12 +4438,15 @@ export default function UploadScreen() {
       </GestureDetector>
       {/* Character count sits under the scrolling editor, not inside it, so it
           stays in view however many lines the post runs to. */}
-      {(!isLiveMode || (translatedDraft && !postInFlight)) && <View className="flex-row items-center px-4 py-1">
-        <View className="flex-row items-center mr-auto">
+      {/* The former 2.5rem buttons and padding used 42 points on the 14-point root. */}
+      {(!isLiveMode || (translatedDraft && !postInFlight)) && <View
+        className={`flex-row items-center px-4 ${isLiveMode || isStageMode ? "py-1" : "-my-[1px]"}`}
+      >
+        <View className={`flex-row items-center mr-auto ${!isLiveMode && !isStageMode ? "-ml-[6px]" : ""}`}>
           {!isLiveMode && !isStageMode && !activeIsUploading && (
             <TouchableOpacity
               onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
-              className="w-10 h-10 items-center justify-center"
+              className="w-[44px] h-[44px] items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel={t("settings.drafts")}
             >
@@ -4452,7 +4456,7 @@ export default function UploadScreen() {
           {!isLiveMode && !isStageMode && (
             <TouchableOpacity
               onPress={() => setShowScheduleSheet(true)}
-              className="w-10 h-10 items-center justify-center"
+              className="w-[44px] h-[44px] items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
             >

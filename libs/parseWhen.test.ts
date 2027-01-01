@@ -43,3 +43,19 @@ describe('parseWhen', () => {
     expect(at('31 feb')).toBeNull();
   });
 });
+
+describe('local calendar boundaries', () => {
+  // Run with TZ=America/New_York to exercise the 2027 clock changes.
+  it('moves an elapsed wall time to tomorrow after spring forward', () => {
+    const morning = new Date(2027, 2, 14, 9, 30);
+    expect(parseWhen('9am', morning)?.at).toEqual(new Date(2027, 2, 15, 9));
+  });
+  it('keeps an upcoming Sunday time today after fall back', () => {
+    const morning = new Date(2027, 10, 7, 8, 30);
+    expect(parseWhen('sun 9am', morning)?.at).toEqual(new Date(2027, 10, 7, 9));
+  });
+  it('never rolls a leap day into March', () => {
+    expect(parseWhen('29 feb', new Date(2028, 3, 1))).toBeNull();
+    expect(parseWhen('29 feb', new Date(2027, 11, 1))?.at).toEqual(new Date(2028, 1, 29));
+  });
+});

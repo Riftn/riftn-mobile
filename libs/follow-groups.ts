@@ -54,17 +54,25 @@ export function newGroupId(): string {
 }
 
 let currentWallet = "";
+let loadId = 0;
+let listRevision = 0;
+let lookRevision = 0;
 let current: FollowGroup[] = [];
 let looks: ListLooks = {};
 /** Whether `current` is known yet, or only still empty. */
 let known = false;
 /** Whether the account's own copy was read, not only this phone's. */
 let synced = false;
+const pendingSaves = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
 /** Device copy first, then the account copy (server wins). */
 async function load(wallet: string): Promise<void> {
+  // A later load supersedes this one. Edits supersede only the field they changed.
+  const id = ++loadId;
+  const listsAtStart = listRevision;
+  const looksAtStart = lookRevision;
   if (currentWallet !== wallet) {
     currentWallet = wallet;
     current = [];
@@ -87,40 +95,45 @@ async function load(wallet: string): Promise<void> {
   };
   try {
     const [raw, rawLooks] = await Promise.all([AsyncStorage.getItem(storageKey(wallet)), AsyncStorage.getItem(looksKey(wallet))]);
-    if (currentWallet === wallet) {
-      if (rawLooks) takeLooks(sanitiseListLooks(JSON.parse(rawLooks)));
-      if (raw) take(sanitiseGroups(JSON.parse(raw)));
+    if (id === loadId) {
+      if (rawLooks && looksAtStart === lookRevision) takeLooks(sanitiseListLooks(JSON.parse(rawLooks)));
+      if (raw && listsAtStart === listRevision) take(sanitiseGroups(JSON.parse(raw)));
     }
   } catch { /* no device copy */ }
   try {
-    const [{ supabase }, { withWalletHeader }] = await Promise.all([
-      import("../services/supabase"),
-      import("./supabase-wallet-client"),
-    ]);
+    // Read on first use, so the phone starts without them.
+    const { supabase } = require("../services/supabase") as typeof import("../services/supabase");
+    const { withWalletHeader } = require("./supabase-wallet-client") as typeof import("./supabase-wallet-client");
     const { data, error } = await withWalletHeader(
       supabase.from("user_display_preferences").select("preferences").eq("wallet_address", wallet).maybeSingle(),
       wallet,
     );
-    if (currentWallet !== wallet) return;
+    if (id !== loadId) return;
     if (error) { take(current); return; }
     if (!synced) { synced = true; emit(); }
     const saved = (data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {};
-    takeLooks(sanitiseListLooks(saved[LIST_LOOKS_PREF]));
-    AsyncStorage.setItem(looksKey(wallet), JSON.stringify(looks)).catch(() => {});
+    if (looksAtStart === lookRevision) {
+      takeLooks(sanitiseListLooks(saved[LIST_LOOKS_PREF]));
+      AsyncStorage.setItem(looksKey(wallet), JSON.stringify(looks)).catch(() => {});
+    }
+    if (listsAtStart !== listRevision) return;
     const value = saved[FOLLOW_GROUPS_PREF];
     if (!Array.isArray(value)) { take(current); return; }
     take(sanitiseGroups(value));
     AsyncStorage.setItem(storageKey(wallet), JSON.stringify(current)).catch(() => {});
   } catch {
     // The device copy stands.
-    if (currentWallet === wallet) take(current);
+    if (id === loadId) take(current);
   }
 }
 
 /** Lists, and their looks when those changed with them, saved in one go. */
 function commit(wallet: string, next: FollowGroup[], nextLooks: ListLooks = looks): Promise<void> {
+  if (wallet !== currentWallet) return Promise.resolve();
   const newLooks = nextLooks !== looks;
   const newLists = next !== current;
+  if (newLists) listRevision++;
+  if (newLooks) lookRevision++;
   current = next;
   looks = nextLooks;
   known = true;
@@ -131,19 +144,23 @@ function commit(wallet: string, next: FollowGroup[], nextLooks: ListLooks = look
     ...(newLists ? { [FOLLOW_GROUPS_PREF]: next } : {}),
     ...(newLooks ? { [LIST_LOOKS_PREF]: nextLooks } : {}),
   });
+  pendingSaves.set(wallet, saving);
   saving.catch((error) => {
     console.warn("[follow-groups] save failed:", error);
+  }).finally(() => {
+    if (pendingSaves.get(wallet) === saving) pendingSaves.delete(wallet);
   });
   return saving;
 }
 
-const NOTHING_YET: { groups: FollowGroup[]; looks: ListLooks; ready: boolean; synced: boolean } = { groups: [], looks: {}, ready: false, synced: false };
-const snapshot = (wallet: string) => (currentWallet === wallet ? { groups: current, looks, ready: known, synced } : NOTHING_YET);
+const NOTHING_YET: { wallet: string; groups: FollowGroup[]; looks: ListLooks; ready: boolean; synced: boolean } = { wallet: "", groups: [], looks: {}, ready: false, synced: false };
+const snapshot = (wallet: string) => (wallet && currentWallet === wallet ? { wallet, groups: current, looks, ready: known, synced } : NOTHING_YET);
 
 /** Lists for the signed-in wallet, with every edit the Lists tab needs. */
 export function useFollowGroups(walletAddress?: string | null) {
   const wallet = (walletAddress || "").toLowerCase();
-  const [{ groups, looks: listLooks, ready, synced: fromAccount }, setLists] = useState(() => snapshot(wallet));
+  const [lists, setLists] = useState(() => snapshot(wallet));
+  const { groups, looks: listLooks, ready, synced: fromAccount } = lists.wallet === wallet ? lists : NOTHING_YET;
 
   useEffect(() => {
     if (!wallet) return;
@@ -153,7 +170,9 @@ export function useFollowGroups(walletAddress?: string | null) {
     });
     listeners.add(update);
     update();
-    load(wallet);
+    // A newly mounted picker must not fetch the old account copy over an
+    // optimistic edit. Other wallets still need their own initial load.
+    if (currentWallet !== wallet || !pendingSaves.has(wallet)) load(wallet);
     return () => { listeners.delete(update); };
   }, [wallet]);
 
