@@ -48,7 +48,7 @@ describe('mention suggestions', () => {
     jest.useRealTimers();
   });
 
-  it('selects on Android touch-start without dispatching again on press', () => {
+  it('allows an Android drag without selecting and handles a completed press once', () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const onSelect = jest.fn();
     const { getByLabelText } = render(
@@ -61,6 +61,9 @@ describe('mention suggestions', () => {
     const row = getByLabelText('Mention @alice');
 
     fireEvent(row, 'touchStart');
+    fireEvent(row, 'touchMove');
+    fireEvent(row, 'touchCancel');
+    expect(onSelect).not.toHaveBeenCalled();
     fireEvent.press(row);
 
     expect(onSelect).toHaveBeenCalledTimes(1);

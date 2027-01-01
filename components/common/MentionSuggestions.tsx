@@ -1,12 +1,11 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { memo, useCallback, useEffect, useRef } from "react";
+import React, { memo, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
   Text,
   Pressable,
   FlatList,
-  Platform,
 } from "react-native";
 import PageContentSkeleton from "./PageContentSkeleton";
 import Avatar from "./Avatar";
@@ -40,38 +39,6 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  // Android can resize the sheet as soon as the focused input loses its
-  // keyboard. Select on touch-down, before that resize can move this row out
-  // from under the finger, while retaining onPress for accessibility and the
-  // non-touch platforms.
-  const selectedOnTouchStartRef = useRef<string | null>(null);
-  const touchStartResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => () => {
-    if (touchStartResetRef.current) clearTimeout(touchStartResetRef.current);
-  }, []);
-
-  const selectOnTouchStart = useCallback((item: MentionUser) => {
-    if (Platform.OS !== "android") return;
-
-    const key = item.address || item.username;
-    selectedOnTouchStartRef.current = key;
-    if (touchStartResetRef.current) clearTimeout(touchStartResetRef.current);
-    touchStartResetRef.current = setTimeout(() => {
-      selectedOnTouchStartRef.current = null;
-    }, 1500);
-    onSelect(item);
-  }, [onSelect]);
-
-  const selectOnPress = useCallback((item: MentionUser) => {
-    const key = item.address || item.username;
-    if (selectedOnTouchStartRef.current === key) {
-      selectedOnTouchStartRef.current = null;
-      return;
-    }
-    onSelect(item);
-  }, [onSelect]);
-
   // Headings only when the list mixes people with links.
   const mixed = suggestions.some((u) => (u.kind ?? "user") !== (suggestions[0]?.kind ?? "user"));
 
@@ -96,8 +63,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
           <View>
             {heading}
             <Pressable
-              onTouchStart={() => selectOnTouchStart(item)}
-              onPress={() => selectOnPress(item)}
+              onPress={() => onSelect(item)}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
               accessibilityRole="button"
               accessibilityLabel={t("mentionLinks.linkTo", { name: item.displayName || item.username, defaultValue: "Link {{name}}" })}
@@ -140,8 +106,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
         <View>
         {heading}
         <Pressable
-          onTouchStart={() => selectOnTouchStart(item)}
-          onPress={() => selectOnPress(item)}
+          onPress={() => onSelect(item)}
           style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
           accessibilityRole="button"
           accessibilityLabel={_copy("copy.6aad3f5a25b5", { defaultValue: "Mention @{{value1}}", value1: item.username })}
@@ -189,7 +154,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
         </View>
       );
     },
-    [selectOnPress, selectOnTouchStart, t, _copy, suggestions, mixed],
+    [onSelect, t, _copy, suggestions, mixed],
   );
 
   // The panel stands on the text field, so every row it gains would push the
@@ -209,7 +174,6 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
   return (
     <View
       className="bg-theme-neutrals-800/95 border border-white/10 rounded-xl overflow-hidden mb-1"
-      // Taller once communities and pages can follow the people.
       style={height ? { height } : { maxHeight: mixed ? 260 : 200 }}
     >
       {loading && suggestions.length === 0 ? (
@@ -219,6 +183,7 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
           data={suggestions}
           renderItem={renderItem}
           keyExtractor={rowKey}
+          nestedScrollEnabled
           keyboardShouldPersistTaps="always"
           showsVerticalScrollIndicator={false}
         />

@@ -73,7 +73,9 @@ export function pageMentionSearch(q: string): MentionUser[] {
   if (!q) return [];
   const t = (key: string, defaultValue: string) => i18n.t(key, { defaultValue }) as string;
   const pages = IS_APP_STORE_BUILD ? LINKABLE_PAGES.filter((p) => !p.storefrontHidden) : LINKABLE_PAGES;
+  const exactPath = `/${q.toLowerCase()}`;
   return filterNavRows(pages, q, t)
+    .sort((a, b) => Number(b.path === exactPath) - Number(a.path === exactPath))
     .slice(0, MAX_PAGES)
     .map((page) => ({
       kind: "page" as const,
