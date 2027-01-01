@@ -61,6 +61,43 @@ export function articleTranslation(body: string, title = '', summary = '') {
   };
 }
 
+// Keep long manual posts in reading order. Stop at the first missing answer,
+// so a partial response never replaces the complete post.
+export async function translateLongPost<T extends { translatedText?: string; sameLanguage?: boolean }>(
+  text: string, translate: (part: string) => Promise<T>,
+): Promise<T> {
+  const size = 6000;
+  if (text.length <= size) return translate(text);
+  if (text.length > 36000) throw new Error('Post too long');
+  let remaining = text;
+  let representative: T | undefined;
+  let output = '';
+  let calls = 0;
+  while (remaining) {
+    let end = remaining.length;
+    if (end > size) {
+      const prefix = remaining.slice(0, size);
+      const paragraph = prefix.lastIndexOf('\n');
+      const space = Math.max(prefix.lastIndexOf(' '), prefix.lastIndexOf('\t'));
+      end = paragraph >= size / 2 ? paragraph : space >= size / 2 ? space : size;
+      if (end === size && /[\uD800-\uDBFF]/.test(prefix[end - 1])) end--;
+    }
+    const raw = remaining.slice(0, end);
+    remaining = remaining.slice(end);
+    const part = raw.trim();
+    if (!part || !/\p{L}/u.test(part)) { output += raw; continue; }
+    if (++calls > 12) throw new Error('Post too long');
+    const result = await translate(part);
+    const translated = result.sameLanguage ? part : result.translatedText?.trim();
+    if (!translated) throw new Error('Incomplete translation');
+    if (!representative || (representative.sameLanguage && !result.sameLanguage)) representative = result;
+    const start = raw.indexOf(part);
+    output += raw.slice(0, start) + translated + raw.slice(start + part.length);
+  }
+  if (!representative) throw new Error('No text to translate');
+  return { ...representative, translatedText: output, sameLanguage: output === text };
+}
+
 export function validArticleLines(batch: string, translated: string) {
   const lines = translated.trim().split(/\r?\n/).map(line => line.trim());
   return lines.length === batch.split('\n').length &&
