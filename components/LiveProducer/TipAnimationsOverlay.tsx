@@ -16,7 +16,7 @@
  * swallow a tap on the player.
  */
 import React, { memo, useEffect, useMemo } from "react";
-import { View, Text, useWindowDimensions } from "react-native";
+import { Image, View, Text, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, {
   Easing,
@@ -293,7 +293,9 @@ const CenterGlyphEffect = memo(({ item, glyph, rings }: { item: TipAnimationItem
     <Animated.View pointerEvents="none" className="absolute inset-0 items-center justify-center" style={hold}>
       {rings && [0, 1, 2].map((i) => <Ring key={i} index={i} />)}
       <Animated.View style={glyphStyle}>
-        <Text style={{ fontSize: 84 }}>{glyph}</Text>
+        {item.tier === "applesauce" ? (
+          <Image source={{ uri: "https://riftn.com/gift-show/clear/applesauce.png?v=2" }} style={{ width: 156, height: 156 }} />
+        ) : <Text style={{ fontSize: 84 }}>{glyph}</Text>}
       </Animated.View>
     </Animated.View>
   );
@@ -416,6 +418,8 @@ const TierEffect = memo(({ item }: { item: TipAnimationItem }) => {
       return <CenterGlyphEffect item={item} glyph="👑" />;
     case "bouquet":
       return <BouquetEffect item={item} />;
+    case "applesauce":
+      return <CenterGlyphEffect item={item} glyph="🍎" />;
     case "chocolate":
     case "heart":
     default:

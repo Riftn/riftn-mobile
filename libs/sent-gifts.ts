@@ -22,7 +22,7 @@ export function sentFromHere(receipt: string | undefined): boolean {
   return !!r && keys.some((k) => r === k || r.endsWith(`:${k}`));
 }
 
-export type SentGift = { amount: number; message?: string };
+export type SentGift = { amount: number; selectedTier?: string; message?: string };
 const stages: ((gift: SentGift) => void)[] = [];
 
 /** A live's video in the feed that plays gifts on its picture. */

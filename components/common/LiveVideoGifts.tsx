@@ -77,10 +77,11 @@ const LiveVideoGifts = ({ streamId, creator, inView, watching }: Props) => {
   useEffect(() => openLiveVideoStage(creator, {
     shown: () => inViewRef.current,
     warm: () => setWarm(true),
-    play: ({ amount, message }) => {
+    play: ({ amount, message, selectedTier }) => {
       const sender = me.current;
       enqueueFromGift({
         amount,
+        selectedTier,
         message,
         username: sender?.displayName || sender?.username || undefined,
         avatarImageUrl: sender?.avatarImageUrl || undefined,
@@ -118,7 +119,7 @@ const LiveVideoGifts = ({ streamId, creator, inView, watching }: Props) => {
       if (!held) return;
       unpaid.current.delete(receipt);
       // The paid amount, not the claim, and the gift that amount buys.
-      play({ ...held, amount: Number(payload.paidAmount), selectedTier: undefined });
+      play({ ...held, amount: Number(payload.paidAmount), selectedTier: Number(payload.paidAmount) === 1500 && held.selectedTier === "AppleSauce" ? "AppleSauce" : undefined });
     });
     if (coreConnected) emit(LivestreamEvents.JoinRoom, { streamId });
     return () => { offGift(); offPaid(); };

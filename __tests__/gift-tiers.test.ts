@@ -10,6 +10,7 @@
 import {
   GIFT_TIERS,
   tierByKey,
+  pickedTier,
   tierFromAmount,
   tierFromGift,
 } from "../config/gift-tiers";
@@ -31,6 +32,7 @@ const WEB_LADDER: Array<[string, number, string]> = [
   ["bouquet", 25_000, "Bouquet of Flowers"],
   ["chocolate", 10_000, "Box of Chocolate"],
   ["applause", 2_000, "Applause"],
+  ["applesauce", 1_500, "AppleSauce"],
   ["heart", 1_000, "Love Heart"],
   ["rocket", 900, "Rockets"],
   ["posy", 800, "Butterfly"],
@@ -54,6 +56,11 @@ describe("gift tiers", () => {
   });
 
   it("puts an amount on the rung it bought", () => {
+    expect(pickedTier(1_500, true).name).toBe("AppleSauce");
+    expect(pickedTier(1_500, false).key).toBe("heart");
+    expect(pickedTier(1_499, true).key).toBe("heart");
+    expect(tierFromGift({ amount: 1_500 }).key).toBe("heart");
+    expect(tierFromGift({ amount: 1_500, selectedTier: "AppleSauce" }).key).toBe("applesauce");
     expect(tierFromAmount(1_999).key).toBe("heart");
     expect(tierFromAmount(9_999).key).toBe("applause");
     expect(tierFromAmount(10_000).key).toBe("chocolate");
