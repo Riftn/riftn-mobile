@@ -1733,6 +1733,7 @@
     "retry": "Reintentar"
   },
   "nftMarket": {
+    "saleBusy": "Ya hay una venta o subasta en curso.",
     "pastOwners": "Dueños anteriores",
     "burnHint": "Se va para siempre, nadie puede recuperarlo.",
     "buy": "Comprar",
@@ -20341,6 +20342,7 @@
     "deleted_other": "{{count}} mensajes eliminados"
   },
   "profileImage": {
+    "avatarRemove": "¿Quitar la foto de perfil?",
     "change": "Cambiar",
     "view": "Ver foto",
     "viewMoment": "Ver historia"

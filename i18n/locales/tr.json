@@ -2588,6 +2588,7 @@
     "retry": "Tekrar dene"
   },
   "nftMarket": {
+    "saleBusy": "Bir satış veya açık artırma zaten devam ediyor.",
     "pastOwners": "Eski sahipler",
     "burnHint": "Kalıcı olarak gider, kimse geri getiremez.",
     "buy": "Satın al",
@@ -21205,6 +21206,7 @@
     "deleted_other": "{{count}} mesaj silindi"
   },
   "profileImage": {
+    "avatarRemove": "Profil fotoğrafı kaldırılsın mı?",
     "change": "Değiştir",
     "view": "Fotoğrafı gör",
     "viewMoment": "Hikayeyi görüntüle"

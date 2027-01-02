@@ -1936,6 +1936,7 @@
     "retry": "Retry"
   },
   "nftMarket": {
+    "saleBusy": "A sale or auction is already in progress.",
     "pastOwners": "Past owners",
     "burnHint": "Gone for good, nobody can bring it back.",
     "buy": "Buy",
@@ -20467,6 +20468,7 @@
     "deleted_other": "Deleted {{count}} messages"
   },
   "profileImage": {
+    "avatarRemove": "Remove profile picture?",
     "change": "Change",
     "view": "View photo",
     "viewMoment": "View story"
