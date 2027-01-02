@@ -114,7 +114,8 @@ export const TipperFace = ({ item, size = 32 }: { item: TipAnimationItem; size?:
   return <Avatar uri={uri} fallbackUri={fallbackUri} size={size} name={item.username} style={place} />;
 };
 
-const Flight = memo(({ item, slot, still, lift, height, to }: {
+const Flight = memo(({ item, slot, still, lift, height, to, showMessage }: {
+  showMessage: boolean;
   item: TipAnimationItem; slot: number; still: boolean; lift: number; height: number; to: Point;
 }) => {
   const { t } = useTranslation();
@@ -169,7 +170,7 @@ const Flight = memo(({ item, slot, still, lift, height, to }: {
           </Text>
           <Amount amount={item.amount} big={plan.big} still={still} />
           </>}
-          {item.message ? (
+          {showMessage && item.message ? (
             <Text allowFontScaling={false} numberOfLines={2} style={styles.message}>{item.message}</Text>
           ) : null}
         </View>
@@ -181,7 +182,8 @@ const Flight = memo(({ item, slot, still, lift, height, to }: {
   );
 });
 
-const TipCoinFlight = ({ items, lift, target }: {
+const TipCoinFlight = ({ items, lift, target, showMessage = true }: {
+  showMessage?: boolean;
   items: TipAnimationItem[];
   /** How far up from the foot of the player the card sits, clear of whatever is there. */
   lift?: number;
@@ -213,6 +215,7 @@ const TipCoinFlight = ({ items, lift, target }: {
     >
       {size ? shown.map((item) => (
         <Flight
+          showMessage={showMessage}
           key={item.id}
           item={item}
           slot={slots.current.get(item.id) ?? 0}

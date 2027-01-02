@@ -3499,7 +3499,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
         {/* The gift a tip plays: see playGift for when a creator's overlay stands in. */}
         <GiftShowOverlay items={tipEffects} warm={isLiveEffective} sound={giftVolume} />
-        <TipCoinFlight items={tipEffects} />
+        <TipCoinFlight
+          items={tipEffects}
+          showMessage={!panelWidth && (chromeHidden || roomPreview || gated)}
+        />
 
         {streamEntity?.privateLive?.status === "accepted" && streamId ? (
           <PrivateLiveWatch streamId={streamId} onShownOut={refreshDoor} />
