@@ -179,15 +179,32 @@ export function PaintedRing({ size, width, color }: { size: number; width: numbe
 }
 
 /** The ring of a place, drawn round all of its faces, without the brush tip. */
-export function PaintedLongRing({ size, wide, width, color }: { size: number; wide: number; width: number; color: string }) {
+export function PaintedLongRing({ size, wide, width, color, circles, painting }: { size: number; wide: number; width: number; color: string; circles: number; painting: boolean }) {
   const { clock, at } = useTile();
   const squared = isSquaring();
-  const length = 2 * (wide - size) + (squared ? 4 : Math.PI) * (size - width);
+  let length = 2 * (wide - size) + (squared ? 4 : Math.PI) * (size - width);
+  let d = squared ? squareFrame(size, width, wide) : longFrame(size, width, wide);
+  if (!squared && circles > 1) {
+    const r = (size - width) / 2;
+    const step = (wide - size) / (circles - 1);
+    const rise = Math.sqrt(r * r - step * step / 4);
+    const top = size / 2 - rise;
+    const bottom = size / 2 + rise;
+    const join = (i: number) => size / 2 + (i + 0.5) * step;
+    const arc = `A${r} ${r} 0`;
+    d = `M${join(0)} ${top}`;
+    for (let i = 1; i < circles - 1; i++) d += `${arc} 0 1 ${join(i)} ${top}`;
+    d += `${arc} 1 1 ${join(circles - 2)} ${bottom}`;
+    for (let i = circles - 3; i >= 0; i--) d += `${arc} 0 1 ${join(i)} ${bottom}`;
+    d += `${arc} 1 1 ${join(0)} ${top}Z`;
+    length = r * (2 * Math.PI + 4 * (circles - 1) * Math.asin(step / (2 * r)));
+  }
   const line = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - travel(part(clock.value, at, 0, 640))) }));
   return (
     <View style={[styles.ring, { left: 0, top: 0, width: wide, height: size }]} pointerEvents="none">
       <Svg width={wide} height={size}>
-        <AnimatedPath d={squared ? squareFrame(size, width, wide) : longFrame(size, width, wide)} fill="none" stroke={color} strokeWidth={width} strokeDasharray={[length, length]} animatedProps={line} />
+        {painting ? <AnimatedPath d={d} fill="none" stroke={color} strokeWidth={width} strokeDasharray={[length, length]} animatedProps={line} />
+          : <Path d={d} fill="none" stroke={color} strokeWidth={width} />}
       </Svg>
     </View>
   );

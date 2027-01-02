@@ -702,6 +702,7 @@ function PlaceTile({ kind, name, line, faces, people, cover, seen, single, onOpe
   const outer = size + (busy ? 8 : 7);
   const step = Math.round(size * APART);
   const wide = outer + (count - 1) * step;
+  const contour = kind === "square" && count > 1;
   const face = { size, radius: size / 2 };
   const ring = seen ? c.ringSeen : tag.fill;
   const circles = (
@@ -716,10 +717,10 @@ function PlaceTile({ kind, name, line, faces, people, cover, seen, single, onOpe
     </View>
   );
   const ringed = (
-    <View collapsable={false} style={[styles.ring, { width: wide, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, painting && styles.noRing]} pointerEvents="none">
+    <View collapsable={false} style={[styles.ring, { width: wide, height: outer, borderRadius: outer / 2, borderColor: ring }, busy && styles.busyRing, (painting || contour) && styles.noRing]} pointerEvents="none">
       {painting ? <EmptySeat size={outer} color={c.ink} light={c.light} /> : null}
       <PaintedFace>{count > 1 ? <MaskedView style={{ width: wide - outer + size, height: size }} maskElement={<CrowdCutout count={count} size={size} step={step} gap={TAG_GAP} />}>{circles}</MaskedView> : circles}</PaintedFace>
-      {painting ? <PaintedLongRing size={outer} wide={wide} width={busy ? 2 : 1.5} color={ring} /> : null}
+      {painting || contour ? <PaintedLongRing size={outer} wide={wide} width={busy ? 2 : 1.5} color={ring} circles={contour ? count : 1} painting={painting} /> : null}
     </View>
   );
   return (
