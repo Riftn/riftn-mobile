@@ -15,7 +15,7 @@ import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from "../libs/fraction-offer-status";
 import { canOpenOfferPost } from "../libs/fraction-offer-target";
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking, type StyleProp, type ViewStyle } from "react-native";
+import { AppState, View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking, type StyleProp, type ViewStyle } from "react-native";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -306,6 +306,14 @@ export default function PostInfoScreen() {
   };
 
   const [mintSheet, setMintSheet] = useState(false);
+  useEffect(() => {
+    if (!isOwner || !isUnminted || !mintSheet) return;
+    // Returning from a wallet can precede its callback. Only read the post.
+    const subscription = AppState.addEventListener("change", state => {
+      if (state === "active") void refetch({ cancelRefetch: false });
+    });
+    return () => subscription.remove();
+  }, [isOwner, isUnminted, mintSheet, refetch]);
   const openMint = toMint && isOwner && isUnminted && DIGITAL_PURCHASES_ENABLED;
   useEffect(() => {
     if (openMint) setMintSheet(true);
