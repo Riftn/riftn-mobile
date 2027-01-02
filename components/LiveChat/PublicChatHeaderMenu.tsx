@@ -22,6 +22,8 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { SCREEN_HEADER_HEIGHT } from "../ScreenHeader";
 
+import { headerAction } from "./headerAction";
+
 function Row({ icon, label, onPress, color, disabled }: { icon: IconName; label: string; onPress: () => void; color: string; disabled?: boolean }) {
   return (
     <TouchableOpacity className="flex-row items-center px-3 py-3 active:opacity-70" onPress={onPress} disabled={disabled} style={disabled ? { opacity: 0.4 } : undefined} accessibilityRole="button">
@@ -46,12 +48,11 @@ export default function PublicChatHeaderMenu({ onInfo, canCall, onCatchUp }: { o
     <>
       <TouchableOpacity
         onPress={() => setOpen(true)}
-        hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={t("player.moreOptions", { defaultValue: "More options" })}
-        style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
+        style={headerAction}
       >
-        <Icon name="Plus" size={22} color="#A1A1AA" />
+        <Icon name="Plus" size={20} color={colors.foreground} />
       </TouchableOpacity>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <Pressable onPress={close} style={{ flex: 1 }} className="bg-black/40">

@@ -53,6 +53,7 @@ import { LiveChatLens } from "../components/LiveChat/LiveChatLens";
 import { memberCountLabel } from "../libs/member-count";
 import { formatCount } from "../libs/format-count";
 import ChatTextSizeButton from "../components/LiveChat/ChatTextSizeButton";
+import { headerAction, useHeaderActionColor } from "../components/LiveChat/headerAction";
 import PublicChatHeaderMenu from "../components/LiveChat/PublicChatHeaderMenu";
 import { useWhaleChat, WhaleChatButton, WhaleChatTabs, WhaleLocked } from "../components/LiveChat/WhaleChat";
 import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
@@ -1560,25 +1561,24 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
     });
   }, [navigation, room, isModerator, onlineCount, participants]);
 
-  // Header right content — online count + info icon
+  const actionColor = useHeaderActionColor();
   const RightHeader = useMemo(
     () => (
-      <View className="flex-row items-center gap-1">
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
         <WhaleChatButton whale={whale} />
         {whalesOn ? null : (<>
-        {account && !isBanned ? (
-          <GroupCallButtons groupId={PUBLIC_CHAT_CALL_ID} groupName={t("publicChat.title")} joinOnly />
-        ) : null}
         {/* Search and text size on the bar; voice, video and chat info behind
             +. "24 online" sits under the title (2026-11-24). */}
-        <TouchableOpacity onPress={() => openSearch()} accessibilityRole="button" accessibilityLabel={t("publicChat.searchMessages")} style={{ width: 32, height: 36, alignItems: "center", justifyContent: "center" }}><Icon name="Search" size={20} color="#A1A1AA" /></TouchableOpacity>
+        <TouchableOpacity onPress={() => openSearch()} accessibilityRole="button" accessibilityLabel={t("publicChat.searchMessages")} style={headerAction}>
+          <Icon name="Search" size={20} color={actionColor} />
+        </TouchableOpacity>
         <ChatTextSizeButton />
         <PublicChatHeaderMenu onInfo={handleInfoPress} canCall={!!account && !isBanned}
           onCatchUp={account && !isBanned ? () => setShowCatchUp(true) : undefined} />
         </>)}
       </View>
     ),
-    [handleInfoPress, t, openSearch, account, isBanned, whale, whalesOn]
+    [handleInfoPress, t, openSearch, account, isBanned, whale, whalesOn, actionColor]
   );
 
   // Header subtitle
@@ -1629,7 +1629,7 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
       {/* The lines have no bubble: over a painted scene they were lost in the trees. */}
       <ChatFrost />
       {!inCall && <ScreenHeader
-        appearance={Platform.OS === "android" ? undefined : "flat"}
+        appearance="flat"
         title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}
         subtitle={whalesOn && whale.community
           ? memberCountLabel(t, whale.community.member_count)
@@ -1638,6 +1638,11 @@ function LiveChatScreen({ params, inCall = false }: ChatViewProps) {
         rightContent={RightHeader}
       />}
       {!inCall && <WhaleChatTabs whale={whale} />}
+      {!inCall && !whalesOn && account && !isBanned ? (
+        <View style={{ alignItems: "center" }}>
+          <GroupCallButtons groupId={PUBLIC_CHAT_CALL_ID} groupName={t("publicChat.title")} joinOnly />
+        </View>
+      ) : null}
 
       {whale.show && whale.community && (whalesSeen || whalesOn) ? (
         <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
