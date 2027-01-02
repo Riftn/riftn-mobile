@@ -180,3 +180,8 @@ export function splitTimeLeft(ends: number, now: number) {
     seconds: total % 60,
   };
 }
+
+/** Only the narrow display skips these labels. Keep the full ladder for progress and history. */
+export function compactMissionStep(mission: Pick<Mission, 'key' | 'target'>, target: number): boolean {
+  return mission.key !== 'activeDaily' || target === mission.target || (target !== 200 && target !== 300);
+}
