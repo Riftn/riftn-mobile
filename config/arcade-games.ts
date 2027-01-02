@@ -177,6 +177,22 @@ export interface ArcadeGame {
 
 const ALL_ARCADE_GAMES: ArcadeGame[] = [
   {
+    slug: 'last-chad-standing',
+    creator: 'riftn',
+    title: 'Last Chad Standing',
+    tagline: 'A one of a kind fighting game.',
+    description: 'Fight one on one, climb the ladder, or drop onto an island and be the last one standing. Nine fighters, each with their own moves, alone or online with up to sixteen people.',
+    action: 'Play',
+    art: 'https://riftn.com/arcade/last-chad-standing-3.webp',
+    artTitled: true,
+    artAlt: 'The fighters of Last Chad Standing in the ring',
+    credit: { name: 'Last Chad Standing', author: 'Riftn', url: 'https://riftn.com/arcade/last-chad-standing', licence: 'Proprietary', licenceFile: 'LICENSE-LastChadStanding' },
+    bootTauMs: 12000,
+    ownScreen: true,
+    url: 'https://lastchadstanding.com/play?app=1',
+    site: 'https://lastchadstanding.com',
+  },
+  {
     slug: 'smashed',
     creator: 'riftn',
     title: 'Smashed',

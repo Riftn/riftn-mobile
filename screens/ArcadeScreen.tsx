@@ -55,7 +55,6 @@ type CardGame = Pick<ArcadeGame, "slug" | "title" | "description" | "action" | "
 const GameCard = ({
   game,
   now,
-  soon,
   onPress,
   onManual,
   manualLabel,
@@ -69,9 +68,7 @@ const GameCard = ({
   game: CardGame;
   /** One live line under the title, for a place with people in it. */
   now?: string;
-  /** Not open yet: the button says so and nothing can be pressed. */
-  soon?: boolean;
-  onPress?: (slug: string) => void;
+  onPress: (slug: string) => void;
   /** Opens the game on its own manual. */
   onManual?: () => void;
   manualLabel?: string;
@@ -90,9 +87,8 @@ const GameCard = ({
   <PageSection flush style={styles.shelfCard}>
   <Pressable
     accessibilityRole="button"
-    accessibilityLabel={soon ? `${game.title}, ${game.action}` : game.title}
-    disabled={soon}
-    onPress={() => onPress?.(game.slug)}
+    accessibilityLabel={game.title}
+    onPress={() => onPress(game.slug)}
     style={({ pressed }) => [styles.fill, glass && { padding: 10 }, pressed && styles.cardPressed]}
   >
     <View style={[styles.artWrap, glass && { borderRadius: 18, overflow: 'hidden', backgroundColor: 'rgba(0,16,23,.3)' }]}>
@@ -121,8 +117,8 @@ const GameCard = ({
 
     <View style={[styles.cardBody, styles.fill]}>
       <Text style={[styles.description, styles.fill]}>{game.description}</Text>
-      <View style={[styles.playButton, { backgroundColor: colors.accent }, glass && { backgroundColor: 'rgba(220,255,255,.07)', borderWidth: 1, borderColor: 'rgba(220,255,255,.22)', borderRadius: 14 }, soon && styles.playSoon]}>
-        {!soon && <Icon name="Play" size={13} color={glass ? '#efffff' : colors.accentForeground} />}
+      <View style={[styles.playButton, { backgroundColor: colors.accent }, glass && { backgroundColor: 'rgba(220,255,255,.07)', borderWidth: 1, borderColor: 'rgba(220,255,255,.22)', borderRadius: 14 }]}>
+        <Icon name="Play" size={13} color={glass ? '#efffff' : colors.accentForeground} />
         <Text style={[styles.playLabel, { color: colors.accentForeground }, glass && { color: '#efffff' }]}>{game.action}</Text>
       </View>
       {onManual ? (
@@ -183,19 +179,6 @@ const SQUARE = { slug: "square", creator: "riftn" } as const;
 /** Riftn HQ: the 3D office behind Build. */
 const HQ = { slug: "hq", creator: "riftn" } as const;
 
-/** In the list before it opens: its picture, and no way in yet. */
-const LAST_CHAD = { slug: "last-chad-standing", creator: "riftn" } as const;
-
-const LastChadCard = () => {
-  const { t } = useTranslation();
-  return (
-    <GameCard
-      soon
-      game={{ ...LAST_CHAD, title: "Last Chad Standing", description: t("arcade.lastChadLine"), action: t("arcade.comingSoon"), art: "https://riftn.com/arcade/last-chad-standing-2.webp", artTitled: true, artAlt: "" }}
-    />
-  );
-};
-
 const HqCard = ({ onPress }: { onPress: () => void }) => {
   const { t } = useTranslation();
   return (
@@ -248,7 +231,7 @@ function arcadeListingSlug(game: { slug: string } | { screen: ScreenNames }): st
 /** The games whose maker can ask tokens for a start. */
 const PRICED = ["okey", "gratitude", "spend", "chestard"];
 
-const CREATOR_GROUPS = groupArcadeGames([LAST_CHAD, SQUARE, HQ, ...LINK_GAMES, ...ARCADE_GAMES]);
+const CREATOR_GROUPS = groupArcadeGames([SQUARE, HQ, ...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = ["riftn", ...CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : [])];
 
 const LIST_KEY = "riftn.arcade.list";
@@ -432,7 +415,7 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
   const about = ({ game, by }: Shown) => {
     const { id, original } = placed({ game });
     const { genre, ways } = factsOf(id);
-    const [title, line] = game === LAST_CHAD ? ["Last Chad Standing", t("arcade.lastChadLine")] : game === HQ ? ["Riftn HQ", t("arcade.hqLine")] : !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : [t(game.title), t(game.body)];
+    const [title, line] = game === HQ ? ["Riftn HQ", t("arcade.hqLine")] : !("title" in game) ? [t("square.title"), t("square.entryHint")] : "slug" in game ? [game.title, game.description] : [t(game.title), t(game.body)];
     return { id, original, title, line, creator: by, handle: shelves.find(({ name }) => name === by)?.group.username, words: [genreWords[genre], ...ways.map((way) => wayWords[way])].join(" ") };
   };
   const all = shelves.flatMap(({ games }) => games);
@@ -452,12 +435,12 @@ const ArcadeShelves = ({ squareOpen, onSquare, onStreet, onBoards }: { squareOpe
     const slug = arcadeListingSlug(game);
     const canEdit = slug !== null && listings.data?.editable.includes(slug);
     const hidden = slug !== null && Boolean(listings.data?.hidden.includes(slug));
-    const price = game === LAST_CHAD ? null : priceOf(slug);
+    const price = priceOf(slug);
     const loading = changeListing.isPending && changeListing.variables?.slug === slug;
     const action = t(hidden ? "arcade.showListing" : "arcade.hideListing");
     return (
       <View key={"slug" in game ? game.slug : game.screen} style={[styles.listingCard, { width }]}>
-        {game === LAST_CHAD ? <LastChadCard /> : game === HQ ? (
+        {game === HQ ? (
           <HqCard onPress={() => navigation.navigate(ScreenNames.FeatureRequests, { hqFrom: "arcade" })} />
         ) : !("title" in game) ? (
           <SquareCard open={squareOpen} onPress={onSquare} />
@@ -752,7 +735,6 @@ const styles = StyleSheet.create({
   manage: { alignSelf: "flex-start", marginHorizontal: 12, marginBottom: 12 },
   routes: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: 12, gap: 8, marginBottom: 12 },
   route: { minHeight: 44 },
-  playSoon: { opacity: 0.6 },
   playButton: {
     flexDirection: "row",
     alignItems: "center",

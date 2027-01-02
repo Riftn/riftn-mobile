@@ -244,8 +244,10 @@ it('walks into HQ from the street', async () => {
 it('tells the street which newer games it can open, and only names ones it has', async () => {
   await open();
   const opens = new URL(all('WebView')[0].props.source.uri).searchParams.get('opens')!.split(',');
-  expect(opens).toEqual(['smashed']);
+  expect(opens).toEqual(['smashed', 'last-chad-standing']);
   opens.forEach((slug) => expect(getArcadeGame(slug)).toBeTruthy());
+  say('arcade:game:last-chad-standing:/arcade/last-chad-standing');
+  expect(mockNavigate).toHaveBeenCalledWith('ArcadeGame', { slug: 'last-chad-standing' });
 });
 
 it('stays in the street when a swipe looks round, and leaves with the back button', async () => {

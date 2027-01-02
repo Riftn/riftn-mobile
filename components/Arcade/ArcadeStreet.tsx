@@ -44,7 +44,7 @@ export default function ArcadeStreet({ kids, boardsOnly, covered, onBack, onHome
   const without = [...WITHHELD_GAMES, ...(kids ? ["square", "hq"] : [])].join(",");
   // Fixed when the screen opens: a new address would load the street again.
   // This screen already starts under the clock. Its controls stand just above the phone's own buttons or home line.
-  const [address] = useState(() => `${PAGE}?top=0&bottom=${insets.bottom}&home=1&hq=1&opens=smashed&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
+  const [address] = useState(() => `${PAGE}?top=0&bottom=${insets.bottom}&home=1&hq=1&opens=smashed,last-chad-standing&make=${kids ? 0 : 1}&without=${without}${boardsOnly ? "&boards=1" : ""}`);
   const [reading, setReading] = useState(false);
   const failed = useRef(onFailed);
   failed.current = onFailed;

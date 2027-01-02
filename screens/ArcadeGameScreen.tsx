@@ -66,6 +66,7 @@ import { getPremiumAmong } from '../services/premium.service';
 import { getAvatarUrl, getBadgeName } from '../libs/misc';
 import { personName } from '../libs/person-name';
 import { useArcadeTime } from "../hooks/useArcadeTime";
+import { useChadEntry } from "../hooks/useChadEntry";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import { getAuthToken } from "../libs/auth.utils";
 import { parsePresenceRequest } from "../libs/map-presence";
@@ -193,6 +194,11 @@ const ArcadeGameScreen = () => {
   const kids = useKidsModeLock();
   const gameUrl = React.useMemo(() => {
     // No talking and no strangers in Kids Mode: the game leaves both out itself.
+    if (slug === 'last-chad-standing' && game) {
+      const room = route.params?.room;
+      const invite = typeof room === 'string' && /^[A-Z0-9]{4,8}$/.test(room) ? '&room=' + room : '';
+      return game.url + (kids ? '&kids=1' : '') + invite + (route.params?.pot === '1' ? '&pot=1' : '');
+    }
     if (slug === 'smashed' && kids && game) return `${game.url}&kids=1`;
     if (game?.online) {
       // The game shows its own name on its pause menu; it is handed the listing's.
@@ -251,8 +257,10 @@ const ArcadeGameScreen = () => {
   // cached process. There is no pause API, so unmount it while backgrounded
   // and let it reload on return.
   const [suspended, setSuspended] = useState(false);
+  const wallet = isSignedIn ? (user?.walletAddress || user?.address)?.toLowerCase() ?? null : null;
+  const entry = useChadEntry(game?.slug === 'last-chad-standing', suspended ? null : wallet);
 
-  useArcadeTime(slug, isSignedIn && !inLobby && !failed && !suspended);
+  useArcadeTime(slug, isSignedIn && entry.allowed && !inLobby && !failed && !suspended);
 
   // Voice: Riftoff and Street Slayer get it over this screen's socket
   // (libs/arena-session); Chartopia's page hands it over (onFrameMessage).
@@ -346,7 +354,7 @@ const ArcadeGameScreen = () => {
   // Once the game is up, one stray back press or a tap on the corner exit threw
   // away a match in progress. Every way out (hardware back, the exit button,
   // the edge swipe) removes this screen, so the check sits on beforeRemove.
-  const gameTitle = game?.title;
+  const gameTitle = entry.allowed ? game?.title : undefined;
   useEffect(() => {
     if (!gameTitle || !ready || failed) return;
     return navigation.addListener("beforeRemove", (e: any) => {
@@ -400,7 +408,6 @@ const ArcadeGameScreen = () => {
   // A run ended, or the page handed over a best score it had kept. The game
   // draws the board itself (riftn.com/arcade/after-run.js); this saves the
   // score and sends the rows. `lastRun` goes again if its player signs in.
-  const wallet = isSignedIn ? (user?.walletAddress || user?.address)?.toLowerCase() ?? null : null;
   const lastRun = useRef<number[] | null>(null);
   const showEndBoard = useCallback(async (scores: number[]) => {
     if (!slug) return;
@@ -583,14 +590,31 @@ const ArcadeGameScreen = () => {
     );
   }
 
-  const loader = loading ? (
+  if (!entry.allowed && !entry.checking) {
+    return (
+      <View style={styles.screen}>
+        <StatusBar hidden barStyle="light-content" />
+        {!suspended && <View style={styles.panel}>
+          <Text style={styles.panelTitle}>{entry.error ? t("arcade.chadOffline") : t("arcade.chadRequired")}</Text>
+          <Pressable accessibilityRole="button" onPress={wallet ? entry.retry : () => requireAuth(() => undefined)} style={styles.panelButton}>
+            <Text style={styles.panelButtonLabel}>{wallet ? t("common.retry") : t("arcade.chadSignIn")}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={goBack} style={styles.panelButton}>
+            <Text style={styles.panelButtonLabel}>{t("arcade.backToArcade")}</Text>
+          </Pressable>
+        </View>}
+      </View>
+    );
+  }
+
+  const loader = loading || entry.checking ? (
     <GameLoader
       key={attempt}
       slug={game.slug}
       title={game.title}
       tauMs={game.bootTauMs}
       fault={fault}
-      open={ready && settled}
+      open={entry.allowed && ready && settled}
       onGone={() => setGone(true)}
       onDrawn={() => setDrawn(true)}
       onDismiss={() => setReady(true)}
@@ -607,7 +631,7 @@ const ArcadeGameScreen = () => {
           <Text style={styles.panelKicker}>{t("arcade.couldNotReach")}</Text>
           <Text style={styles.panelTitle}>{t("arcade.didNotLoad", { title: game.title })}</Text>
           <Text style={styles.panelBody}>{t("arcade.needsConnection")}</Text>
-          <Pressable onPress={retry} style={styles.panelButton}>
+          <Pressable onPress={() => { if (entry.ticket) entry.retry(); retry(); }} style={styles.panelButton}>
             <Text style={styles.panelButtonLabel}>{t("common.retry")}</Text>
           </Pressable>
           <Pressable onPress={goBack} style={styles.panelButton}>
@@ -631,7 +655,7 @@ const ArcadeGameScreen = () => {
           onEnter={() => setEntered(true)}
           onSignIn={() => requireAuth(() => undefined)}
         />
-      ) : suspended || !drawn ? (
+      ) : suspended || !drawn || !entry.allowed ? (
         <View style={styles.web} />
       ) : (
         <WebView
@@ -681,6 +705,10 @@ const ArcadeGameScreen = () => {
           // wrong — for the other two, `onLoadEnd` is the moment a 25-60s bake
           // BEGINS, and they render black throughout it.
           onLoadEnd={() => {
+            if (game.slug === 'last-chad-standing' && entry.ticket) {
+              const message = JSON.stringify({ source: 'riftn-arcade', ticket: entry.ticket });
+              webRef.current?.injectJavaScript(`window.postMessage(${message}, 'https://lastchadstanding.com'); true;`);
+            }
             if (game.socialPresence) {
               webRef.current?.injectJavaScript(`window.postMessage({source:'social-presence-host',type:'configure',endpoint:${JSON.stringify(MAP_PRESENCE_ENDPOINT)}}, '*'); true;`);
             }

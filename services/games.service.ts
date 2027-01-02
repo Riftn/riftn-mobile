@@ -19,6 +19,9 @@ function unwrap<T>(response: any): T {
 const get = async <T,>(path: string, auth = true) => unwrap<T>(await apiClient.get(path, { isAuthRequired: auth }));
 const post = async <T,>(path: string, body: Record<string, unknown> = {}) => unwrap<T>(await apiClient.post(path, body, { isAuthRequired: true }));
 
+export const launchChad = (owner: string) =>
+  post<{ ticket: string | null }>('/games/last-chad-standing/launch', { owner });
+
 export type PlayRule = { mode: 'daily' | 'total'; price: number; free: number };
 type PlayQuote = PlayRule & { ticket: string; due: number };
 const pricingPath = (slug: string) => '/games/arcade-price/' + encodeURIComponent(slug);
