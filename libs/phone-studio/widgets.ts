@@ -307,7 +307,7 @@ export class WidgetBoard {
       const entry = s.held.get(event.transactionHash);
       if (!entry) return;
       s.held.delete(event.transactionHash);
-      play({ ...entry.item, amount: event.paidAmount, selectedTier: undefined });
+      play({ ...entry.item, amount: event.paidAmount, selectedTier: Number(event.paidAmount) === 1500 && entry.item.selectedTier === "AppleSauce" ? "AppleSauce" : undefined });
     }
   }
 

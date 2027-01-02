@@ -285,7 +285,7 @@ function LiveControl({ play, streamId, tokenId, author, own, accent, onFocus }: 
         <Suspense fallback={null}>
           <GlassTipSheet visible={tipping} onClose={() => { setTipping(false); onFocus(null); }} toAddress={author.address}
             tokenId={play.heart ? Number(play.heart) : undefined} recipientName={name} tipContext={play.heart ? "content" : "user"} giftTiers giftOnStage
-            onSuccess={(amount, _txHash, paid) => playSentGift({ amount: paid?.giftAmount ?? amount, message: paid?.message })} />
+            onSuccess={(amount, _txHash, paid) => playSentGift({ amount: paid?.giftAmount ?? amount, selectedTier: paid?.selectedTier, message: paid?.message })} />
         </Suspense>
       ) : null}
     </>

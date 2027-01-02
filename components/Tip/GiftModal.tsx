@@ -57,7 +57,7 @@ export interface GiftModalProps {
   /** Fired the moment the user operation is SUBMITTED, with its hash — not
    *  on confirmation. The sheet is already closed by then; the player plays
    *  the celebration and reads the line out on this call. */
-  onSent?: (payload: { amount: number; message?: string; txHash?: string }) => void;
+  onSent?: (payload: { amount: number; selectedTier?: string; message?: string; txHash?: string }) => void;
   /** Lives: opens Gift subscriptions (the creator's plans for chatters or one person). */
   onGiftSubs?: () => void;
 }
@@ -109,6 +109,7 @@ const TIER_DESCRIPTION: Partial<Record<(typeof giftTiers)[number]["key"], string
   chocolate: "A box of chocolates tumbles up the screen.",
   applause: "A crowd puts its hands up along the bottom and claps.",
   heart: "Hearts drift up the corner of the stream.",
+  applesauce: "A jar of applesauce lands in a shower of gold.",
 };
 
 const tierKey = (item: GiftTierSpec) => String(item.min);
@@ -202,6 +203,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
   const controllerContract = useStreamControllerContract();
 
   const [amount, setAmount] = useSurfaceDraft<string>("components/Tip/GiftModal.tsx:amount", "");
+  const [apple, setApple] = useState(false);
   const [message, setMessage] = useSurfaceDraft<string>("components/Tip/GiftModal.tsx:message", "");
   const [phase, setPhase] = useState<
     "idle" | "approving" | "sending" | "error"
@@ -220,8 +222,8 @@ const GiftModal: React.FC<GiftModalProps> = ({
   }, [stream]);
   // Selected tier based on the entered amount (keep hook at top-level to avoid conditional calls)
   const selectedTier = useMemo(() => {
-    return (giftTiers as any).find((t: any) => Number(amount) === t.min);
-  }, [amount]);
+    return giftTiers.find((t) => Number(amount) === t.min && (t.key !== "applesauce" || apple));
+  }, [amount, apple]);
   const numericAmount = Number(amount) || 0;
   // Live gifts settle on the selected chain. The in-app ledger and the
   // session's cached token total are not the amount this contract can spend.
@@ -277,6 +279,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
     !toAddress;
 
   const selectTier = useCallback((val: number) => {
+    setApple(val === 1_500);
     setAmount(String(val));
   }, [setAmount]);
 
@@ -364,15 +367,13 @@ const GiftModal: React.FC<GiftModalProps> = ({
         const txHash: string = String(res.hash || "").toLowerCase();
         const spoken = message.trim() || undefined;
         const sentAmount = numericAmount;
-        const tierName = (giftTiers as any).find(
-          (t: any) => Number(amount) === t.min
-        )?.name;
+        const tierName = selectedTier?.name;
         setAmount.complete(amount, "");
         setMessage.complete(message, "");
         setPhase("idle");
         onOpenChange(false);
         toastSuccess(t("tip.sent") as string);
-        onSent?.({ amount: sentAmount, message: spoken, txHash });
+        onSent?.({ amount: sentAmount, selectedTier: tierName, message: spoken, txHash });
         if (!directToken) patchUser(
           (prev) =>
             ({
@@ -444,12 +445,14 @@ const GiftModal: React.FC<GiftModalProps> = ({
     stream,
     directToken,
     giftCost,
+    selectedTier,
     t, setAmount, setMessage]);
 
   useEffect(() => {
     if (!open) {
       // reset
       setAmount.initialize("");
+      setApple(false);
       setMessage.initialize("");
       setGiftError(null);
       setPhase("idle");
@@ -488,7 +491,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                 accessibilityRole="button"
                 accessibilityState={{ selected: numericAmount === minimumGift, disabled: isBusy }}
                 disabled={isBusy}
-                onPress={() => selectTier(minimumGift)}
+                onPress={() => { setApple(false); setAmount(String(minimumGift)); }}
                 className="mt-2 min-h-11 flex-row items-center gap-1 self-start"
               >
                 <Text className="text-white text-sm underline">
@@ -522,7 +525,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                 <Icon name="Banknote" size={16} color="#fff" />
                 <TextInput
                   value={amount}
-                  onChangeText={(v) => setAmount(sanitizeAmountInput(v))}
+                  onChangeText={(v) => { setApple(false); setAmount(sanitizeAmountInput(v)); }}
                   keyboardType="numeric"
                   placeholder={t("liveGift.minPlaceholder", { amount: minimumGift }) as string}
                   placeholderTextColor="#8a8a8a"
@@ -594,7 +597,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   amountDhb={0}
                   walletAddress={account || undefined}
                   value={payWith}
-                  onChange={setPayWith}
+                  onChange={source => { setApple(false); setPayWith(source); }}
                   direct
                   directChainId={chainId}
                 />

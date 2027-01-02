@@ -28,7 +28,7 @@ export default function GiftPicture({ tierKey, emoji, amount, coin, size, large 
             as the picture, so the swap doesn't make the gift grow. */}
         {ready ? null : <Text style={{ fontSize: size * 0.7, lineHeight: size }} allowFontScaling={false}>{emoji}</Text>}
         <Image
-          source={{ uri: `${GIFT_PICTURES}/${tierKey}.webp?v=${GIFT_PICTURES_V}` }}
+          source={{ uri: tierKey === "applesauce" ? `${GIFT_PICTURES}/applesauce.png?v=2` : `${GIFT_PICTURES}/${tierKey}.webp?v=${GIFT_PICTURES_V}` }}
           style={StyleSheet.absoluteFill}
           resizeMode="contain"
           onLoad={() => setReady(true)}

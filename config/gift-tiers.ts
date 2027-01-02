@@ -33,6 +33,7 @@ export type TipTierKey =
   | "bouquet"
   | "chocolate"
   | "applause"
+  | "applesauce"
   | "heart";
 
 export interface GiftTierSpec {
@@ -69,6 +70,7 @@ export const GIFT_TIERS: readonly GiftTierSpec[] = [
   { key: "bouquet", min: 25_000, name: "Bouquet of Flowers", emoji: "💐", durationMs: 3000 },
   { key: "chocolate", min: 10_000, name: "Box of Chocolate", emoji: "🍫", durationMs: 2800 },
   { key: "applause", min: 2_000, name: "Applause", emoji: "👏", durationMs: 3780 },
+  { key: "applesauce", min: 1_500, name: "AppleSauce", emoji: "🍎", durationMs: 3600 },
   { key: "heart", min: 1_000, name: "Love Heart", emoji: "❤️", durationMs: 2400 },
   small("rocket", 900, "Rockets", "🚀", 2800),
   // Was a small bouquet until the 25,000 one made two of them; the key stays so sent gifts still match.
@@ -87,11 +89,15 @@ export const BASE_GIFT_TIER = GIFT_TIERS[GIFT_TIERS.length - 1];
 
 export const tierFromAmount = (amount: number): GiftTierSpec => {
   const amt = Number(amount) || 0;
-  return GIFT_TIERS.find((t) => amt >= t.min) ?? BASE_GIFT_TIER;
+  return GIFT_TIERS.find((t) => t.key !== "applesauce" && amt >= t.min) ?? BASE_GIFT_TIER;
 };
 
 export const tierByKey = (key: TipTierKey): GiftTierSpec =>
   GIFT_TIERS.find((t) => t.key === key) ?? BASE_GIFT_TIER;
+
+/** Only a deliberate pick changes the gift on a 1,500-token tip. */
+export const pickedTier = (amount: number, apple: boolean): GiftTierSpec =>
+  apple && amount === 1_500 ? tierByKey("applesauce") : tierFromAmount(amount);
 
 /** Names a gift was sold under before, which older records and apps not yet updated still send. */
 const EARLIER_NAMES: Record<string, string> = {
