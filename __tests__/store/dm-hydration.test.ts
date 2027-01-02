@@ -63,3 +63,33 @@ it("keeps a local deletion out of a late cache load only for that account", asyn
   expect(dmState.messagesByConversation.thread).toEqual([row]);
   setDmCacheKey(null);
 });
+
+it("redacts legacy socket deletes before hydration and after restarting the account", async () => {
+  const dmId = "thread";
+  const row = { _id: "gone", content: "private" };
+  const contact = { _id: dmId, messages: [row] };
+  setDmCacheKey("owner");
+  clearDmStore();
+  dmActions.removeMessage({ dmId, _id: row._id });
+  dmActions.removeMessage({ dmId, messageId: "hidden", forMe: true });
+  dmActions.upsertMessages(dmId, [{ _id: "live", content: "new" } as any]);
+  jest.spyOn(AsyncStorage, "getItem").mockResolvedValueOnce(JSON.stringify({
+    contactsById: { thread: contact }, messagesByConversation: { thread: [row] },
+  }));
+  const write = jest.spyOn(AsyncStorage, "setItem");
+  await hydrateDmFromStorage("owner");
+  expect(JSON.stringify(dmState)).not.toContain("private");
+  expect(dmState.messagesByConversation.thread.some(m => m._id === "live")).toBe(true);
+  setDmCacheKey(null);
+  const saved = write.mock.calls[write.mock.calls.length - 1][1];
+  setDmCacheKey("owner");
+  clearDmStore();
+  jest.spyOn(AsyncStorage, "getItem").mockResolvedValueOnce(saved);
+  await hydrateDmFromStorage("owner");
+  dmActions.upsertContacts([contact as any]);
+  dmActions.upsertMessages(dmId, [row, { ...row, _id: "hidden" }] as any);
+  expect(JSON.stringify(dmState)).not.toContain("private");
+  expect(dmState.messagesByConversation.thread.find(m => m._id === "gone")?.isDeleted).toBe(true);
+  expect(dmState.messagesByConversation.thread.some(m => m._id === "hidden")).toBe(false);
+  setDmCacheKey(null);
+});

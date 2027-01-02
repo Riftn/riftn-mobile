@@ -65,6 +65,14 @@ const storedOnly = new Set<string>();
 // deleted message. Forget them when the account changes.
 const removedIds = new Map<ID, Set<ID>>();
 const deletedIds = new Map<ID, Set<ID>>();
+type DmCache = Omit<DmEntities, "optimisticByConversation"> & {
+  hidden?: [ID, ID[]][];
+  deleted?: [ID, ID[]][];
+};
+
+function savedIds(index: Map<ID, Set<ID>>): [ID, ID[]][] {
+  return Array.from(index, ([id, ids]) => [id, [...ids]]);
+}
 
 function rememberRemoval(dmId: ID, messageId: ID, hide: boolean) {
   const index = hide ? removedIds : deletedIds;
@@ -122,7 +130,20 @@ export const hydrateDmFromStorage = async (
     const raw = await AsyncStorage.getItem(key);
     if (owner !== generation || key !== ACTIVE_STORAGE_KEY) return;
     if (!raw) { hydrated = true; return; }
-    const data = JSON.parse(raw) as Partial<DmEntities>;
+    const data = JSON.parse(raw) as Partial<DmCache>;
+    // Merge with broadcasts that arrived while storage was being read.
+    for (const [id, ids] of data.hidden ?? []) {
+      for (const messageId of ids) rememberRemoval(id, messageId, true);
+    }
+    for (const [id, ids] of data.deleted ?? []) {
+      for (const messageId of ids) rememberRemoval(id, messageId, false);
+    }
+    // Older caches only carry deletion markers in the thread itself.
+    for (const [id, lines] of Object.entries(data.messagesByConversation ?? {})) {
+      for (const m of lines) {
+        if (m.isDeleted && !m.destruct?.marker) rememberRemoval(id, m._id, false);
+      }
+    }
     hydrated = true;
     // A full fetch that beat the disk read already said which chats exist.
     const stored: Record<ID, DmConversation> = {};
@@ -132,8 +153,14 @@ export const hydrateDmFromStorage = async (
       if (!dmState.contactsById[id] && !lastListed) storedOnly.add(String(id));
     }
     Object.assign(dmState.contactsById, { ...stored, ...dmState.contactsById });
-    for (const [id, lines] of Object.entries(data.messagesByConversation || {})) {
-      dmState.messagesByConversation[id] = visibleLines(id, lines);
+    for (const [id, c] of Object.entries(dmState.contactsById)) {
+      if (c.messages) c.messages = visibleLines(id, c.messages);
+    }
+    const cached = data.messagesByConversation ?? {};
+    for (const id of new Set([...Object.keys(cached), ...Object.keys(dmState.messagesByConversation)])) {
+      const byId = new Map((cached[id] ?? []).map(m => [m._id, m]));
+      for (const m of dmState.messagesByConversation[id] ?? []) byId.set(m._id, m);
+      dmState.messagesByConversation[id] = visibleLines(id, sortedAscByCreated([...byId.values()]));
     }
     Object.assign(
       dmState.peerPoliciesByAddress,
@@ -147,7 +174,9 @@ export const hydrateDmFromStorage = async (
 const persist = async (): Promise<void> => {
   try {
     if (!ACTIVE_STORAGE_KEY) return;
-    const data: Omit<DmEntities, 'optimisticByConversation'> = {
+    const data: DmCache = {
+      hidden: savedIds(removedIds),
+      deleted: savedIds(deletedIds),
       contactsById: dmState.contactsById,
       messagesByConversation: dmState.messagesByConversation,
       peerPoliciesByAddress: dmState.peerPoliciesByAddress,
@@ -159,13 +188,14 @@ const persist = async (): Promise<void> => {
 };
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
-subscribe(dmState, () => {
+function schedulePersist() {
   if (!hydrated) return;
   if (persistTimer) clearTimeout(persistTimer);
   persistTimer = setTimeout(() => {
     persist().catch(() => {});
   }, 800);
-});
+}
+subscribe(dmState, schedulePersist);
 
 export const clearDmStore = (): void => {
   removedIds.clear();
@@ -265,6 +295,26 @@ export const dmActions = {
         dmState.messagesByConversation[c._id] = visibleLines(c._id, merged);
       }
     }
+  },
+
+  // Only a successful first page describes the current window. Older pages,
+  // in-flight sends and arrivals during the request must survive a refresh.
+  recoverMessageHead(id: ID, rows: DmMessage[], limit: number, startedAt: number): void {
+    const fresh = new Set(rows.map(m => m._id));
+    const oldest = rows.length < limit ? -Infinity : Math.min(...rows.map(m => Date.parse(m.createdAt)));
+    const existing = dmState.messagesByConversation[id] ?? [];
+    const missing = new Set(existing.filter(m => {
+      const time = Date.parse(m.createdAt);
+      return !fresh.has(m._id) && !m._id.startsWith("temp") && !m.isDeleted &&
+        time > oldest && time < startedAt - 120_000;
+    }).map(m => m._id));
+    if (missing.size) {
+      // Absence is not a permanent delete event. Evict only the stale copy.
+      dmState.messagesByConversation[id] = existing.filter(m => !missing.has(m._id))
+        .map(m => m.replyTo && missing.has(m.replyTo._id) ? { ...m, replyTo: null } : m);
+    }
+    dmActions.upsertMessages(id, rows.map(m =>
+      m.replyTo && missing.has(m.replyTo._id) ? { ...m, replyTo: null } : m));
   },
 
   /** Merge messages into a conversation's list. */
@@ -446,11 +496,16 @@ export const dmActions = {
 
   /** Remove a message from the store. */
   removeMessage(del: DeleteMessageResponse): void {
-    const { dmId, messageId } = del;
-    if (!messageId) return;
+    const { dmId } = del;
+    const messageId = del.messageId ?? del._id;
+    if (!dmId || !messageId) return;
     const opened = del.marker && del.destruct ? del.destruct : undefined;
     const remove = !!del.forMe || (del.reason === "destruct" && !opened);
-    if (remove || !opened) rememberRemoval(dmId, messageId, remove);
+    if (remove || !opened) {
+      rememberRemoval(dmId, messageId, remove);
+      // An unloaded thread has no observable rows to trigger the normal write.
+      schedulePersist();
+    }
     const update = (lines: DmMessage[]) => lines
       .filter((m) => !remove || m._id !== messageId)
       .map((m) => {
