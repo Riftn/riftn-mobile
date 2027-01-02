@@ -73,3 +73,13 @@ describe("DM deletion", () => {
     expect(dmState.messagesByConversation.unrelated[0].content).toBe("private");
   });
 });
+
+it("reconciles only the refreshed window after a missed delete", () => {
+  const id = "reconnect";
+  const line = (_id: string, time: number) => ({ _id, createdAt: new Date(time).toISOString() } as any);
+  dmActions.upsertMessages(id, [line("older", 1), line("gone", 3), line("live", 500001)]);
+  dmActions.recoverMessageHead(id, [line("new", 4), line("boundary", 2)], 2, 500000);
+  expect(dmState.messagesByConversation[id].map(m => m._id)).toEqual(["older", "boundary", "new", "live"]);
+  dmActions.recoverMessageHead(id, [], 2, 500000);
+  expect(dmState.messagesByConversation[id].map(m => m._id)).toEqual(["live"]);
+});
