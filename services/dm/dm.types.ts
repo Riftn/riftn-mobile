@@ -354,7 +354,9 @@ export interface DeleteMessagePayload {
 /** Server → Client: deleteMessage */
 export interface DeleteMessageResponse {
   dmId: ID;
-  messageId: ID;
+  messageId?: ID;
+  /** Older delete broadcasts use the message document id. */
+  _id?: ID;
   /** Deleted for this person only (their other devices drop it too). */
   forMe?: boolean;
   reason?: string;

@@ -1330,7 +1330,7 @@ const PeerChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       const msgs = resp?.messages || [];
       const normalized = await decryptIncoming(currentConvId, address, msgs.map(normalizeAuthor));
       if (!isCurrent()) return;
-      if (normalized.length) dmActions.upsertMessages(currentConvId, normalized);
+      if (Array.isArray(resp?.messages)) dmActions.recoverMessageHead(currentConvId, normalized, PAGE_SIZE, readThrough);
       if (skip) {
         const page = await getMessages(currentConvId, { address, skip, limit: PAGE_SIZE });
         if (!isCurrent()) return;
