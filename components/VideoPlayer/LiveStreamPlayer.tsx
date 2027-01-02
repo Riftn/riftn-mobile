@@ -1326,7 +1326,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (held) {
         unpaidGiftsRef.current.delete(txHash);
         // The paid amount, not the claim, and the gift that amount buys.
-        playGift({ ...held, amount: Number(payload.paidAmount), selectedTier: undefined });
+        playGift({ ...held, amount: Number(payload.paidAmount), selectedTier: Number(payload.paidAmount) === 1500 && held.selectedTier === "AppleSauce" ? "AppleSauce" : undefined });
       }
       if (txHash && (ownGiftHashesRef.current.has(txHash) || sentFromHere(txHash))) return;
       if (readAloudMutedRef.current) return;
@@ -1620,7 +1620,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   // Optimistic gift echo: called on on-chain gift success
   const onGiftOptimistic = useCallback(
-    ({ amount, message, voice, txHash }: { amount: number; message?: string; voice?: string; txHash?: string }) => {
+    ({ amount, selectedTier, message, voice, txHash }: { amount: number; selectedTier?: string; message?: string; voice?: string; txHash?: string }) => {
       if (txHash) ownGiftHashesRef.current.add(String(txHash).toLowerCase());
       addLiveTip(amount);
       // The celebration the viewer just paid for plays now, on submission —
@@ -1629,7 +1629,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       playGift({
         amount,
         message,
-        selectedTier: tierFromAmount(amount).name,
+        selectedTier: selectedTier ?? tierFromAmount(amount).name,
         username: (user as any)?.displayName || (user as any)?.username || undefined,
         avatarImageUrl: user?.avatarImageUrl || undefined,
         address: user?.walletAddress || user?.address || undefined,
@@ -3667,7 +3667,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               // its dollars buy. The room hears of it from the chain.
               if (!paid?.receipt && txHash) {
                 try {
-                  onGiftOptimistic({ amount: paid?.giftAmount ?? amount, txHash });
+                  onGiftOptimistic({ amount: paid?.giftAmount ?? amount, selectedTier: paid?.selectedTier, txHash });
                 } catch {}
                 return;
               }
@@ -3676,7 +3676,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               const receipt = paid?.receipt;
               if (!receipt) return;
               try {
-                onGiftOptimistic({ amount, message: paid?.message, voice: paid?.voice, txHash: receipt });
+                onGiftOptimistic({ amount, selectedTier: paid?.selectedTier, message: paid?.message, voice: paid?.voice, txHash: receipt });
               } catch {}
               if (!streamId) return;
               recordGiftWithRetry(String(streamId), {
@@ -3685,7 +3685,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 message: paid?.message,
                 voice: paid?.voice,
                 recipient: ((streamEntity?.address as string) || (minterProp as string) || "") as string,
-                selectedTier: tierFromAmount(amount).name,
+                selectedTier: paid?.selectedTier ?? tierFromAmount(amount).name,
                 tokenAddress: "app-dhb",
                 tokenId: ((streamEntity?.tokenId as number) || (tokenId as number)) || undefined,
                 transactionHash: receipt,
@@ -3712,9 +3712,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || 0}
         toAddress={((streamEntity?.address as string) || (minterProp as string) || "") as string}
         stream={streamEntity || { _id: streamId }}
-        onSent={({ amount, message, txHash }) => {
+        onSent={({ amount, selectedTier, message, txHash }) => {
           try {
-            onGiftOptimistic({ amount, message, txHash });
+            onGiftOptimistic({ amount, selectedTier, message, txHash });
           } catch {}
         }}
         onGiftSubs={ownerStatus === "viewer" && giftCreatorAddress ? () => setGiftSubsOpen(true) : undefined}

@@ -37,6 +37,7 @@ onTipReading((on) => {
 });
 
 function load(key: string): AudioPlayer | null {
+  if (key === "applesauce") return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { createAudioPlayer } = require("expo-audio") as typeof import("expo-audio");

@@ -120,7 +120,7 @@ function TipAlert({ settings, box }: WidgetProps) {
       if (!entry) return;
       held.current.delete(event.transactionHash);
       // The paid amount, not the claim, and the tier that amount actually buys.
-      play({ ...entry.item, amount: event.paidAmount, selectedTier: undefined });
+      play({ ...entry.item, amount: event.paidAmount, selectedTier: Number(event.paidAmount) === 1500 && entry.item.selectedTier === "AppleSauce" ? "AppleSauce" : undefined });
     }
   });
 

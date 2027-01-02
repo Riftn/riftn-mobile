@@ -10,7 +10,9 @@ describe("a gift sent to a post", () => {
   it("has a picture of its own for every gift", () => {
     const all = GIFT_TIERS.map((tier) => giftPicture(tier.key));
     expect(new Set(all).size).toBe(GIFT_TIERS.length);
-    for (const uri of all) expect(uri).toMatch(/^https:\/\/riftn\.com\/gift-show\/(small|art)\/\w+\.webp\?v=\d+$/);
+    const jar = giftPicture("applesauce");
+    expect(jar).toBe("https://riftn.com/gift-show/clear/applesauce.png?v=2");
+    for (const uri of all.filter(url => url !== jar)) expect(uri).toMatch(/^https:\/\/riftn\.com\/gift-show\/(small|art)\/\w+\.webp\?v=\d+$/);
   });
 
   it("lands in the diamond on screen, the newest when there are two", async () => {
