@@ -1,0 +1,271 @@
+name: Verify Riftn 84a0a638e37b156f621c85741aba61d52d7650db
+on:
+  push:
+    branches: [checks/riftn-84a0a638e37b156f]
+permissions:
+  contents: read
+concurrency:
+  group: riftn-mobile-pr-5834
+  cancel-in-progress: true
+jobs:
+  types:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 08d7e6d815830d5dc79f84751de99f7be74a5df0
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 81ba5a96bfd2d1801ce211da265c1a4986d70ab2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run types
+        shell: bash
+        run: |
+          npx --no-install tsc --noEmit
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 08d7e6d815830d5dc79f84751de99f7be74a5df0
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 81ba5a96bfd2d1801ce211da265c1a4986d70ab2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run lint
+        shell: bash
+        run: |
+          npm run lint
+  guards:
+    name: Guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 08d7e6d815830d5dc79f84751de99f7be74a5df0
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 81ba5a96bfd2d1801ce211da265c1a4986d70ab2
+      - name: Verify release batch and translations
+        shell: bash
+        run: |
+          python3 -I - mobile 7527a6e2453f51459b7885044c818fea9eefd7aa '[["eca20a6e504a08cf724a368ccded3afde044ae6c3863cb6f3293e61433053386","3e045de2a39fccb83ff55514bc3a2308c819e51a79478b20eb416bf3b1ec3469","1e7625f54f99ed554384480d56d909f651c46321e811701e6c0af9f44134af38","1dd05eb13a704a9467d295cdd8d42c3fe2dbf39819f3ac9aa85c24a595d8b995","9a5bbe761d60e1aa7c7d0914717cd5ae01ccdd9db720707ea16b8d45faed9474","09ad2bf0f20c7e8f4441e43f2be44ec072bee2a3f8a512040ae1fb22a6f68662"],["047bc8e88c896fb88864acb66626d3eadc168a822f3669dfedca802efa38bfb8","9ab66d4c6a0dc8a95b07fcae7ed28604a6a4e66080f20936678a89009fb3d4df","5df245328b1caa0e6e0f7588d470125277a247d42bc901b35fed991a6f3ce12c"],["e7d0df4624acd284c3fe7a98a9a40e6efdf2503dae6facdde0687e6a321d46d1","6d335c7670e8dc4c735d833815963bb8e029d3f60efe5b810bbf57d8c0a00e6d","9131697a4c4b35f2026b4b5a1c8150a7a2b6df64348fbd9fa3433423a87fbb68"],["58a30d95225cd327880b8e425aaa958b3befba43e4bfa5b1b886be8a7dd04709","073d646a14ef0672ef85b5e2f1c98f41115faa426aa7a2fdbca32f8ce690efec","536801a1d041fe70043e6dd697f41fc90ce3cd19ce1621d215cde8826430c9fc"],["ac11c5fbb214859de4fecc61ed053b4f49adfba5b7555053e3e6987ef759a6be","b9cc703072c589a9e1c7547aa698222a7f1a7364c2876076a0a168cd41d7935c","ddeee47fa186c45f3aa0421a397ff42df3c7692465be8d8e6311cd76352f0df1","4133777c00938259bc56e72fb989060345a3bd5c2161145c8e333cd9f0b5c4fa","226737a7b77bd2fd73a80d8e3c64bccca7708ebd3427e3eeeaa186db99e34bc1","460a1f6d6f447d2c0fb784f7ca1ff0d82f0e09c901e783f016e6d2f574376840","6e94366a8e23cb33300ff1199338c6a9b7507a0c39869f384db314301ba1853b"],["a47f80467ddf7f67e6bbc4443352f7cccbe9396373e0fa59b91372c57d6de448","0b2e9139aad8cf7b4bd379fb584296cf3a30d5b8f58ada81edd06a2b4b2211ea","ef3c33c7ee46fbae9e8fe21c1a76ff9e99fc1e66f75706238be613c4aae33908"]]' <<'RIFTN_BATCH'
+          """Hosted batch review v1. Executed only by the public client Guardrails job."""
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], timeout=120)
+
+
+          def compare(expected, diff):
+              # Both sides use git diff --raw --no-abbrev --no-renames -z. No private
+              # refs or file names from the source queue are needed on the runner.
+              chunks = diff.split(b"\0")
+              require(chunks.pop() == b"" and len(chunks) % 2 == 0, "Invalid tree delta")
+              actual = {}
+              for meta, path in zip(chunks[::2], chunks[1::2]):
+                  digest = hashlib.sha256(meta + b"\0" + path).hexdigest()
+                  require(digest not in actual, "Repeated transition")
+                  actual[digest] = path
+              require(len(expected) >= 2, "Empty or single-member batch")
+              seen = set()
+              for index, member in enumerate(expected, 1):
+                  require(bool(member), f"Empty member {index}")
+                  files = set(member)
+                  require(len(files) == len(member) and not seen.intersection(files),
+                          f"Duplicate change in member {index}")
+                  require(files <= actual.keys(), f"Missing, overlapping or stale change in member {index}")
+                  print(f"Member {index}: {len(files)} verified transitions")
+                  seen.update(files)
+              require(seen == actual.keys(), "Unreviewed change in combined tree")
+              return len(actual)
+
+
+          def flat(data, prefix=""):
+              for name, value in data.items():
+                  key = prefix + name
+                  if isinstance(value, dict):
+                      yield from flat(value, key + ".")
+                  else:
+                      yield key
+
+
+          def review(client, base, expected):
+              require(os.environ.get("GITHUB_ACTIONS") == "true" and
+                      os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+                      "Use the approved GitHub-hosted client check")
+              require(client in ("web", "mobile") and
+                      os.environ.get("GITHUB_REPOSITORY") == "Riftn/riftn-" + client, "Wrong repository")
+              require(re.fullmatch("[0-9a-f]{40}", base) and
+                      git("show", "-s", "--format=%P", "HEAD").decode().strip() == base,
+                      "Expected the exact public main parent")
+              diff = git("diff", "--raw", "--no-abbrev", "--no-renames", "-z", base, "HEAD")
+              count = compare(expected, diff)
+              patch = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0",
+                          base, "HEAD", "--", "*.tsx", "*.ts", ":(exclude)*.test.*").decode()
+              keys = set()
+              for line in patch.splitlines():
+                  if line.startswith("+"):
+                      keys.update(re.findall(r"""\bt\(\s*['"]([A-Za-z0-9_:-]+(?:\.[A-Za-z0-9_:-]+)+)['"]""", line))
+              prefix = "src/" if client == "web" else ""
+              missing = {}
+              for language in ("en", "ar", "es", "fr", "nl", "tr"):
+                  source = git("show", "HEAD:" + prefix + "i18n/locales/" + language + ".json")
+                  available = set(flat(json.loads(source)))
+                  absent = sorted(key for key in keys - available if key + "_other" not in available)
+                  if absent:
+                      missing[language] = absent
+              require(not missing, "Missing translations " + json.dumps(missing, sort_keys=True))
+              print(f"{count} file transitions and {len(keys)} literal keys checked across six locales")
+
+
+          if __name__ == "__main__":
+              review(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))
+          RIFTN_BATCH
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run guards
+        shell: bash
+        run: |
+          node scripts/check-priority-locales.mjs
+          npm run i18n:coverage
+          npm run i18n:literals
+          npm run i18n:mojibake
+          node --test scripts/security-dependencies.test.cjs scripts/translation-request.test.mjs scripts/i18n-guards.test.mjs scripts/wallet-picker.test.cjs
+          node scripts/check-badge-resource-names.mjs
+          node scripts/check-counters.mjs
+          npm run icons:check
+          node scripts/animation-runtime.test.cjs
+          node scripts/glass-pool-light-check.cjs
+          node scripts/production-routing.mjs
+  coverage:
+    name: Coverage
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 08d7e6d815830d5dc79f84751de99f7be74a5df0
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 81ba5a96bfd2d1801ce211da265c1a4986d70ab2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Collect coverage
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: reports
+      - name: Run coverage
+        shell: bash
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict')
+          const map = require('istanbul-lib-coverage').createCoverageMap({})
+          for (let i = 1; i <= 4; ++i) {
+            const part = require('./reports/shard-' + i + '/coverage-final.json')
+            assert(Object.keys(part).length, 'Missing coverage in shard ' + i)
+            map.merge(part)
+          }
+          const config = require('./jest.config.js')
+          const limits = config.coverageThreshold
+          assert.deepEqual(Object.keys(limits), ['global'])
+          assert.deepEqual(Object.keys(limits.global).sort(), ['branches','functions','lines','statements'])
+          const context = require('istanbul-lib-report').createContext({dir:'coverage', coverageMap:map})
+          for (const report of config.coverageReporters) require('istanbul-reports').create(report).execute(context)
+          const summary = map.getCoverageSummary().toJSON()
+          for (const [key, limit] of Object.entries(limits.global)) {
+            const {pct, total, covered} = summary[key]
+            assert(Number.isFinite(limit) && total > 0 && (limit < 0 ? total-covered <= -limit : pct >= limit),
+              key + ' coverage ' + pct + '% failed threshold ' + limit)
+          }
+          NODE
+  tests:
+    name: Tests ${{ matrix.part }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 08d7e6d815830d5dc79f84751de99f7be74a5df0
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 81ba5a96bfd2d1801ce211da265c1a4986d70ab2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+      - name: Run tests
+        shell: bash
+        run: |
+          echo "module.exports = {...require('./jest.config.js'), coverageThreshold: undefined, coverageReporters: ['json']}" > jest.shard.cjs
+          npm run test:ci -- --config=jest.shard.cjs --maxWorkers=2 --shard=${{ matrix.part }}/4
+      - name: Save coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.part }}
+          path: coverage/coverage-final.json
+          if-no-files-found: error
+          retention-days: 1
