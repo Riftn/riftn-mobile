@@ -6,7 +6,7 @@ describe('normalizeLanguageCode', () => {
     (locale) => expect(normalizeLanguageCode(locale)).toBe('zh_tw'),
   );
 
-  it.each([['zh-CN', 'zh'], ['zh-Hans', 'zh'], ['pt-BR', 'pt'], ['en-US', 'en']])(
+  it.each([['zh-CN', 'zh'], ['zh-Hans', 'zh'], ['tr-TR', 'tr'], ['ku-TR', 'ku'], ['pt-BR', 'pt'], ['en-US', 'en']])(
     'resolves %s to %s',
     (locale, expected) => expect(normalizeLanguageCode(locale)).toBe(expected),
   );

@@ -2039,7 +2039,7 @@ function FeatureRequestsBoard() {
             {/* What a link opened comes first, and keeps its place while it loads. */}
             {linkLoading && <View style={{ marginBottom: 12 }}><BoardSkeleton count={1} /></View>}
             {linkFailed && <LoadErrorState art="features" onRetry={refetchLink} />}
-            {showLinked && focusedRequest && <View style={{ marginBottom: flat ? 0 : 12 }}><FeatureCard feature={focusedRequest}
+            {showLinked && focusedRequest && <View style={{ marginBottom: flat ? 0 : 12 }}><FeatureCard key={focusedRequest.id} feature={focusedRequest}
               authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} nameLoading={nameLoading(focusedRequest.author_wallet_address)} myVote={votes?.[focusedRequest.id]}
               onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={commentScroll.onHighlightMeasured} onPostedMeasured={showPostedComment} /></View>}
             <View collapsable={false} style={tab !== "requests" || showNotFeasible ? PUT_AWAY : undefined}>
