@@ -43,7 +43,7 @@ interface ProfileLinksPillProps {
   style?: StyleProp<ViewStyle>;
 }
 
-type LinkRow = { key: string; label: string; url: string; verified: boolean; svg?: string; icon?: IconName };
+type LinkRow = { key: string; label: string; url: string; verified: boolean; website?: boolean; svg?: string; icon?: IconName };
 
 function xHandle(url: string): string | null {
   return displayUrl(url).match(/^(?:mobile\.)?(?:x|twitter)\.com\/@?([a-z0-9_]{1,15})(?:[?#].*)?$/i)?.[1] ?? null;
@@ -78,6 +78,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
       label: t(`profileFields.presets.${f.preset}`, { defaultValue: presetById(f.preset)!.name }),
       url: f.url,
       verified: !!f.verifiedAt,
+      website: f.preset === "website" && !!f.verifiedAt,
       icon: PROFILE_FIELD_ICONS[f.preset],
     }));
     return [...verified, ...sites, ...PLATFORMS.flatMap((p): LinkRow[] => {
@@ -94,6 +95,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
   const label = t("upload.shopLinks");
   const caption = linkCaption(links, label);
   const loneX = links.length === 1 && links[0].key === "twitter" ? xHandle(links[0].url) : null;
+  const hasWebsite = links.slice(0, 3).some(l => l.website);
   const spokenLabel = caption ?? (loneX ? `${links[0].label} @${loneX}` : links[0].label);
 
   return (
@@ -105,13 +107,13 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
         accessibilityLabel={spokenLabel}
         hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
         className="flex-row items-center"
-        style={[{ gap: 5, maxWidth: "100%", minHeight: 24 }, style]}
+        style={[{ gap: 5, maxWidth: "100%", minHeight: 24 }, style, hasWebsite && { minWidth: 44, minHeight: 44, marginVertical: -10, justifyContent: "center" }]}
       >
         {links.slice(0, 3).map((l) =>
           l.svg ? (
             <BrandMark key={l.key} xml={l.svg} size={12} color={ICON_COLOR} />
           ) : (
-            <Icon key={l.key} name={l.icon!} size={12} color={ICON_COLOR} />
+            <Icon key={l.key} name={l.icon!} size={l.website ? 20 : 12} color={ICON_COLOR} />
           ),
         )}
         {caption ? (

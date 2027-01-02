@@ -307,7 +307,7 @@ const shortDate = (when: string | number | Date | null | undefined, extra: Intl.
   const date = new Date(when);
   if (Number.isNaN(date.getTime())) return '';
   const thisYear = date.getFullYear() === new Date().getFullYear();
-  const key = `${appLocale()}|${thisYear}|${!!extra.hour}`;
+  const key = `${appLocale()}|${thisYear}|${!!extra.hour}|${!!extra.year}`;
   let format = shortDates.get(key);
   if (!format) {
     format = new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short', ...(thisYear ? {} : { year: 'numeric' as const }), ...extra });
@@ -318,6 +318,9 @@ const shortDate = (when: string | number | Date | null | undefined, extra: Intl.
 
 /** "Dec 28", in the reader's Riftn language. The year only when it is another year. */
 export const shortDay = (when: string | number | Date | null | undefined) => shortDate(when, {});
+
+/** Affiliate join dates always include the year. */
+export const affiliateJoinedDay = (when: string | number | Date | null | undefined) => shortDate(when, { year: 'numeric' });
 
 /** "Dec 28, 2:24 PM". */
 export const shortDayTime = (when: string | number | Date | null | undefined) => shortDate(when, { hour: 'numeric', minute: '2-digit' });
