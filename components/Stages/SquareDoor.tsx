@@ -6,6 +6,7 @@ import { WebView } from "react-native-webview";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { normalizeLanguageCode } from "../../i18n/language-code";
 import { useAuthState } from "../../context/AuthContext";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { useSquareNow } from "../../hooks/useSquareNow";
@@ -54,26 +55,24 @@ export function SquareWorld({ onLeave }: { onLeave: () => void }) {
   // home line to it, so its top bar sat under the clock. Hand it the real sizes.
   const edges = `(function(){var s=document.getElementById('app-edges')||document.head.appendChild(document.createElement('style'));s.id='app-edges';s.textContent='.square{--top:${Math.max(12, Math.round(insets.top) + 4)}px!important;--base:${Math.max(16, Math.round(insets.bottom))}px!important}'})();true;`;
   useEffect(() => { page.current?.injectJavaScript(edges); }, [edges]);
-  // The page keeps its own language, and a phone's page reader often answers
-  // English. Hand it the one picked in the app before its first word.
-  const speak = `try{localStorage.setItem('user-preferred-language',${JSON.stringify(i18n.language)})}catch(e){}true;`;
+  // Select the app language before the WebView reads its own saved preference.
+  const pageUrl = PAGE + "&hl=" + encodeURIComponent(normalizeLanguageCode(i18n.language));
   return (
     <DarkPageModal animationType="slide" onRequestClose={leave}>
       <View style={styles.page}>
         <WebView
           key={attempt}
           ref={page}
-          source={{ uri: PAGE }}
+          source={{ uri: pageUrl }}
           style={styles.page}
           containerStyle={styles.page}
-          injectedJavaScriptBeforeContentLoaded={speak}
           injectedJavaScript={edges}
           onError={lost}
           onHttpError={lost}
           onContentProcessDidTerminate={leave}
           onRenderProcessGone={leave}
           originWhitelist={["https://riftn.com"]}
-          onShouldStartLoadWithRequest={({ url }) => url === PAGE || url === "about:blank"}
+          onShouldStartLoadWithRequest={({ url }) => url === pageUrl || url === "about:blank"}
           allowsInlineMediaPlayback
           mediaPlaybackRequiresUserAction={false}
           mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
