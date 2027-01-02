@@ -59,7 +59,7 @@ import { BACKGROUNDS, BACKGROUND_KEY, backgroundId, type Background } from "../l
 import { saveAccountPrefs } from "../libs/feed-interests";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { supabase } from "../services/supabase";
-import { appLocale, shortDay } from "../libs/date.util";
+import { appLocale, affiliateJoinedDay } from "../libs/date.util";
 import {
   AFFILIATE_L1_COMMISSION_PCT,
   AFFILIATE_L2_COMMISSION_PCT,
@@ -183,7 +183,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
 
   const username = profile?.username || null;
   const name = personName({ displayName: profile?.displayName, username });
-  const joined = shortDay(entry.createdAt);
+  const joined = affiliateJoinedDay(entry.createdAt);
   const joinedLine = joined ? t("affiliate.joinedOn", { date: joined }) : "";
 
   return (

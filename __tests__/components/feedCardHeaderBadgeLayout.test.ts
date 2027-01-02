@@ -11,9 +11,18 @@ const newMemberChipSource = readFileSync(
 );
 
 describe("feed card badge layout", () => {
-  it("fits the shared badge to the name", () => {
+  it("matches the shared badge to the default name size and line height", () => {
     expect(source).toContain("size={DISPLAY_NAME_FONT_SIZE} lineHeight={DISPLAY_NAME_LINE_HEIGHT} />");
-    expect(source).toMatch(/fontSize: DISPLAY_NAME_FONT_SIZE, lineHeight: DISPLAY_NAME_LINE_HEIGHT/);
+    expect(source).toMatch(/nameSize\s*=\s*DISPLAY_NAME_FONT_SIZE,/);
+    expect(source).toMatch(/fontSize: nameSize, lineHeight: DISPLAY_NAME_LINE_HEIGHT/);
+  });
+
+  it("uses the compact name and avatar in embedded quotes", () => {
+    const quote = readFileSync(
+      resolve(__dirname, "../../components/common/QuotedPostEmbed.tsx"),
+      "utf8",
+    );
+    expect(quote).toMatch(/<FeedCardHeader\s+avatarSize=\{28\}\s+nameSize=\{13\}/);
   });
 
   it("keeps the New chip a step away from the badge", () => {

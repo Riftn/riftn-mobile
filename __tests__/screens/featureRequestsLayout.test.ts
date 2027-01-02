@@ -43,3 +43,7 @@ describe('Build request sharing', () => {
     expect(board).toContain('onSystemShare={systemShare}');
   });
 });
+
+it('resets the linked Build reply and attachments when the request changes', () => {
+  expect(board).toMatch(/<FeatureCard\s+key=\{focusedRequest\.id\}\s+feature=\{focusedRequest\}/);
+});

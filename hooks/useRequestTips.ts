@@ -73,6 +73,13 @@ export function useRequestTips(requestId: string, author?: string) {
   /** A tip just landed: move the figure now, ask the server on the next look. */
   const addTip = useCallback((amount: number) => {
     const queryKey = ["request-tips", requestId, viewer];
+    // A read started before the payment must not roll the total back.
+    if (!queryClient.getQueryData(queryKey)) {
+      void queryClient.cancelQueries({ queryKey, exact: true });
+      void queryClient.invalidateQueries({ queryKey, exact: true });
+      return;
+    }
+    void queryClient.cancelQueries({ queryKey, exact: true });
     queryClient.setQueryData<Answer>(queryKey, (old) => (old ? { ...old, total: old.total + amount, mine: true } : old));
     void queryClient.invalidateQueries({ queryKey, refetchType: "none" });
   }, [queryClient, requestId, viewer]);

@@ -1,3 +1,4 @@
+import { TipGemIcon } from "../Home/TipGemIcon";
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
@@ -30,18 +31,11 @@ function fullAmount(amount: number): string {
   return amount.toLocaleString(undefined, { maximumFractionDigits: 20 });
 }
 
-/** The gold coin: Riftn's mark struck into a gold disc. */
-export const GoldCoin = memo(function GoldCoin({ size = 14 }: { size?: number }) {
-  return <Image source={require("../../assets/web-icons/dehub-coin.png")} style={{ width: size, height: size }} resizeMode="contain" />;
-});
-
-/** The amount next to a tipped comment's name: the coin and the figure, no box
- * (the gold box read as a loud yellow button). */
 export function TipAmountChip({ amount, symbol }: { amount: number; symbol?: string; minimal?: boolean }) {
   const { colors } = useAppTheme();
   return (
     <View style={styles.amountChip}>
-      <GoldCoin size={12} />
+      <TipGemIcon tipped counted burstKey={0} size={12} color={colors.foreground} />
       <Text style={[styles.amountChipText, { color: colors.foreground }]}>
         {fullAmount(amount)} {tipUnitLabel(symbol)}
       </Text>
@@ -74,11 +68,11 @@ const TipperFace = memo(function TipperFace({ row, size, radius, style }: { row:
   );
 });
 
-function Total({ amount, symbol }: { amount: number; symbol?: string }) {
+function Total({ amount, symbol, burstKey = 0 }: { amount: number; symbol?: string; burstKey?: number }) {
   const { colors } = useAppTheme();
   return (
     <View style={styles.total}>
-      <GoldCoin size={16} />
+      <TipGemIcon tipped counted burstKey={burstKey} size={16} color={colors.foreground} />
       <Text style={[styles.totalText, { color: colors.foreground }]}>{shortAmount(amount, symbol)}</Text>
     </View>
   );
@@ -153,7 +147,7 @@ function TipWall({ postTotal, rows, openId, landedId, onToggle }: TipWallProps) 
   // than the post, so use the larger token total without counting tips twice.
   const total = Math.max(Number(postTotal) || 0, messageTotal);
   if (!rows.length && !total) return null;
-  const totalView = total > 0 ? <Total amount={total} /> : null;
+  const totalView = total > 0 ? <Total amount={total} burstKey={landedId ? 1 : 0} /> : null;
   // The total is known before the list of who tipped (or it stays private).
   if (!rows.length) {
     return (
