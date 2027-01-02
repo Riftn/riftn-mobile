@@ -25,10 +25,11 @@ export function SentGiftHost() {
   // The stage keeps its place in the pile whatever the account does.
   const me = useRef(user);
   me.current = user;
-  useEffect(() => onSentGift(({ amount, message }) => {
+  useEffect(() => onSentGift(({ amount, message, selectedTier }) => {
     const user = me.current;
     enqueueFromGift({
       amount,
+      selectedTier,
       message,
       username: user?.displayName || user?.username || undefined,
       avatarImageUrl: user?.avatarImageUrl || undefined,

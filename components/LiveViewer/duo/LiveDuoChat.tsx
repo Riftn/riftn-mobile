@@ -204,7 +204,7 @@ function LiveDuoChat({ stream, active, box, viewportHeight, reactions }: Props) 
       tipContext="content"
       giftTiers
       onSuccess={(amount, _hash, paid) => {
-        playSentGift({ amount: paid?.giftAmount ?? amount, message: paid?.message }, creator);
+        playSentGift({ amount: paid?.giftAmount ?? amount, selectedTier: paid?.selectedTier, message: paid?.message }, creator);
         if (!paid?.receipt) return;
         recordGiftWithRetry(streamId, {
           address: me,
@@ -212,7 +212,7 @@ function LiveDuoChat({ stream, active, box, viewportHeight, reactions }: Props) 
           message: paid.message,
           voice: paid.voice,
           recipient: creator,
-          selectedTier: tierFromAmount(amount).name,
+          selectedTier: paid.selectedTier ?? tierFromAmount(amount).name,
           tokenAddress: "app-dhb",
           tokenId,
           transactionHash: paid.receipt,
@@ -224,7 +224,7 @@ function LiveDuoChat({ stream, active, box, viewportHeight, reactions }: Props) 
     <RiftTipCreditSheet visible onClose={closeGift} target={{ to: creator, tokenId, name: hostName }} />
   ) : null) : (
     <GiftModal open={giftOpen} onOpenChange={setGiftOpen} tokenId={tokenId} toAddress={creator} stream={stream}
-      onSent={({ amount, message }) => playSentGift({ amount, message }, creator)} />
+      onSent={({ amount, message, selectedTier }) => playSentGift({ amount, message, selectedTier }, creator)} />
   );
 
   /* A held line. */

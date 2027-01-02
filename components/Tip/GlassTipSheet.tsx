@@ -109,7 +109,7 @@ import SocialAvatar from "../common/SocialAvatar";
 import AccountBadge from "../common/AccountBadge";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { tokenLabel } from "../../libs/token-label";
-import { GIFT_TIERS, tierFromAmount } from "../../config/gift-tiers";
+import { GIFT_TIERS, pickedTier } from "../../config/gift-tiers";
 import TipVoiceNote from "./TipVoiceNote";
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from "../../libs/tipVoice";
 import { errorLine } from "../../libs/friendly-error";
@@ -229,6 +229,7 @@ export interface GlassTipSheetProps {
       voice?: string;
       /** The size of the gift in DHB, when it was paid in USDC or USDT. */
       giftAmount?: number;
+      selectedTier?: string;
     },
   ) => void;
 }
@@ -337,6 +338,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const isLocked = typeof lockedAmount === "number" && lockedAmount > 0;
   const [amount, setAmount] = useSurfaceDraft("components/Tip/GlassTipSheet.tsx:amount", isLocked ? String(lockedAmount) : "", `${toAddress}:${requestId ?? requestCommentId ?? chatMessageId ?? tokenId ?? ""}:${commentId ?? ""}`);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
+  const [apple, setApple] = useState(false);
   const [phase, setPhase] = useState<
     "idle" | "funding" | "approving" | "sending" | "pending" | "sent" | "error"
   >("idle");
@@ -469,7 +471,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     const gem = postGift ? await gemOnScreen(gemId, { width: screenWidth, height: screenHeight }) : null;
     if (!gem) return told();
     setFlying(true);
-    flyGiftToPost(gemId, tierFromAmount(size).key, gem, told);
+    flyGiftToPost(gemId, pickedTier(size, apple).key, gem, told);
   };
   const messageText = canMessage ? message.trim() : "";
   const messageTooLong = Math.max(messageText.length, TIP_MESSAGE_MAX_LENGTH) !== TIP_MESSAGE_MAX_LENGTH;
@@ -504,6 +506,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     const pending = pendingConfirmation.current;
     setAmount.initialize(pending ? String(pending.amount) : isLocked ? String(lockedAmount) : "");
     setSelectedPreset(null);
+    if (!pending) setApple(false);
     // Every open starts in DHB. A stablecoin picked last time would otherwise
     // reinterpret this creator's saved DHB draft as USDC.
     if (!pending) setPayWith(null);
@@ -516,6 +519,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // ── Quick amount press ───────────────────────────────────────────────────
   const handlePresetPress = useCallback((preset: number) => {
     if (isLocked || pendingConfirmation.current) return;
+    setApple(false);
     setSelectedPreset(preset);
     setAmount(String(preset));
   }, [isLocked, setAmount]);
@@ -528,12 +532,14 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
       : sanitizeAmountInput(val, directToken ? 2 : 0);
     setAmount(cleaned);
     setSelectedPreset(null);
+    setApple(false);
   }, [isSolanaTip, isLocked, setAmount, directToken]);
 
   // 5,000 Tokens is not 5,000 USDC: the amount picked is carried over at the
   // price a token sells for, so the same tip (and the same gift) is what the
   // other coin pays for.
   const changePayWith = useCallback((source: TipFundingSource | null) => {
+    setApple(false);
     const toCoin = !!directTipToken(source) && !directToken;
     const toTokens = !directTipToken(source) && !!directToken;
     const picked = Number(amount) || 0;
@@ -657,7 +663,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             key: appTipKey.current,
             // A live gift: what it plays, and the public line read out on stream.
             ...(giftTiers ? {
-              selectedTier: tierFromAmount(numericAmount).name,
+              selectedTier: pickedTier(numericAmount, apple).name,
               ...(messageText && !messagePrivate ? { message: messageText.slice(0, 200) } : {}),
               ...(voice ? { voice } : {}),
             } : {}),
@@ -683,6 +689,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           }
           onSuccess?.(numericAmount, undefined, {
             receipt: res.receipt,
+            selectedTier: pickedTier(numericAmount, apple).name,
             message: sentMessage && !messagePrivate ? messageText || undefined : undefined,
             voice,
           });
@@ -900,6 +907,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
               chainId,
               payer: account ?? undefined,
               giftAmount: giftSizeInDhb(numericAmount, !!directToken),
+              selectedTier: pickedTier(giftSizeInDhb(numericAmount, !!directToken), apple).name,
             });
             setAmount.complete(amount, "");
             setSelectedPreset(null);
@@ -946,6 +954,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     directToken,
     messageText, messagePrivate, message, setMessage, voiceClip,
     useApp, user, queryClient,
+    apple,
     t, setAmount, amount]);
 
   const recipientPersonName = usePersonName(toAddress, { displayName: recipientName });
@@ -972,7 +981,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // The gifts are the quick amounts, on a live and on a post. A coin from the wallet is counted in dollars, so it gets plain amounts.
   const showGifts = gifts && !isSolanaTip && !isLocked && !directToken;
   const showChips = !isSolanaTip && !isLocked && !showGifts;
-  const playsTier = gifts && !isSolanaTip && numericAmount > 0 ? tierFromAmount(giftSizeInDhb(numericAmount, !!directToken)) : null;
+  const playsTier = gifts && !isSolanaTip && numericAmount > 0 ? pickedTier(giftSizeInDhb(numericAmount, !!directToken), apple) : null;
   const offerAd = visible && tipContext === 'content' && tokenId > 0 && !commentId && !isLocked && !isSelf && !isSolanaTip && !isBusy && !recipientPrivate;
 
   // A tip waiting on its receipt reopens on the confirmation, whatever step it was left on.
@@ -1016,7 +1025,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   );
   // Every gift whole with its cost under it, cheapest first. No name is written: the picture says what it is.
   const giftTiles = (tileWidth: number) => GIFT_LADDER.map((tier) => {
-    const isSelected = selectedPreset === tier.min;
+    const isSelected = selectedPreset === tier.min && (tier.key !== "applesauce" || apple);
     const cost = formatCompactNumber(tier.min);
     return (
       <TouchableOpacity
@@ -1026,7 +1035,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
         accessibilityLabel={`${t(`liveGift.tier.${tier.key}`, { defaultValue: tier.name }) as string}, ${cost}`}
         accessibilityState={{ selected: isSelected }}
         activeOpacity={0.7}
-        onPress={() => pickAmount(tier.min)}
+        onPress={() => { pickAmount(tier.min); setApple(tier.key === "applesauce"); }}
         style={[styles.giftTile, isSelected && styles.giftTileOn]}
       >
         <GiftPicture
@@ -1508,6 +1517,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                       stageTrail.current = [];
                       setStage(firstStage);
                       setPhase("idle");
+                      setApple(false);
                       setAmount(lastAmount ? String(lastAmount) : "");
                       setSelectedPreset(
                         lastAmount && quickAmounts.includes(lastAmount)
