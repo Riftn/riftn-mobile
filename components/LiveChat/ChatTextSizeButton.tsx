@@ -10,6 +10,7 @@ import GlassModal from "../ui/GlassModal";
 import SheetTitle from "../ui/SheetTitle";
 import WhenOpened from "../ui/WhenOpened";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
+import { headerAction, useHeaderActionColor } from "./headerAction";
 import { setAppPref, useAppPrefs } from "../../hooks/useAppPrefs";
 import { CHAT_TEXT_SCALE, CHAT_TEXT_SIZES, isChatTextSize, type ChatTextSize } from "../../libs/chatTextSize";
 
@@ -76,6 +77,7 @@ export function ChatTextSizePicker({ visible, onClose }: { visible: boolean; onC
 }
 
 export default function ChatTextSizeButton() {
+  const actionColor = useHeaderActionColor();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -84,11 +86,9 @@ export default function ChatTextSizeButton() {
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={t("chatTextSize.title", "Text size")}
-        hitSlop={6}
-        style={{ height: 36, minWidth: 32, alignItems: "center", justifyContent: "center", flexDirection: "row" }}
+        style={headerAction}
       >
-        <Text allowFontScaling={false} style={{ color: "#A1A1AA", fontSize: 13, fontWeight: "700" }}>A</Text>
-        <Text allowFontScaling={false} style={{ color: "#A1A1AA", fontSize: 18, fontWeight: "700" }}>a</Text>
+        <Text allowFontScaling={false} style={{ color: actionColor, fontSize: 18, lineHeight: 20, includeFontPadding: false, fontWeight: "700" }}>Aa</Text>
       </TouchableOpacity>
       <WhenOpened open={open}>
         {() => <ChatTextSizePicker visible={open} onClose={() => setOpen(false)} />}

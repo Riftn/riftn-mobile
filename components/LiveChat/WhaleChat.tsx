@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-nativ
 import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
+import { headerAction, useHeaderActionColor } from "./headerAction";
 import { memberCountLabel } from "../../libs/member-count";
 import { formatCount } from "../../libs/format-count";
 import { glowLine } from "../ui/glow";
@@ -74,6 +75,7 @@ export function useWhaleChat(account: string) {
 export type WhaleChat = ReturnType<typeof useWhaleChat>;
 
 export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
+  const actionColor = useHeaderActionColor();
   const { t } = useTranslation();
   if (!whale.available) return null;
   const on = whale.tab === "whales";
@@ -86,10 +88,10 @@ export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       accessibilityLabel={`${whale.community?.name ?? ""}, ${memberCountLabel(t, count)}`}
-      style={{ minWidth: 32, height: 36, paddingHorizontal: 4, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center" }}
+      style={[headerAction, { paddingHorizontal: 4, gap: 5 }]}
     >
-      <FlukeIcon size={19} color={on ? "#FFFFFF" : "#A1A1AA"} />
-      {count > 0 ? <Text style={{ color: on ? "#FFFFFF" : "#A1A1AA", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] }}>{formatCount(count)}</Text> : null}
+      <FlukeIcon size={20} color={actionColor} />
+      {count > 0 ? <Text style={{ color: actionColor, fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] }}>{formatCount(count)}</Text> : null}
     </TouchableOpacity>
   );
 }
