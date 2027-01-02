@@ -57,7 +57,7 @@ export function momentAge(iso: string | null | undefined, now = Date.now()): str
 export const newestFirst = (a: StoryItem, b: StoryItem) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
 
 /** Moments that can be watched (ready and with a picture), in playing order. */
-export const playable = (items: StoryItem[]) => items.filter((i) => i.status === "ready" && (i.mediaUrl || i.posterUrl)).sort(newestFirst);
+export const playable = (items: StoryItem[]) => items.filter((i) => i.status === "ready" && (i.mediaUrl || i.posterUrl)).sort((a, b) => newestFirst(b, a));
 
 /** Where to start someone's moments: the first one not watched yet. */
 export function startIndex(entry: ShelfEntry): number {

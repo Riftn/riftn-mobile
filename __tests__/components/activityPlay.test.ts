@@ -27,8 +27,24 @@ it('opens a story tile on the first unwatched story, or the first one once all a
   expect(open(true, true)).toBe('s0');
 });
 
-it('plays stories newest first, then replays newest first', () => {
+it('plays stories oldest first and keeps recorded activity newest first', () => {
   const at = (id: string, hour: number) => ({ id, viewed: false, status: 'ready', mediaUrl: 'x', createdAt: `2026-12-28T1${hour}:00:00Z` }) as StoryItem;
   const entry = groupFor(author, playable([at('old', 1), at('new', 5), at('mid', 3)]), [...replays].reverse(), undefined, 'moment');
-  expect(ids(entry)).toEqual(['new', 'mid', 'old', 'replay:1', 'replay:2', 'replay:3']);
+  expect(ids(entry)).toEqual(['old', 'mid', 'new', 'replay:1', 'replay:2', 'replay:3']);
+});
+
+it('starts at the oldest unseen instant and replays from the oldest story', () => {
+  const at = (id: string, createdAt: string, viewed: boolean) =>
+    ({ id, createdAt, viewed, status: 'ready', posterUrl: 'x' }) as StoryItem;
+  const input = [
+    at('new', '2026-12-28T10:00:00Z', false),
+    at('old', '2026-12-28T11:00:00+03:00', true),
+    at('mid', '2026-12-28T09:00:00Z', false),
+  ];
+  const entry = groupFor(author, playable(input), ['post:2', 'post:1'].map(thing), undefined, 'moment');
+  expect(ids(entry)).toEqual(['old', 'mid', 'new', 'post:1', 'post:2']);
+  expect(ids(entry)[startIndex(entry)]).toBe('mid');
+  const replay = groupFor(author, playable(input.map(item => ({ ...item, viewed: true }))), []);
+  expect(ids(replay)[startIndex(replay)]).toBe('old');
+  expect(input.map(item => item.id)).toEqual(['new', 'old', 'mid']);
 });

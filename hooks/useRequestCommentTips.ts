@@ -31,6 +31,13 @@ export function useRequestCommentTips(requestId: string, isPrivate: boolean) {
   /** A tip just landed: move the figure now, ask the server on the next look. */
   const addTip = useCallback((commentId: string, amount: number) => {
     const queryKey = ["request-comment-tips", requestId, viewer];
+    // A read started before the payment must not roll the total back.
+    if (!queryClient.getQueryData(queryKey)) {
+      void queryClient.cancelQueries({ queryKey, exact: true });
+      void queryClient.invalidateQueries({ queryKey, exact: true });
+      return;
+    }
+    void queryClient.cancelQueries({ queryKey, exact: true });
     queryClient.setQueryData<RequestCommentTips>(queryKey, (old) => old && ({
       ...old, [commentId]: { total: (old[commentId]?.total ?? 0) + amount, mine: true },
     }));
